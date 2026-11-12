@@ -14,17 +14,11 @@ import {
   type FieldOption,
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
-import {
-  RepositoryError,
-  useCreate,
-  useUpdate,
-  useDelete,
-  type RowOf,
-} from '@/data/useCollection'
+import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
-import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
+import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from './writes'
 
 /** Add / Edit Vehicle.
  *
@@ -120,7 +114,7 @@ export function VehicleFormModal({
   onClose: () => void
   vehicle?: Vehicle
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('vehicles')
@@ -177,6 +171,10 @@ export function VehicleFormModal({
     async onSubmit(values) {
       try {
         if (vehicle) {
+          /* The demo build cannot save, and a seeded row has no id for the
+           * guard below to name — refuse in the user's vocabulary first
+           * (SAL-05), keeping the id guard as the live-mode defence. */
+          refuseDemoWrite(t)
           const id = rowId(vehicle)
           if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
           await update.mutateAsync({ id, patch: asPatch<Vehicle>(values) })
@@ -186,7 +184,9 @@ export function VehicleFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        const localized = repositoryMessage(cause, t, rtl)
+        if (localized) throw new Error(localized)
+        throw cause
       }
       toast.show({
         title: t(editing ? 'Vehicle updated' : 'Vehicle added'),
@@ -227,7 +227,7 @@ export function VehicleFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? String(cause),
         error: true,
       })
       return

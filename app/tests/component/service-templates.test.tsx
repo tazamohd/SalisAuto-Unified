@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import { repository, RepositoryError, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Service Templates (BLK-013 wave 2 · pack AC). Reads the canned-job catalogue
@@ -20,8 +20,10 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
   }
 })
 
-async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+function seed(key: CollectionKey, row: Record<string, unknown>) {
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key], [row])
 }
 
 beforeEach(() => {
@@ -38,7 +40,7 @@ describe('ServiceTemplates', () => {
   })
 
   it('lists a real canned job with its server-computed price', async () => {
-    await seed('cannedJobs', {
+    seed('cannedJobs', {
       name: '40k km major service',
       nameAr: null,
       category: 'maintenance',

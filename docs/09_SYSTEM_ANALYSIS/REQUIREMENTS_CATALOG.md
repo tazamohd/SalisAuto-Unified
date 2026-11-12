@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27 · 360 requirements
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 360 requirements
 
 ## What these requirements are, and what they are not
 
@@ -36,13 +36,13 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 
 | ID | Statement | Capability | Endpoints | Screens | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| FR-WORKSHOP-001 | The system provides workshop operations through 46 screens and 275 API endpoints, gated by the `jobcards`, `appointments`, `estimates` permission modules. | CAP-WORKSHOP | 275 | 46 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-WORKSHOP-001 | The system provides workshop operations through 46 screens and 276 API endpoints, gated by the `jobcards`, `appointments`, `estimates` permission modules. | CAP-WORKSHOP | 276 | 46 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERS-001 | The system provides customer management through 4 screens and 24 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 24 | 4 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 18 screens and 132 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 132 | 18 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 11 screens and 65 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 65 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 15 screens and 38 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 38 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 10 screens and 58 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 58 | 10 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-ACCOUNTING-001 | The system provides accounting and finance through 35 screens and 171 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 171 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-ACCOUNTING-001 | The system provides accounting and finance through 35 screens and 173 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 173 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-HR-001 | The system provides hr and payroll through 22 screens and 130 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 130 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 114 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 114 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 17 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 17 | `project-control/CAPABILITY_REGISTRY.json` |

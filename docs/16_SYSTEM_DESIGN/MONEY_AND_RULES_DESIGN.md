@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
 ## Money is an integer count of halalas
 
@@ -57,6 +57,8 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-INVENTORY-checkReservation | `Reserved ≤ Available`. | GUARD | inventory | `inventory.ts` |
 | BR-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | GUARD | inventory | `inventory.ts` |
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | inventory | `inventory.ts` |
+| BR-INVENTORY-STOCK_ACCOUNT | The accounts a stock movement posts to, by the code the seeded chart uses. Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so the posting lands on accounts an organization already has rather than on ones it has to be given first. `5000` is the chart's "Cost of Services" and is the only cost-of-sales account the chart carries: parts consumed on a job are cost of sales, and a chart without a second cost account has one home for it. | CONSTANT | inventory | `inventory.ts` |
+| BR-INVENTORY-stockMovementPosting | What a stock movement does to the chart of accounts. A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds has to move an asset and something else by the same amount. Without this rule the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing, which is the failure this function exists to remove. Returns null when the movement posts nothing: - A transfer. The stock leaves one branch and arrives at another inside the same organization, so the organization's inventory does not change and an entry would only move value between two of its own rows. - A movement whose value is unknown. An unknown cost is not a zero cost: a zero-valued entry would leave the books looking right and the stock wrong, and the caller is told why instead. | HELPER | inventory | `inventory.ts` |
 | BR-JOB-TIMER-elapsedWholeMinutes | Whole minutes between two epoch-millisecond instants. Never negative. | HELPER | job-timer | `job-timer.ts` |
 | BR-JOB-TIMER-JOB_TIMER_SETTINGS_DEFAULTS | The per-garage job-timer setting an org gets before it configures one. Requiring an open shift punch is the safe default: without a shift there is no attendance record behind the labour being logged. | CONSTANT | job-timer | `job-timer.ts` |
 | BR-JOB-TIMER-jobNetMinutes | Net time on a job: clocked minutes less the approved (or automatic) pause minutes. A rejected pause is simply not in `approvedPauseMinutes`, so it counts as working time; a pending pause is not approved yet, so it does not reduce the total either. Never negative. | HELPER | job-timer | `job-timer.ts` |

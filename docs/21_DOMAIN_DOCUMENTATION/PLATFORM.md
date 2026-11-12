@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
@@ -197,7 +197,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 1 |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/integrations` | settings:v | generated | — | 2 |
+| GET | `/api/v1/integrations` | settings:v | generated | — | 3 |
 | GET | `/api/v1/integrations/:id` | settings:v | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
 | GET | `/api/v1/integrations/export` | settings:x | generated | — | 2 |
@@ -300,7 +300,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/security/admin-ip-allowlist/rules` | admin:e | explicit | — | 1 |
 | DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 3 |
-| GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
+| GET | `/api/v1/subscription` | settings:v | explicit | — | 2 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |

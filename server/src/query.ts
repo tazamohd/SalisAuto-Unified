@@ -11,17 +11,19 @@ import {
   count as countRows,
   desc,
   eq,
+  exists,
   getTableColumns,
   ilike,
   inArray,
   isNull,
   or,
+  sql,
   type SQL,
 } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { ListQuery, PageMeta } from '@salis/contract'
 import { badRequest, notFound } from './http/errors'
-import type { CollectionDef } from './registry'
+import type { CollectionDef, RelationSearch } from './registry'
 /* OC-02: sealed columns are searched through a keyed blind index. */
 import { contextOf, fieldCrypto, sealedFieldFor } from './security/encrypted-fields'
 import type { Tx } from './db/tenant'
@@ -116,6 +118,12 @@ export async function listRows(
       const col = cols[name]
       if (col) matches.push(ilike(col, term))
     }
+    /* The related rows: a journal entry is also found by the accounts it
+     * posted to, and the words a reader remembers live there. */
+    for (const relation of def.searchRelations ?? []) {
+      const related = relationMatch(tx, def, relation, term)
+      if (related) matches.push(related)
+    }
     if (matches.length > 0) {
       const combined = or(...matches)
       if (combined) conditions.push(combined)
@@ -169,6 +177,57 @@ export async function listRows(
       totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
     },
   }
+}
+
+/** The `exists` that matches a parent row through a related one.
+ *
+ *  Correlated on the parent's `id`, so the related table is read inside the
+ *  parent's own query — the same transaction, the same tenant context and
+ *  therefore the same row-level security. A search can never reach a row the
+ *  caller may not read, and the plan uses the relation's own index
+ *  (`journal_lines_entry_idx`).
+ *
+ *  The join is a `left join`, not an inner one: a line whose account row were
+ *  missing would otherwise drop out of the search entirely, and the line's
+ *  own columns should still match. */
+function relationMatch(
+  tx: Tx,
+  def: CollectionDef,
+  relation: RelationSearch,
+  term: string,
+): SQL | undefined {
+  const related = getTableColumns(relation.table) as unknown as Columns
+  const foreign = related[relation.foreignKey]
+  const parentId = columnsOf(def).id as PgColumn
+  if (!foreign || !parentId) return undefined
+
+  const matches: SQL[] = []
+  for (const name of relation.columns) {
+    const col = related[name]
+    if (col) matches.push(ilike(col, term))
+  }
+
+  const join = relation.join
+  const joined = join ? (getTableColumns(join.table) as unknown as Columns) : undefined
+  const joinForeign = join && joined ? related[join.foreignKey] : undefined
+  const joinTarget = join && joined ? joined.id : undefined
+  if (join && joined && joinForeign && joinTarget) {
+    for (const name of join.columns) {
+      const col = joined[name]
+      if (col) matches.push(ilike(col, term))
+    }
+  }
+
+  const combined = or(...matches)
+  if (!combined) return undefined
+
+  const where = and(eq(foreign, parentId), combined)
+  const base = tx.select({ one: sql`1` }).from(relation.table)
+  const subquery =
+    join && joined && joinForeign && joinTarget
+      ? base.leftJoin(join.table, eq(joinForeign, joinTarget)).where(where)
+      : base.where(where)
+  return exists(subquery)
 }
 
 function parseSort(def: CollectionDef, raw: string | undefined): { column: string; dir: 'asc' | 'desc' } {

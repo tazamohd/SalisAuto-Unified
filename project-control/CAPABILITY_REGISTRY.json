@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 441,
     "screensTotal": 441,
-    "endpointsMapped": 1426,
-    "endpointsTotal": 1426
+    "endpointsMapped": 1429,
+    "endpointsTotal": 1429
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 275,
+      "endpointCount": 276,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -150,6 +150,7 @@
         "API-GET-DIAGNOSTICS-FINDINGS-ID-HISTORY",
         "API-DIAGFINDINGS-GETEXPORT",
         "API-GET-DIAGNOSTICS-HUB-SUMMARY",
+        "API-GET-DIAGNOSTICS-INTEGRATIONS",
         "API-GET-DIAGNOSTICS-INTEGRATIONS",
         "API-DIAGLABOUR-GET-LIST",
         "API-DIAGLABOUR-GETID",
@@ -809,7 +810,9 @@
         "BR-INVENTORY-checkReceipt",
         "BR-INVENTORY-checkReservation",
         "BR-INVENTORY-checkReservationRelease",
-        "BR-INVENTORY-movementDelta"
+        "BR-INVENTORY-movementDelta",
+        "BR-INVENTORY-STOCK_ACCOUNT",
+        "BR-INVENTORY-stockMovementPosting"
       ],
       "roles": [
         "owner",
@@ -1034,7 +1037,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 171,
+      "endpointCount": 173,
       "endpoints": [
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-GETID",
@@ -1050,6 +1053,7 @@
         "API-JOURNALENTRIES-GETID",
         "API-GET-ACCOUNTING-JOURNAL-ENTRIES-ID-HISTORY",
         "API-JOURNALENTRIES-GETEXPORT",
+        "API-GET-ACCOUNTING-JOURNAL-ITEMS-KIND-ID",
         "API-GET-ACCOUNTING-OPENING-BALANCES",
         "API-POST-ACCOUNTING-OPENING-BALANCES",
         "API-GET-ACCOUNTING-PAYABLES-SUMMARY",
@@ -1063,6 +1067,7 @@
         "API-SUPPLIERBILLS-GETID",
         "API-PATCH-ACCOUNTING-SUPPLIER-BILLS-ID",
         "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-HISTORY",
+        "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-LINES",
         "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST",
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID",

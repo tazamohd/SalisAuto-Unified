@@ -1,0 +1,1222 @@
+{
+  "generatedAt": "2026-11-11T15:11:05.681Z",
+  "results": [
+    {
+      "route": "/customer-portal",
+      "label": "Customer Portalبوابة العميل",
+      "startedAt": "2026-11-11T15:10:09.598Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/customer-portal/booking",
+        "/customer-portal/vehicles",
+        "/customer-portal"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/customer-portal",
+      "title": "SALIS AUTO",
+      "h1": "Hi, Abdullah Al-Salis",
+      "text": "Hi, Abdullah Al-Salis Your service journey Active Service A3F8B2C1 Toyota Camry 2022 Maintenance 1 Check-In 2 Inspection 3 Estimate 4 Repair 5 QC 6 Pickup Book Vehicles Invoices Pending Estimate Lexus ES 350 2020 · EST-0230 SAR 3,600.00 Your advisor will confirm approval with you. My Vehicles Toyota Camry 2022 RUH 4821 Last Service 2 weeks ago Mileage 42,180 km Nissan Patrol 2021 JED 9012 Last Service In Service Mileage 68,540 km Hyundai Sonata 2023 DMM 3357 Last Service 1 month ago Mileage 11,200 km Lexus ES 350 2020 RUH 7724 Last Service In Service Mileage 81,900 km Ford Explorer 2022 MEC 2290 Last Service 3 days ago Mileage 35,760 km Upcoming Appointments Maintenance Toyota Camry 2022 9:00 AM Confirmed Inspection GMC Yukon 2023 10:30 AM Awaiting Oil Change Lexus ES 2020 11:45 AM Confirmed Repair Kia Sportage 2021 1:00 PM Confirmed Tire Service Nissan Patrol 2019 2:30 PM Awaiting Maintenance Hyundai Sonata 2022 3:45 PM No-Show Inspection Ford F-150 2020 4:30 PM Confirmed Recent Invoices INV-2026-0142 Due Jul 28, 2026 SAR 1,840.00 Unpaid INV-2026-0141 Due Jul 15, 2026 SAR 4,250.00 Overdue INV-2026-0140 Due Jul 10, 2026 SAR 620.00 Paid INV-2026-0139 Due Jul 30, 2026 SAR 2,975.00 Unpaid INV-2026-0138 Due Jul 5, 2026 SAR 385.00 Paid",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book",
+          "href": "/customer-portal/booking",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Vehicles",
+          "href": "/customer-portal/vehicles",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Invoices",
+          "href": "#invoices",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Book",
+          "href": "https://www.salisauto.app/customer-portal/booking"
+        },
+        {
+          "text": "Vehicles",
+          "href": "https://www.salisauto.app/customer-portal/vehicles"
+        },
+        {
+          "text": "Invoices",
+          "href": "https://www.salisauto.app/customer-portal#invoices"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book",
+          "href": "/customer-portal/booking",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Vehicles",
+          "href": "/customer-portal/vehicles",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Invoices",
+          "href": "#invoices",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:10:15.246Z"
+    },
+    {
+      "route": "/supplier-portal",
+      "label": "Supplier Portalبوابة الموردين",
+      "startedAt": "2026-11-11T15:10:15.247Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "View Messages",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/supplier-portal",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/supplier-portal",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "A Welcome, Abdullah Al-Salis Owner / CEO 0 Active Orders 0 Pending Deliveries 0 Total Revenue 0.0 Rating Active Orders Supplier active orders ORDER # ITEMS QTY STATUS DUE DATE WORKSHOP No active orders New purchase orders from workshops will appear here. Recent Deliveries No recent deliveries Completed deliveries appear here. Performance Metrics Avg Delivery Time 2.4days On-Time Rate 96% Fill Rate 98% Communications Messages from workshops and procurement View Messages",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "View Messages",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "View Messages",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:10:22.919Z"
+    },
+    {
+      "route": "/procurement-portal",
+      "label": "Procurement Portalبوابة المشتريات",
+      "startedAt": "2026-11-11T15:10:22.920Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Raise PO",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/procurement-portal",
+          "afterUrl": "https://www.salisauto.app/purchase-order",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Procurement Portal Requisitions, supplier comparison and purchase orders Raise PO Requisitions Pending Approval 0 Requisitions Pending Value SAR 0 Awaiting sign-off Open Orders 0 With suppliers Suppliers 0 On the network Approval Queue Oldest and highest-value requests first Nothing pending No requisitions are waiting for approval right now. Raising a purchase order and approve purchase order are a segregation-of-duties pair: the same person must not do both on one order."
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Requisitions",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/procurement-portal",
+          "afterUrl": "https://www.salisauto.app/procurement-portal/requisitions",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Requisitions Requests raised by branches awaiting procurement action Export New Requisition This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Draft 0 Pending 4 Approved 1 PO Raised 1 Rejected 1 All 7 Search requisitions Procurement requisitions SELECT REQ # REQUESTED BY PRIORITY WHEN ESTIMATED STATUS REQ-0518 Riyadh Main Inventory Urgent 2 hours ago SAR 12,400.00 Pending REQ-0517 Jeddah Branch Workshop High 5 hours ago SAR 28,000.00 Pending REQ-0515 Riyadh North Inventory Medium Yesterday SAR 5,400.00 Pending REQ-0512 Head Office Administration Low 2 days SAR 1,850.00 Pending Showing 1–4 of 4"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/purchase-order",
+        "/procurement-portal/requisitions"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/procurement-portal",
+      "title": "SALIS AUTO",
+      "h1": "Procurement Portal",
+      "text": "Procurement Portal Requisitions, supplier comparison and purchase orders Raise PO Requisitions Pending Approval 0 Requisitions Pending Value SAR 0 Awaiting sign-off Open Orders 0 With suppliers Suppliers 0 On the network Approval Queue Oldest and highest-value requests first Nothing pending No requisitions are waiting for approval right now. Raising a purchase order and approve purchase order are a segregation-of-duties pair: the same person must not do both on one order.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Raise PO",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Requisitions",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Raise PO",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Requisitions",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:10:32.608Z"
+    },
+    {
+      "route": "/call-center",
+      "label": "Call Centerمركز الاتصال",
+      "startedAt": "2026-11-11T15:10:32.609Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Inbound",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/call-center",
+          "error": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main button:visible').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-pressed=\"true\" class=\"relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded font-action font-semibold cursor-pointer transition-colors duration-200 ease-salis focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none borde",
+          "afterUrl": "https://www.salisauto.app/call-center",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Outbound",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/call-center",
+          "error": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main button:visible').nth(1)\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-pressed=\"false\" class=\"relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded font-action font-semibold cursor-pointer transition-colors duration-200 ease-salis focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none borde",
+          "afterUrl": "https://www.salisauto.app/call-center",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Log call",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/call-center",
+          "result": "disabled"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "New customer",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/call-center",
+          "afterUrl": "https://www.salisauto.app/customers",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "Book Appointment",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/call-center",
+          "afterUrl": "https://www.salisauto.app/appointment-calendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "New Job Card",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/call-center",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "View call logs",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/call-center",
+          "afterUrl": "https://www.salisauto.app/call-center/logs",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Call Logs Every call an agent has logged, newest first Calls logged 0 Inbound 0 Outbound 0 Follow-up required 0 All statuses Logged Follow-up required Resolved All directions Inbound Outbound All dispositions Answered No answer Voicemail Busy Wrong number Other Call Logs CODE STARTED DIRECTION PHONE CUSTOMER VEHICLE AGENT DISPOSITION DURATION STATUS FOLLOW-UP DUE No calls logged yet Calls appear here once an agent logs one from the Agent Console."
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/customers",
+        "/appointment-calendar",
+        "/job-cards",
+        "/call-center/logs"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/call-center",
+      "title": "SALIS AUTO",
+      "h1": "Agent Console",
+      "text": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Inbound",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Outbound",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Phone",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Disposition",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "answered",
+          "options": [
+            {
+              "value": "answered",
+              "label": "Answered"
+            },
+            {
+              "value": "no_answer",
+              "label": "No answer"
+            },
+            {
+              "value": "voicemail",
+              "label": "Voicemail"
+            },
+            {
+              "value": "busy",
+              "label": "Busy"
+            },
+            {
+              "value": "wrong_number",
+              "label": "Wrong number"
+            },
+            {
+              "value": "other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "datetime-local",
+          "role": "",
+          "label": "Started",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "2026-11-11T18:10",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "datetime-local",
+          "role": "",
+          "label": "Ended",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Notes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Outcome",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "logged",
+          "options": [
+            {
+              "value": "logged",
+              "label": "Logged"
+            },
+            {
+              "value": "follow_up_required",
+              "label": "Follow-up required"
+            },
+            {
+              "value": "resolved",
+              "label": "Resolved"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Log call",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New customer",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Book Appointment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Job Card",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "View call logs",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Inbound",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Outbound",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Phone",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Disposition",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "answered",
+          "options": [
+            {
+              "value": "answered",
+              "label": "Answered"
+            },
+            {
+              "value": "no_answer",
+              "label": "No answer"
+            },
+            {
+              "value": "voicemail",
+              "label": "Voicemail"
+            },
+            {
+              "value": "busy",
+              "label": "Busy"
+            },
+            {
+              "value": "wrong_number",
+              "label": "Wrong number"
+            },
+            {
+              "value": "other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "datetime-local",
+          "role": "",
+          "label": "Started",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "2026-11-11T18:10",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "datetime-local",
+          "role": "",
+          "label": "Ended",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Notes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Outcome",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "logged",
+          "options": [
+            {
+              "value": "logged",
+              "label": "Logged"
+            },
+            {
+              "value": "follow_up_required",
+              "label": "Follow-up required"
+            },
+            {
+              "value": "resolved",
+              "label": "Resolved"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Log call",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New customer",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Book Appointment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Job Card",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "View call logs",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:10:54.696Z"
+    },
+    {
+      "route": "/call-center/logs",
+      "label": "Call Logsسجل المكالمات",
+      "startedAt": "2026-11-11T15:10:54.698Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/call-center/logs",
+      "title": "SALIS AUTO",
+      "h1": "Call Logs",
+      "text": "Call Logs Every call an agent has logged, newest first Calls logged 0 Inbound 0 Outbound 0 Follow-up required 0 All statuses Logged Follow-up required Resolved All directions Inbound Outbound All dispositions Answered No answer Voicemail Busy Wrong number Other Call Logs CODE STARTED DIRECTION PHONE CUSTOMER VEHICLE AGENT DISPOSITION DURATION STATUS FOLLOW-UP DUE No calls logged yet Calls appear here once an agent logs one from the Agent Console.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search calls...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Status",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "All statuses"
+            },
+            {
+              "value": "logged",
+              "label": "Logged"
+            },
+            {
+              "value": "follow_up_required",
+              "label": "Follow-up required"
+            },
+            {
+              "value": "resolved",
+              "label": "Resolved"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Direction",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "All directions"
+            },
+            {
+              "value": "inbound",
+              "label": "Inbound"
+            },
+            {
+              "value": "outbound",
+              "label": "Outbound"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Disposition",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "All dispositions"
+            },
+            {
+              "value": "answered",
+              "label": "Answered"
+            },
+            {
+              "value": "no_answer",
+              "label": "No answer"
+            },
+            {
+              "value": "voicemail",
+              "label": "Voicemail"
+            },
+            {
+              "value": "busy",
+              "label": "Busy"
+            },
+            {
+              "value": "wrong_number",
+              "label": "Wrong number"
+            },
+            {
+              "value": "other",
+              "label": "Other"
+            }
+          ]
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search calls...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Status",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "All statuses"
+            },
+            {
+              "value": "logged",
+              "label": "Logged"
+            },
+            {
+              "value": "follow_up_required",
+              "label": "Follow-up required"
+            },
+            {
+              "value": "resolved",
+              "label": "Resolved"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Direction",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "All directions"
+            },
+            {
+              "value": "inbound",
+              "label": "Inbound"
+            },
+            {
+              "value": "outbound",
+              "label": "Outbound"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Disposition",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "All dispositions"
+            },
+            {
+              "value": "answered",
+              "label": "Answered"
+            },
+            {
+              "value": "no_answer",
+              "label": "No answer"
+            },
+            {
+              "value": "voicemail",
+              "label": "Voicemail"
+            },
+            {
+              "value": "busy",
+              "label": "Busy"
+            },
+            {
+              "value": "wrong_number",
+              "label": "Wrong number"
+            },
+            {
+              "value": "other",
+              "label": "Other"
+            }
+          ]
+        }
+      ],
+      "finishedAt": "2026-11-11T15:10:57.345Z"
+    },
+    {
+      "route": "/kiosk-check-in",
+      "label": "Kiosk Check-Inكشك الاستقبال",
+      "startedAt": "2026-11-11T15:10:57.346Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Switch language",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/kiosk-check-in",
+          "afterUrl": "https://www.salisauto.app/kiosk-check-in",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Self Check-In SALIS AUTO Workshop عربي 1 Identify 2 Vehicle 3 Service Identify Yourself Enter your phone number or license plate Phone Number or License Plate Find My Vehicle"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Find My Vehicle",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/kiosk-check-in",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/kiosk-check-in",
+      "title": "SALIS AUTO",
+      "h1": "Self Check-In",
+      "text": "Self Check-In SALIS AUTO Workshop عربي 1 Identify 2 Vehicle 3 Service Identify Yourself Enter your phone number or license plate Phone Number or License Plate Find My Vehicle",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Switch language",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "tel",
+          "role": "",
+          "label": "Phone Number",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "License Plate",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Find My Vehicle",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Switch language",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "tel",
+          "role": "",
+          "label": "Phone Number",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "License Plate",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Find My Vehicle",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:10:59.904Z"
+    },
+    {
+      "route": "/super-admin",
+      "label": "Super Adminالمشرف العام",
+      "startedAt": "2026-11-11T15:10:59.905Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/super-admin",
+      "title": "SALIS AUTO",
+      "h1": "Super Admin",
+      "text": "Super Admin المشرف العام — Platform Control Permission Denied Platform administration is limited to the platform operator.",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:11:05.681Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Book",
+      "path": "/customer-portal/booking"
+    },
+    {
+      "label": "Vehicles",
+      "path": "/customer-portal/vehicles"
+    },
+    {
+      "label": "Raise PO",
+      "path": "/purchase-order"
+    },
+    {
+      "label": "Requisitions",
+      "path": "/procurement-portal/requisitions"
+    }
+  ],
+  "blockedRequests": []
+}

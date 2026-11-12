@@ -7,10 +7,10 @@ import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
-import { RepositoryError, useCollection, useCreate, useRecord, type RowOf } from '@/data/useCollection'
+import { useCollection, useCreate, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { NoWritesNotice, asPatch } from './writes'
+import { NoWritesNotice, asPatch, repositoryMessage } from './writes'
 
 /** Customer Feedback — `CustomerFeedback.dc.html` and `.Mobile.dc.html`.
  *
@@ -153,11 +153,11 @@ export function CustomerFeedback() {
       })
       setSubmitted(true)
     } catch (cause) {
-      setError(
-        cause instanceof RepositoryError
-          ? cause.message
-          : t('Your feedback could not be submitted.'),
-      )
+      /* The fixture repository refuses the submit (D1): the message arrives
+       * bilingual, so the refusal reads Arabic in an Arabic session and the
+       * "recorded" panel stays unreachable without a real accepted write
+       * (SAL-04). */
+      setError(repositoryMessage(cause, t, rtl) ?? t('Your feedback could not be submitted.'))
     }
   }
 

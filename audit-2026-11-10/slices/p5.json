@@ -1,0 +1,692 @@
+[
+ {
+  "screen": "F-092",
+  "route": "/technician-portal-time-clock",
+  "capability": "CAP-HR",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-092.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-096",
+  "route": "/technician-portal-attendance",
+  "capability": "CAP-HR",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-096.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-101",
+  "route": "/technician-performance",
+  "capability": "CAP-HR",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-101.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-105",
+  "route": "/technician-app-clock",
+  "capability": "CAP-HR",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-105.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-134",
+  "route": "/productivity-tracker",
+  "capability": "CAP-HR",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-134.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-182",
+  "route": "/compliance-management",
+  "capability": "CAP-GOVERNANCE",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-182.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-186",
+  "route": "/safety-incidents",
+  "capability": "CAP-GOVERNANCE",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-186.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-187",
+  "route": "/environmental-compliance",
+  "capability": "CAP-GOVERNANCE",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-187.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-188",
+  "route": "/iso-quality-management",
+  "capability": "CAP-GOVERNANCE",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-188.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-189",
+  "route": "/equipment-calibration",
+  "capability": "CAP-GOVERNANCE",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-189.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-202",
+  "route": "/emerging-technologies",
+  "capability": "CAP-AI",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-202.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-203",
+  "route": "/next-gen-technologies",
+  "capability": "CAP-AI",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-203.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-239",
+  "route": "/privacy-requests",
+  "capability": "CAP-GOVERNANCE",
+  "domain": "featuremap",
+  "batch": "F",
+  "testFile": "app/tests/component/f-239.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerDetail",
+  "route": "/customer-detail",
+  "capability": "CAP-CUSTOMERS",
+  "domain": "crm",
+  "batch": "G",
+  "testFile": "app/tests/component/d-customerdetail.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerFeedback",
+  "route": "/customer-feedback",
+  "capability": "CAP-CUSTOMERS",
+  "domain": "crm",
+  "batch": "G",
+  "testFile": "app/tests/component/d-customerfeedback.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Customers",
+  "route": "/customers",
+  "capability": "CAP-CUSTOMERS",
+  "domain": "crm",
+  "batch": "G",
+  "testFile": "app/tests/component/d-customers.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-InvoiceCreate",
+  "route": "/invoice-create",
+  "capability": "CAP-BILLING",
+  "domain": "accounting",
+  "batch": "G",
+  "testFile": "app/tests/component/d-invoicecreate.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-InvoiceDetail",
+  "route": "/invoice-detail",
+  "capability": "CAP-BILLING",
+  "domain": "accounting",
+  "batch": "G",
+  "testFile": "app/tests/component/d-invoicedetail.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-InvoicePreview",
+  "route": "/invoice-preview",
+  "capability": "CAP-BILLING",
+  "domain": "accounting",
+  "batch": "G",
+  "testFile": "app/tests/component/d-invoicepreview.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Invoices",
+  "route": "/invoices",
+  "capability": "CAP-BILLING",
+  "domain": "accounting",
+  "batch": "G",
+  "testFile": "app/tests/component/d-invoices.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Payments",
+  "route": "/payments",
+  "capability": "CAP-BILLING",
+  "domain": "accounting",
+  "batch": "G",
+  "testFile": "app/tests/component/d-payments.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Receipts",
+  "route": "/receipts",
+  "capability": "CAP-BILLING",
+  "domain": "accounting",
+  "batch": "G",
+  "testFile": "app/tests/component/d-receipts.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-004",
+  "route": "/customers-list",
+  "capability": "CAP-CUSTOMERS",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-004.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-053",
+  "route": "/refund-management",
+  "capability": "CAP-BILLING",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-053.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-055",
+  "route": "/parts-availability",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-055.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-056",
+  "route": "/parts-auto-reorder",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-056.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-059",
+  "route": "/smart-inventory-forecasting",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-059.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-060",
+  "route": "/automated-reordering",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-060.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-061",
+  "route": "/spare-parts",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-061.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-062",
+  "route": "/barcode-scanner",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-062.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-064",
+  "route": "/interactive-3-d-parts",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-064.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-066",
+  "route": "/dynamic-pricing",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-066.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-067",
+  "route": "/intelligent-price-optimizer",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-067.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-068",
+  "route": "/suppliers",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-068.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-069",
+  "route": "/purchase-orders",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-069.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-079",
+  "route": "/purchase-agent-dashboard",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-079.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-080",
+  "route": "/purchase-agent-tasks",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-080.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-083",
+  "route": "/purchase-agent-delivery",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-083.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-084",
+  "route": "/purchase-agent-orders",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-084.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-085",
+  "route": "/purchase-agent-suppliers",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-085.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-086",
+  "route": "/purchase-agent-inventory",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-086.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-088",
+  "route": "/purchase-agent-tracking",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-088.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-089",
+  "route": "/purchase-agent-reports",
+  "capability": "CAP-PROCUREMENT",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-089.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-152",
+  "route": "/accounts-receivable",
+  "capability": "CAP-BILLING",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-152.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-166",
+  "route": "/sales-management",
+  "capability": "CAP-BILLING",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-166.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-232",
+  "route": "/tools",
+  "capability": "CAP-INVENTORY",
+  "domain": "featuremap",
+  "batch": "G",
+  "testFile": "app/tests/component/f-232.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ }
+]

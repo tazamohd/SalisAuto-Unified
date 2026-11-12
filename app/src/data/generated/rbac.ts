@@ -1161,6 +1161,15 @@ export const RBAC_UNGATED: readonly string[] = [
 // and disabled by each row's server-reported standing. `customer` holds
 // `invoices:v` but is self-scoped, so canScreen confines it to its portal —
 // and the server's r_self deny would give it an empty list regardless.
+//
+// "Supplier-Bill-Detail": "accounting" is hand-applied the same way, and for
+// the same reason: the screen is the bill itself — its invoice lines, the
+// journal items it posted and the order behind it — and every one of those
+// reads is an `accounting` read (the bill through `supplierBills`, the ledger
+// through GET /accounting/journal-items, the order's lines through
+// GET /accounting/supplier-bills/:id/lines), all three gated on
+// `accounting:v`. Gating it on the same module means the roles without it
+// cannot open a screen whose every read would answer 403.
 // ── end pack S ──
 // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
 // `server/src/routes/customer-notification-preferences.ts`, which requires
@@ -1542,7 +1551,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Native.iOS": "portalcustomer",
   "Native.Android": "portalcustomer",
   "Fuel-Log": "vehicles",
-  "Vehicle-Cost-Report": "accounting"
+  "Vehicle-Cost-Report": "accounting",
+  "Supplier-Bill-Detail": "accounting"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Sales Guide (BLK-013). The org's own playbook (`salesPlaybookEntries`).
@@ -8,8 +8,10 @@ import { renderWithProviders } from '../helpers/render'
  *  drafts, marked as such. No win rate, conversion or score appears anywhere —
  *  nothing records which advice closed which sale. */
 
-type Writable = Record<CollectionKey, { create: (input: unknown) => Promise<unknown>; list: (...args: unknown[]) => Promise<unknown> }>
-const seed = (patch: Record<string, unknown>) => (repository as unknown as Writable).salesPlaybookEntries.create(patch)
+type Writable = Record<CollectionKey, { list: (...args: unknown[]) => Promise<unknown> }>
+/* The fixture collection refuses writes, so tests arrange entries through the
+ * test-only `seedFixtureRows` side door instead. */
+const seed = (patch: Record<string, unknown>) => seedFixtureRows(repository.salesPlaybookEntries, [patch as never])
 
 describe('SalesGuide', () => {
   it('shows the empty state', async () => {
@@ -19,8 +21,8 @@ describe('SalesGuide', () => {
   })
 
   it('shows a reader published entries only, and an editor drafts too', async () => {
-    await seed({ title: 'Answer the price objection', category: 'objection', body: 'Split safety-critical from can-wait.', locale: 'en', position: 1, published: true, publishedAt: '2026-09-01T00:00:00.000Z' })
-    await seed({ title: 'Unfinished closing script', category: 'closing', body: 'Draft text.', locale: 'en', position: 2, published: false, publishedAt: null })
+    seed({ title: 'Answer the price objection', category: 'objection', body: 'Split safety-critical from can-wait.', locale: 'en', position: 1, published: true, publishedAt: '2026-09-01T00:00:00.000Z' })
+    seed({ title: 'Unfinished closing script', category: 'closing', body: 'Draft text.', locale: 'en', position: 2, published: false, publishedAt: null })
 
     const { SalesGuide } = await import('@/screens/integrations/SalesGuide')
     const reader = renderWithProviders(<SalesGuide />, { role: 'superadmin' })

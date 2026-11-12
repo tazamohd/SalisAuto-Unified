@@ -10,6 +10,45 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 /** Brand-safe chart palette — the five `--chart-*` tokens, no green or red. */
 export const CHART_COLORS = ['var(--salis-blue)', 'var(--salis-blue-bright)', 'var(--chart-3)', 'var(--text-muted)', 'var(--salis-orange)']
 
+/** Compact inline trend. Values are measurements supplied by the caller; an
+ *  empty series renders nothing rather than inventing a plausible shape. */
+export function Sparkline({
+  values,
+  kind = 'line',
+  width = 120,
+  height = 36,
+  stroke = 'var(--salis-blue)',
+  label,
+}: {
+  values: readonly number[]
+  kind?: 'line' | 'area'
+  width?: number
+  height?: number
+  stroke?: string
+  label: string
+}) {
+  const { t } = usePreferences()
+  if (values.length < 2 || values.some((value) => !Number.isFinite(value))) return null
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const range = max - min || 1
+  const inset = 2
+  const points = values.map((value, index) => {
+    const x = inset + (index / (values.length - 1)) * (width - inset * 2)
+    const y = inset + ((max - value) / range) * (height - inset * 2)
+    return `${x.toFixed(2)},${y.toFixed(2)}`
+  })
+  const line = `M ${points.join(' L ')}`
+  const area = `${line} L ${(width - inset).toFixed(2)},${height - inset} L ${inset},${height - inset} Z`
+
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t(label)}>
+      {kind === 'area' ? <path d={area} fill={stroke} opacity={0.14} /> : null}
+      <path d={line} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 /** Horizontal bar chart. Simple enough to draw inline; avoids pulling a chart
  *  library in for what the design draws as plain bars. */
 export function BarList({

@@ -1,0 +1,271 @@
+{
+  "generatedAt": "2026-11-11T15:17:08.173Z",
+  "results": [
+    {
+      "route": "/technicians",
+      "label": "Techniciansالفنيون",
+      "startedAt": "2026-11-11T15:17:02.445Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Add Technician",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technicians",
+          "afterUrl": "https://www.salisauto.app/technicians",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Technicians Add Technician Technician records NAME SPECIALTY ACTIVE JOBS RATING Yousef Al-Otaibi Engine & Diagnostics 5 4.9 Bandar Al-Qahtani Body & Paint 3 4.7 Faisal Al-Harbi Electrical 4 4.8 Nasser Al-Dosari Tires & Suspension 2 4.6"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "Add Technician",
+          "text": "Add Technician This build reads demo data. Saving needs the API — set VITE_API_URL. Technician Name * Specialization Skill area, e.g. Engine, Electrical, Body. Phone Email Add Technician Cancel Add Technician",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Technician Name *SpecializationSkill area, e.g. Engine, Electrical, Body.PhoneEmailAdd Technician",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Technician Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Specialization",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "tel",
+              "role": "",
+              "label": "Phone",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "email",
+              "role": "",
+              "label": "Email",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Add Technician",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Add Technician",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Add Technician",
+          "emptyValidation": [
+            "Check the highlighted fields1 fields need attention before this form can be saved.Technician Name",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r0:-name",
+              "label": "Technician Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410209550"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "specialty",
+              "id": ":r0:-specialty",
+              "label": "Specialization",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "tel",
+              "name": "phone",
+              "id": ":r0:-phone",
+              "label": "Phone",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "+966500000000"
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "email",
+              "id": ":r0:-email",
+              "label": "Email",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "qa.audit.1794410209550@example.com"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/technicians",
+            "alerts": [],
+            "dialogVisible": false,
+            "changed": true,
+            "text": "Technicians Add Technician Technician records NAME SPECIALTY ACTIVE JOBS RATING QA Audit 1794410209550 QA Audit Yousef Al-Otaibi Engine & Diagnostics 5 4.9 Bandar Al-Qahtani Body & Paint 3 4.7 Faisal Al-Harbi Electrical 4 4.8 Nasser Al-Dosari Tires & Suspension 2 4.6"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/technicians",
+      "title": "SALIS AUTO",
+      "h1": "Technicians",
+      "text": "Technicians Add Technician Technician records NAME SPECIALTY ACTIVE JOBS RATING Yousef Al-Otaibi Engine & Diagnostics 5 4.9 Bandar Al-Qahtani Body & Paint 3 4.7 Faisal Al-Harbi Electrical 4 4.8 Nasser Al-Dosari Tires & Suspension 2 4.6",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Add Technician",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Add Technician",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:17:08.173Z"
+    }
+  ],
+  "extraRoutes": [],
+  "blockedRequests": []
+}

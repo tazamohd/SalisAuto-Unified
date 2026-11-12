@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Document Management (BLK-013). Reads `documents`; uploads and downloads go
@@ -19,8 +19,12 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-type Writable = Record<CollectionKey, { create: (input: unknown) => Promise<unknown>; list: (...args: unknown[]) => Promise<unknown> }>
-const seed = (patch: Record<string, unknown>) => (repository as unknown as Writable).documents.create(patch)
+type Writable = Record<CollectionKey, { list: (...args: unknown[]) => Promise<unknown> }>
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+type Seedable = Record<CollectionKey, Collection<Record<string, unknown>>>
+const seed = (patch: Record<string, unknown>) =>
+  seedFixtureRows((repository as unknown as Seedable).documents, [patch])[0]
 
 beforeEach(() => {
   live.api = null
@@ -36,7 +40,7 @@ describe('DocumentManagement', () => {
   })
 
   it('lists a real document with its size and link, and never a storage path', async () => {
-    await seed({
+    seed({
       title: 'Istimara scan',
       category: 'registration',
       entityType: 'vehicle',

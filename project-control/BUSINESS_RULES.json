@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 117,
+    "rules": 119,
     "guards": 25,
     "calculations": 3,
-    "constants": 15
+    "constants": 16
   },
   "rules": [
     {
@@ -269,6 +269,28 @@
       "evidence": "packages/contract/src/rules/inventory.ts"
     },
     {
+      "id": "BR-INVENTORY-STOCK_ACCOUNT",
+      "name": "STOCK_ACCOUNT",
+      "domain": "inventory",
+      "kind": "CONSTANT",
+      "statement": "The accounts a stock movement posts to, by the code the seeded chart uses. Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so the posting lands on accounts an organization already has rather than on ones it has to be given first. `5000` is the chart's \"Cost of Services\" and is the only cost-of-sales account the chart carries: parts consumed on a job are cost of sales, and a chart without a second cost account has one home for it.",
+      "section": "§Inventory",
+      "value": "{",
+      "enforcedIn": "packages/contract/src/rules/inventory.ts",
+      "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
+      "id": "BR-INVENTORY-stockMovementPosting",
+      "name": "stockMovementPosting",
+      "domain": "inventory",
+      "kind": "HELPER",
+      "statement": "What a stock movement does to the chart of accounts. A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds has to move an asset and something else by the same amount. Without this rule the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing, which is the failure this function exists to remove. Returns null when the movement posts nothing: - A transfer. The stock leaves one branch and arrives at another inside the same organization, so the organization's inventory does not change and an entry would only move value between two of its own rows. - A movement whose value is unknown. An unknown cost is not a zero cost: a zero-valued entry would leave the books looking right and the stock wrong, and the caller is told why instead.",
+      "section": "§Inventory",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/inventory.ts",
+      "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
       "id": "BR-JOB-TIMER-elapsedWholeMinutes",
       "name": "elapsedWholeMinutes",
       "domain": "job-timer",
@@ -495,7 +517,7 @@
         "A cancelled invoice cannot take a payment.",
         "A fully credited invoice cannot take a payment.",
         "An invoice must be issued before it can take a payment.",
-        "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared."
+        "This invoice is already paid in full."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"

@@ -3198,4 +3198,87 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "…خلال آخر (أشهر)",
   "Segment members":
     "أعضاء الشريحة",
+
+  /* ── The ledger behind a document: a customer invoice's and a supplier
+   * bill's "Journal Items" tab, and a bill's "Invoice Lines" tab ── */
+  "A draft posts nothing. The ledger hears about a document when it is issued, posted or paid.":
+    "المسودة لا تُرحَّل شيئًا. لا يعرف الدفتر بالستند إلا عند إصداره أو ترحيله أو سداده.",
+  "A supplier bill holds the net, the VAT and the gross. The lines come from the purchase order it was raised against, and this bill has none.":
+    "فاتورة المورد تحمل الصافي وقيمة الضريبة والمجموع. البنود تأتي من أمر الشراء الذي رُفعت الفاتورة مقابله، وهذه الفاتورة بلا أمر شراء.",
+  "Couldn't load the bill lines":
+    "تعذّر تحميل بنود الفاتورة",
+  "Couldn't load the journal items":
+    "تعذّر تحميل قيود اليومية",
+  "Couldn't load the payments":
+    "تعذّر تحميل المدفوعات",
+  "Couldn't load this bill":
+    "تعذّر تحميل هذه الفاتورة",
+  "Expected date":
+    "تاريخ التسليم المتوقع",
+  "Invoice Lines":
+    "بنود الفاتورة",
+  "Invoice tabs":
+    "تبويبات الفاتورة",
+  "Journal Items":
+    "قيود اليومية",
+  "Journal items":
+    "قيود اليومية",
+  "Loading the bill...":
+    "جارٍ تحميل الفاتورة...",
+  "Loading the journal items...":
+    "جارٍ تحميل قيود اليومية...",
+  "Nothing has been paid against this bill yet.":
+    "لم يُدفع أي مبلغ على هذه الفاتورة بعد.",
+  "Nothing has been posted to the ledger for this document":
+    "لم يُرحَّل شيء إلى الدفتر لهذا السند",
+  "Nothing to show yet":
+    "لا يوجد شيء لعرضه بعد",
+  "No lines on this entry":
+    "لا توجد بنود في هذا القيد",
+  "Other Information":
+    "معلومات أخرى",
+  "Purchase order products":
+    "منتجات أمر الشراء",
+  "Record the bill against the order it settles so the receipt and the bill can be read together.":
+    "سجّل الفاتورة مقابل أمر الشراء الذي تخصمه ليُقرأ الاستلام والفاتورة معًا.",
+  "Supplier bill lines":
+    "بنود فاتورة المورد",
+  "Supplier bill not found":
+    "فاتورة المورد غير موجودة",
+  "The bill’s figure is the bill; the difference is reported, not reconciled here.":
+    "رقم الفاتورة هو الفاتورة؛ الفرق يُبلَّغ عنه ولا يُسوّى هنا.",
+  "The entry was posted with no lines to show.":
+    "رُحِّل القيد دون بنود لعرضها.",
+  "The goods receipts on the linked order already put":
+    "استلامات البضاعة على أمر الشراء المرتبط قد أدخلت بالفعل",
+  "The journal items are on the server":
+    "قيود اليومية على الخادم",
+  "The ledger is read from the API. Set VITE_API_URL to see what a document posted.":
+    "يُقرأ الدفتر من واجهة API. عيّن VITE_API_URL لتظهر قيود ما رحّله السند.",
+  "The order records no lines.":
+    "لا يسجّل أمر الشراء أي بنود.",
+  "The order’s lines total":
+    "بنود أمر الشراء totaled",
+  "These are the lines of the purchase order this bill was raised against. The supplier’s own line detail is not recorded.":
+    "هذه هي بنود أمر الشراء الذي رُفعت هذه الفاتورة مقابله. تفاصيل بنود المورد نفسه غير مسجّلة.",
+  "This bill is not linked to a purchase order":
+    "هذه الفاتورة غير مرتبطة بأمر شراء",
+  "This bill records no line detail":
+    "لا تسجّل هذه الفاتورة تفاصيل البنود",
+  "This document has no id to read the ledger with.":
+    "لا يوجد لهذا السند مُعرّف يُقرأ به الدفتر.",
+  "This order has no products":
+    "لا يحتوي أمر الشراء هذا على منتجات",
+  "Untaxed Amount":
+    "المبلغ قبل الضريبة",
+  "Untaxed amount":
+    "المبلغ قبل الضريبة",
+  "VAT Taxes":
+    "ضريبة القيمة المضافة",
+  "Your role cannot read the ledger, so the journal items are not shown.":
+    "لا يمكن لدورك قراءة الدفتر، لذا لا تُعرض قيود اليومية.",
+  "but the bill holds an untaxed amount of":
+    "لكن الفاتورة تحمل مبلغًا قبل الضريبة قدره",
+  "into accounts payable, so posting this bill clears that accrual instead of crediting payables twice.":
+    "في حسابات الموردين الدائنين، لذا ترحيل هذه الفاتورة يُسدِّد ذلك الاستحقاق بدل أن يقيّد الدائنين مرتين.",
 }

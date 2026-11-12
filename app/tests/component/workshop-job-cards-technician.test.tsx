@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { JobCards } from '@/screens/workshop/JobCards'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Who is on the job, in the list.
@@ -9,20 +9,23 @@ import { renderWithProviders } from '../helpers/render'
  *  The Workshop Flow canvas's board carries a Technician column and the job
  *  card has carried `assignedTechId` all along — the list simply never read
  *  it, so finding out whether anyone was on a card meant opening it. */
-async function seed(key: CollectionKey, row: Record<string, unknown>): Promise<{ _id: string }> {
-  return (
-    repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<{ _id: string }> }>
-  )[key].create(row)
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+function seed(key: CollectionKey, row: Record<string, unknown>): { _id: string } {
+  return seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
+    [row],
+  )[0] as { _id: string }
 }
 
 describe('the job card list’s technician', () => {
   it('names the technician a card is assigned to, and says so when none is', async () => {
-    const tech = await seed('technicians', {
+    const tech = seed('technicians', {
       name: 'Saeed Al-Zahrani',
       specialty: 'Brakes',
       status: 'available',
     })
-    await seed('jobs', {
+    seed('jobs', {
       id: 'JC-TECH-01',
       cust: 'Ahmed Al-Rashid',
       veh: 'Toyota Camry 2022',

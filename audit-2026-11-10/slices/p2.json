@@ -1,0 +1,452 @@
+[
+ {
+  "screen": "F-156",
+  "route": "/capital-management",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-156.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-157",
+  "route": "/assets-management",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-157.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-158",
+  "route": "/liabilities-management",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-158.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-159",
+  "route": "/equity-management",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-159.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-160",
+  "route": "/retained-earnings",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-160.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-162",
+  "route": "/loss-account",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-162.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-163",
+  "route": "/partners-current-account",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-163.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-164",
+  "route": "/expense-tracking",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-164.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-168",
+  "route": "/financial-settings",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-168.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-170",
+  "route": "/contract-management",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-170.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-171",
+  "route": "/insurance-claims",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-171.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-183",
+  "route": "/zatca-settings",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-183.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-184",
+  "route": "/vat-settings",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-184.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-185",
+  "route": "/zakat-settings",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-185.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-238",
+  "route": "/vehicle-cost-report",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-238.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AdvancedSettings",
+  "route": "/advanced-settings",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-advancedsettings.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Backup",
+  "route": "/backup",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-backup.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Branches",
+  "route": "/branches",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-branches.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ForcePasswordChange",
+  "route": "/force-password-change",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-forcepasswordchange.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-GlobalSearch",
+  "route": "/global-search",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-globalsearch.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Integrations",
+  "route": "/integrations",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-integrations.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Organizations",
+  "route": "/organizations",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-organizations.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Profile",
+  "route": "/profile",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-profile.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Settings",
+  "route": "/settings",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-settings.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Subscription",
+  "route": "/subscription",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-subscription.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-SuperAdmin",
+  "route": "/super-admin",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-superadmin.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Templates",
+  "route": "/templates",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-templates.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-UsersTeams",
+  "route": "/users-teams",
+  "capability": "CAP-PLATFORM",
+  "domain": "admin",
+  "batch": "C",
+  "testFile": "app/tests/component/d-usersteams.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-001",
+  "route": "/dashboard-home",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-001.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-002",
+  "route": "/welcome-page",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-002.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ }
+]

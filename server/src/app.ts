@@ -119,6 +119,9 @@ import { registerImpersonationRoutes } from './routes/platform-impersonation'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
 /* ── end pack S ── */
+/* ── The ledger behind a document: the "Journal Items" tab ── */
+import { registerJournalItemsRoutes } from './routes/journal-items'
+/* ── end ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
@@ -1157,6 +1160,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack S: accounts payable & refunds ── */
       registerPayablesRoutes(api, { db: deps.db })
       /* ── end pack S ── */
+      /* The ledger behind a document — a customer invoice's or a supplier
+       * bill's journal items, with the lines that make them up. */
+      registerJournalItemsRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {

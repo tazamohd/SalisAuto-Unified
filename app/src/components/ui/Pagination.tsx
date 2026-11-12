@@ -25,9 +25,10 @@ export function Pagination({ page, pageSize, total, totalIsLowerBound, onPageCha
   return (
     <nav
       aria-label={t('Pagination')}
+      data-testid="data-table-pagination"
       className={cn('flex items-center justify-between gap-4', className)}
     >
-      <span className="text-xs text-muted">
+      <span data-testid="data-table-summary" className="text-xs text-muted">
         {total > 0
           ? `${from}–${to} ${t('of')} ${total}${totalIsLowerBound ? '+' : ''}`
           : t('No results')}

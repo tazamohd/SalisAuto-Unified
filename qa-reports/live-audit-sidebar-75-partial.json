@@ -1,0 +1,354 @@
+{
+  "generatedAt": "2026-11-11T15:08:58.369Z",
+  "results": [
+    {
+      "route": "/prompt-library",
+      "label": "Prompt Libraryمكتبة الأوامر",
+      "startedAt": "2026-11-11T15:08:43.551Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/prompt-library",
+      "title": "SALIS AUTO",
+      "h1": "Prompt Library",
+      "text": "Prompt Library مكتبة الأوامر — AI Platform This screen needs the live API AI features read and write through the SALIS AUTO API. This build has no API configured, so nothing is shown rather than invented results.",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:08:44.855Z"
+    },
+    {
+      "route": "/knowledge-base",
+      "label": "Knowledge Baseقاعدة المعرفة",
+      "startedAt": "2026-11-11T15:08:44.856Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Add Article",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/knowledge-base",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/knowledge-base",
+      "title": "SALIS AUTO",
+      "h1": "Knowledge Base",
+      "text": "Knowledge Base قاعدة المعرفة — AI Platform Add Article Brakes 1 procedures Engine 1 procedures HVAC 1 procedures Electrical 1 procedures Drivetrain 1 procedures EV / Hybrid 1 procedures Recent Articles Front brake pad & rotor replacement Brakes · Toyota Camry 2018-2024 1,204 TSB Timing chain inspection & tensioner Engine · Nissan Patrol 2015-2022 642 A/C compressor clutch diagnosis HVAC · Hyundai Sonata 2019-2023 487 TSB CAN bus fault tracing Electrical · All makes · J2534 918 Automatic transmission fluid service Drivetrain · Ford F-150 2018-2023 733 EV high-voltage battery isolation EV / Hybrid · Hybrid & EV · all 356 TSB",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search articles...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Add Article",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search articles...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Add Article",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:08:46.774Z"
+    },
+    {
+      "route": "/workflow-builder",
+      "label": "Workflow Builderمنشئ سير العمل",
+      "startedAt": "2026-11-11T15:08:46.776Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New Workflow",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/workflow-builder",
+          "afterUrl": "https://www.salisauto.app/workflow-builder",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Workflow Builder منشئ سير العمل — AI Platform New Workflow Workflows TITLE STATUS RUNS DESCRIPTION No workflows defined yet Workflows appear here once one is defined."
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Delete draft",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/workflow-builder",
+          "afterUrl": "https://www.salisauto.app/workflow-builder",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Workflow Builder منشئ سير العمل — AI Platform New Workflow Workflows TITLE STATUS RUNS DESCRIPTION No workflows defined yet Workflows appear here once one is defined."
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New Workflow",
+          "text": "New Workflow Name Description Steps (comma-separated) A draft is saved on this device and survives a reload. Executing a workflow needs the API. Cancel Save draft",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Name",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Description",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Steps (comma-separated)",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Save draft",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Save draft",
+          "emptyProbeError": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').last().locator('button[type=\"submit\"], input[type=\"submit\"], button').filter({ hasText: /Submit|Save|Create|Add|Register|Send|Log call|Sign In|New Job Card|Book|Raise|Assign|Release|Complete|Request|Post|Receiv",
+          "emptyValidation": [],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": "",
+              "label": "Name",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794409716797"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": "",
+              "label": "Description",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": "",
+              "label": "Steps (comma-separated)",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/workflow-builder",
+            "alerts": [],
+            "dialogVisible": false,
+            "changed": true,
+            "text": "Workflow Builder منشئ سير العمل — AI Platform New Workflow Saved drafts Drafts are saved on this device. Running a workflow needs the API. QA Audit 1794409716797 QA Audit Draft QA Audit Saved 2026-11-11 Workflows TITLE STATUS RUNS DESCRIPTION No workflows defined yet Workflows appear here once one is defined."
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/workflow-builder",
+      "title": "SALIS AUTO",
+      "h1": "Workflow Builder",
+      "text": "Workflow Builder منشئ سير العمل — AI Platform New Workflow Workflows TITLE STATUS RUNS DESCRIPTION No workflows defined yet Workflows appear here once one is defined.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Workflow",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Workflow",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:08:55.891Z"
+    },
+    {
+      "route": "/agent-dashboard",
+      "label": "Agent Dashboardلوحة الوكلاء",
+      "startedAt": "2026-11-11T15:08:55.892Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/agent-dashboard",
+      "title": "SALIS AUTO",
+      "h1": "Agent Dashboard",
+      "text": "Agent Dashboard AI agent runtime and throughput Active Agents 4 of 6 Tasks Handled 3,422 All time Avg Success Rate 94% Across agents Paused 1 Needs attention Agents Throughput by agent Service Advisor Bot 1,284 Parts Reorder Agent 412 Invoice Auditor 856 Scheduling Optimizer 230 Follow-up Writer 640 Report Generator 0",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:08:57.052Z"
+    },
+    {
+      "route": "/agent-registry",
+      "label": "Agent Registryسجل الوكلاء",
+      "startedAt": "2026-11-11T15:08:57.053Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/agent-registry",
+      "title": "SALIS AUTO",
+      "h1": "Agent Registry",
+      "text": "Agent Registry Deployed AI agents and their runtime status Deployed AI agents AGENT ROLE MODEL TASKS SUCCESS RATE STATUS Service Advisor Bot Customer Intake Claude Sonnet 4.5 1,284 96% Active Parts Reorder Agent Inventory Automation Claude Haiku 4 412 99% Active Invoice Auditor Finance QA Claude Sonnet 4.5 856 94% Active Scheduling Optimizer Workshop Planning Claude Sonnet 4.5 230 91% Paused Follow-up Writer CRM Outreach Claude Haiku 4 640 88% Active Report Generator Analytics Claude Opus 4 0 — Draft",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:08:58.369Z"
+    }
+  ],
+  "extraRoutes": [],
+  "blockedRequests": []
+}

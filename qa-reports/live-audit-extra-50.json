@@ -1,0 +1,959 @@
+{
+  "generatedAt": "2026-11-11T15:28:50.983Z",
+  "base": "https://www.salisauto.app",
+  "mode": "extra",
+  "start": 50,
+  "limit": 5,
+  "routeCount": 5,
+  "summary": {
+    "completed": 1,
+    "buttons": 2,
+    "forms": 1,
+    "errors": 87,
+    "failed": 4
+  },
+  "results": [
+    {
+      "route": "/public-portal/support",
+      "label": "/public-portal/support",
+      "startedAt": "2026-11-11T15:27:15.967Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/contact"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/support",
+      "title": "SALIS AUTO",
+      "h1": "Help & Support",
+      "text": "Help & Support We're here to help Live Chat Chat with our support team in real-time Call Us Speak to a specialist directly Email Send us a detailed message",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Live ChatChat with our support team in real-time",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Call UsSpeak to a specialist directly",
+          "href": "tel:+966112345678",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "EmailSend us a detailed message",
+          "href": "mailto:info@salisauto.sa",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Live ChatChat with our support team in real-time",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        },
+        {
+          "text": "Call UsSpeak to a specialist directly",
+          "href": "tel:+966112345678"
+        },
+        {
+          "text": "EmailSend us a detailed message",
+          "href": "mailto:info@salisauto.sa"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Live ChatChat with our support team in real-time",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Call UsSpeak to a specialist directly",
+          "href": "tel:+966112345678",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "EmailSend us a detailed message",
+          "href": "mailto:info@salisauto.sa",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:27:31.448Z"
+    },
+    {
+      "route": "/purchase-order",
+      "label": "Raise PO",
+      "startedAt": "2026-11-11T15:27:31.449Z",
+      "status": "failed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Order",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/purchase-order",
+          "afterUrl": "https://www.salisauto.app/purchase-order",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Back to Inventory Create Purchase Order The order number is assigned by the server when the order is saved. 2 items below reorder level This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Supplier Supplier * Choose a supplier... Order Date 2026-11-11 Expected Delivery * Stock Alert Brake Pads (Front) BP-FR-220 18 / 25 Order Spark Plug Set SP-SET-04 12 / 20 Order Order Items Add Item Purchase order line items PART NAME SKU CURRENT ORDER QTY UNIT COST TOTAL ACTIONS Brake Pads (Front) BP-FR-220 18 7 SAR 310.00 SAR 2,170.00 Edit Remove Subtotal SAR 2,170.00 VAT (15%) SAR 325.50 Total SAR 2,495.50 A preview — the server computes the order total and re-checks"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Add Item",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/purchase-order",
+          "afterUrl": "https://www.salisauto.app/purchase-order",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Back to Inventory Create Purchase Order The order number is assigned by the server when the order is saved. 2 items below reorder level This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Supplier Supplier * Choose a supplier... Order Date 2026-11-11 Expected Delivery * Stock Alert Brake Pads (Front) BP-FR-220 18 / 25 Order Spark Plug Set SP-SET-04 12 / 20 Order Order Items Add Item Purchase order line items PART NAME SKU CURRENT ORDER QTY UNIT COST TOTAL ACTIONS Brake Pads (Front) BP-FR-220 18 7 SAR 310.00 SAR 2,170.00 Edit Remove Subtotal SAR 2,170.00 VAT (15%) SAR 325.50 Total SAR 2,495.50 A preview — the server computes the order total and re-checks"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T15:27:41.408Z"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "Add Item",
+          "text": "Add Item Order lines carry the quantity and the agreed unit cost. VAT is added on the order total. Part Not from the catalogue Oil Filter (Toyota) — OF-TY-118 Brake Pads (Front) — BP-FR-220 Air Filter (Universal) — AF-UN-002 Spark Plug Set — SP-SET-04 Description * Order Qty * Whole units only. Unit Cost * SAR * Required fields Cancel Add Item",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "PartNot from the catalogueOil Filter (Toyota) — OF-TY-118Brake Pads (Front) — BP-FR-220Air Filter (Universal) — AF-UN-002Spark Plug Set — SP-SET-04Description *Order Qty *Whole units only.Unit Cost *SAR* Required fieldsCancelAdd Item",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Part",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Not from the catalogue"
+                },
+                {
+                  "value": "OF-TY-118",
+                  "label": "Oil Filter (Toyota) — OF-TY-118"
+                },
+                {
+                  "value": "BP-FR-220",
+                  "label": "Brake Pads (Front) — BP-FR-220"
+                },
+                {
+                  "value": "AF-UN-002",
+                  "label": "Air Filter (Universal) — AF-UN-002"
+                },
+                {
+                  "value": "SP-SET-04",
+                  "label": "Spark Plug Set — SP-SET-04"
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Description *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Order Qty *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Unit Cost *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Add Item",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Add Item",
+          "emptyValidation": [
+            "Check the highlighted fields3 fields need attention before this form can be saved.DescriptionOrder QtyUnit Cost",
+            "",
+            "",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "",
+              "id": ":r1:-partSku",
+              "label": "Part",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "OF-TY-118",
+                "label": "Oil Filter (Toyota) — OF-TY-118",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "description",
+              "id": ":r1:-description",
+              "label": "Description *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "qty",
+              "id": ":r1:-qty",
+              "label": "Order Qty *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "10"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "unitCost",
+              "id": ":r1:-unitCost",
+              "label": "Unit Cost *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/purchase-order",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Unit Cost"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Back to Inventory Create Purchase Order The order number is assigned by the server when the order is saved. 2 items below reorder level This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Supplier Supplier * Choose a supplier... Order Date 2026-11-11 Expected Delivery * Stock Alert Brake Pads (Front) BP-FR-220 18 / 25 Order Spark Plug Set SP-SET-04 12 / 20 Order Order Items Add Item Purchase order line items PART NAME SKU CURRENT ORDER QTY UNIT COST TOTAL ACTIONS Brake Pads (Front) BP-FR-220 18 7 SAR 310.00 SAR 2,170.00 Edit Remove Subtotal SAR 2,170.00 VAT (15%) SAR 325.50 Total SAR 2,495.50 A preview — the server computes the order total and re-checks it against the ceiling. Raising and approving are a segregation-of-duties pair — whoever raises this order cannot also approve it. The server enforces both. Save Draft Raise Order Saving is disabled: this build has no API to carry the order. Approval & Receiving Approving and receiving need purchase orders on the server. This build is reading design fixtures, which hold none — so there is nothing to approve or receive against here."
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/inventory"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/purchase-order",
+      "title": "SALIS AUTO",
+      "h1": "Create Purchase Order",
+      "text": "Back to Inventory Create Purchase Order The order number is assigned by the server when the order is saved. 2 items below reorder level This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Supplier Supplier * Choose a supplier... Order Date 2026-11-11 Expected Delivery * Stock Alert Brake Pads (Front) BP-FR-220 18 / 25 Order Spark Plug Set SP-SET-04 12 / 20 Order Order Items Add Item Purchase order line items PART NAME SKU CURRENT ORDER QTY UNIT COST TOTAL ACTIONS No items on this order Add items from the catalogue or order directly from the stock alert list. Subtotal SAR 0.00 VAT (15%) SAR 0.00 Total SAR 0.00 A preview — the server computes the order total and re-checks it against the ceiling. Raising and approving are a segregation-of-duties pair — whoever raises this order cannot also approve it. The server enforces both. Save Draft Raise Order Saving is disabled: this build has no API to carry the order. Approval & Receiving Approving and receiving need purchase orders on the server. This build is reading design fixtures, which hold none — so there is nothing to approve or receive against here.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Back to Inventory",
+          "href": "/inventory",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "SupplierSupplier *Choose a supplier...Order Date2026-11-11Expected Delivery *Stock AlertBrake Pads (Front)BP-FR-22018 / 25OrderSpark Plug SetSP-SET-0412 / 20OrderOrder ItemsAdd ItemPurchase order line itemsPart NameSKUCurrentOrder QtyUnit CostTotalActionsNo items on this orderAdd items from the cata",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Supplier",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Choose a supplier..."
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "Expected Delivery *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Order",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Order",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Add Item",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Save Draft",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Raise Order",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Back to Inventory",
+          "href": "https://www.salisauto.app/inventory"
+        }
+      ],
+      "fatal": "page.goto: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://www.salisauto.app/purchase-order\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at auditDialog (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:227:16)\n    at async file:///C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/qa-reports/full-site-audit.mjs:328:38",
+      "finishedAt": "2026-11-11T15:27:46.396Z"
+    },
+    {
+      "route": "/register",
+      "label": "/register",
+      "startedAt": "2026-11-11T15:27:46.426Z",
+      "status": "failed",
+      "interactions": [
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T15:27:46.448Z"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/AuthLayout-nFb_kTMy.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/auth-extra-CdppIZli.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "TypeError: Failed to fetch dynamically imported module: https://www.salisauto.app/assets/auth-extra-CdppIZli.js"
+        }
+      ],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/register",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "",
+      "fatal": "locator.evaluate: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main')\u001b[22m\n\n    at describeControls (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:90:15)\n    at C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:271:29",
+      "finishedAt": "2026-11-11T15:28:20.070Z"
+    },
+    {
+      "route": "/staff-directory",
+      "label": "Staff DirectoryEmployees, departments and status",
+      "startedAt": "2026-11-11T15:28:20.071Z",
+      "status": "failed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/hr-BASxMrOf.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/EndpointRef-DeqFsc52.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/bits-ZsOAjXFW.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/PageHeader-Dz2JQWRx.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/Textarea-C_lhQB9n.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/TechnicianFormModal-LzXxWlW0.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/KpiCard-DvrbAiTU.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/Search-C3IpGvkJ.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/zatca-admin-CQ44UL7u.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/money-C32PoLQn.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/FeatureScreen-wbZ9CUoX.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/StatementViews-DdiIrnqJ.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/ReportControls-Cz5IrGRR.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/writes-DQr1wzv7.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "TypeError: Failed to fetch dynamically imported module: https://www.salisauto.app/assets/hr-BASxMrOf.js"
+        }
+      ],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/staff-directory",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "",
+      "fatal": "locator.evaluate: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main')\u001b[22m\n\n    at describeControls (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:90:15)\n    at C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:271:29",
+      "finishedAt": "2026-11-11T15:28:35.522Z"
+    },
+    {
+      "route": "/technician-portal/job-detail?id=A3F8B2C1",
+      "label": "Open Job",
+      "startedAt": "2026-11-11T15:28:35.524Z",
+      "status": "failed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/portals-6-3vaGib.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/stages-Qh2JHwcK.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/WorkflowStepper-CNoe_l6U.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/portal-data-BCy0REdX.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/api-CTNTIGOy.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/VinAutofill-DpJK3cH6.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/Textarea-C_lhQB9n.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "TypeError: Failed to fetch dynamically imported module: https://www.salisauto.app/assets/portals-6-3vaGib.js"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/VehicleFields-CI5AZ602.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/zatca-admin-CQ44UL7u.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/useAuthenticatedMedia-ByBPIiTS.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/badges-B1Shq8qz.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/PageHeader-Dz2JQWRx.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/BackLink-Cthqfmyc.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/inspection-api-DlWHGQet.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/annotation-colors-7_1KWz9-.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/KpiCard-DvrbAiTU.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/writes-DQr1wzv7.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/reporting-ClgOPTcO.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/money-C32PoLQn.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/Toggle-DhJkrClj.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/bits-DvHcj6I2.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/part-request-status-CQYw8wFb.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/EndpointRef-DeqFsc52.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/CustomerWorkCards-C0oD-uag.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/insights-DxH3mQ5f.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "type": "requestfailed",
+          "url": "https://www.salisauto.app/assets/bits-BjtsdgeB.js",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_FAILED"
+        }
+      ],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/technician-portal/job-detail?id=A3F8B2C1",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "",
+      "fatal": "locator.evaluate: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main')\u001b[22m\n\n    at describeControls (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:90:15)\n    at C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:271:29",
+      "finishedAt": "2026-11-11T15:28:50.981Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Back to Inventory",
+      "path": "/inventory"
+    }
+  ],
+  "blockedRequests": []
+}

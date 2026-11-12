@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
@@ -55,14 +55,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 16 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 16 |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 17 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 18 |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 7 |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 3 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 7 |
-| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 2 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 8 |
+| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 3 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | 2 |
@@ -129,6 +129,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-INVENTORY-checkReservation | `Reserved ≤ Available`. | GUARD | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | GUARD | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-STOCK_ACCOUNT | The accounts a stock movement posts to, by the code the seeded chart uses. Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so the posting lands on accounts an organization already has rather than on ones it has to be given first. `5000` is the chart's "Cost of Services" and is the only cost-of-sales account the chart carries: parts consumed on a job are cost of sales, and a chart without a second cost account has one home for it. | CONSTANT | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-stockMovementPosting | What a stock movement does to the chart of accounts. A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds has to move an asset and something else by the same amount. Without this rule the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing, which is the failure this function exists to remove. Returns null when the movement posts nothing: - A transfer. The stock leaves one branch and arrives at another inside the same organization, so the organization's inventory does not change and an entry would only move value between two of its own rows. - A movement whose value is unknown. An unknown cost is not a zero cost: a zero-valued entry would leave the books looking right and the stock wrong, and the caller is told why instead. | HELPER | `packages/contract/src/rules/inventory.ts` |
 
 ## Lifecycles
 

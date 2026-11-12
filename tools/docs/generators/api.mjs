@@ -11,6 +11,25 @@ import { banner, mermaid, table, write } from '../lib/write.mjs'
 
 const SOURCES = ['server/src/registry.ts', 'server/src/routes/*.ts', 'server/src/auth/routes.ts', 'server/src/app.ts']
 
+/** The columns `?q=` reads for a collection: its own, and the ones behind the
+ *  relations it searches *through* — the ledger reaches the lines an entry
+ *  posted to and the accounts those lines hit.
+ *
+ *  A relation's columns are named with their table, because the same name
+ *  means different things on different tables: `narration` is on the entry and
+ *  on its line, and a column list that said `narration` twice would not say
+ *  which was which. */
+function searchable(collection) {
+  const columns = [...collection.search]
+  for (const relation of collection.searchRelations ?? []) {
+    for (const column of relation.columns ?? []) columns.push(`${relation.table}.${column}`)
+    for (const column of relation.join?.columns ?? []) {
+      columns.push(`${relation.join.table}.${column}`)
+    }
+  }
+  return columns.map((c) => `\`${c}\``)
+}
+
 export function generateApi(model) {
   const dir = join(P.docs, '17_API_INTEGRATION')
 
@@ -107,7 +126,7 @@ export function generateApi(model) {
                 .map((c) => [
                   c.key,
                   `\`/${c.path}\``,
-                  c.search.map((x) => `\`${x}\``).join(', '),
+                  searchable(c).join(', '),
                   c.sortable.map((x) => `\`${x}\``).join(', '),
                   c.filterable.map((x) => `\`${x}\``).join(', '),
                   c.defaultSort ? `${c.defaultSort.column} ${c.defaultSort.dir}` : '—',

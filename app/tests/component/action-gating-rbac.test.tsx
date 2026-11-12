@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey, type PayablesSummary } from '@/data/repository'
+import { repository, seedFixtureRows, type PayablesSummary } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Action-level RBAC on mutation controls (S3-3).
@@ -60,42 +60,42 @@ const SUMMARY: PayablesSummary = {
   authority: { ceilingHalalas: null, canCreate: true, canEdit: true, canPost: true, canPay: true, canVoid: true },
 }
 
-async function seedBill(code: string): Promise<void> {
-  await (
-    repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>
-  ).supplierBills.create({
-    id: code,
-    code,
-    supplierId: '01JSUPPLIERXXXXXXXXXXXXXX1',
-    supplier: 'Gulf Parts Trading',
-    supplierBillNumber: 'N-' + code,
-    supplierVatNumber: '300000000000003',
-    billDate: '2031-05-01',
-    dueDate: '2031-06-10',
-    purchaseOrderId: null,
-    purchaseOrderCode: null,
-    expenseAccountCode: '6000',
-    netHalalas: 100_000,
-    vatHalalas: 15_000,
-    grossHalalas: 115_000,
-    paidHalalas: 0,
-    balanceHalalas: 115_000,
-    accrualClearedHalalas: 0,
-    net: 'SAR 1,000',
-    vat: 'SAR 150',
-    gross: 'SAR 1,150',
-    balance: 'SAR 1,150',
-    status: 'draft',
-    postedAt: null,
-    voidedAt: null,
-    voidReason: null,
-    notes: null,
-  })
+function seedBill(code: string): void {
+  seedFixtureRows(repository.supplierBills, [
+    {
+      id: code,
+      code,
+      supplierId: '01JSUPPLIERXXXXXXXXXXXXXX1',
+      supplier: 'Gulf Parts Trading',
+      supplierBillNumber: 'N-' + code,
+      supplierVatNumber: '300000000000003',
+      billDate: '2031-05-01',
+      dueDate: '2031-06-10',
+      purchaseOrderId: null,
+      purchaseOrderCode: null,
+      expenseAccountCode: '6000',
+      netHalalas: 100_000,
+      vatHalalas: 15_000,
+      grossHalalas: 115_000,
+      paidHalalas: 0,
+      balanceHalalas: 115_000,
+      accrualClearedHalalas: 0,
+      net: 'SAR 1,000',
+      vat: 'SAR 150',
+      gross: 'SAR 1,150',
+      balance: 'SAR 1,150',
+      status: 'draft',
+      postedAt: null,
+      voidedAt: null,
+      voidReason: null,
+      notes: null,
+    },
+  ])
 }
 
 describe('AccountsPayable — action-level RBAC', () => {
   it('accountant (accounting:vcedax) sees New bill and the row actions', async () => {
-    await seedBill('BILL-S33-0001')
+    seedBill('BILL-S33-0001')
     live.isLive = true
     live.payables = { summary: vi.fn(async () => SUMMARY) }
     const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
@@ -107,7 +107,7 @@ describe('AccountsPayable — action-level RBAC', () => {
   })
 
   it('manager (accounting:vx, view and export only) sees neither, even with a permissive server authority', async () => {
-    await seedBill('BILL-S33-0002')
+    seedBill('BILL-S33-0002')
     live.isLive = true
     live.payables = { summary: vi.fn(async () => SUMMARY) }
     const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')

@@ -1,0 +1,12 @@
+{
+  "heartbeatAt": "2026-10-11T06:02:04.051Z",
+  "monitorStatus": "blocked-missing-script",
+  "recordQuotaStatus": "unavailable-missing-script; dashboard receipt refreshed instead",
+  "codexWeeklyUsedPercent": 1,
+  "codexFiveHourUsedPercent": 9,
+  "quotaEvidence": "Live mcp__codex_app__get_usage_limits response in this heartbeat",
+  "workerLaunch": "disabled-pending-preflight",
+  "otherProviderQuotas": "not-refreshed",
+  "taskCompletion": "none-inferred",
+  "releaseVerification": "not-performed"
+}

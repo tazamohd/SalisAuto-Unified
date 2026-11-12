@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Diagnostics & OBD Hub (BLK-013), on the existing OBD bridge: `obdDevices`,
@@ -75,17 +80,25 @@ describe('DiagnosticsObdHub', () => {
   })
 
   it('flags a mock reading as mock', async () => {
-    await (repository as unknown as Record<CollectionKey, { create: (i: unknown) => Promise<unknown> }>).obdReadings.create({
-      deviceId: 'x',
-      deviceCode: 'OBD-099',
-      dtc: 'P0420',
-      desc: 'Catalyst efficiency',
-      severity: 'medium',
-      source: 'rescan',
-      cleared: false,
-      at: '2026-09-20T08:00:00Z',
-      mock: true,
-    })
+    /* Seeded through the test-only `seedFixtureRows` side door — the fixture
+     *  collection refuses writes, and this partial mock spreads the original
+     *  module through, so the side door still reaches the real store. */
+    seedFixtureRows(
+      (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).obdReadings,
+      [
+        {
+          deviceId: 'x',
+          deviceCode: 'OBD-099',
+          dtc: 'P0420',
+          desc: 'Catalyst efficiency',
+          severity: 'medium',
+          source: 'rescan',
+          cleared: false,
+          at: '2026-09-20T08:00:00Z',
+          mock: true,
+        },
+      ],
+    )
     const { DiagnosticsObdHub } = await import('@/screens/workshop/DiagnosticsObdHub')
     renderWithProviders(<DiagnosticsObdHub />, { role: 'advisor' })
     expect((await screen.findAllByText('P0420')).length).toBeGreaterThan(0)

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { repository, type CallLogRow } from '@/data/repository'
+import { repository, removeFixtureRows, seedFixtureRows, type CallLogRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** The call log (BLK-013 pack R): server-searched, server-filtered, paged,
@@ -9,7 +9,7 @@ import { renderWithProviders } from '../helpers/render'
  *  moves the lifecycle allows.
  *
  *  The fixture repository holds no call logs — a seeded one would be an
- *  invented call — so rows are created through `repository.callLogs.create`
+ *  invented call — so rows are seeded through `seedFixtureRows`
  *  in the wire shape the API serves, exactly as the support dashboard's test
  *  seeds its tickets. `isLive` is swapped through a getter on the mocked
  *  module so the edit controls can be exercised. */
@@ -27,44 +27,45 @@ vi.mock('@/data/repository', async (importOriginal) => {
 })
 
 let n = 0
-async function seed(patch: Partial<CallLogRow>): Promise<CallLogRow> {
+function seed(patch: Partial<CallLogRow>): CallLogRow {
   n += 1
   const code = `CALL-2026-${String(900 + n).padStart(4, '0')}`
-  return repository.callLogs.create({
-    id: code,
-    code,
-    direction: 'inbound',
-    phone: '0551234567',
-    disposition: 'answered',
-    status: 'logged',
-    customerId: null,
-    customerName: '',
-    vehicleId: null,
-    vehicleLabel: '',
-    appointmentId: null,
-    appointmentLabel: '',
-    jobCardId: null,
-    jobCode: '',
-    agentId: '01JAGENT000000000000000001',
-    agentName: 'Noura',
-    startedAt: '2026-09-20T08:00:00.000Z',
-    endedAt: null,
-    durationSeconds: 185,
-    notes: '',
-    followUpDue: null,
-    resolvedAt: null,
-    ...patch,
-  })
+  return seedFixtureRows(repository.callLogs, [
+    {
+      id: code,
+      code,
+      direction: 'inbound',
+      phone: '0551234567',
+      disposition: 'answered',
+      status: 'logged',
+      customerId: null,
+      customerName: '',
+      vehicleId: null,
+      vehicleLabel: '',
+      appointmentId: null,
+      appointmentLabel: '',
+      jobCardId: null,
+      jobCode: '',
+      agentId: '01JAGENT000000000000000001',
+      agentName: 'Noura',
+      startedAt: '2026-09-20T08:00:00.000Z',
+      endedAt: null,
+      durationSeconds: 185,
+      notes: '',
+      followUpDue: null,
+      resolvedAt: null,
+      ...patch,
+    } as CallLogRow,
+  ])[0]
 }
 
-async function clear(): Promise<void> {
-  const { rows } = await repository.callLogs.list({ pageSize: 1000 })
-  for (const row of rows) await repository.callLogs.delete(row._id!)
+function clear(): void {
+  removeFixtureRows(repository.callLogs, () => true)
 }
 
-beforeEach(async () => {
+beforeEach(() => {
   live.isLive = false
-  await clear()
+  clear()
 })
 
 afterEach(() => {

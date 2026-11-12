@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TaskManagement } from '@/screens/tasks/TaskManagement'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Task Board (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
@@ -16,13 +16,16 @@ import { renderWithProviders } from '../helpers/render'
  *  The fixture is session-scoped and mutating across tests in this file
  *  (`tests/unit/repository-fixture.test.ts`'s own discipline), so each
  *  case works on a uniquely-titled task of its own. */
-async function seed(patch: Partial<Record<string, unknown>>): Promise<void> {
-  await (repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>)
-    .crmTasks.create({
+type Repo = Record<CollectionKey, Collection<Record<string, unknown>>>
+
+function seed(patch: Partial<Record<string, unknown>>): void {
+  seedFixtureRows((repository as unknown as Repo).crmTasks, [
+    {
       priority: 'medium',
       status: 'todo',
       ...patch,
-    })
+    },
+  ])
 }
 
 describe('TaskManagement (fixture build)', () => {
@@ -36,7 +39,7 @@ describe('TaskManagement (fixture build)', () => {
     expect(column.textContent).toContain('In Progress')
   })
 
-  it('opens the real edit form on click and saves a status change for real', async () => {
+  it('opens the real edit form on click and refuses the save in the demo build', async () => {
     await seed({ title: 'Call Fahad about overdue parts order', status: 'todo' })
     const user = userEvent.setup()
     renderWithProviders(<TaskManagement />, { role: 'owner' })
@@ -49,16 +52,18 @@ describe('TaskManagement (fixture build)', () => {
     await user.selectOptions(statusSelect, 'done')
     await user.click(screen.getByRole('button', { name: 'Save Changes' }))
 
-    await waitFor(() => {
-      expect(screen.queryByText('Edit Task')).not.toBeInTheDocument()
-    })
+    /* Demo build: the save refuses — the error summary says why, the dialog
+     * stays open, and the task never leaves To Do. */
+    const summary = (await screen.findAllByRole('alert'))[0]
+    expect(summary?.textContent).toMatch(/demo data/)
+    expect(screen.getByLabelText(/^Status/)).toBeInTheDocument()
     await waitFor(() => {
       const refreshed = screen.getByText('Call Fahad about overdue parts order').closest('.min-w-\\[220px\\]')
-      expect(refreshed?.textContent).toContain('Done')
+      expect(refreshed?.textContent).toContain('To Do')
     })
   })
 
-  it('creates a new task for real through the New Task button', async () => {
+  it('refuses to create a task in the demo build and the board is unchanged', async () => {
     const user = userEvent.setup()
     renderWithProviders(<TaskManagement />, { role: 'owner' })
 
@@ -66,8 +71,13 @@ describe('TaskManagement (fixture build)', () => {
     await user.type(screen.getByLabelText(/^Task Title/), 'Order replacement wiper blades')
     await user.click(screen.getByRole('button', { name: 'Create Task' }))
 
+    /* Demo build: the create refuses — the error summary says why, the dialog
+     * stays open, and the task never reaches the board. */
+    const summary = (await screen.findAllByRole('alert'))[0]
+    expect(summary?.textContent).toMatch(/demo data/)
+    expect(screen.getByLabelText(/^Task Title/)).toBeInTheDocument()
     await waitFor(() => {
-      expect(screen.getByText('Order replacement wiper blades')).toBeInTheDocument()
+      expect(screen.queryByText('Order replacement wiper blades')).toBeNull()
     })
   })
 })

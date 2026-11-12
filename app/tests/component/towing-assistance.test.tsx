@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Towing Assistance (BLK-013). Was a `GapCard`; now reads `towRequests`,
@@ -40,8 +40,11 @@ const SUMMARY = {
   byStatus: [],
 }
 
-async function seed(patch: Record<string, unknown>) {
-  await (repository as unknown as Record<CollectionKey, { create: (i: unknown) => Promise<unknown> }>).towRequests.create(patch)
+function seed(patch: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).towRequests,
+    [patch],
+  )
 }
 
 beforeEach(() => {

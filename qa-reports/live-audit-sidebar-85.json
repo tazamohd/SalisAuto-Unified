@@ -1,0 +1,227 @@
+{
+  "generatedAt": "2026-11-11T15:09:59.095Z",
+  "base": "https://www.salisauto.app",
+  "mode": "sidebar",
+  "start": 85,
+  "limit": 5,
+  "routeCount": 5,
+  "summary": {
+    "completed": 5,
+    "buttons": 0,
+    "forms": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "route": "/ml-fraud-detection",
+      "label": "Fraud Detectionكشف الاحتيال",
+      "startedAt": "2026-11-11T15:09:48.813Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/ml-fraud-detection",
+      "title": "SALIS AUTO",
+      "h1": "ML Fraud Detection",
+      "text": "ML Fraud Detection AI Platform Deferred: needs an external service this deployment does not have Scoring payments and claims for fraud needs a trained fraud-detection model served by an external provider. None is configured, so no score is shown rather than an invented one. Missing dependency: trained fraud-detection model service",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:09:49.918Z"
+    },
+    {
+      "route": "/neural-network-prediction",
+      "label": "Neural Predictionالتنبؤ العصبي",
+      "startedAt": "2026-11-11T15:09:49.919Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/neural-network-prediction",
+      "title": "SALIS AUTO",
+      "h1": "Neural Network Prediction",
+      "text": "Neural Network Prediction AI Platform Deferred: needs an external service this deployment does not have Neural-network forecasts need trained models and a serving endpoint. None is configured. Statistical predictions that need no external model are on Predictive Maintenance, Predictive Diagnostics and Smart Inventory Forecasting. Missing dependency: trained model-serving infrastructure",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:09:50.934Z"
+    },
+    {
+      "route": "/voice-commands",
+      "label": "Voice Commandsالأوامر الصوتية",
+      "startedAt": "2026-11-11T15:09:50.935Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/voice-commands",
+      "title": "SALIS AUTO",
+      "h1": "Voice Commands",
+      "text": "Voice Commands AI Platform Voice command settings have no data source yet Voice input needs an external speech-recognition provider, and none is configured. The command vocabulary, wake-word sensitivity and per-language support have no collection this API serves, so nothing is shown here rather than invented settings. Connect the API — no data source yet: voiceCommandSettings",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:09:52.048Z"
+    },
+    {
+      "route": "/voice-command-interface",
+      "label": "Voice Interfaceالواجهة الصوتية",
+      "startedAt": "2026-11-11T15:09:52.049Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/voice-command-interface",
+      "title": "SALIS AUTO",
+      "h1": "Voice Command Interface",
+      "text": "Voice Command Interface AI Platform Voice interaction history has no data source yet Nothing in this application records spoken commands, the intent they resolved to or how confidently they were recognised. No transcripts are shown here rather than invented ones attributed to named staff. Connect the API — no data source yet: voiceInteractions",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:09:53.022Z"
+    },
+    {
+      "route": "/technician-portal",
+      "label": "Technician Portalبوابة الفني",
+      "startedAt": "2026-11-11T15:09:53.023Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/technician-portal/job-detail?id=A3F8B2C1",
+        "/technician-portal/job-detail?id=B7E4D9A2",
+        "/technician-portal/job-detail?id=D8C1B6F4"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/technician-portal",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "A Welcome, Abdullah Al-Salis Owner / CEO 3 Assigned 2 In Progress 2 Completed 7 Today Current Job A3F8B2C1 In Progress Customer Ahmed Al-Rashid Vehicle Toyota Camry 2022 Stage: Check-In 1/6 Open Job Up Next Fatima Al-Zahrani Nissan Patrol 2021 B7E4D9A2 Repair Mohammed Hassan Lexus ES 350 2020 D8C1B6F4 Inspection Today's Schedule Maintenance Toyota Camry 2022 · Bay 1 9:00 AM 90 min Inspection GMC Yukon 2023 · Bay 3 10:30 AM 45 min Oil Change Lexus ES 2020 · Bay 2 11:45 AM 30 min Repair Kia Sportage 2021 · Bay 4 1:00 PM 150 min Tire Service Nissan Patrol 2019 · Bay 5 2:30 PM 60 min Maintenance Hyundai Sonata 2022 · Bay 1 3:45 PM 90 min Inspection Ford F-150 2020 · Bay 3 4:30 PM 45 min",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open Job",
+          "href": "/technician-portal/job-detail?id=A3F8B2C1",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Fatima Al-ZahraniNissan Patrol 2021B7E4D9A2repair",
+          "href": "/technician-portal/job-detail?id=B7E4D9A2",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Mohammed HassanLexus ES 350 2020D8C1B6F4inspection",
+          "href": "/technician-portal/job-detail?id=D8C1B6F4",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Open Job",
+          "href": "https://www.salisauto.app/technician-portal/job-detail?id=A3F8B2C1"
+        },
+        {
+          "text": "Fatima Al-ZahraniNissan Patrol 2021B7E4D9A2repair",
+          "href": "https://www.salisauto.app/technician-portal/job-detail?id=B7E4D9A2"
+        },
+        {
+          "text": "Mohammed HassanLexus ES 350 2020D8C1B6F4inspection",
+          "href": "https://www.salisauto.app/technician-portal/job-detail?id=D8C1B6F4"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open Job",
+          "href": "/technician-portal/job-detail?id=A3F8B2C1",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Fatima Al-ZahraniNissan Patrol 2021B7E4D9A2repair",
+          "href": "/technician-portal/job-detail?id=B7E4D9A2",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Mohammed HassanLexus ES 350 2020D8C1B6F4inspection",
+          "href": "/technician-portal/job-detail?id=D8C1B6F4",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:09:59.093Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Open Job",
+      "path": "/technician-portal/job-detail?id=A3F8B2C1"
+    },
+    {
+      "label": "Fatima Al-ZahraniNissan Patrol 2021B7E4D9A2repair",
+      "path": "/technician-portal/job-detail?id=B7E4D9A2"
+    },
+    {
+      "label": "Mohammed HassanLexus ES 350 2020D8C1B6F4inspection",
+      "path": "/technician-portal/job-detail?id=D8C1B6F4"
+    }
+  ],
+  "blockedRequests": []
+}

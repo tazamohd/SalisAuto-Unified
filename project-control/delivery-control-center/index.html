@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="var(--salis-navy)">
+  <title>SalisAuto Delivery Control Center | مركز تسليم ساليس أوتو</title>
+  <link rel="stylesheet" href="../../app/src/styles/tokens/colors.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="baseline-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation / التنقل">
+      <a class="brand" href="#overview" aria-label="SalisAuto Delivery Control Center / مركز تسليم ساليس أوتو">
+        <span class="brand-mark">S</span>
+        <span><strong>SALIS AUTO</strong><small>DELIVERY CONTROL / مركز التسليم</small></span>
+      </a>
+      <div class="workspace-label">MVP BASELINE / خط الأساس للمنتج الأولي</div>
+      <nav id="primary-nav" class="primary-nav" aria-label="Main sections / الأقسام الرئيسية">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span><span>Overview / نظرة عامة</span></button>
+        <button class="nav-item" data-view="matrix"><span class="nav-icon">▦</span><span>Capability matrix / مصفوفة القدرات</span></button>
+        <button class="nav-item" data-view="scope"><span class="nav-icon">◫</span><span>Product scope / نطاق المنتج</span></button>
+        <button class="nav-item" data-view="delivery"><span class="nav-icon">◷</span><span>Delivery plan / خطة التسليم</span></button>
+        <button class="nav-item" data-view="evidence"><span class="nav-icon">✓</span><span>Release evidence / أدلة الإصدار</span></button>
+        <button class="nav-item" data-view="blockers"><span class="nav-icon">!</span><span>Blockers / العوائق</span></button>
+        <button class="nav-item" data-view="decisions"><span class="nav-icon">◇</span><span>Decisions / القرارات</span></button>
+        <button class="nav-item" data-view="generator"><span class="nav-icon">✦</span><span>Next work + Claude / العمل التالي + Claude</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="snapshot-mini"><span class="status-dot orange"></span><span>Snapshot, not a live gate run<br><b>لقطة محفوظة وليست فحصاً مباشراً</b></span></div>
+        <button class="quiet-button" id="export-data">Export workspace / تصدير مساحة العمل</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs">SalisAuto <span>/</span> Delivery control <span>/</span> <b id="view-crumb">Overview / نظرة عامة</b></div>
+        <div class="top-actions"><span class="snapshot-badge" id="snapshot-badge">BASELINE SNAPSHOT / لقطة خط الأساس</span><button class="icon-button" id="help-button" aria-label="Show scope and evidence note / عرض ملاحظة النطاق والأدلة">i</button></div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="page-heading">
+          <div><p class="eyebrow">MVP DELIVERY / تسليم المنتج الأولي</p><h1>Delivery control center <span class="arabic-title">مركز التحكم بالتسليم</span></h1><p class="lede">One place to inspect scope, ownership, release evidence, and the next useful work. / مساحة واحدة لمراجعة النطاق والملكية وأدلة الإصدار والخطوة العملية التالية.</p></div>
+          <button class="primary-button" data-open-view="generator">Generate next work / أنشئ قائمة العمل التالية <span>↗</span></button>
+        </div>
+        <div class="notice notice-orange"><span class="notice-symbol">!</span><div><strong>Evidence is dated; the present checkout has not been measured by this dashboard.</strong><span>الأدلة مؤرخة؛ لم يجرِ هذا الموقع قياس نسخة المستودع الحالية. Matrix snapshot: <b id="matrix-date"></b>. Release-gate snapshot: <b id="gates-date"></b>.</span></div><button class="text-button" data-open-view="evidence">Review evidence / مراجعة الأدلة</button></div>
+        <div class="metric-grid" id="metric-grid"></div>
+        <div class="overview-grid">
+          <article class="card focus-card"><div class="section-heading"><div><p class="eyebrow">SCOPE GUARDRAILS / ضوابط النطاق</p><h2>What this baseline includes</h2><p>ما الذي يشمله خط الأساس</p></div><span class="pill pill-blue">FROZEN SCOPE / نطاق ثابت</span></div><div class="focus-list" id="scope-guardrails"></div><button class="card-link" data-open-view="scope">Open scope map / افتح خريطة النطاق <span>→</span></button></article>
+          <article class="card priorities-card"><div class="section-heading"><div><p class="eyebrow">DELIVERY SIGNAL / إشارة التسليم</p><h2>Where to look next</h2><p>أين نبدأ المراجعة التالية</p></div><span class="pill pill-orange" id="blocker-count-pill"></span></div><div id="priority-preview" class="priority-preview"></div><button class="card-link" data-open-view="generator">View prioritized work / عرض العمل حسب الأولوية <span>→</span></button></article>
+        </div>
+        <article class="card recent-card"><div class="section-heading"><div><p class="eyebrow">CHANGE RECORD / سجل التغيير</p><h2>Recent decisions and notes</h2><p>أحدث القرارات والملاحظات</p></div><button class="outline-button" data-open-view="decisions">Open log / فتح السجل</button></div><div id="recent-decisions"></div></article>
+      </section>
+
+      <section class="view" id="view-matrix">
+        <div class="page-heading compact"><div><p class="eyebrow">441 ROWS / ٤٤١ صفاً</p><h1>Capability matrix <span class="arabic-title">مصفوفة القدرات</span></h1><p class="lede">Repository-derived rows with editable local planning fields. Evidence stays attached to its source date. / صفوف مشتقة من المستودع مع حقول تخطيط قابلة للتعديل محلياً، والأدلة مرتبطة بتاريخ مصدرها.</p></div><button id="add-row" class="outline-button">Add tentative item / إضافة بند مبدئي</button></div>
+        <div class="card filter-card"><div class="filter-top"><div class="search-field"><span>⌕</span><input id="matrix-search" type="search" placeholder="Search capability, route, evidence… / ابحث عن قدرة أو مسار أو دليل…" aria-label="Search the capability matrix / البحث في مصفوفة القدرات"></div><button class="text-button" id="clear-filters">Clear filters / مسح عوامل التصفية</button></div><div class="filter-grid"><label>MODULE / الوحدة<select id="filter-module"><option value="">All modules / كل الوحدات</option></select></label><label>ROLE / الدور<select id="filter-role"><option value="">All roles / كل الأدوار</option></select></label><label>SPRINT / الدورة<select id="filter-sprint"><option value="">All sessions / كل الجلسات</option><option value="__unassigned">Unassigned / غير معين</option><option value="Sprint 0">Sprint 0</option><option value="Sprint 1">Sprint 1</option><option value="Sprint 2">Sprint 2</option><option value="Sprint 3">Sprint 3</option><option value="Sprint 4">Sprint 4</option><option value="Post-MVP">Post-MVP / ما بعد المنتج الأولي</option><option value="Future">Future / مستقبلي</option></select></label><label>STATUS / الحالة<select id="filter-status"><option value="">All statuses / كل الحالات</option></select></label><label>DEPENDENCY / الاعتماد<select id="filter-dependency"><option value="">All dependencies / كل الاعتمادات</option><option value="external">External / خارجي</option><option value="internal">Internal / داخلي</option><option value="unknown">Unknown / غير معروف</option></select></label></div></div>
+        <div class="matrix-summary" id="matrix-summary"></div>
+        <div class="table-wrap card"><table><thead><tr><th>CAPABILITY / القدرة</th><th>MODULE / الوحدة</th><th>SCOPE / النطاق</th><th>ROLE ACCESS / وصول الدور</th><th>SPRINT / الدورة</th><th>STATUS / الحالة</th><th>OWNER / المالك</th><th>EVIDENCE / الدليل</th><th></th></tr></thead><tbody id="matrix-body"></tbody></table><div class="empty-state hidden" id="matrix-empty">No rows match these filters. / لا توجد صفوف تطابق عوامل التصفية هذه.</div></div>
+        <div class="table-footer"><span id="matrix-page-label"></span><div><button class="outline-button small" id="page-prev">Previous / السابق</button><button class="outline-button small" id="page-next">Next / التالي</button></div></div>
+      </section>
+
+      <section class="view" id="view-scope">
+        <div class="page-heading compact"><div><p class="eyebrow">PRODUCT BASELINE / خط أساس المنتج</p><h1>Scope map <span class="arabic-title">خريطة النطاق</span></h1><p class="lede">Current MVP boundaries based on owner direction and repository documents. Unconfirmed assignments remain tentative. / حدود المنتج الأولي وفق توجيه المالك ووثائق المستودع؛ تبقى التعيينات غير المؤكدة مبدئية.</p></div></div>
+        <div class="scope-banner"><div class="scope-banner-mark">06</div><div><strong>First 6 months / أول ٦ أشهر</strong><p>Garage + Spare Parts v1 + client app. Treat the first six months as a product focus constraint; no calendar sprint dates are inferred here.</p><p>التركيز على نظام إدارة الورش وقطع الغيار الإصدار الأول وتطبيق العميل. لا نفترض تواريخ دورات تقويمية.</p></div></div>
+        <div class="scope-card-grid" id="scope-card-grid"></div>
+        <article class="card"><div class="section-heading"><div><p class="eyebrow">SHARED CAPABILITIES / القدرات المشتركة</p><h2>Tenant-wide modules</h2><p>الوحدات المشتركة بين الشركات</p></div><span class="pill pill-blue">12 MODULES / ١٢ وحدة</span></div><div class="shared-module-grid" id="shared-modules"></div></article>
+      </section>
+
+      <section class="view" id="view-delivery">
+        <div class="page-heading compact"><div><p class="eyebrow">SEPARATE WORK SESSIONS / جلسات عمل منفصلة</p><h1>Delivery plan <span class="arabic-title">خطة التسليم</span></h1><p class="lede">Unassigned work is kept unassigned until an owner deliberately places it. Session labels are planning buckets, not dated commitments. / يبقى العمل غير المعين كذلك حتى يحدده المالك؛ أسماء الجلسات للتخطيط ولا تعني التزامات زمنية.</p></div><button class="primary-button" data-open-view="generator">Build next task list / إنشاء قائمة المهام التالية</button></div>
+        <div class="session-grid" id="session-grid"></div>
+        <article class="card"><div class="section-heading"><div><p class="eyebrow">WORKLOAD VIEW / عرض عبء العمل</p><h2>Matrix by session</h2><p>مصفوفة حسب الجلسة</p></div></div><div id="session-breakdown" class="session-breakdown"></div></article>
+      </section>
+
+      <section class="view" id="view-evidence">
+        <div class="page-heading compact"><div><p class="eyebrow">GATES · CI · E2E · BUILD / البوابات والتكامل والاختبار والبناء</p><h1>Release evidence <span class="arabic-title">أدلة الإصدار</span></h1><p class="lede">PASS, FAIL, and UNCHECKABLE retain their source meaning. A result from another commit or date is not promoted to a current pass. / تحتفظ الحالات بمعناها الأصلي ولا يتحول فحص من تاريخ أو نسخة أخرى إلى نجاح حالي.</p></div><span class="pill pill-orange">CERTIFIABLE: NO / غير جاهز للشهادة</span></div>
+        <div class="evidence-summary" id="evidence-summary"></div>
+        <div class="gate-list" id="gate-list"></div>
+        <article class="card evidence-ledger"><div class="section-heading"><div><p class="eyebrow">CI / E2E / PRODUCTION BUILD</p><h2>Evidence ledger</h2><p>سجل الأدلة</p></div></div><div id="evidence-ledger"></div></article>
+        <article class="card repository-evidence"><div class="section-heading"><div><p class="eyebrow">DOCUMENTATION AND REPOSITORY EVIDENCE / وثائق وأدلة المستودع</p><h2>Source documents</h2><p>مستندات المصدر</p></div></div><div class="source-link-grid" id="source-link-grid"></div></article>
+      </section>
+
+      <section class="view" id="view-blockers">
+        <div class="page-heading compact"><div><p class="eyebrow">OPEN ITEMS AND RECONCILIATION / بنود مفتوحة ومطابقة</p><h1>Blockers <span class="arabic-title">العوائق</span></h1><p class="lede">The repository contains multiple blocker ledgers from different evidence runs. They are shown separately with their source dates and are not silently merged. / يحتوي المستودع على سجلات عوائق من فحوصات مختلفة؛ تعرض منفصلة ولا تدمج دون توثيق.</p></div><span class="pill pill-orange" id="blocker-total"></span></div>
+        <div class="blocker-groups" id="blocker-groups"></div>
+      </section>
+
+      <section class="view" id="view-decisions">
+        <div class="page-heading compact"><div><p class="eyebrow">DECISION AND CHANGE LOG / سجل القرار والتغيير</p><h1>Decision log <span class="arabic-title">سجل القرارات</span></h1><p class="lede">Record scope changes, ownership decisions, evidence updates, and unresolved questions. New entries are stored in this browser until exported. / سجّل تغييرات النطاق والملكية والأدلة والأسئلة العالقة؛ تحفظ الإضافات في هذا المتصفح حتى تصديرها.</p></div><button class="primary-button" id="new-decision">Record a decision / تسجيل قرار</button></div>
+        <div class="notice notice-blue"><span class="notice-symbol">i</span><div><strong>Owner sign-off for the formal MVP freeze is pending in the repository.</strong><span>اعتماد المالك لتجميد نطاق المنتج الأولي الرسمي ما زال معلقاً في المستودع. The scope here is the working brief, not a release certification.</span></div></div>
+        <div id="decision-list" class="decision-list"></div>
+      </section>
+
+      <section class="view" id="view-generator">
+        <div class="page-heading compact"><div><p class="eyebrow">GENERATED FROM FILTERED BASELINE / مشتق من خط الأساس</p><h1>Next work + Claude prompt <span class="arabic-title">العمل التالي وموجه Claude</span></h1><p class="lede">A reproducible priority list built from open MVP rows, release blockers, and explicit unknowns. Review and adjust before implementation. / قائمة أولويات قابلة لإعادة التوليد من البنود المفتوحة والعوائق والمجهولات؛ راجعها قبل التنفيذ.</p></div><button class="outline-button" id="refresh-priorities">Refresh priorities / تحديث الأولويات</button></div>
+        <div class="generation-layout"><div><article class="card"><div class="section-heading"><div><p class="eyebrow">PRIORITIZED TASKS / مهام حسب الأولوية</p><h2>Recommended sequence</h2><p>تسلسل مقترح</p></div><span class="pill pill-blue" id="task-count"></span></div><ol id="task-list" class="task-list"></ol></article><article class="card prompt-card"><div class="section-heading"><div><p class="eyebrow">IMPLEMENTATION PROMPT / موجه التنفيذ</p><h2>Claude Code handoff</h2><p>تسليم إلى Claude Code</p></div><div class="button-group"><button class="outline-button small" id="copy-prompt">Copy / نسخ</button><button class="outline-button small" id="download-prompt">Download .md / تنزيل</button></div></div><textarea id="claude-prompt" rows="22" aria-label="Generated Claude Code implementation prompt / موجه التنفيذ المولد لـ Claude Code"></textarea></article></div><aside class="card generator-side"><p class="eyebrow">PRIORITY RULES / قواعد الأولوية</p><h2>How this list is ranked</h2><p>كيف رتبت القائمة</p><ul class="rank-rules"><li>Release gate failures and unchecked critical gates first. / إخفاقات بوابات الإصدار والفحوص الحرجة غير المحسومة أولاً.</li><li>MVP GAP and ownership-fix rows, then external dependencies. / فجوات المنتج الأولي وإصلاحات الملكية ثم الاعتمادات الخارجية.</li><li>Explicit user scope precedes POST-MVP and FUTURE work. / النطاق الذي حدده المستخدم يسبق أعمال ما بعد المنتج والمستقبل.</li><li>Unknown owner, sprint, role, or evidence stays labeled unknown. / تبقى الملكية والدورة والدور والأدلة المجهولة معلّمة كمجهولة.</li></ul><div class="scope-lock"><strong>Scope lock / قفل النطاق</strong><p>Do not expand Fleet or Insurance beyond basic current scope. Keep standalone technician marketplace and Rental in FUTURE.</p><p>لا توسع نطاق الأسطول أو التأمين عن الأساسيات الحالية؛ يبقى سوق الفنيين المستقل والتأجير ضمن المستقبل.</p></div></aside></div>
+      </section>
+      <footer class="app-footer"><span>Repository baseline snapshot · <span id="footer-date"></span></span><span>Editable fields and new decisions are browser-local until exported. / الحقول المعدلة والقرارات الجديدة محلية حتى تصديرها.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="edit-dialog" class="edit-dialog"><form method="dialog" id="edit-form"><div class="dialog-head"><div><p class="eyebrow">EDIT WORKING RECORD / تعديل سجل العمل</p><h2 id="dialog-title">Capability item</h2></div><button class="icon-button close-dialog" aria-label="Close / إغلاق">×</button></div><input type="hidden" id="edit-id"><label>Capability or question / القدرة أو السؤال<input id="edit-label" type="text" required></label><label>Working status / الحالة الحالية<select id="edit-status" required></select></label><label>Owner / المالك<input id="edit-owner" type="text" placeholder="Unknown / غير معروف"></label><label>Sprint or session / الدورة أو الجلسة<select id="edit-sprint"><option value="">Unassigned / غير معين</option><option>Sprint 0</option><option>Sprint 1</option><option>Sprint 2</option><option>Sprint 3</option><option>Sprint 4</option><option>Post-MVP</option><option>Future</option></select></label><label>Dependency / الاعتماد<select id="edit-dependency"><option value="unknown">Unknown / غير معروف</option><option value="internal">Internal / داخلي</option><option value="external">External / خارجي</option></select></label><label>Evidence link or note / رابط الدليل أو الملاحظة<textarea id="edit-evidence" rows="3" placeholder="Source path, run ID, date, or unknown / مسار المصدر أو رقم الفحص أو التاريخ أو غير معروف"></textarea></label><label>Tentative notes / ملاحظات مبدئية<textarea id="edit-notes" rows="3"></textarea></label><div class="dialog-actions"><button class="outline-button" value="cancel">Cancel / إلغاء</button><button class="primary-button" id="save-edit" value="save">Save working record / حفظ سجل العمل</button></div><p class="dialog-footnote">Saved in this browser only until exported. / يحفظ في هذا المتصفح فقط حتى التصدير.</p></form></dialog>
+
+  <dialog id="decision-dialog" class="edit-dialog"><form method="dialog" id="decision-form"><div class="dialog-head"><div><p class="eyebrow">CHANGE RECORD / سجل التغيير</p><h2>Record a decision / تسجيل قرار</h2></div><button class="icon-button close-dialog" aria-label="Close / إغلاق">×</button></div><label>Decision or question / القرار أو السؤال<input id="decision-title" required></label><label>Area / المجال<select id="decision-area"><option>Scope / النطاق</option><option>Ownership / الملكية</option><option>Evidence / الأدلة</option><option>Delivery / التسليم</option><option>Dependency / الاعتماد</option></select></label><label>Status / الحالة<select id="decision-status"><option>TENTATIVE</option><option>CONFIRMED</option><option>OPEN QUESTION</option></select></label><label>Rationale and evidence / السبب والدليل<textarea id="decision-detail" rows="4" required></textarea></label><label>Owner / المالك<input id="decision-owner" placeholder="Unknown / غير معروف"></label><div class="dialog-actions"><button class="outline-button" value="cancel">Cancel / إلغاء</button><button class="primary-button" id="save-decision" value="save">Save entry / حفظ الإدخال</button></div></form></dialog>
+
+  <dialog id="help-dialog" class="edit-dialog"><form method="dialog"><div class="dialog-head"><div><p class="eyebrow">EVIDENCE NOTE / ملاحظة الأدلة</p><h2>How to read this control center</h2><p>كيفية قراءة مركز التحكم</p></div><button class="icon-button" aria-label="Close / إغلاق">×</button></div><p>Repository data is a dated snapshot. The latest matrix and release gate files in the snapshot were generated on different evidence runs and do not identify a currently verified clean commit. Open each linked source before making a release decision.</p><p>بيانات المستودع لقطة مؤرخة. جرى توليد أحدث ملف للمصفوفة وبوابات الإصدار خلال فحوصات مختلفة، ولا تحدد نسخة نظيفة جرى التحقق منها حالياً. افتح المصدر المرتبط قبل قرار الإصدار.</p><p>Owner, sprint, working dependency and evidence edits are local to this browser. Export the workspace to carry them into another session.</p><p>تعديلات المالك والدورة والاعتماد والأدلة محلية لهذا المتصفح. صدّر مساحة العمل لنقلها إلى جلسة أخرى.</p><button class="primary-button" value="close">Understood / فهمت</button></form></dialog>
+</body>
+</html>

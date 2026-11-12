@@ -147,6 +147,28 @@ function rowId(row: unknown): string {
   return r._id ?? String(r.id ?? '')
 }
 
+/** The one refusal every fixture write makes (D1). Reads are the demo; a write
+ *  reported as saved would be a success the next reload contradicts, so the
+ *  mock refuses the way the server refuses a dropped line — naming the fix.
+ *  Bilingual, because `RepositoryError` carries `messages` for exactly this and
+ *  an Arabic session deserves the refusal in Arabic. The English is the
+ *  `NoWritesNotice` string (`registry/writes.tsx`), translated in
+ *  `ar-overrides-2.ts`, so the refusal on submit says what the notice beside
+ *  the form already said. */
+const DEMO_WRITE_REFUSAL = 'This build reads demo data. Saving needs the API — set VITE_API_URL.'
+const DEMO_WRITE_REFUSAL_AR =
+  'تقرأ هذه النسخة بيانات تجريبية. يتطلب الحفظ واجهة API — عيّن VITE_API_URL.'
+
+function refuseWrite(): never {
+  throw new RepositoryError('unsupported', DEMO_WRITE_REFUSAL, {
+    messages: { en: DEMO_WRITE_REFUSAL, ar: DEMO_WRITE_REFUSAL_AR },
+  })
+}
+
+/* The test-seeding side door (see `seedFixtureRows`). Keyed by the collection
+ * object so the production `Collection` interface carries no test affordance. */
+const seedStores = new WeakMap<object, unknown[]>()
+
 function listSlice<TRow>(data: TRow[], query: Query) {
   let result = data.slice()
   if (query.q) result = result.filter((row) => matchesSearch(row, query.q as string))
@@ -175,24 +197,22 @@ function listSlice<TRow>(data: TRow[], query: Query) {
 
 /** In-memory collection seeded from the design bundle.
  *
- *  Reads work identically to the old fixture. Writes mutate a session-local
- *  copy — data resets on reload, which is honest: no fake persistence, no
- *  silent data loss. This lets every screen with mutation hooks work in demo
- *  mode without a backend. */
+ *  Reads work identically to the old fixture. Writes refuse (D1): a save the
+ *  next reload would contradict is not a save, and every form already shows
+ *  `NoWritesNotice`, which says exactly this. Component tests that need rows
+ *  arrange them through `seedFixtureRows`, which applies the entity metadata a
+ *  live create returns; nothing outside the test harness calls it. */
 function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
   const data: TRow[] = seed.slice()
 
-  const idempotencyLog = new Map<string, TRow | TRow[] | void>()
-
-  return {
+  const collection: Collection<TRow> = {
     async list(query = {}) {
       return listSlice(data, query)
     },
 
     async get(id) {
       /* By `_id` or `id`, as the server resolves a ULID or a business code: a
-       * row created this session carries both, and a detail link may name it
-       * by either (DEF-002 parity). */
+       * row seeded with either can be named by either (DEF-002 parity). */
       const found = data.find((row) => {
         const r = row as Record<string, unknown> & EntityMeta
         return rowId(row) === id || (typeof r.id === 'string' && r.id === id)
@@ -201,79 +221,61 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
       return found
     },
 
-    async create(input, options) {
-      if (options?.idempotencyKey && idempotencyLog.has(options.idempotencyKey)) {
-        return idempotencyLog.get(options.idempotencyKey) as TRow
-      }
-      const id = generateId()
-      const created = applyMeta(input as TRow, id, 1)
-      data.unshift(created)
-      if (options?.idempotencyKey) idempotencyLog.set(options.idempotencyKey, created)
-      return created
+    /* Every write is the same refusal — create, update, delete and the bulk
+     * variants (SAL-06). The signatures stay narrower than the interface's;
+     * a refusing function needs no parameters. */
+    async create() {
+      refuseWrite()
     },
 
-    async update(id, patch, options) {
-      const idx = data.findIndex((row) => rowId(row) === id)
-      if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
-      const existing = data[idx] as TRow & EntityMeta
-      if (options?.version !== undefined && existing._version !== undefined
-          && options.version !== existing._version) {
-        throw new RepositoryError('version_conflict', 'Record was modified by another user.')
-      }
-      const updated = {
-        ...existing,
-        ...patch,
-        _id: existing._id ?? id,
-        _version: (existing._version ?? 0) + 1,
-        _updatedAt: new Date().toISOString(),
-      }
-      data[idx] = updated
-      return updated
+    async update() {
+      refuseWrite()
     },
 
-    async delete(id) {
-      const idx = data.findIndex((row) => rowId(row) === id)
-      if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
-      data.splice(idx, 1)
+    async delete() {
+      refuseWrite()
     },
 
-    async bulkCreate(inputs) {
-      const results: TRow[] = []
-      for (const input of inputs) {
-        const id = generateId()
-        const created = applyMeta(input as TRow, id, 1)
-        data.unshift(created)
-        results.push(created)
-      }
-      return results
+    async bulkCreate() {
+      refuseWrite()
     },
 
-    async bulkUpdate(ids, patch) {
-      const results: TRow[] = []
-      for (const id of ids) {
-        const idx = data.findIndex((row) => rowId(row) === id)
-        if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
-        const existing = data[idx] as TRow & EntityMeta
-        const updated = {
-          ...existing,
-          ...patch,
-          _id: existing._id ?? id,
-          _version: (existing._version ?? 0) + 1,
-          _updatedAt: new Date().toISOString(),
-        }
-        data[idx] = updated
-        results.push(updated)
-      }
-      return results
+    async bulkUpdate() {
+      refuseWrite()
     },
 
-    async bulkDelete(ids) {
-      for (const id of ids) {
-        const idx = data.findIndex((row) => rowId(row) === id)
-        if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
-        data.splice(idx, 1)
-      }
+    async bulkDelete() {
+      refuseWrite()
     },
+  }
+
+  seedStores.set(collection, data as unknown[])
+  return collection
+}
+
+/** Test-only arrange path for fixture collections. The runtime write methods
+ *  refuse (see `fixture`); a test that needs rows on screen seeds them through
+ *  this instead, and receives the entity metadata a live create would return —
+ *  `_id`, `_version`, timestamps — so detail links, version guards and cache
+ *  replacement behave as they would against the API. */
+export function seedFixtureRows<TRow>(collection: Collection<TRow>, rows: readonly TRow[]): TRow[] {
+  const data = seedStores.get(collection)
+  if (!data) throw new Error('seedFixtureRows: not a fixture collection.')
+  const created = rows.map((row) => applyMeta(row, generateId(), 1))
+  data.unshift(...created)
+  return created
+}
+
+/** Test-only teardown for `seedFixtureRows`: removes every row `match` accepts,
+ *  walking backwards so splicing keeps the remaining indices valid. */
+export function removeFixtureRows<TRow>(
+  collection: Collection<TRow>,
+  match: (row: TRow & EntityMeta) => boolean,
+): void {
+  const data = seedStores.get(collection)
+  if (!data) throw new Error('removeFixtureRows: not a fixture collection.')
+  for (let i = data.length - 1; i >= 0; i--) {
+    if (match(data[i] as TRow & EntityMeta)) data.splice(i, 1)
   }
 }
 
@@ -507,9 +509,9 @@ export const mockRepository: Repository = {
   reorderRules: fixture<ReorderRuleRow>([]),
   /* No design fixture — equipment warranties are new (BLK-004). Unlike
    * `cannedJobs`/`declinedJobs`, a warranty is born from a plain create on
-   * this same collection rather than a bespoke route, so `fixture()`'s
-   * generic create/update/delete genuinely works here in demo mode too —
-   * session-local, same as everywhere else `isLive` is false. */
+   * this same collection rather than a bespoke route, so like every fixture
+   * collection that create refuses in demo mode (D1) and works against the
+   * live API; component tests arrange rows through `seedFixtureRows`. */
   equipmentWarranties: fixture<EquipmentWarrantyRow>([]),
   /* No design fixture — notifications are new (BLK-004). Empty, same as
    * `equipmentWarranties`: `tests/repository-swap.test.ts` asserts every
@@ -520,9 +522,9 @@ export const mockRepository: Repository = {
    * notification is filed by the system, not typed in by a user, so
    * `dashboard` grants `c` only to `test` — see `writers.ts`), so
    * `app/tests/component/notification-center.test.tsx` seeds this fixture
-   * directly through `repository.notifications.create(...)` before
-   * rendering, the same generic write path the real API's `test` role
-   * uses. */
+   * directly through `seedFixtureRows(repository.notifications, …)` before
+   * rendering, since the generic write refuses like every other fixture
+   * collection (D1). */
   notifications: fixture<NotificationRow>([]),
   /* No design fixture — dashboard widget preferences are new (BLK-004), for
    * the same reason `notifications` above has none: a literal seed here
@@ -535,11 +537,10 @@ export const mockRepository: Repository = {
    * same reason `notifications` is: `tests/repository-swap.test.ts` asserts
    * every collection's live rows are exactly this fixture's rows plus
    * `SEED_COHERENCE_EXTRAS`, so a literal seed here would have to match the
-   * server's seeded rows verbatim or break that check. The generic
-   * create/update/delete genuinely works against these in demo mode, so
+   * server's own rows verbatim or break that check. The generic writes refuse
+   * in demo mode like every fixture collection (D1);
    * `app/tests/component/parts-network.test.tsx` seeds them through
-   * `repository.partsNetworkRequests.create(...)` and friends before
-   * rendering — the same write path a live deployment uses. */
+   * `seedFixtureRows` before rendering. */
   partsNetworkMembers: fixture<PartsNetworkMemberRow>([]),
   partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
   partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
@@ -570,9 +571,9 @@ export const mockRepository: Repository = {
    * pack AF) and the server seeds none of them, because every row is a record
    * a person makes and a seeded one would be an invented compliance history.
    * Empty, for the reason `notifications` is: `tests/repository-swap.test.ts`
-   * compares these with the live rows. The generic create/update genuinely
-   * works against them in a demo build (session-local), which is what the
-   * component tests exercise; the derived flags and the summaries need the
+   * compares these with the live rows. The generic writes refuse in a demo
+   * build like everywhere else (D1), and the component tests seed through
+   * `seedFixtureRows`; the derived flags and the summaries need the
    * server, and the screens say so rather than computing them here. */
   complianceObligations: fixture<ComplianceObligationRow>([]),
   qualityNonconformities: fixture<NonconformityRow>([]),
@@ -595,8 +596,8 @@ export const mockRepository: Repository = {
   /* Empty rather than invented: the design data has no templates, documents,
    * franchise units, tools, checkouts or playbook entries, and a fabricated
    * one would be the fixture-as-real defect this seam refuses. The generic
-   * writes work against these in demo mode, which is how the component tests
-   * seed them. */
+   * writes refuse in demo mode (D1); the component tests seed them through
+   * `seedFixtureRows`. */
   documentTemplates: fixture<DocumentTemplateRow>([]),
   documents: fixture<DocumentRow>([]),
   franchiseUnits: fixture<FranchiseUnitRow>([]),
@@ -607,8 +608,8 @@ export const mockRepository: Repository = {
   // ── BLK-013 wave 2 · pack AC ──
   /* Empty, not invented: none of these has a design fixture, and a fabricated
    * bay, tyre, stay or loan on the fixture build would be the fixture-as-real
-   * defect this seam refuses. The generic writes still work against them in
-   * demo mode, which is how the component tests seed real-shaped rows. */
+   * defect this seam refuses. The generic writes refuse in demo mode (D1);
+   * the component tests seed real-shaped rows through `seedFixtureRows`. */
   serviceBays: fixture<ServiceBayRow>([]),
   workshopPhotos: fixture<WorkshopPhotoRow>([]),
   checklistTemplates: fixture<ChecklistTemplateRow>([]),
@@ -647,8 +648,8 @@ export const mockRepository: Repository = {
   /* Empty, and it stays empty in a build with no API: a punch is stamped by
    * the server's clock, so there is nothing a demo build could honestly hold
    * here. The clock screens show a read-only notice instead of a live Clock In
-   * button. Component tests seed it through `repository.timeClockEntries
-   * .create(...)`, the fixture's generic write. */
+   * button. Component tests seed it through
+   * `seedFixtureRows(repository.timeClockEntries, …)`. */
   timeClockEntries: fixture<TimeClockEntryRow>([]),
   /* ── end pack T ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ──
@@ -664,7 +665,7 @@ export const mockRepository: Repository = {
   /* ── BLK-013 wave 2 · pack AH1: no-backend screens ──
    * Empty, never invented: these registers are new with the API tables, so
    * the fixture build holds no rows for them. Screens show the honest empty
-   * state; component tests seed rows through the fixture's generic writes. */
+   * state; component tests seed rows through `seedFixtureRows`. */
   emergingTechnologies: fixture<EmergingTechnologyRow>([]),
   nextGenTechnologies: fixture<NextGenTechnologyRow>([]),
   qualityControl: fixture<QualityControlRow>([]),

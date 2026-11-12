@@ -113,6 +113,46 @@ export function CardSkeleton({ count = 3 }: { count?: number }) {
   )
 }
 
+export function DetailSkeleton() {
+  const { t } = usePreferences()
+  return (
+    <div role="status" aria-label={t('Loading')} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-32" />
+        <Skeleton className="h-24" />
+      </div>
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+        <Skeleton className="w-2/3" />
+        <Skeleton />
+        <Skeleton />
+        <Skeleton />
+      </div>
+    </div>
+  )
+}
+
+export function DashboardSkeleton() {
+  const { t } = usePreferences()
+  return (
+    <div role="status" aria-label={t('Loading')} className="flex flex-col gap-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+            <Skeleton className="w-1/2" />
+            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-3" />
+          </div>
+        ))}
+      </div>
+      <div className="rounded-xl border border-border bg-card p-5">
+        <Skeleton className="mb-5 h-5 w-1/3" />
+        <Skeleton className="h-48" />
+      </div>
+    </div>
+  )
+}
+
 /** Neutral empty state. Screens pass their own copy when they can say something
  *  more useful than "nothing here" — the design's six examples all name the
  *  action that resolves the emptiness. */

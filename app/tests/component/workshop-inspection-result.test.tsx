@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { WorkshopInspection } from '@/screens/workshop/WorkshopInspection'
-import { repository, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** What the inspection has found, as the Workshop Flow canvas's board reports
@@ -12,19 +17,24 @@ import { renderWithProviders } from '../helpers/render'
  *  three numbers, and the difference matters to the screen after it: a brake
  *  pad worth watching and a brake pad worth replacing are both "fail" to the
  *  verdict buttons, but only one of them is a line on the estimate. */
-async function seedFinding(patch: Record<string, unknown>): Promise<void> {
-  await (
-    repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>
-  ).inspectionFindings.create({
-    categoryAr: null,
-    itemAr: null,
-    internalNote: null,
-    customerNote: null,
-    estimateLineId: null,
-    recordedBy: null,
-    reviewStatus: 'recorded',
-    ...patch,
-  })
+/** Findings are arranged through the test-only `seedFixtureRows` side door —
+ *  the fixture collections refuse every write. */
+function seedFinding(patch: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).inspectionFindings,
+    [
+      {
+        categoryAr: null,
+        itemAr: null,
+        internalNote: null,
+        customerNote: null,
+        estimateLineId: null,
+        recordedBy: null,
+        reviewStatus: 'recorded',
+        ...patch,
+      },
+    ],
+  )
 }
 
 /** One system's header row — its title, its chip and its fraction. `Panel`
@@ -39,19 +49,19 @@ function headerOf(system: string): HTMLElement {
 
 describe('the inspection result counts', () => {
   it('counts a monitor apart from a repair, rather than calling both a failure', async () => {
-    await seedFinding({
+    seedFinding({
       jobCardId: 'A3F8B2C1',
       category: 'Brakes & Suspension',
       item: 'Brake Pads',
       severity: 'attention',
     })
-    await seedFinding({
+    seedFinding({
       jobCardId: 'A3F8B2C1',
       category: 'Brakes & Suspension',
       item: 'Brake Discs',
       severity: 'monitor',
     })
-    await seedFinding({
+    seedFinding({
       jobCardId: 'A3F8B2C1',
       category: 'Engine & Transmission',
       item: 'Oil Level',
@@ -69,13 +79,13 @@ describe('the inspection result counts', () => {
   })
 
   it('reports each system by what it found, worst first, and not before it has found anything', async () => {
-    await seedFinding({
+    seedFinding({
       jobCardId: 'A3F8B2C1',
       category: 'Brakes & Suspension',
       item: 'Brake Pads',
       severity: 'urgent',
     })
-    await seedFinding({
+    seedFinding({
       jobCardId: 'A3F8B2C1',
       category: 'Brakes & Suspension',
       item: 'Brake Discs',

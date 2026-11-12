@@ -66,7 +66,7 @@ import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
 import { ACCOUNT, postJournalEntry, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
-import { auditLog, purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
+import { auditLog, purchaseOrderLines, purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated, versionConflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -608,6 +608,108 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
         .where(and(eq(supplierBillPayments.supplierBillId, bill.id), isNull(supplierBillPayments.deletedAt)))
         .orderBy(supplierBillPayments.createdAt)
       return { rows: payments.map(presentPayment) }
+    })
+  })
+
+  /* ------------------------------------------------------------------- lines */
+
+  /** `GET /accounting/supplier-bills/:id/lines` — the bill's "Invoice Lines"
+   *  tab, and the purchase order behind it.
+   *
+   *  **A supplier bill has no lines of its own, and this route does not
+   *  invent any.** A bill records the supplier's tax invoice as three
+   *  figures — net, VAT and gross — because the supplier's document is the
+   *  authority on what was bought; this system prices its own sales, not a
+   *  supplier's invoice, and the schema has no table for a supplier's line
+   *  detail. What it does have is the *order* the bill was raised against,
+   *  and that order's lines.
+   *
+   *  Odoo shows exactly that on a bill raised from a purchase order: the
+   *  order's lines, each labelled with the order's code, because the lines
+   *  were copied from the order when the bill was created. So the lines here
+   *  are the order's, labelled the same way, and `origin` says where they
+   *  came from — `purchase_order`, or `none` for a bill with no order behind
+   *  it, whose line detail this system simply does not hold.
+   *
+   *  The bill's own totals are NOT recomputed here. The supplier's net, VAT
+   *  and gross are the bill's figures and stay the ones the server holds; a
+   *  line table that did not add up to them is a fact about the order, not a
+   *  reason to restate the bill. */
+  app.get('/accounting/supplier-bills/:id/lines', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => {
+      const bill = await loadBill(tx, id)
+      if (!bill.purchaseOrderId) {
+        return { purchaseOrder: null, lines: [], origin: 'none' as const }
+      }
+
+      const [order] = await tx
+        .select({
+          id: purchaseOrders.id,
+          code: purchaseOrders.code,
+          status: purchaseOrders.status,
+          supplierName: purchaseOrders.supplierName,
+          expectedAt: purchaseOrders.expectedAt,
+          subtotalHalalas: purchaseOrders.subtotalHalalas,
+          taxHalalas: purchaseOrders.taxHalalas,
+          totalHalalas: purchaseOrders.totalHalalas,
+        })
+        .from(purchaseOrders)
+        .where(and(eq(purchaseOrders.id, bill.purchaseOrderId), isNull(purchaseOrders.deletedAt)))
+        .limit(1)
+      if (!order) {
+        /* The order was removed after the bill was linked to it. The bill
+         * stands; its line detail does not exist, and the screen says so
+         * rather than showing an empty table. */
+        return { purchaseOrder: null, lines: [], origin: 'none' as const }
+      }
+
+      const lines = await tx
+        .select({
+          id: purchaseOrderLines.id,
+          partSku: purchaseOrderLines.partSku,
+          description: purchaseOrderLines.description,
+          descriptionAr: purchaseOrderLines.descriptionAr,
+          qty: purchaseOrderLines.qty,
+          receivedQty: purchaseOrderLines.receivedQty,
+          unitPriceHalalas: purchaseOrderLines.unitPriceHalalas,
+          sort: purchaseOrderLines.sort,
+        })
+        .from(purchaseOrderLines)
+        .where(
+          and(
+            eq(purchaseOrderLines.purchaseOrderId, order.id),
+            isNull(purchaseOrderLines.deletedAt),
+          ),
+        )
+        .orderBy(purchaseOrderLines.sort)
+
+      return {
+        purchaseOrder: {
+          id: order.id,
+          code: order.code,
+          status: order.status,
+          supplierName: order.supplierName,
+          expectedAt: order.expectedAt ? order.expectedAt.toISOString() : null,
+          subtotalHalalas: count(order.subtotalHalalas),
+          taxHalalas: count(order.taxHalalas),
+          totalHalalas: count(order.totalHalalas),
+        },
+        lines: lines.map((line) => ({
+          label: `${order.code}: ${line.description}`,
+          product: line.partSku ?? null,
+          description: line.description,
+          descriptionAr: line.descriptionAr ?? null,
+          qty: line.qty,
+          receivedQty: line.receivedQty,
+          unitPriceHalalas: count(line.unitPriceHalalas),
+          lineTotalHalalas: count(line.unitPriceHalalas) * line.qty,
+          purchaseOrderCode: order.code,
+        })),
+        origin: 'purchase_order' as const,
+      }
     })
   })
 

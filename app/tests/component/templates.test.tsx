@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Templates (BLK-013). Was a gap naming a collection that did not exist; it
@@ -20,8 +20,12 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-type Writable = Record<CollectionKey, { create: (input: unknown) => Promise<unknown>; list: (...args: unknown[]) => Promise<unknown> }>
-const seed = (patch: Record<string, unknown>) => (repository as unknown as Writable).documentTemplates.create(patch)
+type Writable = Record<CollectionKey, { list: (...args: unknown[]) => Promise<unknown> }>
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+type Seedable = Record<CollectionKey, Collection<Record<string, unknown>>>
+const seed = (patch: Record<string, unknown>) =>
+  seedFixtureRows((repository as unknown as Seedable).documentTemplates, [patch])[0]
 
 beforeEach(() => {
   live.api = null
@@ -39,7 +43,7 @@ describe('Templates', () => {
   })
 
   it('lists a real template with the placeholders it uses', async () => {
-    await seed({
+    seed({
       name: 'Ready for pickup',
       kind: 'sms',
       locale: 'en',
@@ -52,6 +56,24 @@ describe('Templates', () => {
     expect(await screen.findByText('Ready for pickup')).toBeInTheDocument()
     expect(screen.getByText('customer.name, vehicle.plate')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /New template/ })).toBeInTheDocument()
+  })
+
+  it('SAL-01-created-template-without-derived-placeholders-renders', async () => {
+    /* `placeholders` is computed by the server from the stored text; a row that
+     * never went through the server must not crash the table. */
+    seed({
+      name: 'Plain reminder',
+      kind: 'sms',
+      locale: 'en',
+      body: 'Your car is ready for pickup',
+      status: 'active',
+    })
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'owner' })
+    const name = await screen.findByText('Plain reminder')
+    expect(name).toBeInTheDocument()
+    /* No `placeholders` key at all: the row's own cell reads the em dash. */
+    expect(name.closest('tr')?.textContent).toContain('—')
   })
 
   it('offers no create button to a role that may only view', async () => {

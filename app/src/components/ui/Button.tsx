@@ -1,5 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { Icon } from './Icon'
 
 /** The four button treatments used across the designs.
  *
@@ -34,16 +36,33 @@ const SIZES: Record<ButtonSize, string> = {
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
+  icon?: string
+  loading?: boolean
+  loadingLabel?: string
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', className, type = 'button', ...props },
+  {
+    variant = 'primary',
+    size = 'md',
+    className,
+    type = 'button',
+    icon,
+    loading = false,
+    loadingLabel,
+    disabled,
+    children,
+    ...props
+  },
   ref
 ) {
+  const { t } = usePreferences()
   return (
     <button
       ref={ref}
       type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
         'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded font-action',
         'cursor-pointer transition-all duration-200 ease-salis',
@@ -54,6 +73,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         className
       )}
       {...props}
-    />
+    >
+      {loading ? (
+        <Icon name="LoaderCircle" size={16} className="animate-spin motion-reduce:animate-none" />
+      ) : icon ? (
+        <Icon name={icon} size={16} />
+      ) : null}
+      {loading && loadingLabel ? t(loadingLabel) : children}
+    </button>
   )
 })

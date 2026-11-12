@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -32,10 +32,10 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 441 of 441 | `STATUS.json` |
 | Tablet verified | 441 of 441 | `STATUS.json` |
-| API endpoints | 1426 | the route files |
-| Test cases | 7113 | the spec files |
+| API endpoints | 1429 | the route files |
+| Test cases | 7520 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 0 | `BLOCKERS.json` |
+| Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 4 of 14 | `RELEASE_GATES.json` |
 
@@ -45,7 +45,10 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## Open blockers
 
-_None open._
+| ID | Severity | Title | What to do | Owner |
+| --- | --- | --- | --- | --- |
+| BLK-009 | MEDIUM | 1 designs are not in the registry | Design files with no SCREEN_MAP entry: PublicPortal.Marketplace | 02 |
+| BLK-010 | MEDIUM | 56 screen files are unreachable from any route | src\screens\admin\SettingsShell.tsx, src\screens\admin\useSystemIntegrations.ts, src\screens\ai\AIAutomation.tsx, src\screens\ai\AIChatbot.tsx, src\screens\ai\AIChatbotAssistant.tsx, src\screens\ai\AIServiceAdvisor.tsx, src\screens\ai\SmartPartsRecommendations.tsx, src\screens\auth\AuthFormField.tsx, src\screens\auth\firstRun.ts, src\screens\auth\OneTimeCodeInput.tsx, src\screens\feature\FeatureLayouts.tsx, src\screens\feature\layouts.ts, src\screens\hr\StaffGap.tsx, src\screens\inventory\AddPartModal.tsx, src\screens\inventory\InventoryBits.tsx, src\screens\inventory\InventoryReportPanels.tsx, src\screens\inventory\InventoryReportTable.tsx, src\screens\inventory\InventoryScreen.tsx, src\screens\inventory\ledger.ts, src\screens\inventory\movementApi.ts, src\screens\inventory\MovementDrawer.tsx, src\screens\inventory\MovementHistory.tsx, src\screens\inventory\movementKinds.ts, src\screens\inventory\MovementModal.tsx, src\screens\inventory\partFields.ts, src\screens\inventory\PartsTable.tsx, src\screens\inventory\PricingTab.tsx, src\screens\inventory\RecordMovementModal.tsx, src\screens\inventory\ReservationModal.tsx, src\screens\parts\PartsNetworkDashboardSpec.tsx, src\screens\parts\PartsNetworkIncomingRequests.tsx, src\screens\parts\PartsNetworkMyRequests.tsx, src\screens\public\Marketplace.tsx, src\screens\public\sections\CtaBanner.tsx, src\screens\public\sections\Hero.tsx, src\screens\public\sections\HowItWorks.tsx, src\screens\public\sections\LeadField.tsx, src\screens\public\sections\LeadOutcome.tsx, src\screens\public\sections\PartnerLogos.tsx, src\screens\public\sections\Testimonials.tsx, src\screens\public\sections\TrustBand.tsx, src\screens\public\sections\ValueProposition.tsx, src\screens\registry\Customers.tsx, src\screens\registry\registryShared.tsx, src\screens\registry\Vehicles.tsx, src\screens\workshop\ScheduleTimeline.tsx, src\screens\workshop\StageFrame.tsx, src\screens\workshop\useStageDraft.ts, src\screens\workshop\vehicle-catalog\american.ts, src\screens\workshop\vehicle-catalog\german.ts, src\screens\workshop\vehicle-catalog\index.ts, src\screens\workshop\vehicle-catalog\japanese.ts, src\screens\workshop\vehicle-catalog\korean.ts, src\screens\workshop\vehicle-catalog\other.ts, src\screens\workshop\vehicle-catalog\types.ts, src\screens\workshop\VehiclePicker.tsx | 02 |
 
 ## Open risks
 

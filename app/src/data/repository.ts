@@ -94,6 +94,8 @@ export {
   TRAINING_COURSE_FIXTURE,
   WAREHOUSE_ZONE_FIXTURE,
   mockRepository,
+  removeFixtureRows,
+  seedFixtureRows,
 } from './repository/mock'
 export { apiUrl, createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
 export {

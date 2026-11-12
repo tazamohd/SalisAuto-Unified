@@ -12,7 +12,8 @@ import { Money, parseSar } from '@/components/ui/Money'
 import { ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, usePagedCollection, type RowOf } from '@/data/useCollection'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { RaiseReceiptModal } from '@/screens/finance/RaiseReceiptModal'
 import { AccountFormModal } from './AccountFormModal'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
@@ -168,13 +169,51 @@ export function ChartOfAccounts() {
 // ── Journal entries ─────────────────────────────────────────────────────────
 type JournalEntry = RowOf<'journalEntries'>
 
+/** One page of the ledger — the server's own default page size. */
+const PAGE_SIZE = 25
+
+/** A stable empty page, so the totals below are not recomputed on every
+ *  render while the first page is still in flight. */
+const NO_ENTRIES: readonly JournalEntry[] = []
+
 export function JournalEntries() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const { data: entries = [], isLoading, isError, error, refetch } = useCollection('journalEntries')
-  const { query, setQuery, filtered } = useFilter(entries, (e) => [e.id, e.ref, e.narration])
+  const [term, setTerm] = useState('')
+  const [page, setPage] = useState(1)
+
+  /* **The search runs on the server, and it reaches the accounts the entry
+   * posted to as well as the entry's own words.**
+   *
+   * The screen used to sieve page one in the browser: `useCollection` is one
+   * page of a paged API — 25 rows — so an entry past row 25 could neither be
+   * seen nor found by searching, and the accounts behind a posting were not
+   * searched at all. The server now searches every row, and its `?q=` reaches
+   * the entry's code, its document, its narration and the accounts its lines
+   * hit (`journalSearchFacet` in the contract names those places).
+   *
+   * The term is debounced, so a word sends one request rather than one per
+   * keystroke, and a new term starts at the first page — page three of the
+   * old results is not page three of the new ones. */
+  const q = useDebouncedValue(term.trim(), 250)
+  const listQuery = useMemo(
+    () => ({ page, pageSize: PAGE_SIZE, ...(q ? { q } : {}) }),
+    [page, q],
+  )
+  const { data, isLoading, isError, error, refetch } = usePagedCollection('journalEntries', listQuery, {
+    keepPrevious: true,
+  })
+  const entries = (data?.rows ?? NO_ENTRIES) as readonly JournalEntry[]
+  const matched = data?.page.total ?? entries.length
+  const matchedIsLowerBound = data?.page.totalIsLowerBound ?? false
+  const searching = q.length > 0
   const [creatingEntry, setCreatingEntry] = useState(false)
+
+  const onTerm = (value: string) => {
+    setTerm(value)
+    setPage(1)
+  }
 
   // Double entry: debits must equal credits. Showing the totals makes an
   // unbalanced batch obvious instead of leaving it to be found at close.
@@ -201,21 +240,29 @@ export function JournalEntries() {
     { header: 'Status', cell: (e) => <LedgerStatus value={e.status} /> },
   ]
 
+  /* While a search is running the banner counts the matches rather than
+   * passing the whole ledger's verdict: the totals shown are the totals of
+   * the entries on screen, and a reader who asked for three entries wants to
+   * know there were three. */
   const balanceNotice = (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-4">
       <span
         className={
           'flex rounded p-2 ' +
-          (balanced
+          (balanced || searching
             ? 'bg-tint-blue text-salis-blue'
             : 'bg-salis-orange/[.12] text-salis-orange-ink')
         }
       >
-        <Icon name={balanced ? 'Scale' : 'AlertTriangle'} size={18} />
+        <Icon name={searching ? 'Search' : balanced ? 'Scale' : 'AlertTriangle'} size={18} />
       </span>
       <div className="flex-1">
         <p className="text-[13px] font-semibold text-heading">
-          {balanced ? t('Ledger is balanced') : t('Ledger is out of balance')}
+          {searching
+            ? `${matched}${matchedIsLowerBound ? '+' : ''} ${t('matching entries')}`
+            : balanced
+              ? t('Ledger is balanced')
+              : t('Ledger is out of balance')}
         </p>
         <p className="mt-0.5 text-xs text-muted">
           {t('Total Debit')} <Money sar={debit} className="text-body" /> · {t('Total Credit')}{' '}
@@ -223,6 +270,51 @@ export function JournalEntries() {
         </p>
       </div>
     </div>
+  )
+
+  const pagination =
+    matched > PAGE_SIZE
+      ? {
+          page,
+          pageSize: PAGE_SIZE,
+          total: matched,
+          totalIsLowerBound: matchedIsLowerBound,
+          onPageChange: setPage,
+        }
+      : undefined
+
+  const table = (
+    <DataTable
+      caption="Journal entries"
+      columns={columns}
+      rows={entries}
+      rowKey={(e) => e.id}
+      loading={isLoading}
+      pagination={pagination}
+      mobileCard={(e) => (
+        <>
+          <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
+          <MobileCardRow>{t(e.narration)}</MobileCardRow>
+          <MobileCardRow label={t('Reference')}>
+            <span className="font-mono" dir="ltr">
+              {e.ref}
+            </span>
+          </MobileCardRow>
+          <MobileCardRow label={t('Debit')}>
+            <Money sar={parseSar(e.debit)} className="text-heading" />
+          </MobileCardRow>
+          <MobileCardRow label={t('Credit')}>
+            <Money sar={parseSar(e.credit)} className="text-heading" />
+          </MobileCardRow>
+        </>
+      )}
+      empty={
+        <EmptyState
+          icon="BookOpen"
+          title={t(searching ? 'No journal entries match the search' : 'No journal entries yet')}
+        />
+      }
+    />
   )
 
   if (isMobile) {
@@ -243,38 +335,14 @@ export function JournalEntries() {
         <JournalEntryFormModal open={creatingEntry} onClose={() => setCreatingEntry(false)} />
         <Input
           type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('Search entries...')}
+          value={term}
+          onChange={(event) => onTerm(event.target.value)}
+          placeholder={t('Search entry, document or account')}
           aria-label={t('Search entries')}
           inputSize="sm"
         />
         {balanceNotice}
-        <DataTable
-          caption="Journal entries"
-          columns={columns}
-          rows={filtered}
-          rowKey={(e) => e.id}
-          loading={isLoading}
-          mobileCard={(e) => (
-            <>
-              <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
-              <MobileCardRow>{t(e.narration)}</MobileCardRow>
-              <MobileCardRow label={t('Reference')}>
-                <span className="font-mono" dir="ltr">
-                  {e.ref}
-                </span>
-              </MobileCardRow>
-              <MobileCardRow label={t('Debit')}>
-                <Money sar={parseSar(e.debit)} className="text-heading" />
-              </MobileCardRow>
-              <MobileCardRow label={t('Credit')}>
-                <Money sar={parseSar(e.credit)} className="text-heading" />
-              </MobileCardRow>
-            </>
-          )}
-          empty={<EmptyState icon="BookOpen" title={t('No journal entries yet')} />}
-        />
+        {table}
       </>
     )
   }
@@ -284,7 +352,11 @@ export function JournalEntries() {
       <ListPageHeader
         title={t('Journal Entries')}
         subtitle={t(ACCOUNTING)}
-        search={{ value: query, onChange: setQuery }}
+        search={{
+          value: term,
+          onChange: onTerm,
+          placeholder: t('Search entry, document or account'),
+        }}
         actions={
           can('accounting', 'c') ? (
             <Button size="md" onClick={() => setCreatingEntry(true)}>
@@ -298,31 +370,7 @@ export function JournalEntries() {
 
       {balanceNotice}
 
-      <DataTable
-        caption="Journal entries"
-        columns={columns}
-        rows={filtered}
-        rowKey={(e) => e.id}
-        loading={isLoading}
-        mobileCard={(e) => (
-          <>
-            <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
-            <MobileCardRow>{t(e.narration)}</MobileCardRow>
-            <MobileCardRow label={t('Reference')}>
-              <span className="font-mono" dir="ltr">
-                {e.ref}
-              </span>
-            </MobileCardRow>
-            <MobileCardRow label={t('Debit')}>
-              <Money sar={parseSar(e.debit)} className="text-heading" />
-            </MobileCardRow>
-            <MobileCardRow label={t('Credit')}>
-              <Money sar={parseSar(e.credit)} className="text-heading" />
-            </MobileCardRow>
-          </>
-        )}
-        empty={<EmptyState icon="BookOpen" title={t('No journal entries yet')} />}
-      />
+      {table}
     </>
   )
 }

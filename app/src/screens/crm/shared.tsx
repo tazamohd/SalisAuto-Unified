@@ -39,13 +39,14 @@ export function Tone({
   palette,
   label,
 }: {
-  value: string
+  value: string | null | undefined
   palette: Record<string, readonly [string, string]>
   label?: string
 }) {
   const { t } = usePreferences()
-  const [bg, fg] = palette[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  const text = label ?? value.replace(/_/g, ' ')
+  const normalized = value?.trim() || 'Unknown'
+  const [bg, fg] = palette[normalized] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  const text = label ?? normalized.replace(/_/g, ' ')
   return (
     <Badge background={bg} color={fg}>
       {t(text[0].toUpperCase() + text.slice(1))}

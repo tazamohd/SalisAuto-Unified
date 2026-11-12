@@ -1,0 +1,557 @@
+[
+ {
+  "screen": "D-Appointments",
+  "route": "/appointments",
+  "capability": "CAP-WORKSHOP",
+  "domain": "workshop",
+  "batch": "A",
+  "testFile": "app/tests/component/d-appointments.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Estimates",
+  "route": "/estimates",
+  "capability": "CAP-WORKSHOP",
+  "domain": "workshop",
+  "batch": "A",
+  "testFile": "app/tests/component/d-estimates.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Smart-Damage-Assessment",
+  "route": "/smart-damage-assessment",
+  "capability": "CAP-WORKSHOP",
+  "domain": "admin",
+  "batch": "A",
+  "testFile": "app/tests/component/d-smart-damage-assessment.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-013",
+  "route": "/appointment-reminders",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-013.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-014",
+  "route": "/calendar",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-014.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-015",
+  "route": "/workshop-calendar",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-015.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-016",
+  "route": "/ai-scheduling",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-016.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-017",
+  "route": "/smart-assignment",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-017.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-018",
+  "route": "/routing-optimizer",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-018.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-022",
+  "route": "/vehicle-checklist",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-022.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-032",
+  "route": "/towing-assistance",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-032.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-033",
+  "route": "/towing-services",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-033.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-035",
+  "route": "/digital-vehicle-walkaround",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-035.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-037",
+  "route": "/diagnostics-obd-hub",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-037.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-038",
+  "route": "/predictive-diagnostics",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-038.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-042",
+  "route": "/service-templates",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-042.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-043",
+  "route": "/service-bay-dashboard",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-043.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-044",
+  "route": "/live-service-tracking",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-044.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-045",
+  "route": "/quality-control",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-045.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-049",
+  "route": "/video-estimates",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-049.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-057",
+  "route": "/smart-parts-recommender",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-057.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-058",
+  "route": "/smart-parts-recommendations",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-058.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-090",
+  "route": "/technician-portal-dashboard",
+  "capability": "CAP-WORKSHOP",
+  "domain": "featuremap",
+  "batch": "A",
+  "testFile": "app/tests/component/f-090.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-BankReconciliation",
+  "route": "/bank-reconciliation",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "accounting",
+  "batch": "B",
+  "testFile": "app/tests/component/d-bankreconciliation.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ChartOfAccounts",
+  "route": "/chart-of-accounts",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "accounting",
+  "batch": "B",
+  "testFile": "app/tests/component/d-chartofaccounts.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Expenses",
+  "route": "/expenses",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "accounting",
+  "batch": "B",
+  "testFile": "app/tests/component/d-expenses.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-FinancialReports",
+  "route": "/financial-reports",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "accounting",
+  "batch": "B",
+  "testFile": "app/tests/component/d-financialreports.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-FinancialStatements",
+  "route": "/financial-statements",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "accounting",
+  "batch": "B",
+  "testFile": "app/tests/component/d-financialstatements.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-JournalEntries",
+  "route": "/journal-entries",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "accounting",
+  "batch": "B",
+  "testFile": "app/tests/component/d-journalentries.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-TaxManagement",
+  "route": "/tax-management",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "accounting",
+  "batch": "B",
+  "testFile": "app/tests/component/d-taxmanagement.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-146",
+  "route": "/general-ledger",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-146.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-148",
+  "route": "/trial-balance",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-148.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-149",
+  "route": "/balance-sheet",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-149.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-150",
+  "route": "/income-statement",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-150.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-151",
+  "route": "/cash-flow-statement",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-151.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-153",
+  "route": "/accounts-payable",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-153.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-155",
+  "route": "/budget-management",
+  "capability": "CAP-ACCOUNTING",
+  "domain": "featuremap",
+  "batch": "B",
+  "testFile": "app/tests/component/f-155.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ }
+]

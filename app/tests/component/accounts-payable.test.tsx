@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { RepositoryError, repository, type CollectionKey, type PayablesSummary } from '@/data/repository'
+import { RepositoryError, repository, seedFixtureRows, type Collection, type CollectionKey, type PayablesSummary } from '@/data/repository'
 import { apAgingBucket, checkBillPaidOn } from '../../../packages/contract/src/rules/payables'
 import { renderWithProviders } from '../helpers/render'
 
@@ -10,10 +10,10 @@ import { renderWithProviders } from '../helpers/render'
  *  Demo build: the collection's fixture is empty by design, so the screen shows
  *  its empty state and explains that recording and paying need the API — no
  *  row, no KPI and no aging is invented. Live build (the accessor and `isLive`
- *  mocked, rows seeded through the fixture repository's own create path, as
- *  the bank-account screen's test does): the rows, the server's aging and KPIs
- *  render, Post and Pay call the API, a payment carries an idempotency key, and
- *  a refusal is shown in the server's words. */
+ *  mocked, rows seeded through `seedFixtureRows`, the test-only arrange path,
+ *  as the bank-account screen's test does): the rows, the server's aging and
+ *  KPIs render, Post and Pay call the API, a payment carries an idempotency
+ *  key, and a refusal is shown in the server's words. */
 
 const live = vi.hoisted(() => ({
   isLive: false,
@@ -79,10 +79,10 @@ function bill(overrides: Record<string, unknown>) {
   }
 }
 
-async function seed(row: Record<string, unknown>): Promise<void> {
-  await (
-    repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>
-  ).supplierBills.create(row)
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+function seed(row: Record<string, unknown>): void {
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).supplierBills, [row])
 }
 
 beforeEach(() => {
@@ -107,7 +107,7 @@ describe('AccountsPayable — demo build', () => {
 
 describe('AccountsPayable — live build', () => {
   it('renders the rows, the server aging and the KPIs', async () => {
-    await seed(bill({ id: 'BILL-2031-0101', code: 'BILL-2031-0101', supplierBillNumber: 'GP-778', status: 'posted' }))
+    seed(bill({ id: 'BILL-2031-0101', code: 'BILL-2031-0101', supplierBillNumber: 'GP-778', status: 'posted' }))
     live.isLive = true
     live.api = { summary: vi.fn(async () => SUMMARY) }
     const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
@@ -127,7 +127,7 @@ describe('AccountsPayable — live build', () => {
 
   it('posts a draft through the API', async () => {
     const created = bill({ id: 'BILL-2031-0102', code: 'BILL-2031-0102', supplierBillNumber: 'GP-779', status: 'draft' })
-    await seed(created)
+    seed(created)
     live.isLive = true
     const post = vi.fn(async () => ({ ...created, status: 'posted' }))
     live.api = { summary: vi.fn(async () => SUMMARY), post }
@@ -142,7 +142,7 @@ describe('AccountsPayable — live build', () => {
   })
 
   it("shows an approval_required refusal in the server's own words", async () => {
-    await seed(bill({ id: 'BILL-2031-0103', code: 'BILL-2031-0103', supplierBillNumber: 'GP-780', status: 'draft' }))
+    seed(bill({ id: 'BILL-2031-0103', code: 'BILL-2031-0103', supplierBillNumber: 'GP-780', status: 'draft' }))
     live.isLive = true
     live.api = {
       summary: vi.fn(async () => SUMMARY),
@@ -167,7 +167,7 @@ describe('AccountsPayable — live build', () => {
   })
 
   it('disables Post above the reported ceiling, with the ceiling in its reason', async () => {
-    await seed(
+    seed(
       bill({
         id: 'BILL-2031-0104',
         code: 'BILL-2031-0104',
@@ -201,7 +201,7 @@ describe('AccountsPayable — live build', () => {
        * may not precede the bill (a6-defects/minors). */
       billDate: '2026-01-15',
     })
-    await seed(posted)
+    seed(posted)
     live.isLive = true
     const pay = vi.fn(async () => ({
       payment: { _id: 'p1', supplierBillId: 'x', paidOn: '2031-06-30', method: 'Bank transfer', reference: null, amountHalalas: 100_000, amount: 'SAR 1,000', note: null },
@@ -234,7 +234,7 @@ describe('AccountsPayable — the paid-on date is bounded by the bill date and t
   it('sets min/max on the date input, refuses before and after with a message, allows both ends', async () => {
     const today = riyadhToday()
     const billDate = shiftDays(today, -10)
-    await seed(
+    seed(
       bill({
         id: 'BILL-2031-0106',
         code: 'BILL-2031-0106',

@@ -1,0 +1,266 @@
+[
+  {
+    "label": "Brand identity",
+    "path": "/brand-identity"
+  },
+  {
+    "label": "/cookie-policy",
+    "path": "/cookie-policy"
+  },
+  {
+    "label": "Book",
+    "path": "/customer-portal/booking"
+  },
+  {
+    "label": "Vehicles",
+    "path": "/customer-portal/vehicles"
+  },
+  {
+    "label": "Reviews",
+    "path": "/customer-reviews-ratings"
+  },
+  {
+    "label": "/find-a-garage",
+    "path": "/find-a-garage"
+  },
+  {
+    "label": "/forgot-password",
+    "path": "/forgot-password"
+  },
+  {
+    "label": "New Invoice",
+    "path": "/invoice-create"
+  },
+  {
+    "label": "A3F8B2C1mediumToyota Camry 2022Ahmed Al-RashidUnassigned",
+    "path": "/job-card-detail?id=A3F8B2C1"
+  },
+  {
+    "label": "B7E4D9A2highNissan Patrol 2021Fatima Al-ZahraniUnassigned",
+    "path": "/job-card-detail?id=B7E4D9A2"
+  },
+  {
+    "label": "C2A9F4E3lowHyundai Sonata 2023Omar Al-GhamdiUnassigned",
+    "path": "/job-card-detail?id=C2A9F4E3"
+  },
+  {
+    "label": "D8C1B6F4urgentLexus ES 350 2020Mohammed HassanUnassigned",
+    "path": "/job-card-detail?id=D8C1B6F4"
+  },
+  {
+    "label": "Abdulaziz Al-OtaibiSaudi Express DeliverySAR 95,000.0079",
+    "path": "/lead-detail?name=Abdulaziz%20Al-Otaibi"
+  },
+  {
+    "label": "Fahad Al-QahtaniEastern Province CarsSAR 62,000.0068",
+    "path": "/lead-detail?name=Fahad%20Al-Qahtani"
+  },
+  {
+    "label": "Huda Al-RashidRiyadh Motors GroupSAR 120,000.0091",
+    "path": "/lead-detail?name=Huda%20Al-Rashid"
+  },
+  {
+    "label": "Layla Al-HarbiNajd Fleet ServicesSAR 180,000.0095",
+    "path": "/lead-detail?name=Layla%20Al-Harbi"
+  },
+  {
+    "label": "Mansour Al-FahadGulf Transport Co.SAR 78,000.0075",
+    "path": "/lead-detail?name=Mansour%20Al-Fahad"
+  },
+  {
+    "label": "Noura Al-SaudRoyal Auto ServicesSAR 340,000.0045",
+    "path": "/lead-detail?name=Noura%20Al-Saud"
+  },
+  {
+    "label": "Reem Al-SultanAl-Mamlaka LogisticsSAR 250,000.0088",
+    "path": "/lead-detail?name=Reem%20Al-Sultan"
+  },
+  {
+    "label": "Tariq Al-DosariAutoFleet SolutionsSAR 45,000.0082",
+    "path": "/lead-detail?name=Tariq%20Al-Dosari"
+  },
+  {
+    "label": "Leave RequestsReview and decide leave",
+    "path": "/leave-requests"
+  },
+  {
+    "label": "/login",
+    "path": "/login"
+  },
+  {
+    "label": "View Requests",
+    "path": "/parts-network/incoming"
+  },
+  {
+    "label": "Send Request",
+    "path": "/parts-network/send-request"
+  },
+  {
+    "label": "Payroll ManagementRuns, lines and posting",
+    "path": "/payroll-management"
+  },
+  {
+    "label": "/privacy-policy",
+    "path": "/privacy-policy"
+  },
+  {
+    "label": "Requisitions",
+    "path": "/procurement-portal/requisitions"
+  },
+  {
+    "label": "Finance",
+    "path": "/profit-analysis"
+  },
+  {
+    "label": "/public-portal/about",
+    "path": "/public-portal/about"
+  },
+  {
+    "label": "/public-portal/blog",
+    "path": "/public-portal/blog"
+  },
+  {
+    "label": "/public-portal/careers",
+    "path": "/public-portal/careers"
+  },
+  {
+    "label": "/public-portal/compare-plans",
+    "path": "/public-portal/compare-plans"
+  },
+  {
+    "label": "/public-portal/contact",
+    "path": "/public-portal/contact"
+  },
+  {
+    "label": "/public-portal/deals-offers",
+    "path": "/public-portal/deals-offers"
+  },
+  {
+    "label": "/public-portal/faq",
+    "path": "/public-portal/faq"
+  },
+  {
+    "label": "/public-portal/features",
+    "path": "/public-portal/features"
+  },
+  {
+    "label": "/public-portal/getting-started",
+    "path": "/public-portal/getting-started"
+  },
+  {
+    "label": "/public-portal/industries",
+    "path": "/public-portal/industries"
+  },
+  {
+    "label": "/public-portal/integrations",
+    "path": "/public-portal/integrations"
+  },
+  {
+    "label": "/public-portal/landing",
+    "path": "/public-portal/landing"
+  },
+  {
+    "label": "/public-portal/parts-accessories",
+    "path": "/public-portal/parts-accessories"
+  },
+  {
+    "label": "/public-portal/platform",
+    "path": "/public-portal/platform"
+  },
+  {
+    "label": "/public-portal/pricing",
+    "path": "/public-portal/pricing"
+  },
+  {
+    "label": "/public-portal/request-demo",
+    "path": "/public-portal/request-demo"
+  },
+  {
+    "label": "/public-portal/resources",
+    "path": "/public-portal/resources"
+  },
+  {
+    "label": "/public-portal/roi-calculator",
+    "path": "/public-portal/roi-calculator"
+  },
+  {
+    "label": "/public-portal/security",
+    "path": "/public-portal/security"
+  },
+  {
+    "label": "/public-portal/solutions",
+    "path": "/public-portal/solutions"
+  },
+  {
+    "label": "/public-portal/story",
+    "path": "/public-portal/story"
+  },
+  {
+    "label": "/public-portal/supply-chain",
+    "path": "/public-portal/supply-chain"
+  },
+  {
+    "label": "/public-portal/support",
+    "path": "/public-portal/support"
+  },
+  {
+    "label": "Raise PO",
+    "path": "/purchase-order"
+  },
+  {
+    "label": "/register",
+    "path": "/register"
+  },
+  {
+    "label": "Staff DirectoryEmployees, departments and status",
+    "path": "/staff-directory"
+  },
+  {
+    "label": "Open Job",
+    "path": "/technician-portal/job-detail?id=A3F8B2C1"
+  },
+  {
+    "label": "Fatima Al-ZahraniNissan Patrol 2021B7E4D9A2repair",
+    "path": "/technician-portal/job-detail?id=B7E4D9A2"
+  },
+  {
+    "label": "Mohammed HassanLexus ES 350 2020D8C1B6F4inspection",
+    "path": "/technician-portal/job-detail?id=D8C1B6F4"
+  },
+  {
+    "label": "/terms-conditions",
+    "path": "/terms-conditions"
+  },
+  {
+    "label": "TimesheetsClock records and worked hours",
+    "path": "/timesheet-management"
+  },
+  {
+    "label": "TaxVAT 15.00%",
+    "path": "/vat-settings"
+  },
+  {
+    "label": "Check-In—",
+    "path": "/workshop-check-in"
+  },
+  {
+    "label": "Delivery—",
+    "path": "/workshop-delivery"
+  },
+  {
+    "label": "New Estimate",
+    "path": "/workshop-estimate"
+  },
+  {
+    "label": "Inspection—",
+    "path": "/workshop-inspection"
+  },
+  {
+    "label": "Quality Check—",
+    "path": "/workshop-qc"
+  },
+  {
+    "label": "E-invoicingOnboarding status and submissions",
+    "path": "/zatca-settings"
+  }
+]

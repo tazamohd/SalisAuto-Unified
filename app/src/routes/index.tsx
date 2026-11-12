@@ -370,6 +370,8 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
+    /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
+    'Supplier-Bill-Detail',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
   // ── MM-01: the driver master record ──
@@ -615,10 +617,17 @@ export const SCREEN_ENTRIES = composeScreens({
 
 /** CC-10: staff screens with no design or feature-map entry, so neither
  *  `SCREENS` nor `SPEC_SCREENS` gives them a route. Each is still a domain
- *  screen (`screens/domains/workshop.ts`) behind `RequireAccess`. */
+ *  screen (`screens/domains/workshop.ts`) behind `RequireAccess`.
+ *
+ *  `Supplier-Bill-Detail` joins them for the same reason: the design bundle
+ *  has no supplier-bill form — a bill was only ever a row in a list — so
+ *  there is nothing for the screen generator to port a route from. It is
+ *  reached by opening a row in Accounts Payable, and it is gated on
+ *  `accounting` like the list it is opened from. */
 const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
+  { name: 'Supplier-Bill-Detail', path: '/supplier-bill-detail' },
 ] as const
 
 /** The one assistant surface, and the retired routes that redirect to it. */

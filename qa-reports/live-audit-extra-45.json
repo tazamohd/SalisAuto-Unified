@@ -1,0 +1,689 @@
+{
+  "generatedAt": "2026-11-11T15:27:03.740Z",
+  "base": "https://www.salisauto.app",
+  "mode": "extra",
+  "start": 45,
+  "limit": 5,
+  "routeCount": 5,
+  "summary": {
+    "completed": 5,
+    "buttons": 0,
+    "forms": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "route": "/public-portal/roi-calculator",
+      "label": "/public-portal/roi-calculator",
+      "startedAt": "2026-11-11T15:26:46.664Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/request-demo",
+        "/public-portal/contact"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/roi-calculator",
+      "title": "SALIS AUTO",
+      "h1": "ROI Calculator",
+      "text": "SCENARIO ESTIMATES, NOT PROMISES ROI Calculator Enter your workshop's numbers to see conservative, expected and ambitious scenarios — every assumption is shown below, nothing is submitted or stored Your workshop today Number of branches Monthly job cards (all branches) Average invoice value (SAR) Technicians (all branches) Estimated monthly inventory loss today (SAR) Admin hours spent on manual data entry per week For context only, not part of the estimate below: ~200 job cards per branch per month, ~33 per technician per month. CONSERVATIVE SAR 3,485 estimated monthly impact SAR 41,815/year EXPECTED SAR 6,969 estimated monthly impact SAR 83,629/year AMBITIOUS SAR 11,454 estimated monthly impact SAR 137,444/year How this is calculated — every assumption, shown Faster estimate approval: scenarios assume clearer, faster estimates raise your approval rate by 3 / 6 / 10 percentage points (conservative / expected / ambitious). Extra monthly revenue = monthly job cards × approval-rate uplift × average invoice value. Reduced inventory loss: scenarios assume better parts tracking cuts your current monthly inventory loss by 10% / 20% / 35%. Admin time recovered: scenarios assume consolidating tools cuts manual admin hours by 15% / 30% / 45%, valued at an assumed SAR 60 per hour — adjust this rate for your own cost structure when reviewing the estimate with sales. Branch and technician counts are shown for context only and are not used in the money estimate above — we have no verified formula connecting them to revenue. These are scenario estimates based on the assumptions above, not a guarantee of savings or revenue. Your actual results depend on your workshop’s operations, market and adoption. A sales specialist can walk through a scenario tailored to your data. Request a Demo Talk to Sales",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Number of branches",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Monthly job cards (all branches)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "200",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Average invoice value (SAR)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "450",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Technicians (all branches)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "6",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Estimated monthly inventory loss today (SAR)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "2,000",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Admin hours spent on manual data entry per week",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "15",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Request a Demo",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Talk to Sales",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Number of branches",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Monthly job cards (all branches)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "200",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Average invoice value (SAR)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "450",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Technicians (all branches)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "6",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Estimated monthly inventory loss today (SAR)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "2,000",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Admin hours spent on manual data entry per week",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "15",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:26:58.475Z"
+    },
+    {
+      "route": "/public-portal/security",
+      "label": "/public-portal/security",
+      "startedAt": "2026-11-11T15:26:58.477Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/request-demo",
+        "/public-portal/contact"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/security",
+      "title": "Security & Data — SALIS AUTO",
+      "h1": "Security & Data",
+      "text": "SECURITY & DATA Security & Data What is implemented today, what is in testing, and what is planned — no certification is claimed unless it is evidenced Implemented today LIVE Transport security HTTPS is enforced with HSTS, a strict Content-Security-Policy, X-Frame-Options and Permissions-Policy headers on every response — checked automatically on every change. LIVE Role-based permissions 14 operational roles across 38 permission modules control who can see and act on what — from a technician’s own bay to full administrative access. LIVE Branch-level access A multi-branch workshop group scopes data by branch, so a branch user works with that branch’s job cards, inventory and customers, not the whole organisation’s. LIVE Segregation of duties A document’s creator cannot approve it themselves — requisitions, purchase orders and insurance claims are checked against who raised them, enforced on the server, not just hidden in the interface. In testing IN TESTING Audit trail coverage Status changes and approvals are recorded against the job-card lifecycle. Extending consistent audit logging across every module is in progress. Planned PLANNED Encryption at rest We do not yet publish a verified statement on encryption at rest for stored data — this is still under review, not a confirmed control. PLANNED Backups and recovery A documented backup schedule and recovery-time objective are not yet published for the production environment. Confirmed details will replace this note once available. PLANNED Vulnerability management A formal, published vulnerability-disclosure and patch-management process is not yet in place. Automated dependency and header checks run today; a full program is planned. PLANNED Incident response A documented incident-response process with defined notification timelines is not yet published. Treat this as an open item until confirmed. PLANNED Data retention schedule Retention periods per data category — beyond the tax-record minimums described in our Privacy Policy — are being finalised. Enterprise options ENTERPRISE OPTION Single sign-on and custom auth policies Enterprise agreements can scope organisation-specific authentication requirements as part of implementation. ENTERPRISE OPTION Dedicated environment and integration review Multi-branch groups and fleets with custom integrations can request a dedicated security review as part of onboarding. ENTERPRISE OPTION Data export and offboarding Structured data export is available as part of enterprise implementation and offboarding — talk to sales about the format and scope your organisation needs. Have a specific security or compliance question for your organisation? Our sales team can walk through implementation details with your IT or compliance stakeholders. Request a Demo Talk to Sales",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Request a Demo",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Talk to Sales",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:26:59.693Z"
+    },
+    {
+      "route": "/public-portal/solutions",
+      "label": "/public-portal/solutions",
+      "startedAt": "2026-11-11T15:26:59.694Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/solutions",
+      "title": "Solutions — SALIS AUTO",
+      "h1": "Our Solutions",
+      "text": "Our Solutions Comprehensive automotive solutions for workshops across Saudi Arabia Workshop Management End-to-end job card lifecycle from check-in to delivery Inventory & Parts Real-time stock control with supplier network integration CRM & Marketing Customer relationships, campaigns and retention tools Accounting & Finance Invoicing built for ZATCA Phase 2, payments and financial reports Fleet Management Vehicle tracking, maintenance schedules and fleet analytics AI & Automation Intelligent diagnostics, predictions and workflow automation",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:27:01.098Z"
+    },
+    {
+      "route": "/public-portal/story",
+      "label": "/public-portal/story",
+      "startedAt": "2026-11-11T15:27:01.099Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/industries",
+        "/public-portal/platform",
+        "/public-portal/book-demo"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/story",
+      "title": "Our Story — SALIS AUTO",
+      "h1": "Our Story",
+      "text": "WHO IS DOING THIS, AND WHY Our Story This did not start as a moonshot. It started with an accountant re-typing the same invoice into a fourth system on a Thursday evening, and with a simple observation: the hard part of running a workshop is not the repair. It is that one number has to survive several people, several systems and a regulator without changing. How it went The same shape as the product’s own release history, told from the company’s side: what each phase forced us to decide, and what it cost to decide it that way. I THE PROBLEM One number, four systems A workshop running on a whiteboard, a spreadsheet, an accounting package and a book of paper job cards — with the same figure typed into all four and wrong in at least one by the end of the week. II THE DECISION Arabic is not a translation layer The interface is built for Arabic and English at once, right to left included, because a technician in a hot bay reading their second language is a safety problem before it is a usability one. III THE SPINE One contract, both sides Schemas, permission tables and business rules move into a single shared package, so the server and the browser cannot disagree about what a job card is or who may sign one. IV THE FLOOR Six stages, held by the server Check-in, inspection, estimate, repair, quality check, delivery — with two gates that need a different person entirely, which is the moment the system stops being a record and starts being a control. V THE REGULATOR ZATCA Phase 2, end to end UBL 2.1, TLV QR, a hash chain, a digital signature, Fatoora clearance. Compliance becomes a property of the invoice rather than a project in the last week of the quarter. VI NOW Thirteen domains, one platform Workshop, registry, finance, accounting, CRM, administration, authentication, AI, parts, call centre, reports, team and portals — one tenancy, two languages, one audit trail. Six things we hold These are not aspirations. Each one has cost a feature, a quarter or an argument at least once. Arabic is not a feature It is half the product. Anything that works in English works in Arabic, right to left, on the same day — and Arabic copy is written for Arabic rather than shortened to fit a layout drawn for English. One write, one truth A number is entered once. If two screens disagree, that is a bug of the highest severity, not a reconciliation task for a person at the end of the month. The refusal is logged too Every permission check that says no is recorded as carefully as every change that says yes. A boundary you cannot audit is decoration. A second signature exists Six pairs of duties are split and stay split: the technician who did the repair cannot pass its quality check, and nobody approves their own requisition. Blue is success, orange is warning There is no third signal colour, and green and red are deliberately absent — severity is carried by weight, position and wording, which also makes the interface work for readers who are colour-blind. Say the exact thing “That phone is already in use” beats “Duplicate record detected”. Name the field, the amount, the id — and when something fails, hand over a request id rather than an apology. Dispatches Notes from the floor and from the repository — the decisions behind the parts of this that look opinionated. NOTE 01 · ENGINEERING The audit row is the product Every feature worth being proud of is downstream of one decision: write who changed what, when, from what, to what — for everything, forever, with no exceptions for convenience. It is also the cheapest support tool ever built, because most arguments end by reading. NOTE 02 · FINANCE Why money is an integer Amounts are stored in halalas and rounded once, at the total. Floating point in a fiscal document is a rounding error waiting for an auditor, and the alternative costs nothing but discipline at the boundary. NOTE 03 · DESIGN Arabic, one-handed, in a hot bay The constraint that shaped more of this interface than any other: a technician holding a part, in gloves, in the desert heat, who needs the next instruction in three words and cannot scroll. NOTE 04 · DESIGN Against the dashboard What an owner wants is not twelve charts; it is one number and permission to stop worrying about it until it moves. Every role dashboard starts from the question that role actually has. NOTE 05 · COMPLIANCE Clearance is not filing Phase 2 is not a QR code bolted onto a PDF. The invoice is generated as UBL, hashed into a chain, signed and cleared — and if any step fails, the document does not quietly become a normal invoice. NOTE 06 · POLICY Leaving is a real feature, not a threat Structured export of your customers, vehicles, job cards, invoices and journals is part of how an enterprise implementation is scoped — set up on the way in, not improvised on the way out. See who we build for See the platform architecture Book a demo",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See who we build for",
+          "href": "/public-portal/industries",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See the platform architecture",
+          "href": "/public-portal/platform",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "See who we build for",
+          "href": "https://www.salisauto.app/public-portal/industries"
+        },
+        {
+          "text": "See the platform architecture",
+          "href": "https://www.salisauto.app/public-portal/platform"
+        },
+        {
+          "text": "Book a demo",
+          "href": "https://www.salisauto.app/public-portal/book-demo"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See who we build for",
+          "href": "/public-portal/industries",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See the platform architecture",
+          "href": "/public-portal/platform",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:27:02.824Z"
+    },
+    {
+      "route": "/public-portal/supply-chain",
+      "label": "/public-portal/supply-chain",
+      "startedAt": "2026-11-11T15:27:02.825Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/customer-portal",
+        "/public-portal/technician-portal",
+        "/public-portal/supplier-portal",
+        "/public-portal/platform",
+        "/public-portal/pricing",
+        "/public-portal/book-demo"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/supply-chain",
+      "title": "Supply Chain — SALIS AUTO",
+      "h1": "Supply Chain",
+      "text": "WHERE THE METAL IS Supply Chain Parts are where a workshop quietly loses its margin. Here stock is the sum of its movements rather than a number somebody edits, and the person who raises a requisition is never the person who approves it. 6 Ways into the product Derived Stock, not typed 4 Steps, requisition to issue Requisition to issue Four steps, and a different pair of hands at each end of the first two. 01 Requisition The technician needs a part; the card asks for it by name against the job. The person who raises it may never be the person who approves it — that pair is split at the server, not by office custom. 02 Order Approved within the requesting role’s ceiling and sent to the supplier as a purchase order, at a price the catalogue already agreed. 03 Received Goods are checked in against the order rather than against memory. Short deliveries stay open, and what does arrive is costed into stock at what was actually paid for it. 04 Issued The storekeeper issues it to the job card during the repair. Stock falls because a movement says so, and the part is on the invoice before it is bolted on. Six doors Not everyone who touches a job card should be given the whole application. Each door carries its own permissions and sees exactly its own slice: a supplier never sees a customer, a technician never sees a margin, a customer sees one vehicle — theirs. The customer door Customer app · تطبيق العميل One life — the vehicle’s. Bookings, the estimate waiting for a signature, the service history and the invoices, on a phone, in Arabic or English. Their own vehicles and no one else’s Estimates, to sign by one-time code Invoices, with the ZATCA QR Open this portal The technician door Technician portal · بوابة الفني Short, unambiguous instructions on a phone, in Arabic, operable with one hand — because the other one is holding the part. Only jobs assigned to them Parts requested against the job No part cost, no margin, ever Open this portal The supplier door Supplier portal · بوابة المورّد Orders in, confirmations out. A supplier sees the purchase orders placed with it and the catalogue it published — nothing about the workshop beside it. Its own purchase orders only Its own catalogue and price list No customer data, ever Open this portal The procurement door Procurement portal · بوابة المشتريات Requisitions from every branch in one queue, priced against the catalogues, released only within the ceiling the role carries. Requisitions across branches Supplier performance Never approves its own requisition Inside the signed-in application — this door has no public page. The kiosk door Kiosk check-in · الاستقبال الذاتي A customer who arrives before the desk is free starts their own check-in: plate, complaint, photographs. Plate or phone lookup Complaint and photographs No pricing, no history Inside the signed-in application — this door has no public page. The admin door Super admin · المشرف العام Tenants, branches, roles and the audit log. The most powerful door in the building and the most heavily recorded one. Tenants and branches The 14 × 38 permission matrix Every change and every refusal Inside the signed-in application — this door has no public page. Order stream Sample data, shown on this page. No network, no supplier, no order. Part Supplier State Brake pads, front axle OEM catalogue Ordered Oil filter · service kit Consumables Received Suspension arm, front left Aftermarket Awaiting approval Timing belt and water pump OEM catalogue Requisition raised Battery 80 Ah Tyres & batteries Approved Branch roll-call A sample tenant with several locations. Every branch reads its own rows and only its own, and the group’s books add up across all of them. Sample data — no tenant data reaches this page. Branch Bays Open cards Riyadh · Main branch 9 38 Jeddah · Branch 04 4 17 Dammam · Branch 11 3 12 NEOM · Branch 01 6 21 Makkah · Branch 02 5 26 Khobar · Branch 12 3 14 See the platform architecture View pricing Book a demo",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open this portal",
+          "href": "/public-portal/customer-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open this portal",
+          "href": "/public-portal/technician-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open this portal",
+          "href": "/public-portal/supplier-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See the platform architecture",
+          "href": "/public-portal/platform",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "View pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Open this portal",
+          "href": "https://www.salisauto.app/public-portal/customer-portal"
+        },
+        {
+          "text": "Open this portal",
+          "href": "https://www.salisauto.app/public-portal/technician-portal"
+        },
+        {
+          "text": "Open this portal",
+          "href": "https://www.salisauto.app/public-portal/supplier-portal"
+        },
+        {
+          "text": "See the platform architecture",
+          "href": "https://www.salisauto.app/public-portal/platform"
+        },
+        {
+          "text": "View pricing",
+          "href": "https://www.salisauto.app/public-portal/pricing"
+        },
+        {
+          "text": "Book a demo",
+          "href": "https://www.salisauto.app/public-portal/book-demo"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open this portal",
+          "href": "/public-portal/customer-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open this portal",
+          "href": "/public-portal/technician-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open this portal",
+          "href": "/public-portal/supplier-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See the platform architecture",
+          "href": "/public-portal/platform",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "View pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:27:03.738Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Book a demo",
+      "path": "/public-portal/book-demo"
+    },
+    {
+      "label": "Open this portal",
+      "path": "/public-portal/customer-portal"
+    },
+    {
+      "label": "Open this portal",
+      "path": "/public-portal/technician-portal"
+    },
+    {
+      "label": "Open this portal",
+      "path": "/public-portal/supplier-portal"
+    }
+  ],
+  "blockedRequests": []
+}

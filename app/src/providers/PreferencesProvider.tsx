@@ -21,9 +21,12 @@ import { localizeLabel } from '@/lib/format'
  *  moment you navigated. Here the preference lives above the router, so it
  *  simply persists. */
 
+export type Density = 'comfortable' | 'compact'
+
 interface PreferencesValue {
   theme: Theme
   language: Language
+  density: Density
   /** `true` when the language is Arabic — the document is then RTL. */
   rtl: boolean
   dir: 'rtl' | 'ltr'

@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
@@ -178,11 +178,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 17 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 18 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 19 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 21 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | 2 |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 8 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 5 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 6 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
@@ -274,7 +274,7 @@ stateDiagram-v2
 | D-FleetContract | `/fleet-contract` | app | yes | yes | yes | yes | verified | yes |
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| D-Vehicles | `/vehicles` | app | yes | — | — | yes | verified | yes |
 | F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
 | F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
 | F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
@@ -297,7 +297,7 @@ stateDiagram-v2
 - **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **6 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-11-11T17:30:54.468Z",
+  "start": 16,
+  "limit": 1,
+  "results": [
+    {
+      "name": "authorization-states",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:30:43.879Z",
+      "steps": [
+        {
+          "name": "owner-/organizations",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/organizations",
+            "text": "Organizations Permission Denied Platform administration is limited to the platform operator."
+          }
+        },
+        {
+          "name": "owner-/super-admin",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/super-admin",
+            "text": "Super Admin المشرف العام — Platform Control Permission Denied Platform administration is limited to the platform operator."
+          }
+        },
+        {
+          "name": "signed-out-protected-route",
+          "ok": true,
+          "details": {
+            "url": "https://www.salisauto.app/login",
+            "text": "عربي Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co. — Customer Ahmed Al-Rashid — Test User Test User Full Demo accounts only · shared password: Salis-Demo-2026 · approval limits in SAR"
+          }
+        },
+        {
+          "name": "technician-qc-segregation",
+          "ok": true,
+          "details": {
+            "disabled": true,
+            "text": "Skip to main content SALIS AUTO سلس أوتو Overview · نظرة عامة Dashboard لوحة التحكم Operations · العمليات Job Cards بطاقات العمل Floor Board لوحة الورشة Reception Queue طابور الاستقبال Blocked Work الأعمال المتوقفة Gate Pass تصريح الخروج Appointments المواعيد Appointment Calendar تقويم المواعيد Estimates عروض الأسعار Customer Approval اعتماد العميل Declined Jobs المهام المرفوضة Customers & Vehicles · العملاء والمركبات Customers العملاء Vehicles المركبات Customer Feedback ملاحظات العملاء Fleet Management إدارة الأسطول Inventory · المخزون Inventory المخزون Team · الفريق Technicians الفنيون Technician Schedule جدول الفنيين Technician Knowledge Base قاعدة معرفة الفنيين System · النظام Notifications الإشعارات Global Search البحث الشامل Profile الملف الشخصي OBD Diagnostics تشخيص OBD Diagnostic Report تقرير التشخيص AI Platform · منصة الذكاء الاصطناعي Damage Assessment تقييم الأضرار Portals · البوابات Technician Portal بوابة الفني S Saeed Al-Zahrani Technician عربي Logout DEMO ENVIRONMENT — NO REAL DATA Quick Actions ⌘K Job cards / A3F8B2C1 / Quality Check Toyota Camry 2022 · RUH 4821 Quality Check Reviewer: Saeed Al-Zahrani (Technician) 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Segregation of duties The technician who performed the repair cannot pass its quality check. Ask a QC inspector or the branch manager to sign off. Checklist 0 / 6 Repair Verified Pending Fluids Topped Pending Test Drive Pending Cleaned Pending Final Inspection Pending Documents Ready Pending Notes Required to return the car to repair. Items remaining This job card is not at a stage quality control can act on. — Approve"
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:30:54.435Z",
+      "finalUrl": "https://www.salisauto.app/super-admin",
+      "finalText": "Super Admin المشرف العام — Platform Control Permission Denied Platform administration is limited to the platform operator."
+    }
+  ]
+}

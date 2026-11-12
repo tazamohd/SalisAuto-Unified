@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -774,26 +774,18 @@
       "id": "SM-ESTIMATE-ESTIMATE_STATUS_TRANSITIONS",
       "entity": "estimate",
       "name": "ESTIMATE_STATUS_TRANSITIONS",
-      "statement": "The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined, but never approved directly: it is past the validity the customer was quoted. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.",
+      "statement": "The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. **A decision may only be made on a quote that was put forward (SAL-11).** `draft → approved` used to be legal here, and the approvals inbox listed every estimate that was not yet approved or rejected — so a draft that had never been sent to the customer was offered an Approve button, and the API accepted it. It is not legal now: a draft is not a quote yet (the customer has been asked to agree to nothing), so it must be sent first. The approvals queue already read the world this way — it selects `sent` estimates — and the contract now agrees with it. A rejection is the customer saying no, so it may also be recorded on an **expired** estimate: the quote lapsed, and the decline is still the outcome. An expired estimate is never approved directly — it is past the validity the customer was quoted. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.",
       "states": [
         "draft",
         "sent",
+        "expired",
         "approved",
-        "rejected",
-        "expired"
+        "rejected"
       ],
       "transitions": [
         {
           "from": "draft",
           "to": "sent"
-        },
-        {
-          "from": "draft",
-          "to": "approved"
-        },
-        {
-          "from": "draft",
-          "to": "rejected"
         },
         {
           "from": "draft",

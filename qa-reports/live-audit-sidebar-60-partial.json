@@ -1,0 +1,844 @@
+{
+  "generatedAt": "2026-11-11T15:03:34.536Z",
+  "results": [
+    {
+      "route": "/sales-reports",
+      "label": "Sales Reportsتقارير المبيعات",
+      "startedAt": "2026-11-11T15:03:20.676Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Export CSV",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/sales-reports",
+          "afterUrl": "https://www.salisauto.app/sales-reports",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sales Reports Revenue, VAT and receivable by invoice Export CSV Print Period totals are computed by the server Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet: GET /invoices/summary (period revenue, VAT and receivable totals). The rows here are exact and exportable; sum them in your ledger, not the browser. Invoices Every figure is the amount the server computed for that invoice Search Status All statuses Draft Unpaid Partial Paid Overdue Cancelled From To Invoices in this sales report INVOICE CUSTOMER DUE STATUS TOTAL PAID BALANCE INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 Unpaid SAR 1,840.00 — — INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 Overdue SAR 4,250.00 — — INV-2026-0140 Omar"
+        },
+        {
+          "kind": "download",
+          "fileName": "sales-report.csv",
+          "saved": true,
+          "bytes": 377
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Print",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/sales-reports",
+          "afterUrl": "https://www.salisauto.app/sales-reports",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sales Reports Revenue, VAT and receivable by invoice Export CSV Print Period totals are computed by the server Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet: GET /invoices/summary (period revenue, VAT and receivable totals). The rows here are exact and exportable; sum them in your ledger, not the browser. Invoices Every figure is the amount the server computed for that invoice Search Status All statuses Draft Unpaid Partial Paid Overdue Cancelled From To Invoices in this sales report INVOICE CUSTOMER DUE STATUS TOTAL PAID BALANCE INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 Unpaid SAR 1,840.00 — — INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 Overdue SAR 4,250.00 — — INV-2026-0140 Omar"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/sales-reports",
+      "title": "SALIS AUTO",
+      "h1": "Sales Reports",
+      "text": "Sales Reports Revenue, VAT and receivable by invoice Export CSV Print Period totals are computed by the server Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet: GET /invoices/summary (period revenue, VAT and receivable totals). The rows here are exact and exportable; sum them in your ledger, not the browser. Invoices Every figure is the amount the server computed for that invoice Search Status All statuses Draft Unpaid Partial Paid Overdue Cancelled From To Invoices in this sales report INVOICE CUSTOMER DUE STATUS TOTAL PAID BALANCE INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 Unpaid SAR 1,840.00 — — INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 Overdue SAR 4,250.00 — — INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 Paid SAR 620.00 — — INV-2026-0139 Mohammed Hassan Jul 30, 2026 Unpaid SAR 2,975.00 — — INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 Paid SAR 385.00 — — Scoped to your organization and branch on the server. Largest invoices By the server’s total for each — not a period sum INV-2026-0141 SAR 4,250.00 INV-2026-0139 SAR 2,975.00 INV-2026-0142 SAR 1,840.00 INV-2026-0140 SAR 620.00 INV-2026-0138 SAR 385.00",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export CSV",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search invoices",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Filter by status",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "All statuses"
+            },
+            {
+              "value": "draft",
+              "label": "Draft"
+            },
+            {
+              "value": "unpaid",
+              "label": "Unpaid"
+            },
+            {
+              "value": "partial",
+              "label": "Partial"
+            },
+            {
+              "value": "paid",
+              "label": "Paid"
+            },
+            {
+              "value": "overdue",
+              "label": "Overdue"
+            },
+            {
+              "value": "cancelled",
+              "label": "Cancelled"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "From date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "To date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export CSV",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search invoices",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Filter by status",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "All statuses"
+            },
+            {
+              "value": "draft",
+              "label": "Draft"
+            },
+            {
+              "value": "unpaid",
+              "label": "Unpaid"
+            },
+            {
+              "value": "partial",
+              "label": "Partial"
+            },
+            {
+              "value": "paid",
+              "label": "Paid"
+            },
+            {
+              "value": "overdue",
+              "label": "Overdue"
+            },
+            {
+              "value": "cancelled",
+              "label": "Cancelled"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "From date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "To date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        }
+      ],
+      "finishedAt": "2026-11-11T15:03:23.458Z"
+    },
+    {
+      "route": "/insurance-reports",
+      "label": "Insurance Reportsتقارير التأمين",
+      "startedAt": "2026-11-11T15:03:23.459Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/insurance-reports",
+      "title": "SALIS AUTO",
+      "h1": "Insurance Reports",
+      "text": "Insurance Reports Claim totals, computed by the server Connect the API Insurance Reports Claim totals are computed by the server over your whole organization. Connect the API to see them — no figures are estimated here. Server aggregate: GET /insurance/claims/summary",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:03:24.381Z"
+    },
+    {
+      "route": "/loan-reports",
+      "label": "Loan Reportsتقارير القروض",
+      "startedAt": "2026-11-11T15:03:24.382Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/loan-reports",
+      "title": "SALIS AUTO",
+      "h1": "Loan Reports",
+      "text": "Loan Reports Financing portfolio, computed by the server Connect the API Loan Reports Portfolio totals are computed by the server. Connect the API to see them — no figures are estimated here. Server aggregate: GET /loans/summary",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:03:25.298Z"
+    },
+    {
+      "route": "/custom-reports",
+      "label": "Custom Reportsتقارير مخصصة",
+      "startedAt": "2026-11-11T15:03:25.299Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Export CSV",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/custom-reports",
+          "afterUrl": "https://www.salisauto.app/custom-reports",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Preview Live rows from the server, filtered — export what you see Custom report results INVOICE CUSTOMER DUE STATUS TOTAL INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 unpaid SAR 1,840 INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 overdue SAR 4,250 INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 paid SAR 620 INV-2026-0139 Mohammed Hassan Jul 30, 2026 unpaid SAR 2,975 INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 paid SAR 385 Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and e"
+        },
+        {
+          "kind": "download",
+          "fileName": "custom-invoices.csv",
+          "saved": true,
+          "bytes": 350
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Print",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/custom-reports",
+          "afterUrl": "https://www.salisauto.app/custom-reports",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Preview Live rows from the server, filtered — export what you see Custom report results INVOICE CUSTOMER DUE STATUS TOTAL INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 unpaid SAR 1,840 INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 overdue SAR 4,250 INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 paid SAR 620 INV-2026-0139 Mohammed Hassan Jul 30, 2026 unpaid SAR 2,975 INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 paid SAR 385 Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and e"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Invoice",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/custom-reports",
+          "afterUrl": "https://www.salisauto.app/custom-reports",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Preview Live rows from the server, filtered — export what you see Custom report results CUSTOMER DUE STATUS TOTAL Ahmed Al-Rashid Jul 28, 2026 unpaid SAR 1,840 Fatima Al-Zahrani Jul 15, 2026 overdue SAR 4,250 Omar Al-Ghamdi Jul 10, 2026 paid SAR 620 Mohammed Hassan Jul 30, 2026 unpaid SAR 2,975 Sara Al-Mutairi Jul 5, 2026 paid SAR 385 Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now. Scoped to your organization and branch on "
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Customer",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/custom-reports",
+          "afterUrl": "https://www.salisauto.app/custom-reports",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Preview Live rows from the server, filtered — export what you see Custom report results DUE STATUS TOTAL Jul 28, 2026 unpaid SAR 1,840 Jul 15, 2026 overdue SAR 4,250 Jul 10, 2026 paid SAR 620 Jul 30, 2026 unpaid SAR 2,975 Jul 5, 2026 paid SAR 385 Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now. Scoped to your organization and branch on the server."
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "Due",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/custom-reports",
+          "afterUrl": "https://www.salisauto.app/custom-reports",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Preview Live rows from the server, filtered — export what you see Custom report results STATUS TOTAL unpaid SAR 1,840 overdue SAR 4,250 paid SAR 620 unpaid SAR 2,975 paid SAR 385 Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now. Scoped to your organization and branch on the server."
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "Status",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/custom-reports",
+          "afterUrl": "https://www.salisauto.app/custom-reports",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Preview Live rows from the server, filtered — export what you see Custom report results TOTAL SAR 1,840 SAR 4,250 SAR 620 SAR 2,975 SAR 385 Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now. Scoped to your organization and branch on the server."
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "Total",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/custom-reports",
+          "afterUrl": "https://www.salisauto.app/custom-reports",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Choose at least one column to preview. Preview Live rows from the server, filtered — export what you see No columns selected Nothing matches the current filters. Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now. Scoped to your organization and branch on the server."
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/custom-reports",
+      "title": "SALIS AUTO",
+      "h1": "Custom Reports",
+      "text": "Custom Reports Build a report over any ledger source Export CSV Print Report definition Pick a source, the columns, and a range Data source Invoices Expenses Journal entries Receipts Chart of accounts Search From To Columns Invoice Customer Due Status Total Preview Live rows from the server, filtered — export what you see Custom report results INVOICE CUSTOMER DUE STATUS TOTAL INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 unpaid SAR 1,840 INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 overdue SAR 4,250 INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 paid SAR 620 INV-2026-0139 Mohammed Hassan Jul 30, 2026 unpaid SAR 2,975 INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 paid SAR 385 Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now. Scoped to your organization and branch on the server.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export CSV",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Data source",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "invoices",
+          "options": [
+            {
+              "value": "invoices",
+              "label": "Invoices"
+            },
+            {
+              "value": "expenses",
+              "label": "Expenses"
+            },
+            {
+              "value": "journalEntries",
+              "label": "Journal entries"
+            },
+            {
+              "value": "receipts",
+              "label": "Receipts"
+            },
+            {
+              "value": "chartOfAccounts",
+              "label": "Chart of accounts"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search rows",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "From date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "To date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Customer",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Due",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Status",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Total",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export CSV",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Data source",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "invoices",
+          "options": [
+            {
+              "value": "invoices",
+              "label": "Invoices"
+            },
+            {
+              "value": "expenses",
+              "label": "Expenses"
+            },
+            {
+              "value": "journalEntries",
+              "label": "Journal entries"
+            },
+            {
+              "value": "receipts",
+              "label": "Receipts"
+            },
+            {
+              "value": "chartOfAccounts",
+              "label": "Chart of accounts"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search rows",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "From date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "To date",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Customer",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Due",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Status",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Total",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:03:32.620Z"
+    },
+    {
+      "route": "/bidashboard",
+      "label": "BI Dashboardلوحة مؤشرات الأعمال",
+      "startedAt": "2026-11-11T15:03:32.621Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Export",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/bidashboard",
+          "result": "disabled"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Print",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/bidashboard",
+          "afterUrl": "https://www.salisauto.app/bidashboard",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "BI Dashboard Cross-module analytics Export Print Revenue SAR 1,284,500.00 Period to date Receivable SAR 9,065.00 Outstanding Job Cards 5 Active Accounts 10 In the ledger Jobs by Service 5 jobs maintenance SAR 1.00 repair SAR 1.00 diagnostic SAR 1.00 inspection SAR 1.00 tire service SAR 1.00 Ledger Composition Assets SAR 2,683,500.00 Liabilities SAR 140,550.00 Equity SAR 2,542,950.00 Revenue SAR 1,284,500.00 Expense SAR 957,600.00"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/bidashboard",
+      "title": "SALIS AUTO",
+      "h1": "BI Dashboard",
+      "text": "BI Dashboard Cross-module analytics Export Print Revenue SAR 1,284,500.00 Period to date Receivable SAR 9,065.00 Outstanding Job Cards 5 Active Accounts 10 In the ledger Jobs by Service 5 jobs maintenance SAR 1.00 repair SAR 1.00 diagnostic SAR 1.00 inspection SAR 1.00 tire service SAR 1.00 Ledger Composition Assets SAR 2,683,500.00 Liabilities SAR 140,550.00 Equity SAR 2,542,950.00 Revenue SAR 1,284,500.00 Expense SAR 957,600.00",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:03:34.536Z"
+    }
+  ],
+  "extraRoutes": [],
+  "blockedRequests": []
+}

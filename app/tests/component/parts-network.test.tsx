@@ -13,6 +13,7 @@ import {
 } from '@/screens/network/PartsNetwork'
 import {
   repository,
+  seedFixtureRows,
   type PartsNetworkMemberRow,
   type PartsNetworkOrderRow,
   type PartsNetworkQuotationRow,
@@ -24,9 +25,9 @@ import { renderWithProviders } from '../helpers/render'
  *  "no data source yet" shell. They now read `partsNetworkMembers`,
  *  `partsNetworkRequests`, `partsNetworkQuotations` and `partsNetworkOrders`,
  *  and the lifecycle moves (cancel a request, reject a quotation, mark an order
- *  shipped or received) are ordinary field writes the fixture repository
- *  genuinely performs — so these cases prove real behaviour rather than a
- *  documented refusal.
+ *  shipped or received) are ordinary field writes — which the fixture build
+ *  refuses, so these cases assert the honest refusal rather than a fake
+ *  success.
  *
  *  Two things are deliberately *not* asserted here, because asserting them
  *  would be asserting a fake:
@@ -43,93 +44,101 @@ import { renderWithProviders } from '../helpers/render'
  *  The fixture collections ship empty (a literal seed there would have to match
  *  the server's seeded rows verbatim to keep `tests/repository-swap.test.ts`'s
  *  parity check green), so each case seeds through
- *  `repository.<collection>.create(...)` — the same generic write path a live
- *  deployment uses. The fixture is session-scoped and mutating across this file,
+ *  `seedFixtureRows(repository.<collection>, …)` — the test-only arrange path.
+ *  The fixture is session-scoped and mutating across this file,
  *  so every case works on uniquely-named records of its own rather than
  *  asserting an absolute row count.
  */
 
-async function seedMember(patch: Partial<PartsNetworkMemberRow> & { name: string }) {
-  return repository.partsNetworkMembers.create({
-    code: `NWM-${patch.name.length}${Math.random().toString(36).slice(2, 6)}`,
-    kind: 'garage',
-    nameAr: null,
-    city: null,
-    contactName: null,
-    contactPhone: null,
-    contactEmail: null,
-    supplierId: null,
-    status: 'active',
-    ratingTenths: null,
-    rating: null,
-    notes: null,
-    ...patch,
-  } as Partial<PartsNetworkMemberRow>)
+function seedMember(patch: Partial<PartsNetworkMemberRow> & { name: string }) {
+  return seedFixtureRows(repository.partsNetworkMembers, [
+    {
+      code: `NWM-${patch.name.length}${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'garage',
+      nameAr: null,
+      city: null,
+      contactName: null,
+      contactPhone: null,
+      contactEmail: null,
+      supplierId: null,
+      status: 'active',
+      ratingTenths: null,
+      rating: null,
+      notes: null,
+      ...patch,
+    } as PartsNetworkMemberRow,
+  ])[0]
 }
 
-async function seedRequest(patch: Partial<PartsNetworkRequestRow> & { partName: string }) {
-  return repository.partsNetworkRequests.create({
-    code: `NRQ-${Math.random().toString(36).slice(2, 8)}`,
-    direction: 'outgoing',
-    memberId: null,
-    memberName: null,
-    partSku: null,
-    partNumber: null,
-    qty: 1,
-    urgency: 'normal',
-    vehicleInfo: null,
-    jobCode: null,
-    neededBy: null,
-    status: 'open',
-    quotationCount: 0,
-    quotedAt: null,
-    orderedAt: null,
-    closedAt: null,
-    notes: null,
-    ...patch,
-  } as Partial<PartsNetworkRequestRow>)
+function seedRequest(patch: Partial<PartsNetworkRequestRow> & { partName: string }) {
+  return seedFixtureRows(repository.partsNetworkRequests, [
+    {
+      code: `NRQ-${Math.random().toString(36).slice(2, 8)}`,
+      direction: 'outgoing',
+      memberId: null,
+      memberName: null,
+      partSku: null,
+      partNumber: null,
+      qty: 1,
+      urgency: 'normal',
+      vehicleInfo: null,
+      jobCode: null,
+      neededBy: null,
+      status: 'open',
+      quotationCount: 0,
+      quotedAt: null,
+      orderedAt: null,
+      closedAt: null,
+      notes: null,
+      ...patch,
+    } as PartsNetworkRequestRow,
+  ])[0]
 }
 
-async function seedQuotation(
+function seedQuotation(
   patch: Partial<PartsNetworkQuotationRow> & { memberName: string; requestId: string },
 ) {
-  return repository.partsNetworkQuotations.create({
-    code: `NQT-${Math.random().toString(36).slice(2, 8)}`,
-    memberId: null,
-    unitPriceHalalas: 8500,
-    unitPrice: 'SAR 85',
-    qtyAvailable: 10,
-    leadTimeDays: 2,
-    condition: 'new',
-    warrantyMonths: null,
-    status: 'pending',
-    acceptedAt: null,
-    rejectedAt: null,
-    notes: null,
-    ...patch,
-  } as Partial<PartsNetworkQuotationRow>)
+  return seedFixtureRows(repository.partsNetworkQuotations, [
+    {
+      code: `NQT-${Math.random().toString(36).slice(2, 8)}`,
+      memberId: null,
+      unitPriceHalalas: 8500,
+      unitPrice: 'SAR 85',
+      qtyAvailable: 10,
+      leadTimeDays: 2,
+      condition: 'new',
+      warrantyMonths: null,
+      status: 'pending',
+      acceptedAt: null,
+      rejectedAt: null,
+      notes: null,
+      ...patch,
+    } as PartsNetworkQuotationRow,
+  ])[0]
 }
 
-async function seedOrder(patch: Partial<PartsNetworkOrderRow> & { partName: string; memberName: string }) {
-  return repository.partsNetworkOrders.create({
-    code: `NOR-${Math.random().toString(36).slice(2, 8)}`,
-    requestId: null,
-    quotationId: null,
-    memberId: null,
-    direction: 'outbound',
-    qty: 1,
-    unitPriceHalalas: 1000,
-    totalHalalas: 1000,
-    total: 'SAR 10',
-    status: 'placed',
-    trackingRef: null,
-    expectedAt: null,
-    shippedAt: null,
-    receivedAt: null,
-    cancelledAt: null,
-    notes: null,
-    ...patch,
-  } as Partial<PartsNetworkOrderRow>)
+function seedOrder(patch: Partial<PartsNetworkOrderRow> & { partName: string; memberName: string }) {
+  return seedFixtureRows(repository.partsNetworkOrders, [
+    {
+      code: `NOR-${Math.random().toString(36).slice(2, 8)}`,
+      requestId: null,
+      quotationId: null,
+      memberId: null,
+      direction: 'outbound',
+      qty: 1,
+      unitPriceHalalas: 1000,
+      totalHalalas: 1000,
+      total: 'SAR 10',
+      status: 'placed',
+      trackingRef: null,
+      expectedAt: null,
+      shippedAt: null,
+      receivedAt: null,
+      cancelledAt: null,
+      notes: null,
+      ...patch,
+    } as PartsNetworkOrderRow,
+  ])[0]
 }
 
 /** The row a cell's text belongs to. */
@@ -140,7 +149,7 @@ function rowOf(text: string) {
 }
 
 describe('PartsNetworkMembers (fixture build)', () => {
-  it('lists the member directory and adds a member through the real write path', async () => {
+  it('lists the member directory and refuses to add a member in the demo build', async () => {
     await seedMember({ name: 'Directory Listed Garage', city: 'Riyadh', kind: 'dealer' })
     const user = userEvent.setup()
     renderWithProviders(<PartsNetworkMembers />, { role: 'procurement' })
@@ -154,9 +163,13 @@ describe('PartsNetworkMembers (fixture build)', () => {
     await user.type(within(dialog).getByLabelText(/Member Name/), 'Freshly Added Garage')
     await user.click(within(dialog).getByRole('button', { name: /^Add Member$/ }))
 
-    /* The row genuinely appears: the fixture repository performed the create. */
+    /* Demo build: the create refuses — the error summary says why, the dialog
+     * stays open, and the member never reaches the directory. */
+    const summary = (await within(dialog).findAllByRole('alert'))[0]
+    expect(summary?.textContent).toMatch(/demo data/)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
     await waitFor(() => {
-      expect(screen.getByText('Freshly Added Garage')).toBeInTheDocument()
+      expect(screen.queryByText('Freshly Added Garage')).toBeNull()
     })
   })
 
@@ -182,7 +195,7 @@ describe('PartsNetworkMembers (fixture build)', () => {
 })
 
 describe('PartsNetworkRequests (fixture build)', () => {
-  it('lists only outgoing requests and cancels one for real', async () => {
+  it('lists only outgoing requests and refuses to cancel one in the demo build', async () => {
     await seedRequest({ partName: 'Outgoing Pads Request', qty: 40, urgency: 'high' })
     await seedRequest({ partName: 'Inbound Filter Request', direction: 'incoming', memberName: 'A Peer Garage' })
     const user = userEvent.setup()
@@ -198,11 +211,13 @@ describe('PartsNetworkRequests (fixture build)', () => {
     expect(within(row).getByText('Whole network')).toBeInTheDocument()
 
     await user.click(within(row).getByRole('button', { name: /Cancel/ }))
+    /* Demo build: the lifecycle move refuses with the honest message and the
+     * request stays open with its cancel control. */
+    expect(await screen.findAllByText(/demo data/)).not.toHaveLength(0)
     await waitFor(() => {
-      expect(within(rowOf('Outgoing Pads Request')).getByText('Cancelled')).toBeInTheDocument()
+      expect(within(rowOf('Outgoing Pads Request')).getByText('Open')).toBeInTheDocument()
+      expect(within(rowOf('Outgoing Pads Request')).getByRole('button', { name: /Cancel/ })).toBeInTheDocument()
     })
-    /* The lifecycle move is real: once cancelled there is nothing left to cancel. */
-    expect(within(rowOf('Outgoing Pads Request')).queryByRole('button', { name: /Cancel/ })).toBeNull()
   })
 
   it('narrows the list by search', async () => {
@@ -229,7 +244,7 @@ describe('PartsNetworkRequests (fixture build)', () => {
 })
 
 describe('PartsNetworkSendRequest (fixture build)', () => {
-  it('sends a request that then appears in My Requests', async () => {
+  it('refuses to send a request in the demo build and writes nothing', async () => {
     const user = userEvent.setup()
     renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
 
@@ -238,21 +253,12 @@ describe('PartsNetworkSendRequest (fixture build)', () => {
     await user.type(screen.getByLabelText(/Quantity/), '6')
     await user.click(screen.getAllByRole('button', { name: /Send Request/ })[0]!)
 
-    /* The row is genuinely in the collection afterwards, not merely toasted. */
-    await waitFor(async () => {
-      const { rows } = await repository.partsNetworkRequests.list()
-      const created = rows.find((r) => r.partName === 'Page Submitted Compressor')
-      expect(created).toBeDefined()
-      expect(created?.qty).toBe(6)
-      expect(created?.direction).toBe('outgoing')
-      /* Nothing server-owned is posted: the form sends no status, no quotation
-       * count and no lifecycle timestamp, so in demo mode — where there is no
-       * server to default them — those keys are simply absent from what was
-       * written. A form that typed them in would show them here. */
-      expect(created).not.toHaveProperty('status')
-      expect(created).not.toHaveProperty('quotationCount')
-      expect(created).not.toHaveProperty('quotedAt')
-    })
+    /* Demo build: the create refuses — the error summary says why, and the
+     * request was never written to the collection. */
+    const summary = (await screen.findAllByRole('alert'))[0]
+    expect(summary?.textContent).toMatch(/demo data/)
+    const { rows } = await repository.partsNetworkRequests.list()
+    expect(rows.find((r) => r.partName === 'Page Submitted Compressor')).toBeUndefined()
   })
 
   it('offers no form at all to a role without network create', async () => {
@@ -332,7 +338,7 @@ describe('PartsNetworkIncoming (fixture build)', () => {
 })
 
 describe('PartsNetworkQuotations (fixture build)', () => {
-  it('shows a quotation against its request and rejects it for real', async () => {
+  it('shows a quotation against its request and refuses to reject it in the demo build', async () => {
     const request = await seedRequest({ partName: 'Contested Brake Disc', qty: 4, status: 'quoted' })
     await seedQuotation({
       requestId: request._id,
@@ -353,8 +359,12 @@ describe('PartsNetworkQuotations (fixture build)', () => {
     expect(within(row).getByText('Pending')).toBeInTheDocument()
 
     await user.click(within(row).getByRole('button', { name: /Reject/ }))
+    /* Demo build: the lifecycle move refuses with the honest message and the
+     * quotation stays pending. */
+    expect(await screen.findAllByText(/demo data/)).not.toHaveLength(0)
     await waitFor(() => {
-      expect(within(rowOf('Rejectable Vendor')).getByText('Rejected')).toBeInTheDocument()
+      expect(within(rowOf('Rejectable Vendor')).getByText('Pending')).toBeInTheDocument()
+      expect(within(rowOf('Rejectable Vendor')).getByRole('button', { name: /Reject/ })).toBeInTheDocument()
     })
   })
 
@@ -388,7 +398,7 @@ describe('PartsNetworkQuotations (fixture build)', () => {
 })
 
 describe('PartsNetworkOrders (fixture build)', () => {
-  it('walks an order from placed to shipped to received', async () => {
+  it('refuses to walk an order out of placed in the demo build', async () => {
     await seedOrder({
       partName: 'Trackable Spark Plugs',
       memberName: 'Shipping Vendor',
@@ -406,18 +416,13 @@ describe('PartsNetworkOrders (fixture build)', () => {
     expect(within(row).getByText('We buy')).toBeInTheDocument()
 
     await user.click(within(row).getByRole('button', { name: /Mark Shipped/ }))
+    /* Demo build: the lifecycle move refuses with the honest message; the
+     * order stays placed and the move is still on offer. */
+    expect(await screen.findAllByText(/demo data/)).not.toHaveLength(0)
     await waitFor(() => {
-      expect(within(rowOf('Trackable Spark Plugs')).getByText('Shipped')).toBeInTheDocument()
+      expect(within(rowOf('Trackable Spark Plugs')).getByText('Placed')).toBeInTheDocument()
+      expect(within(rowOf('Trackable Spark Plugs')).getByRole('button', { name: /Mark Shipped/ })).toBeInTheDocument()
     })
-
-    await user.click(within(rowOf('Trackable Spark Plugs')).getByRole('button', { name: /Mark Received/ }))
-    await waitFor(() => {
-      expect(within(rowOf('Trackable Spark Plugs')).getByText('Received')).toBeInTheDocument()
-    })
-    /* Terminal: a received order offers no further move. */
-    const done = rowOf('Trackable Spark Plugs')
-    expect(within(done).queryByRole('button', { name: /Mark Shipped/ })).toBeNull()
-    expect(within(done).queryByRole('button', { name: /Cancel/ })).toBeNull()
   })
 
   it('hides every lifecycle action from a role without network edit', async () => {

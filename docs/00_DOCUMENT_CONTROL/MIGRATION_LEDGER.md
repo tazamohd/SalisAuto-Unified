@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
-Every one of the 1803 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1817 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 216 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 218 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -24,7 +24,7 @@ Every one of the 1803 documents outside the numbered architecture, with its disp
 | `UPDATE` | 6 | Right destination, stale content. Rewrite against the implementation, then move. |
 | `ARCHIVE` | 18 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
 | `DELETE_DUPLICATE` | 0 | Byte-equal or near-equal copy of a surviving document. |
-| _unclassified_ | 1274 | Must be zero. |
+| _unclassified_ | 1286 | Must be zero. |
 
 Already executed and still in the tree as a pointer: 1. Already moved to `99_ARCHIVE/`: see [ARCHIVE_LOG.md](../99_ARCHIVE/ARCHIVE_LOG.md).
 
@@ -1324,11 +1324,16 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | --- | --- | --- | --- | --- |
 | [`2026-10-20.md`](../2026-10-20.md) | 2026-10-20.md | **UNCLASSIFIED** | — | — |
 | [`2026-10-25.md`](../2026-10-25.md) | 2026-10-25.md | **UNCLASSIFIED** | — | — |
+| [`A11Y_AUDIT.md`](../A11Y_AUDIT.md) | Accessibility Audit — SALIS AUTO ERP | **UNCLASSIFIED** | — | — |
 | [`AI_GOVERNANCE.md`](../AI_GOVERNANCE.md) | AI Governance | `MOVE` | `26_LEGAL_COMPLIANCE` | Governance of AI features — a compliance concern. |
 | [`AI_PROJECT_HANDOFF.md`](../AI_PROJECT_HANDOFF.md) | SALIS AUTO AI Project Handoff | `KEEP` | `00_DOCUMENT_CONTROL` | AI-facing operating map over the generated registries. Orientation prose, not derived fact — when it and a registry disagree, the registry wins. |
+| [`api.md`](../api.md) | SALIS AUTO — API Reference | **UNCLASSIFIED** | — | — |
+| [`architecture.md`](../architecture.md) | SALIS AUTO — Architecture Overview | **UNCLASSIFIED** | — | — |
 | [`BACKUP_RESTORE.md`](../BACKUP_RESTORE.md) | Backup and Restore | `MOVE` | `29_OPERATIONS_DEVOPS` | Backup and restore procedure. |
 | [`brand-guidelines.md`](../brand-guidelines.md) | SALIS AUTO — Brand Guidelines | `KEEP` | `20_UI_UX_EXPERIENCE` | Brand rules, paired with brand-kit/ and the HTML brand boards. |
+| [`certification-report.md`](../certification-report.md) | SALIS AUTO — W5 Certification Report | **UNCLASSIFIED** | — | — |
 | [`components.md`](../components.md) | SALIS AUTO — Component Reference | `UPDATE` | `20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md` | Overlaps the generated screen registry; keep the rationale worth keeping. |
+| [`Customer Testimonials..md`](../Customer Testimonials..md) | Customer Testimonials..md | **UNCLASSIFIED** | — | — |
 | [`DATA_MODEL.md`](../DATA_MODEL.md) | Data Model | `MERGE` | `13_DATA_MODELING/ENTITY_CATALOG.md` | Keep the modelling rationale; the table facts are generated. |
 | [`DATABASE.md`](../DATABASE.md) | Database | `MERGE` | `18_DATABASE/DATABASE_DESIGN.md` | Keep the design rationale; drop the transcribed schema. |
 | [`DEPLOYMENT.md`](../DEPLOYMENT.md) | Deployment | `MERGE` | `29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md` | Overlaps the numbered environments and deployment document. |
@@ -1337,6 +1342,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`DISASTER_RECOVERY.md`](../DISASTER_RECOVERY.md) | Disaster Recovery | `MOVE` | `29_OPERATIONS_DEVOPS` | Disaster recovery. |
 | [`DOCS_INDEX.md`](../DOCS_INDEX.md) | Engineering Documentation Index | `MERGE` | `00_DOCUMENT_CONTROL/DOCS_INDEX.md` | Older engineering index; fold any link the generated index lacks, then archive. |
 | [`DOCUMENTATION_MIGRATION_MANIFEST.md`](../DOCUMENTATION_MIGRATION_MANIFEST.md) | SALIS AUTO — Documentation Migration Manifest | **UNCLASSIFIED** | — | — |
+| [`documentation-index.md`](../documentation-index.md) | SALIS AUTO -- Documentation Index | **UNCLASSIFIED** | — | — |
 | [`domains.md`](../domains.md) | SALIS AUTO — Domain Reference | `UPDATE` | `21_DOMAIN_DOCUMENTATION` | Overlaps the generated domain documents; keep the rationale worth keeping. |
 | [`ERROR_HANDLING.md`](../ERROR_HANDLING.md) | Error Handling | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
 | [`FILES_STORAGE.md`](../FILES_STORAGE.md) | Files and Storage | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
@@ -1357,12 +1363,18 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`NOTIFICATIONS.md`](../NOTIFICATIONS.md) | Notifications and Message Delivery | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
 | [`OBSERVABILITY.md`](../OBSERVABILITY.md) | Observability | `MERGE` | `29_OPERATIONS_DEVOPS/OBSERVABILITY.md` | Same title and subject as the numbered document. |
 | [`OPERATIONS.md`](../OPERATIONS.md) | Operations | `MOVE` | `29_OPERATIONS_DEVOPS` | Operations guide. |
+| [`performance-report.md`](../performance-report.md) | SALIS AUTO — Performance Audit Report | **UNCLASSIFIED** | — | — |
+| [`pr48-reconciliation.md`](../pr48-reconciliation.md) | PR #48 reconciliation — create-forms work vs. the parallel CRUD effort | **UNCLASSIFIED** | — | — |
+| [`registry-audit.md`](../registry-audit.md) | SALIS AUTO — Screen Registry Audit | **UNCLASSIFIED** | — | — |
+| [`release-blockers.md`](../release-blockers.md) | SALIS AUTO — Release Blocker Checklist | **UNCLASSIFIED** | — | — |
 | [`REPO_DIVERGENCE_REPORT.md`](../REPO_DIVERGENCE_REPORT.md) | SALIS AUTO — Repository Divergence Report | **UNCLASSIFIED** | — | — |
 | [`REPO_MERGE_PLAN.md`](../REPO_MERGE_PLAN.md) | SALIS AUTO — Repository Merge Plan | **UNCLASSIFIED** | — | — |
 | [`SALIS_AUTO_EXECUTION_PLAN.md`](../SALIS_AUTO_EXECUTION_PLAN.md) | SALIS AUTO — Master Rebuild & Production Execution Plan | `MOVE` | `05_PLANNING` | Execution plan. |
 | [`SALIS_AUTO_MASTER_MATRIX.md`](../SALIS_AUTO_MASTER_MATRIX.md) | SALIS AUTO — Master Capability Matrix | `UPDATE` | `07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md` | Hand-kept capability matrix overlapping the generated capability map; keep only what the generator cannot derive. |
 | [`SALIS_V5_BUILD_PLAN.md`](../SALIS_V5_BUILD_PLAN.md) | SALIS AUTO — v5.0 Build Plan | **UNCLASSIFIED** | — | — |
 | [`SALIS_V5_HANDOFF.md`](../SALIS_V5_HANDOFF.md) | SALIS AUTO v5.0 — Session Handoff | **UNCLASSIFIED** | — | — |
+| [`salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md`](../salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md) | salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md | **UNCLASSIFIED** | — | — |
+| [`security-report.md`](../security-report.md) | SALIS AUTO — Security Audit Report | **UNCLASSIFIED** | — | — |
 | [`SECURITY.md`](../SECURITY.md) | Security | **UNCLASSIFIED** | — | — |
 | [`server-request-lifecycle.sequence.json`](../server-request-lifecycle.sequence.json) | server-request-lifecycle.sequence.json | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Diagram source for server-request-lifecycle.html. |
 | [`STATE_MACHINES.md`](../STATE_MACHINES.md) | State Machines | `REGENERATE` | `12_UML_BPMN_MODELS/STATE_MACHINES.md` | Lifecycles are generated from the contract entities. |
@@ -1567,11 +1579,13 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`knowledge-base/reference/api-cookbook.md`](../knowledge-base/reference/api-cookbook.md) | API Cookbook | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/changelog-template.md`](../knowledge-base/reference/changelog-template.md) | Changelog Template | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/configuration-reference.md`](../knowledge-base/reference/configuration-reference.md) | Configuration Reference | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
+| [`knowledge-base/reference/data-dictionary.md`](../knowledge-base/reference/data-dictionary.md) | Data Dictionary | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/design-system.md`](../knowledge-base/reference/design-system.md) | Design System Reference | `KEEP` | `20_UI_UX_EXPERIENCE` | Design system reference. |
 | [`knowledge-base/reference/faq.md`](../knowledge-base/reference/faq.md) | Frequently Asked Questions | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/glossary.md`](../knowledge-base/reference/glossary.md) | Glossary | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/keyboard-shortcuts.md`](../knowledge-base/reference/keyboard-shortcuts.md) | Keyboard Shortcuts & Interactions | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/rbac-matrix.md`](../knowledge-base/reference/rbac-matrix.md) | RBAC Matrix | `REGENERATE` (done) | `19_SECURITY/RBAC_MATRIX.md` | Reduced to a pointer at the generated matrix. |
+| [`knowledge-base/reference/screen-catalog.md`](../knowledge-base/reference/screen-catalog.md) | Screen Catalog | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 
 ### `docs/knowledge-base/troubleshooting/`
 

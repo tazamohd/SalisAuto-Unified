@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TrainingLMS } from '@/screens/hr/TrainingLMS'
-import { repository, type TrainingEnrolmentRow } from '@/data/repository'
+import {
+  removeFixtureRows,
+  repository,
+  seedFixtureRows,
+  type EmployeeRow,
+  type TrainingEnrolmentRow,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Training LMS (BLK-004) — the screen no longer renders the hardcoded
@@ -20,50 +26,40 @@ import { renderWithProviders } from '../helpers/render'
  *  through the screen moves the figure. A stored `completion` column would pass a
  *  "renders a percentage" test and fail every one of these.
  *
- *  The fixture repository is session-scoped and mutating, so each case removes
- *  what it added. It ships the eight seeded courses (`TRAINING_COURSE_FIXTURE`,
- *  which is why Golden Path 14 can assert a course title with no API) and an
- *  empty roster, so a bare render is the honest "nobody is enrolled" case.
+ *  The fixture repository refuses every write, so enrolments and employees are
+ *  arranged through the test-only `seedFixtureRows` side door and each case
+ *  removes what it seeded with `removeFixtureRows`. It ships the eight seeded
+ *  courses (`TRAINING_COURSE_FIXTURE`, which is why Golden Path 14 can assert a
+ *  course title with no API) and an empty roster, so a bare render is the
+ *  honest "nobody is enrolled" case.
  */
 
-type EnrolmentInput = Parameters<typeof repository.trainingEnrolments.create>[0]
-type EmployeeInput = Parameters<typeof repository.employees.create>[0]
-
-const idOf = (row: unknown) => (row as { _id?: string })._id
-
-async function addEmployee(name: string, employeeNumber: string): Promise<string> {
-  const created = await repository.employees.create({
-    name,
-    employeeNumber,
-    salaryHalalas: 500000,
-  } as unknown as EmployeeInput)
-  const id = idOf(created)
-  if (!id) throw new Error('expected the fixture repository to assign an id')
-  return id
+function addEmployee(name: string, employeeNumber: string): string {
+  const [created] = seedFixtureRows(repository.employees, [
+    { name, employeeNumber, salaryHalalas: 500000 } as unknown as EmployeeRow,
+  ])
+  if (!created._id) throw new Error('expected seedFixtureRows to assign an id')
+  return created._id
 }
 
 /** One enrolment row. `employeeName` is passed here because the in-memory demo
  *  repository has no server to read it from the employee — through the API the
  *  writer fills it and refuses to take it from the body. */
-async function enrol(
+function enrol(
   courseCode: string,
   employeeName: string,
   status: TrainingEnrolmentRow['status'],
   employeeId = '01JTESTEMPLOYEE000000001',
-): Promise<string> {
-  const created = await repository.trainingEnrolments.create({
-    courseCode,
-    employeeId,
-    employeeName,
-    status,
-  } as unknown as EnrolmentInput)
-  const id = idOf(created)
-  if (!id) throw new Error('expected the fixture repository to assign an id')
-  return id
+): string {
+  const [created] = seedFixtureRows(repository.trainingEnrolments, [
+    { courseCode, employeeId, employeeName, status } as unknown as TrainingEnrolmentRow,
+  ])
+  if (!created._id) throw new Error('expected seedFixtureRows to assign an id')
+  return created._id
 }
 
-async function remove(ids: readonly string[]): Promise<void> {
-  for (const id of ids) await repository.trainingEnrolments.delete(id)
+function remove(ids: readonly string[]): void {
+  removeFixtureRows(repository.trainingEnrolments, (r) => r._id !== undefined && ids.includes(r._id))
 }
 
 /** The table row whose first cell is this text. A course title also appears in
@@ -106,12 +102,12 @@ describe('TrainingLMS (fixture build)', () => {
 
   it('derives a course head count and completion from the enrolments on it', async () => {
     const ids = [
-      await enrol('TRN-0001', 'Ahmed Al-Rashid', 'completed'),
-      await enrol('TRN-0001', 'Fatima Al-Zahrani', 'completed'),
-      await enrol('TRN-0001', 'Nasser Al-Dosari', 'in_progress'),
-      await enrol('TRN-0001', 'Omar Al-Ghamdi', 'enrolled'),
+      enrol('TRN-0001', 'Ahmed Al-Rashid', 'completed'),
+      enrol('TRN-0001', 'Fatima Al-Zahrani', 'completed'),
+      enrol('TRN-0001', 'Nasser Al-Dosari', 'in_progress'),
+      enrol('TRN-0001', 'Omar Al-Ghamdi', 'enrolled'),
       /* A different course, so a figure cannot be a screen-wide constant. */
-      await enrol('TRN-0002', 'Saeed Al-Zahrani', 'completed'),
+      enrol('TRN-0002', 'Saeed Al-Zahrani', 'completed'),
     ]
     try {
       renderWithProviders(<TrainingLMS />, { role: 'hr' })
@@ -131,15 +127,15 @@ describe('TrainingLMS (fixture build)', () => {
       expect(within(await kpi('Total Enrolled')).getByText('5')).toBeInTheDocument()
       expect(within(await kpi('Avg Completion')).getByText('60%')).toBeInTheDocument()
     } finally {
-      await remove(ids)
+      remove(ids)
     }
   })
 
   it('leaves a withdrawal out of both the head count and the denominator', async () => {
     const ids = [
-      await enrol('TRN-0003', 'Fatima Al-Zahrani', 'completed'),
-      await enrol('TRN-0003', 'Omar Al-Ghamdi', 'enrolled'),
-      await enrol('TRN-0003', 'Nasser Al-Dosari', 'withdrawn'),
+      enrol('TRN-0003', 'Fatima Al-Zahrani', 'completed'),
+      enrol('TRN-0003', 'Omar Al-Ghamdi', 'enrolled'),
+      enrol('TRN-0003', 'Nasser Al-Dosari', 'withdrawn'),
     ]
     try {
       renderWithProviders(<TrainingLMS />, { role: 'hr' })
@@ -149,14 +145,14 @@ describe('TrainingLMS (fixture build)', () => {
       expect(within(course).getByText('2')).toBeInTheDocument()
       expect(within(course).getByText('50%')).toBeInTheDocument()
     } finally {
-      await remove(ids)
+      remove(ids)
     }
   })
 
-  it('moves the course figure when an enrolment is marked complete on the screen', async () => {
+  it('reports the refusal when an enrolment is marked complete on the demo build', async () => {
     const ids = [
-      await enrol('TRN-0004', 'Ahmed Al-Rashid', 'enrolled'),
-      await enrol('TRN-0004', 'Fatima Al-Zahrani', 'enrolled'),
+      enrol('TRN-0004', 'Ahmed Al-Rashid', 'enrolled'),
+      enrol('TRN-0004', 'Fatima Al-Zahrani', 'enrolled'),
     ]
     try {
       const user = userEvent.setup()
@@ -168,21 +164,20 @@ describe('TrainingLMS (fixture build)', () => {
       const roster = await rowFor('Ahmed Al-Rashid')
       await user.click(within(roster).getByRole('button', { name: /Mark Completed/ }))
 
-      /* One of two now: the percentage followed a real status write on a real
-       * enrolment row, which is the only way it can move. */
-      await waitFor(async () => {
-        expect(
-          within(await rowFor('Regulatory Compliance 2026')).getByText('50%'),
-        ).toBeInTheDocument()
-      })
+      /* The fixture build refuses the status write: the toast names the fix, no
+       * success is reported, and the percentage stays where the enrolments on
+       * record put it. */
+      expect(await screen.findByText('Could not update enrolment')).toBeInTheDocument()
+      expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+      expect(screen.queryByText('Marked as completed')).toBeNull()
+      expect(within(await rowFor('Regulatory Compliance 2026')).getByText('0%')).toBeInTheDocument()
     } finally {
-      await remove(ids)
+      remove(ids)
     }
   })
 
-  it('raises the head count when an employee is enrolled through the screen', async () => {
-    const employeeId = await addEmployee('Layla Al-Harbi', 'EMP-9001')
-    let enrolmentId: string | undefined
+  it('reports the refusal when an employee is enrolled through the screen on the demo build', async () => {
+    const employeeId = addEmployee('Layla Al-Harbi', 'EMP-9001')
     try {
       const user = userEvent.setup()
       renderWithProviders(<TrainingLMS />, { role: 'hr' })
@@ -197,20 +192,15 @@ describe('TrainingLMS (fixture build)', () => {
       await user.selectOptions(screen.getByRole('combobox', { name: /Employee/ }), employeeId)
       await user.click(screen.getByRole('button', { name: /Enrol/ }))
 
-      await waitFor(async () => {
-        expect(
-          within(await rowFor('Electrical Systems Overview')).getByText('1'),
-        ).toBeInTheDocument()
-      })
-      /* The roster names the employee the enrolment points at rather than
-       * leaving the cell blank. */
-      expect(await screen.findAllByText('Layla Al-Harbi')).not.toHaveLength(0)
-
-      const rows = await repository.trainingEnrolments.list({ pageSize: 50 })
-      enrolmentId = rows.rows.map((row) => idOf(row)).find((id) => Boolean(id))
+      /* The fixture build refuses the create: the toast names the fix, no
+       * success is reported, and the head count stays at zero because no
+       * enrolment was written. */
+      expect(await screen.findByText('Could not enrol employee')).toBeInTheDocument()
+      expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+      expect(screen.queryByText('Employee enrolled')).toBeNull()
+      expect(within(await rowFor('Electrical Systems Overview')).getByText('0')).toBeInTheDocument()
     } finally {
-      if (enrolmentId) await repository.trainingEnrolments.delete(enrolmentId)
-      await repository.employees.delete(employeeId)
+      removeFixtureRows(repository.employees, (r) => r._id === employeeId)
     }
   })
 

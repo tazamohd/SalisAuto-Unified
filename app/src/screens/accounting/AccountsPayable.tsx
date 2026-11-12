@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -142,6 +143,10 @@ export function AccountsPayable() {
   const mayCreate = can('accounting', 'c')
   const mayEdit = can('accounting', 'e')
   const isMobile = useIsMobile()
+  /* A row opens the bill itself — its invoice lines, the journal items it
+   * posted and the order behind it. The bill's own code is the link, because
+   * that is what the list shows and what a bookkeeper reads. */
+  const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<StatusFilter>('')
@@ -315,6 +320,7 @@ export function AccountsPayable() {
         rows={rows}
         rowKey={(b) => idOf(b)}
         loading={bills.isLoading}
+        onRowClick={(b) => navigate(`/supplier-bill-detail?id=${encodeURIComponent(b.code)}`)}
         empty={
           <EmptyState
             icon="ArrowUpRight"

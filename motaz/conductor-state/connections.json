@@ -1,0 +1,44 @@
+{
+  "CommandCode": {
+    "observedAt": "2026-10-09T08:50:59.0902438Z",
+    "authentication": "Verified: commandcode status",
+    "userConfirmedActive": true,
+    "installed": true
+  },
+  "Copilot": {
+    "observedAt": "2026-10-09T08:50:59.0902248Z",
+    "authentication": "User confirmed; not tool verified",
+    "userConfirmedActive": true,
+    "installed": true
+  },
+  "Claude": {
+    "observedAt": "2026-10-09T08:50:59.0901976Z",
+    "authentication": "Verified: claude auth status loggedIn=true",
+    "userConfirmedActive": true,
+    "installed": true
+  },
+  "GLM": {
+    "observedAt": "2026-10-09T08:50:59.0902380Z",
+    "authentication": "Saved OpenCode credential present; server validity not tested",
+    "userConfirmedActive": true,
+    "installed": true
+  },
+  "Codex": {
+    "observedAt": "2026-10-09T08:50:59.0828710Z",
+    "authentication": "User confirmed; not tool verified",
+    "userConfirmedActive": true,
+    "installed": true
+  },
+  "MiniMax": {
+    "observedAt": "2026-10-09T08:50:59.0902458Z",
+    "authentication": "Saved OpenCode credential present; server validity not tested",
+    "userConfirmedActive": true,
+    "installed": true
+  },
+  "OpenCodeGo": {
+    "observedAt": "2026-10-09T08:50:59.0902419Z",
+    "authentication": "Saved OpenCode credential present; server validity not tested",
+    "userConfirmedActive": true,
+    "installed": true
+  }
+}

@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-12
 
-1426 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1429 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **698 of them are generated.** `server/src/registry.ts` describes each of the 130 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 130 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**728 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**731 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -76,7 +76,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 69 | 39 | 30 | 69 |
+| accounting | 71 | 39 | 32 | 71 |
 | admin | 83 | 24 | 59 | 83 |
 | ai | 26 | 12 | 14 | 26 |
 | aiadmin | 16 | 6 | 10 | 16 |
@@ -96,7 +96,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 65 | 38 | 27 | 65 |
 | invoices | 37 | 6 | 31 | 37 |
-| jobcards | 200 | 120 | 80 | 195 |
+| jobcards | 201 | 120 | 81 | 196 |
 | module | 2 | 0 | 2 | 2 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 21 | 6 | 15 | 21 |

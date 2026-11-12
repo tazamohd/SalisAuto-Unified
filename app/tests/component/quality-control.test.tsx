@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { RepositoryError, repository } from '@/data/repository'
+import {
+  RepositoryError,
+  removeFixtureRows,
+  repository,
+  seedFixtureRows,
+  type QualityControlRow,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Quality Control (F-045, MVP-15). The four tiles used to be fixed at 0, 0%,
@@ -64,10 +70,11 @@ const EMPTY = {
   recent: [],
 }
 
-beforeEach(async () => {
+beforeEach(() => {
   live.api = null
-  const { rows } = await repository.qualityControl.list({ pageSize: 1000 })
-  for (const row of rows) await repository.qualityControl.delete(row._id!)
+  /* The fixture collection is module state shared by every test in the file;
+   *  each starts from the honest empty register a demo build has. */
+  removeFixtureRows(repository.qualityControl, () => true)
 })
 
 describe('QualityControl', () => {
@@ -127,12 +134,14 @@ describe('QualityControl', () => {
 
   it('routed live screen keeps the summary and reads the quality register', async () => {
     live.api = { qcSummary: async () => SUMMARY }
-    await repository.qualityControl.create({
-      jobCardId: '01JQC000000000000000000004',
-      status: 'passed',
-      passed: true,
-      notes: 'Register-backed inspection',
-    })
+    seedFixtureRows(repository.qualityControl, [
+      {
+        jobCardId: '01JQC000000000000000000004',
+        status: 'passed',
+        passed: true,
+        notes: 'Register-backed inspection',
+      } as unknown as QualityControlRow,
+    ])
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'qc' })
 

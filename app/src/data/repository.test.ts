@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createRepository, mockRepository, type Repository } from './repository'
+import {
+  createRepository,
+  mockRepository,
+  removeFixtureRows,
+  seedFixtureRows,
+  RepositoryError,
+  type Repository,
+} from './repository'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -47,5 +54,74 @@ describe('createRepository', () => {
     const b = await createRepository()
     expect(a).toBe(b)
     expect(a).toBe(mockRepository as Repository)
+  })
+})
+
+/** The fixture write policy (D1 / SAL-06): reads are the demo, writes refuse.
+ *  A save the next reload contradicts is not a save, so every write method on
+ *  every collection answers with the same `RepositoryError('unsupported')`,
+ *  and the only way rows appear in a test is `seedFixtureRows`. */
+describe('mockRepository — fixture writes refuse (D1)', () => {
+  it('create, update, delete and the bulk variants all refuse', async () => {
+    for (const attempt of [
+      () => mockRepository.customers.create({ name: 'Refused' } as never),
+      () => mockRepository.customers.update('any-id', {} as never),
+      () => mockRepository.customers.delete('any-id'),
+      () => mockRepository.customers.bulkCreate([{}] as never),
+      () => mockRepository.customers.bulkUpdate(['any-id'], {} as never),
+      () => mockRepository.customers.bulkDelete(['any-id']),
+    ]) {
+      await expect(attempt()).rejects.toMatchObject({
+        code: 'unsupported',
+        name: 'RepositoryError',
+      })
+    }
+  })
+
+  it('the refusal is bilingual, so an Arabic session is refused in Arabic', async () => {
+    const refusal = await mockRepository.vehicles.create({ plate: 'RUH 0' } as never).catch((cause: unknown) => cause)
+    expect(refusal).toBeInstanceOf(RepositoryError)
+    const messages = (refusal as RepositoryError).messages
+    expect(messages?.en).toContain('demo data')
+    expect(messages?.ar).toContain('تجريبية')
+  })
+
+  it('reads keep working after a refusal — the demo is still a demo', async () => {
+    await expect(mockRepository.customers.create({ name: 'Nope' } as never)).rejects.toBeInstanceOf(RepositoryError)
+    const page = await mockRepository.customers.list()
+    expect(page.rows.length).toBeGreaterThan(0)
+  })
+
+  it('seedFixtureRows arranges rows with live-shaped metadata, and removeFixtureRows takes them back', async () => {
+    const created = seedFixtureRows(mockRepository.equipmentWarranties, [
+      {
+        warrantyNumber: 'W-PROBE-1',
+        itemName: 'Lift',
+        provider: 'Bosch',
+        coverage: 'full',
+        start: '2026-01-01',
+        end: '2027-01-01',
+        status: 'active',
+        claimedAt: null,
+        claimNotes: null,
+        notes: null,
+      },
+    ])
+    expect(created[0]._id).toMatch(/^demo_/)
+    expect(created[0]._version).toBe(1)
+
+    const byId = await mockRepository.equipmentWarranties.get(created[0]._id as string)
+    expect(byId.itemName).toBe('Lift')
+
+    removeFixtureRows(mockRepository.equipmentWarranties, (row) => row._id === created[0]._id)
+    await expect(mockRepository.equipmentWarranties.get(created[0]._id as string)).rejects.toMatchObject({
+      code: 'not_found',
+    })
+  })
+
+  it('seedFixtureRows refuses collections that are not fixtures', async () => {
+    const { createHttpRepository } = await import('./repository')
+    const built = createHttpRepository('https://api.test')
+    expect(() => seedFixtureRows(built.customers, [{} as never])).toThrow(/not a fixture collection/)
   })
 })

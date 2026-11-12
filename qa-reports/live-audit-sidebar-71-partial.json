@@ -1,0 +1,384 @@
+{
+  "generatedAt": "2026-11-11T15:17:36.066Z",
+  "results": [
+    {
+      "route": "/templates",
+      "label": "Templatesالقوالب",
+      "startedAt": "2026-11-11T15:17:15.836Z",
+      "status": "failed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New template",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/templates",
+          "afterUrl": "https://www.salisauto.app/templates",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Settings / Message templates Message templates Document and message wording New template Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet. Brand identity No template selected Nothing matches the current filters. Templates Templates on record: 0 No templates yet Create the first one to store your own wording."
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New template",
+          "text": "New template This build reads demo data. Saving needs the API — set VITE_API_URL. Name * Kind Select Estimate Invoice Job Card SMS WhatsApp Email Language Select Arabic English Template text * Status Select Draft Active Archived Create template Placeholders this kind can use {{org.name}} {{branch.name}} {{customer.name}} {{today}} {{vehicle.plate}} {{appointment.date}} {{appointment.time}} {{job.code}} {{invoice.total}} Preview needs the API — set VITE_API_URL. Cancel Create template",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Name *KindSelectEstimateInvoiceJob CardSMSWhatsAppEmailLanguageSelectArabicEnglishTemplate text *StatusSelectDraftActiveArchivedCreate template",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Kind",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "sms",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "estimate",
+                  "label": "Estimate"
+                },
+                {
+                  "value": "invoice",
+                  "label": "Invoice"
+                },
+                {
+                  "value": "job-card",
+                  "label": "Job Card"
+                },
+                {
+                  "value": "sms",
+                  "label": "SMS"
+                },
+                {
+                  "value": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                {
+                  "value": "email",
+                  "label": "Email"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Language",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "ar",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "ar",
+                  "label": "Arabic"
+                },
+                {
+                  "value": "en",
+                  "label": "English"
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Template text *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": ""
+            },
+            {
+              "index": 6,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Status",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "draft",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "draft",
+                  "label": "Draft"
+                },
+                {
+                  "value": "active",
+                  "label": "Active"
+                },
+                {
+                  "value": "archived",
+                  "label": "Archived"
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Create template",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Create template",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Create template",
+          "emptyValidation": [
+            "Check the highlighted fields2 fields need attention before this form can be saved.NameTemplate text",
+            "",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r0:-name",
+              "label": "Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410230109"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "kind",
+              "id": ":r0:-kind",
+              "label": "Kind",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "email",
+                "label": "Email",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "locale",
+              "id": ":r0:-locale",
+              "label": "Language",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "ar",
+                "label": "Arabic",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "subject",
+              "id": ":r0:-subject",
+              "label": "Subject",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "body",
+              "id": ":r0:-body",
+              "label": "Template text *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit demo text"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/templates",
+            "alerts": [
+              "Something went wrongCannot read properties of undefined (reading 'length')Try again"
+            ],
+            "dialogVisible": false,
+            "changed": true,
+            "text": ""
+          }
+        }
+      ],
+      "errors": [
+        {
+          "type": "console",
+          "message": "TypeError: Cannot read properties of undefined (reading 'length')\n    at Hn (https://www.salisauto.app/assets/admin-BIuYXaAg.js:2:11077)\n    at ju (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:38:16997)\n    at va (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:44188)\n    at ca (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:39873)\n    at mc (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:39801)\n    at gl (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:39655)\n    at ao (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:36007)\n    at sa (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:36818)\n    at It (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:38:3257)\n    at https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:34322"
+        }
+      ],
+      "discovered": [
+        "/settings",
+        "/brand-identity"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/templates",
+      "title": "SALIS AUTO",
+      "h1": "Message templates",
+      "text": "Settings / Message templates Message templates Document and message wording New template Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet. Brand identity No template selected Nothing matches the current filters. Templates Templates on record: 0 No templates yet Create the first one to store your own wording.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Settings",
+          "href": "/settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New template",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Brand identity",
+          "href": "/brand-identity",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search templates",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Settings",
+          "href": "https://www.salisauto.app/settings"
+        },
+        {
+          "text": "Brand identity",
+          "href": "https://www.salisauto.app/brand-identity"
+        }
+      ],
+      "fatal": "locator.evaluate: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main')\u001b[22m\n\n    at describeControls (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:90:15)\n    at C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:356:34",
+      "finishedAt": "2026-11-11T15:17:36.066Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Brand identity",
+      "path": "/brand-identity"
+    }
+  ],
+  "blockedRequests": []
+}

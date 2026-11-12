@@ -1,0 +1,432 @@
+{
+  "generatedAt": "2026-10-27T16:20:06.470Z",
+  "generator": "project-control/release-gates.mjs",
+  "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
+  "statusVocabulary": {
+    "PASS": "a check ran in this process and the gate holds; evidence names the command or file that proves it",
+    "FAIL": "a check ran and the gate does not hold",
+    "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
+  },
+  "summary": {
+    "PASS": 4,
+    "FAIL": 3,
+    "UNCHECKABLE": 7
+  },
+  "certifiable": false,
+  "gates": [
+    {
+      "id": "RB-01",
+      "title": "No P0 defect open",
+      "status": "PASS",
+      "evidence": "No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (0 open: none) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
+      "checkedBy": "ratified severity mapping + defect ledger"
+    },
+    {
+      "id": "RB-02",
+      "title": "No P1 defect open",
+      "status": "PASS",
+      "evidence": "No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (0 open: none) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
+      "checkedBy": "ratified severity mapping + defect ledger"
+    },
+    {
+      "id": "RB-03",
+      "title": "No critical golden-path failure",
+      "status": "UNCHECKABLE",
+      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release 3bb4435306757beb693fe2b56691f30975f2968c, this checkout is 5cee2b7b638687ef920887c00d53b2d36b03ac80. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
+      "checkedBy": "golden-path record provenance"
+    },
+    {
+      "id": "RB-04",
+      "title": "No cross-tenant access in the RBAC lab",
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
+    },
+    {
+      "id": "RB-05",
+      "title": "No unauthorized financial operation",
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
+    },
+    {
+      "id": "RB-06",
+      "title": "No financial calculation corruption",
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
+    },
+    {
+      "id": "RB-07",
+      "title": "No inventory corruption",
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
+    },
+    {
+      "id": "RB-08",
+      "title": "No authentication bypass",
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
+    },
+    {
+      "id": "RB-09",
+      "title": "No critical security vulnerability",
+      "status": "FAIL",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 3 high, 3 moderate, 0 low; server: 0 critical, 2 high, 8 moderate, 1 low; packages/contract: 0 critical, 1 high, 0 moderate, 0 low. 2 blocking advisory/advisories: app/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections; server/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Note CI audits app/ only (`npm audit --audit-level=high` in the security job), so the server advisories are not currently gated there. Scope: this decides dependency advisories. Application-code vulnerabilities are covered only insofar as tests/security.test.ts and the authorization suites assert them; no SAST or penetration test has been run against this tree.",
+      "checkedBy": "npm-audit"
+    },
+    {
+      "id": "RB-10",
+      "title": "No exposed secret (three chat-exposed PATs rotated)",
+      "status": "FAIL",
+      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (9484 files, 241 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 2 finding(s): docs\\_WRITING\\02_full_topics\\10_integrations.md:265 [stripe-live-key], docs\\_WRITING\\03_wave1_expansion\\New folder\\01_cicd_pipeline.md:442 [private-key-block] (locations only; no matched text is recorded). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation of the three chat-exposed PATs is not recorded as done: no blocker is open; RISK_REGISTER.json R-03 \"Three GitHub PATs were pasted in chat\" is status=mitigated.",
+      "checkedBy": "secret-scan + tracker"
+    },
+    {
+      "id": "RB-11",
+      "title": "No major data loss path",
+      "status": "FAIL",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (140 migrations): 374 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 409 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "checkedBy": "server-suite + schema-scan"
+    },
+    {
+      "id": "RB-12",
+      "title": "Backup restore drill passed",
+      "status": "PASS",
+      "evidence": "Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-05T14:25:47.447Z (22 days ago) against salis@localhost:5445/salis_drill_scale, 221 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 35692 ms. The record names the database drilled: a drill of a CI or seed database proves the procedure, not production restorability.",
+      "checkedBy": "drill record (server/scripts/backup-restore-drill.ts)"
+    },
+    {
+      "id": "RB-13",
+      "title": "No broken critical mobile workflow",
+      "status": "PASS",
+      "evidence": "All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control\\GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phone viewport, not layout quality: tablet width is covered separately and is not open — 441 of 441 capabilities are swept by e2e/tablet.spec.ts (BLK-008, closed), and app/scripts/mobile-audit.mjs measures horizontal overflow rather than whether a workflow finishes.",
+      "checkedBy": "playwright mobile project via the golden-path run record"
+    },
+    {
+      "id": "RB-14",
+      "title": "Invoice and payment workflows intact",
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
+    }
+  ],
+  "runs": {
+    "database": {
+      "provisioned": false,
+      "note": "DATABASE_URL is set but the database does not answer, and docker is not available to start a disposable PostgreSQL"
+    },
+    "serverSuite": {
+      "ran": false,
+      "command": "node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)",
+      "reason": "could not verify the application role: could not reach PostgreSQL to read pg_roles: ",
+      "skipped": false
+    },
+    "npmAudit": [
+      {
+        "workspace": "app",
+        "command": "npm audit --json (in app)",
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 3,
+          "high": 3,
+          "critical": 0,
+          "total": 6
+        },
+        "highAndCritical": [
+          {
+            "package": "zod",
+            "severity": "high",
+            "production": true,
+            "direct": true,
+            "advisories": [
+              "Zod can exhaust memory while validating oversized constrained collections"
+            ]
+          },
+          {
+            "package": "undici",
+            "severity": "high",
+            "production": false,
+            "direct": false,
+            "advisories": [
+              "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+              "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+              "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings"
+            ]
+          },
+          {
+            "package": "vite",
+            "severity": "high",
+            "production": false,
+            "direct": true,
+            "advisories": [
+              "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+              "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+              "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
+            ]
+          }
+        ]
+      },
+      {
+        "workspace": "server",
+        "command": "npm audit --json (in server)",
+        "counts": {
+          "info": 0,
+          "low": 1,
+          "moderate": 8,
+          "high": 2,
+          "critical": 0,
+          "total": 11
+        },
+        "highAndCritical": [
+          {
+            "package": "zod",
+            "severity": "high",
+            "production": true,
+            "direct": true,
+            "advisories": [
+              "Zod can exhaust memory while validating oversized constrained collections"
+            ]
+          },
+          {
+            "package": "vite",
+            "severity": "high",
+            "production": false,
+            "direct": false,
+            "advisories": [
+              "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+              "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+              "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
+            ]
+          }
+        ]
+      },
+      {
+        "workspace": "packages/contract",
+        "command": "npm audit --json (in packages\\contract)",
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 1,
+          "critical": 0,
+          "total": 1
+        },
+        "highAndCritical": [
+          {
+            "package": "zod",
+            "severity": "high",
+            "production": false,
+            "direct": true,
+            "advisories": [
+              "Zod can exhaust memory while validating oversized constrained collections"
+            ]
+          }
+        ]
+      }
+    ],
+    "secretScan": {
+      "tool": "built-in prefix rules (gitleaks is not installed here)",
+      "command": "node project-control/release-gates.mjs — internal scanner",
+      "scope": "working tree only, not git history",
+      "filesScanned": 9484,
+      "findings": [
+        {
+          "file": "docs\\_WRITING\\02_full_topics\\10_integrations.md",
+          "line": 265,
+          "rule": "stripe-live-key"
+        },
+        {
+          "file": "docs\\_WRITING\\03_wave1_expansion\\New folder\\01_cicd_pipeline.md",
+          "line": 442,
+          "rule": "private-key-block"
+        }
+      ],
+      "note": "Findings carry file, line and rule only. Matched text is never captured or written.",
+      "ciScanning": {
+        "configured": true,
+        "where": ".github/workflows/ci.yml (job: security)"
+      }
+    },
+    "schemaScan": {
+      "ran": true,
+      "migrations": 140,
+      "foreignKeys": 374,
+      "cascades": [
+        "0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade)",
+        "0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade)",
+        "0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade)",
+        "0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade)",
+        "0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade)",
+        "0129_invoice_summary_rollup.sql: invoice_summary_rollup_org_id_organizations_id_fk (effective ON DELETE cascade)"
+      ],
+      "destructive": [],
+      "softDeleteColumns": 409
+    },
+    "defectArtefacts": {
+      "ran": true,
+      "decidable": true,
+      "blockersFile": "project-control/BLOCKERS.json",
+      "findingsFile": "project-control/FINDINGS.json",
+      "mappingFile": "project-control/SEVERITY_MAPPING.json",
+      "ledgerFile": "project-control/DEFECTS.json",
+      "ratifiedMapping": {
+        "note": "The ratified mapping from this repository's own severity vocabulary to the P0/P1 grades that release blockers RB-01 and RB-02 are written in. Until this file existed those two gates were UNCHECKABLE: nothing here grades anything P0 or P1, and release-gates.mjs refuses to invent a mapping, because a gate that grades its own inputs decides nothing. This file is the human decision it was waiting for. It is authored, never generated — regenerating it from the data it classifies would defeat its purpose.",
+        "ratifiedAt": "2026-09-23",
+        "ratifiedBy": "tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf",
+        "appliesTo": [
+          "RB-01 No P0 defect open",
+          "RB-02 No P1 defect open"
+        ],
+        "sources": [
+          "project-control/BLOCKERS.json — computed from the registry; an open blocker is one listed in `blockers`",
+          "project-control/FINDINGS.json — authored; a finding is open when its severity is not RESOLVED"
+        ],
+        "mapping": {
+          "BLOCKER": "P0",
+          "CRITICAL": "P1"
+        },
+        "unmappedSeveritiesAreNotGraded": true,
+        "unmappedNote": "A severity absent from `mapping` — HIGH, MEDIUM, LOW and anything else — is not thereby judged harmless. It is ungraded: RB-01 and RB-02 say nothing whatever about it, and neither gate may be read as clearing it. BLK-013 (HIGH, 123 capabilities without a backend collection) is the live example — it is open, it matters, and it is outside these two gates by design rather than by oversight. Grading it would mean widening this mapping, which is another ratification, not an inference.",
+        "consequenceAtRatification": "Applied to the artefacts as they stood on 2026-09-23: no open item carries BLOCKER severity, so RB-01 PASSES. BLK-004 (7 rendered capabilities are mock-only) carries CRITICAL, so RB-02 FAILS. That was understood and accepted when this mapping was ratified: the point of ratifying was to make the two gates decidable, and a decidable gate is free to come back red. RB-02 clears when BLK-004 closes, which happens when the last mock-only capability is wired to a real collection.",
+        "revisitIf": "A real defect tracker (Jira, Linear, GitHub Issues) becomes the source of truth for defects, at which point these gates should read that tracker's own P0/P1 grades and this mapping should be retired rather than maintained alongside it."
+      },
+      "mapping": {
+        "BLOCKER": "P0",
+        "CRITICAL": "P1"
+      },
+      "ledgerRatified": true,
+      "ledgerRatifiedAt": "2026-09-25",
+      "openBlockers": [],
+      "openFindings": [],
+      "openLedger": [
+        {
+          "id": "DEF-013",
+          "severity": "P3",
+          "title": "Wrong Arabic translations on user-facing labels: \"Welcome\" → «ماذا حدث» (\"what happened\"), \"Decline\" → «انخفاض» (\"decrease\"), \"Title\" (job title) → «العنوان» (\"address/heading\"), \"Auto Financing\" → «التمويل التلقائي للسيارات» (\"automatic financing\")",
+          "source": "DEFECTS.json"
+        },
+        {
+          "id": "DEF-091",
+          "severity": "P2",
+          "title": "Every GitHub Actions workflow in this repository fails to start with \"startup_failure\" (\"This run likely failed because of a workflow file issue\"); nothing has run since 2026-10-19",
+          "source": "DEFECTS.json"
+        },
+        {
+          "id": "DEF-092",
+          "severity": "P2",
+          "title": "The repository secrets STAGING_DATABASE_ADMIN_URL and STAGING_DATABASE_URL hold a truncated connection string, so no staging workflow can reach the database",
+          "source": "DEFECTS.json"
+        },
+        {
+          "id": "DEF-093",
+          "severity": "P2",
+          "title": "zod ^3.25 (a direct dependency in app, server and packages/contract) carries GHSA-mrhx-c7xc-m3w5 (high): zod can exhaust memory validating oversized constrained collections; the fixed release 4.6.6 is the zod 4 major, which no workspace has migrated to",
+          "source": "DEFECTS.json"
+        },
+        {
+          "id": "DEF-094",
+          "severity": "P2",
+          "title": "drizzle journal when-timestamps are not monotonic: a migration dated before the applied tip is silently skipped by migrate()/db:migrate:deploy on any database that is not freshly built",
+          "source": "DEFECTS.json"
+        }
+      ],
+      "blockerSeverities": "none",
+      "findingSeverities": "none"
+    },
+    "goldenPaths": {
+      "named": 23,
+      "directory": "app\\e2e",
+      "modules": [
+        "accounting-reconciliation.spec.ts",
+        "call-center.spec.ts",
+        "crm-lead-conversion.spec.ts",
+        "customer-estimate-approval.spec.ts",
+        "customer-portal.spec.ts",
+        "employee-onboarding.spec.ts",
+        "existing-customer-service.spec.ts",
+        "fleet-contract.spec.ts",
+        "insurance-claim.spec.ts",
+        "inventory-consumption.spec.ts",
+        "inventory-receiving.spec.ts",
+        "kiosk.spec.ts",
+        "loan-workflow.spec.ts",
+        "mobile-customer-booking.spec.ts",
+        "new-customer-to-paid-invoice.spec.ts",
+        "org-branch-setup.spec.ts",
+        "parts-procurement.spec.ts",
+        "report-generation.spec.ts",
+        "supplier-order.spec.ts",
+        "supplier-portal.spec.ts",
+        "technician-job-completion.spec.ts",
+        "technician-portal.spec.ts",
+        "user-invitation-rbac.spec.ts"
+      ],
+      "resultFile": "project-control\\GOLDEN_PATHS.json"
+    },
+    "restoreDrill": {
+      "found": true,
+      "recordFile": "project-control\\BACKUP_RESTORE_DRILL.json",
+      "searched": [
+        "project-control\\BACKUP_RESTORE_DRILL.json",
+        "project-control\\RESTORE_DRILL.json",
+        "docs\\restore-drill.md",
+        "docs\\backup-restore-drill.md"
+      ],
+      "legacyFound": null,
+      "parseError": false,
+      "ranAt": "2026-10-05T14:25:47.447Z",
+      "passed": true,
+      "source": "salis@localhost:5445/salis_drill_scale",
+      "ageDays": 22
+    },
+    "mobile": {
+      "mobileSuite": {
+        "runner": "playwright",
+        "present": true,
+        "covered": null,
+        "of": null,
+        "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 157 of 441 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
+      },
+      "tabletSuite": {
+        "runner": "playwright",
+        "present": true,
+        "covered": 441,
+        "of": 441,
+        "note": "e2e/tablet.spec.ts — 8 viewports x 441 screens (every registered capability), plus a rotation across the 860px breakpoint"
+      },
+      "goldenPathSuite": {
+        "runner": "playwright",
+        "present": true,
+        "covered": 23,
+        "of": 23,
+        "note": "scripts/golden-paths.mjs — 0 failing, 0 unwritten"
+      },
+      "openMobileBlockers": []
+    },
+    "invoiceScreens": {
+      "total": 5,
+      "dataBacked": 5,
+      "screens": [
+        "D-InvoiceCreate /invoice-create dataBacked=true",
+        "D-InvoiceDetail /invoice-detail dataBacked=true",
+        "D-InvoicePreview /invoice-preview dataBacked=true",
+        "D-Invoices /invoices dataBacked=true",
+        "D-Payments /payments dataBacked=true"
+      ]
+    },
+    "patRotation": {
+      "pending": [],
+      "blocker": null,
+      "risk": {
+        "id": "R-03",
+        "status": "mitigated",
+        "title": "Three GitHub PATs were pasted in chat"
+      },
+      "rotationRecorded": true
+    }
+  }
+}

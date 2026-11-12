@@ -48,6 +48,33 @@ import { context, openStored } from './security/encrypted-fields'
  *  router works with. */
 type DbRow = Record<string, unknown>
 
+/** A table a collection's search reaches through, rather than on.
+ *
+ *  A journal entry is a header and the lines that make it up, and the words a
+ *  bookkeeper remembers — "Accounts Payable", "2000" — live on the lines, not
+ *  on the header. So the ledger's search reads a second table, correlated on
+ *  the entry's id: the related table is read under the same row-level
+ *  security as the entry itself, so a search can never reach a row the
+ *  caller may not read. */
+export interface RelationSearch {
+  /** The related table — the lines of the entry. */
+  table: PgTable
+  /** The column on `table` that points at this collection's `id`. */
+  foreignKey: string
+  /** Columns on `table` the term is matched against. */
+  columns: readonly string[]
+  /** A second table the relation joins to, for a value that lives there — an
+   *  account's name lives in the chart, not on the line. */
+  join?: {
+    /** The table joined in — the chart of accounts. */
+    table: PgTable
+    /** The column on the related table that points at the joined table. */
+    foreignKey: string
+    /** Columns on the joined table the term is matched against. */
+    columns: readonly string[]
+  }
+}
+
 export interface CollectionDef {
   /** The key `app/src/data/repository.ts` uses. */
   key: string
@@ -60,6 +87,11 @@ export interface CollectionDef {
   entity: string
   /** Columns `?q=` searches, as `ilike`. */
   search: readonly string[]
+  /** Tables `?q=` searches *through* — the rows that name this collection's
+   *  records from outside. A collection whose records are named by other rows
+   *  (a journal entry by its lines) cannot be searched on its own columns
+   *  alone: the words a reader remembers live on the other side. */
+  searchRelations?: readonly RelationSearch[]
   /** Columns `?sort=` accepts. Anything else is a 400 rather than a silent
    *  fallback, so a typo in a sort key is visible instead of ignored. */
   sortable: readonly string[]
@@ -1147,6 +1179,28 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     module: 'accounting',
     entity: 'journal_entry',
     search: ['code', 'ref', 'narration'],
+    /* The ledger's search reaches the lines an entry posted to and the
+     * accounts those lines hit — "Accounts Payable" and "2000" are how a
+     * bookkeeper remembers a posting, and neither word is on the header. The
+     * lines are read through an `exists` correlated on the entry's id, so they
+     * are read under the entry's own row-level security.
+     *
+     * The facets this answers are named in the contract
+     * (`journalSearchFacet`: code, reference, narration, accountCode,
+     * accountName, lineNarration) and `server/tests/journal-entry-search.test.ts`
+     * proves each one is reachable. */
+    searchRelations: [
+      {
+        table: s.journalLines,
+        foreignKey: 'journalEntryId',
+        columns: ['accountCode', 'narration'],
+        join: {
+          table: s.chartOfAccounts,
+          foreignKey: 'accountId',
+          columns: ['name'],
+        },
+      },
+    ],
     sortable: ['code', 'entryDate', 'debitHalalas', 'status'],
     filterable: ['status'],
     defaultSort: { column: 'createdAt', dir: 'asc' },

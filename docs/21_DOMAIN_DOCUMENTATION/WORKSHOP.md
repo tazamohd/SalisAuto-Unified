@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 46 screens, 275 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 46 screens, 276 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -116,7 +116,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:d | generated | — | **0** |
 | POST | `/api/v1/checklist-templates/bulk-update` | jobcards:e | generated | — | **0** |
 | GET | `/api/v1/checklist-templates/export` | jobcards:x | generated | — | **0** |
-| GET | `/api/v1/declined-jobs` | estimates:v | generated | — | 2 |
+| GET | `/api/v1/declined-jobs` | estimates:v | generated | — | 3 |
 | POST | `/api/v1/declined-jobs` | estimates:c | generated | — | 3 |
 | DELETE | `/api/v1/declined-jobs/:id` | estimates:d | generated | — | 2 |
 | GET | `/api/v1/declined-jobs/:id` | estimates:v | generated | — | 3 |
@@ -151,6 +151,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/diagnostics/findings/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/diagnostics/findings/export` | jobcards:x | generated | — | 2 |
 | GET | `/api/v1/diagnostics/hub-summary` | jobcards:v | explicit | — | 1 |
+| GET | `/api/v1/diagnostics/integrations` | jobcards:v | explicit | — | 7 |
 | GET | `/api/v1/diagnostics/integrations` | jobcards:v | explicit | — | 7 |
 | GET | `/api/v1/diagnostics/labour` | jobcards:v | generated | — | 2 |
 | GET | `/api/v1/diagnostics/labour/:id` | jobcards:v | generated | — | 2 |
@@ -187,7 +188,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 5 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 6 |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 5 |
-| POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 4 |
+| POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 5 |
 | POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 6 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 3 |
@@ -227,9 +228,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 5 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:v | generated | — | 16 |
-| POST | `/api/v1/jobs` | jobcards:c | generated | — | 18 |
-| DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | 4 |
+| GET | `/api/v1/jobs` | jobcards:v | generated | — | 17 |
+| POST | `/api/v1/jobs` | jobcards:c | generated | — | 19 |
+| DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | 5 |
 | GET | `/api/v1/jobs/:id` | jobcards:v | generated | — | 10 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:e | generated | — | 5 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 6 |
@@ -400,13 +401,11 @@ stateDiagram-v2
 
 ### `ESTIMATE_STATUS_TRANSITIONS` (estimate)
 
-**Declared transition table** — 5 states, 12 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 10 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
   draft --> sent
-  draft --> approved
-  draft --> rejected
   draft --> expired
   sent --> draft
   sent --> approved
@@ -560,7 +559,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 46 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **33 of 275 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **33 of 276 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **10 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

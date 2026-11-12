@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Card } from './Card'
 import { EmptyState, Skeleton } from './States'
 import { Pagination, type PaginationProps } from './Pagination'
 import { ScrollRegion } from './ScrollRegion'
+import { Icon } from './Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCard, MobileList } from '@/components/shell/MobileShell'
@@ -12,16 +13,57 @@ import { MobileCard, MobileList } from '@/components/shell/MobileShell'
 // screens still import it from this module.
 export { EmptyState }
 
+export type SortValue = string | number | boolean | null | undefined
+
 /** Column definition. `header` is an English source string — it gets
  *  translated at render, so callers pass plain text. */
 export interface Column<TRow> {
   header: string
+  /** Stable identifier used by sorting and its test hooks. */
+  key?: string
   /** Cell content. Return a node, not a string, when it needs a badge. */
   cell: (row: TRow) => ReactNode
+  /** Supplying a value makes the column sortable. */
+  sortValue?: (row: TRow) => SortValue
+  numeric?: boolean
   /** Latin-only content (ids, plates, SKUs, VINs) — pins the cell LTR and
    *  renders it monospaced, so Arabic pages don't reorder the characters. */
   code?: boolean
   className?: string
+}
+
+interface SortState {
+  key: string
+  dir: 'asc' | 'desc'
+}
+
+const DEFAULT_PAGE_SIZE = 25
+
+function compareValues(a: SortValue, b: SortValue): number {
+  if (a == null && b == null) return 0
+  if (a == null) return 1
+  if (b == null) return -1
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+}
+
+/** Persisted row-height preference shared by every table. */
+export function DensityToggle() {
+  const { t, density, toggleDensity } = usePreferences()
+  const compact = density === 'compact'
+  const label = compact ? 'Comfortable table rows' : 'Compact table rows'
+  return (
+    <button
+      type="button"
+      onClick={toggleDensity}
+      aria-label={t(label)}
+      title={t(label)}
+      className="inline-flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded border border-border bg-card text-muted transition-colors hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+    >
+      <Icon name={compact ? 'Rows3' : 'LayoutList'} size={16} />
+    </button>
+  )
 }
 
 /** Every list screen in the design, in both its layouts.
@@ -32,10 +74,9 @@ export interface Column<TRow> {
  *  not be the designed mobile screen. Pass `mobileCard` to describe a row's
  *  card body; without it the table falls back to horizontal scroll.
  *
- *  Beyond the prototypes' markup: a real empty state (they rendered a bare
- *  table with no rows and no explanation), a loading state, and keyboard-
- *  reachable rows when `onRowClick` is set — the originals put the handler on
- *  `<tr>`, so the whole list was unusable without a mouse. */
+ *  Sorting is local to the rows supplied by the screen. Without an explicit
+ *  server-pagination prop, long local lists receive a 25-row pager; an external
+ *  pager always owns slicing because its rows are already the requested page. */
 export function DataTable<TRow>({
   columns,
   rows,
@@ -48,6 +89,9 @@ export function DataTable<TRow>({
   mobileCard,
   caption,
   pagination,
+  defaultSort,
+  toolbar,
+  stickyHeader = true,
 }: {
   columns: readonly Column<TRow>[]
   rows: readonly TRow[]
@@ -60,127 +104,192 @@ export function DataTable<TRow>({
   className?: string
   /** Row body for the mobile card layout. */
   mobileCard?: (row: TRow) => ReactNode
-  /** Names the table for assistive tech — announced when focus enters it and
-   *  listed in a screen reader's table index, which is how a non-visual user
-   *  tells two tables on a screen apart. An English source string, translated
-   *  here; rendered visually hidden, so the visible layout is untouched. */
+  /** Names the table for assistive tech — an English source string, translated. */
   caption?: string
-  /** When set, renders a Pagination bar in the footer. */
+  /** When set, the caller owns the current page and its change handler. */
   pagination?: PaginationProps
+  defaultSort?: SortState
+  toolbar?: ReactNode
+  stickyHeader?: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, density } = usePreferences()
   const isMobile = useIsMobile()
+  const [sort, setSort] = useState<SortState | null>(defaultSort ?? null)
+  const [page, setPage] = useState(1)
+
+  const sortedRows = useMemo(() => {
+    if (!sort) return [...rows]
+    const column = columns.find((entry) => entry.sortValue && (entry.key === sort.key || entry.header === sort.key))
+    if (!column?.sortValue) return [...rows]
+    return rows
+      .map((row, index) => ({ row, index }))
+      .sort((a, b) => {
+        const result = compareValues(column.sortValue!(a.row), column.sortValue!(b.row))
+        return (sort.dir === 'asc' ? result : -result) || a.index - b.index
+      })
+      .map(({ row }) => row)
+  }, [columns, rows, sort])
+
+  const internallyPaged = !pagination && sortedRows.length > DEFAULT_PAGE_SIZE
+  const totalPages = Math.max(1, Math.ceil(sortedRows.length / DEFAULT_PAGE_SIZE))
+  const visibleRows = internallyPaged
+    ? sortedRows.slice((page - 1) * DEFAULT_PAGE_SIZE, page * DEFAULT_PAGE_SIZE)
+    : sortedRows
+  const pageProps: PaginationProps | undefined = pagination ?? (internallyPaged
+    ? { page, pageSize: DEFAULT_PAGE_SIZE, total: sortedRows.length, onPageChange: setPage }
+    : undefined)
+
+  useEffect(() => {
+    if (!pagination && page > totalPages) setPage(totalPages)
+  }, [pagination, page, totalPages])
+
+  const changeSort = (column: Column<TRow>) => {
+    if (!column.sortValue) return
+    const key = column.key ?? column.header
+    setSort((current) => ({
+      key,
+      dir: current && (current.key === key || current.key === column.header) && current.dir === 'asc' ? 'desc' : 'asc',
+    }))
+    setPage(1)
+  }
+
+  const toolbarRow = toolbar ? <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-6">{toolbar}</div> : null
 
   if (isMobile && mobileCard) {
     if (loading) {
       return (
-        <MobileList>
-          {Array.from({ length: 5 }, (_, index) => (
-            <MobileCard key={index}>
-              <Skeleton className="w-2/3" />
-              <Skeleton className="h-3" />
-            </MobileCard>
-          ))}
-        </MobileList>
+        <>
+          {toolbarRow}
+          <MobileList>
+            {Array.from({ length: 5 }, (_, index) => (
+              <MobileCard key={index}>
+                <Skeleton className="w-2/3" />
+                <Skeleton className="h-3" />
+              </MobileCard>
+            ))}
+          </MobileList>
+        </>
       )
     }
-    if (!rows.length) {
-      return <Card className="p-6">{empty ?? <EmptyState />}</Card>
+    if (!sortedRows.length) {
+      return <>{toolbarRow}<Card className="p-6">{empty ?? <EmptyState />}</Card></>
     }
     return (
-      <MobileList>
-        {rows.map((row, index) => (
-          <MobileCard
-            key={rowKey(row, index)}
-            onClick={onRowClick ? () => onRowClick(row) : undefined}
-          >
-            {mobileCard(row)}
-          </MobileCard>
-        ))}
-        {pagination ? <Pagination {...pagination} className="px-4 py-3" /> : null}
-        {footer}
-      </MobileList>
+      <>
+        {toolbarRow}
+        <MobileList>
+          {visibleRows.map((row) => {
+            const index = rows.indexOf(row)
+            return (
+              <MobileCard
+                key={rowKey(row, index)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+              >
+                {mobileCard(row)}
+              </MobileCard>
+            )
+          })}
+          {pageProps ? <Pagination {...pageProps} className="px-4 py-3" /> : null}
+          {footer}
+        </MobileList>
+      </>
     )
   }
 
   return (
-    <Card className={cn('overflow-hidden', className)}>
+    <Card data-testid="data-table" className={cn('overflow-hidden', className)}>
+      {toolbarRow}
       <ScrollRegion label={caption ?? 'Scrollable table'}>
         <table className="w-full border-collapse font-ui text-sm text-heading">
           {caption ? <caption className="sr-only">{t(caption)}</caption> : null}
           <thead>
             <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.header}
-                  scope="col"
-                  className="h-11 whitespace-nowrap border-b border-border px-6 text-start text-xs font-semibold uppercase tracking-[.05em] text-muted"
-                >
-                  {t(column.header)}
-                </th>
-              ))}
+              {columns.map((column, index) => {
+                const key = column.key ?? column.header
+                const active = Boolean(sort && (sort.key === key || sort.key === column.header))
+                return (
+                  <th
+                    key={key}
+                    scope="col"
+                    aria-sort={column.sortValue ? (active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
+                    className={cn(
+                      'h-11 whitespace-nowrap border-b border-border px-6 text-xs font-semibold uppercase tracking-[.05em] text-muted',
+                      column.numeric ? 'text-end' : 'text-start',
+                      stickyHeader && 'sticky top-0 z-sticky bg-card',
+                    )}
+                  >
+                    {column.sortValue ? (
+                      <button
+                        type="button"
+                        data-testid={`data-table-sort-${column.key ?? index}`}
+                        onClick={() => changeSort(column)}
+                        className={cn(
+                          'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded border-none bg-transparent p-0 font-semibold uppercase tracking-[.05em] text-muted hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
+                          column.numeric && 'w-full justify-end',
+                        )}
+                      >
+                        {t(column.header)}
+                        <Icon name={active ? (sort!.dir === 'asc' ? 'ArrowUp' : 'ArrowDown') : 'ArrowUpDown'} size={12} />
+                      </button>
+                    ) : t(column.header)}
+                  </th>
+                )
+              })}
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <SkeletonRows columns={columns.length} />
-            ) : rows.length === 0 ? (
+            ) : visibleRows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="px-6 py-12">
                   {empty ?? <EmptyState />}
                 </td>
               </tr>
             ) : (
-              rows.map((row, index) => (
-                <tr
-                  key={rowKey(row, index)}
-                  onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  onKeyDown={
-                    onRowClick
-                      ? (event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault()
-                            onRowClick(row)
-                          }
-                        }
-                      : undefined
-                  }
-                  tabIndex={onRowClick ? 0 : undefined}
-                  // Not `role="button"`: an Actions column's real `<button>`s
-                  // sit inside this row, and a widget role (button, link, …)
-                  // may not contain another interactive widget — axe's
-                  // `nested-interactive` rule, and screen readers disagree on
-                  // what happens when it does. `role="row"` is what a `<tr>`
-                  // already is implicitly; naming it keeps `tabIndex` and the
-                  // key handler above meaningful to assistive tech without
-                  // claiming a role that conflicts with its own children.
-                  role={onRowClick ? 'row' : undefined}
-                  className={cn(
-                    'transition-colors duration-150',
-                    onRowClick &&
-                      'cursor-pointer hover:bg-salis-blue/[.04] focus-visible:bg-salis-blue/[.08] focus-visible:outline-none'
-                  )}
-                >
-                  {columns.map((column) => (
-                    <td
-                      key={column.header}
-                      dir={column.code ? 'ltr' : undefined}
-                      className={cn(
-                        'border-b border-border px-6 py-3 align-middle',
-                        column.code && 'font-mono text-[13px]',
-                        column.className
-                      )}
-                    >
-                      {translateCell(column.cell(row), column.code ? undefined : t)}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              visibleRows.map((row) => {
+                const index = rows.indexOf(row)
+                return (
+                  <tr
+                    key={rowKey(row, index)}
+                    data-testid="data-table-row"
+                    onClick={onRowClick ? () => onRowClick(row) : undefined}
+                    onKeyDown={onRowClick ? (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        onRowClick(row)
+                      }
+                    } : undefined}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    role={onRowClick ? 'row' : undefined}
+                    className={cn(
+                      'transition-colors duration-150',
+                      onRowClick && 'cursor-pointer hover:bg-salis-blue/[.04] focus-visible:bg-salis-blue/[.08] focus-visible:outline-none',
+                    )}
+                  >
+                    {columns.map((column, columnIndex) => (
+                      <td
+                        key={column.key ?? `${column.header}-${columnIndex}`}
+                        dir={column.code ? 'ltr' : undefined}
+                        className={cn(
+                          'border-b border-border px-6 align-middle',
+                          density === 'compact' ? 'py-2' : 'py-3',
+                          column.numeric && 'text-end',
+                          column.code && 'font-mono text-[13px]',
+                          column.className,
+                        )}
+                      >
+                        {translateCell(column.cell(row), column.code ? undefined : t)}
+                      </td>
+                    ))}
+                  </tr>
+                )
+              })
             )}
           </tbody>
         </table>
       </ScrollRegion>
-      {pagination ? <Pagination {...pagination} className="px-6 py-4" /> : null}
+      {pageProps ? <Pagination {...pageProps} className="px-6 py-4" /> : null}
       {footer}
     </Card>
   )

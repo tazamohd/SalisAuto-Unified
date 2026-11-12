@@ -79,11 +79,19 @@ export function Templates() {
     { header: 'Status', cell: statusBadge },
     {
       header: 'Placeholders',
-      cell: (r) => (
-        <span dir="ltr" translate="no" className="font-mono text-[11px] text-muted">
-          {r.placeholders.length > 0 ? r.placeholders.join(', ') : '—'}
-        </span>
-      ),
+      cell: (r) => {
+        /* `placeholders` is computed by the server from the stored text, so a
+         * row that has not been through the server — the optimistic frame of a
+         * create, or a row a test seeded bare — carries none, and reading the
+         * array straight through crashed the table (SAL-01). An em dash is
+         * what the row actually knows. */
+        const placeholders = r.placeholders ?? []
+        return (
+          <span dir="ltr" translate="no" className="font-mono text-[11px] text-muted">
+            {placeholders.length > 0 ? placeholders.join(', ') : '—'}
+          </span>
+        )
+      },
     },
     {
       header: 'Actions',

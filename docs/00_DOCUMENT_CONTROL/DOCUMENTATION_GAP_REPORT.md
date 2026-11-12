@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-27
+**Sources as of:** 2026-11-12
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,21 +18,21 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 148 |
-| Documents authored by hand | 1913 |
+| Documents authored by hand | 1930 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 257 of 257 |
 | Relationships documented | 727 (311 FK-backed, 416 convention only) |
-| Endpoints documented | 1426 of 1426 |
-| Endpoints with a linked test | 1254 of 1426 |
-| Business rules documented | 117, each naming its enforcing function |
+| Endpoints documented | 1429 of 1429 |
+| Endpoints with a linked test | 1257 of 1429 |
+| Business rules documented | 119, each naming its enforcing function |
 | Lifecycles with a declared transition table | 59 of 100 |
 | Screens registered and mapped to a capability | 441 of 441 |
 | Screens wired to the live API | 312 of 441 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 441 |
-| Test suites catalogued | 652 containing 7113 cases |
+| Test suites catalogued | 704 containing 7520 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 4 of 9 |
-| Direct contradictions between registers | 0 |
+| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Direct contradictions between registers | 2 |
 
 ## What is not verified
 
@@ -139,16 +139,26 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-27; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-11-12; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 36 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 33 |
-| `project-control/BASELINE.json` | 2026-09-26 | 32 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 23 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 51 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 48 |
+| `project-control/BASELINE.json` | 2026-09-26 | 47 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 38 |
+| `project-control/GOLDEN_PATHS.json` | 2026-10-26 | 16 |
+| `project-control/BLOCKERS.json` | 2026-10-27 | 16 |
+| `project-control/RELEASE_GATES.json` | 2026-10-27 | 15 |
 
-_No cross-register contradictions detected._
+Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
+
+| Claim | Current reality |
+| --- | --- |
+| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
+| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
+
+A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
 ## Gaps in the documentation itself
 
@@ -164,7 +174,7 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 144 documents are thin
+### 146 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
@@ -173,7 +183,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/.obsidian/app.json` | 2 |
 | `docs/.obsidian/appearance.json` | 2 |
 | `docs/.obsidian/core-plugins.json` | 696 |
-| `docs/.obsidian/graph.json` | 558 |
+| `docs/.obsidian/graph.json` | 557 |
 | `docs/.obsidian/x/.obsidian/app.json` | 2 |
 | `docs/.obsidian/x/.obsidian/appearance.json` | 2 |
 | `docs/.obsidian/x/.obsidian/core-plugins.json` | 666 |
@@ -190,6 +200,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/2026-10-25.md` | 0 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 986 |
+| `docs/Customer Testimonials..md` | 0 |
 | `docs/_WRITING/_PROJECT_PLANS/83_garage_marketing_toolkit.md` | 2 |
 | `docs/_WRITING/proj_documentation/pm_doc/agile/ceremonies.md` | 1074 |
 | `docs/_WRITING/proj_documentation/pm_doc/agile/roles.md` | 877 |
@@ -219,9 +230,8 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/02_PLANNING/MASTER_PROJECT_PLAN.md` | 880 |
 | `docs/project-management/pmp/New folder/02_PLANNING/MILESTONES.md` | 686 |
 | `docs/project-management/pmp/New folder/02_PLANNING/RELEASE_PLAN.md` | 662 |
-| `docs/project-management/pmp/New folder/02_PLANNING/ROADMAP.md` | 956 |
 
-_…and 94 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 96 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 

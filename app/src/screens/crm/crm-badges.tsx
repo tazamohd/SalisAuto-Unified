@@ -28,8 +28,9 @@ const STAGE_LABEL: Record<string, string> = {
 
 export function LeadStageBadge({ value }: { value: string }) {
   const { t } = usePreferences()
-  const key = value.toLowerCase()
-  return <TintBadge tint={STAGE_TINT[key] ?? 'slate'} label={t(STAGE_LABEL[key] ?? value)} />
+  const normalized = value.trim()
+  const key = normalized.toLowerCase()
+  return <TintBadge tint={STAGE_TINT[key] ?? 'slate'} label={t(STAGE_LABEL[key] ?? (normalized || 'Unknown'))} />
 }
 
 /** The four task kinds the calendar colours its events by. Kept to the blue

@@ -1,0 +1,737 @@
+[
+ {
+  "screen": "F-008",
+  "route": "/referral-program",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-008.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-010",
+  "route": "/loyalty-program",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-010.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-011",
+  "route": "/customer-ltv-analysis",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-011.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-129",
+  "route": "/business-intelligence",
+  "capability": "CAP-REPORTING",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-129.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-130",
+  "route": "/business-intelligence-dashboard",
+  "capability": "CAP-REPORTING",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-130.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-131",
+  "route": "/business-heatmaps",
+  "capability": "CAP-REPORTING",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-131.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-132",
+  "route": "/profit-analysis",
+  "capability": "CAP-REPORTING",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-132.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-133",
+  "route": "/kpi-dashboard",
+  "capability": "CAP-REPORTING",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-133.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-173",
+  "route": "/marketing-automation",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-173.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-179",
+  "route": "/chat",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-179.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-180",
+  "route": "/support-chat-dashboard",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-180.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-230",
+  "route": "/tasks",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-230.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-235",
+  "route": "/sales-guide",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-235.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerPortal.Vehicles",
+  "route": "/customer-portal/vehicles",
+  "capability": "CAP-PORTALS",
+  "domain": "portals",
+  "batch": "E",
+  "testFile": "app/tests/component/d-customerportal-vehicles.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ProcurementPortal",
+  "route": "/procurement-portal",
+  "capability": "CAP-PORTALS",
+  "domain": "portals",
+  "batch": "E",
+  "testFile": "app/tests/component/d-procurementportal.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-SupplierPortal",
+  "route": "/supplier-portal",
+  "capability": "CAP-PORTALS",
+  "domain": "portals",
+  "batch": "E",
+  "testFile": "app/tests/component/d-supplierportal.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-SupplierPortal.Orders",
+  "route": "/supplier-portal/orders",
+  "capability": "CAP-PORTALS",
+  "domain": "portals",
+  "batch": "E",
+  "testFile": "app/tests/component/d-supplierportal-orders.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-070",
+  "route": "/vendor-supplier-portal",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-070.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-093",
+  "route": "/technician-portal-parts",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-093.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-094",
+  "route": "/technician-portal-documentation",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-094.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-095",
+  "route": "/technician-portal-profile",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-095.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-098",
+  "route": "/technician-portal-software",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-098.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-103",
+  "route": "/technician-app-home",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-103.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-106",
+  "route": "/technician-app-lookup",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-106.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-107",
+  "route": "/technician-app-profile",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-107.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-108",
+  "route": "/client-portal-dashboard",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-108.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-112",
+  "route": "/client-portal-profile",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-112.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-113",
+  "route": "/client-portal-service-history",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-113.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-114",
+  "route": "/client-portal-live-tracking",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-114.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-115",
+  "route": "/client-portal-reminders",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-115.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-116",
+  "route": "/client-portal-review-chat",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-116.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-122",
+  "route": "/portal-dashboard",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-122.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-126",
+  "route": "/portal-communications",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-126.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-236",
+  "route": "/client-portal-notification-preferences",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-236.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-240",
+  "route": "/client-portal-privacy-requests",
+  "capability": "CAP-PORTALS",
+  "domain": "featuremap",
+  "batch": "E",
+  "testFile": "app/tests/component/f-240.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AgentDashboard",
+  "route": "/agent-dashboard",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-agentdashboard.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AgentRegistry",
+  "route": "/agent-registry",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-agentregistry.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AI-Automation",
+  "route": "/ai-automation",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-ai-automation.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AIAnalytics",
+  "route": "/aianalytics",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-aianalytics.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AIAssistant",
+  "route": "/aiassistant",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-aiassistant.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AuditLog",
+  "route": "/audit-log",
+  "capability": "CAP-GOVERNANCE",
+  "domain": "admin",
+  "batch": "F",
+  "testFile": "app/tests/component/d-auditlog.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-AutomationRules",
+  "route": "/automation-rules",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-automationrules.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ConversationHistory",
+  "route": "/conversation-history",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-conversationhistory.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Departments",
+  "route": "/departments",
+  "capability": "CAP-HR",
+  "domain": "accounting",
+  "batch": "F",
+  "testFile": "app/tests/component/d-departments.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-KnowledgeBase",
+  "route": "/knowledge-base",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-knowledgebase.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ModelSettings",
+  "route": "/model-settings",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-modelsettings.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-PromptLibrary",
+  "route": "/prompt-library",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-promptlibrary.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Technicians",
+  "route": "/technicians",
+  "capability": "CAP-HR",
+  "domain": "workshop",
+  "batch": "F",
+  "testFile": "app/tests/component/d-technicians.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-WorkflowBuilder",
+  "route": "/workflow-builder",
+  "capability": "CAP-AI",
+  "domain": "ai",
+  "batch": "F",
+  "testFile": "app/tests/component/d-workflowbuilder.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ }
+]

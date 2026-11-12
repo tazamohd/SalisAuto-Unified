@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  RepositoryError,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Digital Vehicle Walkaround (BLK-013 wave 2 · pack AC). Walkarounds are a
@@ -20,8 +26,13 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
   }
 })
 
-async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+/** Rows are arranged through the test-only `seedFixtureRows` side door — the
+ *  fixture collections refuse every write. */
+function seed(key: CollectionKey, row: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
+    [row],
+  )
 }
 
 beforeEach(() => {
@@ -39,7 +50,7 @@ describe('DigitalVehicleWalkaround', () => {
   })
 
   it('lists a recorded walkaround with its damage count and fuel', async () => {
-    await seed('vehicleWalkarounds', {
+    seed('vehicleWalkarounds', {
       vehicleLabel: 'Kia Sportage · RUH 7751',
       kind: 'checkin',
       odometerKm: 58210,

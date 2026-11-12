@@ -16,9 +16,10 @@ export interface Kpi {
   bg: string
   fg: string
   mono?: boolean
+  caption?: string
 }
 
-export function KpiCard({ label, value, icon, bg, fg, mono }: Kpi) {
+export function KpiCard({ label, value, icon, bg, fg, mono, caption }: Kpi) {
   return (
     <Card className="rounded-xl p-4 shadow-sm">
       <div className="flex items-center gap-2">
@@ -28,6 +29,7 @@ export function KpiCard({ label, value, icon, bg, fg, mono }: Kpi) {
         <span className="text-xs font-medium text-muted">{label}</span>
       </div>
       <p dir={mono ? 'ltr' : undefined} className={`mt-2 font-black text-heading ${mono ? 'font-mono text-xl' : 'font-display text-2xl'}`}>{value}</p>
+      {caption ? <p className="mt-1 text-xs text-muted">{caption}</p> : null}
     </Card>
   )
 }

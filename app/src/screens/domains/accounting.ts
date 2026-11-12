@@ -52,6 +52,9 @@ import { AccountingConfig } from '../accounting/AccountingConfig'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { RefundManagement } from '../accounting/RefundManagement'
 /* ── end pack S ── */
+/* The supplier bill itself — its lines, the journal items it posted and the
+ * order behind it. Reached from the Accounts Payable list. */
+import { SupplierBillDetail } from '../accounting/SupplierBillDetail'
 
 export const SCREENS: DomainScreens = {
   InvoicePreview,
@@ -93,4 +96,8 @@ export const SCREENS: DomainScreens = {
    * already does). It now reads GET /credit-notes. */
   'Refund-Management': RefundManagement,
   /* ── end pack S ── */
+  /* The supplier bill's own document — reached by opening a row in the
+   * Accounts Payable list, and routed explicitly (see `FLOOR_ROUTES` in
+   * `routes/index.tsx`): no design source names it. */
+  'Supplier-Bill-Detail': SupplierBillDetail,
 }

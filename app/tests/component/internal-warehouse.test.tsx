@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { InternalWarehouse } from '@/screens/inventory/InternalWarehouse'
-import { repository, type PartRow } from '@/data/repository'
+import { removeFixtureRows, repository, seedFixtureRows, type PartRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Internal Warehouse (BLK-004) — the screen no longer renders the hardcoded
@@ -17,31 +17,32 @@ import { renderWithProviders } from '../helpers/render'
  *  repository and assert the bay's numbers follow. A recorded item count would
  *  pass a "renders a percentage" test and fail these.
  *
- *  The fixture repository is session-scoped and mutating, so every case removes
- *  what it added. Stock is added by `repository.parts.create(...)` rather than
- *  by re-assigning a seeded part: the design-bundle fixture rows carry no id of
+ *  The fixture repository refuses every write, so stock is arranged through
+ *  the test-only `seedFixtureRows` side door and every case removes what it
+ *  seeded with `removeFixtureRows`. Seeding new rows rather than re-assigning a
+ *  seeded part stays deliberate: the design-bundle fixture rows carry no id of
  *  their own (they predate the API), so they cannot be the subject of a generic
  *  update in this build.
  */
 
-type PartInput = Parameters<typeof repository.parts.create>[0]
-
-async function addStock(part: {
+function addStock(part: {
   name: string
   sku: string
   stock: number
   zoneCode: string | null
-}): Promise<string> {
-  const created = await repository.parts.create({
-    name: part.name,
-    sku: part.sku,
-    stock: part.stock,
-    reorder: 5,
-    price: 'SAR 100',
-    zoneCode: part.zoneCode,
-  } as unknown as PartInput)
-  const id = (created as PartRow & { _id?: string })._id
-  if (!id) throw new Error('expected the fixture repository to assign an id')
+}): string {
+  const [created] = seedFixtureRows(repository.parts, [
+    {
+      name: part.name,
+      sku: part.sku,
+      stock: part.stock,
+      reorder: 5,
+      price: 'SAR 100',
+      zoneCode: part.zoneCode,
+    } as unknown as PartRow,
+  ])
+  const id = created._id
+  if (!id) throw new Error('expected seedFixtureRows to assign an id')
   return id
 }
 
@@ -79,60 +80,56 @@ describe('InternalWarehouse (fixture build)', () => {
 
   it('follows the stock: putting units into an empty bay is what fills it', async () => {
     /* A4 Hazmat is empty and holds 50 units. */
-    const id = await addStock({ name: 'Coolant Drum', sku: 'CL-DR-500', stock: 25, zoneCode: 'A4' })
+    const id = addStock({ name: 'Coolant Drum', sku: 'CL-DR-500', stock: 25, zoneCode: 'A4' })
     try {
       renderWithProviders(<InternalWarehouse />, { role: 'parts' })
       const hazmat = await rowFor('Hazmat')
       expect(within(hazmat).getByText('50%')).toBeInTheDocument()
       expect(within(hazmat).getByText('25')).toBeInTheDocument()
     } finally {
-      await repository.parts.delete(id)
+      removeFixtureRows(repository.parts, (r) => r._id === id)
     }
   })
 
   it('shows a bay over its capacity as Full, a state nothing records', async () => {
     /* A6 Shipping holds 120 units; 150 in it is over capacity. */
-    const id = await addStock({ name: 'Pallet Of Filters', sku: 'PL-FL-001', stock: 150, zoneCode: 'A6' })
+    const id = addStock({ name: 'Pallet Of Filters', sku: 'PL-FL-001', stock: 150, zoneCode: 'A6' })
     try {
       renderWithProviders(<InternalWarehouse />, { role: 'parts' })
       const shipping = await rowFor('Shipping')
       expect(within(shipping).getByText('125%')).toBeInTheDocument()
       expect(within(shipping).getByText('Full')).toBeInTheDocument()
     } finally {
-      await repository.parts.delete(id)
+      removeFixtureRows(repository.parts, (r) => r._id === id)
     }
   })
 
   it('reports stock that is not put away instead of dropping it from the totals', async () => {
-    const id = await addStock({ name: 'Unracked Hoses', sku: 'UH-000-1', stock: 7, zoneCode: null })
+    const id = addStock({ name: 'Unracked Hoses', sku: 'UH-000-1', stock: 7, zoneCode: null })
     try {
       renderWithProviders(<InternalWarehouse />, { role: 'parts' })
       expect(await screen.findByText(/Not yet put away/)).toBeInTheDocument()
       expect(screen.getByText(/1 items · 7 units/)).toBeInTheDocument()
     } finally {
-      await repository.parts.delete(id)
+      removeFixtureRows(repository.parts, (r) => r._id === id)
     }
   })
 
-  it('takes a bay out of service and back, a real status write rather than a label', async () => {
+  it('refuses the lifecycle move on the demo build rather than relabeling the bay', async () => {
     const user = userEvent.setup()
     renderWithProviders(<InternalWarehouse />, { role: 'parts' })
 
     const hazmat = await rowFor('Hazmat')
     await user.click(within(hazmat).getByRole('button', { name: /Under Maintenance/ }))
 
-    await waitFor(async () => {
-      const refreshed = await rowFor('Hazmat')
-      expect(within(refreshed).getByText('Maintenance')).toBeInTheDocument()
-    })
-    expect(
-      within(await rowFor('Hazmat')).getByRole('button', { name: /Return to Service/ }),
-    ).toBeInTheDocument()
-
-    await user.click(within(await rowFor('Hazmat')).getByRole('button', { name: /Return to Service/ }))
-    await waitFor(async () => {
-      expect(within(await rowFor('Hazmat')).getByText('Active')).toBeInTheDocument()
-    })
+    /* The fixture build refuses the status write, and the screen reports the
+     * refusal instead of moving the label: the toast names the fix, the bay
+     * stays Active, and the return action is never offered for it. */
+    expect(await screen.findByText('Could not update zone')).toBeInTheDocument()
+    expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+    expect(screen.queryByText('Zone under maintenance')).toBeNull()
+    expect(within(await rowFor('Hazmat')).getByText('Active')).toBeInTheDocument()
+    expect(within(await rowFor('Hazmat')).queryByRole('button', { name: /Return to Service/ })).toBeNull()
   })
 
   it('hides the lifecycle action from a role with only inventory view', async () => {

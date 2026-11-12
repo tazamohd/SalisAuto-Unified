@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  RepositoryError,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Service Bay Dashboard (BLK-013 wave 2 · pack AC). Was a zero-stat kit; now
@@ -24,8 +30,13 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
   }
 })
 
-async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+/** Rows are arranged through the test-only `seedFixtureRows` side door — the
+ *  fixture collections refuse every write. */
+function seed(key: CollectionKey, row: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
+    [row],
+  )
 }
 
 const BOARD = {
@@ -76,7 +87,7 @@ describe('ServiceBayDashboard', () => {
   })
 
   it('fixture build: lists a real bay without guessing that it is free', async () => {
-    await seed('serviceBays', { code: 'B9', name: 'Wash Bay', kind: 'wash', status: 'active', blockedReason: null, blockedSince: null })
+    seed('serviceBays', { code: 'B9', name: 'Wash Bay', kind: 'wash', status: 'active', blockedReason: null, blockedSince: null })
     const { ServiceBayDashboard } = await import('@/screens/workshop-ops/ServiceBayDashboard')
     renderWithProviders(<ServiceBayDashboard />, { role: 'manager' })
     expect(await screen.findByText('Wash Bay')).toBeInTheDocument()

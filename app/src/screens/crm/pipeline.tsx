@@ -41,15 +41,20 @@ export function LeadPipeline() {
     return map
   }, [leads])
 
+  /* `value` is the server's display string ("SAR 12,500"); a row that has not
+   * been through the server — the optimistic frame of a create, which carries
+   * only the submitted fields — has none, and `parseSar(undefined)` crashed
+   * the screen before the toast could show (SAL-02). `?? ''` reads as SAR 0
+   * for that one frame; every value in this file takes the same guard. */
   const openValue = useMemo(
     () =>
       leads
         .filter((l) => l.stage !== 'won' && l.stage !== 'lost')
-        .reduce((sum, l) => sum + parseSar(l.value), 0),
+        .reduce((sum, l) => sum + parseSar(l.value ?? ''), 0),
     [leads]
   )
   const wonValue = useMemo(
-    () => leads.filter((l) => l.stage === 'won').reduce((sum, l) => sum + parseSar(l.value), 0),
+    () => leads.filter((l) => l.stage === 'won').reduce((sum, l) => sum + parseSar(l.value ?? ''), 0),
     [leads]
   )
 
@@ -93,7 +98,7 @@ export function LeadPipeline() {
         <div className="flex flex-col gap-4">
           {PIPELINE_STAGES.map((stage) => {
             const column = byStage.get(stage) ?? []
-            const total = column.reduce((sum, l) => sum + parseSar(l.value), 0)
+            const total = column.reduce((sum, l) => sum + parseSar(l.value ?? ''), 0)
             return (
               <Card key={stage} className="flex flex-col gap-3 rounded-lg p-4">
                 <div className="flex items-center justify-between gap-2">
@@ -116,7 +121,7 @@ export function LeadPipeline() {
                         <span className="text-[13px] font-semibold text-heading">{lead.name}</span>
                         <span className="text-[11px] text-muted">{lead.company}</span>
                         <span className="mt-1 flex items-center justify-between gap-2">
-                          <Money sar={parseSar(lead.value)} className="text-xs font-semibold text-heading" />
+                          <Money sar={parseSar(lead.value ?? '')} className="text-xs font-semibold text-heading" />
                           <span className="inline-flex items-center gap-1 text-[11px] text-muted">
                             <Icon name="Gauge" size={11} />
                             <span className="font-mono" dir="ltr">
@@ -157,7 +162,7 @@ export function LeadPipeline() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {PIPELINE_STAGES.map((stage) => {
           const column = byStage.get(stage) ?? []
-          const total = column.reduce((sum, l) => sum + parseSar(l.value), 0)
+          const total = column.reduce((sum, l) => sum + parseSar(l.value ?? ''), 0)
           return (
             <Card key={stage} className="flex flex-col gap-3 rounded-lg p-4">
               <div className="flex items-center justify-between gap-2">
@@ -180,7 +185,7 @@ export function LeadPipeline() {
                       <span className="text-[13px] font-semibold text-heading">{lead.name}</span>
                       <span className="text-[11px] text-muted">{lead.company}</span>
                       <span className="mt-1 flex items-center justify-between gap-2">
-                        <Money sar={parseSar(lead.value)} className="text-xs font-semibold text-heading" />
+                        <Money sar={parseSar(lead.value ?? '')} className="text-xs font-semibold text-heading" />
                         <span className="inline-flex items-center gap-1 text-[11px] text-muted">
                           <Icon name="Gauge" size={11} />
                           <span className="font-mono" dir="ltr">
@@ -215,13 +220,13 @@ export function Opportunities() {
   const weighted = useMemo(
     () =>
       opportunities.reduce(
-        (sum, o) => sum + parseSar(o.value) * (parseInt(o.prob, 10) / 100),
+        (sum, o) => sum + parseSar(o.value ?? '') * (parseInt(o.prob, 10) / 100),
         0
       ),
     [opportunities]
   )
   const gross = useMemo(
-    () => opportunities.reduce((sum, o) => sum + parseSar(o.value), 0),
+    () => opportunities.reduce((sum, o) => sum + parseSar(o.value ?? ''), 0),
     [opportunities]
   )
 
@@ -230,13 +235,13 @@ export function Opportunities() {
   const columns: Column<Opportunity>[] = [
     { header: 'Name', cell: (o) => t(o.name) },
     { header: 'Company', cell: (o) => o.company },
-    { header: 'Value', cell: (o) => <Money sar={parseSar(o.value)} className="font-semibold" /> },
+    { header: 'Value', cell: (o) => <Money sar={parseSar(o.value ?? '')} className="font-semibold" /> },
     { header: 'Stage', cell: (o) => <Tone value={o.stage.toLowerCase()} palette={STAGE_TONE} label={o.stage} /> },
     { header: 'Probability', cell: (o) => <span className="font-mono text-[13px]" dir="ltr">{o.prob}</span> },
     {
       header: 'Weighted',
       cell: (o) => (
-        <Money sar={parseSar(o.value) * (parseInt(o.prob, 10) / 100)} className="text-muted" />
+        <Money sar={parseSar(o.value ?? '') * (parseInt(o.prob, 10) / 100)} className="text-muted" />
       ),
     },
     { header: 'Close Date', cell: (o) => o.close },
@@ -289,7 +294,7 @@ export function Opportunities() {
               />
               <MobileCardRow>{o.company}</MobileCardRow>
               <MobileCardRow label={t('Value')}>
-                <Money sar={parseSar(o.value)} className="font-semibold text-heading" />
+                <Money sar={parseSar(o.value ?? '')} className="font-semibold text-heading" />
               </MobileCardRow>
               <MobileCardRow label={t('Probability')}>{o.prob}</MobileCardRow>
               <MobileCardRow label={t('Close Date')}>{o.close}</MobileCardRow>
@@ -331,7 +336,7 @@ export function Opportunities() {
             />
             <MobileCardRow>{o.company}</MobileCardRow>
             <MobileCardRow label={t('Value')}>
-              <Money sar={parseSar(o.value)} className="font-semibold text-heading" />
+              <Money sar={parseSar(o.value ?? '')} className="font-semibold text-heading" />
             </MobileCardRow>
             <MobileCardRow label={t('Probability')}>{o.prob}</MobileCardRow>
             <MobileCardRow label={t('Close Date')}>{o.close}</MobileCardRow>

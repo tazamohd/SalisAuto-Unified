@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-11",
+  "generatedAt": "2026-11-12",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -37,7 +37,7 @@
     "crudDelete": 40,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 56,
-    "productionReady": 29
+    "productionReady": 31
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -6042,11 +6042,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "journalEntries"
       ],
       "crud": {
         "create": true,
@@ -6340,7 +6336,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -6350,7 +6346,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -6411,7 +6407,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -6421,7 +6417,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

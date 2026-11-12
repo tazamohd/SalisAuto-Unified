@@ -1,0 +1,527 @@
+[
+ {
+  "screen": "F-003",
+  "route": "/dashboard-main",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-003.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-040",
+  "route": "/oem-software-subscriptions",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-040.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-065",
+  "route": "/parts-marketplace",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-065.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-087",
+  "route": "/purchase-agent-price-compare",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-087.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-190",
+  "route": "/franchise-management",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-190.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-191",
+  "route": "/globalization-layer",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-191.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-219",
+  "route": "/document-management",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-219.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-221",
+  "route": "/data-import-export",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-221.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-222",
+  "route": "/data-backup",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-222.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-224",
+  "route": "/user-profile",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-224.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-225",
+  "route": "/system-settings",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-225.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-228",
+  "route": "/security-settings",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-228.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-229",
+  "route": "/role-management",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-229.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-233",
+  "route": "/dashboard-widgets",
+  "capability": "CAP-PLATFORM",
+  "domain": "featuremap",
+  "batch": "C",
+  "testFile": "app/tests/component/f-233.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-BIDashboard",
+  "route": "/bidashboard",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-bidashboard.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CallCenter",
+  "route": "/call-center",
+  "capability": "CAP-CRM",
+  "domain": "portals",
+  "batch": "D",
+  "testFile": "app/tests/component/d-callcenter.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CallCenter.Logs",
+  "route": "/call-center/logs",
+  "capability": "CAP-CRM",
+  "domain": "portals",
+  "batch": "D",
+  "testFile": "app/tests/component/d-callcenter-logs.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Campaigns",
+  "route": "/campaigns",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-campaigns.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CRMCalendar",
+  "route": "/crmcalendar",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-crmcalendar.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CRMTasks",
+  "route": "/crmtasks",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-crmtasks.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerSegments",
+  "route": "/customer-segments",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-customersegments.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomReports",
+  "route": "/custom-reports",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-customreports.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-EmailMarketing",
+  "route": "/email-marketing",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-emailmarketing.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ExecutiveReports",
+  "route": "/executive-reports",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-executivereports.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-InsuranceReports",
+  "route": "/insurance-reports",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-insurancereports.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-LeadDetail",
+  "route": "/lead-detail",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-leaddetail.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-LeadPipeline",
+  "route": "/lead-pipeline",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-leadpipeline.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-LoanReports",
+  "route": "/loan-reports",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-loanreports.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-OperationalReports",
+  "route": "/operational-reports",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-operationalreports.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Opportunities",
+  "route": "/opportunities",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-opportunities.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ReportsAnalytics",
+  "route": "/reports-analytics",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-reportsanalytics.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-SalesReports",
+  "route": "/sales-reports",
+  "capability": "CAP-REPORTING",
+  "domain": "accounting",
+  "batch": "D",
+  "testFile": "app/tests/component/d-salesreports.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-SMSCampaigns",
+  "route": "/smscampaigns",
+  "capability": "CAP-CRM",
+  "domain": "crm",
+  "batch": "D",
+  "testFile": "app/tests/component/d-smscampaigns.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-006",
+  "route": "/customer-loyalty",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-006.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-007",
+  "route": "/customer-reviews-ratings",
+  "capability": "CAP-CRM",
+  "domain": "featuremap",
+  "batch": "D",
+  "testFile": "app/tests/component/f-007.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ }
+]

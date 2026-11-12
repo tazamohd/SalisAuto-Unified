@@ -1,0 +1,1968 @@
+{
+  "generatedAt": "2026-11-11T14:55:06.251Z",
+  "results": [
+    {
+      "route": "/hrpayroll",
+      "label": "HR & Payrollالموارد البشرية والرواتب",
+      "startedAt": "2026-11-11T14:53:56.090Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/staff-directory",
+        "/payroll-management",
+        "/timesheet-management",
+        "/leave-requests"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/hrpayroll",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "HR & Payroll People, payroll and leave at a glance Nothing to summarise yet The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open. Connect the API — no data source yet: employees · payrollRuns · leaveRequests Staff Directory Employees, departments and status Payroll Management Runs, lines and posting Timesheets Clock records and worked hours Leave Requests Review and decide leave",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Staff DirectoryEmployees, departments and status",
+          "href": "/staff-directory",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Payroll ManagementRuns, lines and posting",
+          "href": "/payroll-management",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "TimesheetsClock records and worked hours",
+          "href": "/timesheet-management",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Leave RequestsReview and decide leave",
+          "href": "/leave-requests",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Staff DirectoryEmployees, departments and status",
+          "href": "https://www.salisauto.app/staff-directory"
+        },
+        {
+          "text": "Payroll ManagementRuns, lines and posting",
+          "href": "https://www.salisauto.app/payroll-management"
+        },
+        {
+          "text": "TimesheetsClock records and worked hours",
+          "href": "https://www.salisauto.app/timesheet-management"
+        },
+        {
+          "text": "Leave RequestsReview and decide leave",
+          "href": "https://www.salisauto.app/leave-requests"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Staff DirectoryEmployees, departments and status",
+          "href": "/staff-directory",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Payroll ManagementRuns, lines and posting",
+          "href": "/payroll-management",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "TimesheetsClock records and worked hours",
+          "href": "/timesheet-management",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Leave RequestsReview and decide leave",
+          "href": "/leave-requests",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:54:10.891Z"
+    },
+    {
+      "route": "/technician-kb",
+      "label": "Technician Knowledge Baseقاعدة معرفة الفنيين",
+      "startedAt": "2026-11-11T14:54:10.892Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "All",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views TSB-2411 TSB Front brake pad & rotor replacement Toyota Camry 2018-2024 Brakes 75 min 9 steps 1,204 Open PRC-0812 Timing chain inspection & tensioner Nissan Patrol 2015-2022 Engine 180 min 14 steps 642 Open TSB-1907 TSB A/C compressor clutch diagnosis Hyundai Sonata 2019-2023 HVAC 60 min 7 steps 487 Open PRC-1533 CAN bus fault tracing All makes · J2534 Electrical 120 min 11 steps 918 Open PRC-0290 Automatic transmission fluid service Ford F-150 2018-2023 Drivetrain 90 min 10 steps 733 Open TSB-2602 TSB EV high-voltage battery isolation Hybrid & EV · all EV / Hyb"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Brakes",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views TSB-2411 TSB Front brake pad & rotor replacement Toyota Camry 2018-2024 Brakes 75 min 9 steps 1,204 Open"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Engine",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views PRC-0812 Timing chain inspection & tensioner Nissan Patrol 2015-2022 Engine 180 min 14 steps 642 Open"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "HVAC",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views TSB-1907 TSB A/C compressor clutch diagnosis Hyundai Sonata 2019-2023 HVAC 60 min 7 steps 487 Open"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "Electrical",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views PRC-1533 CAN bus fault tracing All makes · J2534 Electrical 120 min 11 steps 918 Open"
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "Drivetrain",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views PRC-0290 Automatic transmission fluid service Ford F-150 2018-2023 Drivetrain 90 min 10 steps 733 Open"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "EV / Hybrid",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views TSB-2602 TSB EV high-voltage battery isolation Hybrid & EV · all EV / Hybrid 45 min 6 steps 356 Open"
+        },
+        {
+          "kind": "button",
+          "index": 7,
+          "label": "TSB-2602TSBEV high-voltage battery isolationHybrid & EV · allEV / Hybrid45 min6 steps356Open",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/technician-kb",
+          "afterUrl": "https://www.salisauto.app/technician-kb",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views TSB-2602 TSB EV high-voltage battery isolation Hybrid & EV · all EV / Hybrid 45 min 6 steps 356 Open"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "EV high-voltage battery isolation",
+          "text": "EV high-voltage battery isolation TSB-2602 EV / Hybrid TSB Hybrid & EV · all TORQUE SPECIFICATION Service plug 8 N·m 45 min Duration 6 Steps 356 Views The full step-by-step body loads from the document store, which is not connected yet.",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submit": {
+            "result": "no-visible-submit"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/technician-kb",
+      "title": "SALIS AUTO",
+      "h1": "Technician Knowledge Base",
+      "text": "Technician Knowledge Base Procedures, torque specs and service bulletins Search by procedure, code, or vehicle... All Brakes Engine HVAC Electrical Drivetrain EV / Hybrid 6 Procedures 3 Service bulletins 6 Systems 4,340 Total views TSB-2411 TSB Front brake pad & rotor replacement Toyota Camry 2018-2024 Brakes 75 min 9 steps 1,204 Open PRC-0812 Timing chain inspection & tensioner Nissan Patrol 2015-2022 Engine 180 min 14 steps 642 Open TSB-1907 TSB A/C compressor clutch diagnosis Hyundai Sonata 2019-2023 HVAC 60 min 7 steps 487 Open PRC-1533 CAN bus fault tracing All makes · J2534 Electrical 120 min 11 steps 918 Open PRC-0290 Automatic transmission fluid service Ford F-150 2018-2023 Drivetrain 90 min 10 steps 733 Open TSB-2602 TSB EV high-voltage battery isolation Hybrid & EV · all EV / Hybrid 45 min 6 steps 356 Open",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Search by procedure, code, or vehicle...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "All",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Brakes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Engine",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "HVAC",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Electrical",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Drivetrain",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "EV / Hybrid",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "TSB-2411TSBFront brake pad & rotor replacementToyota Camry 2018-2024Brakes75 min9 steps1,204Open",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "PRC-0812Timing chain inspection & tensionerNissan Patrol 2015-2022Engine180 min14 steps642Open",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "TSB-1907TSBA/C compressor clutch diagnosisHyundai Sonata 2019-2023HVAC60 min7 steps487Open",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "PRC-1533CAN bus fault tracingAll makes · J2534Electrical120 min11 steps918Open",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "PRC-0290Automatic transmission fluid serviceFord F-150 2018-2023Drivetrain90 min10 steps733Open",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "TSB-2602TSBEV high-voltage battery isolationHybrid & EV · allEV / Hybrid45 min6 steps356Open",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Search by procedure, code, or vehicle...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "All",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Brakes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Engine",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "HVAC",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Electrical",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Drivetrain",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "EV / Hybrid",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "TSB-2602TSBEV high-voltage battery isolationHybrid & EV · allEV / Hybrid45 min6 steps356Open",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:54:33.318Z"
+    },
+    {
+      "route": "/invoices",
+      "label": "Invoicesالفواتير",
+      "startedAt": "2026-11-11T14:54:33.319Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Filters",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoices",
+          "afterUrl": "https://www.salisauto.app/invoices",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Filters Export New Invoice Status unpaid overdue paid Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Export",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoices",
+          "afterUrl": "https://www.salisauto.app/invoices",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Filters Export New Invoice Status unpaid overdue paid Export Invoices Export invoice records to a file FORMAT CSV Excel PDF COLUMNS Deselect all Invoice # Customer Due Date Amount Balance Status 5 rows will be exported Export CSV Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "New Invoice",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoices",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Filters Export New Invoice Status unpaid overdue paid Export Invoices Export invoice records to a file FORMAT CSV Excel PDF COLUMNS Deselect all Invoice # Customer Due Date Amount Balance Status 5 rows will be exported Export CSV Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Record payment",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoices",
+          "afterUrl": "https://www.salisauto.app/invoices",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Invoices Filters Export New Invoice Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "Cancel invoice",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoices",
+          "afterUrl": "https://www.salisauto.app/invoices",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Invoices Filters Export New Invoice Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "Record payment",
+          "text": "Record payment INV-2026-0142 · Ahmed Al-Rashid This build has no API configured, so the outstanding balance is unknown. Amount received * SAR The amount the customer handed over, not the invoice total. Method * Select a method Mada Cash Visa Mastercard Bank transfer Cheque Credit Reference Received on Note Writes need the API. Set VITE_API_URL to record a real payment. Cancel Record payment",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "This build has no API configured, so the outstanding balance is unknown.Amount received *SARThe amount the customer handed over, not the invoice total.Method *Select a methodMadaCashVisaMastercardBank transferChequeCreditReferenceReceived onNoteWrites need the API. Set VITE_API_URL to record a real ",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Amount received *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Method *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "Mada",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select a method"
+                },
+                {
+                  "value": "Mada",
+                  "label": "Mada"
+                },
+                {
+                  "value": "Cash",
+                  "label": "Cash"
+                },
+                {
+                  "value": "Visa",
+                  "label": "Visa"
+                },
+                {
+                  "value": "Mastercard",
+                  "label": "Mastercard"
+                },
+                {
+                  "value": "Bank transfer",
+                  "label": "Bank transfer"
+                },
+                {
+                  "value": "Cheque",
+                  "label": "Cheque"
+                },
+                {
+                  "value": "Credit",
+                  "label": "Credit"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Reference",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Received on",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "2026-11-11",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Note",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Record payment",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submit": {
+            "result": "no-visible-submit"
+          }
+        },
+        {
+          "title": "Cancel this invoice?",
+          "text": "Cancel this invoice? A cancelled invoice can no longer take a payment. Money already received against it stays recorded and has to be refunded separately. Keep it Cancel invoice",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Keep it",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel invoice",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submit": {
+            "result": "no-visible-submit"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/invoice-create"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/invoices",
+      "title": "SALIS AUTO",
+      "h1": "Invoices",
+      "text": "Invoices Filters Export New Invoice Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search invoices...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Filters",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search invoices...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Filters",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Export",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:54:48.823Z"
+    },
+    {
+      "route": "/payments",
+      "label": "Paymentsالمدفوعات",
+      "startedAt": "2026-11-11T14:54:48.824Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New Invoice",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/payments",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set V"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Record payment",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/payments",
+          "afterUrl": "https://www.salisauto.app/payments",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Payments New Invoice Outstanding SAR 9,065.00 Invoice totals — this build has no API to give balances. Collected SAR 1,005.00 Paid invoices only — part payments need the API. Payments INVOICE CUSTOMER AMOUNT DUE DATE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid SAR 1,840.00 Jul 28, 2026 Unpaid INV-2026-0141 Fatima Al-Zahrani SAR 4,250.00 Jul 15, 2026 Overdue INV-2026-0140 Omar Al-Ghamdi SAR 620.00 Jul 10, 2026 Paid INV-2026-0139 Mohammed Hassan SAR 2,975.00 Jul 30, 2026 Unpaid INV-2026-0138 Sara Al-Mutairi SAR 385.00 Jul 5, 2026 Paid"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Cancel invoice",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/payments",
+          "afterUrl": "https://www.salisauto.app/payments",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Payments New Invoice Outstanding SAR 9,065.00 Invoice totals — this build has no API to give balances. Collected SAR 1,005.00 Paid invoices only — part payments need the API. Payments INVOICE CUSTOMER AMOUNT DUE DATE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid SAR 1,840.00 Jul 28, 2026 Unpaid INV-2026-0141 Fatima Al-Zahrani SAR 4,250.00 Jul 15, 2026 Overdue INV-2026-0140 Omar Al-Ghamdi SAR 620.00 Jul 10, 2026 Paid INV-2026-0139 Mohammed Hassan SAR 2,975.00 Jul 30, 2026 Unpaid INV-2026-0138 Sara Al-Mutairi SAR 385.00 Jul 5, 2026 Paid"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "Record payment",
+          "text": "Record payment INV-2026-0142 · Ahmed Al-Rashid This build has no API configured, so the outstanding balance is unknown. Amount received * SAR The amount the customer handed over, not the invoice total. Method * Select a method Mada Cash Visa Mastercard Bank transfer Cheque Credit Reference Received on Note Writes need the API. Set VITE_API_URL to record a real payment. Cancel Record payment",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "This build has no API configured, so the outstanding balance is unknown.Amount received *SARThe amount the customer handed over, not the invoice total.Method *Select a methodMadaCashVisaMastercardBank transferChequeCreditReferenceReceived onNoteWrites need the API. Set VITE_API_URL to record a real ",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Amount received *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Method *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "Mada",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select a method"
+                },
+                {
+                  "value": "Mada",
+                  "label": "Mada"
+                },
+                {
+                  "value": "Cash",
+                  "label": "Cash"
+                },
+                {
+                  "value": "Visa",
+                  "label": "Visa"
+                },
+                {
+                  "value": "Mastercard",
+                  "label": "Mastercard"
+                },
+                {
+                  "value": "Bank transfer",
+                  "label": "Bank transfer"
+                },
+                {
+                  "value": "Cheque",
+                  "label": "Cheque"
+                },
+                {
+                  "value": "Credit",
+                  "label": "Credit"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Reference",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Received on",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "2026-11-11",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Note",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Record payment",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submit": {
+            "result": "no-visible-submit"
+          }
+        },
+        {
+          "title": "Cancel this invoice?",
+          "text": "Cancel this invoice? A cancelled invoice can no longer take a payment. Money already received against it stays recorded and has to be refunded separately. Keep it Cancel invoice",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Keep it",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel invoice",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submit": {
+            "result": "no-visible-submit"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/invoice-create"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/payments",
+      "title": "SALIS AUTO",
+      "h1": "Payments",
+      "text": "Payments New Invoice Outstanding SAR 9,065.00 Invoice totals — this build has no API to give balances. Collected SAR 1,005.00 Paid invoices only — part payments need the API. Payments INVOICE CUSTOMER AMOUNT DUE DATE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid SAR 1,840.00 Jul 28, 2026 Unpaid INV-2026-0141 Fatima Al-Zahrani SAR 4,250.00 Jul 15, 2026 Overdue INV-2026-0140 Omar Al-Ghamdi SAR 620.00 Jul 10, 2026 Paid INV-2026-0139 Mohammed Hassan SAR 2,975.00 Jul 30, 2026 Unpaid INV-2026-0138 Sara Al-Mutairi SAR 385.00 Jul 5, 2026 Paid",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record payment",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Cancel invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:55:01.291Z"
+    },
+    {
+      "route": "/reports",
+      "label": "Reportsالتقارير",
+      "startedAt": "2026-11-11T14:55:01.296Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/sales-reports",
+        "/reports-analytics",
+        "/tax-management",
+        "/bank-reconciliation",
+        "/custom-reports",
+        "/financial-reports"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/reports",
+      "title": "SALIS AUTO",
+      "h1": "Reports",
+      "text": "Reports Standard operational and financial reports Available reports Each opens a report over live server data Sales Reports Revenue, VAT and receivable by invoice 5 records on the server Analytics Overview Cross-module distributions and largest movers Tax Management Output VAT at the ZATCA rate Bank Reconciliation Partial data Recorded cash against the bank statement 5 records on the server Custom Reports Build a report over any ledger source Financial Reports Balance sheet, P&L and trial balance 4 records on the server Scoped to your organization and branch on the server. Saved reports Persist this definition and reuse it later No saved reports yet Save the current definition to reuse it.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Sales ReportsRevenue, VAT and receivable by invoice5 records on the server",
+          "href": "/sales-reports",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Analytics OverviewCross-module distributions and largest movers",
+          "href": "/reports-analytics",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Tax ManagementOutput VAT at the ZATCA rate",
+          "href": "/tax-management",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Bank ReconciliationPartial dataRecorded cash against the bank statement5 records on the server",
+          "href": "/bank-reconciliation",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Custom ReportsBuild a report over any ledger source",
+          "href": "/custom-reports",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Financial ReportsBalance sheet, P&L and trial balance4 records on the server",
+          "href": "/financial-reports",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Sales ReportsRevenue, VAT and receivable by invoice5 records on the server",
+          "href": "https://www.salisauto.app/sales-reports"
+        },
+        {
+          "text": "Analytics OverviewCross-module distributions and largest movers",
+          "href": "https://www.salisauto.app/reports-analytics"
+        },
+        {
+          "text": "Tax ManagementOutput VAT at the ZATCA rate",
+          "href": "https://www.salisauto.app/tax-management"
+        },
+        {
+          "text": "Bank ReconciliationPartial dataRecorded cash against the bank statement5 records on the server",
+          "href": "https://www.salisauto.app/bank-reconciliation"
+        },
+        {
+          "text": "Custom ReportsBuild a report over any ledger source",
+          "href": "https://www.salisauto.app/custom-reports"
+        },
+        {
+          "text": "Financial ReportsBalance sheet, P&L and trial balance4 records on the server",
+          "href": "https://www.salisauto.app/financial-reports"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Sales ReportsRevenue, VAT and receivable by invoice5 records on the server",
+          "href": "/sales-reports",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Analytics OverviewCross-module distributions and largest movers",
+          "href": "/reports-analytics",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Tax ManagementOutput VAT at the ZATCA rate",
+          "href": "/tax-management",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Bank ReconciliationPartial dataRecorded cash against the bank statement5 records on the server",
+          "href": "/bank-reconciliation",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Custom ReportsBuild a report over any ledger source",
+          "href": "/custom-reports",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Financial ReportsBalance sheet, P&L and trial balance4 records on the server",
+          "href": "/financial-reports",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:55:06.251Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Staff DirectoryEmployees, departments and status",
+      "path": "/staff-directory"
+    },
+    {
+      "label": "Payroll ManagementRuns, lines and posting",
+      "path": "/payroll-management"
+    },
+    {
+      "label": "TimesheetsClock records and worked hours",
+      "path": "/timesheet-management"
+    },
+    {
+      "label": "Leave RequestsReview and decide leave",
+      "path": "/leave-requests"
+    },
+    {
+      "label": "New Invoice",
+      "path": "/invoice-create"
+    }
+  ],
+  "blockedRequests": []
+}
