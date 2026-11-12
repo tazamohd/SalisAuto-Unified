@@ -395,6 +395,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Quote-New',
     'Daily-Close',
     'Report-Export',
+    'Accounting-Dashboard',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',

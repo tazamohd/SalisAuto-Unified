@@ -174,7 +174,7 @@ export function InvoiceDetail() {
   )
   const entries = (journal.data ?? []).filter((entry) => entry.ref === invoice?.id)
 
-  const { issue, busy } = useInvoiceLifecycle()
+  const { issue, cancel, busy } = useInvoiceLifecycle()
 
   if (isLoading) return <Loading label="Loading invoice..." />
 
@@ -312,8 +312,12 @@ export function InvoiceDetail() {
             <Icon name="Printer" size={15} />
             {t('Print')}
           </Button>
+          {/* Cancel sits apart from the forward actions: it is the destructive one. */}
           {allowed.cancel ? (
-            <CancelAction invoice={payable} disabled={pending} />
+            <Button variant="ghost" disabled={pending} onClick={() => void cancel(payable)}>
+              <Icon name="CircleX" size={15} />
+              {t('Cancel invoice')}
+            </Button>
           ) : null}
         </div>
       </div>
@@ -557,7 +561,7 @@ export function InvoiceDetail() {
 
         <Card id={chatterId} className="flex min-w-0 flex-[1_1_300px] flex-col gap-1 p-5">
           <h2 className="m-0 mb-1.5 font-display text-base font-bold text-heading">
-            <Bilingual en="Chatter" ar={t('Chatter')} />
+            <Bilingual en="Chatter" />
           </h2>
           <Chatter
             payments={payments}
@@ -573,18 +577,6 @@ export function InvoiceDetail() {
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}
     </div>
-  )
-}
-
-/** Cancel sits apart from the forward actions: it is the destructive one. */
-function CancelAction({ invoice, disabled }: { invoice: PayableInvoice; disabled?: boolean }) {
-  const { t } = usePreferences()
-  const { cancel } = useInvoiceLifecycle()
-  return (
-    <Button variant="ghost" disabled={disabled} onClick={() => void cancel(invoice)}>
-      <Icon name="CircleX" size={15} />
-      {t('Cancel invoice')}
-    </Button>
   )
 }
 
