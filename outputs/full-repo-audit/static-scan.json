@@ -1,0 +1,777 @@
+{
+  "active_source_files": 1207,
+  "active_files_by_package": {
+    "app": 788,
+    "packages": 126,
+    "server": 293
+  },
+  "active_lines_by_package": {
+    "app": 204726,
+    "packages": 23344,
+    "server": 152917
+  },
+  "largest_active_files": [
+    {
+      "path": "server/src/zatca/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+      "lines": 39799,
+      "bytes": 2460242
+    },
+    {
+      "path": "app/src/data/generated/master-registry.ts",
+      "lines": 8533,
+      "bytes": 232104
+    },
+    {
+      "path": "server/src/db/schema.ts",
+      "lines": 8406,
+      "bytes": 420445
+    },
+    {
+      "path": "server/src/zatca/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+      "lines": 5389,
+      "bytes": 225283
+    },
+    {
+      "path": "app/src/data/ar-supplement.ts",
+      "lines": 4287,
+      "bytes": 327325
+    },
+    {
+      "path": "server/src/registry.ts",
+      "lines": 3858,
+      "bytes": 153204
+    },
+    {
+      "path": "server/src/auth/service.ts",
+      "lines": 3265,
+      "bytes": 142885
+    },
+    {
+      "path": "app/src/data/ar-overrides-3.ts",
+      "lines": 3202,
+      "bytes": 263276
+    },
+    {
+      "path": "app/src/data/ar-overrides-2.ts",
+      "lines": 3198,
+      "bytes": 323291
+    },
+    {
+      "path": "app/src/data/ar-overrides-1.ts",
+      "lines": 3197,
+      "bytes": 300794
+    },
+    {
+      "path": "server/src/routes/invoices.ts",
+      "lines": 2449,
+      "bytes": 111128
+    },
+    {
+      "path": "server/src/writers.ts",
+      "lines": 2224,
+      "bytes": 98775
+    },
+    {
+      "path": "app/src/data/generated/ar.ts",
+      "lines": 2129,
+      "bytes": 123934
+    },
+    {
+      "path": "app/src/data/generated/tables.ts",
+      "lines": 1735,
+      "bytes": 40356
+    },
+    {
+      "path": "app/src/data/generated/rbac.ts",
+      "lines": 1709,
+      "bytes": 65030
+    },
+    {
+      "path": "app/src/data/generated/spec-screens.ts",
+      "lines": 1671,
+      "bytes": 39895
+    },
+    {
+      "path": "server/src/routes/repair-cases.ts",
+      "lines": 1566,
+      "bytes": 69168
+    },
+    {
+      "path": "app/src/data/generated/screens.ts",
+      "lines": 1438,
+      "bytes": 37546
+    },
+    {
+      "path": "app/src/data/generated/spec-screen-details.ts",
+      "lines": 1433,
+      "bytes": 43336
+    },
+    {
+      "path": "server/src/app.ts",
+      "lines": 1322,
+      "bytes": 68154
+    },
+    {
+      "path": "server/src/retention/erasers/index.ts",
+      "lines": 1187,
+      "bytes": 52388
+    },
+    {
+      "path": "server/src/routes/portal.ts",
+      "lines": 1163,
+      "bytes": 47475
+    },
+    {
+      "path": "server/src/auth/routes.ts",
+      "lines": 1100,
+      "bytes": 47410
+    },
+    {
+      "path": "server/src/routes/procurement.ts",
+      "lines": 1079,
+      "bytes": 44213
+    },
+    {
+      "path": "server/src/routes/debit-notes.ts",
+      "lines": 1027,
+      "bytes": 45218
+    },
+    {
+      "path": "server/src/zatca/xsd/maindoc/UBL-Invoice-2.1.xsd",
+      "lines": 1002,
+      "bytes": 61179
+    },
+    {
+      "path": "app/src/data/repository/apis-vehicle.ts",
+      "lines": 999,
+      "bytes": 35348
+    },
+    {
+      "path": "app/src/data/repository/apis-finance-portal.ts",
+      "lines": 994,
+      "bytes": 34307
+    },
+    {
+      "path": "app/src/providers/SessionProvider.tsx",
+      "lines": 993,
+      "bytes": 42077
+    },
+    {
+      "path": "app/src/data/repository/rows.ts",
+      "lines": 977,
+      "bytes": 38385
+    }
+  ],
+  "pattern_counts": {
+    "todo_fixme": 37,
+    "ts_ignore": 0,
+    "explicit_any": 15,
+    "dangerous_html": 0,
+    "dynamic_code": 0,
+    "console_log": 0,
+    "unconfigured": 84
+  },
+  "pattern_locations": {
+    "todo_fixme": [
+      {
+        "path": "app/src/data/ar-supplement.ts",
+        "line": 386
+      },
+      {
+        "path": "app/src/data/ar-supplement.ts",
+        "line": 535
+      },
+      {
+        "path": "app/src/data/generated/ar.ts",
+        "line": 1698
+      },
+      {
+        "path": "app/src/data/generated/tables.ts",
+        "line": 600
+      },
+      {
+        "path": "app/src/data/generated/tables.ts",
+        "line": 616
+      },
+      {
+        "path": "app/src/data/generated/tables.ts",
+        "line": 632
+      },
+      {
+        "path": "app/src/screens/admin/AutomationRules.tsx",
+        "line": 32
+      },
+      {
+        "path": "app/src/screens/admin/BranchForm.tsx",
+        "line": 143
+      },
+      {
+        "path": "app/src/screens/auth/CustomerRegister.tsx",
+        "line": 239
+      },
+      {
+        "path": "app/src/screens/auth/Onboarding.tsx",
+        "line": 120
+      },
+      {
+        "path": "app/src/screens/auth/ProfileCompletion.tsx",
+        "line": 92
+      },
+      {
+        "path": "app/src/screens/auth/Register.tsx",
+        "line": 297
+      },
+      {
+        "path": "app/src/screens/crm/CrmTaskFormModal.tsx",
+        "line": 28
+      },
+      {
+        "path": "app/src/screens/crm/CrmTaskFormModal.tsx",
+        "line": 58
+      },
+      {
+        "path": "app/src/screens/crm/CrmTaskFormModal.tsx",
+        "line": 93
+      },
+      {
+        "path": "app/src/screens/crm/shared.tsx",
+        "line": 29
+      },
+      {
+        "path": "app/src/screens/crm/tasks-agents.tsx",
+        "line": 65
+      },
+      {
+        "path": "app/src/screens/crm/tasks-agents.tsx",
+        "line": 114
+      },
+      {
+        "path": "app/src/screens/network/purchase-order/modals.tsx",
+        "line": 243
+      },
+      {
+        "path": "app/src/screens/portals/KioskCheckIn.tsx",
+        "line": 406
+      },
+      {
+        "path": "app/src/screens/public/BookDemo.tsx",
+        "line": 241
+      },
+      {
+        "path": "app/src/screens/public/RequestDemo.tsx",
+        "line": 304
+      },
+      {
+        "path": "app/src/screens/registry/DriverForm.tsx",
+        "line": 317
+      },
+      {
+        "path": "app/src/screens/tasks/TaskManagement.tsx",
+        "line": 33
+      },
+      {
+        "path": "app/src/screens/tasks/TasksList.tsx",
+        "line": 79
+      },
+      {
+        "path": "app/src/screens/tasks/TasksList.tsx",
+        "line": 86
+      },
+      {
+        "path": "packages/contract/src/entities/ai.ts",
+        "line": 236
+      },
+      {
+        "path": "packages/contract/src/entities/crm.ts",
+        "line": 90
+      },
+      {
+        "path": "packages/contract/src/entities/crm.ts",
+        "line": 99
+      },
+      {
+        "path": "packages/contract/src/entities/crm.ts",
+        "line": 100
+      },
+      {
+        "path": "packages/contract/src/entities/crm.ts",
+        "line": 101
+      },
+      {
+        "path": "packages/contract/src/entities/crm.ts",
+        "line": 109
+      },
+      {
+        "path": "packages/contract/src/rules/transitions.ts",
+        "line": 516
+      },
+      {
+        "path": "server/src/ai/automation.ts",
+        "line": 8
+      },
+      {
+        "path": "server/src/ai/automation.ts",
+        "line": 283
+      },
+      {
+        "path": "server/src/db/schema.ts",
+        "line": 2547
+      },
+      {
+        "path": "server/src/gov/ports/commercial-registry.ts",
+        "line": 20
+      }
+    ],
+    "ts_ignore": [],
+    "explicit_any": [
+      {
+        "path": "app/src/data/rbac.ts",
+        "line": 296
+      },
+      {
+        "path": "app/src/providers/PreferencesProvider.tsx",
+        "line": 130
+      },
+      {
+        "path": "app/src/screens/accounting/reporting.ts",
+        "line": 44
+      },
+      {
+        "path": "app/src/screens/portals/KioskCheckIn.tsx",
+        "line": 39
+      },
+      {
+        "path": "packages/contract/src/entities/crm.ts",
+        "line": 95
+      },
+      {
+        "path": "packages/contract/src/entities/jobCard.ts",
+        "line": 136
+      },
+      {
+        "path": "packages/contract/src/entities/payment-token.ts",
+        "line": 71
+      },
+      {
+        "path": "packages/contract/src/rbac.ts",
+        "line": 134
+      },
+      {
+        "path": "packages/contract/src/rbac.ts",
+        "line": 358
+      },
+      {
+        "path": "server/src/notifications/service-moves.ts",
+        "line": 99
+      },
+      {
+        "path": "server/src/notifications/service-moves.ts",
+        "line": 100
+      },
+      {
+        "path": "server/src/routes/loyalty.ts",
+        "line": 641
+      },
+      {
+        "path": "server/src/routes/performance-reviews.ts",
+        "line": 24
+      },
+      {
+        "path": "server/src/routes/platform-impersonation.ts",
+        "line": 14
+      },
+      {
+        "path": "server/src/security/impersonation.ts",
+        "line": 13
+      }
+    ],
+    "dangerous_html": [],
+    "dynamic_code": [],
+    "console_log": [],
+    "unconfigured": [
+      {
+        "path": "app/src/data/repository/apis-core.ts",
+        "line": 493
+      },
+      {
+        "path": "app/src/data/repository/apis-core.ts",
+        "line": 522
+      },
+      {
+        "path": "app/src/data/repository/apis-core.ts",
+        "line": 668
+      },
+      {
+        "path": "app/src/data/repository/apis-document-verification.ts",
+        "line": 59
+      },
+      {
+        "path": "app/src/data/repository/apis-document-verification.ts",
+        "line": 89
+      },
+      {
+        "path": "app/src/data/repository/apis-integration-center.ts",
+        "line": 15
+      },
+      {
+        "path": "app/src/data/repository/types.ts",
+        "line": 80
+      },
+      {
+        "path": "app/src/screens/admin/api.ts",
+        "line": 585
+      },
+      {
+        "path": "app/src/screens/ai/AiShared.tsx",
+        "line": 26
+      },
+      {
+        "path": "app/src/screens/crm/campaign-api.ts",
+        "line": 84
+      },
+      {
+        "path": "app/src/screens/crm/campaign-api.ts",
+        "line": 91
+      },
+      {
+        "path": "app/src/screens/workshop/VehicleDriverDocumentsPanel.tsx",
+        "line": 159
+      },
+      {
+        "path": "app/src/screens/workshop/api.ts",
+        "line": 403
+      },
+      {
+        "path": "app/src/screens/workshop/api.ts",
+        "line": 410
+      },
+      {
+        "path": "packages/contract/src/entities/document-verification.ts",
+        "line": 173
+      },
+      {
+        "path": "packages/contract/src/envelope.ts",
+        "line": 89
+      },
+      {
+        "path": "packages/contract/src/envelope.ts",
+        "line": 139
+      },
+      {
+        "path": "server/src/ai/config.ts",
+        "line": 5
+      },
+      {
+        "path": "server/src/ai/model-client.ts",
+        "line": 45
+      },
+      {
+        "path": "server/src/ai/settings.ts",
+        "line": 176
+      },
+      {
+        "path": "server/src/auth/factor-routes.ts",
+        "line": 4
+      },
+      {
+        "path": "server/src/auth/routes.ts",
+        "line": 267
+      },
+      {
+        "path": "server/src/db/schema.ts",
+        "line": 8178
+      },
+      {
+        "path": "server/src/gov/adapters/registry.ts",
+        "line": 5
+      },
+      {
+        "path": "server/src/gov/adapters/registry.ts",
+        "line": 14
+      },
+      {
+        "path": "server/src/gov/adapters/registry.ts",
+        "line": 23
+      },
+      {
+        "path": "server/src/gov/adapters/registry.ts",
+        "line": 43
+      },
+      {
+        "path": "server/src/gov/adapters/registry.ts",
+        "line": 95
+      },
+      {
+        "path": "server/src/gov/ports/commercial-registry.ts",
+        "line": 16
+      },
+      {
+        "path": "server/src/gov/ports/commercial-registry.ts",
+        "line": 27
+      },
+      {
+        "path": "server/src/gov/ports/commercial-registry.ts",
+        "line": 98
+      },
+      {
+        "path": "server/src/gov/ports/commercial-registry.ts",
+        "line": 99
+      },
+      {
+        "path": "server/src/gov/ports/document-verifier.ts",
+        "line": 18
+      },
+      {
+        "path": "server/src/gov/ports/document-verifier.ts",
+        "line": 25
+      },
+      {
+        "path": "server/src/gov/ports/document-verifier.ts",
+        "line": 106
+      },
+      {
+        "path": "server/src/gov/ports/document-verifier.ts",
+        "line": 130
+      },
+      {
+        "path": "server/src/gov/ports/identity-verifier.ts",
+        "line": 24
+      },
+      {
+        "path": "server/src/gov/ports/identity-verifier.ts",
+        "line": 39
+      },
+      {
+        "path": "server/src/gov/ports/identity-verifier.ts",
+        "line": 128
+      },
+      {
+        "path": "server/src/gov/ports/identity-verifier.ts",
+        "line": 137
+      },
+      {
+        "path": "server/src/http/errors.ts",
+        "line": 96
+      },
+      {
+        "path": "server/src/integrations/center/port.ts",
+        "line": 85
+      },
+      {
+        "path": "server/src/integrations/center/port.ts",
+        "line": 87
+      },
+      {
+        "path": "server/src/integrations/email.ts",
+        "line": 46
+      },
+      {
+        "path": "server/src/integrations/email.ts",
+        "line": 128
+      },
+      {
+        "path": "server/src/integrations/http.ts",
+        "line": 19
+      },
+      {
+        "path": "server/src/integrations/http.ts",
+        "line": 25
+      },
+      {
+        "path": "server/src/integrations/messaging.ts",
+        "line": 308
+      },
+      {
+        "path": "server/src/integrations/otp-delivery.ts",
+        "line": 44
+      },
+      {
+        "path": "server/src/integrations/payments.ts",
+        "line": 96
+      },
+      {
+        "path": "server/src/integrations/payments.ts",
+        "line": 263
+      },
+      {
+        "path": "server/src/integrations/payments.ts",
+        "line": 276
+      },
+      {
+        "path": "server/src/routes/appointment-reminders.ts",
+        "line": 364
+      },
+      {
+        "path": "server/src/routes/crm-loyalty-common.ts",
+        "line": 107
+      },
+      {
+        "path": "server/src/routes/crm.ts",
+        "line": 73
+      },
+      {
+        "path": "server/src/routes/customer-app.ts",
+        "line": 116
+      },
+      {
+        "path": "server/src/routes/customer-app.ts",
+        "line": 218
+      },
+      {
+        "path": "server/src/routes/document-verification.ts",
+        "line": 12
+      },
+      {
+        "path": "server/src/routes/document-verification.ts",
+        "line": 57
+      },
+      {
+        "path": "server/src/routes/document-verification.ts",
+        "line": 123
+      },
+      {
+        "path": "server/src/routes/document-verification.ts",
+        "line": 129
+      },
+      {
+        "path": "server/src/routes/document-verification.ts",
+        "line": 130
+      },
+      {
+        "path": "server/src/routes/document-verification.ts",
+        "line": 133
+      },
+      {
+        "path": "server/src/routes/document-verification.ts",
+        "line": 478
+      },
+      {
+        "path": "server/src/routes/erasure-requests.ts",
+        "line": 84
+      },
+      {
+        "path": "server/src/routes/erasure-requests.ts",
+        "line": 547
+      },
+      {
+        "path": "server/src/routes/estimate-otp.ts",
+        "line": 81
+      },
+      {
+        "path": "server/src/routes/integration-center.ts",
+        "line": 34
+      },
+      {
+        "path": "server/src/routes/integration-center.ts",
+        "line": 109
+      },
+      {
+        "path": "server/src/routes/marketing-automation.ts",
+        "line": 446
+      },
+      {
+        "path": "server/src/routes/messaging.ts",
+        "line": 46
+      },
+      {
+        "path": "server/src/routes/obd.ts",
+        "line": 62
+      },
+      {
+        "path": "server/src/routes/payments.ts",
+        "line": 765
+      },
+      {
+        "path": "server/src/routes/public-approval.ts",
+        "line": 119
+      },
+      {
+        "path": "server/src/routes/registration.ts",
+        "line": 39
+      },
+      {
+        "path": "server/src/routes/registration.ts",
+        "line": 85
+      },
+      {
+        "path": "server/src/routes/registration.ts",
+        "line": 822
+      },
+      {
+        "path": "server/src/routes/repair-cases.ts",
+        "line": 139
+      },
+      {
+        "path": "server/src/routes/workshop-ops/shared.ts",
+        "line": 60
+      },
+      {
+        "path": "server/src/routes/zatca.ts",
+        "line": 19
+      },
+      {
+        "path": "server/src/routes/zatca.ts",
+        "line": 91
+      },
+      {
+        "path": "server/src/routes/zatca.ts",
+        "line": 94
+      },
+      {
+        "path": "server/src/storage/media.ts",
+        "line": 207
+      },
+      {
+        "path": "server/src/storage/media.ts",
+        "line": 278
+      }
+    ]
+  },
+  "high_confidence_secret_patterns": [
+    {
+      "type": "stripe_live_key",
+      "path": "docs/_WRITING/02_full_topics/10_integrations.md",
+      "line": 265
+    },
+    {
+      "type": "private_key_block",
+      "path": "docs/_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md",
+      "line": 442
+    },
+    {
+      "type": "private_key_block",
+      "path": "docs/_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md",
+      "line": 442
+    }
+  ],
+  "zero_byte_root_files": [
+    "!keys.has(k))",
+    "(x.flags",
+    "0).slice(0",
+    "0)`",
+    "0{f",
+    "20`",
+    "4)return",
+    "SAIP",
+    "`Sidebar`",
+    "args.onHand)",
+    "b[1]-a[1]).slice(0",
+    "bare",
+    "build",
+    "console.log('FAIL",
+    "console.log(String(v).padStart(6)",
+    "e.surface))].join('",
+    "idx",
+    "k+'",
+    "mt[x.mobileType]",
+    "on_hand",
+    "routes.add(k))",
+    "st[x.status]",
+    "typeof",
+    "v.replace(core+'.'",
+    "void",
+    "x.route+'[mob",
+    "x.visualTests).length)",
+    "{const"
+  ]
+}

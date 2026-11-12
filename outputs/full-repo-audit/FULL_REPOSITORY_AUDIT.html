@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Evidence-backed full repository audit of SALIS AUTO, 2026-11-11.">
+<title>SALIS AUTO — Full Repository Audit</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080b12;
+  --panel: #101622;
+  --panel-2: #141c2b;
+  --ink: #edf3ff;
+  --muted: #9baac0;
+  --line: #263248;
+  --blue: #63a9ff;
+  --blue-soft: rgba(99, 169, 255, .12);
+  --orange: #ffab63;
+  --orange-soft: rgba(255, 171, 99, .12);
+  --red: #ff7c75;
+  --shadow: 0 18px 55px rgba(0, 0, 0, .28);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 80% -10%, rgba(48, 102, 176, .18), transparent 35rem),
+    var(--bg);
+  color: var(--ink);
+  font: 15px/1.68 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.progress { position: fixed; inset: 0 auto auto 0; width: 0; height: 3px; background: var(--blue); z-index: 20; }
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); max-width: 1540px; margin: 0 auto; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow: auto; padding: 34px 24px;
+  border-inline-end: 1px solid var(--line); background: rgba(8, 11, 18, .9); backdrop-filter: blur(18px);
+}
+.brand { padding: 0 10px 24px; border-block-end: 1px solid var(--line); margin-block-end: 20px; }
+.brand-kicker { color: var(--blue); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; }
+.brand-title { font-size: 22px; line-height: 1.2; margin: 8px 0 12px; font-weight: 750; }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--orange); background: var(--orange-soft); border: 1px solid rgba(255, 171, 99, .25); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+.nav-label { margin: 22px 10px 8px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .15em; }
+.sidebar nav a { display: block; padding: 7px 10px; border-inline-start: 2px solid transparent; color: var(--muted); font-size: 12px; line-height: 1.4; border-radius: 0 7px 7px 0; }
+.sidebar nav a:hover, .sidebar nav a.active { color: var(--ink); background: var(--blue-soft); border-inline-start-color: var(--blue); text-decoration: none; }
+.sidebar nav a.nav-level-3 { padding-inline-start: 21px; font-size: 11px; }
+.sidebar-foot { margin: 26px 10px 0; color: var(--muted); font-size: 11px; }
+.main { min-width: 0; padding: 48px clamp(24px, 5vw, 76px) 100px; }
+.content { max-width: 1040px; margin: 0 auto; }
+h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.07; letter-spacing: -.045em; margin: 0 0 28px; max-width: 900px; }
+h2 { font-size: 28px; line-height: 1.25; letter-spacing: -.025em; margin: 64px 0 20px; padding-block-start: 22px; border-block-start: 1px solid var(--line); }
+h3 { font-size: 20px; line-height: 1.4; margin: 38px 0 14px; }
+h4 { font-size: 16px; margin: 28px 0 10px; }
+p { margin: 12px 0; }
+strong { color: #fff; }
+hr { border: 0; border-block-start: 1px solid var(--line); margin: 36px 0; }
+code { font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: #c5dcff; background: rgba(99, 169, 255, .08); border: 1px solid rgba(99, 169, 255, .1); border-radius: 5px; padding: 2px 5px; overflow-wrap: anywhere; }
+blockquote { margin: 28px 0; padding: 18px 22px; border-inline-start: 3px solid var(--orange); background: var(--orange-soft); border-radius: 0 10px 10px 0; color: #e7d8ca; }
+blockquote p { margin: 0; }
+ul, ol { padding-inline-start: 25px; }
+li { margin: 7px 0; }
+li::marker { color: var(--blue); }
+.table-wrap { overflow-x: auto; margin: 22px 0 28px; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; background: rgba(16, 22, 34, .88); font-size: 13px; }
+th { color: #cfe2ff; background: var(--panel-2); text-align: start; font-size: 11px; letter-spacing: .055em; text-transform: uppercase; }
+th, td { padding: 13px 15px; border-block-end: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-block-end: 0; }
+tbody tr:hover { background: rgba(99, 169, 255, .035); }
+.badge { display: inline-block; vertical-align: middle; margin-inline-end: 9px; padding: 2px 8px; border-radius: 5px; font-size: 10px; letter-spacing: .08em; line-height: 1.6; }
+.badge.p0 { color: #ffd4d0; background: rgba(255, 124, 117, .15); border: 1px solid rgba(255, 124, 117, .3); }
+.badge.p1 { color: #ffe0c4; background: var(--orange-soft); border: 1px solid rgba(255, 171, 99, .3); }
+.badge.p2 { color: #d3e8ff; background: var(--blue-soft); border: 1px solid rgba(99, 169, 255, .3); }
+.evidence-details { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.evidence-details summary { cursor: pointer; padding: 16px 20px; color: var(--blue); font-weight: 700; }
+.evidence-details > :not(summary) { margin-inline: 20px; }
+.evidence-details .table-wrap { margin-inline: 20px; }
+.back-top { position: fixed; inset: auto 24px 24px auto; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(16, 22, 34, .9); color: var(--ink); box-shadow: var(--shadow); }
+@media (max-width: 980px) {
+  .layout { display: block; }
+  .sidebar { position: relative; height: auto; max-height: none; border-inline-end: 0; border-block-end: 1px solid var(--line); padding: 24px; }
+  .sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 300px; overflow: auto; }
+  .main { padding-top: 36px; }
+}
+@media (max-width: 620px) {
+  .sidebar nav { display: block; max-height: 240px; }
+  .main { padding-inline: 18px; }
+  h2 { font-size: 24px; }
+  th, td { padding: 11px; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: white; color: #172033; }
+  .sidebar, .back-top, .progress { display: none; }
+  .layout { display: block; }
+  .main { padding: 0; }
+  .content { max-width: none; }
+  h2 { break-after: avoid; }
+  table, blockquote { break-inside: avoid; }
+  .table-wrap { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-kicker">SALIS AUTO</div>
+    <div class="brand-title">Full Repository Audit</div>
+    <span class="status">NO-GO</span>
+  </div>
+  <div class="nav-label">Report sections</div>
+  <nav aria-label="Report navigation"><a class="nav-level-2" href="#1-executive-assessment">1. Executive assessment</a><a class="nav-level-2" href="#2-audit-scorecard">2. Audit scorecard</a><a class="nav-level-2" href="#3-scope-method-and-evidence-quality">3. Scope, method, and evidence quality</a><a class="nav-level-2" href="#4-prioritized-findings">4. Prioritized findings</a><a class="nav-level-2" href="#p0-release-and-merge-blockers">P0 — Release and merge blockers</a><a class="nav-level-3" href="#p0-01-the-working-tree-is-not-a-coherent-reproducible-release-input">P0-01 — The working tree is not a coherent, reproducible release input</a><a class="nav-level-3" href="#p0-02-frontend-compilation-and-behavior-tests-fail-materially">P0-02 — Frontend compilation and behavior tests fail materially</a><a class="nav-level-3" href="#p0-03-server-package-wide-compilation-fails">P0-03 — Server package-wide compilation fails</a><a class="nav-level-3" href="#p0-04-migration-journal-and-snapshot-integrity-fail">P0-04 — Migration journal and snapshot integrity fail</a><a class="nav-level-3" href="#p0-05-mock-persistence-contradicts-the-repository-s-explicit-refusal-contract">P0-05 — Mock persistence contradicts the repository’s explicit refusal contract</a><a class="nav-level-2" href="#p1-high-priority-security-and-assurance-findings">P1 — High-priority security and assurance findings</a><a class="nav-level-3" href="#p1-01-authorization-policy-reads-can-fail-open-to-broader-defaults">P1-01 — Authorization policy reads can fail open to broader defaults</a><a class="nav-level-3" href="#p1-02-suspended-tenants-retain-existing-access-until-token-expiry">P1-02 — Suspended tenants retain existing access until token expiry</a><a class="nav-level-3" href="#p1-03-potential-credentials-remain-in-documentation-and-require-rotation-history-review">P1-03 — Potential credentials remain in documentation and require rotation/history review</a><a class="nav-level-3" href="#p1-04-production-dependency-advisories-need-remediation">P1-04 — Production dependency advisories need remediation</a><a class="nav-level-3" href="#p1-05-backend-test-status-is-inconclusive">P1-05 — Backend test status is inconclusive</a><a class="nav-level-3" href="#p1-06-arabic-completeness-and-ux-state-gates-regressed">P1-06 — Arabic completeness and UX state gates regressed</a><a class="nav-level-3" href="#p1-07-rls-structural-coverage-is-broad-but-its-audit-is-red-and-behavior-is-under-observed">P1-07 — RLS structural coverage is broad, but its audit is red and behavior is under-observed</a><a class="nav-level-2" href="#p2-structural-documentation-and-maintainability-risks">P2 — Structural, documentation, and maintainability risks</a><a class="nav-level-3" href="#p2-01-checked-in-gap-reports-identify-material-model-and-test-completeness-debt">P2-01 — Checked-in gap reports identify material model and test-completeness debt</a><a class="nav-level-3" href="#p2-02-large-central-modules-increase-change-collision-and-review-risk">P2-02 — Large central modules increase change collision and review risk</a><a class="nav-level-3" href="#p2-03-static-hygiene-indicators-need-triage-not-blind-cleanup">P2-03 — Static hygiene indicators need triage, not blind cleanup</a><a class="nav-level-3" href="#p2-04-root-clutter-and-historical-material-obscure-ownership">P2-04 — Root clutter and historical material obscure ownership</a><a class="nav-level-3" href="#p2-05-existing-release-artifacts-already-rejected-certification-but-are-stale">P2-05 — Existing release artifacts already rejected certification, but are stale</a><a class="nav-level-2" href="#5-validation-results">5. Validation results</a><a class="nav-level-2" href="#6-strengths-worth-preserving">6. Strengths worth preserving</a><a class="nav-level-2" href="#7-module-classifications-and-verdicts">7. Module classifications and verdicts</a><a class="nav-level-2" href="#8-staged-remediation-plan">8. Staged remediation plan</a><a class="nav-level-2" href="#9-release-re-entry-checklist">9. Release re-entry checklist</a><a class="nav-level-2" href="#10-limitations-and-non-claims">10. Limitations and non-claims</a><a class="nav-level-2" href="#11-evidence-index">11. Evidence index</a><a class="nav-level-2" href="#final-conclusion">Final conclusion</a></nav>
+  <div class="sidebar-foot">Reviewed branch: feature/port-16-boards<br>HEAD: 553de2568<br>Audit date: 2026-11-11</div>
+</aside>
+<main class="main"><article class="content"><h1 id="salis-auto-full-repository-audit">SALIS AUTO — Full Repository Audit</h1>
+<p><strong>Audit window:</strong> 2026-10-24 to 2026-11-11<br/>
+<strong>Repository:</strong> <code>C:\Users\Salisco\OneDrive\Desktop\SalisAuto-Unified</code><br/>
+<strong>Branch / HEAD reviewed:</strong> <code>feature/port-16-boards</code> / <code>553de2568</code><br/>
+<strong>Review type:</strong> Read-only architecture, source, security, repository-hygiene, and validation audit<br/>
+<strong>Primary verdict:</strong> <strong>NO-GO — do not certify, merge, or deploy the current working tree as a release candidate.</strong></p>
+<blockquote>
+<p>This verdict applies to the current, heavily modified working tree. It is not a claim that committed <code>HEAD</code>, <code>main</code>, or a deployed release has the same failures. No product source was intentionally edited during this audit.</p>
+</blockquote>
+<hr/>
+<h2 id="1-executive-assessment" tabindex="-1">1. Executive assessment</h2>
+<p>SALIS AUTO has a broad and unusually well-instrumented foundation: shared Zod contracts, default-on authentication, tenant-scoped transactions, PostgreSQL row-level security, centralized permissions, extensive migration and release tooling, bilingual UI checks, accessibility checks, native/store claim checks, and explicit refusal behavior for unconfigured government and external integrations.</p>
+<p>That foundation is not currently matched by repository consistency or release evidence. The checkout contains mass deletions and divergent files; both production packages fail TypeScript compilation; the frontend suite reports 49 failed tests; migration history has unjournaled SQL and a snapshot collision; and CI references tooling that is absent from the working tree. The server test run did not finish, so backend correctness and isolation cannot be certified.</p>
+<p>The most important security design concern is independent of the dirty tree: authorization-policy read failures can restore static/default access rather than fail closed. Suspended tenants also retain already-issued access until token expiry by deliberate code decision. Both need an explicit security decision and regression tests before release.</p>
+<h3 id="release-decision" tabindex="-1">Release decision</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the working tree build-clean?</td>
+<td><strong>No.</strong> App: 197 TypeScript error occurrences. Server: 12 errors.</td>
+</tr>
+<tr>
+<td>Is the frontend test suite green?</td>
+<td><strong>No.</strong> 25 failed / 303 passed files; 49 failed / 5,985 passed tests, plus 1 expected failure.</td>
+</tr>
+<tr>
+<td>Is the backend test suite proven green?</td>
+<td><strong>No.</strong> The 300-second run ended without a final summary.</td>
+</tr>
+<tr>
+<td>Is migration history internally consistent?</td>
+<td><strong>No.</strong> 11 SQL files lack journal entries; two snapshots share one predecessor.</td>
+</tr>
+<tr>
+<td>Can CI run as written from this checkout?</td>
+<td><strong>No.</strong> Referenced CI/docs modules are missing.</td>
+</tr>
+<tr>
+<td>Are tenant tables represented in the RLS coverage audit?</td>
+<td><strong>Yes, structurally:</strong> 190/190 covered, but the command still fails on a stale exception and 115 tables had no rows to observe.</td>
+</tr>
+<tr>
+<td>Are there critical dependency advisories?</td>
+<td><strong>No critical advisories were reported.</strong> High and moderate advisories remain, including direct production dependencies.</td>
+</tr>
+<tr>
+<td>Is the shared contract package healthy in isolation?</td>
+<td><strong>Yes for the executed checks:</strong> typecheck passed and 34/34 tests passed.</td>
+</tr>
+<tr>
+<td>Should this tree be released?</td>
+<td><strong>No.</strong> Restore a coherent, fully verified baseline first.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="highest-value-next-actions" tabindex="-1">Highest-value next actions</h3>
+<ol>
+<li>Preserve the current work and establish the intended baseline; do not bulk-revert or bulk-delete the dirty tree.</li>
+<li>Restore missing CI/docs tooling and reconcile migration journals/snapshots against authoritative history.</li>
+<li>Repair app and server typechecks, then drive the frontend suite and a complete server suite to green.</li>
+<li>Remove the mock-persistence behavior that contradicts the repository contract.</li>
+<li>Make authorization failure behavior safe and define immediate suspension/revocation semantics.</li>
+<li>Verify and rotate the potential documented credentials, including Git history review.</li>
+<li>Patch production dependency advisories and rerun the entire release gate set on one clean commit.</li>
+</ol>
+<hr/>
+<h2 id="2-audit-scorecard" tabindex="-1">2. Audit scorecard</h2>
+<p>Scores are audit judgements on a 1–5 scale, where 5 means strong, current, and supported by repeatable evidence. They are not probabilistic risk ratings.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th style="text-align:right">Score</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Architecture and contracts</td>
+<td style="text-align:right">3/5</td>
+<td>Strong package boundaries, shared contracts, tenant transaction patterns, and integration ports; very large central modules increase coupling.</td>
+</tr>
+<tr>
+<td>Security design</td>
+<td style="text-align:right">2.5/5</td>
+<td>Default-on authentication, RLS, configuration validation, and explicit integration refusal are strong; policy fallback and suspension semantics need correction or formal acceptance.</td>
+</tr>
+<tr>
+<td>Build and type correctness</td>
+<td style="text-align:right">1/5</td>
+<td>Both app and server fail compilation; only the contract package is clean.</td>
+</tr>
+<tr>
+<td>Automated testing</td>
+<td style="text-align:right">2/5</td>
+<td>Large suite volume and many passing tests, but material frontend failures and no conclusive server result.</td>
+</tr>
+<tr>
+<td>Database and migration integrity</td>
+<td style="text-align:right">1.5/5</td>
+<td>Strong RLS intent and broad structural coverage; journal/snapshot integrity currently fails.</td>
+</tr>
+<tr>
+<td>UX, accessibility, and localization</td>
+<td style="text-align:right">3/5</td>
+<td>Multiple static controls pass; Arabic coverage and loading/error-state ratchets currently fail.</td>
+</tr>
+<tr>
+<td>CI and operational readiness</td>
+<td style="text-align:right">1/5</td>
+<td>Extensive intended gates, but missing referenced modules prevent the current checkout from executing them.</td>
+</tr>
+<tr>
+<td>Documentation and traceability</td>
+<td style="text-align:right">3/5</td>
+<td>Exceptional breadth and honest gap reporting; tooling is broken in this tree and no document is marked human/test verified.</td>
+</tr>
+<tr>
+<td>Repository hygiene</td>
+<td style="text-align:right">1/5</td>
+<td>Mass worktree drift, generated/historical bulk, shell-fragment files, and large local artifacts obscure the authoritative source.</td>
+</tr>
+<tr>
+<td>Dependency health</td>
+<td style="text-align:right">2/5</td>
+<td>No critical advisories, but direct production Zod advisories and server Fastify/Nodemailer chains require action.</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="3-scope-method-and-evidence-quality" tabindex="-1">3. Scope, method, and evidence quality</h2>
+<h3 id="what-was-reviewed" tabindex="-1">What was reviewed</h3>
+<ul>
+<li>Repository-wide tracked-file inventory and top-level module classification.</li>
+<li>Active source in <code>app/</code>, <code>server/</code>, and <code>packages/contract/</code>.</li>
+<li>Authentication, authorization, tenant context, RLS, environment validation, route/application assembly, and integration boundaries.</li>
+<li>Frontend entry points, routing, repository contracts, localization, accessibility, styling, native claims, and public-claim controls.</li>
+<li>Migration integrity, release-gate artifacts, documentation gap reports, CI workflows, Docker/deployment configuration, and government-access documentation.</li>
+<li>Package typechecks, available tests, static gates, migration/RLS checks, docs checks, and current npm advisory output.</li>
+</ul>
+<h3 id="source-scale" tabindex="-1">Source scale</h3>
+<p>The active-source scan found <strong>1,207 files and 380,987 lines</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th style="text-align:right">Files</th>
+<th style="text-align:right">Lines</th>
+<th>Qualification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code></td>
+<td style="text-align:right">788</td>
+<td style="text-align:right">204,726</td>
+<td>Includes generated registries and Arabic dictionaries.</td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td style="text-align:right">293</td>
+<td style="text-align:right">152,917</td>
+<td>Includes bundled ZATCA/UBL XSD resources.</td>
+</tr>
+<tr>
+<td><code>packages/contract/</code></td>
+<td style="text-align:right">126</td>
+<td style="text-align:right">23,344</td>
+<td>Shared schemas and business rules.</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>1,207</strong></td>
+<td style="text-align:right"><strong>380,987</strong></td>
+<td>Not all lines are hand-written business logic.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The initial tracked inventory, captured on 2026-10-24, found <strong>11,079 tracked files</strong>. A later inventory refresh timed out, so this is an initial-snapshot figure rather than a fresh whole-filesystem measurement.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Initial tracked group</th>
+<th style="text-align:right">Files</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/</code></td>
+<td style="text-align:right">2,300</td>
+<td>Canonical generated material mixed with authored and historical material.</td>
+</tr>
+<tr>
+<td><code>project/</code></td>
+<td style="text-align:right">1,679</td>
+<td>Design/reference assets rather than production runtime source.</td>
+</tr>
+<tr>
+<td><code>app/</code></td>
+<td style="text-align:right">1,338</td>
+<td>Core frontend and native shell.</td>
+</tr>
+<tr>
+<td><code>legacy/</code></td>
+<td style="text-align:right">1,208</td>
+<td>Historical implementation material requiring isolation.</td>
+</tr>
+<tr>
+<td><code>marketing/</code></td>
+<td style="text-align:right">1,193</td>
+<td>Separate content/ownership domain.</td>
+</tr>
+<tr>
+<td><code>brand-completion/</code></td>
+<td style="text-align:right">826</td>
+<td>Brand asset production material.</td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td style="text-align:right">739</td>
+<td>Core backend, tests, migrations, and bundled resources.</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td style="text-align:right">345</td>
+<td>High-value automation, currently incomplete in the working tree.</td>
+</tr>
+<tr>
+<td><code>packages/</code></td>
+<td style="text-align:right">122</td>
+<td>Shared contract package.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="working-tree-state-and-why-it-matters" tabindex="-1">Working-tree state and why it matters</h3>
+<p>The initial status snapshot contained <strong>1,087 collapsed entries: 686 deleted, 75 modified, and 326 untracked</strong>. A later default-status check, after audit evidence had been written and the RLS audit had regenerated one file, showed <strong>1,098 entries: 686 deleted, 76 modified, and 336 untracked</strong>. Expanding untracked directories produced <strong>6,158 entries: 686 deleted, 76 modified, and 5,396 untracked files</strong>.</p>
+<p>The tracked diff remained:</p>
+<ul>
+<li><strong>694 files changed</strong></li>
+<li><strong>606 insertions</strong></li>
+<li><strong>288,011 deletions</strong></li>
+</ul>
+<p>These counts are snapshot-dependent; the key conclusion is stable: the audit target is not a clean representation of one commit. Findings therefore describe the observed working tree, not the health of committed <code>HEAD</code> or another branch.</p>
+<h3 id="environment" tabindex="-1">Environment</h3>
+<ul>
+<li>Runtime used: Node <code>v24.21.0</code>, npm <code>11.12.1</code>.</li>
+<li>Repository <code>.nvmrc</code>: Node <code>22</code>.</li>
+<li>This version difference is recorded for reproducibility. No failure is attributed to it without evidence.</li>
+<li>Some long-running test commands reached the 300-second execution limit. Completed summaries are reported where present; otherwise results are marked inconclusive.</li>
+</ul>
+<hr/>
+<h2 id="4-prioritized-findings" tabindex="-1">4. Prioritized findings</h2>
+<h2 id="p0-release-and-merge-blockers" tabindex="-1"><span class="badge p0">P0</span>P0 — Release and merge blockers</h2>
+<h3 id="p0-01-the-working-tree-is-not-a-coherent-reproducible-release-input" tabindex="-1"><span class="badge p0">P0</span>P0-01 — The working tree is not a coherent, reproducible release input</h3>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Initial status: 1,087 collapsed changes; current tracked diff: 694 files, +606/−288,011 lines.</li>
+<li><code>.github/workflows/ci.yml</code> still references tooling absent from this checkout.</li>
+<li><code>node tools/docs/check.mjs</code> fails because <code>tools/docs/lib/structure.mjs</code> is missing.</li>
+<li>The CI npm-audit wrapper is missing; direct wrapper invocations fail with <code>MODULE_NOT_FOUND</code>.</li>
+<li>Deleted paths include <code>tools/ci/check-lockfiles.mjs</code>, <code>tools/ci/npm-audit.mjs</code>, and multiple documentation generators/libraries.</li>
+</ul>
+<p><strong>Impact</strong></p>
+<p>CI cannot complete as written, docs cannot be validated, and a reviewer cannot distinguish intended deletion from accidental loss. Any green result from another commit or worktree is not evidence for this one.</p>
+<p><strong>Required action</strong></p>
+<p>Create a preservation point outside the release path, identify the authoritative baseline and intended change set, restore only required tooling, and produce one clean commit/worktree for validation. Do not resolve this with indiscriminate reset, clean, or restore commands.</p>
+<h3 id="p0-02-frontend-compilation-and-behavior-tests-fail-materially" tabindex="-1"><span class="badge p0">P0</span>P0-02 — Frontend compilation and behavior tests fail materially</h3>
+<p><strong>Evidence</strong></p>
+<ul>
+<li><code>npm run typecheck</code> in <code>app/</code>: <strong>197 <code>error TS…</code> occurrences</strong>.</li>
+<li>Errors include missing <code>react-router-dom</code> modules/types, incompatible <code>Column</code> props, absent <code>useUndoableDelete</code>, and missing <code>PageHeaderMeta</code>, stage, layout, and component exports.</li>
+<li><code>npm test</code> produced a completed Vitest summary before worker-termination timeouts: <strong>25 failed / 303 passed test files (328 total)</strong> and <strong>49 failed / 5,985 passed tests, 1 expected fail (6,035 total)</strong>.</li>
+<li>Failure areas include repository parity/persistence, auth, onboarding, public pages/SEO/legal, inventory search, workflow builder, workshop stage frame, navigation, route shells, and i18n coverage.</li>
+</ul>
+<p><strong>Impact</strong></p>
+<p>The frontend cannot be considered buildable or behaviorally stable. The breadth of missing exports and prop mismatches suggests divergent generations of components rather than a single isolated defect.</p>
+<p><strong>Required action</strong></p>
+<p>Repair by dependency cluster: router dependency and imports; shared component contracts; repository interface/endpoint parity; feature/workshop generated types; then test clusters. Avoid patching individual errors while the underlying source generations remain mixed.</p>
+<h3 id="p0-03-server-package-wide-compilation-fails" tabindex="-1"><span class="badge p0">P0</span>P0-03 — Server package-wide compilation fails</h3>
+<p><strong>Evidence</strong></p>
+<ul>
+<li><code>npm run typecheck</code> in <code>server/</code>: <strong>12 errors</strong>.</li>
+<li>Errors occur in <code>src/auth/jwt.ts</code>, <code>src/db/migrate.ts</code>, <code>src/db/seed.ts</code>, <code>src/db/seed-data.ts</code>, and <code>src/routes/diagnostics.ts</code>.</li>
+<li>Examples include missing <code>jsonwebtoken</code>/<code>bcryptjs</code>, use of <code>env.JWT_SECRET</code> although <code>env</code> is a function, missing <code>./index.js</code>, and absent <code>buildAdapterRegistry</code>.</li>
+<li>Several implicated files appear untracked or legacy-like; this does not make them harmless because package-wide compilation still includes them.</li>
+</ul>
+<p><strong>Impact</strong></p>
+<p>The backend package cannot produce a trustworthy build result. It is also unclear whether these files are intended production source or stray material.</p>
+<p><strong>Required action</strong></p>
+<p>Classify each file as intended, obsolete, or misplaced. Repair intended source; remove or exclude obsolete source only through an explicit reviewed change. Do not add dependencies merely to satisfy stray files, and do not assume these paths are active production routes without registration evidence.</p>
+<h3 id="p0-04-migration-journal-and-snapshot-integrity-fail" tabindex="-1"><span class="badge p0">P0</span>P0-04 — Migration journal and snapshot integrity fail</h3>
+<p><strong>Evidence</strong></p>
+<p><code>npm run check-migrations</code> in <code>server/</code> failed with 11 SQL files lacking journal entries, including:</p>
+<ul>
+<li><code>0013_money_and_quantity_invariants.sql</code></li>
+<li><code>0014_emerging_nextgen_workflow.sql</code></li>
+<li><code>0014_emerging_tech.sql</code></li>
+<li><code>0077_rbac_matrix.sql</code></li>
+<li><code>0078_emerging_technologies.sql</code></li>
+<li><code>0079_next_gen_technologies.sql</code></li>
+<li><code>0080_quality_control.sql</code></li>
+<li><code>0081_workflow_builder.sql</code></li>
+<li><code>0082_rbac_matrix_self_deny.sql</code></li>
+<li><code>0083_external_deny_new_tables.sql</code></li>
+<li><code>0084_push_user_fk_restrict.sql</code></li>
+</ul>
+<p>The checker also reports that <code>meta/0103_snapshot.json</code> and <code>meta/0001_snapshot.json</code> both descend from the same predecessor, indicating a migration collision.</p>
+<p><strong>Impact</strong></p>
+<p>Unjournaled migrations will not be applied by the normal migration path. A snapshot collision makes schema lineage ambiguous. Together these can produce environment drift and failed or inconsistent deployments.</p>
+<p><strong>Required action</strong></p>
+<p>Reconcile against authoritative migration history and deployed databases. Decide whether each SQL file is real history, superseded work, or an accidental artifact; repair journal/snapshot lineage without renumbering already-applied history casually. Validate from empty and upgraded databases before deployment.</p>
+<h3 id="p0-05-mock-persistence-contradicts-the-repository-s-explicit-refusal-contract" tabindex="-1"><span class="badge p0">P0</span>P0-05 — Mock persistence contradicts the repository’s explicit refusal contract</h3>
+<p><strong>Evidence</strong></p>
+<p><code>app/src/data/http/repository.test.ts</code> expects mock create/update/delete operations to reject with an unsupported <code>RepositoryError</code>. Instead, invoice creation resolved with a persisted-looking object. The companion test expecting <code>RepositoryError</code> also failed.</p>
+<p><strong>Impact</strong></p>
+<p>This is more than a snapshot mismatch: the observed behavior directly contradicts the project rule against pretending to save. In a misconfigured or fallback environment, users could believe data was durably stored when it was not.</p>
+<p><strong>Required action</strong></p>
+<p>Trace every path that selects the mock repository, restore explicit unsupported-operation refusal, and add a test proving production configuration cannot silently select mock persistence. Treat any existing fake-save behavior as a release blocker even if the UI appears to work.</p>
+<h2 id="p1-high-priority-security-and-assurance-findings" tabindex="-1"><span class="badge p1">P1</span>P1 — High-priority security and assurance findings</h2>
+<h3 id="p1-01-authorization-policy-reads-can-fail-open-to-broader-defaults" tabindex="-1"><span class="badge p1">P1</span>P1-01 — Authorization policy reads can fail open to broader defaults</h3>
+<p><strong>Evidence</strong></p>
+<ul>
+<li><code>server/src/security/permission-matrix.ts:60-86</code> catches every matrix-read error and returns static <code>PERMS</code>.</li>
+<li><code>server/src/security/user-access.ts:90-116</code> returns <code>DEFAULT_ACCESS_POLICY</code> on policy-read failure.</li>
+<li><code>server/src/security/user-access.ts:119-149</code> returns an empty grant set when user grants cannot be read.</li>
+</ul>
+<p><strong>Risk scenario</strong></p>
+<p>Under <code>role</code> or <code>role_user</code>, a tenant may have restrictive database overrides. If the matrix or policy read fails, the code can revert to shipped role defaults. Empty user grants are not universally safe: under the role-based model, role access remains available. A transient database/RLS problem can therefore weaken tenant-specific restrictions rather than deny the request.</p>
+<p><strong>Required action</strong></p>
+<p>Fail closed for authorization-policy read errors, or document and approve a narrowly scoped alternative with explicit security monitoring. Distinguish “no row exists” from “read failed.” Add fault-injection tests for restrictive tenant matrices, user overrides, corrupt policy rows, connection errors, and cache misses. Emit security telemetry; do not silently normalize infrastructure failure into an authorization decision.</p>
+<h3 id="p1-02-suspended-tenants-retain-existing-access-until-token-expiry" tabindex="-1"><span class="badge p1">P1</span>P1-02 — Suspended tenants retain existing access until token expiry</h3>
+<p><strong>Evidence</strong></p>
+<p><code>server/src/app.ts:600-603</code> explicitly states that <code>organizations.status</code> is not read and that a suspended tenant’s live access tokens remain valid until expiry. The adjacent account-expiry check is intentionally uncached and fails loudly, but it only checks user expiry.</p>
+<p><strong>Impact</strong></p>
+<p>Administrative suspension does not immediately stop already-authenticated activity. The exposure window is bounded by access-token TTL, but that may still be unacceptable for a multi-tenant operations system.</p>
+<p><strong>Required action</strong></p>
+<p>Prefer immediate session/token revocation on suspension, backed by org-status checks or a tenant session-version claim validated on each request. Add tests for suspension with existing access tokens, refresh attempts, role switching, and reactivation. If the current behavior is intentionally retained, record the accepted risk, maximum TTL, and compensating control explicitly.</p>
+<h3 id="p1-03-potential-credentials-remain-in-documentation-and-require-rotation-history-review" tabindex="-1"><span class="badge p1">P1</span>P1-03 — Potential credentials remain in documentation and require rotation/history review</h3>
+<p><strong>Evidence</strong></p>
+<p>The static scan recorded locations only, not values:</p>
+<ul>
+<li>Stripe-live-key pattern: <code>docs/_WRITING/02_full_topics/10_integrations.md:265</code>.</li>
+<li>Private-key block: <code>docs/_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md:442</code>.</li>
+</ul>
+<p>The checked-in release-gate artifact generated on 2026-10-27 independently records the same two locations and says its scan covered the working tree, not Git history.</p>
+<p><strong>Impact</strong></p>
+<p>These are high-confidence patterns, not proof that credentials are live. If genuine, deletion from the latest file is insufficient because repository history may retain them.</p>
+<p><strong>Required action</strong></p>
+<p>Verify ownership and validity without exposing values; revoke/rotate if real or uncertain; replace with documented placeholders; scan full Git history with an approved secret scanner; and record completion evidence. Do not print the matched material into reports or chat.</p>
+<h3 id="p1-04-production-dependency-advisories-need-remediation" tabindex="-1"><span class="badge p1">P1</span>P1-04 — Production dependency advisories need remediation</h3>
+<p>Current direct <code>npm audit --json</code> results:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th style="text-align:right">Low</th>
+<th style="text-align:right">Moderate</th>
+<th style="text-align:right">High</th>
+<th style="text-align:right">Critical</th>
+<th style="text-align:right">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code></td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">17</td>
+</tr>
+<tr>
+<td><code>packages/contract/</code></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notable findings:</p>
+<ul>
+<li>Direct production <code>zod</code> high-severity advisories affect all three packages.</li>
+<li>App high findings include direct development dependency <code>vite</code> and transitive <code>undici</code>.</li>
+<li>Server high findings include direct <code>zod</code>, transitive <code>vite</code>, and a high chain involving <code>@anthropic-ai/sdk</code> through Zod.</li>
+<li>Direct production moderate findings include Fastify and Nodemailer chains.</li>
+<li>The first app audit attempt failed with <code>ECONNRESET</code>; a later retry succeeded.</li>
+</ul>
+<p><strong>Impact</strong></p>
+<p>Advisories are not proof of exploitability, but direct production parsing, header handling, and email paths deserve priority over development-only tooling.</p>
+<p><strong>Required action</strong></p>
+<p>Upgrade within the project’s dependency constraints through reviewed lockfile changes, inspect each advisory’s reachable path, and prioritize runtime Zod and server chains. Rerun typechecks and all tests after upgrades. Do not report a clean security posture merely because critical count is zero.</p>
+<h3 id="p1-05-backend-test-status-is-inconclusive" tabindex="-1"><span class="badge p1">P1</span>P1-05 — Backend test status is inconclusive</h3>
+<p><strong>Evidence</strong></p>
+<p><code>npm test</code> in <code>server/</code> reached the 300-second limit without a final Vitest summary. The log shows extensive live HTTP activity and many successful test cases, but successful individual lines cannot establish suite-wide success. Worker-termination timeouts also appear.</p>
+<p><strong>Impact</strong></p>
+<p>Tenant isolation, financial invariants, authorization, and other backend behavior remain unverified as a complete suite for this tree.</p>
+<p><strong>Required action</strong></p>
+<p>Run the suite in the intended Node/PostgreSQL environment with a bounded but sufficient timeout, retain machine-readable results, and investigate worker teardown separately from test assertions. Do not convert “many requests returned 200” into a pass claim.</p>
+<h3 id="p1-06-arabic-completeness-and-ux-state-gates-regressed" tabindex="-1"><span class="badge p1">P1</span>P1-06 — Arabic completeness and UX state gates regressed</h3>
+<p><strong>Evidence</strong></p>
+<ul>
+<li><code>check-i18n</code>: <strong>61 missing Arabic literal keys</strong> and <strong>9 untranslated literal text props</strong>; 6,623 of 6,684 unique literal keys covered.</li>
+<li>The checker scanned 861 source files and 11,051 literal <code>t()</code> sites; 1,891 dynamic sites were skipped because they are not statically checkable.</li>
+<li><code>check-ux</code>: one data-backed screen lacks a loading state and one lacks an error state, both above zero baselines.</li>
+<li><code>check-no-fake</code>: two <code>PendingScreen</code> source markers in <code>src/routes/SpecScreenResolver.tsx</code>, above a zero baseline.</li>
+</ul>
+<p><strong>Impact</strong></p>
+<p>Arabic users will see English fallback in named areas; data-backed screens can present incomplete state handling; pending-screen routing conflicts with the repository’s no-placeholder policy.</p>
+<p><strong>Required action</strong></p>
+<p>Restore translations and translated props, add explicit loading/error states, and replace the pending route with a real registered destination or an honest unsupported state as appropriate. Re-run both static and browser-based Arabic/RTL checks because dynamic keys are outside static coverage.</p>
+<h3 id="p1-07-rls-structural-coverage-is-broad-but-its-audit-is-red-and-behavior-is-under-observed" tabindex="-1"><span class="badge p1">P1</span>P1-07 — RLS structural coverage is broad, but its audit is red and behavior is under-observed</h3>
+<p><strong>Evidence</strong></p>
+<p><code>npm run audit:rls-coverage</code> reports <strong>190 tenant-owned tables, 190 covered, 0 failing</strong>, yet exits failed because of a stale org-predicate exception for <code>impersonation_sessions</code>. It also reports <strong>115 tables with no rows to observe</strong>.</p>
+<p><strong>Impact</strong></p>
+<p>The stale exception is a maintenance failure rather than evidence of an uncovered tenant table. However, structural coverage and zero failing predicates do not prove runtime isolation for tables with no observed rows.</p>
+<p><strong>Required action</strong></p>
+<p>Refresh the exception only after confirming the table/policy state, then add behavioral cross-tenant tests for empty and populated tables, especially security-sensitive and newly added entities. Preserve the distinction between schema coverage and adversarial isolation proof.</p>
+<h2 id="p2-structural-documentation-and-maintainability-risks" tabindex="-1"><span class="badge p2">P2</span>P2 — Structural, documentation, and maintainability risks</h2>
+<h3 id="p2-01-checked-in-gap-reports-identify-material-model-and-test-completeness-debt" tabindex="-1"><span class="badge p2">P2</span>P2-01 — Checked-in gap reports identify material model and test-completeness debt</h3>
+<p>The following are <strong>figures from <code>docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md</code>, generated 2026-10-27</strong>, not fresh measurements from this audit:</p>
+<ul>
+<li>0 documents marked VERIFIED.</li>
+<li>416 of 727 documented relationships are convention-only rather than FK-backed.</li>
+<li>41 of 100 lifecycles lack a declared transition table.</li>
+<li>172 of 1,426 endpoints have no matched test by the report’s path/method matching.</li>
+<li>129 of 441 screens are not wired to the live API, although the report classifies them as content-only, reference-only, or external-service-dependent rather than mock-only product screens.</li>
+<li>Four of nine canonical registers were at least three days behind the newest register at generation time.</li>
+</ul>
+<p><strong>Assessment</strong></p>
+<p>These are not automatically defects. Missing FKs and lifecycle tables may reflect architectural choices, and endpoint matching can over-report. They are nevertheless high-value review queues requiring explicit ownership and risk disposition.</p>
+<h3 id="p2-02-large-central-modules-increase-change-collision-and-review-risk" tabindex="-1"><span class="badge p2">P2</span>P2-02 — Large central modules increase change collision and review risk</h3>
+<p>Notable active-source files:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th style="text-align:right">Lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server/src/db/schema.ts</code></td>
+<td style="text-align:right">8,406</td>
+</tr>
+<tr>
+<td><code>server/src/registry.ts</code></td>
+<td style="text-align:right">3,858</td>
+</tr>
+<tr>
+<td><code>server/src/auth/service.ts</code></td>
+<td style="text-align:right">3,265</td>
+</tr>
+<tr>
+<td><code>server/src/routes/invoices.ts</code></td>
+<td style="text-align:right">2,449</td>
+</tr>
+<tr>
+<td><code>server/src/writers.ts</code></td>
+<td style="text-align:right">2,224</td>
+</tr>
+<tr>
+<td><code>server/src/app.ts</code></td>
+<td style="text-align:right">1,322</td>
+</tr>
+</tbody>
+</table></div>
+<p>Generated dictionaries and XSD resources are larger still, but should not be treated as hand-written complexity.</p>
+<p><strong>Required action</strong></p>
+<p>Stabilize and test the current baseline first. Then split schema/registry/auth/writer modules along existing domain boundaries, preserving public contracts and avoiding a large-bang rewrite.</p>
+<h3 id="p2-03-static-hygiene-indicators-need-triage-not-blind-cleanup" tabindex="-1"><span class="badge p2">P2</span>P2-03 — Static hygiene indicators need triage, not blind cleanup</h3>
+<p>The active-source scan found:</p>
+<ul>
+<li>37 TODO/FIXME-like markers.</li>
+<li>15 explicit <code>any</code> occurrences.</li>
+<li>0 <code>@ts-ignore</code> occurrences.</li>
+<li>0 dangerous HTML assignment patterns.</li>
+<li>0 dynamic-code constructs.</li>
+<li>0 <code>console.log</code> occurrences in active source.</li>
+</ul>
+<p>These are pattern counts, not confirmed defects. Review security- and finance-adjacent markers first; retain generated content where the marker is data rather than an unfinished implementation note.</p>
+<h3 id="p2-04-root-clutter-and-historical-material-obscure-ownership" tabindex="-1"><span class="badge p2">P2</span>P2-04 — Root clutter and historical material obscure ownership</h3>
+<ul>
+<li>28 zero-byte, shell-fragment-like root files were found, including names such as <code>!keys.has(k))</code>, <code>(x.flags</code>, <code>console.log('FAIL</code>, <code>typeof</code>, <code>void</code>, and <code>{const</code>.</li>
+<li>Earlier local artifact measurement found approximately 4.84 GB under <code>.fleet-worktrees</code>, 1.27 GB under <code>.git</code>, and several large nested <code>node_modules</code> directories. These measurements were not refreshed and are indicative only.</li>
+<li><code>legacy/</code>, <code>_ARCHIVE/</code>, historical writing trees, and multiple marketing/site trees share the repository with production source.</li>
+</ul>
+<p><strong>Required action</strong></p>
+<p>Classify before deletion, remove accidental shell fragments through reviewed changes, isolate legacy/reference material, and establish safe local-artifact cleanup guidance. Never use an unscoped <code>git clean</code> on this working tree.</p>
+<h3 id="p2-05-existing-release-artifacts-already-rejected-certification-but-are-stale" tabindex="-1"><span class="badge p2">P2</span>P2-05 — Existing release artifacts already rejected certification, but are stale</h3>
+<p><code>project-control/RELEASE_GATES.json</code>, generated 2026-10-27, says <code>certifiable: false</code> with <strong>4 PASS, 3 FAIL, and 7 UNCHECKABLE</strong>. Several current checks are now additionally broken, while other conditions may have changed.</p>
+<p>Use the artifact as evidence that certification was already withheld, not as a current replacement for rerunning gates. Its dependency counts and test provenance are historical.</p>
+<hr/>
+<h2 id="5-validation-results" tabindex="-1">5. Validation results</h2>
+<h3 id="core-packages" tabindex="-1">Core packages</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Working directory</th>
+<th>Command</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code></td>
+<td><code>npm run typecheck</code></td>
+<td><strong>FAIL — 197 TypeScript error occurrences</strong></td>
+<td><code>app-typecheck.log</code></td>
+</tr>
+<tr>
+<td><code>app/</code></td>
+<td><code>npm test</code></td>
+<td><strong>FAIL — 49 failed / 5,985 passed tests, 1 expected fail; command later hit execution limit during worker teardown</strong></td>
+<td><code>app-tests.log</code></td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td><code>npm run typecheck</code></td>
+<td><strong>FAIL — 12 errors</strong></td>
+<td><code>server-typecheck.log</code></td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td><code>npm test</code></td>
+<td><strong>INCONCLUSIVE — no final summary before execution limit</strong></td>
+<td><code>server-tests.log</code></td>
+</tr>
+<tr>
+<td><code>packages/contract/</code></td>
+<td><code>npm run typecheck</code></td>
+<td><strong>PASS</strong></td>
+<td><code>contract-typecheck.log</code></td>
+</tr>
+<tr>
+<td><code>packages/contract/</code></td>
+<td><code>npm test</code></td>
+<td><strong>PASS — 3 files, 34/34 tests</strong></td>
+<td><code>contract-tests.log</code></td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td><code>npm run check-migrations</code></td>
+<td><strong>FAIL — 11 unjournaled SQL files and snapshot predecessor collision</strong></td>
+<td><code>check-migrations.log</code></td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td><code>npm run audit:rls-coverage</code></td>
+<td><strong>FAIL — stale exception despite 190/190 structural coverage</strong></td>
+<td><code>rls-coverage.log</code></td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>node tools/docs/check.mjs</code></td>
+<td><strong>FAIL — missing <code>tools/docs/lib/structure.mjs</code></strong></td>
+<td><code>docs-check.log</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>All logs in the evidence table are under <code>outputs/full-repo-audit/</code>.</p>
+<h3 id="frontend-static-gates" tabindex="-1">Frontend static gates</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Result</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check-no-fake</code></td>
+<td><strong>FAIL</strong></td>
+<td>2 pending-screen markers over zero baseline.</td>
+</tr>
+<tr>
+<td><code>check-tokens</code></td>
+<td><strong>PASS</strong></td>
+<td>0 forbidden, 0 drift, 3 inline token literals.</td>
+</tr>
+<tr>
+<td><code>check-ux</code></td>
+<td><strong>FAIL</strong></td>
+<td>1 missing loading state and 1 missing error state over zero baselines.</td>
+</tr>
+<tr>
+<td><code>check-i18n</code></td>
+<td><strong>FAIL</strong></td>
+<td>61 missing Arabic literal keys; 9 literal text props untranslated.</td>
+</tr>
+<tr>
+<td><code>check-a11y</code></td>
+<td><strong>PASS</strong></td>
+<td>Zero static findings.</td>
+</tr>
+<tr>
+<td><code>lint:a11y</code></td>
+<td><strong>PASS</strong></td>
+<td>Every checked aria-label goes through translation.</td>
+</tr>
+<tr>
+<td><code>lint:css</code></td>
+<td><strong>PASS</strong></td>
+<td>No physical-direction utilities found.</td>
+</tr>
+<tr>
+<td><code>check-headers</code></td>
+<td><strong>PASS</strong></td>
+<td>8 headers synchronized across 4 configurations.</td>
+</tr>
+<tr>
+<td><code>check-permissions</code></td>
+<td><strong>PASS</strong></td>
+<td>Permissions-policy check passed.</td>
+</tr>
+<tr>
+<td><code>check-icons</code></td>
+<td><strong>PASS</strong></td>
+<td>Icon check passed.</td>
+</tr>
+<tr>
+<td><code>check-native</code></td>
+<td><strong>PASS with declared gaps</strong></td>
+<td>Android/iOS/deep-link/plugin claims checked; 4 gaps still uninstalled.</td>
+</tr>
+<tr>
+<td><code>check-store</code></td>
+<td><strong>PASS</strong></td>
+<td>Store metadata check passed.</td>
+</tr>
+<tr>
+<td><code>check-claims</code></td>
+<td><strong>PASS</strong></td>
+<td>0 violations across 77 public files; roles=14, modules=38.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dependency-audit-execution" tabindex="-1">Dependency audit execution</h3>
+<p>The repository’s CI audit wrapper could not run because its module is absent. Direct <code>npm audit --json</code> was therefore run in each package. App’s first request failed with <code>ECONNRESET</code>; one later retry succeeded. Results are recorded in the dependency finding and saved JSON files.</p>
+<hr/>
+<h2 id="6-strengths-worth-preserving" tabindex="-1">6. Strengths worth preserving</h2>
+<ol>
+<li><strong>Authentication is default-on.</strong> Public paths are explicit rather than making the whole API public by default.</li>
+<li><strong>Tenant isolation has a real database boundary.</strong> Tenant context is applied in transactions and PostgreSQL RLS is the primary isolation mechanism rather than relying solely on UI filtering.</li>
+<li><strong>Production configuration validation is substantive.</strong> Secrets, proxy trust, public URLs, and encryption keys receive validation rather than silent insecure defaults.</li>
+<li><strong>External/government integrations refuse honestly.</strong> Unconfigured integrations return explicit not-configured behavior rather than fabricated verification or payment success.</li>
+<li><strong>Shared contracts are real and currently test-green.</strong> The contract package passed typecheck and all 34 executed tests.</li>
+<li><strong>Authorization, audit, migration, and release infrastructure are extensive.</strong> The problem is not absence of controls; it is consistency, failure semantics, and current evidence.</li>
+<li><strong>Frontend quality controls are broad.</strong> Token discipline, logical CSS, static accessibility, translated aria-labels, security headers, permissions policy, icons, native claims, store metadata, and verified public claims all have executable gates.</li>
+<li><strong>Documentation acknowledges uncertainty.</strong> The documentation gap report deliberately avoids marking generated documents as verified and distinguishes architectural gaps from confirmed bugs.</li>
+<li><strong>Static source indicators are comparatively clean in several categories.</strong> No <code>@ts-ignore</code>, dangerous HTML assignment, dynamic-code construct, or active-source <code>console.log</code> patterns were found by the scan.</li>
+</ol>
+<p>These strengths justify remediation rather than replacement. A rewrite would risk discarding the project’s most valuable controls.</p>
+<hr/>
+<h2 id="7-module-classifications-and-verdicts" tabindex="-1">7. Module classifications and verdicts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Classification</th>
+<th>Verdict</th>
+<th>Recommended treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code></td>
+<td><strong>Core Asset</strong></td>
+<td><strong>Stabilize</strong></td>
+<td>Restore one coherent component/repository generation, repair tests and localization, then run browser and native workflows.</td>
+</tr>
+<tr>
+<td><code>server/</code></td>
+<td><strong>Core Asset</strong></td>
+<td><strong>Stabilize</strong></td>
+<td>Repair compilation and migrations, complete the full suite, and resolve authorization/suspension semantics before release.</td>
+</tr>
+<tr>
+<td><code>packages/contract/</code></td>
+<td><strong>Core Asset</strong></td>
+<td><strong>Preserve and validate continuously</strong></td>
+<td>Current isolated checks pass; keep as the shared source of truth and address its Zod advisory.</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td><strong>Core Infrastructure</strong></td>
+<td><strong>Restore</strong></td>
+<td>Recover only tooling required by CI/docs/release gates and prove each referenced entry point exists.</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td><strong>Mixed Asset</strong></td>
+<td><strong>Extract &amp; Merge</strong></td>
+<td>Separate canonical generated documentation from authored guidance, history, and writing scratch space; repair generators before trusting rollups.</td>
+</tr>
+<tr>
+<td><code>project-control/</code></td>
+<td><strong>Governance Asset</strong></td>
+<td><strong>Refresh and reconcile</strong></td>
+<td>Regenerate from one clean checkout; do not treat old PASS records as current.</td>
+</tr>
+<tr>
+<td><code>project/</code></td>
+<td><strong>Reference / Design Asset</strong></td>
+<td><strong>Separate from runtime ownership</strong></td>
+<td>Preserve useful source material without presenting it as production implementation.</td>
+</tr>
+<tr>
+<td><code>legacy/</code></td>
+<td><strong>Legacy Asset</strong></td>
+<td><strong>Deprecate / isolate</strong></td>
+<td>Exclude from production build and active search/navigation; retain only under an explicit archival policy.</td>
+</tr>
+<tr>
+<td><code>_ARCHIVE/</code></td>
+<td><strong>Archive</strong></td>
+<td><strong>Isolate</strong></td>
+<td>Keep outside active build, release, and generated-documentation inputs.</td>
+</tr>
+<tr>
+<td><code>marketing/</code>, <code>brand-completion/</code></td>
+<td><strong>Content / Brand Assets</strong></td>
+<td><strong>Extract &amp; Merge / separate ownership</strong></td>
+<td>Use dedicated content pipelines and avoid coupling brand production history to application release readiness.</td>
+</tr>
+<tr>
+<td><code>site/</code>, <code>sites/</code></td>
+<td><strong>Web Properties</strong></td>
+<td><strong>Classify and own separately</strong></td>
+<td>Identify canonical deployable properties and archive duplicates or prototypes.</td>
+</tr>
+<tr>
+<td>Root shell fragments and scratch files</td>
+<td><strong>Non-asset / accidental artifacts</strong></td>
+<td><strong>Deprecate / clean safely</strong></td>
+<td>Review and remove through an explicit change; do not bulk-clean unrelated untracked work.</td>
+</tr>
+<tr>
+<td>Local worktrees and nested dependencies</td>
+<td><strong>Local artifacts</strong></td>
+<td><strong>Clean safely, outside source review</strong></td>
+<td>Reclaim space only after confirming no unmerged work or required installation state is lost.</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="8-staged-remediation-plan" tabindex="-1">8. Staged remediation plan</h2>
+<h3 id="stage-0-preserve-and-define-the-baseline" tabindex="-1">Stage 0 — Preserve and define the baseline</h3>
+<p><strong>Owner:</strong> repository orchestrator / maintainer<br/>
+<strong>Exit criteria</strong></p>
+<ul>
+<li>Current uncommitted work is preserved with an agreed recovery method.</li>
+<li>One authoritative branch/commit/worktree is named for release repair.</li>
+<li>Intended deletions are distinguished from accidental or generated deletions.</li>
+<li>No release claim refers to a different commit’s test evidence.</li>
+</ul>
+<h3 id="stage-1-restore-executable-engineering-controls" tabindex="-1">Stage 1 — Restore executable engineering controls</h3>
+<p><strong>Owner:</strong> tooling + backend + frontend leads<br/>
+<strong>Order</strong></p>
+<ol>
+<li>Restore required <code>tools/ci</code> and <code>tools/docs</code> dependencies referenced by CI.</li>
+<li>Reconcile migration journals and snapshots; validate fresh and upgraded databases.</li>
+<li>Repair server typecheck by classifying stray/legacy files and fixing intended source.</li>
+<li>Repair app typecheck by shared contract clusters rather than isolated suppression.</li>
+<li>Fix mock-persistence and repository parity failures.</li>
+<li>Complete frontend and backend suites with retained summaries and controlled worker teardown.</li>
+</ol>
+<p><strong>Exit criteria</strong></p>
+<ul>
+<li>App, server, and contract typechecks pass.</li>
+<li>App and server tests complete with zero unexpected failures.</li>
+<li>Migration checks pass from clean lineage and upgrade fixtures.</li>
+<li>Docs and CI wrappers execute successfully from the same checkout.</li>
+</ul>
+<h3 id="stage-2-close-high-priority-security-exposure" tabindex="-1">Stage 2 — Close high-priority security exposure</h3>
+<p><strong>Owner:</strong> security + backend lead<br/>
+<strong>Exit criteria</strong></p>
+<ul>
+<li>Authorization policy read failures have tested, approved fail-safe behavior.</li>
+<li>Tenant suspension has tested revocation or a formally accepted bounded-risk design.</li>
+<li>Potential credentials are verified, rotated where necessary, and Git history is scanned.</li>
+<li>Production dependency advisories are remediated or individually justified with reachability evidence.</li>
+<li>RLS audit passes and behavioral cross-tenant tests cover populated high-risk tables.</li>
+</ul>
+<h3 id="stage-3-restore-product-and-release-evidence" tabindex="-1">Stage 3 — Restore product and release evidence</h3>
+<p><strong>Owner:</strong> frontend + QA + documentation leads<br/>
+<strong>Exit criteria</strong></p>
+<ul>
+<li>Arabic static checks pass; dynamic/localized flows receive browser verification.</li>
+<li>UX loading/error ratchets and no-fake gate pass.</li>
+<li>Endpoint/test, FK, and lifecycle gaps are triaged with explicit disposition.</li>
+<li>Desktop, mobile, tablet, Arabic/RTL, golden-path, backup/restore, and release-gate evidence is regenerated for the exact release commit.</li>
+<li>External integration readiness remains honestly marked where real provider access is unavailable.</li>
+</ul>
+<h3 id="stage-4-reduce-structural-drag" tabindex="-1">Stage 4 — Reduce structural drag</h3>
+<p><strong>Owner:</strong> architecture + repository maintainers<br/>
+<strong>Exit criteria</strong></p>
+<ul>
+<li>Generated, canonical, historical, and legacy content have distinct ownership and locations.</li>
+<li>Giant hand-written modules are split incrementally without contract drift.</li>
+<li>Root fragments and obsolete artifacts are removed safely.</li>
+<li>Repository status documents are generated from current evidence and cannot be mistaken for human verification.</li>
+</ul>
+<hr/>
+<h2 id="9-release-re-entry-checklist" tabindex="-1">9. Release re-entry checklist</h2>
+<p>Do not reconsider certification until all of the following are true for one clean, named commit:</p>
+<ul>
+<li>[ ] Working tree is clean or all remaining differences are intentionally included in the release commit.</li>
+<li>[ ] App, server, and contract typechecks pass.</li>
+<li>[ ] App and server suites finish and pass without unexpected failures.</li>
+<li>[ ] Migration journal/snapshot checks pass; fresh install and upgrade paths are tested.</li>
+<li>[ ] CI workflow and documentation checks execute with all referenced modules present.</li>
+<li>[ ] Authorization failure semantics and tenant suspension behavior are tested and approved.</li>
+<li>[ ] RLS structural and behavioral checks pass.</li>
+<li>[ ] Secret verification/rotation and history scan are recorded.</li>
+<li>[ ] Production dependency advisories are remediated or formally dispositioned.</li>
+<li>[ ] i18n, UX, no-fake, accessibility, CSS, headers, native, store, and claims gates pass.</li>
+<li>[ ] Browser/E2E and golden-path evidence belongs to the release commit.</li>
+<li>[ ] Backup/restore evidence is current enough for the release policy and clearly distinguishes drill from production restorability.</li>
+<li>[ ] A human reviews legal, government, payment, market, and financial claims that code tests cannot certify.</li>
+</ul>
+<hr/>
+<h2 id="10-limitations-and-non-claims" tabindex="-1">10. Limitations and non-claims</h2>
+<ul>
+<li>The server suite did not complete; no overall backend pass/fail count is claimed.</li>
+<li>No browser/E2E, native-device, penetration, load, or production deployment validation was performed in this continuation.</li>
+<li>No live government or payment endpoint was called, and no external integration was certified.</li>
+<li>Static pattern scans are indicators, not exhaustive SAST or proof of exploitability.</li>
+<li>The secret scan intentionally preserved locations only. No matched secret value is reproduced in this report.</li>
+<li>Historical documentation metrics are labelled with their 2026-10-27 generation date and are not presented as fresh counts.</li>
+<li>Initial disk-usage and tracked-inventory measurements were not fully refreshed after the refresh timeout.</li>
+<li>Node 24 was used while <code>.nvmrc</code> specifies Node 22; results should be reproduced in the project-standard runtime.</li>
+<li>The RLS audit regenerated <code>docs/salis/RLS_COVERAGE.json</code> as part of its normal command behavior. That generated-file modification was left in the working tree and was not silently reverted.</li>
+<li>No product source was intentionally edited, no dependencies were added, and no Git staging, commit, reset, clean, or push operation was performed.</li>
+</ul>
+<hr/>
+<h2 id="11-evidence-index" tabindex="-1">11. Evidence index</h2><details class="evidence-details"><summary>Show evidence files and source locations</summary>
+<p>Primary generated evidence is in <code>outputs/full-repo-audit/</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inventory.json</code></td>
+<td>Initial tracked-file and repository inventory snapshot.</td>
+</tr>
+<tr>
+<td><code>static-scan.json</code></td>
+<td>Active-source counts, largest files, pattern locations, and secret locations without values.</td>
+</tr>
+<tr>
+<td><code>app-typecheck.log</code></td>
+<td>Frontend compiler output.</td>
+</tr>
+<tr>
+<td><code>app-tests.log</code></td>
+<td>Frontend test failures, final summary, and worker-termination messages.</td>
+</tr>
+<tr>
+<td><code>server-typecheck.log</code></td>
+<td>Backend compiler output.</td>
+</tr>
+<tr>
+<td><code>server-tests.log</code></td>
+<td>Partial backend test activity; no final summary.</td>
+</tr>
+<tr>
+<td><code>contract-typecheck.log</code>, <code>contract-tests.log</code></td>
+<td>Passing contract checks.</td>
+</tr>
+<tr>
+<td><code>check-migrations.log</code></td>
+<td>Migration journal and snapshot errors.</td>
+</tr>
+<tr>
+<td><code>rls-coverage.log</code></td>
+<td>RLS coverage summary and stale exception.</td>
+</tr>
+<tr>
+<td><code>check-*.log</code>, <code>lint-*.log</code></td>
+<td>Frontend static gate output.</td>
+</tr>
+<tr>
+<td><code>npm-audit-*.json</code>, <code>npm-audit-*.stderr</code></td>
+<td>Dependency advisory results and transport errors.</td>
+</tr>
+<tr>
+<td><code>docs-check.log</code></td>
+<td>Missing documentation tooling error.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Key source/reference evidence:</p>
+<ul>
+<li><code>server/src/security/permission-matrix.ts:60-86</code></li>
+<li><code>server/src/security/user-access.ts:90-149</code></li>
+<li><code>server/src/app.ts:580-619</code></li>
+<li><code>app/src/data/http/repository.test.ts:154-168</code></li>
+<li><code>docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md</code></li>
+<li><code>project-control/RELEASE_GATES.json</code></li>
+<li><code>.github/workflows/ci.yml</code></li>
+</ul>
+<hr/>
+</details><h2 id="final-conclusion" tabindex="-1">Final conclusion</h2>
+<p>SALIS AUTO is a substantial core asset with strong intended controls, not a disposable prototype. The correct strategy is disciplined stabilization: preserve the work, restore one coherent source generation, make security failure behavior safe, and regenerate all release evidence from a clean commit.</p>
+<p>Until then, the accurate status is <strong>not release-ready and not certifiable</strong>. Passing individual controls and the large number of successful tests are valuable, but they do not offset failed compilation, migration inconsistency, missing CI dependencies, incomplete backend verification, and unresolved high-priority security decisions.</p>
+</article></main>
+</div>
+<a class="back-top" href="#" aria-label="Back to top">↑</a>
+<script>
+const progress = document.querySelector('.progress');
+const links = [...document.querySelectorAll('.sidebar nav a')];
+const headings = links.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+function update() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.width = `${max > 0 ? Math.min(100, scrollY / max * 100) : 0}%`;
+  let current = headings[0];
+  for (const heading of headings) if (heading.getBoundingClientRect().top < 150) current = heading;
+  links.forEach(link => link.classList.toggle('active', current && link.hash === `#${current.id}`));
+}
+addEventListener('scroll', update, { passive: true });
+addEventListener('resize', update);
+update();
+</script>
+</body>
+</html>
