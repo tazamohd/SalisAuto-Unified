@@ -16,17 +16,18 @@ import { MAX_PAGE_SIZE, RepositoryError, useCollection, useUpdate } from '@/data
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { bestQuotation } from '../PartsQuotes'
 import { rowId } from '../../registry/writes'
-import type { Member, Quotation } from './bits'
+import type { Member, NetworkRequest, Quotation } from './bits'
 import {
   QuoteCard,
   ReplyCount,
   SelectedQuote,
   SortTabs,
+  bestQuotation,
   daysUntil,
   groupByRequest,
   quoteTags,
+  quoteTotal,
   sortQuotations,
   type SortKey,
 } from './quotations-parts'
@@ -50,8 +51,11 @@ import { CAN_ACCEPT_LIVE, useNetworkErrors } from './shared'
  *  `/parts-network/quotations` is in `OWNS_MOBILE_CHROME`.
  *
  *  Real, from the quotation, its request and the quoting member: name, city and
- *  rating; unit price × the request's quantity; quantity available; condition;
- *  lead time against the request's needed-by date; warranty; status.
+ *  rating; the price of every request line (migration 0155), with what the
+ *  member has and a short or not-quoted tag per line; the quote total by the
+ *  contract's rule (`partsNetworkQuotationCoverage`: Σ min(requested,
+ *  available) × price over the priced lines); condition; lead time against the
+ *  request's needed-by date; warranty; status.
  *
  *  «Create PO» is the existing Accept & Order: `POST
  *  /parts-network/quotations/:id/accept` rejects the siblings, orders the
@@ -108,17 +112,16 @@ export function PartsNetworkQuotations() {
   const wanted = params.get('request')
   const group = groups.find((g) => g.requestId === wanted || g.request?.code === wanted) ?? groups[0]
   const request = group?.request
-  const qty = request?.qty ?? null
   const quotes = useMemo(() => group?.quotes ?? [], [group])
   const daysLeft = daysUntil(request?.neededBy, new Date())
   const ratingOf = (q: Quotation) => (q.memberId ? (memberById.get(q.memberId)?.rating ?? null) : null)
-  const ordered = sortQuotations(quotes, sort, ratingOf, daysLeft)
-  const tags = quoteTags(quotes)
+  const ordered = sortQuotations(quotes, sort, ratingOf, daysLeft, (q) => quoteTotal(q, request))
+  const tags = quoteTags(quotes, request)
 
   /* The pick is honoured only while it is a pending quote of the request on
-   * screen; otherwise the cheapest pending quote that covers the quantity,
+   * screen; otherwise the cheapest pending quote that covers the request,
    * else the accepted one, so a decided request still shows what it chose. */
-  const best = bestQuotation(quotes, qty ?? 1)
+  const best = bestQuotation(quotes, request)
   const selected =
     quotes.find((q) => rowId(q) === picked && q.status === 'pending') ??
     best ??
@@ -249,7 +252,7 @@ export function PartsNetworkQuotations() {
           {groups.map((g) => (
             <option key={g.requestId} value={g.requestId}>
               {g.request
-                ? `${g.request.code} · ${g.request.partName} × ${g.request.qty} (${g.quotes.length})`
+                ? `${g.request.code} · ${requestLabel(g.request, t)} (${g.quotes.length})`
                 : `${t('Unknown request')} (${g.quotes.length})`}
             </option>
           ))}
@@ -265,7 +268,7 @@ export function PartsNetworkQuotations() {
           <QuoteCard
             key={id}
             quote={q}
-            qty={qty}
+            request={request}
             member={q.memberId ? memberById.get(q.memberId) : undefined}
             daysLeft={daysLeft}
             selected={id === selectedId}
@@ -291,7 +294,7 @@ export function PartsNetworkQuotations() {
     />
   ) : null
 
-  const subtitle = request ? `${request.partName} × ${request.qty}` : t('Compare quotes received from the network')
+  const subtitle = request ? requestLabel(request, t) : t('Compare quotes received from the network')
 
   if (isMobile) {
     return (
@@ -332,11 +335,8 @@ export function PartsNetworkQuotations() {
             primary={
               <div className="flex flex-col gap-2">
                 <span className="flex justify-between gap-3 text-[13px] text-body">
-                  <span>{qty === null ? t('Unit price') : t('Order total')}</span>
-                  <Money
-                    halalas={qty === null ? selected.unitPriceHalalas : selected.unitPriceHalalas * qty}
-                    className="font-semibold text-heading"
-                  />
+                  <span>{t('Order total')}</span>
+                  <Money halalas={quoteTotal(selected, request)} className="font-semibold text-heading" />
                 </span>
                 {acceptButton}
               </div>
@@ -382,7 +382,7 @@ export function PartsNetworkQuotations() {
             {cards(false)}
           </div>
           <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-            <SelectedQuote quote={selected} qty={qty}>
+            <SelectedQuote quote={selected} request={request}>
               {acceptButton || rejectButton ? (
                 <div className="mt-1.5 flex flex-col gap-2">
                   {acceptButton}
@@ -395,4 +395,13 @@ export function PartsNetworkQuotations() {
       )}
     </div>
   )
+}
+
+/** A request as one line of text: «Brake pads × 4» for one part, «Brake pads
+ *  × 4 +2 more» when it carries more lines. Line 1 is the header summary's
+ *  part, so the quantity shown is line 1's, not the summed header `qty`. */
+function requestLabel(request: NetworkRequest, t: (key: string) => string): string {
+  const first = request.lines[0]
+  const head = `${first?.partName ?? request.partName} × ${first?.qty ?? request.qty}`
+  return request.lineCount > 1 ? `${head} ${t('+%n more').replace('%n', String(request.lineCount - 1))}` : head
 }

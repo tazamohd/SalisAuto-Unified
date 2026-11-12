@@ -184,7 +184,15 @@ export const procurement: ProcurementApi | null = API_URL ? createProcurementApi
 export interface PartsNetworkApi {
   acceptQuotation(
     id: string,
-    body?: { qty?: number; expectedAt?: string; notes?: string },
+    /** No money: the order is priced from the quotation's lines. `qty` is for
+     *  a quotation pricing one line; `lines` names quantities per request
+     *  line; neither orders min(requested, available) of every priced line. */
+    body?: {
+      qty?: number
+      lines?: { requestLineId: string; qty: number }[]
+      expectedAt?: string
+      notes?: string
+    },
   ): Promise<{
     quotation: PartsNetworkQuotationRow
     order: PartsNetworkOrderRow

@@ -27,23 +27,17 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
-import { NetworkBadge, type Quotation } from './parts-network/bits'
+import { NetworkBadge, type NetworkRequest, type Quotation } from './parts-network/bits'
+import { bestQuotation, coverageOf, coversRequest, type QuoteCoverage } from './parts-network/quotations-parts'
 import { PartsStageHeader, partsFlowHrefs } from './parts-flow'
-
-/** The pending quotation to preselect: the cheapest that covers the requested
- *  quantity, else the cheapest of all. Ties go to the shorter lead time. */
-export function bestQuotation(quotations: readonly Quotation[], qty: number): Quotation | undefined {
-  const pending = quotations.filter((q) => q.status === 'pending')
-  const byPrice = (a: Quotation, b: Quotation) =>
-    a.unitPriceHalalas - b.unitPriceHalalas || (a.leadTimeDays ?? Infinity) - (b.leadTimeDays ?? Infinity)
-  const covering = pending.filter((q) => q.qtyAvailable >= qty).sort(byPrice)
-  return covering[0] ?? pending.slice().sort(byPrice)[0]
-}
 
 /** 2 · عروض الموردين · Supplier quotes — `PartsQuotes.dc.html`.
  *
- *  The network quotations for one parts request side by side: supplier, unit
- *  price, lead time, condition, warranty. The user picks one and accepts it —
+ *  The network quotations for one parts request side by side: supplier, the
+ *  quote total by the contract's rule (Σ min(requested, available) × price
+ *  over the priced lines — what accepting orders), how many of the request's
+ *  part lines it prices with a short or not-quoted tag, lead time, condition,
+ *  warranty. «Selected» lists the chosen quote's price for every line. The user picks one and accepts it —
  *  the screen's one orange action — which goes to `POST
  *  /parts-network/quotations/:id/accept`: the server rejects the siblings,
  *  moves the request to `ordered` and raises the order in one transaction.
@@ -92,8 +86,14 @@ export function PartsQuotes({
     () => (quotations.data ?? []).filter((q) => q.requestId === requestKey),
     [quotations.data, requestKey],
   )
-  const qty = request.data?.qty ?? 1
-  const best = useMemo(() => bestQuotation(rows, qty), [rows, qty])
+  const requestRow = request.data
+  const best = useMemo(() => bestQuotation(rows, requestRow), [rows, requestRow])
+  const coverage = useMemo(() => {
+    const map = new Map<Quotation, QuoteCoverage | null>()
+    for (const q of rows) map.set(q, coverageOf(q, requestRow))
+    return map
+  }, [rows, requestRow])
+  const totalOf = (q: Quotation) => coverage.get(q)?.totalHalalas ?? q.totalHalalas
   const [picked, setPicked] = useState<string | null>(null)
   const selectedId = picked ?? (best ? rowId(best) ?? null : null)
   const selected = rows.find((q) => rowId(q) === selectedId) ?? null
@@ -101,7 +101,10 @@ export function PartsQuotes({
 
   const mayAccept = can('network', 'a')
   const pending = rows.filter((q) => q.status === 'pending')
-  const lowest = pending.length ? Math.min(...pending.map((q) => q.unitPriceHalalas)) : null
+  /* The lowest total among the open quotes that price every line in full: a
+   * quote leaving a part out is cheaper only because it sells less. */
+  const coveringTotals = pending.filter((q) => coversRequest(coverage.get(q) ?? null)).map(totalOf)
+  const lowest = coveringTotals.length ? Math.min(...coveringTotals) : null
   const fastest = pending
     .map((q) => q.leadTimeDays)
     .filter((days): days is number => days !== null)
@@ -183,28 +186,20 @@ export function PartsQuotes({
       ),
     },
     {
-      header: 'Unit price',
+      header: 'Quote total',
       kind: 'money',
       sortKey: 'price',
-      sortValue: (q) => q.unitPriceHalalas,
+      sortValue: totalOf,
       cell: (q) => (
         <span className="inline-flex flex-col items-end gap-1">
-          <Money halalas={q.unitPriceHalalas} className="font-semibold text-heading" />
-          {q.status === 'pending' && q.unitPriceHalalas === lowest ? (
+          <Money halalas={totalOf(q)} className="font-semibold text-heading" />
+          {q.status === 'pending' && lowest !== null && coversRequest(coverage.get(q) ?? null) && totalOf(q) === lowest ? (
             <StatusChip tone="progress">{t('Lowest price')}</StatusChip>
           ) : null}
         </span>
       ),
     },
-    {
-      header: 'Available',
-      cell: (q) => (
-        <span className="inline-flex items-center gap-2">
-          <span dir="ltr" className="font-mono">{q.qtyAvailable}</span>
-          {q.qtyAvailable < qty ? <StatusChip tone="attention">{t('Short of request')}</StatusChip> : null}
-        </span>
-      ),
-    },
+    { header: 'Part lines', cell: (q) => <CoverageCell coverage={coverage.get(q) ?? null} /> },
     {
       header: 'Lead time',
       sortKey: 'lead',
@@ -219,7 +214,6 @@ export function PartsQuotes({
     { header: 'Status', cell: (q) => <NetworkBadge dictionary="quotationStatus" value={q.status} /> },
   ]
 
-  const requestRow = request.data
   const header = (
     <PartsStageHeader
       stage="Supplier quotes"
@@ -232,6 +226,9 @@ export function PartsQuotes({
           <>
             <MonoId id={requestRow.code} />
             <span className="font-semibold text-heading">{requestRow.partName}</span>
+            {requestRow.lineCount > 1 ? (
+              <span className="text-muted">{t('+%n more').replace('%n', String(requestRow.lineCount - 1))}</span>
+            ) : null}
             {requestRow.partSku ? (
               <MonoId id={requestRow.partSku} to={`/parts/${encodeURIComponent(requestRow.partSku)}`} />
             ) : null}
@@ -292,7 +289,7 @@ export function PartsQuotes({
           label={t('Lowest price')}
           labelEn="Lowest price"
           value={lowest === null ? '—' : <Money halalas={lowest} />}
-          context={t('Per unit, pending quotes')}
+          context={t('Pending quotes covering the whole request')}
         />
         <KpiCard
           label={t('Fastest lead time')}
@@ -340,8 +337,11 @@ export function PartsQuotes({
                       title={q.memberName}
                       trailing={<NetworkBadge dictionary="quotationStatus" value={q.status} />}
                     />
-                    <MobileCardRow label="Unit price">
-                      <Money halalas={q.unitPriceHalalas} />
+                    <MobileCardRow label="Quote total">
+                      <Money halalas={totalOf(q)} />
+                    </MobileCardRow>
+                    <MobileCardRow label="Part lines">
+                      <CoverageCell coverage={coverage.get(q) ?? null} />
                     </MobileCardRow>
                     <MobileCardRow label="Lead time">
                       {q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`}
@@ -359,7 +359,13 @@ export function PartsQuotes({
               </Card>
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col">
-          <SelectedQuote quotation={selected} qty={qty} primary={isMobile ? null : primary} blockedReason={blockedReason} />
+          <SelectedQuote
+            quotation={selected}
+            request={requestRow}
+            coverage={selected ? (coverage.get(selected) ?? null) : null}
+            primary={isMobile ? null : primary}
+            blockedReason={blockedReason}
+          />
         </aside>
       </div>
 
@@ -368,21 +374,42 @@ export function PartsQuotes({
   )
 }
 
+/** How much of the request a quote prices: «2 of 3 lines priced», with a
+ *  short or not-quoted tag when any line is. Unknown without the request. */
+function CoverageCell({ coverage }: { coverage: QuoteCoverage | null }) {
+  const { t } = usePreferences()
+  if (!coverage) return <span className="text-muted">—</span>
+  const priced = coverage.lines.length - coverage.missingLines
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span>
+        {t('%q of %n lines priced').replace('%q', String(priced)).replace('%n', String(coverage.lines.length))}
+      </span>
+      {coverage.shortLines > 0 ? <StatusChip tone="attention">{t('Short of request')}</StatusChip> : null}
+      {coverage.missingLines > 0 ? <StatusChip tone="neutral">{t('Not quoted')}</StatusChip> : null}
+    </span>
+  )
+}
+
 /** «العرض المختار · Selected»: the quotation the orange action will accept,
- *  and what it costs before VAT. VAT and the order total are the server's,
- *  computed when the order is raised, so they are not previewed here. */
+ *  priced line by line, and the order total — min(requested, available) × the
+ *  unit price of every priced line, which is what accepting orders. A network
+ *  order carries no VAT line, so none is previewed here. */
 function SelectedQuote({
   quotation,
-  qty,
+  request,
+  coverage,
   primary,
   blockedReason,
 }: {
   quotation: Quotation | null
-  qty: number
+  request: NetworkRequest | undefined
+  coverage: QuoteCoverage | null
   primary: ReactNode
   blockedReason: string | null
 }) {
   const { t } = usePreferences()
+  const partOf = new Map((request?.lines ?? []).map((line) => [line.id, line.partName]))
   return (
     <Card padded className="flex flex-col gap-4">
       <CardHeader icon="Check" title={<Bilingual en="Selected" inline />} />
@@ -392,19 +419,29 @@ function SelectedQuote({
             <dt className="text-muted">{t('Supplier')}</dt>
             <dd className="m-0 font-semibold text-heading">{quotation.memberName}</dd>
           </div>
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-muted">{t('Unit price')}</dt>
-            <dd className="m-0">
-              <Money halalas={quotation.unitPriceHalalas} /> <span dir="ltr" className="font-mono text-muted">× {qty}</span>
-            </dd>
-          </div>
+          {(coverage?.lines ?? []).map((line) => (
+            <div key={line.requestLineId} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <dt className="text-muted">{partOf.get(line.requestLineId) ?? '—'}</dt>
+              <dd className="m-0 inline-flex flex-wrap items-baseline justify-end gap-1.5">
+                {line.unitPriceHalalas === null ? null : (
+                  <>
+                    <Money halalas={line.unitPriceHalalas} />
+                    <span dir="ltr" className="font-mono text-muted">
+                      × {line.orderableQty}
+                    </span>
+                  </>
+                )}
+                {line.state === 'short' ? <StatusChip tone="attention">{t('Short of request')}</StatusChip> : null}
+                {line.state === 'not_quoted' ? <StatusChip tone="neutral">{t('Not quoted')}</StatusChip> : null}
+              </dd>
+            </div>
+          ))}
           <div className="flex items-baseline justify-between gap-3 border-t border-border pt-2">
-            <dt className="font-semibold text-heading">{t('Subtotal before VAT')}</dt>
+            <dt className="font-semibold text-heading">{t('Order total')}</dt>
             <dd className="m-0">
-              <Money halalas={quotation.unitPriceHalalas * qty} className="font-semibold text-heading" />
+              <Money halalas={coverage?.totalHalalas ?? quotation.totalHalalas} className="font-semibold text-heading" />
             </dd>
           </div>
-          <p className="m-0 text-xs text-muted">{t('VAT 15% is added by the server when the order is raised.')}</p>
         </dl>
       ) : (
         <p className="m-0 text-sm text-muted">{t('Choose a pending quotation to accept.')}</p>

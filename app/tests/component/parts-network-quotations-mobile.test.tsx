@@ -123,4 +123,56 @@ describe('PartsNetworkQuotations — phone', () => {
     expect(screen.getByText(/Available/)).toHaveTextContent('Available 2')
     expect(screen.getByText('Short of request')).toBeInTheDocument()
   })
+
+  it('lists every request line on the phone card, tagging short and unquoted lines', async () => {
+    const request = (await repository.partsNetworkRequests.create({
+      code: 'NRQ-PHONE3',
+      direction: 'outgoing',
+      memberId: null,
+      memberName: null,
+      urgency: 'normal',
+      vehicleInfo: null,
+      jobCode: null,
+      neededBy: null,
+      status: 'quoted',
+      quotationCount: 1,
+      quotedAt: null,
+      orderedAt: null,
+      closedAt: null,
+      notes: null,
+      lines: [
+        { partName: 'Phone Lines Pads', qty: 2 },
+        { partName: 'Phone Lines Shims', qty: 4 },
+        { partName: 'Phone Lines Grease', qty: 1 },
+      ] as PartsNetworkRequestRow['lines'],
+    } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
+    const [pads, shims] = request.lines.map((l) => l.id)
+    await repository.partsNetworkQuotations.create({
+      code: 'NQT-PHONE3',
+      requestId: request._id,
+      memberId: null,
+      memberName: 'Phone Lines Vendor',
+      leadTimeDays: 2,
+      condition: 'new',
+      warrantyMonths: null,
+      status: 'pending',
+      acceptedAt: null,
+      rejectedAt: null,
+      notes: null,
+      lines: [
+        { requestLineId: pads, unitPriceHalalas: 5000, qtyAvailable: 2 },
+        { requestLineId: shims, unitPriceHalalas: 1000, qtyAvailable: 3 },
+      ],
+    } as Partial<PartsNetworkQuotationRow>)
+
+    renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement', route: '/parts-network/quotations?request=NRQ-PHONE3' })
+
+    await screen.findAllByText('Phone Lines Vendor')
+    const lineOf = (part: string) => screen.getByText(part).parentElement!
+    expect(within(lineOf('Phone Lines Pads')).queryByText(/Short of request|Not quoted/)).toBeNull()
+    expect(within(lineOf('Phone Lines Shims')).getByText('Short of request')).toBeInTheDocument()
+    expect(within(lineOf('Phone Lines Grease')).getByText('Not quoted')).toBeInTheDocument()
+    /* 2 × 50 + 3 × 10: on the card and beside the action bar's label. */
+    expect(screen.getAllByText('130.00 SAR')).toHaveLength(2)
+  })
 })

@@ -2207,7 +2207,17 @@ and Accept & Order (Reject beside it for `network:e`).
 - **Supplier, city and rating.** `memberName` on the quote; city and rating from the quoting
   member (`partsNetworkMembers`, via `memberId`). An unrated or unlinked member shows a dash.
 - **Total and unit × qty.** `unitPriceHalalas × request.qty` — exactly the `totalHalalas` the
-  accept route computes for the network order.
+  accept route computes for the network order. *Superseded by the part-lines line below.*
+- **Several part lines, priced per line — done, 2026-11-12.** Migration 0155 adds
+  `parts_network_quotation_lines` (one price per request line, unique per quotation and line) and
+  `parts_network_order_lines`. Each card carries a per-line table (part, requested, unit price,
+  available, line total when there is more than one line) with «Short of request» or «Not quoted»
+  per line, on desktop and phone. The total is the contract's rule
+  (`partsNetworkQuotationCoverage`): Σ over the priced lines of min(requested, available) × unit
+  price — what accepting orders by default. «Lowest price» and the preselected quote go to quotes
+  that price every line in full, so a quote is never cheapest for leaving parts out. No
+  counter-offer (owner: "no counter offers"). `/parts-quotes/:requestId` shows the same total and
+  a coverage column, and lists the chosen quote's lines in «Selected».
 - **Arrives.** `leadTimeDays` («Same day» at 0), blue when it lands by the request's `neededBy`
   counted from today, orange with a clock and «Misses the needed-by date» when it does not, plain
   when either date is unknown.
@@ -2237,7 +2247,8 @@ and Accept & Order (Reject beside it for `network:e`).
 - **The suggestion panel («Suggestion only»).** No recommendation source; the sort rail is the
   honest version.
 - **VAT 15% and the VAT-inclusive total.** A network order carries no VAT line (`totalHalalas` is
-  `qty × unitPriceHalalas`), so «Selected» shows unit price × qty and the order total only.
+  the sum of its lines' `qty × unitPriceHalalas`, migration 0155), so «Selected» shows the line
+  prices and the order total only.
 - **«Customer margin (280.00)».** The selling price of the part on the job is not read here.
 - **Stepper (stage 2 of the parts flow).** It belongs to the per-request flow at
   `/parts-quotes/:requestId`, which the request code links to; this route is not a flow stage.
@@ -2300,11 +2311,15 @@ scroller, the confirm in `MobileActionBar`. Files: `app/src/screens/network/part
   Shown only to a role with `inventory:v` (so not to `supplier`, which may request but sees no
   stock).
 
+- **Several part lines per request and «Add part» — done, 2026-11-12** (owner: "yes multiple part
+  lines"). Migration 0155 adds `parts_network_request_lines` (header plus line table); the request
+  header columns stay as a summary (line 1's part, `qty` summed across lines). The page edits
+  lines with «Add part» and a remove control on each line while more than one remains (at most
+  `PARTS_NETWORK_MAX_LINES`, 50), and each line has its own «Our SKU» stock chip. A request's lines
+  are frozen once a quotation has arrived.
+
 #### What the boards draw that the data cannot hold — omitted, not stubbed
 
-- **Several part lines per request and «Add part».** A `parts_network_requests` row holds one part.
-  *Owner question: should one job's parts request carry lines (a header and line table), or stay
-  one request per part?*
 - **The per-line source choice** (reserve from stock, transfer from another branch, take from a
   purchase order, get network quotes). This page can only record a network request; reserving
   and transferring belong to inventory (`job_part_requests` and branch stock), and nothing

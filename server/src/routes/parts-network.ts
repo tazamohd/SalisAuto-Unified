@@ -9,8 +9,17 @@
  *  - **every other pending quotation on the same request is rejected**, because
  *    a request is sourced once,
  *  - the request moves to `ordered`,
- *  - and the order is created, with its total computed from the quotation's
- *    unit price.
+ *  - and the order is created with its lines (`drizzle/0155`), one per priced
+ *    line ordered, each at the quotation line's unit price, and the order's
+ *    total the sum of the line totals.
+ *
+ *  Which lines, and how many of each: with no quantities in the body, every
+ *  priced line at `min(requested, available)` — the quotation's own total
+ *  (`partsNetworkQuotationCoverage`) — skipping a line the member has none of.
+ *  `lines` names the lines and quantities to order; `qty` is the one-quantity
+ *  form for a quotation that prices one line. A quantity above the member's
+ *  `qtyAvailable` for that line is refused, never trimmed. The body carries no
+ *  money: prices come from the quotation, totals are computed.
  *
  *  All four run inside one `withTenant` transaction together with the audit
  *  write, so a failure anywhere leaves no half-accepted request behind and the
@@ -33,13 +42,21 @@
 import { and, eq, isNull, ne } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { acceptQuotationBody } from '@salis/contract'
+import { acceptQuotationBody, type AcceptQuotationBody } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
 import { partsNetworkOrders, partsNetworkQuotations, partsNetworkRequests } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
+import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import {
+  insertOrderLines,
+  quotationLinesOf,
+  requestLinesOf,
+  type NewOrderLine,
+  type QuotationLine,
+  type RequestLine,
+} from '../parts-network-lines'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
@@ -76,6 +93,80 @@ async function nextOrderCode(tx: Tx): Promise<string> {
   return nextDocumentCode(tx, 'NOR', { yearly: false })
 }
 
+/** The order lines an acceptance raises, in request-line order, each at its
+ *  quotation line's price. A quantity the caller names is refused above the
+ *  member's `qtyAvailable` for that line — never trimmed, so an order is not
+ *  silently smaller than asked. With no quantities named, each priced line is
+ *  ordered at `min(requested, available)`, which is the quotation's own total
+ *  (`partsNetworkQuotationCoverage`), and a line with none available is
+ *  skipped. */
+function orderLinesFor(
+  memberName: string,
+  requestLines: readonly RequestLine[],
+  priced: readonly QuotationLine[],
+  body: AcceptQuotationBody,
+): NewOrderLine[] {
+  const pricedByLine = new Map(priced.map((line) => [line.requestLineId, line]))
+  const pairs = requestLines.flatMap((requestLine) => {
+    const quote = pricedByLine.get(requestLine.id)
+    return quote ? [{ requestLine, quote }] : []
+  })
+  const field = body.lines ? 'lines' : 'qty'
+  const orderLine = ({ requestLine, quote }: (typeof pairs)[number], qty: number): NewOrderLine => {
+    if (qty > quote.qtyAvailable) {
+      throw ruleViolated(
+        `${memberName} quoted ${quote.qtyAvailable} available of ${requestLine.partName}; ${qty} cannot be ordered.`,
+        field,
+      )
+    }
+    return {
+      requestLineId: requestLine.id,
+      partName: requestLine.partName,
+      qty,
+      unitPriceHalalas: Number(quote.unitPriceHalalas),
+    }
+  }
+
+  if (body.lines) {
+    const wanted = new Map(body.lines.map((entry) => [entry.requestLineId, entry.qty]))
+    for (const requestLineId of wanted.keys()) {
+      if (!pricedByLine.has(requestLineId)) throw ruleViolated('That part line is not priced on this quotation.', 'lines')
+    }
+    return pairs.flatMap((pair) => {
+      const qty = wanted.get(pair.requestLine.id)
+      return qty === undefined ? [] : [orderLine(pair, qty)]
+    })
+  }
+  if (body.qty !== undefined) {
+    const [only] = pairs
+    if (!only || pairs.length !== 1) {
+      throw ruleViolated(`This quotation prices ${pairs.length} part lines; give the quantity per line.`, 'qty')
+    }
+    return [orderLine(only, body.qty)]
+  }
+  const lines = pairs.flatMap((pair) => {
+    const qty = Math.min(pair.requestLine.qty, pair.quote.qtyAvailable)
+    return qty > 0 ? [orderLine(pair, qty)] : []
+  })
+  if (lines.length === 0) {
+    throw ruleViolated(`${memberName} quoted none of these parts as available; nothing can be ordered.`, 'qty')
+  }
+  return lines
+}
+
+/** A written row with the lines a read carries (the collection's `augment`),
+ *  so the response has the shape `GET` returns. */
+async function presentWithLines(
+  tx: Tx,
+  key: 'partsNetworkQuotations' | 'partsNetworkOrders',
+  principal: Principal,
+  row: Record<string, unknown>,
+) {
+  const found = def(key)
+  const [augmented] = found.augment ? await found.augment(tx, [row]) : [row]
+  return presentRow(found, principal, (augmented ?? row) as Record<string, unknown>)
+}
+
 export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/parts-network/quotations/:id/accept', async (request, reply) => {
     const principal = principalOf(request)
@@ -108,17 +199,15 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
       }
       assertTransition('partsNetworkRequest', req.status, 'ordered')
 
-      /* Default to what the request asked for; a caller may order fewer, never
-       * more than the quoting member said they have. The quantity is the only
-       * number this route takes — the price comes from the quotation and the
-       * total is computed, so an accepted order cannot be cheaper than quoted. */
-      const qty = parsed.data.qty ?? req.qty
-      if (qty > quotation.qtyAvailable) {
-        throw ruleViolated(
-          `${quotation.memberName} quoted ${quotation.qtyAvailable} available; ${qty} cannot be ordered.`,
-          'qty',
-        )
-      }
+      /* The lines and quantities to order. Prices come from the quotation's
+       * lines and every total is computed, so an accepted order cannot be
+       * cheaper than quoted; the only numbers this route takes are
+       * quantities. */
+      const requestLines = (await requestLinesOf(tx, [req.id])).get(req.id) ?? []
+      const priced = (await quotationLinesOf(tx, [quotation.id])).get(quotation.id) ?? []
+      const lines = orderLinesFor(quotation.memberName, requestLines, priced, parsed.data)
+      const [first] = lines
+      if (!first) throw ruleViolated('Nothing can be ordered from this quotation.', 'qty')
       const now = new Date()
 
       const [accepted] = await tx
@@ -164,10 +253,12 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
           /* An `outgoing` request this workshop raised becomes an order it
            * placed; an `incoming` one it answered becomes an order it fulfils. */
           direction: req.direction === 'incoming' ? 'inbound' : 'outbound',
-          partName: req.partName,
-          qty,
-          unitPriceHalalas: quotation.unitPriceHalalas,
-          totalHalalas: qty * quotation.unitPriceHalalas,
+          /* The header is the summary of the lines: line 1's part and price,
+           * the quantity summed, the total of the line totals. */
+          partName: first.partName,
+          qty: lines.reduce((sum, l) => sum + l.qty, 0),
+          unitPriceHalalas: first.unitPriceHalalas,
+          totalHalalas: lines.reduce((sum, l) => sum + l.qty * l.unitPriceHalalas, 0),
           status: 'placed',
           expectedAt: parsed.data.expectedAt ?? null,
           notes: parsed.data.notes ?? null,
@@ -176,6 +267,7 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
         } as never)
         .returning()
       if (!order) throw notFound('Network order')
+      await insertOrderLines(tx, principal, order as Record<string, unknown>, lines)
 
       await writeAudit(tx, {
         actor: principal,
@@ -189,14 +281,15 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
            * transaction rather than only the row that names it. */
           rejectedQuotations: rejected.map((r) => r.code),
           orderCode: (order as Record<string, unknown>).code,
+          orderLines: lines.map((l) => ({ requestLineId: l.requestLineId, qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })),
           requestCode: req.code,
         },
         ...metaOf(request),
       })
 
       return {
-        quotation: presentRow(def('partsNetworkQuotations'), principal, accepted as Record<string, unknown>),
-        order: presentRow(def('partsNetworkOrders'), principal, order as Record<string, unknown>),
+        quotation: await presentWithLines(tx, 'partsNetworkQuotations', principal, accepted as Record<string, unknown>),
+        order: await presentWithLines(tx, 'partsNetworkOrders', principal, order as Record<string, unknown>),
         rejectedQuotationCodes: rejected.map((r) => r.code),
       }
     })

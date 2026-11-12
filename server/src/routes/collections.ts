@@ -444,6 +444,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         } as never)
         .returning()) as unknown as Record<string, unknown>[]
       if (!row) throw notFound(def.entity)
+      await writer.afterWrite?.({ tx, principal, newId }, row, parsed, null)
 
       await writeAudit(tx, {
         actor: principal,
@@ -478,6 +479,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         currentVersion: Number(before.version),
         values: { ...columns, updatedBy: principal.userId },
       })
+      await writer.afterWrite?.({ tx, principal }, after, parsed, before)
 
       await writeAudit(tx, {
         actor: principal,
@@ -512,6 +514,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
           currentVersion: Number(before.version),
           values: { ...columns, updatedBy: principal.userId },
         })
+        await writer.afterWrite?.({ tx, principal }, after, parsed, before)
         await writeAudit(tx, {
           actor: principal,
           action: 'bulk_update',

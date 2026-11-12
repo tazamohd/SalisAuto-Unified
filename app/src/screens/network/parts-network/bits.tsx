@@ -20,6 +20,7 @@ import {
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
 import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
 import {
   Field,
@@ -343,8 +344,26 @@ export const URGENCY_OPTIONS = [
   { value: 'urgent', label: 'Urgent' },
 ] as const
 
+/** One part line as the request form holds it: strings, as typed. `key` is
+ *  the row's React key, never sent. */
+export interface RequestLineDraft {
+  key: number
+  partName: string
+  partNumber: string
+  partSku: string
+  qty: string
+}
+
+export function blankRequestLine(key: number): RequestLineDraft {
+  return { key, partName: '', partNumber: '', partSku: '', qty: '1' }
+}
+
 /** The request form: the one definition of what a request is, which the
  *  Parts request page (`send-request.tsx`) fills in.
+ *
+ *  A request names one or more part lines (migration 0155), sent as `lines`;
+ *  the server gives each an id, which is what a quotation prices. A blank
+ *  quantity is one, as it was before lines.
  *
  *  `direction` is fixed at `outgoing` here: an incoming request is something a
  *  member sent, recorded by an integration, never something a user types on
@@ -352,10 +371,15 @@ export const URGENCY_OPTIONS = [
  *  timestamps is offered — all four are the server's. */
 const requestForm = z
   .object({
-    partName: z.string(),
-    partNumber: z.string(),
-    partSku: z.string(),
-    qty: z.string(),
+    lines: z.array(
+      z.object({
+        key: z.number(),
+        partName: z.string(),
+        partNumber: z.string(),
+        partSku: z.string(),
+        qty: z.string(),
+      }),
+    ),
     urgency: z.string(),
     vehicleInfo: z.string(),
     jobCode: z.string(),
@@ -363,19 +387,30 @@ const requestForm = z
     neededBy: z.string(),
     notes: z.string(),
   })
+  .superRefine((values, ctx) => {
+    if (values.lines.length === 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['lines'], message: 'A request needs at least one part line.' })
+    } else if (values.lines.some((line) => !line.partName.trim())) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['lines'], message: 'Give every part line a part name.' })
+    }
+  })
   .transform((values) => {
     const optional = (raw: string) => {
       const trimmed = raw.trim()
       return trimmed ? trimmed : undefined
     }
-    const qty = Number(values.qty)
     return {
       direction: 'outgoing' as const,
-      partName: values.partName.trim(),
-      qty: Number.isFinite(qty) && qty > 0 ? Math.trunc(qty) : 1,
+      lines: values.lines.map((line) => {
+        const qty = Number(line.qty)
+        return {
+          partName: line.partName.trim(),
+          qty: Number.isFinite(qty) && qty > 0 ? Math.trunc(qty) : 1,
+          ...(optional(line.partNumber) ? { partNumber: optional(line.partNumber) } : {}),
+          ...(optional(line.partSku) ? { partSku: optional(line.partSku) } : {}),
+        }
+      }),
       urgency: (values.urgency || 'normal') as 'normal',
-      ...(optional(values.partNumber) ? { partNumber: optional(values.partNumber) } : {}),
-      ...(optional(values.partSku) ? { partSku: optional(values.partSku) } : {}),
       ...(optional(values.vehicleInfo) ? { vehicleInfo: optional(values.vehicleInfo) } : {}),
       ...(optional(values.jobCode) ? { jobCode: optional(values.jobCode) } : {}),
       ...(optional(values.memberId) ? { memberId: optional(values.memberId) } : {}),
@@ -388,10 +423,7 @@ const requestForm = z
 export type RequestFormValues = z.input<typeof requestForm>
 
 const EMPTY_REQUEST: RequestFormValues = {
-  partName: '',
-  partNumber: '',
-  partSku: '',
-  qty: '1',
+  lines: [blankRequestLine(1)],
   urgency: 'normal',
   vehicleInfo: '',
   jobCode: '',
@@ -402,8 +434,9 @@ const EMPTY_REQUEST: RequestFormValues = {
 
 /** The create half of the request form. The Parts request page
  *  (`send-request.tsx`) lays the fields out and owns its own submission and
- *  framing, while the definition of what a request *is* lives in one place. */
-export function useRequestForm({ onDone }: { onDone: (partName: string) => void }) {
+ *  framing, while the definition of what a request *is* lives in one place.
+ *  `onDone` hears line 1's part name and how many lines were sent. */
+export function useRequestForm({ onDone }: { onDone: (partName: string, lineCount: number) => void }) {
   const create = useCreate('partsNetworkRequests')
   return {
     form: useZodForm({
@@ -417,7 +450,8 @@ export function useRequestForm({ onDone }: { onDone: (partName: string) => void 
           if (attributed) throw attributed
           throw cause instanceof RepositoryError ? new Error(cause.message) : cause
         }
-        onDone(values.partName)
+        const lines = values.lines ?? []
+        onDone(lines[0]?.partName ?? '', lines.length)
       },
     }),
   }
@@ -430,18 +464,27 @@ const CONDITION_OPTIONS = [
   { value: 'aftermarket', label: 'Aftermarket' },
 ] as const
 
-/** Quote against an incoming request. The price is entered in SAR and converted
- *  to halalas here, at the boundary — the same `parseSar` every money form in
- *  this product uses, so the browser never hands the server a float. `status`
- *  is absent by design: a quotation is born `pending` and only the accept route
- *  can make it `accepted`. */
+/** One request line's price as the quotation form holds it. A blank price
+ *  means the member does not quote that line. */
+interface LinePriceDraft {
+  requestLineId: string
+  unitPrice: string
+  qtyAvailable: string
+}
+
+/** Quote against an incoming request, line by line. Prices are entered in SAR
+ *  and converted to halalas here, at the boundary — the same `parseSar` every
+ *  money form in this product uses, so the browser never hands the server a
+ *  float. A line left without a price is not quoted, and the server totals
+ *  the quotation by the contract's rule (`partsNetworkQuotationCoverage`).
+ *  `status` is absent by design: a quotation is born `pending` and only the
+ *  accept route can make it `accepted`. There is no counter-offer. */
 const quotationForm = (requestId: string) =>
   z
     .object({
       memberName: z.string(),
       memberId: z.string(),
-      unitPrice: z.string(),
-      qtyAvailable: z.string(),
+      prices: z.array(z.object({ requestLineId: z.string(), unitPrice: z.string(), qtyAvailable: z.string() })),
       leadTimeDays: z.string(),
       condition: z.string(),
       warrantyMonths: z.string(),
@@ -454,17 +497,22 @@ const quotationForm = (requestId: string) =>
         const parsed = Number(trimmed)
         return Number.isFinite(parsed) && parsed >= 0 ? Math.trunc(parsed) : undefined
       }
-      const qty = optionalInt(values.qtyAvailable)
+      const lines = values.prices
+        .filter((price) => price.unitPrice.trim() !== '')
+        .map((price) => ({
+          requestLineId: price.requestLineId,
+          /* SAR in the form, integer halalas on the wire. */
+          unitPriceHalalas: Math.round(parseSar(price.unitPrice) * 100),
+          qtyAvailable: optionalInt(price.qtyAvailable) ?? 0,
+        }))
       const memberId = values.memberId.trim()
       const notes = values.notes.trim()
       return {
         requestId,
         memberName: values.memberName.trim(),
-        /* SAR in the form, integer halalas on the wire — the same
-         * `Math.round(parseSar(x) * 100)` every money form in this product
-         * uses, so the browser never hands the server a float. */
-        unitPriceHalalas: Math.round(parseSar(values.unitPrice) * 100),
-        qtyAvailable: qty ?? 0,
+        /* No priced line sends no `lines`, so the contract's own message
+         * («prices at least one part line») is the one shown. */
+        ...(lines.length > 0 ? { lines } : {}),
         condition: (values.condition || 'new') as 'new',
         ...(memberId ? { memberId } : {}),
         ...(optionalInt(values.leadTimeDays) === undefined
@@ -493,6 +541,7 @@ export function QuotationFormModal({
   const toast = useToast()
   const create = useCreate('partsNetworkQuotations')
   const requestId = rowId(request) ?? ''
+  const requestLines = request.lines
 
   const form = useZodForm({
     schema: quotationForm(requestId),
@@ -501,8 +550,7 @@ export function QuotationFormModal({
        * it, so their name is the sensible default rather than a blank. */
       memberName: request.memberName ?? '',
       memberId: request.memberId ?? '',
-      unitPrice: '',
-      qtyAvailable: String(request.qty),
+      prices: requestLines.map((line) => ({ requestLineId: line.id, unitPrice: '', qtyAvailable: String(line.qty) })),
       leadTimeDays: '',
       condition: 'new',
       warrantyMonths: '',
@@ -529,6 +577,13 @@ export function QuotationFormModal({
     onClose()
   }
 
+  const prices = form.values.prices
+  const setPrice = (index: number, change: Partial<LinePriceDraft>) =>
+    form.setValue(
+      'prices',
+      prices.map((price, i) => (i === index ? { ...price, ...change } : price)),
+    )
+
   return (
     <Modal
       open={open}
@@ -551,7 +606,7 @@ export function QuotationFormModal({
     >
       <NoWritesNotice />
       <p className="mb-3 text-[13px] text-muted">
-        {request.code} · {request.partName} · {t('Quantity')} {request.qty}
+        {request.code} · {t('Part lines')} {requestLines.length}
       </p>
       <Form form={form}>
         <FormErrorSummary />
@@ -562,8 +617,67 @@ export function QuotationFormModal({
           kind="select"
           options={[{ value: '', label: 'Not a directory member' }, ...memberOptions(members)]}
         />
-        <Field name="unitPrice" label="Unit Price" kind="currency" required />
-        <Field name="qtyAvailable" label="Quantity Available" required />
+        <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
+          <legend className="mb-1 text-[13px] font-semibold text-heading">{t('Price per part line')}</legend>
+          <p className="m-0 text-xs text-muted">{t('Leave a price blank for a part you cannot supply.')}</p>
+          <table className="w-full border-collapse text-[13px]">
+            <thead>
+              <tr className="text-start text-xs text-muted">
+                <th scope="col" className="py-1.5 pe-2 text-start font-semibold">{t('Part')}</th>
+                <th scope="col" className="w-16 py-1.5 pe-2 text-end font-semibold">{t('Requested')}</th>
+                <th scope="col" className="w-28 py-1.5 pe-2 text-end font-semibold">{t('Unit Price')}</th>
+                <th scope="col" className="w-20 py-1.5 text-end font-semibold">{t('Available')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {requestLines.map((line, index) => (
+                <tr key={line.id} className="border-t border-border">
+                  <td className="py-1.5 pe-2 text-body">
+                    {line.partName}
+                    {line.partNumber ? (
+                      <span dir="ltr" className="ms-1.5 font-mono text-xs text-muted">
+                        {line.partNumber}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td dir="ltr" className="py-1.5 pe-2 text-end font-mono">
+                    {line.qty}
+                  </td>
+                  <td className="py-1.5 pe-2">
+                    <Input
+                      inputMode="decimal"
+                      dir="ltr"
+                      value={prices[index]?.unitPrice ?? ''}
+                      onChange={(e) => setPrice(index, { unitPrice: e.target.value })}
+                      aria-label={`${t('Unit Price')}: ${line.partName}`}
+                      placeholder="0.00"
+                      disabled={form.pending}
+                      size="sm"
+                      className="text-end font-mono"
+                    />
+                  </td>
+                  <td className="py-1.5">
+                    <Input
+                      inputMode="numeric"
+                      dir="ltr"
+                      value={prices[index]?.qtyAvailable ?? ''}
+                      onChange={(e) => setPrice(index, { qtyAvailable: e.target.value })}
+                      aria-label={`${t('Quantity Available')}: ${line.partName}`}
+                      disabled={form.pending}
+                      size="sm"
+                      className="text-end font-mono"
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {form.errors.lines && form.submitted ? (
+            <p role="alert" className="m-0 text-[13px] text-salis-orange-ink">
+              {t(form.errors.lines)}
+            </p>
+          ) : null}
+        </fieldset>
         <Field name="leadTimeDays" label="Lead Time (days)" />
         <Field name="condition" label="Condition" kind="select" options={CONDITION_OPTIONS} />
         <Field name="warrantyMonths" label="Warranty (months)" />

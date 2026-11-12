@@ -649,3 +649,164 @@ describe('PartsNetworkDashboard and PartsSupplyNetwork (fixture build)', () => {
     expect(screen.queryByText('Inbound Fulfilled Part')).toBeNull()
   })
 })
+
+/* Several part lines per request (migration 0155). The fixture repository
+ * shapes a row the way the server presents one (`parts-network-shape.ts`):
+ * line ids, the header as a summary, a quotation priced per line. */
+describe('Parts network part lines (fixture build)', () => {
+  it('adds, edits and removes part lines, keeps at least one, and sends them all', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
+
+    /* One line, and it cannot be removed: a request names at least one part. */
+    expect(await screen.findAllByTestId('parts-request-line')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()
+
+    await user.type(screen.getByLabelText(/Part Name/), 'Lines Rear Pads')
+    await user.click(screen.getByRole('button', { name: /Add part/ }))
+    await user.click(screen.getByRole('button', { name: /Add part/ }))
+    const lines = screen.getAllByTestId('parts-request-line')
+    expect(lines).toHaveLength(3)
+    await user.type(within(lines[1]!).getByLabelText(/Part Name/), 'Lines Cabin Filter')
+    await user.clear(within(lines[1]!).getByLabelText(/Quantity/))
+    await user.type(within(lines[1]!).getByLabelText(/Quantity/), '2')
+    await user.type(within(lines[2]!).getByLabelText(/Part Name/), 'Lines Dropped Part')
+    await user.click(within(lines[2]!).getByRole('button', { name: 'Remove: Lines Dropped Part' }))
+    expect(screen.getAllByTestId('parts-request-line')).toHaveLength(2)
+
+    await user.click(screen.getByRole('button', { name: /Confirm request/ }))
+
+    await waitFor(async () => {
+      const { rows } = await repository.partsNetworkRequests.list()
+      const created = rows.find((r) => r.partName === 'Lines Rear Pads')
+      expect(created?.lines.map((l) => [l.partName, l.qty])).toEqual([
+        ['Lines Rear Pads', 1],
+        ['Lines Cabin Filter', 2],
+      ])
+      /* The header summarises: line 1's part, the quantity summed. */
+      expect(created).toMatchObject({ lineCount: 2, qty: 3 })
+    })
+  })
+
+  it('refuses a part line with no name and says so', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
+
+    await user.type(await screen.findByLabelText(/Part Name/), 'Lines Named Part')
+    await user.click(screen.getByRole('button', { name: /Add part/ }))
+    await user.click(screen.getByRole('button', { name: /Confirm request/ }))
+
+    expect(await screen.findByText('Give every part line a part name.')).toBeInTheDocument()
+    const { rows } = await repository.partsNetworkRequests.list()
+    expect(rows.find((r) => r.partName === 'Lines Named Part')).toBeUndefined()
+  })
+
+  it("looks up this workshop's stock for each line's own SKU", async () => {
+    const sku = `PRQ-L2-${Math.random().toString(36).slice(2, 7).toUpperCase()}`
+    await seedPart({ name: 'Second Line Stocked Part', sku, stock: 4, zoneCode: null })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
+
+    await user.click(await screen.findByRole('button', { name: /Add part/ }))
+    const second = screen.getAllByTestId('parts-request-line')[1]!
+    await user.type(within(second).getByLabelText(/Our SKU/), sku)
+    expect(await within(within(second).getByTestId('parts-request-stock')).findByText(/In stock/)).toHaveTextContent('4')
+    /* Line 1 has no SKU, so it still asks for one. */
+    const first = screen.getAllByTestId('parts-request-line')[0]!
+    expect(within(first).getByText(/Enter our SKU/)).toBeInTheDocument()
+  })
+
+  it('shows a multi-line request with its extra line count in My Requests', async () => {
+    await seedRequest({
+      partName: 'ignored',
+      lines: [
+        { partName: 'Counted Lines Pads', qty: 2 },
+        { partName: 'Counted Lines Filter', qty: 1 },
+        { partName: 'Counted Lines Cleaner', qty: 3 },
+      ] as PartsNetworkRequestRow['lines'],
+    })
+    renderWithProviders(<PartsNetworkRequests />, { role: 'procurement' })
+    const row = (await screen.findByText('Counted Lines Pads')).closest('tr')!
+    expect(within(row).getByText('+2 more')).toBeInTheDocument()
+    expect(within(row).getByText('6')).toBeInTheDocument()
+  })
+
+  it('prices a quotation line by line, totals it by the rule and tags short and unquoted lines', async () => {
+    const request = await seedRequest({
+      partName: 'ignored',
+      status: 'quoted',
+      lines: [
+        { partName: 'Compared Rotors', qty: 4 },
+        { partName: 'Compared Clips', qty: 2 },
+        { partName: 'Compared Sensor', qty: 1 },
+      ] as PartsNetworkRequestRow['lines'],
+    })
+    const [rotors, clips, sensor] = request.lines.map((l) => l.id)
+    const priced = (lines: [string | undefined, number, number][]) =>
+      lines.map(([requestLineId, unitPriceHalalas, qtyAvailable]) => ({ requestLineId, unitPriceHalalas, qtyAvailable })) as PartsNetworkQuotationRow['lines']
+    /* Cheaper, but one line short and one not quoted: 4 × 100 + 1 × 20. */
+    await seedQuotation({
+      requestId: request._id,
+      memberName: 'Partial Lines Vendor',
+      leadTimeDays: 1,
+      lines: priced([[rotors, 10000, 6], [clips, 2000, 1]]),
+    })
+    /* Every line, in full: 4 × 120 + 2 × 25 + 1 × 300. */
+    await seedQuotation({
+      requestId: request._id,
+      memberName: 'Whole Lines Vendor',
+      leadTimeDays: 3,
+      lines: priced([[rotors, 12000, 4], [clips, 2500, 2], [sensor, 30000, 1]]),
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement' })
+    await openRequest(user, request._id)
+    await screen.findAllByText('Partial Lines Vendor')
+
+    const partial = cardOf('Partial Lines Vendor')
+    const table = within(partial).getByRole('table', { name: /Price per part line — Partial Lines Vendor/ })
+    const rowFor = (part: string) => within(table).getByText(part).closest('tr')!
+    expect(within(rowFor('Compared Rotors')).queryByText(/Short of request|Not quoted/)).toBeNull()
+    expect(within(rowFor('Compared Clips')).getByText('Short of request')).toBeInTheDocument()
+    expect(within(rowFor('Compared Sensor')).getByText('Not quoted')).toBeInTheDocument()
+    expect(within(partial).getByText('420.00 SAR')).toBeInTheDocument()
+    expect(within(partial).getByText('2 of 3 lines priced')).toBeInTheDocument()
+
+    const whole = cardOf('Whole Lines Vendor')
+    expect(within(whole).getByText('830.00 SAR')).toBeInTheDocument()
+    /* «Lowest price» is never earned by leaving parts out. */
+    expect(within(whole).getByText('Lowest price')).toBeInTheDocument()
+    expect(within(partial).queryByText('Lowest price')).toBeNull()
+
+    /* The quote that covers the request is chosen, and its total is the order's. */
+    const selected = screen.getByRole('region', { name: 'Selected' })
+    expect(within(selected).getByText('Whole Lines Vendor')).toBeInTheDocument()
+    expect(within(selected).getByText('830.00 SAR')).toBeInTheDocument()
+  })
+
+  it('offers a price and an availability input for every request line on the quotation form', async () => {
+    const member = await seedMember({ name: 'Lines Quoting Garage' })
+    await seedRequest({
+      partName: 'ignored',
+      direction: 'incoming',
+      memberId: member._id,
+      memberName: 'Lines Quoting Garage',
+      lines: [
+        { partName: 'Asked Alternator', qty: 1 },
+        { partName: 'Asked Belt', qty: 3 },
+      ] as PartsNetworkRequestRow['lines'],
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkIncoming />, { role: 'procurement' })
+
+    const row = (await screen.findByText('Asked Alternator')).closest('tr')!
+    await user.click(within(row).getByRole('button', { name: /Submit Quotation/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Unit Price: Asked Alternator')).toHaveValue('')
+    expect(within(dialog).getByLabelText('Quantity Available: Asked Belt')).toHaveValue('3')
+
+    /* Every price left blank prices nothing, which the contract refuses. */
+    await user.click(within(dialog).getByRole('button', { name: /^Submit Quotation$/ }))
+    expect(await within(dialog).findByText('A quotation prices at least one part line.')).toBeInTheDocument()
+  })
+})

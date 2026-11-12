@@ -1084,6 +1084,13 @@
       "when": 1793373600000,
       "tag": "0154_odoo_external_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1793377200000,
+      "tag": "0155_parts_network_lines",
+      "breakpoints": true
     }
   ]
 }

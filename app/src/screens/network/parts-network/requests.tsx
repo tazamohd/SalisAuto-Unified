@@ -128,7 +128,7 @@ export function PartsNetworkDashboard() {
               cell: (r: NetworkRequest) => r.code,
               to: (r: NetworkRequest) => `/parts-quotes/${encodeURIComponent(r.code)}`,
             },
-            { header: 'Part', cell: (r: NetworkRequest) => r.partName },
+            { header: 'Part', cell: (r: NetworkRequest) => <PartSummary request={r} /> },
             { header: 'Qty', cell: (r: NetworkRequest) => r.qty },
             { header: 'Urgency', cell: (r: NetworkRequest) => <NetworkBadge dictionary="urgency" value={r.urgency} /> },
             { header: 'Status', cell: (r: NetworkRequest) => <NetworkBadge dictionary="requestStatus" value={r.status} /> },
@@ -247,7 +247,7 @@ export function PartsNetworkRequests() {
       header: 'Part',
       cell: (r) => (
         <div className="flex flex-col gap-0.5">
-          <span className="font-semibold text-heading">{r.partName}</span>
+          <PartSummary request={r} className="font-semibold text-heading" />
           {r.partNumber ? (
             <span className="text-[12px] text-muted" dir="ltr">
               {r.partNumber}
@@ -356,6 +356,7 @@ export function PartsNetworkRequests() {
             />
             <MobileCardRow label={t('Request')}>{r.code}</MobileCardRow>
             <MobileCardRow label={t('Quantity')}>{r.qty}</MobileCardRow>
+            {r.lineCount > 1 ? <MobileCardRow label={t('Part lines')}>{r.lineCount}</MobileCardRow> : null}
             <MobileCardRow label={t('Quotes')}>{r.quotationCount}</MobileCardRow>
           </>
         )}
@@ -401,7 +402,7 @@ export function PartsNetworkIncoming() {
   const columns: Column<NetworkRequest>[] = [
     { header: 'Request', cell: (r) => <span dir="ltr">{r.code}</span> },
     { header: 'From', cell: (r) => r.memberName ?? t('Unknown member') },
-    { header: 'Part', cell: (r) => r.partName },
+    { header: 'Part', cell: (r) => <PartSummary request={r} /> },
     { header: 'Qty', cell: (r) => r.qty },
     { header: 'Urgency', cell: (r) => <NetworkBadge dictionary="urgency" value={r.urgency} /> },
     { header: 'Status', cell: (r) => <NetworkBadge dictionary="requestStatus" value={r.status} /> },
@@ -452,6 +453,7 @@ export function PartsNetworkIncoming() {
             />
             <MobileCardRow label={t('From')}>{r.memberName ?? t('Unknown member')}</MobileCardRow>
             <MobileCardRow label={t('Quantity')}>{r.qty}</MobileCardRow>
+            {r.lineCount > 1 ? <MobileCardRow label={t('Part lines')}>{r.lineCount}</MobileCardRow> : null}
           </>
         )}
         empty={
@@ -472,5 +474,22 @@ export function PartsNetworkIncoming() {
         />
       ) : null}
     </>
+  )
+}
+
+/** A request's part, as its header summary names it — line 1 — with «+2 more»
+ *  when it carries more part lines. `Qty` beside it is the header's total
+ *  across every line. */
+function PartSummary({ request, className }: { request: NetworkRequest; className?: string }) {
+  const { t } = usePreferences()
+  return (
+    <span className={className}>
+      {request.partName}
+      {request.lineCount > 1 ? (
+        <span className="ms-1.5 text-[12px] font-normal text-muted">
+          {t('+%n more').replace('%n', String(request.lineCount - 1))}
+        </span>
+      ) : null}
+    </span>
   )
 }

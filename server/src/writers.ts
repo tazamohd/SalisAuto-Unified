@@ -94,7 +94,9 @@ import {
   partsNetworkQuotationCreate,
   partsNetworkQuotationUpdate,
   partsNetworkRequestCreate,
+  partsNetworkRequestLinesOf,
   partsNetworkRequestUpdate,
+  type PartsNetworkRequestLineInput,
   canTransitionReorderRule,
   reorderRuleCreate,
   reorderRuleUpdate,
@@ -141,6 +143,22 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/
 import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
 import { assertFleetContractUsable } from './fleet-contract'
 import { recordOdometerReading } from './odometer'
+import {
+  editedSingleLine,
+  editsSinglePart,
+  editsSinglePrice,
+  insertOrderLines,
+  orderLinesOf,
+  quotationHeaderOf,
+  quotationLinesOf,
+  replaceQuotationLines,
+  replaceRequestLines,
+  requestHeaderOf,
+  requestLinesOf,
+  resolveQuotationLines,
+  syncSingleOrderLine,
+  updateSingleRequestLine,
+} from './parts-network-lines'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
@@ -202,6 +220,19 @@ export interface Writer {
    *  enforced only there (a posted payroll run is frozen) is bypassed by
    *  deleting instead of editing unless it is restated here. */
   beforeDelete?(ctx: WriteContext, existing: Record<string, unknown>): Promise<void>
+  /** Writes the row's child rows, in the same transaction, once the row
+   *  itself is written — the one thing `toColumns` cannot do, because on a
+   *  create the row a child's foreign key names does not exist yet. Runs after
+   *  every generic create, update and bulk update, before the audit write, with
+   *  the parsed body and the row as written (`existing` is null on create).
+   *  Refusals belong in `toColumns`, which runs before anything is written;
+   *  this only writes what `toColumns` already accepted. */
+  afterWrite?(
+    ctx: WriteContext,
+    row: Record<string, unknown>,
+    input: Record<string, unknown>,
+    existing: Record<string, unknown> | null,
+  ): Promise<void>
   /** The status column moves only along this lifecycle's declared table
    *  (`rules/transitions.ts`). Checked before `toColumns` on every update, so
    *  the generic PATCH and bulk-update are both covered without either handler
@@ -1137,9 +1168,34 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: partsNetworkRequestCreate,
     update: partsNetworkRequestUpdate,
     lifecycle: 'partsNetworkRequest',
+    /* The part lines (`drizzle/0155`). `toColumns` refuses what cannot be
+     * written and sets the header to the summary of the lines it will hold —
+     * line 1's part, the quantity summed; `afterWrite` writes the lines once
+     * the request row exists. A body names its parts as `lines` or, for one
+     * part, as the single-part fields (`partsNetworkRequestLinesOf`). */
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing) value.code = await nextPartsNetworkCode(ctx.tx, 'request')
+      delete value.lines
+      if (!existing) {
+        value.code = await nextPartsNetworkCode(ctx.tx, 'request')
+        const lines = partsNetworkRequestLinesOf(input)
+        if (!lines) throw badRequest('A request needs at least one part line.', 'lines')
+        Object.assign(value, requestHeaderOf(lines))
+      } else if (input.lines !== undefined || editsSinglePart(input)) {
+        /* A quotation prices the lines as they stood when it was written, so
+         * once one has arrived the lines are what it priced: a need that
+         * changes is a new request, as a closed one is. */
+        if (Number(existing.quotationCount) > 0) {
+          throw ruleViolated(
+            `Request ${String(existing.code)} has quotations against its part lines, so the lines can no longer change.`,
+            'lines',
+          )
+        }
+        const lines = input.lines
+          ? (input.lines as PartsNetworkRequestLineInput[])
+          : [editedSingleLine(String(existing.code), await currentRequestLines(ctx.tx, String(existing.id)), input)]
+        Object.assign(value, requestHeaderOf(lines))
+      }
       if (value.memberId != null) {
         const member = await loadNetworkMember(ctx.tx, value.memberId as string)
         /* The member's name is carried for display, denormalised the way
@@ -1157,6 +1213,18 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.closedAt = status === 'closed' || status === 'cancelled' ? new Date() : null
       }
       return value
+    },
+    async afterWrite(ctx, row, input, existing) {
+      if (!existing || input.lines !== undefined) {
+        const lines = partsNetworkRequestLinesOf(input)
+        if (lines) await replaceRequestLines(ctx.tx, ctx.principal, row, lines)
+        return
+      }
+      if (editsSinglePart(input)) {
+        const current = await currentRequestLines(ctx.tx, String(row.id))
+        const line = editedSingleLine(String(row.code), current, input)
+        await updateSingleRequestLine(ctx.tx, ctx.principal, current[0]!.id, line)
+      }
     },
   },
 
@@ -1189,6 +1257,7 @@ const RAW_WRITERS: Record<string, Writer> = {
       } else if (!existing) {
         value.code = await nextPartsNetworkCode(ctx.tx, 'quotation')
       }
+      delete value.lines
       if (!existing) {
         const request = await loadNetworkRequest(ctx.tx, value.requestId as string)
         if (request.status === 'closed' || request.status === 'cancelled') {
@@ -1213,6 +1282,22 @@ const RAW_WRITERS: Record<string, Writer> = {
           })
           .where(eq(partsNetworkRequests.id, request.id))
       }
+      /* The priced lines (`drizzle/0155`). The header carries their summary —
+       * the first priced line's price, the availability summed and the total
+       * under the contract's quotation-total rule — never a posted figure. A
+       * price is the member's own and there is no counter-offer: it changes
+       * only while the quotation is still pending, because an accepted one is
+       * what the order was raised at. */
+      if (!existing || input.lines !== undefined || editsSinglePrice(input)) {
+        if (existing && existing.status !== 'pending') {
+          throw ruleViolated(
+            `Quotation ${String(existing.code)} is ${String(existing.status)}; its prices can no longer change.`,
+            'lines',
+          )
+        }
+        const priced = await pricedLinesOf(ctx.tx, existing ?? value, input, existing)
+        Object.assign(value, quotationHeaderOf(priced.requestLines, priced.lines))
+      }
       if (value.memberId != null) {
         const member = await loadNetworkMember(ctx.tx, value.memberId as string)
         value.memberName = member.name
@@ -1223,6 +1308,11 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.rejectedAt = value.status === 'rejected' ? new Date() : null
       }
       return value
+    },
+    async afterWrite(ctx, row, input, existing) {
+      if (existing && input.lines === undefined && !editsSinglePrice(input)) return
+      const priced = await pricedLinesOf(ctx.tx, row, input, existing)
+      await replaceQuotationLines(ctx.tx, ctx.principal, row, priced.lines)
     },
   },
 
@@ -1237,11 +1327,29 @@ const RAW_WRITERS: Record<string, Writer> = {
         const member = await loadNetworkMember(ctx.tx, value.memberId as string)
         value.memberName = member.name
       }
-      /* The total is `qty × unitPrice`, computed from whichever of the two the
-       * patch carries plus whatever the row already holds — never posted. */
-      const qty = Number(value.qty ?? existing?.qty ?? 1)
-      const unit = Number(value.unitPriceHalalas ?? existing?.unitPriceHalalas ?? 0)
-      value.totalHalalas = qty * unit
+      /* The total is the sum of the order's line totals, never posted
+       * (`drizzle/0155`). A direct order is one line, so on create it is
+       * `qty × unitPrice`. An edit of the part, quantity or price rewrites a
+       * one-line order's line and reprices it from whichever of the two the
+       * patch carries plus whatever the row already holds; an order of several
+       * lines refuses it, because its quantities and prices are the accepted
+       * quotation's, line by line. An edit that touches none of them (a
+       * status move, a tracking reference) leaves the total alone. */
+      const editsLine = value.qty !== undefined || value.unitPriceHalalas !== undefined || value.partName !== undefined
+      if (!existing || editsLine) {
+        if (existing) {
+          const lines = (await orderLinesOf(ctx.tx, [String(existing.id)])).get(String(existing.id)) ?? []
+          if (lines.length > 1) {
+            throw ruleViolated(
+              `Order ${String(existing.code)} has ${lines.length} lines; its quantities and prices are the accepted quotation's.`,
+              'qty',
+            )
+          }
+        }
+        const qty = Number(value.qty ?? existing?.qty ?? 1)
+        const unit = Number(value.unitPriceHalalas ?? existing?.unitPriceHalalas ?? 0)
+        value.totalHalalas = qty * unit
+      }
       if ('status' in value) {
         const status = value.status
         value.shippedAt = status === 'shipped' || status === 'received' ? new Date() : null
@@ -1249,6 +1357,22 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.cancelledAt = status === 'cancelled' ? new Date() : null
       }
       return value
+    },
+    async afterWrite(ctx, row, input, existing) {
+      if (!existing) {
+        await insertOrderLines(ctx.tx, ctx.principal, row, [
+          {
+            requestLineId: null,
+            partName: String(row.partName),
+            qty: Number(row.qty),
+            unitPriceHalalas: Number(row.unitPriceHalalas),
+          },
+        ])
+        return
+      }
+      if (input.qty !== undefined || input.unitPriceHalalas !== undefined || input.partName !== undefined) {
+        await syncSingleOrderLine(ctx.tx, ctx.principal, row)
+      }
     },
   },
 
@@ -1914,6 +2038,30 @@ export async function loadNetworkRequest(tx: Tx, id: string) {
     .limit(1)
   if (!row) throw notFound('Network request')
   return row
+}
+
+/** A request's live lines, by `lineNo`. */
+async function currentRequestLines(tx: Tx, requestId: string) {
+  return (await requestLinesOf(tx, [requestId])).get(requestId) ?? []
+}
+
+/** A quotation body's priced lines, resolved against its request's lines
+ *  (`parts-network-lines.ts` `resolveQuotationLines`). `quotation` is the
+ *  stored row on an edit, or the columns being written on a create; either
+ *  names the request. On an edit the current priced lines are what a
+ *  single-price body is laid over. */
+async function pricedLinesOf(
+  tx: Tx,
+  quotation: Record<string, unknown>,
+  input: Record<string, unknown>,
+  existing: Record<string, unknown> | null,
+) {
+  const request = await loadNetworkRequest(tx, String(quotation.requestId))
+  const requestLines = await currentRequestLines(tx, request.id)
+  const current = existing
+    ? ((await quotationLinesOf(tx, [String(existing.id)])).get(String(existing.id)) ?? [])
+    : null
+  return { requestLines, lines: resolveQuotationLines(request.code, requestLines, input, current) }
 }
 
 /** The next `WRN-0001` within the tenant. Counted, not a placeholder, so two
