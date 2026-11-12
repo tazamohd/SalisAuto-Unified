@@ -165,6 +165,9 @@ export function dryRunOdooChart(csv: string, existing: readonly ExistingAccount[
   }
   const columns = matchColumns(doc.headers)
   const missing = columns.filter((match) => match.column.required && match.header === null).map((m) => m.column)
+  if (missing.length > 0) {
+    return { rows: doc.rows.length, accounts: 0, groups: 0, columns, missing, types: [], findings: [], needDecision: 0, importable: 0 }
+  }
   const at = (cells: readonly string[], field: OdooField) => {
     const match = columns.find((m) => m.column.field === field)
     return match && match.index >= 0 ? (cells[match.index] ?? '').trim() : ''
@@ -179,10 +182,6 @@ export function dryRunOdooChart(csv: string, existing: readonly ExistingAccount[
     flagged.set(line, action)
   }
   const typeCounts = new Map<string, TypeCount>()
-
-  if (missing.length > 0) {
-    return { rows: doc.rows.length, accounts: 0, groups: 0, columns, missing, types: [], findings, needDecision: 0, importable: 0 }
-  }
 
   interface Parsed {
     line: number
