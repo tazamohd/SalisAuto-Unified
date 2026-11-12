@@ -19,7 +19,7 @@ export function useNotifications() {
     [update]
   )
   const markAllRead = useCallback(() => {
-    const ids = items.filter((n) => !n.readAt).map((n) => n.id)
+    const ids = items.flatMap((n) => (!n.readAt && n._id ? [n._id] : []))
     if (ids.length) bulk.mutate({ kind: 'update', ids, patch: { readAt: new Date().toISOString() } })
   }, [bulk, items])
 

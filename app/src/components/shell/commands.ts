@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import type { NavigateFunction } from 'react-router'
+import { useNavigate, type NavigateFunction } from 'react-router'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { iconForItem } from '@/data/nav-journey'
@@ -65,11 +65,34 @@ export function registerCommand(command: Command): () => void {
  *  mounted. Re-registers when the array identity changes, so wrap the list in
  *  `useMemo` (or pass a stable constant) to avoid churn. */
 export function useCommand(command: Command | readonly Command[]): void {
+  const navigate = useNavigate()
+
   useEffect(() => {
     const list = Array.isArray(command) ? (command as Command[]) : [command as Command]
     const disposers = list.map(registerCommand)
-    return () => disposers.forEach((dispose) => dispose())
-  }, [command])
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        Boolean(target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"], [role="dialog"], [role="menu"]'))
+      )) return
+
+      const match = list.find((entry) =>
+        entry.shortcut?.length === 1 && entry.shortcut.toLowerCase() === event.key.toLowerCase()
+      )
+      if (!match) return
+      event.preventDefault()
+      match.run({ navigate })
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      disposers.forEach((dispose) => dispose())
+    }
+  }, [command, navigate])
 }
 
 export function useRegisteredCommands(): Command[] {

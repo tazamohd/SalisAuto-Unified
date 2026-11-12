@@ -3,7 +3,6 @@ import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
-import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Panel } from '@/components/ui/FieldGrid'
 import { Money, SummaryRow } from '@/components/ui/Money'
@@ -15,7 +14,9 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
-import { isJobStage, railLabelFor, jobStatusFor, type JobRow, type JobStatusSummary } from './stages'
+import { isJobStage, railLabelFor, jobStatusFor, nextStageOf, type JobRow, type JobStatusSummary } from './stages'
+import { useJobStage } from './useJobStage'
+import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
@@ -42,9 +43,10 @@ import { AssignmentOfferPanel } from './AssignmentOffer'
  */
 export function JobCardDetail() {
   const { t, rtl } = usePreferences()
-  const { fieldHidden } = useSession()
+  const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
+  const stageController = useJobStage()
 
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
@@ -118,6 +120,20 @@ export function JobCardDetail() {
    * nothing about it when the row records none. */
   const stageLabel = railLabelFor(job.stage)
   const status = jobStatusFor(job)
+  const next = nextStageOf(job.stage)
+  const actions = (
+    <JobCardHeaderActions
+      job={job}
+      next={next}
+      canAdvance={can('jobcards', 'e')}
+      mayAdvance={stageController.mayAdvance}
+      mayDelete={can('jobcards', 'd')}
+      busy={stageController.status === 'saving'}
+      onAdvance={() => {
+        if (next) void stageController.advance(next)
+      }}
+    />
+  )
 
   const shared = {
     job,
@@ -129,6 +145,7 @@ export function JobCardDetail() {
     linesLoading: lines.isLoading,
     hideContact,
     status,
+    actions,
   }
 
   if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
@@ -168,10 +185,7 @@ export function JobCardDetail() {
         <span className="flex-1" />
         <StatusBadge value={status.key} label={t(status.label)} />
         <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
-        <Button variant="subtle" size="md" onClick={() => window.print()}>
-          <Icon name="Printer" size={14} />
-          {t('Print')}
-        </Button>
+        {actions}
       </div>
 
       <WorkflowStepper current={stageLabel} />
@@ -215,6 +229,7 @@ function MobileLayout({
   hideContact,
   stageLabel,
   status,
+  actions,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
 
@@ -300,6 +315,9 @@ function MobileLayout({
             </a>
           </Card>
         )}
+        <div className="sticky bottom-0 z-sticky -mx-4 -mb-4 mt-2 flex items-center justify-end gap-2 border-t border-border bg-card/95 px-4 py-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] backdrop-blur">
+          {actions}
+        </div>
       </div>
     </div>
   )
@@ -708,6 +726,7 @@ interface SharedProps {
   /** The canonical board status, read once by the shared rule (SAL-08) and
    *  shown by both layouts — so the phone and the desktop cannot disagree. */
   status: JobStatusSummary
+  actions: React.ReactNode
 }
 
 /** `customers`/`vehicles`/`technicians`/`invoices` now carry the columns the

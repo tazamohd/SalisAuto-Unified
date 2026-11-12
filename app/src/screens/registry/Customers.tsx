@@ -11,7 +11,7 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Money, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useUndoableDelete, type RowOf } from '@/data/useCollection'
+import { useCollection, useDelete, type RowOf } from '@/data/useCollection'
 import { CustomerFormModal } from './CustomerForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { NoMatches, OverflowItem, RowActions, useSearch } from './registryShared'
@@ -69,7 +69,7 @@ export function Customers() {
   const { data: vehicles = [] } = useCollection('vehicles')
   const customers = (customersQuery.data ?? []) as readonly Customer[]
   const { query, setQuery, filtered: searched, searching } = useSearch(customers, (c) => [c.name, c.phone, c.email])
-  const { remove: removeCustomer, pending: removing } = useUndoableDelete('customers', 'Customer')
+  const removeCustomer = useDelete('customers')
 
   /** `undefined` is closed, `null` is "create", a row is "edit that row". The
    *  three-way state is what lets one modal serve both, mounted only while it
@@ -308,8 +308,8 @@ export function Customers() {
             refuseDemoWrite(t)
             const id = rowId(doomed)
             if (!id) throw new Error(t('This record has no id, so it cannot be deleted.'))
-            if (removing) return
-            await removeCustomer(id)
+            if (removeCustomer.isPending) return
+            await removeCustomer.mutateAsync({ id })
           }}
         />
       ) : null}

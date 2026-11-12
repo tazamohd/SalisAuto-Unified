@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BackLink } from '@/components/ui/BackLink'
 import { Icon } from '@/components/ui/Icon'
@@ -10,14 +9,14 @@ import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useBiLabel } from '@/components/ui/BiLabel'
-import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { checkInPolicyApi } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
+import { StageRail } from './StageFrame'
 import { useJobStage } from './useJobStage'
+import { useStageDraft } from './useStageDraft'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
 /** The five levels the Workshop Flow canvas's check-in board offers, which is
@@ -30,6 +29,13 @@ import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
  *  two new keys that mean nothing to read aloud in either language. */
 const FUEL_LEVELS = ['Empty', '1/4', '1/2', '3/4', 'Full'] as const
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
+const EMPTY_CHECK_IN = {
+  odometer: '',
+  fuel: '1/2',
+  issues: '',
+  belongings: [] as readonly string[],
+  addOns: [] as readonly string[],
+}
 
 /** Stage 1 of the workshop loop — receive the vehicle and open the job card.
  *
@@ -45,7 +51,6 @@ const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GP
 export function WorkshopCheckIn() {
   const { t } = usePreferences()
   const { fieldHidden } = useSession()
-  const isMobile = useIsMobile()
   const stage = useJobStage()
   /* The job names its customer and vehicle rather than linking them, so both
    * are searched on the server by the customer's name, at the page-size
@@ -85,11 +90,15 @@ export function WorkshopCheckIn() {
     { enabled: offerAddOns },
   )
 
-  const [odometer, setOdometer] = useState('')
-  const [fuel, setFuel] = useState<string>('1/2')
-  const [issues, setIssues] = useState('')
-  const [belongings, setBelongings] = useState<readonly string[]>([])
-  const [addOns, setAddOns] = useState<readonly string[]>([])
+  const { draft, setDraft, saved, clear } = useStageDraft('check-in', stage.job?.id, EMPTY_CHECK_IN)
+  const { odometer, fuel, issues, belongings, addOns } = draft
+  const setOdometer = (value: string) => setDraft((current) => ({ ...current, odometer: value }))
+  const setFuel = (value: string) => setDraft((current) => ({ ...current, fuel: value }))
+  const setIssues = (value: string) => setDraft((current) => ({ ...current, issues: value }))
+  const setBelongings = (update: (current: readonly string[]) => readonly string[]) =>
+    setDraft((current) => ({ ...current, belongings: update(current.belongings) }))
+  const setAddOns = (update: (current: readonly string[]) => readonly string[]) =>
+    setDraft((current) => ({ ...current, addOns: update(current.addOns) }))
 
   /* Every heading on the canvas's boards carries both languages — "المركبة
    * والعميل · Vehicle & customer". `PageHeader` and `Panel` take a `string`
@@ -159,7 +168,7 @@ export function WorkshopCheckIn() {
     ]
       .filter(Boolean)
       .join(' · ')
-    await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })
+    if (await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })) clear()
   }
 
 
@@ -171,12 +180,12 @@ export function WorkshopCheckIn() {
         icon="ClipboardCheck"
         title={pageName.both}
         subtitle={<span dir="ltr">{job ? `${job.id} · ${job.cust}` : '—'}</span>}
-        compact={isMobile}
       />
 
-      <WorkflowStepper current={stage.stageLabel} />
+      <StageRail job={job} current={stage.stageLabel} />
 
       <StageNotice stage={stage} />
+      {saved ? <p role="status" className="m-0 text-xs text-muted">{t('Draft saved')}</p> : null}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-5">

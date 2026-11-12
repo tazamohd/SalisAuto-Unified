@@ -3281,4 +3281,22 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "لكن الفاتورة تحمل مبلغًا قبل الضريبة قدره",
   "into accounts payable, so posting this bill clears that accrual instead of crediting payables twice.":
     "في حسابات الموردين الدائنين، لذا ترحيل هذه الفاتورة يُسدِّد ذلك الاستحقاق بدل أن يقيّد الدائنين مرتين.",
+
+  // Settings navigation and AI-assisted surfaces.
+  "Settings sections": "أقسام الإعدادات",
+  "Automation rules and triggers": "قواعد الأتمتة ومشغّلاتها",
+  "AI Chatbot": "روبوت الدردشة الذكي",
+  "Chatbot configuration and performance stats": "إعدادات روبوت الدردشة وإحصاءات أدائه",
+  "AI Chatbot Assistant": "مساعد روبوت الدردشة الذكي",
+  "AI-powered assistant interface and conversations": "واجهة المساعد الذكي ومحادثاته",
+  "Topic": "الموضوع",
+  "AI Service Advisor": "مستشار الخدمة الذكي",
+  "AI-powered service recommendations for vehicles": "توصيات خدمة ذكية للمركبات",
+  "AI-powered parts recommendations for vehicles": "توصيات قطع غيار ذكية للمركبات",
+  "AI automation rules": "قواعد الأتمتة الذكية",
+  "Conversation statistics": "إحصاءات المحادثات",
+  "Chatbot configurations": "إعدادات روبوتات الدردشة",
+  "Recent conversations": "المحادثات الأخيرة",
+  "AI service recommendations": "توصيات الخدمة الذكية",
+  "Smart parts recommendations": "توصيات القطع الذكية",
 }

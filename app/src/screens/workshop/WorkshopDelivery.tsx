@@ -16,7 +16,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
-import { RepositoryError, type DeliverySignoffChecklist } from '@/data/repository'
+import { isLive, RepositoryError, type DeliverySignoffChecklist } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
 import { StageNotice, stageBusy } from './StageNotice'
@@ -114,10 +114,23 @@ export function WorkshopDelivery() {
     setOdometerOut((prev) => (prev ? prev : signoff.odometerOut != null ? String(signoff.odometerOut) : ''))
   }, [signoff])
 
-  const invoices = useCollection('invoices', { filter: { jobCardId } })
+  /* Child rows are keyed by the server's ULID. Demo fixtures have no such
+   * relation, so an absent id is a settled empty result, not a request for
+   * every invoice. A live screen waits for its job before asking. */
+  const hasJobCardId = Boolean(jobCardId)
+  const invoices = useCollection(
+    'invoices',
+    { filter: { jobCardId } },
+    { enabled: hasJobCardId },
+  )
   const invoiceRows = (invoices.data ?? []) as readonly Invoice[]
   const invoice = invoiceRows[0]
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+  const hasInvoiceId = Boolean(invoice?._id)
+  const lines = useCollection(
+    'invoiceLines',
+    { filter: { invoiceId: invoice?._id ?? '' } },
+    { enabled: hasInvoiceId },
+  )
   const lineRows = (lines.data ?? []) as readonly RowOf<'invoiceLines'>[]
 
   // `unit` is already SAR (`sarNumber(row.unitPriceHalalas)`), same field
@@ -126,7 +139,9 @@ export function WorkshopDelivery() {
   const labourTotal = lineRows.filter((l) => l.kind === 'labour').reduce((sum, l) => sum + l.qty * l.unit, 0)
   const vat = invoice?.taxHalalas != null ? invoice.taxHalalas / 100 : 0
   const grandTotal = invoice?.totalHalalas != null ? invoice.totalHalalas / 100 : invoice ? parseSar(invoice.amount) : 0
-  const invoiceLoading = invoices.isLoading || (Boolean(invoice) && lines.isLoading)
+  const invoiceLoading = (isLive && stage.loading) ||
+    (hasJobCardId && invoices.isLoading) ||
+    (hasInvoiceId && lines.isLoading)
   /* A failed read of the invoice or its lines is not "no invoice yet" — and a
    * summary over lines that did not load would total to nothing (BLK-013 pack
    * U). Each read retries only itself. */
@@ -309,7 +324,7 @@ export function WorkshopDelivery() {
             ) : !invoice ? (
               <EmptyState
                 icon="ReceiptText"
-                title={t('No invoice yet')}
+                title={t('Not invoiced yet')}
                 description={t('No invoice is linked to this job card yet.')}
               />
             ) : (

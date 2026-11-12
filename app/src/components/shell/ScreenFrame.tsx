@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
+import { Search, type SearchProps } from '@/components/ui/Search'
 import { PageHeader, type PageHeaderProps } from '@/components/ui/PageHeader'
 import {
   CardSkeleton,
@@ -51,6 +53,8 @@ export interface ScreenFrameProps extends Omit<PageHeaderProps, 'children'> {
   notFound?: ScreenEmpty | null
   denied?: boolean
   readOnly?: boolean | string
+  search?: SearchProps
+  overflow?: ReactNode
   /** What the body looks like while it loads. Defaults to table rows. */
   skeleton?: ScreenSkeleton | ReactNode
   /** Filters, tabs, a stage strip — rendered under the header in every state. */
@@ -74,6 +78,8 @@ export function ScreenFrame({
   notFound,
   denied,
   readOnly,
+  search,
+  overflow,
   skeleton = 'table',
   toolbar,
   notice,
@@ -82,6 +88,7 @@ export function ScreenFrame({
   ...header
 }: ScreenFrameProps) {
   const { t } = usePreferences()
+  const [overflowOpen, setOverflowOpen] = useState(false)
 
   const isLoading = loading ?? query?.isLoading ?? false
   const failure =
@@ -133,7 +140,48 @@ export function ScreenFrame({
 
   return (
     <div className="flex animate-fade-up flex-col gap-5 motion-reduce:animate-none sm:gap-6">
-      <PageHeader {...header}>{toolbar}</PageHeader>
+      <PageHeader
+        {...header}
+        actions={
+          search || overflow || header.actions ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {search ? <Search {...search} className="w-full sm:w-64" /> : null}
+              {header.actions}
+              {overflow ? (
+                <div
+                  className="relative"
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') setOverflowOpen(false)
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label={t('More actions')}
+                    aria-haspopup="menu"
+                    aria-expanded={overflowOpen}
+                    onClick={() => setOverflowOpen((open) => !open)}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded border border-border bg-card text-muted transition-colors hover:bg-inset hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+                  >
+                    <Icon name="MoreHorizontal" size={17} />
+                  </button>
+                  {overflowOpen ? (
+                    <div
+                      role="menu"
+                      aria-label={t('More actions')}
+                      onClickCapture={() => setOverflowOpen(false)}
+                      className="absolute end-0 top-full z-30 mt-2 w-52 rounded-lg border border-border bg-card p-1 shadow-lg"
+                    >
+                      {overflow}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : undefined
+        }
+      >
+        {toolbar}
+      </PageHeader>
       {readOnly ? (
         <ReadOnlyNotice message={typeof readOnly === 'string' ? t(readOnly) : undefined} />
       ) : null}

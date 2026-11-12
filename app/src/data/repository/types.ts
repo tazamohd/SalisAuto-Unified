@@ -3,6 +3,15 @@
 
 /* ------------------------------------------------------------------- types */
 
+/** A display row projected by a declarative feature screen. This is a UI
+ *  shape, not a repository collection or a server persistence contract. */
+export interface FeatureRow {
+  id: string
+  route: string
+  section: string
+  cells: readonly string[]
+}
+
 /** The standard list query from `API_ENDPOINTS.md`. */
 export interface Query {
   page?: number

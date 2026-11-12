@@ -13,11 +13,11 @@ export class MissingEndpointError extends Error {
   }
 }
 
-type ListResponse<TRow> = Paged<TRow> | { data: readonly TRow[]; total?: number }
+type ListResponse<TRow> = Paged<TRow> | readonly TRow[] | { data: readonly TRow[]; total?: number }
 
 function pagedOf<TRow>(payload: ListResponse<TRow>): Paged<TRow> {
-  if ('rows' in payload && 'page' in payload) return payload
-  const rows = 'data' in payload ? (payload.data ?? []) : []
+  if (!Array.isArray(payload) && 'rows' in payload && 'page' in payload) return payload as Paged<TRow>
+  const rows = Array.isArray(payload) ? payload : ('data' in payload ? (payload.data ?? []) : [])
   return {
     rows,
     page: { page: 1, pageSize: rows.length, total: rows.length, totalPages: 1 },

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { ListPageHeader } from '@/components/shell/ListPage'
+import { useCommand, type Command } from '@/components/shell/commands'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { AdvancedFilters, type ActiveFilter, type FilterGroup } from '@/components/ui/AdvancedFilters'
@@ -9,6 +10,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
+import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -16,7 +18,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { rowId } from '../registry/writes'
 import type { JobRow } from './stages'
-import { jobStatusFor } from './stages'
+import { jobStatusFor, RAIL_STAGES, railIndexForJob } from './stages'
 import { JobCardForm } from './JobCardForm'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
@@ -36,7 +38,11 @@ export function JobCards() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
+  const [params, setParams] = useSearchParams()
+  const requestedStage = params.get('stage')
+  const stageFilter = RAIL_STAGES.find((stage) => stage.id === requestedStage)?.id
+  const { data: jobRows = [], isLoading, isError, error, refetch } = useCollection('jobs')
+  const jobs = jobRows as readonly Job[]
   /* The canvas's board carries a Technician column; the job card has had
    * `assignedTechId` all along and this list never showed it, so a service
    * advisor had to open a card to find out whether anyone was on it. */
@@ -56,6 +62,14 @@ export function JobCards() {
   const [showFilters, setShowFilters] = useState(false)
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
 
+  const commands = useMemo<Command[]>(
+    () => can('jobcards', 'c')
+      ? [{ id: 'jobs:add', label: 'New Job Card', icon: 'Plus', group: 'create', shortcut: 'N', run: () => setCreating(true) }]
+      : [],
+    [can],
+  )
+  useCommand(commands)
+
   const filterGroups = useMemo<FilterGroup[]>(() => {
     const unique = (fn: (job: Job) => string) => [...new Set(jobs.map(fn))].filter(Boolean)
     return [
@@ -69,6 +83,10 @@ export function JobCards() {
 
   const filtered = useMemo(() => {
     let result = jobs
+    if (stageFilter) {
+      const railIndex = RAIL_STAGES.findIndex((stage) => stage.id === stageFilter)
+      result = result.filter((job) => railIndexForJob(job) === railIndex)
+    }
     const needle = query.trim().toLowerCase()
     if (needle) {
       result = result.filter((job) =>
@@ -96,20 +114,37 @@ export function JobCards() {
       })
     }
     return result
-  }, [jobs, query, activeFilters])
+  }, [jobs, query, activeFilters, stageFilter])
+
+  const pipelineStages = RAIL_STAGES.map((stage, index) => ({
+    ...stage,
+    count: jobs.filter((job) => railIndexForJob(job) === index).length,
+    icon: ['LogIn', 'ClipboardCheck', 'FileText', 'Wrench', 'ShieldCheck', 'Car'][index] ?? 'Circle',
+  }))
+  const selectStage = (id: string) => {
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      if (stageFilter === id) next.delete('stage')
+      else next.set('stage', id)
+      return next
+    })
+  }
+  const filtering = Boolean(query || activeFilters.length || stageFilter)
 
   const columns: Column<Job>[] = [
-    { header: 'Job Card', cell: (job) => job.id, code: true },
-    { header: 'Customer', cell: (job) => job.cust },
-    { header: 'Vehicle', cell: (job) => job.veh },
+    { header: 'Job Card', cell: (job) => job.id, code: true, sortValue: (job) => job.id },
+    { header: 'Customer', cell: (job) => job.cust, sortValue: (job) => job.cust },
+    { header: 'Vehicle', cell: (job) => job.veh, sortValue: (job) => job.veh },
     {
       header: 'Service',
       cell: (job) => <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />,
+      sortValue: (job) => job.svc,
     },
-    { header: 'Priority', cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} /> },
+    { header: 'Priority', cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} />, sortValue: (job) => job.pr },
     {
       header: 'Status',
       cell: (job) => <StatusBadge value={jobStatusFor(job).key} label={t(jobStatusFor(job).label)} />,
+      sortValue: (job) => jobStatusFor(job).label,
     },
     {
       header: 'Technician',
@@ -237,6 +272,8 @@ export function JobCards() {
         }
       />
 
+      <PipelineStrip stages={pipelineStages} active={stageFilter} onSelect={selectStage} label="Job pipeline" />
+
       {showFilters ? (
         <AdvancedFilters
           groups={filterGroups}
@@ -283,7 +320,7 @@ export function JobCards() {
           </>
         )}
         empty={
-          query ? (
+          filtering ? (
             <EmptyState
               icon="SearchX"
               title={t('No matching job cards')}

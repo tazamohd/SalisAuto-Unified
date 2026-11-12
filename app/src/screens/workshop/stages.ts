@@ -92,6 +92,36 @@ export function railIndexFor(stage: string | undefined): number {
   return isJobStage(stage) ? RAIL_POSITION[stage] : 0
 }
 
+const RAIL_IDS = ['checkin', 'inspection', 'estimate', 'repair', 'qc', 'delivery'] as const
+
+export const RAIL_STAGES = RAIL_IDS.map((id, index) => ({
+  id,
+  label: WORKSHOP_STAGES[index] ?? id,
+}))
+
+export const STAGE_ROUTES: Readonly<Record<(typeof RAIL_STAGES)[number]['id'], string>> = {
+  checkin: '/workshop-check-in',
+  inspection: '/workshop-inspection',
+  estimate: '/workshop-estimate',
+  repair: '/job-detail',
+  qc: '/workshop-qc',
+  delivery: '/workshop-delivery',
+}
+
+export function railIndexForJob(job: { st?: string; stage?: string }): number {
+  /* A recorded stage is authoritative. Fixture and older rows carry only the
+   * board projection, so use its canonical stage rather than counting every
+   * such card at check-in. */
+  return isJobStage(job.stage)
+    ? railIndexFor(job.stage)
+    : railIndexFor(STAGE_FOR_STATUS[jobStatusFor(job).key])
+}
+
+export function nextStageOf(stage: string | undefined): JobStage | undefined {
+  const current = isJobStage(stage) ? stage : 'checkin'
+  return JOB_STAGES[JOB_STAGES.indexOf(current) + 1]
+}
+
 /* ── the board status, and the one rule that keeps it and the stage in step ── */
 
 /** The board status — the coarse operational status the job board shows.

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { usePagedCollection, useUndoableDelete, type RowOf } from '@/data/useCollection'
+import { usePagedCollection, useDelete, type RowOf } from '@/data/useCollection'
 import { VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
@@ -44,7 +44,7 @@ export function Vehicles() {
   const vehicles = (vehiclesQuery.data?.rows ?? []) as readonly Vehicle[]
   const total = vehiclesQuery.data?.page.total
   const { query, setQuery, filtered: searched, searching } = useSearch(vehicles, (v) => [v.plate, v.make, v.owner, v.vin])
-  const { remove: removeVehicle, pending: removing } = useUndoableDelete('vehicles', 'Vehicle')
+  const removeVehicle = useDelete('vehicles')
 
   const [form, setForm] = useState<Vehicle | null | undefined>(undefined)
   const [doomed, setDoomed] = useState<Vehicle | undefined>(undefined)
@@ -246,8 +246,8 @@ export function Vehicles() {
             refuseDemoWrite(t)
             const id = rowId(doomed)
             if (!id) throw new Error(t('This record has no id, so it cannot be deleted.'))
-            if (removing) return
-            await removeVehicle(id)
+            if (removeVehicle.isPending) return
+            await removeVehicle.mutateAsync({ id })
           }}
         />
       ) : null}

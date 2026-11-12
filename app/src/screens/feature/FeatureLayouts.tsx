@@ -15,7 +15,6 @@ import { Sparkline } from '@/components/ui/Charts'
 import { EmptyState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { useCreate } from '@/data/useCollection'
 import type { FeatureRow } from '@/data/repository'
 import { useDateFormat } from '@/lib/formatDate'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -448,7 +447,6 @@ export function WizardSheet({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
-  const create = useCreate('featureRows')
   const [stepIndex, setStepIndex] = useState(0)
   const [values, setValues] = useState<Record<string, string>>({})
   const [touched, setTouched] = useState<Record<string, boolean>>({})
@@ -467,15 +465,10 @@ export function WizardSheet({
     setTouched({})
   }
 
-  const submit = async () => {
-    const targetSection = wizard.section ?? def.sections?.[0]?.title ?? def.title
-    const cells = wizard.steps.flatMap((s) => s.fields.map((f) => values[f.name] ?? ''))
-    await create.mutateAsync({
-      input: { id: `${def.route}::new::${Date.now()}`, route: def.route, section: targetSection, cells },
-    })
-    toast.show({ title: t(wizard.done), tone: 'success' })
-    reset()
-    onClose()
+  const submit = () => {
+    // These declarative screens have no persistence contract. Keep the entered
+    // values and the dialog open rather than reporting a session-local save.
+    toast.show({ title: t('This screen needs the live API'), error: true })
   }
 
   return (
@@ -499,10 +492,8 @@ export function WizardSheet({
           <span className="flex-1" />
           {last ? (
             <Button
-              onClick={() => void submit()}
+              onClick={submit}
               disabled={!stepValid}
-              loading={create.isPending}
-              loadingLabel="Saving..."
               icon="Check"
             >
               {t(wizard.submit)}

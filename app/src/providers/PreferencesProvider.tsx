@@ -36,6 +36,7 @@ interface PreferencesValue {
   setLanguage: (language: Language) => void
   toggleLanguage: () => void
   setNotifications: (on: boolean) => void
+  toggleDensity: () => void
   /** Translate an English source string. Falls back to the source when a key
    *  has no Arabic yet — never renders an empty label. */
   t: (source: string) => string
@@ -146,6 +147,9 @@ function lookupArabic(source: string, dict: Record<string, string> | null): stri
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme)
   const [language, setLanguageState] = useState<Language>(initialLanguage)
+  const [density, setDensity] = useState<Density>(() =>
+    readStored(STORAGE_KEYS.density) === 'compact' ? 'compact' : 'comfortable'
+  )
   const [notifications, setNotificationsState] = useState(
     () => (readStored(STORAGE_KEYS.notifications) ?? 'on') === 'on'
   )
@@ -171,6 +175,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
   }, [language])
+
+  useEffect(() => {
+    document.documentElement.dataset.density = density
+  }, [density])
 
   const setTheme = useCallback((next: Theme) => {
     writeStored(STORAGE_KEYS.theme, next)
@@ -208,12 +216,21 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setNotificationsState(on)
   }, [])
 
+  const toggleDensity = useCallback(() => {
+    setDensity((current) => {
+      const next = current === 'compact' ? 'comfortable' : 'compact'
+      writeStored(STORAGE_KEYS.density, next)
+      return next
+    })
+  }, [])
+
   const value = useMemo<PreferencesValue>(() => {
     const rtl = language === 'ar'
     const dict = arLookup
     return {
       theme,
       language,
+      density,
       rtl,
       dir: rtl ? 'rtl' : 'ltr',
       notifications,
@@ -222,10 +239,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       toggleLanguage: () => setLanguage(rtl ? 'en' : 'ar'),
       setNotifications,
+      toggleDensity,
       t: (source: string) => (rtl ? lookupArabic(source, dict) : source),
       ar: (source: string) => lookupArabic(source, dict),
     }
-  }, [theme, language, notifications, arLookup, setTheme, setLanguage, setNotifications])
+  }, [theme, language, density, notifications, arLookup, setTheme, setLanguage, setNotifications, toggleDensity])
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
 }

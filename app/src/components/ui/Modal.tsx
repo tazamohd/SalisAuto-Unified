@@ -259,6 +259,7 @@ export function Modal({
       }}
     >
       <div
+      data-testid="modal"
         ref={panelRef}
         role="dialog"
         aria-modal="true"
