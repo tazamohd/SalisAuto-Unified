@@ -1,5 +1,10 @@
-/** The Workshop Flow sidebar (Sidebar.dc.html, MASTER §5): three groups,
- *  twenty links, every one with its Arabic and English name.
+/** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-seven
+ *  links, every one with its Arabic and English name.
+ *
+ *  Pages that used to be separate links are now `tabs` of the link that owns
+ *  them: the shell draws them as a tab strip over the page, and the sidebar
+ *  keeps the owning link lit while any of them is open. Approvals and
+ *  notifications moved to the header bar.
  *
  *  This replaces the generated `NAV` (a dozen groups over ~100 links) as what
  *  the operational shell *shows*; `NAV` and `navFor` stay as they are, because
@@ -8,52 +13,85 @@
  *  Every `route` is one the router already serves (`SCREENS` or
  *  `SPEC_SCREENS`), and every `screen` is that route's registry name — the
  *  key `canScreen` and `featureOff` gate on, the same check `navFor` applies.
- *  So a role still never sees a link it cannot open: `RequireAccess` checks
- *  the same name when the link is followed. */
+ *  So a role still never sees a link or a tab it cannot open: `RequireAccess`
+ *  checks the same name when it is followed. */
 export type DesignNavKey =
   | 'dashboard'
-  | 'jobs'
   | 'appointments'
-  | 'approvals'
-  | 'technicians'
-  | 'inventory'
+  | 'callCenter'
+  | 'jobs'
+  | 'schedule'
+  | 'declined'
   | 'customers'
-  | 'fleet'
   | 'vehicles'
+  | 'fleet'
   | 'invoices'
-  | 'insurance'
+  | 'expenses'
+  | 'accounting'
+  | 'vat'
+  | 'statements'
+  | 'inventory'
+  | 'purchasing'
+  | 'partsNetwork'
+  | 'leads'
+  | 'campaigns'
+  | 'followUps'
+  | 'staff'
+  | 'knowledge'
   | 'reports'
+  | 'assistant'
+  | 'automation'
+  | 'users'
   | 'settings'
-  | 'quotes'
-  | 'inspections'
-  | 'reviews'
-  | 'inbox'
-  | 'suppliers'
-  | 'finance'
-  | 'hr'
+
+/** A page that used to be its own link and is now a tab of one. The first
+ *  tab of an item is the item's own route. */
+export interface DesignNavTab {
+  en: string
+  ar: string
+  route: string
+  screen: string
+}
 
 export interface DesignNavItem {
   key: DesignNavKey
   /** English label — also the dictionary key. */
   en: string
-  /** Arabic label, as the design names it (not always the dictionary's word:
-   *  the design says «الموافقات» where the dictionary has «الاعتمادات»). */
+  /** Arabic label, as the design names it. */
   ar: string
   /** Registered icon name (`components/ui/icon-registry.ts`). */
   icon: string
   route: string
   /** Registry screen name the role check runs against. */
   screen: string
+  /** The pages folded into this link, own route first. Absent or a single
+   *  tab: no tab strip. */
+  tabs?: readonly DesignNavTab[]
   /** The orange open-count badge. Called as a React hook — once per render,
    *  from that item's own component — so it may use react-query. Return
    *  `undefined` while unknown; no badge is drawn for 0 or undefined. */
   count?: () => number | undefined
 }
 
+export type DesignNavGroupKey =
+  | 'top'
+  | 'front'
+  | 'workshop'
+  | 'customers'
+  | 'finance'
+  | 'parts'
+  | 'marketing'
+  | 'team'
+  | 'insight'
+  | 'settings'
+
 export interface DesignNavGroup {
-  key: 'operations' | 'business' | 'more'
+  key: DesignNavGroupKey
+  /** Empty for the headless top group (the dashboard). */
   en: string
   ar: string
+  /** Starts collapsed until the user opens it. */
+  collapsed?: boolean
   items: readonly DesignNavItem[]
 }
 
@@ -62,94 +100,334 @@ export interface DesignNavGroup {
 export const CHECK_IN_ROUTE = '/workshop-check-in'
 export const CHECK_IN_SCREEN = 'WorkshopCheckIn'
 
+/** The header bar's approvals control (it left the sidebar in option B). */
+export const APPROVALS_ROUTE = '/approval-inbox'
+export const APPROVALS_SCREEN = 'ApprovalInbox'
+
+const tab = (en: string, ar: string, route: string, screen: string): DesignNavTab => ({ en, ar, route, screen })
+
 export const DESIGN_NAV: readonly DesignNavGroup[] = [
   {
-    key: 'operations',
-    en: 'Operations',
-    ar: 'التشغيل',
+    key: 'top',
+    en: '',
+    ar: '',
     items: [
-      { key: 'dashboard', en: 'Dashboard', ar: 'لوحة التحكم', icon: 'LayoutGrid', route: '/dashboard', screen: 'Dashboard' },
-      { key: 'jobs', en: 'Job cards', ar: 'بطاقات العمل', icon: 'ClipboardList', route: '/job-cards', screen: 'JobCards' },
-      { key: 'appointments', en: 'Appointments', ar: 'المواعيد', icon: 'Calendar', route: '/appointments', screen: 'Appointments' },
-      { key: 'approvals', en: 'Approvals', ar: 'الموافقات', icon: 'CheckSquare', route: '/approval-inbox', screen: 'ApprovalInbox' },
-      { key: 'technicians', en: 'Technicians & bays', ar: 'الفنيون والمنصات', icon: 'Wrench', route: '/floor-board', screen: 'Floor-Board' },
-      { key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory' },
+      { key: 'dashboard', en: 'Dashboard', ar: 'لوحة التحكم', icon: 'Home', route: '/dashboard', screen: 'Dashboard' },
     ],
   },
   {
-    key: 'business',
-    en: 'Business',
-    ar: 'الأعمال',
+    key: 'front',
+    en: 'Front desk',
+    ar: 'الاستقبال',
     items: [
-      { key: 'customers', en: 'Customers', ar: 'العملاء', icon: 'Users', route: '/customers', screen: 'Customers' },
-      { key: 'fleet', en: 'Fleet accounts', ar: 'حسابات الأساطيل', icon: 'Truck', route: '/fleet-management', screen: 'FleetManagement' },
+      {
+        key: 'appointments', en: 'Appointments', ar: 'المواعيد', icon: 'Calendar', route: '/appointments', screen: 'Appointments',
+        tabs: [
+          tab('List', 'القائمة', '/appointments', 'Appointments'),
+          tab('Calendar', 'التقويم', '/appointment-calendar', 'AppointmentCalendar'),
+          tab('Vehicle check-in', 'استلام المركبة', CHECK_IN_ROUTE, CHECK_IN_SCREEN),
+        ],
+      },
+      {
+        key: 'callCenter', en: 'Call center', ar: 'مركز الاتصال', icon: 'Phone', route: '/call-center', screen: 'CallCenter',
+        tabs: [
+          tab('Agent console', 'وحدة الوكيل', '/call-center', 'CallCenter'),
+          tab('Call log', 'سجل المكالمات', '/call-center/logs', 'CallCenter.Logs'),
+        ],
+      },
+    ],
+  },
+  {
+    key: 'workshop',
+    en: 'Workshop',
+    ar: 'الورشة',
+    items: [
+      {
+        key: 'jobs', en: 'Job cards', ar: 'بطاقات العمل', icon: 'ClipboardList', route: '/job-cards', screen: 'JobCards',
+        tabs: [
+          tab('Job cards', 'البطاقات', '/job-cards', 'JobCards'),
+          tab('Quotations', 'عروض الأسعار', '/quotes', 'Quotes'),
+          tab('Inspections & guides', 'الفحوص والأدلة', '/service-templates', 'Service-Templates'),
+          tab('Insurance claims', 'مطالبات التأمين', '/insurance-claims', 'Insurance-Claims'),
+        ],
+      },
+      {
+        key: 'schedule', en: 'Workshop schedule', ar: 'جدول الورشة', icon: 'Clock', route: '/technician-schedule', screen: 'TechnicianSchedule',
+        tabs: [
+          tab('Technician schedule', 'جدول الفنيين', '/technician-schedule', 'TechnicianSchedule'),
+          tab('Technicians & bays', 'الفنيون والمنصات', '/floor-board', 'Floor-Board'),
+        ],
+      },
+      { key: 'declined', en: 'Declined work', ar: 'المهام المرفوضة', icon: 'CircleX', route: '/declined-jobs', screen: 'DeclinedJobs' },
+    ],
+  },
+  {
+    key: 'customers',
+    en: 'Customers',
+    ar: 'العملاء',
+    items: [
+      {
+        key: 'customers', en: 'Customers', ar: 'العملاء', icon: 'Users', route: '/customers', screen: 'Customers',
+        tabs: [
+          tab('Customers', 'العملاء', '/customers', 'Customers'),
+          tab('Reviews & ratings', 'الملاحظات والتقييمات', '/customer-reviews-ratings', 'Customer-Reviews-Ratings'),
+          tab('Conversations', 'المحادثات', '/inbox', 'Inbox'),
+        ],
+      },
       { key: 'vehicles', en: 'Vehicles', ar: 'المركبات', icon: 'Car', route: '/vehicles', screen: 'Vehicles' },
-      { key: 'invoices', en: 'Invoices', ar: 'الفواتير', icon: 'Receipt', route: '/invoices', screen: 'Invoices' },
-      { key: 'insurance', en: 'Insurance claims', ar: 'مطالبات التأمين', icon: 'ShieldCheck', route: '/insurance-claims', screen: 'Insurance-Claims' },
-      { key: 'reports', en: 'Reports', ar: 'التقارير', icon: 'BarChart3', route: '/reports', screen: 'Reports' },
-      { key: 'settings', en: 'Settings', ar: 'الإعدادات', icon: 'SlidersHorizontal', route: '/settings', screen: 'Settings' },
+      {
+        key: 'fleet', en: 'Fleet accounts', ar: 'الأسطول', icon: 'Truck', route: '/fleet-management', screen: 'FleetManagement',
+        tabs: [
+          tab('Accounts', 'الحسابات', '/fleet-management', 'FleetManagement'),
+          tab('Contracts', 'العقود', '/fleet-contract', 'FleetContract'),
+        ],
+      },
     ],
   },
   {
-    key: 'more',
-    en: 'More',
-    ar: 'المزيد',
+    key: 'finance',
+    en: 'Finance',
+    ar: 'المالية',
     items: [
-      // ── Workshop Flow · finance ── quotes are estimates with no job card (finance/Quotes.tsx)
-      { key: 'quotes', en: 'Quotations', ar: 'عروض الأسعار', icon: 'FileText', route: '/quotes', screen: 'Quotes' },
-      // ── Workshop Flow · inbox & reviews ──
-      // Inspections opens the inspection templates (InspectionTemplates.dc.html),
-      // reviews the reviews screen (Reviews.dc.html), inbox the Inbox.
-      { key: 'inspections', en: 'Inspections & guides', ar: 'الفحوص وأدلة الإصلاح', icon: 'ClipboardCheck', route: '/service-templates', screen: 'Service-Templates' },
-      { key: 'reviews', en: 'Reviews & campaigns', ar: 'التقييمات والحملات', icon: 'Star', route: '/customer-reviews-ratings', screen: 'Customer-Reviews-Ratings' },
-      { key: 'inbox', en: 'Inbox & calls', ar: 'المحادثات', icon: 'MessageCircle', route: '/inbox', screen: 'Inbox' },
-      // ── end Workshop Flow · inbox & reviews ──
-      { key: 'suppliers', en: 'Suppliers', ar: 'الموردون', icon: 'Boxes', route: '/suppliers', screen: 'Suppliers' },
-      { key: 'finance', en: 'Finance', ar: 'المالية', icon: 'CreditCard', route: '/expenses', screen: 'Expenses' },
-      { key: 'hr', en: 'People & HR', ar: 'الموارد البشرية', icon: 'IdCard', route: '/hrpayroll', screen: 'HRPayroll' },
+      {
+        key: 'invoices', en: 'Invoices & payments', ar: 'الفواتير والمدفوعات', icon: 'Receipt', route: '/invoices', screen: 'Invoices',
+        tabs: [
+          tab('Invoices', 'الفواتير', '/invoices', 'Invoices'),
+          tab('Payments', 'المدفوعات', '/payments', 'Payments'),
+          tab('Receipts', 'الإيصالات', '/receipts', 'Receipts'),
+        ],
+      },
+      { key: 'expenses', en: 'Expenses', ar: 'المصروفات', icon: 'Wallet', route: '/expenses', screen: 'Expenses' },
+      {
+        key: 'accounting', en: 'Accounting', ar: 'المحاسبة', icon: 'FolderTree', route: '/chart-of-accounts', screen: 'ChartOfAccounts',
+        tabs: [
+          tab('Chart of accounts', 'دليل الحسابات', '/chart-of-accounts', 'ChartOfAccounts'),
+          tab('Journal entries', 'القيود', '/journal-entries', 'JournalEntries'),
+          tab('Bank reconciliation', 'التسوية البنكية', '/bank-reconciliation', 'BankReconciliation'),
+        ],
+      },
+      { key: 'vat', en: 'VAT & ZATCA', ar: 'الضريبة وZATCA', icon: 'Percent', route: '/tax-management', screen: 'TaxManagement' },
+      { key: 'statements', en: 'Financial statements', ar: 'القوائم المالية', icon: 'ScrollText', route: '/financial-statements', screen: 'FinancialStatements' },
+    ],
+  },
+  {
+    key: 'parts',
+    en: 'Parts & purchasing',
+    ar: 'القطع والمشتريات',
+    items: [
+      { key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory' },
+      {
+        key: 'purchasing', en: 'Purchasing & suppliers', ar: 'المشتريات والموردون', icon: 'ShoppingCart', route: '/purchase-order', screen: 'PurchaseOrder',
+        tabs: [
+          tab('Purchase orders', 'أوامر الشراء', '/purchase-order', 'PurchaseOrder'),
+          tab('Suppliers', 'الموردون', '/suppliers', 'Suppliers'),
+        ],
+      },
+      {
+        key: 'partsNetwork', en: 'Parts network', ar: 'شبكة القطع', icon: 'Network', route: '/parts-network', screen: 'PartsNetwork',
+        tabs: [
+          tab('Overview', 'نظرة عامة', '/parts-network', 'PartsNetwork'),
+          tab('Sent', 'المرسلة', '/parts-network/requests', 'PartsNetwork.Requests'),
+          tab('Incoming', 'الواردة', '/parts-network/incoming', 'PartsNetwork.Incoming'),
+          tab('Quotations', 'العروض', '/parts-network/quotations', 'PartsNetwork.Quotations'),
+          tab('Orders', 'الأوامر', '/parts-network/orders', 'PartsNetwork.Orders'),
+        ],
+      },
+    ],
+  },
+  {
+    key: 'marketing',
+    en: 'Marketing',
+    ar: 'التسويق',
+    items: [
+      {
+        key: 'leads', en: 'Leads', ar: 'العملاء المحتملون', icon: 'Target', route: '/lead-pipeline', screen: 'LeadPipeline',
+        tabs: [
+          tab('Pipeline', 'المسار', '/lead-pipeline', 'LeadPipeline'),
+          tab('Opportunities', 'الفرص', '/opportunities', 'Opportunities'),
+        ],
+      },
+      {
+        key: 'campaigns', en: 'Campaigns', ar: 'الحملات', icon: 'Megaphone', route: '/campaigns', screen: 'Campaigns',
+        tabs: [
+          tab('Campaigns', 'الحملات', '/campaigns', 'Campaigns'),
+          tab('Segments', 'الشرائح', '/customer-segments', 'CustomerSegments'),
+          tab('Email', 'البريد', '/email-marketing', 'EmailMarketing'),
+          tab('SMS', 'الرسائل', '/smscampaigns', 'SMSCampaigns'),
+          tab('WhatsApp', 'واتساب', '/whats-app-campaigns', 'WhatsAppCampaigns'),
+        ],
+      },
+      {
+        key: 'followUps', en: 'Follow-ups', ar: 'المتابعات', icon: 'ListTodo', route: '/crmtasks', screen: 'CRMTasks',
+        tabs: [
+          tab('Tasks', 'المهام', '/crmtasks', 'CRMTasks'),
+          tab('Calendar', 'التقويم', '/crmcalendar', 'CRMCalendar'),
+        ],
+      },
+    ],
+  },
+  {
+    key: 'team',
+    en: 'Team',
+    ar: 'الفريق',
+    items: [
+      {
+        key: 'staff', en: 'Staff & payroll', ar: 'الموظفون والرواتب', icon: 'Banknote', route: '/hrpayroll', screen: 'HRPayroll',
+        tabs: [
+          tab('Staff & payroll', 'الموظفون والرواتب', '/hrpayroll', 'HRPayroll'),
+          tab('Technicians', 'الفنيون', '/technicians', 'Technicians'),
+        ],
+      },
+      {
+        key: 'knowledge', en: 'Knowledge base', ar: 'قاعدة المعرفة', icon: 'BookOpen', route: '/knowledge-base', screen: 'KnowledgeBase',
+        tabs: [
+          tab('Articles', 'المقالات', '/knowledge-base', 'KnowledgeBase'),
+          tab('Technician guides', 'أدلة الفنيين', '/technician-kb', 'TechnicianKB'),
+        ],
+      },
+    ],
+  },
+  {
+    key: 'insight',
+    en: 'Reports & AI',
+    ar: 'التقارير والذكاء',
+    items: [
+      {
+        key: 'reports', en: 'Reports', ar: 'التقارير', icon: 'BarChart3', route: '/reports', screen: 'Reports',
+        tabs: [
+          tab('Overview', 'نظرة عامة', '/reports', 'Reports'),
+          tab('Executive', 'التنفيذية', '/executive-reports', 'ExecutiveReports'),
+          tab('Operational', 'التشغيلية', '/operational-reports', 'OperationalReports'),
+          tab('Sales', 'المبيعات', '/sales-reports', 'SalesReports'),
+          tab('Inventory', 'المخزون', '/inventory-reports', 'InventoryReports'),
+          tab('Financial', 'المالية', '/financial-reports', 'FinancialReports'),
+          tab('Custom', 'مخصصة', '/custom-reports', 'CustomReports'),
+          tab('Business indicators', 'مؤشرات الأعمال', '/bidashboard', 'BIDashboard'),
+        ],
+      },
+      {
+        key: 'assistant', en: 'AI assistant', ar: 'المساعد الذكي', icon: 'Sparkles', route: '/aiassistant', screen: 'AIAssistant',
+        tabs: [
+          tab('Chat', 'المحادثة', '/aiassistant', 'AIAssistant'),
+          tab('History', 'السجل', '/conversation-history', 'ConversationHistory'),
+          tab('Prompt library', 'مكتبة الأوامر', '/prompt-library', 'PromptLibrary'),
+        ],
+      },
+      {
+        key: 'automation', en: 'Automation', ar: 'الأتمتة', icon: 'Workflow', route: '/workflow-builder', screen: 'WorkflowBuilder',
+        tabs: [
+          tab('Workflows', 'سير العمل', '/workflow-builder', 'WorkflowBuilder'),
+          tab('Rules', 'القواعد', '/automation-rules', 'AutomationRules'),
+          tab('Agents', 'الوكلاء', '/agent-dashboard', 'AgentDashboard'),
+        ],
+      },
+    ],
+  },
+  {
+    key: 'settings',
+    en: 'Settings',
+    ar: 'الإعدادات',
+    collapsed: true,
+    items: [
+      {
+        key: 'users', en: 'Users & roles', ar: 'المستخدمون والصلاحيات', icon: 'Shield', route: '/users-teams', screen: 'UsersTeams',
+        tabs: [
+          tab('Users & teams', 'المستخدمون والفرق', '/users-teams', 'UsersTeams'),
+          tab('Roles', 'الأدوار', '/roles-permissions', 'RolesPermissions'),
+        ],
+      },
+      {
+        key: 'settings', en: 'Settings', ar: 'الإعدادات', icon: 'Settings', route: '/settings', screen: 'Settings',
+        tabs: [
+          tab('General', 'عام', '/settings', 'Settings'),
+          tab('Branches', 'الفروع', '/branches', 'Branches'),
+          tab('Departments', 'الأقسام', '/departments', 'Departments'),
+          tab('Integrations', 'التكاملات', '/integrations', 'Integrations'),
+          tab('Templates', 'القوالب', '/templates', 'Templates'),
+          tab('Audit log', 'سجل التدقيق', '/audit-log', 'AuditLog'),
+          tab('Subscription', 'الاشتراك', '/subscription', 'Subscription'),
+          tab('Backup', 'النسخ الاحتياطي', '/backup', 'Backup'),
+        ],
+      },
     ],
   },
 ]
 
 /** Links whose route is the nearest existing screen rather than the one the
- *  design draws. Each still opens a real, working screen; wave 2 gives these
- *  their own route and repoints the item.
+ *  design draws. Each still opens a real, working screen.
  *
- *  - `reviews` — `/customer-reviews-ratings` covers reviews; campaigns live
- *    separately at `/campaigns`.
- *  - `finance` — `/expenses` stands in for a finance home that groups
- *    expenses, receipts, bank reconciliation and the ledger.
+ *  - `purchasing` — `/purchase-order` stands in for a purchasing home over
+ *    requisitions, orders and suppliers.
  *  - `fleet` — `/fleet-management` is the fleet vehicle list; per-account
- *    terms and billing are `/fleet-contract`. */
+ *    terms and billing are its Contracts tab. */
 export const PENDING_ROUTES: readonly { key: DesignNavKey; route: string; wants: string }[] = [
-  { key: 'reviews', route: '/customer-reviews-ratings', wants: 'Reviews and campaigns in one screen' },
-  { key: 'finance', route: '/expenses', wants: 'Finance home over expenses, receipts and the ledger' },
+  { key: 'purchasing', route: '/purchase-order', wants: 'Purchasing home over requisitions, orders and suppliers' },
   { key: 'fleet', route: '/fleet-management', wants: 'Fleet accounts: one row per fleet customer' },
 ]
 
-/** The design nav as this session may see it: items the role cannot open, or
- *  whose feature the tenant switched off, are gone (not disabled), and a group
- *  left empty goes with them — the same rule as `navFor`. */
+/** The design nav as this session may see it: items and tabs the role cannot
+ *  open, or whose feature the tenant switched off, are gone (not disabled),
+ *  and a group left empty goes with them — the same rule as `navFor`. */
 export function designNavFor(
   canScreen: (screen: string) => boolean,
   featureOff: (screen: string) => boolean
 ): DesignNavGroup[] {
+  const open = (screen: string) => canScreen(screen) && !featureOff(screen)
   return DESIGN_NAV.map((group) => ({
     ...group,
-    items: group.items.filter((item) => canScreen(item.screen) && !featureOff(item.screen)),
+    items: group.items
+      .filter((item) => open(item.screen))
+      .map((item) => (item.tabs ? { ...item, tabs: item.tabs.filter((t) => open(t.screen)) } : item)),
   })).filter((group) => group.items.length > 0)
 }
 
-/** The route-to-label lookup the mobile app bar uses for its title: the
- *  longest nav route that prefixes `pathname`, so `/job-cards/123` resolves to
- *  Job cards. */
-export function designNavItemFor(pathname: string): DesignNavItem | undefined {
+const covers = (route: string, pathname: string) => pathname === route || pathname.startsWith(`${route}/`)
+
+/** The nav item that owns `pathname`: the longest item or tab route that
+ *  prefixes it, so `/job-cards/123` resolves to Job cards and `/payments` to
+ *  Invoices & payments. Pass the role-filtered groups to resolve only within
+ *  what the session can see. */
+export function designNavItemFor(
+  pathname: string,
+  groups: readonly DesignNavGroup[] = DESIGN_NAV
+): DesignNavItem | undefined {
   let best: DesignNavItem | undefined
-  for (const group of DESIGN_NAV) {
+  let bestLength = -1
+  for (const group of groups) {
     for (const item of group.items) {
-      const hit = pathname === item.route || pathname.startsWith(`${item.route}/`)
-      if (hit && (!best || item.route.length > best.route.length)) best = item
+      for (const route of [item.route, ...(item.tabs ?? []).map((t) => t.route)]) {
+        if (covers(route, pathname) && route.length > bestLength) {
+          best = item
+          bestLength = route.length
+        }
+      }
     }
   }
   return best
+}
+
+/** The tab of `item` that `pathname` is on: the longest tab route that
+ *  prefixes it. */
+export function designNavTabFor(item: DesignNavItem, pathname: string): DesignNavTab | undefined {
+  let best: DesignNavTab | undefined
+  for (const t of item.tabs ?? []) {
+    if (covers(t.route, pathname) && (!best || t.route.length > best.route.length)) best = t
+  }
+  return best
+}
+
+/** True when `pathname` is one of the nav's own destinations — an item's or a
+ *  tab's route — rather than a record a level below one. */
+export function isDesignNavRoot(pathname: string): boolean {
+  return DESIGN_NAV.some((g) =>
+    g.items.some((i) => i.route === pathname || (i.tabs ?? []).some((t) => t.route === pathname))
+  )
+}
+
+/** Case-folded match of a menu search against an item's names and its tabs'. */
+export function designNavMatches(item: DesignNavItem, query: string): boolean {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  const names = [item.ar, item.en, ...(item.tabs ?? []).flatMap((t) => [t.ar, t.en])]
+  return names.some((n) => n.toLowerCase().includes(q))
 }

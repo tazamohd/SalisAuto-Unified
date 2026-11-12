@@ -8,8 +8,13 @@ import {
   CHECK_IN_SCREEN,
   DESIGN_NAV,
   PENDING_ROUTES,
+  APPROVALS_ROUTE,
+  APPROVALS_SCREEN,
   designNavFor,
   designNavItemFor,
+  designNavMatches,
+  designNavTabFor,
+  isDesignNavRoot,
 } from '@/data/design-nav'
 import { ICONS } from '@/components/ui/icon-registry'
 
@@ -21,19 +26,45 @@ for (const s of SPEC_SCREENS) if (!REGISTERED.has(s.name)) REGISTERED.set(s.name
 for (const g of NAV) for (const i of g.items) if (i.screen && i.route && !REGISTERED.has(i.screen)) REGISTERED.set(i.screen, i.route)
 
 const ITEMS = DESIGN_NAV.flatMap((g) => g.items)
+const TABS = ITEMS.flatMap((i) => i.tabs ?? [])
 
 describe('design nav', () => {
-  it('draws the canvas: three groups, six · seven · seven links', () => {
+  it('draws option B: ten groups, twenty-seven links', () => {
     expect(DESIGN_NAV.map((g) => [g.key, g.items.length])).toEqual([
-      ['operations', 6],
-      ['business', 7],
-      ['more', 7],
+      ['top', 1],
+      ['front', 2],
+      ['workshop', 3],
+      ['customers', 3],
+      ['finance', 5],
+      ['parts', 3],
+      ['marketing', 3],
+      ['team', 2],
+      ['insight', 3],
+      ['settings', 2],
     ])
+    expect(ITEMS).toHaveLength(27)
+    expect(DESIGN_NAV.filter((g) => g.collapsed).map((g) => g.key)).toEqual(['settings'])
   })
 
-  it('points every link at a registered screen on its own route', () => {
-    for (const item of [...ITEMS, { screen: CHECK_IN_SCREEN, route: CHECK_IN_ROUTE }]) {
+  it('points every link and tab at a registered screen on its own route', () => {
+    for (const item of [
+      ...ITEMS,
+      ...TABS,
+      { screen: CHECK_IN_SCREEN, route: CHECK_IN_ROUTE },
+      { screen: APPROVALS_SCREEN, route: APPROVALS_ROUTE },
+    ]) {
       expect(REGISTERED.get(item.screen), item.screen).toBe(item.route)
+    }
+  })
+
+  it('opens each item on its first tab, and no route belongs to two items', () => {
+    for (const item of ITEMS) if (item.tabs) expect(item.tabs[0].route, item.key).toBe(item.route)
+    const owners = new Map<string, string>()
+    for (const item of ITEMS) {
+      for (const route of new Set([item.route, ...(item.tabs ?? []).map((t) => t.route)])) {
+        expect(owners.get(route), route).toBeUndefined()
+        owners.set(route, item.key)
+      }
     }
   })
 
@@ -42,6 +73,10 @@ describe('design nav', () => {
       expect(item.ar).toMatch(/[؀-ۿ]/)
       expect(item.en).not.toMatch(/[؀-ۿ]/)
       expect(ICONS[item.icon], item.icon).toBeDefined()
+    }
+    for (const tab of TABS) {
+      expect(tab.ar).toMatch(/[؀-ۿ]/)
+      expect(tab.en).not.toMatch(/[؀-ۿ]/)
     }
   })
 
@@ -63,6 +98,12 @@ describe('design nav', () => {
     expect(forRole('customer')).toEqual([])
   })
 
+  it('drops tabs a role cannot open', () => {
+    const onlyInvoices = designNavFor((screen) => screen !== 'Receipts', () => false)
+    const invoices = onlyInvoices.flatMap((g) => g.items).find((i) => i.key === 'invoices')
+    expect(invoices?.tabs?.map((t) => t.route)).toEqual(['/invoices', '/payments'])
+  })
+
   it('drops links whose feature the tenant switched off', () => {
     const keys = designNavFor(() => true, (screen) => screen === 'Inventory').flatMap((g) => g.items.map((i) => i.key))
     expect(keys).not.toContain('inventory')
@@ -74,5 +115,23 @@ describe('design nav', () => {
     expect(designNavItemFor('/job-cards/JC-1042')?.key).toBe('jobs')
     expect(designNavItemFor('/job-cardsx')).toBeUndefined()
     expect(designNavItemFor('/nowhere')).toBeUndefined()
+    expect(designNavItemFor('/payments')?.key).toBe('invoices')
+    expect(designNavItemFor('/call-center/logs')?.key).toBe('callCenter')
+  })
+
+  it('finds the tab a path is on and tells nav roots from records', () => {
+    const callCenter = ITEMS.find((i) => i.key === 'callCenter')!
+    expect(designNavTabFor(callCenter, '/call-center/logs')?.route).toBe('/call-center/logs')
+    expect(designNavTabFor(callCenter, '/call-center')?.route).toBe('/call-center')
+    expect(isDesignNavRoot('/payments')).toBe(true)
+    expect(isDesignNavRoot('/job-cards/JC-1042')).toBe(false)
+  })
+
+  it('matches a menu search against names and folded-in tabs', () => {
+    const invoices = ITEMS.find((i) => i.key === 'invoices')!
+    expect(designNavMatches(invoices, '')).toBe(true)
+    expect(designNavMatches(invoices, 'receipts')).toBe(true)
+    expect(designNavMatches(invoices, 'الإيصالات')).toBe(true)
+    expect(designNavMatches(invoices, 'campaign')).toBe(false)
   })
 })

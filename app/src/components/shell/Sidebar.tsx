@@ -1,10 +1,17 @@
-import { useMemo } from 'react'
-import { NavLink } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
 import { activeDemoAccount } from '@/data/demo-accounts'
-import { designNavFor, type DesignNavGroup, type DesignNavItem } from '@/data/design-nav'
+import {
+  designNavFor,
+  designNavItemFor,
+  designNavMatches,
+  type DesignNavGroup,
+  type DesignNavGroupKey,
+  type DesignNavItem,
+} from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { BrandWordmark } from './BrandLogo'
@@ -23,12 +30,14 @@ const FOCUS_ON_NAVY =
  *  drops under 4.5:1 on navy, so the sidebar's sub-lines are white at 70%. */
 const SUB_ON_NAVY = 'text-white/70'
 
-/** Navy sidebar, 264px (Sidebar.dc.html, MASTER §5).
+/** Navy sidebar (Sidebar Redesign, option B; MASTER §5).
  *
- *  Wordmark, branch, three groups of 48px links with the Arabic name over the
- *  English, and the signed-in user at the foot. Links a role cannot open are
- *  absent rather than disabled — the design-review decision `navFor` already
- *  encoded, applied here through `designNavFor`. Navy in both themes. */
+ *  Wordmark, branch, a menu search, then ten groups of 44px one-line links;
+ *  each group heading collapses its links, and Settings starts collapsed. The
+ *  search filters by a link's names and by the names of the pages folded into
+ *  it as tabs, and opens every group while it has text. Links a role cannot
+ *  open are absent rather than disabled — the design-review decision `navFor`
+ *  already encoded, applied here through `designNavFor`. Navy in both themes. */
 export function Sidebar({
   onNavigate,
   inDrawer = false,
@@ -40,32 +49,105 @@ export function Sidebar({
 }) {
   const { t } = usePreferences()
   const groups = useDesignNav()
+  const { pathname } = useLocation()
+  const [query, setQuery] = useState('')
+  const [toggled, setToggled] = useState<Partial<Record<DesignNavGroupKey, boolean>>>({})
+
+  /* The link that owns the open page — its own route or one of its tabs —
+   * stays lit, and a collapsed-by-default group opens when it holds it; once
+   * the user toggles a group, their choice stands. */
+  const activeKey = designNavItemFor(pathname, groups)?.key
+  const searching = query.trim() !== ''
+  const shown = groups
+    .map((group) => ({ group, items: group.items.filter((item) => designNavMatches(item, query)) }))
+    .filter(({ items }) => items.length > 0)
 
   return (
     <aside
       data-shell-nav="sidebar"
       className="flex h-full w-sidebar flex-shrink-0 flex-col bg-sidebar font-ui text-white"
     >
-      <nav aria-label={t('Main navigation')} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-6">
+      <nav aria-label={t('Main navigation')} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
         <Wordmark onNavigate={onNavigate} />
         <BranchSwitcher onNavigate={onNavigate} />
-        {groups.map((group) => (
-          <div key={group.key} className="flex flex-col gap-1">
-            <Bilingual
-              inline
-              en={group.en}
-              ar={group.ar}
-              className="px-3 pb-1.5 text-xs font-semibold text-white/70"
-              subClassName="font-semibold text-white/70"
-            />
-            {group.items.map((item) => (
-              <SidebarLink key={item.key} item={item} onNavigate={onNavigate} />
-            ))}
-          </div>
-        ))}
+        <MenuSearch value={query} onChange={setQuery} />
+        <div className="flex flex-col gap-1.5">
+          {shown.map(({ group, items }) => {
+            const holdsActive = items.some((item) => item.key === activeKey)
+            const stored = toggled[group.key]
+            const open = searching || (stored === undefined ? holdsActive || !group.collapsed : !stored)
+            const listId = `nav-group-${group.key}`
+            return (
+              <div key={group.key} className="flex flex-col gap-0.5">
+                {group.en ? (
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={listId}
+                    onClick={() => setToggled((prev) => ({ ...prev, [group.key]: open }))}
+                    className={cn(
+                      'flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-start text-xs font-semibold',
+                      SUB_ON_NAVY,
+                      'transition-colors duration-200 hover:bg-sidebar-hover hover:text-white motion-reduce:transition-none',
+                      FOCUS_ON_NAVY
+                    )}
+                  >
+                    <Bilingual
+                      inline
+                      en={group.en}
+                      ar={group.ar}
+                      className="min-w-0 flex-1 text-xs font-semibold"
+                      subClassName="font-semibold text-white/70"
+                    />
+                    <span dir="ltr" className="font-mono text-[11px]">{group.items.length}</span>
+                    <Icon
+                      name="ChevronDown"
+                      size={16}
+                      className={cn(
+                        'flex-shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+                        !open && 'ltr:-rotate-90 rtl:rotate-90'
+                      )}
+                    />
+                  </button>
+                ) : null}
+                {open ? (
+                  <div id={listId} className="flex flex-col gap-0.5">
+                    {items.map((item) => (
+                      <SidebarLink key={item.key} item={item} active={item.key === activeKey} onNavigate={onNavigate} />
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )
+          })}
+          {shown.length === 0 ? (
+            <p role="status" className={cn('m-0 px-2 py-3 text-[13px]', SUB_ON_NAVY)}>
+              {t('No menu items match')}
+            </p>
+          ) : null}
+        </div>
       </nav>
       <SidebarFooter onNavigate={onNavigate} withThemeToggle={inDrawer} />
     </aside>
+  )
+}
+
+/** Filters the links below it as you type. Not the global search: that is
+ *  the header's palette (⌘K), which searches records, not the menu. */
+function MenuSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = usePreferences()
+  return (
+    <label className="flex h-11 flex-shrink-0 items-center gap-2 rounded-md bg-white/5 px-3 text-white/70 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-bright">
+      <Icon name="Search" size={18} className="flex-shrink-0" />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={t('Search the menu')}
+        placeholder={t('Search the menu')}
+        className="min-w-0 flex-1 border-none bg-transparent text-sm text-white outline-none placeholder:text-white/70"
+      />
+    </label>
   )
 }
 
@@ -119,33 +201,33 @@ function BranchSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-function SidebarLink({ item, onNavigate }: { item: DesignNavItem; onNavigate?: () => void }) {
+/** One 44px link: icon and the name in the reading language. The other
+ *  language's name is the link's tooltip, with the pages folded into it.
+ *  A plain `Link`: the link is current on any of its tabs' routes too, which
+ *  `NavLink`'s own path match does not know. */
+function SidebarLink({ item, active, onNavigate }: { item: DesignNavItem; active: boolean; onNavigate?: () => void }) {
+  const { rtl } = usePreferences()
+  const other = rtl ? item.en : item.ar
+  const tabs = (item.tabs ?? []).map((tab) => (rtl ? tab.ar : tab.en))
   return (
-    <NavLink
+    <Link
       to={item.route}
       onClick={onNavigate}
-      className={({ isActive }) =>
-        cn(
-          'flex min-h-12 items-center gap-3 rounded-md px-3 py-1.5 no-underline',
-          'transition-colors duration-200 motion-reduce:transition-none',
-          FOCUS_ON_NAVY,
-          isActive ? 'bg-salis-blue text-white' : 'text-white/85 hover:bg-sidebar-hover hover:text-white'
-        )
-      }
-    >
-      {({ isActive }) => (
-        <>
-          <Icon name={item.icon} size={20} className="flex-shrink-0" />
-          <Bilingual
-            en={item.en}
-            ar={item.ar}
-            className="flex-1"
-            subClassName={isActive ? 'text-white/85' : 'text-white/70'}
-          />
-          {item.count ? <CountBadge useCount={item.count} /> : null}
-        </>
+      aria-current={active ? 'page' : undefined}
+      title={tabs.length > 1 ? `${other} · ${tabs.join(rtl ? '، ' : ', ')}` : other}
+      className={cn(
+        'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm no-underline',
+        'transition-colors duration-200 motion-reduce:transition-none',
+        FOCUS_ON_NAVY,
+        active ? 'bg-salis-blue font-semibold text-white' : 'text-white/85 hover:bg-sidebar-hover hover:text-white'
       )}
-    </NavLink>
+    >
+      <Icon name={item.icon} size={20} className="flex-shrink-0" />
+      <span lang={rtl ? 'ar' : 'en'} className="min-w-0 flex-1 truncate">
+        {rtl ? item.ar : item.en}
+      </span>
+      {item.count ? <CountBadge useCount={item.count} /> : null}
+    </Link>
   )
 }
 

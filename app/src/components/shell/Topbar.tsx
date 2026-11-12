@@ -1,9 +1,11 @@
+import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { CHECK_IN_ROUTE, CHECK_IN_SCREEN } from '@/data/design-nav'
+import { APPROVALS_ROUTE, APPROVALS_SCREEN, CHECK_IN_ROUTE, CHECK_IN_SCREEN } from '@/data/design-nav'
+import { approvals, type ApprovalQueue } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { DemoBadge } from './DemoBadge'
@@ -46,6 +48,7 @@ export function Topbar() {
       <div className="flex-1" />
       <DemoBadge />
 
+      {canScreen(APPROVALS_SCREEN) ? <ApprovalsButton onClick={() => navigate(APPROVALS_ROUTE)} /> : null}
       <HeaderIconButton label={t('Notifications')} icon="Bell" onClick={() => navigate('/notification-center')} />
       <HeaderIconButton
         label={t('Toggle theme')}
@@ -63,15 +66,40 @@ export function Topbar() {
   )
 }
 
+/** The approvals inbox, moved out of the sidebar (Sidebar Redesign, option
+ *  B). The orange count is the server's own queue — the same query the inbox
+ *  runs — so it is drawn only on a live API, and only while non-zero. */
+function ApprovalsButton({ onClick }: { onClick: () => void }) {
+  const { t } = usePreferences()
+  const queue = useQuery<ApprovalQueue>({
+    queryKey: ['approvals', 'queue'],
+    queryFn: () => approvals!.list(),
+    enabled: Boolean(approvals),
+    retry: false,
+  })
+  const waiting = queue.data?.rows.filter((row) => row.approval.canApprove).length ?? 0
+  return (
+    <HeaderIconButton
+      label={waiting > 0 ? `${t('Approval Inbox')} · ${waiting}` : t('Approval Inbox')}
+      icon="Inbox"
+      onClick={onClick}
+      badge={waiting > 0 ? waiting : undefined}
+    />
+  )
+}
+
 /** 44 × 44 bordered icon control on the raised header. */
 function HeaderIconButton({
   label,
   icon,
   onClick,
+  badge,
 }: {
   label: string
   icon: string
   onClick: () => void
+  /** The orange count on the control's top start corner. */
+  badge?: number
 }) {
   return (
     <button
@@ -79,12 +107,21 @@ function HeaderIconButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        'inline-flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-card text-body',
+        'relative inline-flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-card text-body',
         'transition-colors duration-200 hover:bg-row-hover motion-reduce:transition-none',
         'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
       )}
     >
       <Icon name={icon} size={20} />
+      {badge ? (
+        <span
+          aria-hidden
+          dir="ltr"
+          className="absolute -top-1.5 -start-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-salis-orange px-1 font-mono text-[11px] font-semibold text-on-orange"
+        >
+          {badge}
+        </span>
+      ) : null}
     </button>
   )
 }
