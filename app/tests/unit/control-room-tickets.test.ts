@@ -85,9 +85,11 @@ describe('tickets board', () => {
     expect(done.assigned.reduce((sum, a) => sum + a.count, 0)).toBe(5)
     const after = await api.tickets()
     const owner = (id: string) => after.items.find((i) => i.ticket.id === id)?.ticket.assigneeId
-    /* The cancellation is tagged for customer success; the rest go to support. */
+    /* The cancellation is routed as tagged; the sticker question goes to the
+     * least-loaded support agent, Sultan (the staff group's hire, with no
+     * open tickets — Reem already holds two). */
     expect(owner('tck-26-1829')).toBe('st-omar')
-    expect(owner('tck-26-1841')).toBe('st-reem')
+    expect(owner('tck-26-1841')).toBe('st-sultan')
     await expect(api.distributeTickets()).rejects.toMatchObject({ code: 'conflict' })
     await done.undo()
     expect(await api.tickets()).toEqual(before)

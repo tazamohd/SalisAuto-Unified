@@ -423,8 +423,11 @@ export function createDemoTenantsGroup({ store, markDone, approveRequests }: Ten
     const branches: CrTenantItem[] = group()
       .branchRequests.filter((b) => b.tenantId === tenantId && b.status !== 'rejected')
       .map((branch) => ({ id: `branch:${branch.id}`, kind: 'branch', branch }))
+    /* A branch ask appears here as its `branchRequests` row (with the branch's
+     * own name and monthly price), so the same ask's requests-board row
+     * (e.g. REQ-26-0416 for `br-alwisam-narjis`) is not listed a second time. */
     const requests: CrTenantItem[] = data.requests
-      .filter((r) => r.tenantId === tenantId && r.kind !== 'signup' && r.status !== 'rejected')
+      .filter((r) => r.tenantId === tenantId && r.kind !== 'signup' && r.kind !== 'branch' && r.status !== 'rejected')
       .map((request) => ({ id: `request:${request.id}`, kind: 'request', request }))
     const tickets: CrTenantItem[] = data.tickets
       .filter((k) => k.tenantId === tenantId && k.status !== 'resolved')

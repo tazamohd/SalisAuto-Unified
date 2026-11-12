@@ -115,24 +115,9 @@ export function seedTenantsGroup(now: Date, tenants: CrTenantRow[], tickets: CrT
     },
   )
 
-  tickets.push({
-    id: 'tck-26-1838',
-    code: 'TCK-26-1838',
-    subject: 'كيف أضيف الختم للفاتورة؟',
-    requesterKind: 'tenant',
-    tenantId: 't-alwisam',
-    requesterName: 'Al-Wisam Cars Workshop',
-    requesterNameAr: 'ورشة الوسام للسيارات',
-    channel: 'in_app',
-    priority: 'P3',
-    category: 'invoicing',
-    status: 'new',
-    assigneeId: null,
-    assigneeName: null,
-    incidentId: null,
-    slaDueAt: at(20 * 60 * MINUTE_MS),
-    createdAt: at(-70 * MINUTE_MS),
-  })
+  /* Al-Wisam's open ticket is the board's own TCK-26-1841 («كيف أضيف الختم
+   * للفاتورة؟», fixtures-control-room.ts) — reused, never restated, so the
+   * ticket board and the tenant page tell one story. */
 
   const health = (row: Partial<CrTenantHealthRow> & { tenantId: string }): CrTenantHealthRow => ({
     stage: 'active',
