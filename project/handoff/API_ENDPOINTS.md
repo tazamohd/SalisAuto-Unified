@@ -91,6 +91,19 @@ Planned and not served. The live client throws `RepositoryError('unsupported')` 
 - `POST /platform/control-room/decisions/:id` → take one queue decision; `DELETE` undoes it
 - `POST /platform/requests/approve` → body `{ids}`, bulk approval; undo by reverting the same ids
 - `POST /platform/support-tickets` → body `CrTicketDraft`; assigns the ticket and stamps the SLA due time by priority (P1 1 h, P2 4 h, P3 24 h)
+<!-- Control Room · tickets group -->
+- `GET  /platform/support-tickets` → `CrTicketBoard` (every ticket with its proposed next step, the routing rules, staff, the open incident) — CRTickets
+- `GET  /platform/support-tickets/:id` → `CrTicketDetail` (the conversation, tenant, linked and suggested incident) — CRTicket
+- `POST /platform/support-tickets/:id/next-step` with body `{actor}` takes the line's step (link, take, hand over, ready reply, refer, approve). `DELETE` undoes it, and a refund approval reverts its `platform/requests` row too
+- `POST /platform/support-tickets/distribute` assigns every unowned ticket by skill and load and returns `{assigned:[{staffId,count}]}`; undo by reverting the same ids
+- `PUT  /platform/support-tickets/rules/:key` with body `{enabled}` covers `by_skill | enterprise_first | incident_autoreply | auto_close`
+- `POST /platform/support-tickets/:id/incident` with body `{incidentId}` links a ticket to an incident
+- `POST /platform/support-tickets/:id/messages` with body `CrTicketReply` adds a reply or an internal note, and resolves the ticket when asked. Delivery on WhatsApp sits on register row G-18, which has no inbound port
+- `GET  /platform/comms` → `CrComms` (announcements, status page, team channels, handover, reply templates, audiences, channels, reach) — CRComms
+- `POST /platform/announcements` with body `CrAnnouncementDraft` queues or schedules an announcement; `POST /platform/announcements/:id/schedule` schedules a draft
+- `POST /platform/status-page/updates`, `POST /platform/team-channels/:key/read`, `POST /platform/handover/send` and `PUT /platform/comms/channels/:key` each take an undo by `DELETE` or the inverse `PUT`
+- `GET  /platform/whatsapp/templates` → `CrWaBoard`, and `POST /platform/whatsapp/templates` with body `CrWaTemplateDraft` submits a template. `PUT /platform/whatsapp/templates/:id` resubmits a rejected one. Review is Meta's and needs a port that does not exist yet (`docs/gov-access/whatsapp-template-review.md`) — CRWhatsApp
+<!-- end tickets group -->
 - Incidents, release notes, security, analytics, billing, partners, staff and on-call: owned by the Control Room screens that need them, and added here when they are built.
 
 ## Subscription (tenant admin)

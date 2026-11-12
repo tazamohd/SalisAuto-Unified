@@ -114,7 +114,15 @@ export const CR_TABS: readonly { key: CrKey; en: string; ar: string }[] = [
 
 /** Destinations whose screen is built and routed. Extended by the
  *  orchestrator only, together with the barrel — see the note at the top. */
-export const CONTROL_ROOM_ROUTED: ReadonlySet<CrKey> = new Set<CrKey>(['home'])
+export const CONTROL_ROOM_ROUTED: ReadonlySet<CrKey> = new Set<CrKey>([
+  'home',
+  // Control Room · tickets group
+  'tickets',
+  'ticket',
+  'comms',
+  'whatsapp',
+  // ── end tickets group
+])
 
 const BY_KEY = new Map(CR_DESTINATIONS.map((d) => [d.key, d]))
 
