@@ -87,7 +87,14 @@ export async function jobInvoiceSettlement(
   const [row] = await tx
     .select({
       issued: sql<string>`count(*)`,
-      unpaid: sql<string>`count(*) filter (where ${invoices.status} <> 'paid')`,
+      /* Finance F1-07: an invoice settled in Accounting (a payment matched
+       * against it there) is paid by its move's payment state even though
+       * its own status is the counter's. */
+      unpaid: sql<string>`count(*) filter (where ${invoices.status} <> 'paid' and not exists (
+        select 1 from journal_entries e
+          join journal_entry_payment_state ps on ps.journal_entry_id = e.id
+         where e.source = 'invoice' and e.source_id = ${invoices.id} and e.deleted_at is null
+           and ps.payment_state in ('paid', 'in_payment')))`,
     })
     .from(invoices)
     .where(

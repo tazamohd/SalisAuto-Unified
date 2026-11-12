@@ -98,7 +98,7 @@ overlap and **must be confirmed at port time** — step 1 of the recipe. Several
 
 | Canvas → registry | What is missing |
 |---|---|
-| `CustomerProfile → CustomerApp.Profile` | no `dataSource` |
+| ✓ `CustomerProfile → CustomerDetail` | **Corrected at port time — was `CustomerApp.Profile`, wrong.** The board is the staff-side profile: it sits in the canvas's "Customers & vehicles" section, imports the Sidebar with `active="customers"`, crumbs Customers / name, and carries "+ New job card" and an internal note "not shown to customer". Ported to `/customer-detail` (module `customers`). |
 | `RepairGuide → AR-Repair-Guide` | no `dataSource`; loading, empty, error states owed |
 | `SignIn → Login` | no RBAC module; no `dataSource`; three states owed (a sign-in screen may legitimately be `N/A` for several — decide, don't force) |
 | `FleetPortal → PublicPortal.Fleet` | flagged `CONTENT_ONLY`; no RBAC module, no `dataSource`, three states owed. **Also contradicts WAVE-0** — P5 listed FleetPortal as net-new; it exists. Confirm it is the same screen the board draws before reskinning it. |

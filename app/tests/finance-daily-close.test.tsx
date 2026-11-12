@@ -118,6 +118,50 @@ describe('DailyClose', () => {
     expect(screen.getByLabelText(/Counted cash/)).toBeDisabled()
   })
 
+  it('puts the session rail at the stage the record is in', async () => {
+    renderScreen(DailyClose, { role: 'manager' })
+    /* Payments taken and no record yet: collecting. */
+    const collecting = await screen.findByLabelText(/Step 2 of 5: Collecting/)
+    expect(collecting).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByLabelText(/Step 1 of 5: Session open — .*done$/)).not.toHaveAttribute('aria-current')
+    expect(screen.getByLabelText(/Step 3 of 5: Count cash$/)).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks the close done on a closed day and says the deposit is not recorded', async () => {
+    get.mockResolvedValue(view(closedRow))
+    renderScreen(DailyClose, { role: 'manager' })
+
+    expect(await screen.findByLabelText(/Step 5 of 5: Deposited/)).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByLabelText(/Step 4 of 5: Close session — .*done$/)).not.toHaveAttribute('aria-current')
+    expect(screen.getByText(/not recorded in this system, so the deposit step stays open/)).toBeInTheDocument()
+  })
+
+  it('fills the counted cash from the denomination count', async () => {
+    const user = userEvent.setup()
+    renderScreen(DailyClose, { role: 'manager' })
+
+    await user.type(await screen.findByLabelText(/Number of notes of 500\.00 SAR/), '2')
+    await user.type(screen.getByLabelText(/Number of notes of 100\.00 SAR/), '12')
+    await user.type(screen.getByLabelText('Coins (SAR)'), '0.50')
+    expect(screen.getByLabelText(/Counted cash/)).toHaveValue('2200.50')
+    expect(screen.getByRole('status', { name: 'Variance' })).toHaveTextContent('-1,342.09 SAR')
+  })
+
+  it('will not close on an invalid recount, even after a valid one filled the total', async () => {
+    const user = userEvent.setup()
+    renderScreen(DailyClose, { role: 'manager' })
+
+    const fiveHundreds = await screen.findByLabelText(/Number of notes of 500\.00 SAR/)
+    await user.type(fiveHundreds, '7')
+    await user.type(screen.getByLabelText(/Variance reason/), 'Float short')
+    await user.clear(fiveHundreds)
+    await user.type(fiveHundreds, '2.5')
+    await user.click(screen.getByRole('button', { name: 'Close the day' }))
+
+    expect(await screen.findByText('Enter the number of notes as a whole number.', { selector: 'a, li, p, span' })).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('says why when the day cannot be read, and retries', async () => {
     get.mockRejectedValue(new Error('boom'))
     renderScreen(DailyClose, { role: 'manager' })

@@ -1251,7 +1251,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "call": "مكالمة",
   "meeting": "اجتماع",
   "task": "مهمة",
-  "An organization-specific rate override would be stored per tenant. There is no tax-config collection on the server yet, so the rate is the single central value for every tenant.": "يُخزَّن تعديل النسبة الخاص بكل منشأة لكل مستأجر. لا توجد مجموعة إعدادات ضريبية على الخادم بعد، لذا فالنسبة قيمة مركزية واحدة لجميع المستأجرين.",
   "Parts lookup results": "نتائج البحث عن القطع",
   "Drivetrain": "نظام نقل الحركة",
   "EV / Hybrid": "كهربائية / هجينة",
@@ -2650,7 +2649,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No providers yet": "لا يوجد مزوّدون بعد",
   "Incident (optional)": "الحادث (اختياري)",
   "No linked incident": "بدون حادث مرتبط",
-  "Filing against": "تقديم ضد",
   "No incidents are recorded. File without a link, or record one on the Incidents tab.":
     "لا توجد حوادث مسجّلة. قدّم بدون ربط، أو سجّل حادثًا من تبويب الحوادث.",
   "No claims yet": "لا توجد مطالبات بعد",
@@ -3039,7 +3037,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No posted journal entry in this period touches a cash account. The cash balance is reconciled below. Choose another period above.": "لا يمسّ أي قيد مرحَّل في هذه الفترة حساب نقدية. رصيد النقدية مُسوًّى أدناه. اختر فترة أخرى من الأعلى.",
   "No equity accounts": "لا توجد حسابات حقوق ملكية",
   "The chart of accounts has no account of type Equity, so there is no owners' capital to list. The balance-sheet check below still reads the whole ledger.": "لا يتضمن دليل الحسابات أي حساب من نوع حقوق الملكية، لذا لا يوجد رأس مال للملاك لعرضه. يظل فحص الميزانية أدناه يقرأ الدفتر كاملًا.",
-  "Parts Auto-Reorder lists the reorder rule for each part and drafts requisitions for the parts that are due.": "تعرض شاشة إعادة طلب قطع الغيار قاعدة إعادة الطلب لكل قطعة وتُعدّ طلبات الشراء للقطع المستحقة.",
 
   // ── Sprint 3 · PR-10: reference gallery demo vocabulary ──
   // Every key below reaches t() by variable from the reference galleries
@@ -3374,7 +3371,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Add a walk-in": "إضافة عميل حضر دون موعد",
   "Add to queue": "إضافة إلى الطابور",
   "Bookings still expected": "حجوزات لم تصل بعد",
-  "Bookings still expected today": "حجوزات اليوم التي لم تصل بعد",
   "Called": "تمت المناداة",
   "Copy link": "نسخ الرابط",
   "Could not read the displays": "تعذّرت قراءة شاشات العرض",
@@ -3382,7 +3378,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Create display link": "إنشاء رابط عرض",
   "Customer name": "اسم العميل",
   "Display name": "اسم الشاشة",
-  "Every booking for today has arrived or been closed.": "وصلت جميع حجوزات اليوم أو أُغلقت.",
   "Mark arrived": "تسجيل الوصول",
   "Nobody is waiting": "لا أحد بالانتظار",
   "Open this link on the lobby screen. It is shown only once.": "افتح هذا الرابط على شاشة صالة الانتظار. لا يُعرض إلا مرة واحدة.",
@@ -3398,7 +3393,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Call to counter": "المناداة إلى الكاونتر",
   "Back to waiting": "إعادة إلى الانتظار",
   "Waited": "انتظر",
-  "Waiting order": "ترتيب الانتظار",
   "Waiting-room displays": "شاشات صالة الانتظار",
   "Walk-ins and arrivals appear here in the order they came in.": "يظهر الحاضرون دون موعد والواصلون هنا بترتيب حضورهم.",
   "Walk-ins, arrivals and the waiting order": "الحضور دون موعد والوصول وترتيب الانتظار",

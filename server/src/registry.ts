@@ -19,8 +19,13 @@ import { parseWorkflowSteps } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
+/* finance F1-03 */
+import { LEGACY_JOURNAL_LABEL, isCorporateCustomerKind, moveStateOfStatus } from '@salis/contract'
 import * as s from './db/schema'
+import type { Tx } from './db/tenant'
+import { inArray, or } from 'drizzle-orm'
 import { zatcaShareable as zatcaQrVisible } from './zatca/share'
+import { NO_MOVE, moveFactsOf, type MoveFacts } from './accounting/document-postings'
 import {
   count,
   dateGB,
@@ -41,8 +46,15 @@ import {
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 import { FUEL_COLLECTIONS } from './registry-fuel'
+import { PAYMENT_COLLECTIONS, matchedPaymentsOf, type MatchedPayment } from './registry-payments'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { context, openStored } from './security/encrypted-fields'
+
+/** A corporate, insurer or fleet customer an invoice is open on (finance F1-07, D1). */
+interface AccountCustomer {
+  name: string
+  nameAr: string | null
+}
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -57,6 +69,12 @@ export interface CollectionDef {
   table: PgTable
   /** Permission module from `RBAC.md`. */
   module: ModuleId
+  /** Further modules any one of which grants a letter on this collection, as
+   *  `module` does (finance F1-05: a partner is read by whoever reads
+   *  customers *or* suppliers). The generic router passes when the principal
+   *  holds the letter on `module` or on one of these; the writer narrows a
+   *  write to the modules the row's own kind needs. */
+  alsoModules?: readonly ModuleId[]
   /** Name recorded in the audit log. */
   entity: string
   /** Columns `?q=` searches, as `ilike`. */
@@ -74,6 +92,10 @@ export interface CollectionDef {
    *  design's service picker destructures; everything else presents as an
    *  object. Hence `unknown` rather than a record. */
   present: (row: DbRow) => unknown
+  /** Adds read-only fields held in another table to the rows `listRows` and
+   *  `findOne` return, in one query per page (finance F1-04: the payment-state
+   *  twin of a journal entry). Runs inside the caller's RLS transaction. */
+  augment?: (tx: Tx, rows: DbRow[]) => Promise<DbRow[]>
   /** Collections that take writes through the generic router. Estimates,
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */
@@ -96,6 +118,64 @@ const define = <T extends PgTable>(
     present: (row: T['$inferSelect']) => unknown
   },
 ): CollectionDef => def as unknown as CollectionDef
+
+/* ── finance F1-05: partner resolution for presenters ── */
+
+interface PartnerSummary {
+  id: string
+  name: string
+  nameAr: string | null
+}
+
+/** Partners by any id a ledger row may hold for them: the partner's own id,
+ *  or the customer / supplier id F1-04 stored. Under the caller's RLS. */
+async function partnersByAnyId(tx: Tx, keys: readonly string[]): Promise<Map<string, PartnerSummary>> {
+  const byKey = new Map<string, PartnerSummary>()
+  if (keys.length === 0) return byKey
+  const found = await tx
+    .select({
+      id: s.partners.id,
+      name: s.partners.name,
+      nameAr: s.partners.nameAr,
+      customerId: s.partners.customerId,
+      supplierId: s.partners.supplierId,
+    })
+    .from(s.partners)
+    .where(
+      or(
+        inArray(s.partners.id, [...keys]),
+        inArray(s.partners.customerId, [...keys]),
+        inArray(s.partners.supplierId, [...keys]),
+      ),
+    )
+  /* The partner's own id wins over a back-reference (COALESCE order). */
+  for (const p of found) {
+    const summary = { id: p.id, name: p.name, nameAr: p.nameAr }
+    if (p.customerId && !byKey.has(p.customerId)) byKey.set(p.customerId, summary)
+    if (p.supplierId && !byKey.has(p.supplierId)) byKey.set(p.supplierId, summary)
+  }
+  for (const p of found) byKey.set(p.id, { id: p.id, name: p.name, nameAr: p.nameAr })
+  return byKey
+}
+
+const partnerOfRow = (row: object): PartnerSummary | null =>
+  (row as { partner?: PartnerSummary | null }).partner ?? null
+
+/** Adds each customer's / supplier's partner id to its row. */
+async function withPartnerIds(tx: Tx, rows: DbRow[], side: 'customer' | 'supplier'): Promise<DbRow[]> {
+  const ids = rows.map((row) => String(row.id))
+  if (ids.length === 0) return rows
+  const column = side === 'customer' ? s.partners.customerId : s.partners.supplierId
+  const found = await tx
+    .select({ id: s.partners.id, ref: column })
+    .from(s.partners)
+    .where(inArray(column, ids))
+  const byRef = new Map(found.map((p) => [String(p.ref), p.id]))
+  return rows.map((row) => ({ ...row, partnerRowId: byRef.get(String(row.id)) ?? null }))
+}
+
+const partnerIdOfRow = (row: object): string | null =>
+  (row as { partnerRowId?: string | null }).partnerRowId ?? null
 
 export const COLLECTIONS: readonly CollectionDef[] = [
   /* ----------------------------------------------------------------- tenancy */
@@ -165,6 +245,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['type', 'fleetId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     writable: true,
+    /* Finance F1-05: the customer's partner id, one query per page. */
+    augment: (tx, rows) => withPartnerIds(tx, rows, 'customer'),
     present: (row) => ({
       ...meta(row),
       name: row.name,
@@ -178,6 +260,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* F-027: exposed so the `customers.fleetId → vehicles.customerId` join a
        * fleet needs to list its vehicles is reachable client-side. */
       fleetId: row.fleetId,
+      partnerId: partnerIdOfRow(row),
     }),
   }),
 
@@ -747,10 +830,64 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['status', 'customerId', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
+    /* Finance F1-06: the invoice's move (`out_invoice`), its payment state and
+     * its residual, from the entry's mutable twin. One query per page; an
+     * invoice with no posted entry has none. */
+    augment: async (tx, rows) => {
+      const facts = await moveFactsOf(
+        tx,
+        'invoice',
+        rows.map((row) => String(row.id)),
+      )
+      /* Finance F1-07: the payments matched against each move, and whether a
+       * still-open invoice is the account of a corporate, insurer or fleet
+       * customer (released on account at the gate, D1). */
+      const matched = await matchedPaymentsOf(
+        tx,
+        [...facts.values()].flatMap((f) => (f.moveId ? [f.moveId] : [])),
+      )
+      const customerIds = [...new Set(rows.flatMap((row) => (typeof row.customerId === 'string' ? [row.customerId] : [])))]
+      const accountCustomers = new Map(
+        customerIds.length
+          ? (
+              await tx
+                .select({ customerId: s.partners.customerId, kind: s.partners.customerKind, name: s.partners.name, nameAr: s.partners.nameAr })
+                .from(s.partners)
+                .where(inArray(s.partners.customerId, customerIds))
+            )
+              .filter((p) => isCorporateCustomerKind(p.kind))
+              .map((p) => [String(p.customerId), { name: p.name, nameAr: p.nameAr ?? null }] as const)
+          : [],
+      )
+      return rows.map((row) => {
+        const move = facts.get(String(row.id)) ?? NO_MOVE
+        return {
+          ...row,
+          move,
+          matchedPayments: move.moveId ? (matched.get(move.moveId) ?? []) : [],
+          onAccountCustomer: typeof row.customerId === 'string' ? (accountCustomers.get(row.customerId) ?? null) : null,
+        }
+      })
+    },
     present: (row) => ({
       ...meta(row),
       id: row.code,
+      moveId: (row as { move?: MoveFacts }).move?.moveId ?? null,
+      matchedPayments: (row as { matchedPayments?: MatchedPayment[] }).matchedPayments ?? [],
+      onAccount:
+        Boolean((row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer) &&
+        !['paid', 'draft', 'cancelled', 'credited'].includes(String(row.status)) &&
+        !['paid', 'in_payment', 'reversed'].includes(String((row as { move?: MoveFacts }).move?.paymentState ?? '')),
+      /* The account the vehicle is released on (D1): the partner's name in both
+       * languages, for the delivery desk. */
+      onAccountPartnerName: (row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer?.name ?? null,
+      onAccountPartnerNameAr: (row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer?.nameAr ?? null,
+      paymentState: (row as { move?: MoveFacts }).move?.paymentState ?? null,
+      residualHalalas: (row as { move?: MoveFacts }).move?.residualHalalas ?? null,
       cust: row.customerName,
+      /* Finance F1-07: the billed customer, so the Register Payment wizard can
+       * offer a partner's open invoices. */
+      customerId: row.customerId ?? null,
       amount: sarString(row.totalHalalas),
       due: dateUS(row.dueDate),
       status: row.status,
@@ -808,6 +945,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       part: row.partSku ?? '',
       unitPriceHalalas: count(row.unitPriceHalalas),
       invoiceId: row.invoiceId,
+      /* Finance F1-06: the line's tax and income-account override (null = the
+       * defaults). */
+      taxId: row.taxId ?? null,
+      incomeAccountId: row.incomeAccountId ?? null,
     }),
   }),
 
@@ -1183,6 +1324,40 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   define({
+    /* Odoo's `account.journal` (finance F1-03, `drizzle/0149`). Org-level but
+     * for cash journals, which may belong to a branch; `r_branch` shows a
+     * branch the organization's journals and its own cash journal. Retired
+     * with `active`, never deleted: entries and their numbers name it. */
+    key: 'accountJournals',
+    path: 'accounting/journals',
+    table: s.accountJournals,
+    module: 'accounting',
+    entity: 'account_journal',
+    search: ['code', 'name', 'nameAr'],
+    sortable: ['code', 'name', 'type'],
+    filterable: ['type', 'active', 'branchId'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    deletable: false,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      nameAr: row.nameAr ?? '',
+      type: row.type,
+      defaultAccountId: row.defaultAccountId,
+      suspenseAccountId: row.suspenseAccountId,
+      profitAccountId: row.profitAccountId,
+      lossAccountId: row.lossAccountId,
+      branchId: row.branchId,
+      cashBranchId: row.type === 'cash' ? row.branchId : null,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? '',
+    }),
+  }),
+
+  define({
     key: 'journalEntries',
     path: 'accounting/journal-entries',
     table: s.journalEntries,
@@ -1193,6 +1368,33 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['status'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
+    /* Finance F1-04: the payment state and residual live in the entry's
+     * mutable twin (`journal_entry_payment_state`), not on the frozen row. One
+     * query per page; an entry with no twin (a plain entry, or any posted
+     * before 0150) simply has no payment state. */
+    augment: async (tx, rows) => {
+      const ids = rows.map((row) => String(row.id))
+      if (ids.length === 0) return rows
+      const twins = await tx
+        .select({
+          id: s.journalEntryPaymentState.journalEntryId,
+          paymentState: s.journalEntryPaymentState.paymentState,
+          residual: s.journalEntryPaymentState.amountResidualHalalas,
+        })
+        .from(s.journalEntryPaymentState)
+        .where(inArray(s.journalEntryPaymentState.journalEntryId, ids))
+      const byId = new Map(twins.map((twin) => [twin.id, twin]))
+      /* Finance F1-05: the partner, by its own id (postings from F1-05 on) or
+       * by the customer / supplier id F1-04 stored (resolved through the
+       * partner's back-reference; 0106 forbids rewriting those rows). */
+      const partnerKeys = [...new Set(rows.flatMap((row) => (row.partnerId ? [String(row.partnerId)] : [])))]
+      const partnerByKey = await partnersByAnyId(tx, partnerKeys)
+      return rows.map((row) => ({
+        ...row,
+        twin: byId.get(String(row.id)) ?? null,
+        partner: row.partnerId ? (partnerByKey.get(String(row.partnerId)) ?? null) : null,
+      }))
+    },
     present: (row) => ({
       ...meta(row),
       id: row.code,
@@ -1202,6 +1404,188 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       debit: sarString(row.debitHalalas),
       credit: sarString(row.creditHalalas),
       status: row.status,
+      /* Finance F1-03: the journal's code, which is the prefix of the
+       * entry's own number (`INV/2026/00001`; a journal's code cannot change
+       * once it has numbered an entry). An entry posted before journals has
+       * no journal and is shown as a legacy entry. */
+      journal: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.en,
+      journalAr: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.ar,
+      journalId: row.journalId,
+      /* Finance F1-04 (Odoo `account.move`). `moveType` of an entry posted
+       * before 0150 is the column default `entry`; its `state` is derived from
+       * `status`, as the trigger does for new rows. */
+      moveType: row.moveType,
+      state: row.state ?? moveStateOfStatus(row.status),
+      partnerId: row.partnerId,
+      /* F1-05: the resolved partner (see `augment`). */
+      resolvedPartnerId: partnerOfRow(row)?.id ?? null,
+      partnerName: partnerOfRow(row)?.name ?? null,
+      partnerNameAr: partnerOfRow(row)?.nameAr ?? null,
+      invoiceDate: row.invoiceDate,
+      invoiceDateDue: row.invoiceDateDue,
+      reversedEntryId: row.reversedEntryId,
+      paymentState: (row as typeof row & { twin?: { paymentState: string } | null }).twin?.paymentState ?? null,
+      amountResidualHalalas:
+        (row as typeof row & { twin?: { residual: number } | null }).twin?.residual ?? null,
+    }),
+  }),
+
+  /* Odoo's `account.payment.term` (finance F1-05, `drizzle/0151`).
+   * Org-level. Deletable only while no partner names it (the writer's
+   * `beforeDelete`, 409 in both languages); `active` retires one otherwise. */
+  define({
+    key: 'paymentTerms',
+    path: 'accounting/payment-terms',
+    table: s.paymentTerms,
+    module: 'accounting',
+    entity: 'payment_term',
+    search: ['name', 'nameAr'],
+    sortable: ['name', 'createdAt'],
+    filterable: ['active'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    deletable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      nameAr: row.nameAr ?? '',
+      lines: row.lines,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? '',
+    }),
+  }),
+
+  /* Odoo's `account.tax` (finance F1-06, `drizzle/0152`). Org-level.
+   * Deletable only while no document line or journal line names it (the
+   * writer's `beforeDelete`, 409 in both languages); `active` retires one
+   * otherwise. `accountCode` / `refundAccountCode` are read-only conveniences
+   * so a list needs no second query. */
+  define({
+    key: 'accountTaxes',
+    path: 'accounting/taxes',
+    table: s.accountTaxes,
+    module: 'accounting',
+    entity: 'account_tax',
+    search: ['code', 'name', 'nameAr'],
+    sortable: ['code', 'name', 'sequence', 'createdAt'],
+    filterable: ['active', 'typeTaxUse', 'treatment'],
+    defaultSort: { column: 'sequence', dir: 'asc' },
+    writable: true,
+    deletable: true,
+    augment: async (tx, rows) => {
+      const ids = [
+        ...new Set(rows.flatMap((r) => [r.accountId, r.refundAccountId]).filter((v): v is string => typeof v === 'string')),
+      ]
+      if (ids.length === 0) return rows
+      const accounts = await tx
+        .select({ id: s.chartOfAccounts.id, code: s.chartOfAccounts.code })
+        .from(s.chartOfAccounts)
+        .where(inArray(s.chartOfAccounts.id, ids))
+      const codeById = new Map(accounts.map((a) => [a.id, a.code]))
+      return rows.map((r) => ({
+        ...r,
+        accountCode: r.accountId ? (codeById.get(String(r.accountId)) ?? null) : null,
+        refundAccountCode: r.refundAccountId ? (codeById.get(String(r.refundAccountId)) ?? null) : null,
+      }))
+    },
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      nameAr: row.nameAr ?? null,
+      typeTaxUse: row.typeTaxUse,
+      amountType: row.amountType,
+      amountBps: count(row.amountBps),
+      treatment: row.treatment,
+      accountId: row.accountId ?? null,
+      accountCode: (row as { accountCode?: string | null }).accountCode ?? null,
+      refundAccountId: row.refundAccountId ?? null,
+      refundAccountCode: (row as { refundAccountCode?: string | null }).refundAccountCode ?? null,
+      priceInclude: row.priceInclude,
+      sequence: row.sequence,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? null,
+    }),
+  }),
+
+  /* The boxes of the VAT return (finance F1-06). Read-only. */
+  define({
+    key: 'taxGrids',
+    path: 'accounting/tax-grids',
+    table: s.taxGrids,
+    module: 'accounting',
+    entity: 'tax_grid',
+    search: ['code', 'name', 'nameAr'],
+    sortable: ['code', 'name', 'createdAt'],
+    filterable: ['kind'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      nameAr: row.nameAr ?? null,
+      kind: row.kind,
+      sign: row.sign,
+    }),
+  }),
+
+  /* Odoo's `res.partner` (finance F1-05, `drizzle/0151`): the one
+   * counterparty table, a mirror of each customer and supplier (kept in step
+   * by triggers) plus the accounting fields neither carries. Read on
+   * `customers:v` or `procurement:v` (the supplier directory's module); a
+   * write needs `c` / `e` on the module of each side the partner's kind
+   * covers (`WRITERS.partners`). Archived with `active`, never deleted. */
+  define({
+    key: 'partners',
+    path: 'partners',
+    table: s.partners,
+    module: 'customers',
+    alsoModules: ['procurement'],
+    entity: 'partner',
+    search: ['name', 'nameAr', 'ref', 'vatNumber', 'crNumber', 'phone', 'email'],
+    sortable: ['name', 'ref', 'kind', 'createdAt'],
+    filterable: ['kind', 'active', 'customerKind', 'customerId', 'supplierId', 'isCompany'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    deletable: false,
+    present: (row) => ({
+      ...meta(row),
+      kind: row.kind,
+      isCompany: row.isCompany,
+      name: row.name,
+      nameAr: row.nameAr ?? null,
+      ref: row.ref ?? null,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? null,
+      customerId: row.customerId,
+      supplierId: row.supplierId,
+      vatNumber: row.vatNumber ?? null,
+      crNumber: row.crNumber ?? null,
+      email: row.email ?? null,
+      phone: row.phone ?? null,
+      website: row.website ?? null,
+      lang: row.lang ?? null,
+      buildingNumber: row.buildingNumber ?? null,
+      street: row.street ?? null,
+      streetAr: row.streetAr ?? null,
+      district: row.district ?? null,
+      districtAr: row.districtAr ?? null,
+      city: row.city ?? null,
+      cityAr: row.cityAr ?? null,
+      postalCode: row.postalCode ?? null,
+      additionalNumber: row.additionalNumber ?? null,
+      unitNumber: row.unitNumber ?? null,
+      shortAddress: row.shortAddress ?? null,
+      customerKind: row.customerKind,
+      receivableAccountId: row.receivableAccountId,
+      creditLimitHalalas: row.creditLimitHalalas == null ? null : count(row.creditLimitHalalas),
+      paymentTermId: row.paymentTermId,
+      payableAccountId: row.payableAccountId,
+      supplierPaymentTermId: row.supplierPaymentTermId,
+      bankName: row.bankName ?? null,
+      iban: row.iban ?? null,
+      customerRank: row.customerRank,
+      supplierRank: row.supplierRank,
     }),
   }),
 
@@ -2860,6 +3244,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     writable: true,
+    /* Finance F1-05: the supplier's partner id, one query per page. */
+    augment: (tx, rows) => withPartnerIds(tx, rows, 'supplier'),
     present: (row) => ({
       ...meta(row),
       id: row.code,
@@ -2870,6 +3256,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       contactPhone: row.contactPhone ?? null,
       contactEmail: row.contactEmail ?? null,
       status: row.status,
+      partnerId: partnerIdOfRow(row),
     }),
   }),
 
@@ -3787,6 +4174,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
    * reconciliation are owned end-to-end by `routes/fuel-logs.ts`. Defined in
    * `registry-fuel.ts`. */
   ...FUEL_COLLECTIONS,
+  ...PAYMENT_COLLECTIONS,
 
 ]
 
@@ -3844,6 +4232,12 @@ export function collectionByPath(path: string): CollectionDef | undefined {
 export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; rowKeys: readonly string[] }[]>> = {
   parts: [{ ruleField: 'Part cost / margin', rowKeys: ['costHalalas'] }],
   customers: [{ ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] }],
+  /* Finance F1-05: a partner mirrors its customer's phone and e-mail, and
+   * carries the vendor's bank details. */
+  partners: [
+    { ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] },
+    { ruleField: 'Bank account details', rowKeys: ['iban', 'bankName'] },
+  ],
   /* Salary and pay (vertical B). The raw `*Halalas` keys are already swept by
    * `GLOBAL_REDACTIONS` for the `Employee salary` rule; these entries add the
    * *formatted* strings the presenter emits beside them, so a role the rule

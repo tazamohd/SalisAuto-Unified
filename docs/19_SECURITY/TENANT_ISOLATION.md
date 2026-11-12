@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**288 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 252 tenant-scoped tables, **0 lack a policy**.
+**302 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 266 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -948,6 +948,61 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own` | `daily_closes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
 | `r_self` | `daily_closes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `daily_closes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `account_journals` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `account_journals` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `account_journals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `account_journals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `company_accounting_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `company_accounting_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `company_accounting_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `company_accounting_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `journal_sequences` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_self` | `journal_sequences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `journal_sequences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `journal_entry_payment_state` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `journal_entry_payment_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `journal_entry_payment_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `journal_entry_payment_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `journal_line_reconcile_state` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `journal_line_reconcile_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `journal_line_reconcile_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `journal_line_reconcile_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `payment_terms` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `payment_terms` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `payment_terms` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `payment_terms` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `partners` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `partners` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `partners` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())` |
+| `r_external` | `partners` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `account_taxes` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `account_taxes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `account_taxes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `account_taxes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `tax_grids` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `account_tax_grids` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `account_tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `account_tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `account_tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `payment_method_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `payment_method_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `payment_method_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `payment_method_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `account_payments` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `account_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `account_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `account_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `journal_line_partial_reconciles` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `journal_line_partial_reconciles` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `journal_line_partial_reconciles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `journal_line_partial_reconciles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `odoo_external_ids` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `odoo_external_ids` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `odoo_external_ids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `odoo_external_ids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1259,6 +1314,25 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `chart_of_accounts_sync_class` | `chart_of_accounts` | `chart_of_accounts_sync_class` | `server/drizzle/0147_coa_odoo_fields.sql` |
 | `account_groups_bump_version` | `account_groups` | `bump_version` | `server/drizzle/0147_coa_odoo_fields.sql` |
 | `daily_closes_bump_version` | `daily_closes` | `bump_version` | `server/drizzle/0148_daily_closes.sql` |
+| `account_journals_bump_version` | `account_journals` | `bump_version` | `server/drizzle/0149_journals_settings_sequences.sql` |
+| `company_accounting_settings_bump_version` | `company_accounting_settings` | `bump_version` | `server/drizzle/0149_journals_settings_sequences.sql` |
+| `journal_sequences_monotonic` | `journal_sequences` | `journal_sequences_monotonic` | `server/drizzle/0149_journals_settings_sequences.sql` |
+| `journal_entries_state_sync` | `journal_entries` | `journal_entry_state_sync` | `server/drizzle/0150_moves_and_items.sql` |
+| `journal_entry_payment_state_touch` | `journal_entry_payment_state` | `twin_touch_updated_at` | `server/drizzle/0150_moves_and_items.sql` |
+| `journal_line_reconcile_state_touch` | `journal_line_reconcile_state` | `twin_touch_updated_at` | `server/drizzle/0150_moves_and_items.sql` |
+| `payment_terms_bump_version` | `payment_terms` | `bump_version` | `server/drizzle/0151_partners_payment_terms.sql` |
+| `partners_bump_version` | `partners` | `bump_version` | `server/drizzle/0151_partners_payment_terms.sql` |
+| `customers_partner_sync_insert` | `customers` | `public` | `server/drizzle/0151_partners_payment_terms.sql` |
+| `customers_partner_sync_update` | `customers` | `public` | `server/drizzle/0151_partners_payment_terms.sql` |
+| `suppliers_partner_sync_insert` | `suppliers` | `public` | `server/drizzle/0151_partners_payment_terms.sql` |
+| `suppliers_partner_sync_update` | `suppliers` | `public` | `server/drizzle/0151_partners_payment_terms.sql` |
+| `account_taxes_bump_version` | `account_taxes` | `bump_version` | `server/drizzle/0152_taxes.sql` |
+| `tax_grids_bump_version` | `tax_grids` | `bump_version` | `server/drizzle/0152_taxes.sql` |
+| `account_tax_grids_bump_version` | `account_tax_grids` | `bump_version` | `server/drizzle/0152_taxes.sql` |
+| `payment_method_lines_bump_version` | `payment_method_lines` | `bump_version` | `server/drizzle/0153_payments_and_matching.sql` |
+| `account_payments_bump_version` | `account_payments` | `bump_version` | `server/drizzle/0153_payments_and_matching.sql` |
+| `journal_line_partial_reconciles_bump_version` | `journal_line_partial_reconciles` | `bump_version` | `server/drizzle/0153_payments_and_matching.sql` |
+| `odoo_external_ids_bump_version` | `odoo_external_ids` | `bump_version` | `server/drizzle/0154_odoo_external_ids.sql` |
 
 ## Sequence: a request that reads tenant data
 

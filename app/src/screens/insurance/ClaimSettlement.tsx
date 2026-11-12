@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/ClaimSettlement.dc.html
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
@@ -10,10 +11,9 @@ import { ErrorState } from '@/components/ui/States'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
-import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { MobileActionBar } from '@/components/shell/MobileShell'
 import { MAX_PAGE_SIZE, queryKeys, useCollection } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, productReports, type InsuranceClaimRow } from '@/data/repository'
@@ -22,8 +22,10 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { lifecycle, claimActionFailureMessage } from './api'
 import { insuranceEn } from './en-labels'
+import { ClaimsCrumbs, ClaimsSubHeader, MobileScroller, claimHref, usePolicyIndex } from './claims-shared'
 
-/** Claim settlements (`Claim-Settlement`, `/claims/settlements`).
+/** Claim settlements (`Claim-Settlement`, `/claims/settlements`), ported
+ *  from the workshop-flow board `ClaimSettlement{,.Mobile}.dc.html`.
  *
  *  The insurer's money arriving: every approved claim waits here until
  *  somebody records that the insurer paid it. Recording the settlement is
@@ -40,7 +42,23 @@ import { insuranceEn } from './en-labels'
  *  One orange action per view: «تسجيل التسوية» in the header (the bottom bar on
  *  a phone), enabled once an approved claim is chosen. It opens a confirmation
  *  that names the claim and the amount, because a posted settlement cannot be
- *  taken back from this screen. */
+ *  taken back from this screen.
+ *
+ *  Beside the list, «Due by insurer» groups the approved, unpaid claims by
+ *  the insurer on their policy and sums the approved figures — the board's
+ *  right-hand panel, from rows the screen already holds.
+ *
+ *  What the board draws and this screen does NOT, recorded in WAVE-0 — the
+ *  board is a remittance-matching screen and no remittance exists in the data
+ *  model (NET-NEW-SCREENS-DECISION.md, row 1):
+ *  - the insurer's remittance (REM-…), its bank arrival, and matching each
+ *    claim's invoiced figure against what was paid;
+ *  - the short-payment resolution (dispute the deduction, or write off the
+ *    difference) and «Post remittance»: `pay` posts the approved figure, and
+ *    no route records a partial or a write-off;
+ *  - the 0–30 / 31–60 / 61–90 aging bars and the overdue card with «Send
+ *    reminder»: nothing records when an approval became due, and no reminder
+ *    channel to an insurer exists. */
 
 type Filter = 'awaiting' | 'paid' | 'all'
 
@@ -86,6 +104,20 @@ export function ClaimSettlement() {
   const chosenClaim = settlements.find((c) => keyOf(c) === chosen && c.status === 'approved')
   const maySettle = can('insurance', 'e', role)
 
+  const policies = usePolicyIndex()
+  const dueByInsurer = useMemo(() => {
+    const groups = new Map<string, { halalas: number; count: number }>()
+    for (const c of settlements) {
+      if (c.status !== 'approved') continue
+      const name = (c.policyId ? policies.get(c.policyId)?.insurer : undefined) ?? c.policyNumber
+      const g = groups.get(name) ?? { halalas: 0, count: 0 }
+      g.halalas += c.amountApprovedHalalas ?? 0
+      g.count += 1
+      groups.set(name, g)
+    }
+    return [...groups.entries()].sort((a, b) => b[1].halalas - a[1].halalas)
+  }, [settlements, policies])
+
   /* Why the primary is off — shown next to it, not only in a tooltip. */
   const reason = !maySettle
     ? t('Your role cannot record settlements')
@@ -128,7 +160,7 @@ export function ClaimSettlement() {
     <Button
       variant="primary"
       size={isMobile ? 'lg' : 'md'}
-      className={isMobile ? 'flex-1' : undefined}
+      className={isMobile ? 'w-full' : undefined}
       loading={busy}
       disabled={Boolean(reason)}
       onClick={() => void record()}
@@ -160,11 +192,8 @@ export function ClaimSettlement() {
           </label>
         ) : null,
     },
-    { header: 'Claim', kind: 'id', cell: (claim) => claim.claimNumber },
-    {
-      header: 'Vehicle',
-      cell: (claim) => <span dir="ltr">{claim.vehicleLabel}</span>,
-    },
+    { header: 'Claim', kind: 'id', cell: (claim) => claim.claimNumber, to: claimHref },
+    { header: 'Vehicle', cell: (claim) => <span dir="ltr">{claim.vehicleLabel}</span> },
     { header: 'Policy', code: true, cell: (claim) => claim.policyNumber },
     { header: 'Claimed', kind: 'money', cell: (claim) => claim.amountClaimedHalalas },
     {
@@ -204,7 +233,7 @@ export function ClaimSettlement() {
         mobileCard={(claim) => (
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <MonoId id={claim.claimNumber} />
+              <MonoId id={claim.claimNumber} to={claimHref(claim)} />
               <StatusChip tone={statusTone(claim.status)}>{t(insuranceEn(claim.status))}</StatusChip>
             </div>
             <span dir="ltr" className="text-sm text-heading">
@@ -238,47 +267,42 @@ export function ClaimSettlement() {
     )
   }
 
-  return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <PageHeader
-        title="Insurer settlements"
-        titleEn="Insurer settlements"
-        subtitle={t('Record the insurer’s payment against an approved claim')}
-        primaryAction={isMobile ? undefined : action}
+  const kpis = (
+    <KpiGrid label="Settlement totals">
+      <KpiCard
+        label={t('Approved')}
+        labelEn="Approved"
+        icon="CheckCircle"
+        value={totals ? <Money halalas={totals.approvedHalalas} /> : dash}
+        context={totals ? t('Cover the insurers agreed to pay') : why}
       />
+      <KpiCard
+        label={t('Claimed')}
+        labelEn="Claimed"
+        icon="FileText"
+        value={totals ? <Money halalas={totals.claimedHalalas} /> : dash}
+        context={totals ? `${totals.count} ${t('claims')}` : why}
+      />
+      <KpiCard
+        label={t('Paid')}
+        labelEn="Paid"
+        icon="Banknote"
+        value={totals ? <Money halalas={totals.paidHalalas} /> : dash}
+        context={totals ? t('Received from insurers') : why}
+      />
+      <KpiCard
+        label={t('Awaiting settlement')}
+        labelEn="Awaiting settlement"
+        icon="Clock"
+        tone="attention"
+        value={awaitingHalalas != null ? <Money halalas={awaitingHalalas} /> : dash}
+        context={awaitingHalalas != null ? t('Approved but not yet paid') : why}
+      />
+    </KpiGrid>
+  )
 
-      <KpiGrid label="Settlement totals">
-        <KpiCard
-          label={t('Approved')}
-          labelEn="Approved"
-          icon="CheckCircle"
-          value={totals ? <Money halalas={totals.approvedHalalas} /> : dash}
-          context={totals ? t('Cover the insurers agreed to pay') : why}
-        />
-        <KpiCard
-          label={t('Claimed')}
-          labelEn="Claimed"
-          icon="FileText"
-          value={totals ? <Money halalas={totals.claimedHalalas} /> : dash}
-          context={totals ? `${totals.count} ${t('claims')}` : why}
-        />
-        <KpiCard
-          label={t('Paid')}
-          labelEn="Paid"
-          icon="Banknote"
-          value={totals ? <Money halalas={totals.paidHalalas} /> : dash}
-          context={totals ? t('Received from insurers') : why}
-        />
-        <KpiCard
-          label={t('Awaiting settlement')}
-          labelEn="Awaiting settlement"
-          icon="Clock"
-          tone="attention"
-          value={awaitingHalalas != null ? <Money halalas={awaitingHalalas} /> : dash}
-          context={awaitingHalalas != null ? t('Approved but not yet paid') : why}
-        />
-      </KpiGrid>
-
+  const list = (
+    <div className="flex min-w-0 flex-col gap-4">
       <ChipGroup label={t('Filter by settlement')}>
         {(
           [
@@ -290,12 +314,81 @@ export function ClaimSettlement() {
           <Chip key={key} label={t(label)} selected={filter === key} onToggle={() => setFilter(key)} />
         ))}
       </ChipGroup>
-
       {reason && !busy ? <p className="m-0 text-sm text-muted">{reason}</p> : null}
-
       {body}
+    </div>
+  )
 
-      {isMobile ? <BottomActionBar>{action}</BottomActionBar> : null}
+  /* The board's right-hand panel: what each insurer still owes, from the
+   * approved claims on this page. No aging split — see the header. */
+  const byInsurer = (
+    <section aria-labelledby="due-by-insurer">
+      <Card className="flex flex-col gap-2 px-5 py-4">
+        <h2 id="due-by-insurer" className="m-0 text-base font-bold text-heading">
+          {t('Due by insurer')}
+        </h2>
+        {claims.isLoading ? (
+          <p className="m-0 text-sm text-muted">{t('Loading claims...')}</p>
+        ) : dueByInsurer.length === 0 ? (
+          <p className="m-0 text-sm text-muted">{t('No approved claim is waiting for an insurer’s payment.')}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col p-0">
+            {dueByInsurer.map(([name, g], index) => (
+              <li
+                key={name}
+                className={
+                  'flex items-baseline justify-between gap-3 py-2 ' +
+                  (index ? 'border-0 border-t border-solid border-border' : '')
+                }
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-semibold text-heading">{name}</span>
+                  <span className="text-xs text-muted">
+                    <span dir="ltr">{g.count}</span> {t('claims')}
+                  </span>
+                </span>
+                <Money halalas={g.halalas} className="font-mono text-sm font-semibold text-heading" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </section>
+  )
+
+  if (isMobile) {
+    return (
+      <>
+        <ClaimsSubHeader
+          backTo="/insurance-claims"
+          title={t('Insurer settlements')}
+          subtitle={awaitingHalalas != null ? <Money halalas={awaitingHalalas} /> : undefined}
+        />
+        <MobileScroller>
+          {kpis}
+          {list}
+          {byInsurer}
+        </MobileScroller>
+        <MobileActionBar primary={action} />
+      </>
+    )
+  }
+
+  return (
+    <div className="flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <ClaimsCrumbs trail={[['/insurance-claims', 'Insurance claims']]} current={t('Insurer settlements')} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 font-display text-[34px] font-bold leading-10 text-heading">{t('Insurer settlements')}</h1>
+          <span className="text-[15px] text-muted">{t('Record the insurer’s payment against an approved claim')}</span>
+        </div>
+        {action}
+      </div>
+      {kpis}
+      <div className="grid grid-cols-1 items-start gap-4 desktop:grid-cols-[minmax(0,1fr)_340px]">
+        {list}
+        {byInsurer}
+      </div>
     </div>
   )
 }

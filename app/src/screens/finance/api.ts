@@ -54,6 +54,10 @@ export interface InvoiceLineInput {
   /** **Net** unit price in halalas. VAT is never sent by the client. */
   unitPriceHalalas: number
   partSku?: string
+  /** An `account_taxes` id (finance F1-06); omitted means the default sale tax. */
+  taxId?: string
+  /** An income account overriding the line kind's default (needs `accounting:v`). */
+  incomeAccountId?: string
 }
 
 export interface InvoiceCreateInput {
@@ -324,6 +328,31 @@ export async function recordPayment(
     payment: envelope.payment ?? {},
     invoice: envelope.invoice ?? null,
   }
+}
+
+/** The Register Payment wizard's body (finance F1-07, `registerPaymentBody`). */
+export interface RegisterPaymentInput {
+  paymentType: 'inbound' | 'outbound'
+  partnerId?: string
+  invoiceIds?: readonly string[]
+  method?: PaymentMethod
+  amountHalalas?: number
+  paymentDate?: string
+  memo?: string
+  reference?: string
+}
+
+/** Registers a payment in Accounting (`POST /accounting/payments`): against
+ *  the chosen invoices, or on account when none is chosen. The server picks
+ *  the journal from the method, matches the payment oldest due first and
+ *  leaves any excess open on the partner. Money moves, so the key is
+ *  required; one attempt, one key. */
+export async function registerPayment(input: RegisterPaymentInput, idempotencyKey: string): Promise<unknown> {
+  requireLive('register payments')
+  return repository.accountPayments.create(
+    asRowPatch<Parameters<typeof repository.accountPayments.create>[0]>(input),
+    { idempotencyKey }
+  )
 }
 
 /** Raises a receipt for the balance of an invoice.

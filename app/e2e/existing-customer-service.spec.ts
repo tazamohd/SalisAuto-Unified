@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText, onMobile } from './helpers'
+import { seedRole, gotoReady, bodyText } from './helpers'
 
 /** A repeat customer books a return visit: the front desk pulls up their
  *  record and history, checks the vehicle in against an existing job card,
@@ -20,13 +20,11 @@ test.describe('Existing Customer Service (Golden Path 2)', () => {
     const text = await bodyText(page)
     expect(text).toContain('Ahmed Al-Rashid')
     expect(text).toContain('Toyota Camry 2022')
-    expect(text).toContain('Total Spent')
-    if (!onMobile(test.info())) {
-      // The desktop record carries the service history table; the phone
-      // layout keeps the account summary and vehicle cards.
-      expect(text).toContain('Service History')
-      expect(text).toContain('A3F8B2C1')
-    }
+    expect(text).toContain('Lifetime')
+    // Both layouts open the profile on its activity tab, which lists the
+    // customer's job cards (CustomerProfile board).
+    expect(text).toContain('Activity')
+    expect(text).toContain('A3F8B2C1')
   })
 
   test('vehicle record loads with the plate, the owner and its latest job card', async ({ page }) => {
@@ -34,7 +32,7 @@ test.describe('Existing Customer Service (Golden Path 2)', () => {
     const text = await bodyText(page)
     expect(text).toContain('RUH 4821')
     expect(text).toContain('Ahmed Al-Rashid')
-    expect(text).toContain('Latest Job Cards')
+    expect(text).toContain('Service history')
     expect(text).toContain('A3F8B2C1')
   })
 

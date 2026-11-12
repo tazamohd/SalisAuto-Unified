@@ -49,6 +49,8 @@ import { AccountingIntegration } from '../accounting/AccountingIntegration'
 import { WarrantyManagement } from '../accounting/WarrantyManagement'
 import { ContractManagement } from '../accounting/ContractManagement'
 import { AccountingConfig } from '../accounting/AccountingConfig'
+/* ── finance F1-08: import from Odoo (screen 09) ── */
+import { OdooImport } from '../accounting/OdooImport'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { RefundManagement } from '../accounting/RefundManagement'
 /* ── end pack S ── */
@@ -57,6 +59,7 @@ import { DailyClose } from '../finance/DailyClose'
 import { QuoteNew } from '../finance/QuoteNew'
 import { Quotes } from '../finance/Quotes'
 import { ReportExport } from '../finance/ReportExport'
+import { AccountingDashboard } from '../accounting/AccountingDashboard'
 // ── end Workshop Flow · finance ──
 
 export const SCREENS: DomainScreens = {
@@ -93,6 +96,8 @@ export const SCREENS: DomainScreens = {
   'Warranty-Management': WarrantyManagement,
   'Contract-Management': ContractManagement,
   'Accounting-Config': AccountingConfig,
+  /* Finance F1-08, screen 09 — routed at /accounting/configuration/import-odoo. */
+  'Odoo-Import': OdooImport,
   /* ── BLK-013 pack S: accounts payable & refunds ──
    * Refund-Management was rendered by the feature kit (definitions.ts id 053,
    * left in place — the domain component outranks it, as Accounts-Payable's
@@ -106,5 +111,7 @@ export const SCREENS: DomainScreens = {
   'Quote-New': QuoteNew,
   'Daily-Close': DailyClose,
   'Report-Export': ReportExport,
+  // Finance flow (project/finance-flow/Dashboard.dc.html), routed at /accounting.
+  'Accounting-Dashboard': AccountingDashboard,
   // ── end Workshop Flow · finance ──
 }

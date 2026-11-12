@@ -10,38 +10,38 @@
 
 # API — quality
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/quality/calibration/equipment` | quality:v | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/quality/calibration/equipment` | quality:c | token | `calibrationEquipment` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:d | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/calibration/equipment/:id` | quality:v | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:e | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/calibration/equipment` | quality:? | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/calibration/equipment` | quality:? | token | `calibrationEquipment` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:? | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/calibration/equipment/:id` | quality:? | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:? | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/quality/calibration/equipment/bulk-delete` | quality:d | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:e | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/calibration/equipment/export` | quality:x | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/calibration/records` | quality:v | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/quality/calibration/records` | quality:c | token | `calibrationRecords` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/quality/calibration/records/:id` | quality:d | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/calibration/records/:id` | quality:v | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/quality/calibration/records/:id` | quality:e | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/calibration/equipment/bulk-delete` | quality:? | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:? | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/calibration/equipment/export` | quality:? | token | `calibrationEquipment` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/calibration/records` | quality:? | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/calibration/records` | quality:? | token | `calibrationRecords` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/quality/calibration/records/:id` | quality:? | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/calibration/records/:id` | quality:? | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/quality/calibration/records/:id` | quality:? | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/calibration/records/:id/history` | quality:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/quality/calibration/records/bulk-delete` | quality:d | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/quality/calibration/records/bulk-update` | quality:e | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/calibration/records/export` | quality:x | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/calibration/records/bulk-delete` | quality:? | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/calibration/records/bulk-update` | quality:? | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/calibration/records/export` | quality:? | token | `calibrationRecords` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/calibration/status` | quality:v | token | — | — | 1 | `server/src/routes/compliance-reports.ts` |
-| GET | `/api/v1/quality/nonconformities` | quality:v | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/quality/nonconformities` | quality:c | token | `qualityNonconformities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/quality/nonconformities/:id` | quality:d | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/nonconformities/:id` | quality:v | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/quality/nonconformities/:id` | quality:e | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/nonconformities` | quality:? | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/nonconformities` | quality:? | token | `qualityNonconformities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/quality/nonconformities/:id` | quality:? | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/nonconformities/:id` | quality:? | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/quality/nonconformities/:id` | quality:? | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/nonconformities/:id/history` | quality:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/quality/nonconformities/bulk-delete` | quality:d | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/quality/nonconformities/bulk-update` | quality:e | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/nonconformities/export` | quality:x | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/nonconformities/bulk-delete` | quality:? | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/nonconformities/bulk-update` | quality:? | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/nonconformities/export` | quality:? | token | `qualityNonconformities` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/summary` | quality:v | token | — | — | 1 | `server/src/routes/compliance-reports.ts` |
 
 ## Query contract for generated collection routes

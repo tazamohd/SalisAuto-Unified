@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RepositoryError } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
@@ -126,10 +126,53 @@ describe('CustomerWorkCards', () => {
       }),
     )
     await mount()
-    await userEvent.click(await screen.findByRole('button', { name: 'Pay online' }))
+    /* The Pay board asks for a method first; every online one is refused by
+     * the server, so mada stands for all three. */
+    expect(screen.queryByRole('button', { name: 'Pay online' })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('radio', { name: /Mada/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Pay online' }))
+    expect(live.api!.payOnline).toHaveBeenCalledWith('i1')
     const alerts = await screen.findAllByRole('alert')
     expect(alerts[0]).toHaveTextContent('Online payment is not available yet. Please pay at the workshop.')
     expect(live.navigate).not.toHaveBeenCalled()
+  })
+
+  it('pay at the counter: says where to pay and asks the server for nothing', async () => {
+    live.api!.list.mockResolvedValue({
+      cards: [
+        card({
+          stage: 'delivery',
+          invoices: [{ id: 'i1', code: 'INV-9', status: 'unpaid', totalHalalas: 20_000, paidHalalas: 0, balanceHalalas: 20_000 }],
+        }),
+      ],
+    })
+    await mount()
+    const counter = await screen.findByRole('radio', { name: /Pay at the counter/ })
+    expect(counter).toHaveAttribute('aria-checked', 'false')
+    await userEvent.click(counter)
+    expect(counter).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('Pay the balance at the workshop counter.')
+    expect(screen.queryByRole('button', { name: 'Pay online' })).not.toBeInTheDocument()
+    expect(live.api!.payOnline).not.toHaveBeenCalled()
+  })
+
+  it('offers all four methods of the Pay board, and only the counter without the online refusal', async () => {
+    live.api!.list.mockResolvedValue({
+      cards: [
+        card({
+          stage: 'delivery',
+          invoices: [{ id: 'i1', code: 'INV-9', status: 'unpaid', totalHalalas: 20_000, paidHalalas: 0, balanceHalalas: 20_000 }],
+        }),
+      ],
+    })
+    await mount()
+    const group = await screen.findByRole('radiogroup', { name: 'Payment method' })
+    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual([
+      expect.stringContaining('Mada'),
+      expect.stringContaining('Apple Pay'),
+      expect.stringContaining('STC Pay'),
+      expect.stringContaining('Pay at the counter'),
+    ])
   })
 
   it('a settled invoice has no pay button', async () => {
@@ -144,6 +187,7 @@ describe('CustomerWorkCards', () => {
     await mount()
     expect(await screen.findByText('INV-9')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pay online' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Payment method' })).not.toBeInTheDocument()
   })
 
   it('fixture build (no API): renders nothing rather than a substitute', async () => {

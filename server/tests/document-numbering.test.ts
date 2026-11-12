@@ -226,7 +226,9 @@ describe('journal entries and the invoice hash chain under parallel issue', () =
     for (const r of responses) expect(r.statusCode, r.body).toBe(200)
   })
 
-  it('numbers the parallel postings with distinct, consecutive JE codes', async () => {
+  /* Finance F1-03: postings are numbered per journal and year from
+   * `journal_sequences` (`INV/2026/00001`), no longer from the JE counter. */
+  it('numbers the parallel postings with distinct, consecutive INV journal codes', async () => {
     const ids = drafts.map((d) => d.id)
     const rows = await withAuthPlane(harness.handle.db, async (tx) => {
       return (await tx.execute(sql`
@@ -237,7 +239,11 @@ describe('journal entries and the invoice hash chain under parallel issue', () =
       }>
     })
     expect(rows).toHaveLength(N)
-    const numbers = rows.map((r) => suffixOf(r.code, 'JE'))
+    const numbers = rows.map((r) => {
+      const match = new RegExp(`^INV/${YEAR}/(\\d{5,})$`).exec(r.code)
+      expect(match, r.code).not.toBeNull()
+      return Number(match![1])
+    })
     expect(new Set(numbers).size).toBe(N)
     expect(Math.max(...numbers) - Math.min(...numbers)).toBe(N - 1)
   })
@@ -419,11 +425,18 @@ describe('document_sequences guards', () => {
     const own = await withTenant(harness.handle.db, managerB, async (tx) => {
       return (await tx.execute(sql`
         select doc_type from document_sequences
-         where org_id = ${SEED.orgId} and doc_type in ('INV', 'JE', 'INV-CHAIN')`)) as unknown as Array<{
+         where org_id = ${SEED.orgId} and doc_type in ('INV', 'INV-CHAIN')`)) as unknown as Array<{
         doc_type: string
       }>
     })
-    expect(new Set(own.map((r) => r.doc_type))).toEqual(new Set(['INV', 'JE', 'INV-CHAIN']))
+    expect(new Set(own.map((r) => r.doc_type))).toEqual(new Set(['INV', 'INV-CHAIN']))
+    /* The journal counters (finance F1-03) are org-wide the same way. */
+    const journalCounters = await withTenant(harness.handle.db, managerB, async (tx) => {
+      return (await tx.execute(sql`
+        select j.code from journal_sequences s join account_journals j on j.id = s.journal_id
+         where s.org_id = ${SEED.orgId}`)) as unknown as Array<{ code: string }>
+    })
+    expect(journalCounters.map((r) => r.code)).toContain('INV')
 
     /* A self-scoped principal is refused by r_self on every counter except
      * `INS-INC`, the one series a portal customer advances when filing an

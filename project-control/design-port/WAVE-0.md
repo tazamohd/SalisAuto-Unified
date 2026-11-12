@@ -1811,3 +1811,677 @@ advisory. Findings:
 - **The retry advisory** ("simplified invoices must be reported within 24 hours") is a regulatory
   statement; render only `deadlineAt` from the submission row, not the sentence.
 - **ICV counter** — not located in what was read; omit until a source is found.
+
+## Screens — insurance claims (Claims, ClaimDetail, ClaimSubmit, ClaimSettlement), 2026-11-12
+
+Ported in one change by the design-port agent for the insurance-claims group. Not committed
+here; the orchestrator commits. Desktop and phone compositions for all four; each phone screen
+is `MobileSubHeader` over one scroller (in `OWNS_MOBILE_CHROME`), the menu opener being the
+tablet gate's addition. Shared bits are in `app/src/screens/insurance/claims-shared.tsx`.
+
+- **Claims → `Insurance-Claims`** (`/insurance-claims`, class A, alias pair in both maps). The
+  list is the board: open claims (count and value), approved of claimed, due from insurers
+  (links to settlements), a stage rail that filters, Open / All, and one row per claim with the
+  policy's holder and insurer and the server's `nextAction`. The other five workspace sections
+  stay behind the section rail. **Gaps:** «Avg insurer reply» and «Approved ÷ requested, last
+  90 days» (no reply date on a claim; the summary is all-time); the «Draft» stage (the server
+  creates a claim `submitted`); survey / decision / repair / invoicing as separate stages (the
+  lifecycle is submitted → under review → approved → paid, or rejected); «overdue» on the
+  due tile (no due date).
+- **ClaimDetail** (`/claims/detail?id=`, class B′, carved from the drawer). Same lifecycle
+  (approve up to the claim, reject with a reason, pay), NS7 case answers, timeline, repair
+  authorization and supplements, now on a page; read by id or claim number, a miss is "not
+  found", never page 1. **Gaps:** per-line requested vs approved and per-line disputes (one
+  claimed and one approved figure, no lines); the VAT split and «insurer pays = approved −
+  deductible» (VAT inclusion is not recorded; the stored customer contribution is shown);
+  «two invoices are issued»; the «Suggestion only» card (no source); a single «Accept and
+  start repair» (the repair starts under a repair authorization, its own form).
+- **ClaimSubmit** (`/claims/new`, class B′, carved from the «File a claim» modal). Same
+  `POST /insurance-claims`; adds the Najm report number, typed and shape-checked only (G-09,
+  REGISTER.md). **«Submit to insurer» stops at our own record:** the success panel says the
+  claim is recorded and that electronic submission to the insurer is not connected — never
+  that it was sent. **Gaps:** «Save draft» (no draft claim); the eight mandatory photo angles
+  (a claim holds no media); estimate lines with VAT and «Edit lines» (one claimed figure, no
+  estimate joined); a pre-issued claim number (assigned by the server on create). The Najm
+  number is optional, as the server has it; the board marks it required.
+- **ClaimSettlement → `Claim-Settlement`** (`/claims/settlements`, alias pair in both maps).
+  Reskinned around the existing record-settlement flow, plus «Due by insurer» (approved,
+  unpaid claims grouped by their policy's insurer). **Gaps — the board is remittance
+  matching and no remittance exists in the data model:** the remittance and its bank arrival,
+  invoiced-vs-paid per claim, the short-payment resolution (dispute / write off) and «Post
+  remittance»; the 0–30 / 31–60 / 61–90 aging and the overdue card with «Send reminder».
+
+**Coverage, measured in a scratch copy of the tree after `build-registry`:** `Claims` clears
+(✓). **`ClaimDetail`, `ClaimSubmit` and `ClaimSettlement` still read "no registry entry"**:
+a screen routed only through `routes/index.tsx` (`FLEET_INSURANCE_ROUTES`) gets no
+`MASTER_REGISTRY.json` entry — the open routed-only-screens decision in
+`HANDOVER-ORCHESTRATION.md` (`registry-routed-screens.patch`, owner to choose). They are in
+`PORTED.json` and carry everything else the gate checks for (both compositions, the
+`insurance` module in `SCREEN_MODULE`, loading / empty / error / success handling in the
+source, a quadrant spec), so they should count the day that decision lands — not measured,
+since without an entry there is nothing for the gate to read. The ledger was not lowered here.
+
+
+## Screens — appointments (AppointmentsCalendar, BookAppointment, Arrivals, CallScreen), 2026-11-12
+
+Ported in one change by the design-port agent for the appointments group. Not committed here;
+the orchestrator commits. Desktop and phone compositions for all four; each phone screen draws
+its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue` and
+`/call-center` are in `OWNS_MOBILE_CHROME`), the menu opener being the tablet gate's addition.
+
+- **AppointmentsCalendar → `AppointmentCalendar`** (`/appointment-calendar`, alias pair in both
+  maps). Day view with a column per bay or per technician, the orange now-line and the board's
+  block tones; week view kept; the old agenda mode removed. A selected booking opens in the
+  side panel (Confirm booking for an awaiting live row, Open booking, Remind → reminders
+  screen, Reschedule). «Book appointment» is a link to the new booking page, shown only with
+  `appointments:c`. **Gaps:** the open-slot count in the header (no working hours to count
+  against); the phone number on a booking (an appointment carries none); the «blocked» bay
+  (no bay-closure record); the «Suggestion only» card (no source).
+- **BookAppointment** (`/book-appointment`, class B′, the edit modal's `AppointmentForm` in a
+  `page` layout, so both share one schema and the server's bay rule). Numbered sections, a
+  7-day strip and a half-hour time grid that marks a time taken only when the picked bay holds
+  an overlapping booking, a summary aside, and a «Booking made» confirmation shown only after
+  the server answers. Prefill from `?customerId&customerName&plate` (the call centre uses it).
+  **Gaps:** several services at once with durations and an estimated price (a booking has one
+  service label; services carry neither); the reminder ticks (reminders are scheduled against a
+  saved booking on the reminders screen); notes (no field); the «closed» Friday (no working
+  hours); a suggested bay and technician; the booking number on the confirmation (no
+  human-readable code).
+- **Arrivals → `Reception-Queue`** (`/reception-queue`, alias pair in both maps). Reskinned as
+  «Today's arrivals»: the KPI row kept, one time-ordered list of tickets and still-expected
+  bookings (table on desktop, cards on the phone), the queue moves, Start check-in, Open job
+  card and Mark arrived, phones as `tel:` links (device dialer only). **Why the registry had
+  skipped it:** it is routed only in `FLOOR_ROUTES`, and registry entries came only from the
+  generated screen tables; the routed-screens builder patch now applied in this tree gives it
+  an entry. The bespoke-API parser in `build-registry.mjs` was also extended to arrow-property
+  methods, so it (and `Blocked-Work`, `Floor-Board`, `WaitingRoomBoard`) now report the data
+  source they really read. **Gaps:** the «Online requests» tab with Accept / Suggest time (no
+  booking-request store; G-18); «late» and «no-show» states on the list (no lateness rule is
+  defined); Remind / Reschedule from a row (they live on the schedule).
+- **CallScreen → `CallCenter`** (`/call-center`, alias pair in both maps). Reskinned: navy
+  caller card (the number typed and the customer linked, with today's booking, vehicles and
+  last job), quick actions (Book appointment pre-filled, Open profile or New customer, New Job
+  Card, View call logs), the KPIs as a «Your desk» card; the call is still recorded through
+  `POST /call-logs`. **Gaps:** ringing, Answer / Decline / End call and the running timer (no
+  telephony integration; G-17, REGISTER.md); the outcome tags are the existing disposition and
+  outcome selects rather than chips; the «Suggestion only» card (no source).
+
+**Coverage, measured in this tree after `npm run registry`:** check-design-coverage OK — 34 of
+72 ported and swept, 38 owed; all four boards ✓. The ledger was not lowered here
+(`--update` not run).
+
+## Screens — NewCustomer, 2026-11-12
+
+Ported by the design-port agent for NewCustomer, in the same working tree as the Customers,
+Vehicles and VehicleProfile ports. Not committed here; the orchestrator commits.
+
+- **NewCustomer** (`/customers/new`, class B′, carved out of `registry/CustomerForm.tsx` and
+  `registry/VehicleForm.tsx`; RBAC module `customers`, a `crm` barrel screen routed in
+  `FLEET_INSURANCE_ROUTES` beside `FleetPlan`/`FleetInvoice`). Both modals are unchanged and
+  still open where they did. The page writes the customer and then the vehicle through the same
+  collections and the same contract schemas (`customerCreate`, `vehicleCreate`); a vehicle
+  refused after its customer was created keeps the customer, and a retry creates only the
+  vehicle. Desktop in a `max-w-[1240px]` column with the board's 880px form; phone is
+  `MobileSubHeader` over one scroller over `MobileActionBar` (in `OWNS_MOBILE_CHROME`), the
+  menu opener being the tablet gate's addition. Files: `app/src/screens/registry/NewCustomer.tsx`,
+  `app/src/screens/registry/new-customer-parts.tsx`, `app/e2e/quadrants/NewCustomer.spec.ts`.
+- **What is real.** The duplicate-mobile check is a server search (`?q=` over name, phone,
+  email) by the number's last four digits at the page-size ceiling, narrowed to the same national
+  number once spacing, `+966` and a leading `0` are stripped. The VIN decode is the contract's
+  offline `decodeVin` (make, manufacturer, country, model year, «probable» when the year is
+  inferred); pressing Decode fills an empty Make & Model with the decoded make.
+- **Gaps — drawn on the board, not built, because nothing can serve them:**
+  - **«Different person sharing the number».** A mobile is unique per garage
+    (`customers_org_phone_idx`), so a second customer with it cannot be saved. The only
+    resolution offered is «Same person — add this vehicle to their profile», or correcting the
+    number.
+  - **«Check in now».** The check-in stage (`/workshop-check-in`) opens an existing job card
+    (`useJobStage`) and accepts no customer or vehicle, so there is nothing to hand the new
+    records to. The success panel offers Open profile and All customers.
+  - **Company VAT number** (the «Corporate» type's field): no customer column holds one.
+  - **«Corporate» as a type**: the contract's types are `individual` and `fleet`; the picker
+    shows the registry's own words, Individual and Fleet Account.
+  - **Decoded model and engine**: positions 4–8 of a VIN are each maker's private coding; the
+    offline decoder does not read them, so the advisor types the model.
+  - **Visit count on the duplicate card**: not on the customer row; the card shows the derived
+    vehicle count instead.
+- **Differs from the board, deliberately.** The VIN is optional (as the contract has it and as
+  the board's own «don't know the VIN?» link implies), so Decode is not a precondition of
+  saving; a Make & Model field is always shown because `vehicleCreate` requires it. The plate
+  takes one to three letters and one to four digits (the board's hint says exactly three and
+  four; real Saudi plates have fewer).
+- **Limit of the duplicate check, recorded rather than hidden:** a phone stored with its last
+  four digits split by a space (`… 44 71`) would not be found by the `?q=` term. Rows the app
+  writes, and the fixtures, keep them together (`+966 55 210 4471`).
+- **Not changed:** the Customers list's «New customer» action still opens the modal. The
+  Customers list belongs to the agent porting it in parallel; pointing that action at
+  `/customers/new` is a one-line change left to that port or the orchestrator.
+
+## Screens — VehicleProfile, 2026-11-12
+
+`VehicleProfile{,.Mobile}.dc.html` → `VehicleDetail` at `/vehicle-detail`, both compositions. Alias
+pair added to both maps (`REGISTRY_ALIAS` board → entry, `CANVAS_NAME` entry → board); the route
+is in `OWNS_MOBILE_CHROME`. The screen moved off `DetailPage` onto the `CustomerDetail` pattern:
+desktop in a `max-w-[1240px]` column (breadcrumb Vehicles / owner / car with Edit and Delete; the
+identity card with Book appointment and the one orange «بطاقة عمل · New job card»; main column
+beside the aside), phone as `MobileSubHeader` (make; plate · owner) over one scroller over
+`MobileActionBar`. Panels live in `screens/registry/vehicle-detail-parts.tsx`.
+
+#### What turned out to be real
+
+- **Deferred work.** `declinedJobs` (the decline route's rows) still open for follow-up
+  (`declined`, `follow_up_scheduled`, `contacted`, `reconsidering`), joined on the vehicle label as
+  job cards are; shown only to a role with `estimates:v`, and absent when nothing is deferred.
+  Value in halalas, declined date and the advisor's follow-up date where set.
+- **Service history.** The job cards raised for the car, newest first, as the board's disclosure
+  rows: service, code, opened date, check-in odometer (`odometerKm`, presented by `GET /jobs` but
+  untyped on the row until now), status. Opening a row reads `GET /jobs/:id/work-lines` (live
+  builds only; the fixture build serves no lines, so there the row offers only the link) and links
+  to `/job-card-detail`. The amount is the sum of the card's **issued** invoices
+  (`invoices.jobCardId`, read through the owner's `customerId`, `invoices:v` only); a card with
+  none shows no amount rather than an estimate presented as a bill.
+- **Documents & expiry.** `VehicleExpiryPanel` (MM-02): the server's own days-left count per
+  paper, recorded by hand. Live only; the fixture build shows its own "recorded by the server"
+  note.
+- **Specs.** The label parts the vehicle row holds (`vehicleBrand`, `vehicleSeries`,
+  `vehicleModel`, `vehicleYear`, presented by `GET /vehicles` since 0052) and the odometer.
+- **Odometer.** `odometerReadings` (CC-04), unchanged, re-laid as the board's list.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Transfer owner.** No transfer action exists. The owner changes through Edit (the owner
+  picker) or as a dated `legal_owner` party role (V5-05). *Owner question: is a transfer its own
+  action — ending the old owner's role and starting the new one in one step — or is Edit enough?*
+- **The deferred item's "Auto-reminder at 49,200 km or in 30 days".** Nothing schedules a
+  reminder from a declined line; the advisor's `followUpDate` is shown where it is set.
+- **«تذكير العميل · Remind customer» on a document.** No route sends a customer a
+  document-expiry reminder; MM-02's alerts are staff notifications. Omitted (G-03 / G-12 rows
+  unchanged — no authority is asked either way).
+- **Engine, gearbox, colour, fuel, oil, tyres** and "decoded from VIN". No column holds them,
+  and the offline VIN decoder deliberately names no model or engine from the VDS.
+- **«اقتراح فقط · Suggestion only» mileage forecast.** No source for km-per-month or a
+  next-service date projection; the server's **Next service due** panel (MM-03,
+  `VehicleMaintenance`, live builds only) stands in that slot.
+- **Hijri dates.** Dates go through `formatDate`, Hijri in Arabic only where the platform locale
+  makes it so.
+
+#### Kept although the boards do not draw them
+
+Book appointment, Edit, Delete, the estimates panel (desktop), party roles, part warranties
+(GL-07), document verification (G-03) and the filed documents. Dropped from the old screen: the
+summary stat strip and the activity feed and "Notes" comments, which were both job cards
+restated under other names — the service history now carries them.
+
+#### Found on the way
+
+- **`text-on-navy` compiles to nothing.** No Tailwind key or CSS class defines it, yet 28 call
+  sites use it (counted in this working tree, 2026-11-12; found by searching the
+  Tailwind config and every stylesheet — not yet confirmed by grepping a built `dist/assets/*.css`) (including `CustomerDetail`'s menu opener). Trap §6 again. This screen uses
+  `text-white`, as `MobileShell`'s own `NAVY_ICON_BUTTON` does; the others were left alone (out of
+  scope).
+- The old screen linked history rows to `/job-detail`; the board links to the job card, so the
+  rows now go to `/job-card-detail?id=<code>`.
+- `e2e/customers.spec.ts` and `e2e/existing-customer-service.spec.ts` asserted the old panel
+  title "Latest Job Cards"; both now assert «Service history».
+
+#### Added to the Arabic catalog (VehicleProfile)
+
+Seven keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Vehicle not found,
+Deferred work, Documents & expiry, Specs, Trim, and the work-lines error and empty copy.
+
+## Screens — Customers, 2026-11-12
+
+Ported by the design-port agent for the staff customer list. Not committed here; the
+orchestrator commits. Class A, a reskin. The board's name and the registry's are the same
+(`Customers`, `/customers`), so neither `CANVAS_NAME` nor `REGISTRY_ALIAS` needed a pair.
+
+- **Where it lives now.** `app/src/screens/registry/Customers.tsx` (the route loads it from
+  there); `Registries.tsx` re-exports it so the two suites that import it from that file
+  (`crm-customers`, `deep-record-resolution`) are unchanged. `/customers` is in
+  `OWNS_MOBILE_CHROME`.
+- **Desktop.** `max-w-[1240px]` column: breadcrumb (Dashboard / Customers) with the link across
+  to Vehicles, the title «العملاء والمركبات · Customers & vehicles» with Import and the one
+  orange action, two figures, the search with its «n of N shown» count, the type filter
+  (All / Individuals / Corporate, each with the server's count), then one row per customer:
+  avatar (round for a person, square navy for a company, as drawn), name linking to the profile
+  and the mobile number under it, vehicle count, last visit, lifetime spend, tags, and Call /
+  Open plus Edit / Delete.
+- **Phone.** `MobileSubHeader` (back to the dashboard, «Customers · N», the menu opener the
+  tablet gate requires) over one scroller (search, filter, count, cards, pager) over
+  `MobileActionBar` with the new customer.
+- **Data.** Searched, filtered and paged on the server: `q` (name, mobile, email) and
+  `filter[type]` (`individual` / `fleet`, a filterable column already). The figures and the
+  filter counts are one-row reads of the server's `page.total`, shown with «+» when that total
+  is a lower bound. Nothing is computed from the page on screen.
+
+**Omitted, because nothing can serve them:**
+
+- «نشطون 90 يوماً · Active 90 days» figure — the customer row carries `last` as a display label;
+  `last_visit_at` exists in the table but is neither presented nor filterable, so nothing counts
+  customers by visit date.
+- «صيانة مستحقة · Service due» figure, the matching filter chip and the «Due» tag, and «Send
+  reminders» — no service-interval source (the same gap CustomerProfile recorded).
+- «+64 هذا الشهر · this month» under the total — no created-at filter on the customer list.
+  (`GET /bi/reports/overview` does carry `customers.addedInPeriod`, but under the BI module's
+  grant; reading a BI report from the registry was not done here — an owner decision.)
+- «412 مركبة · vehicles» under Corporate — would need every corporate row summed.
+- «عليهم رصيد · Balance» filter and the «الرصيد · Balance SAR» column — a customer row has no
+  balance; computing it means one invoice read per row. The slot shows the lifetime spend
+  (`totalSpentHalalas`) under its own header, «Total Spent», which the screen showed before.
+- «في الورشة · In shop» and «مميز · VIP» tags — no open-job count and no loyalty tier on the row.
+  The only tag drawn is «شركة · Corporate customer», from `type`.
+- The car names in the vehicles column («كامري · RUH 4821 +1») and the plate in the search hint —
+  the row knows only a count, and the server's customer search does not reach plates. The hint
+  says «Name, mobile or email», which is what the search does.
+- The branch name under the title — the session holds only a branch id.
+- A corporate row opening the fleet account (the board's `FleetAccount` link) — the customer row
+  carries `fleetId`, and `/fleet-contract` is keyed by fleet name; every row opens the profile.
+
+**Deliberate differences:**
+
+- The orange action is still the existing «Add Customer» modal (`CustomerFormModal`), not a link
+  to the NewCustomer page: `crm-customers.test.tsx`, `e2e/crud-flow.spec.ts` and
+  `e2e/responsive.spec.ts` drive that modal from this screen. Pointing it at `/customers/new` once
+  NewCustomer lands is an orchestrator decision and would move those tests with it.
+- «استيراد Excel · Import» is a link to `/data-import-export` (CSV, dry run first,
+  all-or-nothing, audited), shown only on a live build to a role holding `customers:c` and
+  `admin:c` — the import screen's own rule. The old in-page Import and Export panels were
+  removed: the import returned a fixed zero result and the export did nothing, so neither was a
+  capability. Export remains on the data import screen (`customers:x`).
+- Edit and Delete stay on each row and each phone card (kept from before; the board draws only
+  Open).
+
+**Verified here:** `npm run registry`; `check-design-coverage --verbose` shows `✓ Customers`;
+typecheck, check-no-fake, check-tokens, check-i18n, check-a11y, lint:css, lint:a11y and the
+remaining gate links green; `check-ux-ratchet` OK on the final run (an earlier run in this
+shared tree failed on `emptyStateMissingOnDataBacked` 0 → 1 from `Vehicles`, mid-port). Vitest:
+`customers-port` (new, 7), `crm-customers`, `deep-record-resolution`, route-smoke, ux-states,
+i18n, app-shell — 333 passed. **Not run:** Playwright (`e2e/quadrants/Customers.spec.ts` is
+written, unexecuted), the full `npm test`, and the build (so the new utilities were not grepped
+in `dist/` CSS; all are names other screens already use, plus arbitrary values).
+
+#### Added to the Arabic catalog (Customers)
+
+Seven keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Customers &
+vehicles, Individuals, Corporate, Corporate customer, Tags, Name, mobile or email, shown.
+
+## Screens — Vehicles, 2026-11-12
+
+`Vehicles{,.Mobile}.dc.html` → `Vehicles` at `/vehicles`, both compositions. The names match, so
+neither alias map changed; the route is in `OWNS_MOBILE_CHROME`. The screen moved out of
+`Registries.tsx` into `screens/registry/Vehicles.tsx` (with `vehicles-parts.tsx` and
+`vehicles-api.ts`), and `Registries.tsx` re-exports it, so the route table and the tests that
+import it from there are unchanged. Desktop in a `max-w-[1240px]` column: breadcrumb Dashboard /
+Vehicles with the board's Customers link, the title with «New vehicle», the figures, the search
+with the status chips, then the table. Phone: `MobileSubHeader` (back, title, total; the menu
+opener is the tablet gate's) over one scroller (search, chips, cards) over `MobileActionBar`.
+
+#### What turned out to be real
+
+- **Total and in-service figures, and the chip counts.** The server's own `page.total` for a
+  one-row page of `vehicles`, unfiltered and per status (`filter[status]`), so they count the
+  whole register, not the page. A total the server reports as a floor shows `+`.
+- **Status chips.** All, In Service, Active, Inactive — `filter[status]` on the server (DEF-008),
+  so a chip narrows every row. The board's «In shop» is the app's existing «In Service» term (the
+  dictionary wins, P6).
+- **Service due figure and Next service column.** `GET /service-reminders` without a `vehicleId`
+  (the route the delivery desk reads per car): `summary.due` for the figure; per row, the first
+  `due` reminder else the first `pending` one, at km and/or date, orange once due, with a
+  «Service due» tag. Live only. Reading the route also runs the server's date half of the
+  reminder rule (no scheduler exists) — the server's documented behaviour for any reader.
+- **Docs expiring figure and tag.** `GET /document-expiries` (MM-02), the same query key as the
+  dashboard's expiry card: distinct vehicles with an outstanding alert whose paper ends within
+  30 days (lapsed papers included), a driver's alert excluded. `+` when the alert list was
+  truncated. Live only.
+- **Scan VIN.** The existing native `ScanButton` (the vehicle form's VIN scanner), feeding the
+  search, which matches VIN on the server. Off native it renders nothing; the search box is the
+  fallback.
+- **Owner link.** To `/customer-detail?id=` when the row carries a `customerId`; plain text
+  otherwise.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Individuals / fleet split under the total, the «Fleet» chip and the «أسطول» tag.** A vehicle
+  row carries no account type, and the list filters only on `status` and `customerId`, so a fleet
+  filter would mean reading every owner. *Owner question: should `GET /vehicles` filter on the
+  owner's account type (a join on `customers.type`), or is the fleet register the place for it?*
+  The total's context line shows the active / inactive split instead, which the server can count.
+- **«6 bays · 3 waiting» under in-shop, and the «بانتظار قطع · Waiting for parts» tag.** No
+  vehicle-level read of bay occupancy or of parts holds; both live on job cards.
+- **«Due» and «Docs expiring» chips** (and the docs tile acting as that filter). The server
+  cannot filter vehicles by a reminder or an alert; filtering the page in the browser would hide
+  matches on other pages, which is the failure DEF-008 removed. The tile is a figure, not a
+  button.
+- **The «N of M shown» count beside the search.** The pager already states the range and total
+  when there is more than one page.
+- **Next service on a fixture build.** No reminders route; the column and the figure are not
+  drawn rather than showing an invented "none".
+
+#### Kept although the boards do not draw them
+
+Edit and delete per row (`vehicles:e`, `vehicles:d`), the Active and Inactive chips, and the
+existing «Add New Vehicle» label and modal (the board links to NewCustomer; the app's add-vehicle
+path is the vehicle form). Dropped: the make filter, which narrowed only the page on screen; the
+search already matches make and model on the server.
+
+#### Found on the way
+
+- `tests/component/server-search-registries.test.tsx` opened the old Filters panel to pick the
+  `service` status; it now clicks the «In Service» chip. Its assertions (the `filter[status]`
+  request, the off-page match) are unchanged.
+- The registry's empty-state detector reads the screen's own file, so the empty state is drawn
+  inline with `EmptyState` rather than through `registry-shared`'s `NoMatches`; same copy.
+- The service-reminders list is capped at 200 rows, `due` first, so on a register with more
+  pending reminders than that a row may show no next service although one exists. The figure
+  (`summary.due`) is uncapped.
+
+#### Added to the Arabic catalog (Vehicles)
+
+Nine keys in `ar-overrides-2.ts`, Arabic from the board where it writes one: the subtitle, the
+search placeholder, Total vehicles, Vehicles in the workshop now, By kilometres or date, Docs
+expiring (and its 30-day form), the papers line and the alerts error.
+
+## Screens — PartsQuotes, 2026-11-12
+
+`PartsQuotes{,.Mobile}.dc.html` → `PartsNetwork.Quotations` at `/parts-network/quotations`, both
+compositions. The alias pair already existed in both maps; the route is in `OWNS_MOBILE_CHROME`.
+**Identity, checked first:** the route renders `PartsNetworkQuotations` (lazily from
+`PartsNetwork.tsx`), not `screens/network/PartsQuotes.tsx` — that file is the `Parts-Quotes`
+record screen at `/parts-quotes/:requestId`, the same comparison inside the parts flow, built
+earlier and left untouched. The board compares one request's quotes; this route lists the quotes
+for every request. So the quotes are grouped by request and a «Parts request» picker chooses one
+(kept in `?request=`, which takes the code or the id; requests with an open quote first), and the
+board's comparison is drawn for it. The screen moved out of `parts-network/trading.tsx` into
+`parts-network/quotations.tsx` (with `quotations-parts.tsx`), and `trading.tsx` re-exports it, so
+the `PartsNetwork` barrel, the route table and the tests' imports are unchanged.
+
+Desktop in a `max-w-[1240px]` column: breadcrumb Parts Network / Quotations with the request code
+(linking to `/parts-quotes/:code`), the title with the request's part × qty and the reply count,
+the picker, then the sort rail and the quote cards beside «Selected». Phone: `MobileSubHeader`
+(back to `/parts-network`, title, part × qty; the menu opener is the tablet gate's) over the
+picker and count, one scroller of the compact cards, and `MobileActionBar` with the order total
+and Accept & Order (Reject beside it for `network:e`).
+
+#### What turned out to be real
+
+- **Supplier, city and rating.** `memberName` on the quote; city and rating from the quoting
+  member (`partsNetworkMembers`, via `memberId`). An unrated or unlinked member shows a dash.
+- **Total and unit × qty.** `unitPriceHalalas × request.qty` — exactly the `totalHalalas` the
+  accept route computes for the network order.
+- **Arrives.** `leadTimeDays` («Same day» at 0), blue when it lands by the request's `neededBy`
+  counted from today, orange with a clock and «Misses the needed-by date» when it does not, plain
+  when either date is unknown.
+- **Condition and warranty.** The quote's `condition` badge and `warrantyMonths` («None stated»
+  when null).
+- **Available.** Not drawn on the board; added in the brand slot because the accept route refuses
+  an order above it — with «Short of request» when it is under the quantity.
+- **Sort rail.** Best for deadline (in time first, then by lead time, then price), Price, Rating
+  (unrated last). Decided quotes sort after open ones under every order.
+- **«Fastest» and «Lowest price» tags.** Among open quotes, only when there are two or more.
+- **Reply count.** «Quotes received: n · Pending: m» from the request's quotes.
+- **Create PO.** The existing Accept & Order (`POST /parts-network/quotations/:id/accept`,
+  `network:a`, live-only — absent on the fixtures with the existing notice). The label stays
+  Accept & Order: it raises a network order (NOR), not a procurement PO.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Counter-offer.** No route, no field and no quotation status for a counter; the quote's only
+  edits are reject and withdraw. *Owner question: is a counter-offer a new quotation status plus a
+  counter price on the row, or a message to the member (which would need a messaging channel the
+  network does not have)?* Reject (`network:e`), kept from the screen before the port, sits where
+  the board draws it.
+- **Brand and origin.** Not on the quotation (PLAN §2 names origin as a comparison axis). *Owner
+  question: add `brand` and `origin` to `partsNetworkQuotationCreate`?*
+- **«3 of 5 replied», «closes 1:30 PM» and the «2 suppliers haven't replied yet» row.** A request
+  records no invited members and no closing time; the count shown is quotes received and pending.
+- **The suggestion panel («Suggestion only»).** No recommendation source; the sort rail is the
+  honest version.
+- **VAT 15% and the VAT-inclusive total.** A network order carries no VAT line (`totalHalalas` is
+  `qty × unitPriceHalalas`), so «Selected» shows unit price × qty and the order total only.
+- **«Customer margin (280.00)».** The selling price of the part on the job is not read here.
+- **Stepper (stage 2 of the parts flow).** It belongs to the per-request flow at
+  `/parts-quotes/:requestId`, which the request code links to; this route is not a flow stage.
+- **Sort rail on the phone.** The phone board draws none, so none is drawn.
+
+#### Kept although the boards do not draw them
+
+Reject per quote (`network:e`), the two read-only notices (live connection; approval authority),
+the request link to `/parts-quotes/:code`, and «Available».
+
+#### Found on the way
+
+- `screens/network/PartsQuotes.tsx` (`/parts-quotes/:requestId`) says «VAT 15% is added by the
+  server when the order is raised». The accept route raises the network order with
+  `totalHalalas = qty × unitPriceHalalas` and no VAT line, so the sentence is not true of what the
+  route does. Not changed here (out of scope); a small task for that screen's owner.
+- `tests/component/parts-network.test.tsx`: the three Quotations cases now open their own request
+  in the picker and look for the quote card rather than a table row; their assertions (request
+  resolved, price, condition, reject is a real write, no Accept on the fixtures, manager may
+  reject but not order) are unchanged in meaning. The price assertion now reads the formatted
+  total (`480.00 SAR`) rather than the fixture's `unitPrice` string. Two cases were added (the
+  three orders, tags, the needed-by colouring, default selection and its total; the `?request=`
+  link), plus `parts-network-quotations-mobile.test.tsx` for the phone composition.
+- `scripts/smoke.mjs`: the route's expected text is now «Supplier quotes», the board's title.
+
+#### Added to the Arabic catalog (PartsQuotes)
+
+Six keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Best for deadline,
+Choose a quote, Fastest, Arrives, Misses the needed-by date, Order total. Supplier quotes, Lowest
+price, Selected, Choose quotation and the rest were already in the dictionary, which wins (P6).
+
+## Screens — PartsRequest, 2026-11-12
+
+`PartsRequest{,.Mobile}.dc.html` → `PartsNetwork.SendRequest` at `/parts-network/send-request`,
+both compositions. Identity confirmed by reading the board against the screen: both are stage one
+of the parts flow, a part asked of the network for quotes, and the board's CTA leads to
+`PartsQuotes` exactly as the screen's requests lead to `/parts-quotes/:code`. The names differ, so
+the pair is in both maps (`CANVAS_NAME` and `REGISTRY_ALIAS`, beside the PartsQuotes pair). The
+route is in `OWNS_MOBILE_CHROME`. The screen moved out of `parts-network/requests.tsx` into
+`parts-network/send-request.tsx`, and `requests.tsx` re-exports it, so the `PartsNetwork.tsx`
+barrel, the route table and the tests that import it are unchanged. RBAC module `network`
+(create to see the form; anything less gets the read-only notice).
+
+Desktop in a `max-w-[1240px]` column: trail Parts Network / Parts request, the title, the
+four-step parts `WorkflowStepper` at its first step, then the board's two columns: the requested
+part (left) and the network request with the confirm (right). Phone: `MobileSubHeader` (back to the
+network, «1 of 4»; the menu opener is the tablet gate's), the four-segment `StageProgressBar`, one
+scroller, the confirm in `MobileActionBar`. Files: `app/src/screens/network/parts-network/send-request.tsx`,
+`app/e2e/quadrants/PartsRequest.spec.ts`; `requests.tsx` and `bits.tsx` trimmed.
+
+#### What turned out to be real
+
+- **The form**: part name, part number, our SKU, quantity, vehicle, job card code, send to (the
+  tenant's own member directory or the whole network), urgency, needed by, notes. All of it is
+  `partsNetworkRequestCreate`, written through the existing `useRequestForm`.
+- **The availability chip.** Once «Our SKU» is typed, the workshop's own `parts` collection is
+  searched (`?q=` over name and SKU, at the page-size ceiling) and narrowed to that exact SKU:
+  «In stock · n» or, at zero available, the orange «Out of stock · 0», with the part's zone when it
+  has one; «Not in our inventory» when no part has the SKU. Available is on hand less reserved.
+  Shown only to a role with `inventory:v` (so not to `supplier`, which may request but sees no
+  stock).
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Several part lines per request and «Add part».** A `parts_network_requests` row holds one part.
+  *Owner question: should one job's parts request carry lines (a header and line table), or stay
+  one request per part?*
+- **The per-line source choice** (reserve from stock, transfer from another branch, take from a
+  purchase order, get network quotes). This page can only record a network request; reserving
+  and transferring belong to inventory (`job_part_requests` and branch stock), and nothing
+  relates a network request to a purchase order line. The stock chip is shown; the decision is not.
+- **Accepted brands and Regions.** No request column holds either. Members carry a `city`, but a
+  request is addressed to one member or to the whole network, not to a region.
+- **The request code in the header** (`PR-26-00318`). Codes are assigned by the server on save;
+  nothing is drawn before then.
+- **The job's vehicle, plate and «requested by» in the subtitle.** The page is not opened from a
+  job card (nothing links here with a job), so the job code and vehicle are fields to fill in.
+- **«In-stock lines are reserved to the job immediately».** Nothing here reserves stock.
+
+#### Differs from the board, deliberately
+
+- **«Confirm request», not «Confirm & send».** `server/drizzle/0024_parts_network.sql` sets out
+  that no transport to another organization exists: the request is this workshop's own record.
+  The page says so under the confirm (SALIS has no connection to members' systems and does not
+  send the request to them), and the success toast reads «Parts request recorded», replacing the
+  former «Request sent to the network». Nothing third-party is called or faked.
+- **Urgency and Send to** are kept although the board does not draw them; both are request fields
+  the screen already had.
+
+#### Found on the way
+
+- `RequestFields` in `bits.tsx` had only this screen as its consumer; it is removed and
+  `URGENCY_OPTIONS` is exported for the page instead. The comment that said the form was shared
+  with a «New Request» action on the requests list was wrong (that action navigates here) and is
+  corrected.
+- Two Arabic overrides lost their only consumer with the old screen («Part Details», «Request
+  sent to the network»); both are UI copy, never an API value, and are removed so the
+  orphaned-overrides ratchet does not rise.
+- `scripts/smoke.mjs` expects «Requested part & availability» on the route now (override appended
+  in the shadowing block).
+
+#### Added to the Arabic catalog (PartsRequest)
+
+Fourteen keys in `ar-overrides-2.ts`, Arabic from the board where it writes one: Requested part &
+availability, Request quotes from the network, Notes to supplier, the notes placeholder, Confirm
+request, Parts request recorded, the members-loading and empty-directory lines, the
+recorded-not-sent line, Stock here, the SKU prompt, Checking stock, Stock could not be checked, Not
+in our inventory. Parts request, Send To, Needed By, Urgency, In stock, Out of stock and Zone were
+already in the dictionary, which wins (P6).
+
+## Screens — Inventory, 2026-11-12
+
+`Inventory{,.Mobile}.dc.html` → `Inventory` at `/inventory`, both compositions. Class A, a reskin.
+The board's name and the registry's are the same, so neither `CANVAS_NAME` nor `REGISTRY_ALIAS`
+changed; the route is in `OWNS_MOBILE_CHROME`. The screen stays at
+`app/src/screens/feature/Inventory.tsx`; the board's pieces (figures, level filter, level chip,
+available-against-reorder bar, phone card, open-orders and on-order reads) are in the new sibling
+`inventory/stock-list.tsx`. Desktop in a `max-w-[1240px]` column: breadcrumb Dashboard / Inventory
+with the session's branch scope opposite, the title «المخزون وقطع الغيار» (the dictionary's
+`Inventory & Parts`, which is the board's own Arabic) with the SKU count, «Receive goods», «Add part»
+and the one orange action «Reorder low stock», the four figures, the view tabs, then the stock table
+with the search, scan, location and level filter in its toolbar. Phone: `MobileSubHeader` (back,
+title, low and out counts) over one scroller (view tabs, search, filter, cards) over
+`MobileActionBar` (Receive goods, Add part).
+
+#### What turned out to be real
+
+- **Every part, not the first 25.** The screen read `useCollection('parts')` with no page size, so it
+  showed the API's default first page (25 rows), and its «Total Parts», low-stock and value figures
+  were sums over those 25. It now reads every page (`useWholeCollection`), so the figures, the
+  filter counts and the in-browser search cover the whole stock. The SKU count under the title is
+  the server's own `page.total` (a one-row page, as Customers and Vehicles count), with «+» when the
+  server reports a floor.
+- **Stock value.** At cost («بسعر التكلفة · at cost», as drawn) only when every part carries a
+  cost the role may see; otherwise at sell price, said so in the context line; otherwise, for a role
+  that may see neither, units on hand. The fixtures carry no cost, so a demo build shows sell price.
+- **Below reorder point and Out of stock.** Counts over every part, drawn as the board's two orange
+  tiles and, as on the board, buttons that set the level filter (`aria-pressed`).
+- **Open purchase orders.** The server's own count of orders that are `approved`, `sent` or
+  `receiving` (one `filter[status]` read each, the statuses the availability report already treats
+  as inbound), with their value when the role may see purchase prices and every open order arrived
+  in the one page — never a partial sum — and the units reserved for jobs (`parts.reserved`).
+  Shown to a role with `procurement:v`; any other role gets the old «Reserved Units» figure instead.
+- **Level filter.** All / Low / Out of stock, each with its count; «Low» includes out, as the
+  board's filter does. Low and Out list the worst shortfall first, which is the order the old Alerts
+  tab used.
+- **«On order».** `GET /inventory/reports/availability` already sums the unreceived quantity of open
+  order lines per SKU (`onOrderQty`). Read page by page, it gives the board's «On order» filter and
+  its count, and an «On order · n» chip drawn beside the level chip rather than instead of it (a
+  part on order can still be out today). A part already on order is not offered «Reorder», as on the
+  board. Live only, and only for a role the server tells `onOrderTracked`; otherwise none is drawn.
+- **Bin and Location.** The part's `zoneCode` (BLK-004) is the bin column, and the board's Location
+  dropdown filters on it, with «Not put away» for parts that have no zone.
+- **Available / reorder point with the bar.** `available` (on hand less reserved) over the reorder
+  level, the reserved count beside it when there is one, and the bar full at twice the reorder point
+  (the board's own arithmetic), blue with headroom and orange once low.
+- **Scan.** The existing native `ScanButton` (kind `part`) feeding the search. Off native it renders
+  nothing; the search box is the fallback.
+- **Actions.** «Receive goods» → `/purchase-orders`, where goods are received against an order
+  (the board's GoodsReceipt is per order, `/goods-receipt/:poId`, so it needs an order first).
+  «Reorder low stock» → `/parts-auto-reorder`, which evaluates the reorder rules and drafts the
+  requisitions. Row «Reorder» → `/parts-network/send-request`, as the board sends it. Each is shown
+  only to a role whose `canScreen` admits the target.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Category column and filter.** A part has no category.
+- **OEM-number and vehicle search** (the placeholder «Part, SKU, OEM #, vehicle»). No field holds an
+  OEM number or a fitment; the search matches name and SKU and its hint says so.
+- **Arabic and English names per part** (the board's two-line name). A part has one `name`.
+- **«3 needed by open jobs»** under Out of stock. Reservations are counted, but nothing joins an
+  out-of-stock part to the open jobs waiting on it.
+- **«last count 17 Oct»** under the title. No stock-count date is recorded; a count shows up only as
+  an `adjust` movement in one part's ledger.
+- **The store's name** («مستودع العليا الرئيسي · Olaya main store»). The session holds only a branch
+  id, and nothing lists branches by name; the existing branch-scope line is shown there instead.
+- **The «Suggestion only» strip** (brake pads run out every 9 days). Nothing computes a consumption
+  rate per part on this screen; `Smart-Inventory-Forecasting` is a separate screen and was not read
+  into this one.
+- **The part-detail link on the name.** `PartDetail` exists (`/parts/:id`), but the row's click is
+  the stock ledger, which the whole movement flow and its tests hang on; the ledger's header links
+  on to `/parts/:id`. Linking the name would have taken the row's main target away from it.
+
+#### Kept although the boards do not draw them, and removed
+
+Kept as view tabs beside the board's list: By Branch, Transfers, Pricing and Audit — each its own
+content (branch shelves, the transfer ledger, price and margin, the reconciling audit). The board
+draws none of them and replaces none of them. Removed: the Alerts tab (it is now the «Low» filter,
+same rows, same order) and the Auto-Reorder tab (it only pointed at Parts Auto-Reorder, which
+«Reorder low stock» now opens). The eight Arabic entries only those two tabs used were pruned
+(`ar-supplement.ts` 1, `ar-overrides-1.ts` 4, `-2` 1, `-3` 2); the orphan ratchet would otherwise
+have risen by two and the supplement rule failed on one.
+
+#### Found on the way
+
+- **`useWholeCollection` is invisible to the registry's data-source detector.** `SEAM_CALL` in
+  `build-registry.mjs` does not list it, so a screen that reads only through it reports no
+  `dataSource`. Adding it was tried and reverted: it correctly credits `Odoo-Import` and
+  `ChartOfAccounts` too, and `Odoo-Import` then fails `loadingStateMissingOnDataBacked` (0 → 1) —
+  rightly: it dry-runs an uploaded chart against `chart.data ?? []` with no loading or error state,
+  so a dry run started before the chart arrives compares against an empty chart. Not fixed here
+  (out of scope). This screen's `dataSource` comes from its one-row `usePagedCollection('parts')`
+  count, which is a real read, not a marker.
+- **`AppShell` no longer gives a screen its own phone chrome.** On this tree
+  `components/shell/AppShell.tsx` always draws its own `MobileHeader` and no longer reads
+  `ownsMobileChrome` or provides `useMobileNav`, so every ported screen's phone view shows the
+  shell's header above its own `MobileSubHeader`, without the sub-header's menu opener. The
+  quadrant test «owns its chrome» fails identically for `Vehicles` (3 header buttons where 1 is
+  expected), so this is the shell, not this port.
+- **The entry chunk is over budget.** `check-bundle` (not a `gates` link; CI runs it) reports the
+  entry at 313.7 kB against 300 kB on this tree. This port adds only the `'/inventory'` member of
+  `OWNS_MOBILE_CHROME` to the entry; the screen and its Arabic are in lazy chunks.
+
+#### Tests
+
+- `tests/inventory-screen.test.tsx` — six tests rewritten where the board changed the layout: the
+  Overview columns are now «Available / reorder point» and «Bin»; the Alerts test is the «Low»
+  filter with the same assertions (every low part, no healthy part) plus the worst-first order; the
+  Auto-Reorder pointer test is «Reorder low stock» linking to `/parts-auto-reorder`; the tab-panel
+  test uses Pricing; the Arabic test reads the new heading and the Pricing tab; the 390 px
+  shortfall test is the card's available / reorder text and bar. Added: the figures count and filter,
+  and Reorder shown only on a low part. No assertion was weakened; 42 pass.
+- `tests/inventory-port.test.tsx` (new, 8) — on order absent without a reader and when the server
+  says untracked; every availability page read, the chip, the filter and Reorder withheld for a
+  part on order; the location filter; the value figure's at-sell-price and units-on-hand cases;
+  breadcrumb and title; the phone header's counts.
+- `app/e2e/quadrants/Inventory.spec.ts` (new).
+
+**Verified here:** `npm run registry`; `check-design-coverage --verbose` shows `✓ Inventory`;
+`npm run gates` exit 0 (ux-ratchet OK, i18n 7,328 of 7,328, tokens 0 forbidden / 3 inline);
+`lint:css` and `lint:a11y` clean; `npm run typecheck` clean; vitest on the six inventory suites,
+route-smoke, the i18n and Arabic-coverage suites, ux-states, app-shell, icon-registry,
+read-empty-states and route-shells — 443 passed; `SALIS_BUILD_KIND=demo npm run build` exit 0 and
+the new arbitrary utilities grepped present in `dist/assets/*.css`. Quadrant run: 24 of 28 passed;
+the 4 failures are «owns its chrome» in each quadrant, the shell finding above. (The installed
+Playwright browser is `chromium_headless_shell-1243` and this Playwright asks for `-1234`; the run
+used a symlink `/opt/pw-browsers/chromium_headless_shell-1234` → `-1243`, left in place.) **Not run:** the full
+`npm test`.
+
+#### Added to the Arabic catalog (Inventory)
+
+Seventeen keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Below reorder
+point, Show list, At cost, reserved for jobs, Committed to open jobs, Purchase orders could not be
+loaded, Reorder, available, Filter by stock level, Not put away, Part name or SKU, Receive goods,
+Reorder low stock, Request from network, Bin, Available / reorder point, and the no-match hint.
+Inventory & Parts, Stock Value, Low, Out of stock, In stock, On order, Location, All locations,
+Open purchase orders and SKUs were already in the dictionary, which wins (P6).

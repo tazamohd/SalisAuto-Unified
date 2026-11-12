@@ -336,16 +336,15 @@ export function MemberFormModal({
   )
 }
 
-const URGENCY_OPTIONS = [
+export const URGENCY_OPTIONS = [
   { value: 'low', label: 'Low' },
   { value: 'normal', label: 'Normal' },
   { value: 'high', label: 'High' },
   { value: 'urgent', label: 'Urgent' },
 ] as const
 
-/** The request form, shared by the full-page Send Request screen and the
- *  Requests list's own New Request action, so there is one definition of what a
- *  request is rather than two that drift.
+/** The request form: the one definition of what a request is, which the
+ *  Parts request page (`send-request.tsx`) fills in.
  *
  *  `direction` is fixed at `outgoing` here: an incoming request is something a
  *  member sent, recorded by an integration, never something a user types on
@@ -401,9 +400,9 @@ const EMPTY_REQUEST: RequestFormValues = {
   notes: '',
 }
 
-/** The create half of the request form. Kept apart from `RequestFields` so the
- *  Send Request page owns its own submission and framing while the definition of
- *  what a request *is* lives in one place. */
+/** The create half of the request form. The Parts request page
+ *  (`send-request.tsx`) lays the fields out and owns its own submission and
+ *  framing, while the definition of what a request *is* lives in one place. */
 export function useRequestForm({ onDone }: { onDone: (partName: string) => void }) {
   const create = useCreate('partsNetworkRequests')
   return {
@@ -422,31 +421,6 @@ export function useRequestForm({ onDone }: { onDone: (partName: string) => void 
       },
     }),
   }
-}
-
-export function RequestFields({ members }: { members: readonly Member[] }) {
-  const { t } = usePreferences()
-  return (
-    <>
-      <FormErrorSummary />
-      <Field name="partName" label="Part Name" required placeholder={t('Brake Pads (Front)')} />
-      <Field name="partNumber" label="Part Number" placeholder="BP-FR-220" />
-      <Field name="partSku" label="Our SKU" hint={t('If we stock this part, its SKU in our own inventory.')} />
-      <Field name="qty" label="Quantity" required />
-      <Field name="urgency" label="Urgency" kind="select" options={URGENCY_OPTIONS} />
-      <Field name="vehicleInfo" label="Vehicle" placeholder={t('Toyota Camry 2022')} />
-      <Field name="jobCode" label="Job Card" placeholder="A3F8B2C1" />
-      <Field
-        name="memberId"
-        label="Send To"
-        kind="select"
-        options={[{ value: '', label: 'Everyone in the network' }, ...memberOptions(members)]}
-        hint={t('Leave as Everyone to broadcast the request to the whole network.')}
-      />
-      <Field name="neededBy" label="Needed By" kind="date" />
-      <Field name="notes" label="Notes" kind="textarea" />
-    </>
-  )
 }
 
 const CONDITION_OPTIONS = [

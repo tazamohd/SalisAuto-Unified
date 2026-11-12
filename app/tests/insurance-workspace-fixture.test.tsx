@@ -39,12 +39,18 @@ describe('the fixture build is honest about the missing API', () => {
     expect(screen.getByText('loanContracts')).toBeInTheDocument()
   })
 
-  it('states its provenance — a feature-map spec without a pixel design', () => {
+  it('draws the Claims board chrome: breadcrumb, title and the settlements shortcut', () => {
+    // The screen is ported from project/workshop-flow/Claims.dc.html, so it no
+    // longer carries the feature-map "no pixel design" provenance note.
     renderScreen(InsuranceClaims, { role: 'accountant' })
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(crumbs).toHaveTextContent('Dashboard')
+    expect(screen.getByRole('heading', { level: 1, name: 'Insurance claims' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Insurer settlements' })).toHaveAttribute('href', '/claims/settlements')
     expect(
-      screen.getByText(
+      screen.queryByText(
         'This screen has a feature-map spec but no pixel design, so its layout follows the design system rather than a prototype.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
   })
 })

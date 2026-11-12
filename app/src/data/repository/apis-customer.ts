@@ -1,6 +1,7 @@
 import { RepositoryError } from './types'
 import { accessToken, type ErrorBody, request } from './http'
 import { API_URL } from './active'
+import type { OdooImportEntity, OdooImportResult } from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. BLK-013
  * wave 2 packs AH1 and AG: customer app, restore drills, data transfer,
@@ -180,6 +181,8 @@ export interface BackupDrillInput {
 }
 
 export type ImportEntityKey = 'customers' | 'vehicles' | 'parts'
+export type OdooImportEntityKey = OdooImportEntity
+export type { OdooImportResult }
 
 /** The columns each entity's import accepts — the contract create schema's
  *  field names, not the export's presented keys (`IMPORT_SPECS`). */
@@ -440,6 +443,10 @@ export interface DataTransferApi {
   /** `POST /data-import/:entity`. A dry run writes nothing; a real run is
    *  all-or-nothing and refuses (422) if any row has an error. */
   importCsv(entity: ImportEntityKey, csv: string, dryRun: boolean): Promise<ImportResultView>
+  /** The same route for Odoo's own export files (finance F1-08). A dry run
+   *  reports the plan; a real run is all-or-nothing and refuses (422) if any
+   *  row has an error. */
+  importOdoo(entity: OdooImportEntityKey, csv: string, dryRun: boolean): Promise<OdooImportResult>
   /** The CSV text of an existing export, for the browser to save. */
   exportCsv(entity: ImportEntityKey): Promise<string>
 }
@@ -449,6 +456,12 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
   return {
     async importCsv(entity, csv, dryRun) {
       return request<ImportResultView>(
+        `${root}/data-import/${encodeURIComponent(entity)}?dryRun=${dryRun ? 'true' : 'false'}`,
+        { method: 'POST', body: JSON.stringify({ csv }) },
+      )
+    },
+    async importOdoo(entity, csv, dryRun) {
+      return request<OdooImportResult>(
         `${root}/data-import/${encodeURIComponent(entity)}?dryRun=${dryRun ? 'true' : 'false'}`,
         { method: 'POST', body: JSON.stringify({ csv }) },
       )
