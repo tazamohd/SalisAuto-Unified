@@ -387,6 +387,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    'Odoo-Import',
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
@@ -395,6 +396,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Quote-New',
     'Daily-Close',
     'Report-Export',
+    'Accounting-Dashboard',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',
@@ -676,6 +678,8 @@ const FINANCE_ROUTES = [
   { name: 'Quote-New', path: '/quotes/new' },
   { name: 'Daily-Close', path: '/daily-close' },
   { name: 'Report-Export', path: '/report-export' },
+  { name: 'Accounting-Dashboard', path: '/accounting' },
+  { name: 'Odoo-Import', path: '/odoo-import' },
 ] as const
 // ── end Workshop Flow · finance ──
 

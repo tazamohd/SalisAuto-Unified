@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 85,
+    "hasSuccessState": 86,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -33,16 +33,15 @@
     "goldenPathsUnwritten": 0,
     "crudCreate": 68,
     "crudRead": 222,
-    "crudUpdate": 66,
+    "crudUpdate": 67,
     "crudDelete": 43,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 6,
+    "orphanScreenFiles": 5,
     "productionReady": 26
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [
     "src/screens/dashboard/OperationalDashboard.tsx",
-    "src/screens/finance/bank-recon-parts.tsx",
     "src/screens/hr/payroll-modals.tsx",
     "src/screens/hr/staff-modals.tsx",
     "src/screens/workshop/delivery-parts.tsx",
@@ -5531,7 +5530,9 @@
       "dataSource": [
         "invoiceLines",
         "invoicePayments",
-        "invoices"
+        "invoices",
+        "jobs",
+        "journalEntries"
       ],
       "crud": {
         "create": false,
@@ -20733,7 +20734,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -20742,7 +20743,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

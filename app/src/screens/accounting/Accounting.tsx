@@ -276,6 +276,13 @@ export function ChartOfAccounts() {
   const canEdit = can('accounting', 'e')
   const actions = can('accounting', 'c') ? (
     <>
+      <Link
+        to="/odoo-import"
+        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-label font-semibold text-body no-underline hover:text-salis-blue"
+      >
+        <Icon name="FileUp" size={16} />
+        {t('Import from Odoo')}
+      </Link>
       <Button size="md" variant="subtle" onClick={() => setAddingGroup(true)}>
         <Icon name="FolderTree" size={16} />
         {t('Add Group')}

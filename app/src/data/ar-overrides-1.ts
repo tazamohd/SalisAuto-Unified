@@ -803,7 +803,6 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Arrival": "الوصول الأول",
   "Arrived": "وصل",
   "As at end of current period": "كما في نهاية الفترة الحالية",
-  "As the server reports it": "كما يُبلّغ عنه الخادم",
   "Ask a QC inspector or the branch manager to sign off.": "اطلب من مفتّش ضبط الجودة أو مدير الفرع الاعتماد.",
   "Ask a question first": "اسأل سؤالاً أولاً",
   "Ask the network for a price on a part": "اطلب من الشبكة سعرًا لقطعة",
