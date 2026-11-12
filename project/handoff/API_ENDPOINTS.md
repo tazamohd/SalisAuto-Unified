@@ -130,6 +130,23 @@ Planned and not served; the live client throws `RepositoryError('unsupported')` 
 - `POST /platform/requests/:id/review/session` → books the onboarding session the sign-up's note asks for, answering `{ at }`; `409` if it is already booked; `DELETE` frees it.
 - The bulk suggestion on the requests page reuses `POST /platform/requests/approve` (above).
 - «حالات غرفة التحكم» (`Control-Room-States`) reads nothing: it is a reference of specimens.
+#### Control Room · tenants group (CRTenants, CRTenant, CRBilling, CRPartners)
+Client: `app/src/data/repository/apis-control-room-tenants.ts`. Served today and used:
+- `GET  /platform/organizations` → the tenant directory (`tenantDirectory`); the stage, health score, at-risk and follow-up figures are not in the row, so the screen leaves those cards and actions out.
+- `GET  /platform/organizations/:id` → one tenant (`tenantDetail`): CR and VAT numbers, plan, branches, users, subscription requests, status history.
+- `POST /platform/organizations/:id/suspend` (reason required) and `…/activate` → the «إيقاف مؤقت للحساب» switch (`setTenantStatus`); Undo calls the other one with the version the first returned.
+
+Planned and not served (`RepositoryError('unsupported')`, status 501):
+- `GET  /platform/tenants/health` → per-tenant stage, trial end, health score, failed payments, customer-success owner (the directory's chips and cards)
+- `POST /platform/tenants/assign-success` → body `{tenantIds}`; `POST /platform/tenants/:id/calls` → log a call
+- `GET|PATCH /platform/organizations/:id/controls` → support access with the owner's permission, beta features
+- `POST /platform/organizations/:id/support-access-requests` → asks the owner; the owner grants it. Not the impersonation route (`/platform/impersonation` acts as a tenant user and needs the `impersonation` module).
+- `POST /platform/organizations/:id/branch-requests/:rid/approve`, `POST /platform/support-tickets/:id/replies`
+- `GET  /platform/billing` → MRR, overdue, collection, approvals, plans, revenue by plan
+- `POST /platform/billing/invoices/:id/payment-link`, `POST /platform/billing/dunning/:id/(assign|remind)`, `POST /platform/billing/reminders` (bulk), `POST /platform/billing/approvals/:id/approve`. A refund or a discount is a request: it should reuse `POST /platform/requests/approve` above.
+- `GET|POST /platform/partners`, `POST /platform/partners/:id/(approve-commission|send-offer|review)`
+
+A payment link needs an online payment provider (register row G-16) and is not built against one; the platform's own invoices would be issued through the existing ZATCA service (G-06), never from these routes.
 
 ## Subscription (tenant admin)
 - `GET  /subscription` — current plan + entitlements + usage

@@ -155,6 +155,8 @@ export function createLiveControlRoomApi(baseUrl: string): ControlRoomApi {
     },
     // Control Room · staff group
     ...staffGroupLive(),
+    // Control Room · tenants group
+    ...createLiveTenantsGroup(platform),
     ...liveTicketsGroup(), // Control Room · tickets group
     // ── Control Room · requests group ──
     async requests() {
@@ -411,6 +413,8 @@ export function createDemoControlRoomApi(seed: () => CrDemoData = () => seedCont
     tenants,
     // Control Room · staff group
     ...staffGroupDemo(store),
+    // Control Room · tenants group
+    ...createDemoTenantsGroup({ store, markDone, approveRequests }),
     ...demoTicketsGroup(store), // Control Room · tickets group
     // Control Room · requests group
     ...createDemoRequestsGroup(store),
@@ -1537,3 +1541,12 @@ function demoTicketsGroup(store: () => DemoState): CrTicketsGroupApi {
   }
 }
 /* ── end tickets group ── */
+
+// Control Room · tenants group
+import { createDemoTenantsGroup, createLiveTenantsGroup, type CrTenantsGroupApi } from './apis-control-room-tenants'
+// Control Room · tenants group — CRTenants, CRTenant, CRBilling, CRPartners
+// (`./apis-control-room-tenants.ts`); this second declaration merges into the
+// interface above.
+export interface ControlRoomApi extends CrTenantsGroupApi {}
+// end Control Room · tenants group
+
