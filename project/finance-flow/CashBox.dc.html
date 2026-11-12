@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Branch cash box session</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{flex:1 1 220px;max-width:240px;background:#0B1F3B;color:#FFFFFF;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600}
+.side a.on{background:#0A5ED7;color:#FFFFFF}
+.main{flex:999 1 560px;min-width:0;padding:20px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px 24px}
+.rail{display:flex;flex-wrap:wrap;gap:8px}
+.step{flex:1 1 110px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box}
+.dot{flex:0 0 26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#E8EEF6;color:#16202E}
+.done .dot{background:#0A5ED7;color:#FFFFFF}
+.cur{background:#FFF0E4;border-color:#F97316}
+.cur .dot{background:#F97316;color:#1E0D00}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E;white-space:nowrap}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;font:600 14px "Inter","Noto Sans Arabic",sans-serif;cursor:pointer}
+.btn.pri{background:#F97316;border-color:#F97316;color:#1E0D00}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;font-size:12px;color:#5B6878;font-weight:600;padding:8px 10px;border-bottom:1px solid #DCE3EC}
+.tbl td{padding:10px;border-bottom:1px solid #DCE3EC}
+.num{text-align:end;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.den{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:center;font-size:14px}
+.den input{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:0 10px;font:500 15px "JetBrains Mono",monospace;width:100%;box-sizing:border-box;text-align:end}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 1040px;">
+  <nav class="side" aria-label="القائمة الرئيسية">
+    <div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px; padding: 8px 12px 20px;">SALIS <span style="color: #0BB3FF;">AUTO</span></div>
+    <a href="Main.dc.html">الرئيسية</a>
+    <a class="on" href="JobBilling.dc.html">الورشة<span style="font-size: 11px; font-weight: 400; opacity: 0.8;">Front desk</span></a>
+    <a href="#">القطع والمخزون</a>
+    <a href="#">العملاء والمركبات</a>
+    <a href="Dashboard.dc.html">المحاسبة</a>
+    <a href="#">الموارد البشرية</a>
+    <a href="#">التقارير</a>
+    <a href="#">الإعدادات</a>
+  </nav>
+  <main class="main">
+    <div style="font-size: 13px; color: #5B6878;">الورشة › الاستقبال › صندوق الفرع</div>
+    <header style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+      <h1 style="margin: 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 26px; line-height: 34px; color: #0B1F3B;">صندوق الفرع الرئيسي — جلسة اليوم <span class="mono" style="font-size: 20px;">CSH1/2026/1104</span><span class="en" style="font-size: 14px;">Main branch cash box · Wed 04 Nov 2026 · ٢٤ جمادى الأولى ١٤٤٨ · cashier session</span></h1>
+      <button class="btn pri" type="button">إقفال الصندوق · Close session</button>
+    </header>
+
+    <div class="rail" aria-label="مراحل الجلسة">
+      <div class="step done"><span class="dot">✓</span><span>فتح بعهدة <span class="mono">500.00</span><span class="en">Opened with float</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>تحصيل<span class="en">Collecting · 4 receipts</span></span></div>
+      <div class="step cur"><span class="dot">3</span><span>عدّ النقد<span class="en">Count cash</span></span></div>
+      <div class="step"><span class="dot">4</span><span>إقفال<span class="en">Close &amp; post</span></span></div>
+      <div class="step"><span class="dot">5</span><span>إيداع في البنك<span class="en">Deposited</span></span></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
+      <section class="card" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+        <h2 style="margin: 0; font-size: 18px;">حركات الجلسة<span class="en">Session movements · posted to the cash journal on close</span></h2>
+        <div style="overflow-x: auto;">
+          <table class="tbl">
+            <thead><tr><th>الوقت · Time</th><th>المصدر · Source</th><th>البيان · Label</th><th class="num">المبلغ · Amount</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">08:02</td><td><span class="chip">عهدة · Float</span></td><td>رصيد افتتاحي</td><td class="num">500.00</td></tr>
+              <tr><td class="mono">09:41</td><td class="mono">JC-2026-04790</td><td>تحصيل نقدي · Cash receipt</td><td class="num">380.00</td></tr>
+              <tr><td class="mono">11:15</td><td class="mono">JC-2026-04801</td><td>تحصيل نقدي · Cash receipt</td><td class="num">1,250.50</td></tr>
+              <tr><td class="mono">13:27</td><td class="mono">JC-2026-04806</td><td>تحصيل نقدي · Cash receipt</td><td class="num">640.00</td></tr>
+              <tr><td class="mono">14:05</td><td><span class="chip o">مصروف · Expense</span></td><td>مياه للاستقبال — عهدة الفرع</td><td class="num">−120.00</td></tr>
+              <tr><td class="mono">15:50</td><td class="mono">JC-2026-04809</td><td>تحصيل نقدي · Cash receipt</td><td class="num">95.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700;"><span>المتوقع في الصندوق · Expected</span><span class="mono">2,745.50</span></div>
+      </section>
+
+      <aside class="card" style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px;">
+        <h2 style="margin: 0; font-size: 18px;">عدّ النقد<span class="en">Cash count by denomination</span></h2>
+        <div class="den">
+          <span style="font-size: 12px; color: #5B6878;">الفئة · Note</span><span style="font-size: 12px; color: #5B6878;">العدد · Count</span><span style="font-size: 12px; color: #5B6878; text-align: end;">المبلغ</span>
+          <label for="d500">500</label><input id="d500" type="text" value="2"><span class="num">1,000.00</span>
+          <label for="d100">100</label><input id="d100" type="text" value="12"><span class="num">1,200.00</span>
+          <label for="d50">50</label><input id="d50" type="text" value="7"><span class="num">350.00</span>
+          <label for="d10">10</label><input id="d10" type="text" value="17"><span class="num">170.00</span>
+          <label for="d5">5</label><input id="d5" type="text" value="4"><span class="num">20.00</span>
+          <label for="d1">1</label><input id="d1" type="text" value="3"><span class="num">3.00</span>
+          <label for="dc">هللات · Coins</label><input id="dc" type="text" value="0.50"><span class="num">0.50</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 14px; border-top: 1px solid #DCE3EC; padding-top: 12px;">
+          <span>المعدود · Counted</span><strong class="num">2,743.50</strong>
+          <span>المتوقع · Expected</span><span class="num">2,745.50</span>
+          <strong style="color: #A84A0C;">الفرق · Difference</strong><strong class="num" style="color: #A84A0C;">−2.00</strong>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600;">سبب الفرق (مطلوب) · Reason (required)<textarea rows="2" style="border: 1px solid #DCE3EC; border-radius: 8px; padding: 10px; font: 400 14px Inter, 'Noto Sans Arabic', sans-serif;">باقي مستحق لعميل</textarea></label>
+        <p style="margin: 0; font-size: 12px; line-height: 18px; color: #5B6878;">عند الإقفال يُرحَّل الفرق إلى حساب فروقات الصندوق ويُرسل للمشرف · On close the difference posts to cash-difference and goes to the supervisor</p>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
