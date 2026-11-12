@@ -138,6 +138,15 @@
       "insurance_policies",
       "insurance_providers",
       "insurance_repair_authorizations",
+      "insurer_batch_items",
+      "insurer_claim_reviews",
+      "insurer_line_decisions",
+      "insurer_payment_batches",
+      "insurer_review_events",
+      "insurer_settings",
+      "insurer_survey_photos",
+      "insurer_surveys",
+      "insurer_workshop_watch",
       "integration_events",
       "integrations",
       "intelligent_price_optimizer",
@@ -446,6 +455,15 @@
       "insurance_policies",
       "insurance_providers",
       "insurance_repair_authorizations",
+      "insurer_batch_items",
+      "insurer_claim_reviews",
+      "insurer_line_decisions",
+      "insurer_payment_batches",
+      "insurer_review_events",
+      "insurer_settings",
+      "insurer_survey_photos",
+      "insurer_surveys",
+      "insurer_workshop_watch",
       "integration_events",
       "integrations",
       "intelligent_price_optimizer",
@@ -9776,6 +9794,510 @@
         "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT fleet_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))",
         "purpose": null,
         "file": "server/drizzle/0164_fleet_partner_read_policies.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_claim_reviews",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "insurer_claim_reviews",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_claim_reviews",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_claim_reviews",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_claim_reviews",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_claim_reviews",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_review_events",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner_read",
+        "appliesTo": "insurer_review_events",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner_insert",
+        "appliesTo": "insurer_review_events",
+        "type": "PERMISSIVE",
+        "command": "INSERT",
+        "predicate": null,
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_review_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_review_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_review_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_review_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_line_decisions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "insurer_line_decisions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_line_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_line_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_line_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_line_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner_insurer",
+        "appliesTo": "repair_cases",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT app_partner_review_cases()) AND consent_share_at IS NOT NULL",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner_insurer",
+        "appliesTo": "repair_case_lines",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND case_id IN (SELECT app_partner_review_cases()) AND case_id IN (SELECT c.id FROM repair_cases c)",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner_insurer",
+        "appliesTo": "repair_case_photos",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND case_id IN (SELECT app_partner_review_cases()) AND case_id IN (SELECT c.id FROM repair_cases c)",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_partner_insurer",
+        "appliesTo": "invoices",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN ( SELECT c.insurer_invoice_id FROM insurer_claim_reviews r JOIN repair_cases c ON c.id = r.repair_case_id WHERE r.status = 'approved' AND r.deleted_at IS NULL AND c.insurer_invoice_id IS NOT NULL )",
+        "purpose": null,
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_surveys",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "insurer_surveys",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_surveys",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_surveys",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_surveys",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_surveys",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_survey_photos",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "insurer_survey_photos",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_survey_photos",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_survey_photos",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_survey_photos",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_survey_photos",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_payment_batches",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_payment_batches",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_payment_batches",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_payment_batches",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_payment_batches",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_batch_items",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "insurer_batch_items",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_batch_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_batch_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_batch_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_batch_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_settings",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurer_workshop_watch",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurer_workshop_watch",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "insurer_workshop_watch",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurer_workshop_watch",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "insurer_workshop_watch",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0167_insurer_settlements.sql"
       }
     ],
     "triggers": [
@@ -11759,6 +12281,66 @@
         "table": "fleet_estimate_approvals",
         "function": "bump_version",
         "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "insurer_claim_reviews_bump_version",
+        "table": "insurer_claim_reviews",
+        "function": "bump_version",
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "insurer_claim_reviews_guard",
+        "table": "insurer_claim_reviews",
+        "function": "insurer_claim_reviews_guard",
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "insurer_review_events_bump_version",
+        "table": "insurer_review_events",
+        "function": "bump_version",
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "insurer_line_decisions_bump_version",
+        "table": "insurer_line_decisions",
+        "function": "bump_version",
+        "file": "server/drizzle/0165_insurer_claim_reviews.sql"
+      },
+      {
+        "name": "insurer_surveys_bump_version",
+        "table": "insurer_surveys",
+        "function": "bump_version",
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "insurer_survey_photos_bump_version",
+        "table": "insurer_survey_photos",
+        "function": "bump_version",
+        "file": "server/drizzle/0166_insurer_surveys.sql"
+      },
+      {
+        "name": "insurer_payment_batches_bump_version",
+        "table": "insurer_payment_batches",
+        "function": "bump_version",
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "insurer_batch_items_bump_version",
+        "table": "insurer_batch_items",
+        "function": "bump_version",
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "insurer_settings_bump_version",
+        "table": "insurer_settings",
+        "function": "bump_version",
+        "file": "server/drizzle/0167_insurer_settlements.sql"
+      },
+      {
+        "name": "insurer_workshop_watch_bump_version",
+        "table": "insurer_workshop_watch",
+        "function": "bump_version",
+        "file": "server/drizzle/0167_insurer_settlements.sql"
       }
     ],
     "contextFunctions": [
@@ -11768,9 +12350,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 267,
-      "rlsEnabled": 306,
-      "forced": 305,
+      "tenantScopedTables": 276,
+      "rlsEnabled": 315,
+      "forced": 314,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": [
         "x"
@@ -11941,7 +12523,10 @@
       "server/drizzle/0161_fleet_registry.sql",
       "server/drizzle/0162_fleet_service_requests.sql",
       "server/drizzle/0163_fleet_estimate_approvals.sql",
-      "server/drizzle/0164_fleet_partner_read_policies.sql"
+      "server/drizzle/0164_fleet_partner_read_policies.sql",
+      "server/drizzle/0165_insurer_claim_reviews.sql",
+      "server/drizzle/0166_insurer_surveys.sql",
+      "server/drizzle/0167_insurer_settlements.sql"
     ]
   },
   "authenticationSurface": [

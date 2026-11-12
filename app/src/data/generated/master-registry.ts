@@ -8548,7 +8548,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOCK_ONLY"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -8569,7 +8569,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOCK_ONLY"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -8590,7 +8590,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOCK_ONLY"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -8611,7 +8611,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOCK_ONLY"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -8632,7 +8632,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOCK_ONLY"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -8731,6 +8731,153 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "PartnerShell",
     "module": "partnerfleet",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-250",
+    "name": "Partner-Insurer-Claims",
+    "title": "Partner Insurer Claims",
+    "route": "/partner/insurer/claims",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerinsurer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-251",
+    "name": "Partner-Insurer-Claim",
+    "title": "Partner Insurer Claim",
+    "route": "/partner/insurer/claim",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerinsurer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-252",
+    "name": "Partner-Insurer-Surveys",
+    "title": "Partner Insurer Surveys",
+    "route": "/partner/insurer/surveys",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerinsurer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-253",
+    "name": "Partner-Insurer-Survey",
+    "title": "Partner Insurer Survey",
+    "route": "/partner/insurer/survey",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerinsurer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-254",
+    "name": "Partner-Insurer-Payments",
+    "title": "Partner Insurer Payments",
+    "route": "/partner/insurer/payments",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerinsurer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-255",
+    "name": "Partner-Insurer-Network",
+    "title": "Partner Insurer Network",
+    "route": "/partner/insurer/network",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerinsurer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-256",
+    "name": "Partner-Insurer-Settings",
+    "title": "Partner Insurer Settings",
+    "route": "/partner/insurer/settings",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerinsurer",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",

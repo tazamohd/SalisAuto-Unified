@@ -100,13 +100,22 @@ describe('PartnerShell and the overview', () => {
     expect(screen.getAllByRole('button', { name: 'Notifications: 1' }).length).toBeGreaterThan(0)
   })
 
-  it('offers only destinations whose screens exist: the nav is the overview alone until a portal registers more', async () => {
+  it('offers only destinations whose screens exist: the insurer portal registered five, and nothing of the other kinds', async () => {
     mount()
     await screen.findAllByText('Example Insurance')
     const sidebar = document.querySelector('[data-shell-nav="sidebar"]') as HTMLElement
     const links = Array.from(sidebar.querySelectorAll('a')).map((a) => a.getAttribute('href'))
     expect(links).toContain('/partner')
-    expect(links.some((href) => href?.startsWith('/partner/insurer/'))).toBe(false)
+    /* The insurer portal's destinations are present; the claim and survey detail
+     * screens are reached from their lists and have no nav item of their own. */
+    expect(links.filter((href) => href?.startsWith('/partner/insurer/')).sort()).toEqual([
+      '/partner/insurer/claims',
+      '/partner/insurer/network',
+      '/partner/insurer/payments',
+      '/partner/insurer/settings',
+      '/partner/insurer/surveys',
+    ])
+    expect(links.some((href) => href?.startsWith('/partner/fleet/') || href?.startsWith('/partner/supplier/'))).toBe(false)
   })
 
   it('lists the workshop link waiting for an answer and accepts it for a member who may', async () => {

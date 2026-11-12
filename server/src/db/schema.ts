@@ -9092,3 +9092,239 @@ export const fleetEstimateApprovals = pgTable(
 )
 
 /* ── end partner · fleet ── */
+
+// ── Partner · insurer ──
+//
+// The insurer portal's tables (`drizzle/0165`–`0167`, after the supplier and fleet migrations;
+// the journal must stay contiguous, so the reserved 0160–0169 range was not used).
+// `org_id` is the WORKSHOP on every table that describes work done at a
+// workshop, and the insurer's own home organization on the three it owns
+// outright (`insurer_payment_batches`, `insurer_settings`,
+// `insurer_workshop_watch`).
+
+/** An insurer's review of one workshop repair case. Names the case; copies
+ *  nothing of it. `estimate_halalas` is the subtotal the workshop submitted,
+ *  frozen, so the figure the insurer decided on cannot move under it. */
+export const insurerClaimReviews = pgTable(
+  'insurer_claim_reviews',
+  {
+    ...tenant,
+    repairCaseId: varchar('repair_case_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    insurerPartnerId: varchar('insurer_partner_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => partnerOrganizations.id, { onDelete: 'restrict' }),
+    /** `new` · `needs_info` · `survey` · `approved` · `rejected`. */
+    status: varchar('status', { length: 16 }).notNull().default('new'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+    submittedByName: varchar('submitted_by_name', { length: 200 }),
+    estimateRev: integer('estimate_rev').notNull().default(1),
+    estimateHalalas: money('estimate_halalas').notNull(),
+    assignedMemberId: varchar('assigned_member_id', { length: ULID_LENGTH }),
+    assignedMemberName: varchar('assigned_member_name', { length: 200 }),
+    infoRequest: text('info_request'),
+    infoRequestedAt: timestamp('info_requested_at', { withTimezone: true }),
+    flaggedAt: timestamp('flagged_at', { withTimezone: true }),
+    flagNote: text('flag_note'),
+    approvedHalalas: money('approved_halalas'),
+    /** approved + VAT − deductible, frozen at the decision. */
+    payableHalalas: money('payable_halalas'),
+    decisionNote: text('decision_note'),
+    decidedByMemberId: varchar('decided_by_member_id', { length: ULID_LENGTH }),
+    decidedByName: varchar('decided_by_name', { length: 200 }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+  },
+  (t) => ({
+    perCasePartner: uniqueIndex('insurer_claim_reviews_case_partner_idx')
+      .on(t.repairCaseId, t.insurerPartnerId)
+      .where(sql`${t.deletedAt} is null`),
+    byPartner: index('insurer_claim_reviews_partner_idx').on(t.insurerPartnerId, t.status, t.submittedAt),
+    byOrg: index('insurer_claim_reviews_org_idx').on(t.orgId, t.repairCaseId),
+  }),
+)
+
+/** The trail of a review. Append-only for the insurer; readable by the workshop. */
+export const insurerReviewEvents = pgTable(
+  'insurer_review_events',
+  {
+    ...tenant,
+    reviewId: varchar('review_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insurerClaimReviews.id, { onDelete: 'restrict' }),
+    insurerPartnerId: varchar('insurer_partner_id', { length: ULID_LENGTH }).notNull(),
+    eventType: varchar('event_type', { length: 32 }).notNull(),
+    actorName: varchar('actor_name', { length: 200 }),
+    note: text('note'),
+    amountHalalas: money('amount_halalas'),
+  },
+  (t) => ({ byReview: index('insurer_review_events_review_idx').on(t.reviewId, t.createdAt) }),
+)
+
+/** A verdict on one estimate line, from the reviewer or from a surveyor. */
+export const insurerLineDecisions = pgTable(
+  'insurer_line_decisions',
+  {
+    ...tenant,
+    reviewId: varchar('review_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insurerClaimReviews.id, { onDelete: 'restrict' }),
+    insurerPartnerId: varchar('insurer_partner_id', { length: ULID_LENGTH }).notNull(),
+    caseLineId: varchar('case_line_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCaseLines.id, { onDelete: 'restrict' }),
+    /** `review` · `survey`. */
+    source: varchar('source', { length: 8 }).notNull(),
+    /** `accept` · `alternative` · `reduce` · `reject`. */
+    verdict: varchar('verdict', { length: 12 }).notNull(),
+    approvedHalalas: money('approved_halalas').notNull(),
+    reason: varchar('reason', { length: 300 }),
+  },
+  (t) => ({
+    perLine: uniqueIndex('insurer_line_decisions_line_idx')
+      .on(t.reviewId, t.caseLineId, t.source)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+export const insurerSurveys = pgTable(
+  'insurer_surveys',
+  {
+    ...tenant,
+    reviewId: varchar('review_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insurerClaimReviews.id, { onDelete: 'restrict' }),
+    insurerPartnerId: varchar('insurer_partner_id', { length: ULID_LENGTH }).notNull(),
+    /** `requested` · `scheduled` · `submitted` · `cancelled`. */
+    status: varchar('status', { length: 12 }).notNull().default('requested'),
+    surveyorMemberId: varchar('surveyor_member_id', { length: ULID_LENGTH }),
+    surveyorName: varchar('surveyor_name', { length: 200 }),
+    requestedByName: varchar('requested_by_name', { length: 200 }),
+    scheduledFor: timestamp('scheduled_for', { withTimezone: true }),
+    note: text('note'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byPartner: index('insurer_surveys_partner_idx').on(t.insurerPartnerId, t.status, t.scheduledFor),
+    byReview: index('insurer_surveys_review_idx').on(t.reviewId),
+    oneOpen: uniqueIndex('insurer_surveys_open_idx')
+      .on(t.reviewId)
+      .where(sql`${t.deletedAt} is null and ${t.status} in ('requested', 'scheduled')`),
+  }),
+)
+
+export const insurerSurveyPhotos = pgTable(
+  'insurer_survey_photos',
+  {
+    ...tenant,
+    surveyId: varchar('survey_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insurerSurveys.id, { onDelete: 'restrict' }),
+    insurerPartnerId: varchar('insurer_partner_id', { length: ULID_LENGTH }).notNull(),
+    /** One of `INSURER_SURVEY_SLOTS`. */
+    slot: varchar('slot', { length: 20 }).notNull(),
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    perSlot: uniqueIndex('insurer_survey_photos_slot_idx')
+      .on(t.surveyId, t.slot)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** A payment batch: the insurer's own record, in its home organization. */
+export const insurerPaymentBatches = pgTable(
+  'insurer_payment_batches',
+  {
+    ...tenant,
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => partnerOrganizations.id, { onDelete: 'restrict' }),
+    batchNumber: varchar('batch_number', { length: 24 }).notNull(),
+    /** `draft` · `approved` · `paid` · `cancelled`. */
+    status: varchar('status', { length: 12 }).notNull().default('draft'),
+    totalHalalas: money('total_halalas').notNull(),
+    createdByMemberId: varchar('created_by_member_id', { length: ULID_LENGTH }).notNull(),
+    createdByName: varchar('created_by_name', { length: 200 }),
+    approvedByMemberId: varchar('approved_by_member_id', { length: ULID_LENGTH }),
+    approvedByName: varchar('approved_by_name', { length: 200 }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    paidOn: date('paid_on'),
+    /** Typed by the person who recorded the transfer; never read from a bank. */
+    paymentReference: varchar('payment_reference', { length: 80 }),
+  },
+  (t) => ({
+    number: uniqueIndex('insurer_payment_batches_number_idx').on(t.partnerOrgId, t.batchNumber),
+  }),
+)
+
+/** One claim inside a batch, in the workshop's tenant so the workshop sees it. */
+export const insurerBatchItems = pgTable(
+  'insurer_batch_items',
+  {
+    ...tenant,
+    batchId: varchar('batch_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insurerPaymentBatches.id, { onDelete: 'restrict' }),
+    reviewId: varchar('review_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insurerClaimReviews.id, { onDelete: 'restrict' }),
+    insurerPartnerId: varchar('insurer_partner_id', { length: ULID_LENGTH }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    paymentReference: varchar('payment_reference', { length: 80 }),
+  },
+  (t) => ({
+    perReview: uniqueIndex('insurer_batch_items_review_idx')
+      .on(t.reviewId)
+      .where(sql`${t.deletedAt} is null`),
+    byBatch: index('insurer_batch_items_batch_idx').on(t.batchId),
+  }),
+)
+
+/** The insurer's decision windows. One row per partner, created on first save. */
+export const insurerSettings = pgTable(
+  'insurer_settings',
+  {
+    ...tenant,
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => partnerOrganizations.id, { onDelete: 'restrict' }),
+    estimateDecisionHours: integer('estimate_decision_hours').notNull().default(4),
+    surveyHours: integer('survey_hours').notNull().default(24),
+    paymentTermsDays: integer('payment_terms_days').notNull().default(7),
+  },
+  (t) => ({
+    perPartner: uniqueIndex('insurer_settings_partner_idx')
+      .on(t.partnerOrgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** A workshop the insurer is keeping an eye on. Private to the insurer. */
+export const insurerWorkshopWatch = pgTable(
+  'insurer_workshop_watch',
+  {
+    ...tenant,
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => partnerOrganizations.id, { onDelete: 'restrict' }),
+    workshopOrgId: varchar('workshop_org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    note: varchar('note', { length: 500 }),
+    reviewScheduledFor: timestamp('review_scheduled_for', { withTimezone: true }),
+  },
+  (t) => ({
+    pair: uniqueIndex('insurer_workshop_watch_pair_idx')
+      .on(t.partnerOrgId, t.workshopOrgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end partner · insurer ── */

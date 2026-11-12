@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 52 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 59 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules.
 
 
 ## Actors
@@ -133,12 +133,19 @@ _No lifecycle in the contract belongs to this domain._
 | F-262 | `/partner/fleet/approvals` | app | **mock** | — | — | — | verified | yes |
 | F-263 | `/partner/fleet/billing` | app | **mock** | — | — | — | verified | yes |
 | F-264 | `/partner/fleet/settings` | app | **mock** | — | — | — | verified | yes |
+| F-250 | `/partner/insurer/claims` | app | **mock** | — | — | — | verified | yes |
+| F-251 | `/partner/insurer/claim` | app | **mock** | — | — | yes | verified | yes |
+| F-252 | `/partner/insurer/surveys` | app | **mock** | — | — | — | verified | yes |
+| F-253 | `/partner/insurer/survey` | app | **mock** | — | — | — | verified | yes |
+| F-254 | `/partner/insurer/payments` | app | **mock** | — | — | yes | verified | yes |
+| F-255 | `/partner/insurer/network` | app | **mock** | — | — | — | verified | yes |
+| F-256 | `/partner/insurer/settings` | app | **mock** | yes | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **14 of 52 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **21 of 59 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **13 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

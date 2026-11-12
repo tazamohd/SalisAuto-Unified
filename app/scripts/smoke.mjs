@@ -1532,6 +1532,15 @@ const EXPECTED_TEXT = {
   '/partner/fleet/approvals': "Partner Fleet Approvals",
   '/partner/fleet/billing': "Partner Fleet Billing",
   '/partner/fleet/settings': "Partner Fleet Settings",
+  '/partner/insurer/claims': "Partner Insurer Claims",
+  '/partner/insurer/claims/:id': "Partner Insurer Claim",
+  '/partner/insurer/surveys': "Partner Insurer Surveys",
+  '/partner/insurer/surveys/:id': "Partner Insurer Survey",
+  '/partner/insurer/payments': "Partner Insurer Payments",
+  '/partner/insurer/network': "Partner Insurer Network",
+  '/partner/insurer/settings': "Partner Insurer Settings",
+  '/partner/insurer/claim': "Partner Insurer Claim",
+  '/partner/insurer/survey': "Partner Insurer Survey",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

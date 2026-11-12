@@ -1154,6 +1154,27 @@
       "when": 1793409600001,
       "tag": "0164_fleet_partner_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 165,
+      "version": "7",
+      "when": 1793413200001,
+      "tag": "0165_insurer_claim_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 166,
+      "version": "7",
+      "when": 1793416800001,
+      "tag": "0166_insurer_surveys",
+      "breakpoints": true
+    },
+    {
+      "idx": 167,
+      "version": "7",
+      "when": 1793420400001,
+      "tag": "0167_insurer_settlements",
+      "breakpoints": true
     }
   ]
 }

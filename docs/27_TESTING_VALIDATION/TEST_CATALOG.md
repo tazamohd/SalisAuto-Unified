@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-12
 
-723 spec files containing 7758 test cases.
+724 spec files containing 7793 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 567 | 5845 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 568 | 5880 | Handler behaviour, repository seam, presentation |
 | E2E | 62 | 490 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 29 | 378 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 304 | 4260 |
+| server | 305 | 4295 |
 | app | 345 | 2930 |
 | browser | 74 | 568 |
 
@@ -656,6 +656,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
 | `server/tests/partner-fleet.test.ts` | UNIT_OR_API | 50 | manager, technician |
 | `server/tests/partner-foundation.test.ts` | UNIT_OR_API | 41 | customer, owner, supplier, technician, superadmin |
+| `server/tests/partner-insurer.test.ts` | UNIT_OR_API | 35 | accountant, owner, technician |
 | `server/tests/partner-supplier.test.ts` | UNIT_OR_API | 35 | supplier, owner |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |
 | `server/tests/parts-network-bulk.test.ts` | UNIT_OR_API | 12 | procurement, parts, owner, technician, supplier |

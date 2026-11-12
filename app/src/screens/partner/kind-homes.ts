@@ -18,4 +18,5 @@ import type { PartnerKind } from '@contract'
 export const KIND_HOMES: Readonly<Partial<Record<PartnerKind, ComponentType>>> = {
   supplier: lazy(() => import('./supplier/SupplierHome').then((m) => ({ default: m.SupplierHome }))),
   fleet: lazy(() => import('./fleet/FleetHome').then((m) => ({ default: m.FleetHome }))),
+  insurer: lazy(() => import('./insurer/InsurerHome').then((m) => ({ default: m.InsurerHome }))),
 }

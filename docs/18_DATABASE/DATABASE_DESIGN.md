@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-12
 
-PostgreSQL, accessed through Drizzle ORM. 280 tables, 5117 columns, 165 migrations.
+PostgreSQL, accessed through Drizzle ORM. 289 tables, 5273 columns, 168 migrations.
 
 ## Migrations
 
@@ -181,24 +181,27 @@ PostgreSQL, accessed through Drizzle ORM. 280 tables, 5117 columns, 165 migratio
 | `server/drizzle/0162_fleet_service_requests.sql` | — |
 | `server/drizzle/0163_fleet_estimate_approvals.sql` | — |
 | `server/drizzle/0164_fleet_partner_read_policies.sql` | — |
+| `server/drizzle/0165_insurer_claim_reviews.sql` | — |
+| `server/drizzle/0166_insurer_surveys.sql` | — |
+| `server/drizzle/0167_insurer_settlements.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 306 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 306 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 52 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 305 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 315 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 315 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 61 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 314 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 261 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 270 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **345 of 782** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 437 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **367 of 814** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 447 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -709,3 +712,17 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `fleet_service_requests` | `fleet_service_requests_workshop_idx` | no | orgId, status, createdAt |
 | `fleet_estimate_approvals` | `fleet_estimate_approvals_estimate_idx` | yes | orgId, estimateId, fleetPartnerId |
 | `fleet_estimate_approvals` | `fleet_estimate_approvals_partner_idx` | no | fleetPartnerId, status, createdAt |
+| `insurer_claim_reviews` | `insurer_claim_reviews_case_partner_idx` | yes | repairCaseId, insurerPartnerId |
+| `insurer_claim_reviews` | `insurer_claim_reviews_partner_idx` | no | insurerPartnerId, status, submittedAt |
+| `insurer_claim_reviews` | `insurer_claim_reviews_org_idx` | no | orgId, repairCaseId |
+| `insurer_review_events` | `insurer_review_events_review_idx` | no | reviewId, createdAt |
+| `insurer_line_decisions` | `insurer_line_decisions_line_idx` | yes | reviewId, caseLineId, source |
+| `insurer_surveys` | `insurer_surveys_partner_idx` | no | insurerPartnerId, status, scheduledFor |
+| `insurer_surveys` | `insurer_surveys_review_idx` | no | reviewId |
+| `insurer_surveys` | `insurer_surveys_open_idx` | yes | reviewId |
+| `insurer_survey_photos` | `insurer_survey_photos_slot_idx` | yes | surveyId, slot |
+| `insurer_payment_batches` | `insurer_payment_batches_number_idx` | yes | partnerOrgId, batchNumber |
+| `insurer_batch_items` | `insurer_batch_items_review_idx` | yes | reviewId |
+| `insurer_batch_items` | `insurer_batch_items_batch_idx` | no | batchId |
+| `insurer_settings` | `insurer_settings_partner_idx` | yes | partnerOrgId |
+| `insurer_workshop_watch` | `insurer_workshop_watch_pair_idx` | yes | partnerOrgId, workshopOrgId |

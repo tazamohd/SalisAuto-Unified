@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
-280 tables. 267 are tenant-scoped (carry `org_id`) and 273 have row-level security enabled and forced.
+289 tables. 276 are tenant-scoped (carry `org_id`) and 282 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -304,6 +304,15 @@
 | ENT-FLEET-SETTINGS | `fleet_settings` | 12 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-SERVICE-REQUESTS | `fleet_service_requests` | 22 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-ESTIMATE-APPROVALS | `fleet_estimate_approvals` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURER-CLAIM-REVIEWS | `insurer_claim_reviews` | 28 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-INSURER-REVIEW-EVENTS | `insurer_review_events` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURER-LINE-DECISIONS | `insurer_line_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURER-SURVEYS | `insurer_surveys` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURER-SURVEY-PHOTOS | `insurer_survey_photos` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURER-PAYMENT-BATCHES | `insurer_payment_batches` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURER-BATCH-ITEMS | `insurer_batch_items` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURER-SETTINGS | `insurer_settings` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURER-WORKSHOP-WATCH | `insurer_workshop_watch` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

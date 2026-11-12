@@ -1488,5 +1488,47 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "roles": "Partner",
     "group": "Partner Portals",
     "screenshot": ""
+  },
+  "250": {
+    "purpose": "The claims board: estimates your linked workshops sent for a decision.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "251": {
+    "purpose": "One claim: estimate line by line, photographs, survey, timeline and the decision.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "252": {
+    "purpose": "Field survey visits requested on claims.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "253": {
+    "purpose": "One survey visit: photographs, line assessment and the report.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "254": {
+    "purpose": "Settlements to workshops: approved claims, invoice checks and payment batches.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "255": {
+    "purpose": "The workshops linked to the insurer and what it has seen of them.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "256": {
+    "purpose": "Decision windows, team and outside connections.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
   }
 }

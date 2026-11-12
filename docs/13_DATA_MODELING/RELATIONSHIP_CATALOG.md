@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 782 relationships in the model, **345 are backed by a database foreign key** and **437 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 814 relationships in the model, **367 are backed by a database foreign key** and **447 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -802,6 +802,38 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-FLEET-ESTIMATE-APPROVALS-BRANCH-ID | `fleet_estimate_approvals` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-FLEET-ESTIMATE-APPROVALS-FLEET-PARTNER-ID | `fleet_estimate_approvals` | `fleet_partner_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FLEET-ESTIMATE-APPROVALS-ESTIMATE-ID | `fleet_estimate_approvals` | `estimate_id` | `estimates` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-CLAIM-REVIEWS-ORG-ID | `insurer_claim_reviews` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-CLAIM-REVIEWS-BRANCH-ID | `insurer_claim_reviews` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-CLAIM-REVIEWS-REPAIR-CASE-ID | `insurer_claim_reviews` | `repair_case_id` | `repair_cases` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-CLAIM-REVIEWS-INSURER-PARTNER-ID | `insurer_claim_reviews` | `insurer_partner_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-REVIEW-EVENTS-ORG-ID | `insurer_review_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-REVIEW-EVENTS-BRANCH-ID | `insurer_review_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-REVIEW-EVENTS-REVIEW-ID | `insurer_review_events` | `review_id` | `insurer_claim_reviews` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-LINE-DECISIONS-ORG-ID | `insurer_line_decisions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-LINE-DECISIONS-BRANCH-ID | `insurer_line_decisions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-LINE-DECISIONS-REVIEW-ID | `insurer_line_decisions` | `review_id` | `insurer_claim_reviews` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-LINE-DECISIONS-CASE-LINE-ID | `insurer_line_decisions` | `case_line_id` | `repair_case_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-SURVEYS-ORG-ID | `insurer_surveys` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-SURVEYS-BRANCH-ID | `insurer_surveys` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-SURVEYS-REVIEW-ID | `insurer_surveys` | `review_id` | `insurer_claim_reviews` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-SURVEY-PHOTOS-ORG-ID | `insurer_survey_photos` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-SURVEY-PHOTOS-BRANCH-ID | `insurer_survey_photos` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-SURVEY-PHOTOS-SURVEY-ID | `insurer_survey_photos` | `survey_id` | `insurer_surveys` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-PAYMENT-BATCHES-ORG-ID | `insurer_payment_batches` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-PAYMENT-BATCHES-BRANCH-ID | `insurer_payment_batches` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-PAYMENT-BATCHES-PARTNER-ORG-ID | `insurer_payment_batches` | `partner_org_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-BATCH-ITEMS-ORG-ID | `insurer_batch_items` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-BATCH-ITEMS-BRANCH-ID | `insurer_batch_items` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-BATCH-ITEMS-BATCH-ID | `insurer_batch_items` | `batch_id` | `insurer_payment_batches` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-BATCH-ITEMS-REVIEW-ID | `insurer_batch_items` | `review_id` | `insurer_claim_reviews` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-BATCH-ITEMS-INVOICE-ID | `insurer_batch_items` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | no |
+| REL-INSURER-SETTINGS-ORG-ID | `insurer_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-SETTINGS-BRANCH-ID | `insurer_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-SETTINGS-PARTNER-ORG-ID | `insurer_settings` | `partner_org_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-WORKSHOP-WATCH-ORG-ID | `insurer_workshop_watch` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INSURER-WORKSHOP-WATCH-BRANCH-ID | `insurer_workshop_watch` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURER-WORKSHOP-WATCH-PARTNER-ORG-ID | `insurer_workshop_watch` | `partner_org_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURER-WORKSHOP-WATCH-WORKSHOP-ORG-ID | `insurer_workshop_watch` | `workshop_org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 
 ## Reference columns with no resolvable target
 
@@ -939,3 +971,13 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `supplier_invoices` | `supplier_partner_id` |
 | `supplier_invoice_payments` | `supplier_partner_id` |
 | `fleet_estimate_approvals` | `decided_by_member_id` |
+| `insurer_claim_reviews` | `assigned_member_id` |
+| `insurer_claim_reviews` | `decided_by_member_id` |
+| `insurer_review_events` | `insurer_partner_id` |
+| `insurer_line_decisions` | `insurer_partner_id` |
+| `insurer_surveys` | `insurer_partner_id` |
+| `insurer_surveys` | `surveyor_member_id` |
+| `insurer_survey_photos` | `insurer_partner_id` |
+| `insurer_payment_batches` | `created_by_member_id` |
+| `insurer_payment_batches` | `approved_by_member_id` |
+| `insurer_batch_items` | `insurer_partner_id` |

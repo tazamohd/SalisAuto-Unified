@@ -1736,5 +1736,54 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "title": "Partner Fleet Settings",
     "route": "/partner/fleet/settings",
     "designScreen": null
+  },
+  {
+    "id": "250",
+    "name": "Partner-Insurer-Claims",
+    "title": "Partner Insurer Claims",
+    "route": "/partner/insurer/claims",
+    "designScreen": null
+  },
+  {
+    "id": "251",
+    "name": "Partner-Insurer-Claim",
+    "title": "Partner Insurer Claim",
+    "route": "/partner/insurer/claim",
+    "designScreen": null
+  },
+  {
+    "id": "252",
+    "name": "Partner-Insurer-Surveys",
+    "title": "Partner Insurer Surveys",
+    "route": "/partner/insurer/surveys",
+    "designScreen": null
+  },
+  {
+    "id": "253",
+    "name": "Partner-Insurer-Survey",
+    "title": "Partner Insurer Survey",
+    "route": "/partner/insurer/survey",
+    "designScreen": null
+  },
+  {
+    "id": "254",
+    "name": "Partner-Insurer-Payments",
+    "title": "Partner Insurer Payments",
+    "route": "/partner/insurer/payments",
+    "designScreen": null
+  },
+  {
+    "id": "255",
+    "name": "Partner-Insurer-Network",
+    "title": "Partner Insurer Network",
+    "route": "/partner/insurer/network",
+    "designScreen": null
+  },
+  {
+    "id": "256",
+    "name": "Partner-Insurer-Settings",
+    "title": "Partner Insurer Settings",
+    "route": "/partner/insurer/settings",
+    "designScreen": null
   }
 ]

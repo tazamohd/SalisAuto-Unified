@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-451 capabilities · 451 rendering · 0 placeholder · 311 data-backed.
+458 capabilities · 458 rendering · 0 placeholder · 311 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -457,3 +457,10 @@
 | Partner Fleet Approvals | `/partner/fleet/approvals` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Fleet Billing | `/partner/fleet/billing` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Fleet Settings | `/partner/fleet/settings` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Insurer Claims | `/partner/insurer/claims` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Insurer Claim | `/partner/insurer/claim` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Insurer Surveys | `/partner/insurer/surveys` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Insurer Survey | `/partner/insurer/survey` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Insurer Payments | `/partner/insurer/payments` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Insurer Network | `/partner/insurer/network` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Insurer Settings | `/partner/insurer/settings` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |

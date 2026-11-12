@@ -3,28 +3,28 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 451,
-    "product": 392,
+    "capabilities": 458,
+    "product": 399,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 451,
+    "rendered": 458,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
-    "mockOnly": 5,
+    "mockOnly": 0,
     "noBackend": 0,
     "dataBacked": 311,
-    "e2eCovered": 451,
-    "contentAsserted": 451,
+    "e2eCovered": 458,
+    "contentAsserted": 458,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 314,
+    "hasLoadingState": 315,
     "hasErrorState": 307,
-    "hasEmptyState": 317,
+    "hasEmptyState": 320,
     "hasSuccessState": 85,
-    "axeSwept": 451,
+    "axeSwept": 458,
     "successStateOwed": 0,
-    "tabletVerified": 451,
-    "arabicVerified": 451,
+    "tabletVerified": 458,
+    "arabicVerified": 458,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -31499,7 +31499,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "MOCK_ONLY"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -31566,7 +31566,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "MOCK_ONLY"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -31633,7 +31633,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "MOCK_ONLY"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -31700,7 +31700,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "MOCK_ONLY"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -31767,7 +31767,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "MOCK_ONLY"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -32069,6 +32069,475 @@
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
       "emptyState": "MISSING",
+      "errorState": "MISSING",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "CONTENT_ONLY"
+      ]
+    },
+    {
+      "screenId": "F-250",
+      "name": "Partner-Insurer-Claims",
+      "title": "Partner Insurer Claims",
+      "route": "/partner/insurer/claims",
+      "surface": "app",
+      "shell": "PartnerShell",
+      "module": "partnerinsurer",
+      "permissions": [
+        "partner:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "The claims board: estimates your linked workshops sent for a decision.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "MISSING",
+      "errorState": "MISSING",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "CONTENT_ONLY"
+      ]
+    },
+    {
+      "screenId": "F-251",
+      "name": "Partner-Insurer-Claim",
+      "title": "Partner Insurer Claim",
+      "route": "/partner/insurer/claim",
+      "surface": "app",
+      "shell": "PartnerShell",
+      "module": "partnerinsurer",
+      "permissions": [
+        "partner:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "One claim: estimate line by line, photographs, survey, timeline and the decision.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "MISSING",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "CONTENT_ONLY"
+      ]
+    },
+    {
+      "screenId": "F-252",
+      "name": "Partner-Insurer-Surveys",
+      "title": "Partner Insurer Surveys",
+      "route": "/partner/insurer/surveys",
+      "surface": "app",
+      "shell": "PartnerShell",
+      "module": "partnerinsurer",
+      "permissions": [
+        "partner:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Field survey visits requested on claims.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "MISSING",
+      "errorState": "MISSING",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "CONTENT_ONLY"
+      ]
+    },
+    {
+      "screenId": "F-253",
+      "name": "Partner-Insurer-Survey",
+      "title": "Partner Insurer Survey",
+      "route": "/partner/insurer/survey",
+      "surface": "app",
+      "shell": "PartnerShell",
+      "module": "partnerinsurer",
+      "permissions": [
+        "partner:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "One survey visit: photographs, line assessment and the report.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "MISSING",
+      "errorState": "MISSING",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "CONTENT_ONLY"
+      ]
+    },
+    {
+      "screenId": "F-254",
+      "name": "Partner-Insurer-Payments",
+      "title": "Partner Insurer Payments",
+      "route": "/partner/insurer/payments",
+      "surface": "app",
+      "shell": "PartnerShell",
+      "module": "partnerinsurer",
+      "permissions": [
+        "partner:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Settlements to workshops: approved claims, invoice checks and payment batches.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "MISSING",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "CONTENT_ONLY"
+      ]
+    },
+    {
+      "screenId": "F-255",
+      "name": "Partner-Insurer-Network",
+      "title": "Partner Insurer Network",
+      "route": "/partner/insurer/network",
+      "surface": "app",
+      "shell": "PartnerShell",
+      "module": "partnerinsurer",
+      "permissions": [
+        "partner:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "The workshops linked to the insurer and what it has seen of them.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "MISSING",
+      "errorState": "MISSING",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "CONTENT_ONLY"
+      ]
+    },
+    {
+      "screenId": "F-256",
+      "name": "Partner-Insurer-Settings",
+      "title": "Partner Insurer Settings",
+      "route": "/partner/insurer/settings",
+      "surface": "app",
+      "shell": "PartnerShell",
+      "module": "partnerinsurer",
+      "permissions": [
+        "partner:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Decision windows, team and outside connections.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",

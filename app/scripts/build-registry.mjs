@@ -1490,6 +1490,7 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-supplier.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-fleet.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-insurer.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -1988,9 +1989,13 @@ for (const e of entries) {
    * link routes, the two-step setup) — live server data, but through the
    * partner client and not `useCollection`, because a partner account is not a
    * tenant row and has no fixture to fall back to (`apis-partner.ts` says why
-   * there is no mock). Named, like the entries above, rather than crediting
-   * `usePartnerMe` generally. */
-  const partnerContent = e.name === 'Partner-Home' || e.name === 'Partner-Security' || e.name.startsWith('Partner-Fleet-')
+   * there is no mock). The three portals' screens are the same case: they read
+   * through `insurerApi`, `supplierApi` and the fleet methods on `partnerApi`,
+   * live-only with no fixture. Named by portal, like the entries above, rather
+   * than crediting `usePartnerMe` or every `Partner-` name generally. */
+  const PARTNER_PORTAL_PREFIXES = ['Partner-Insurer-', 'Partner-Fleet-', 'Partner-Supplier-']
+  const partnerContent = e.name === 'Partner-Home' || e.name === 'Partner-Security' ||
+    PARTNER_PORTAL_PREFIXES.some((prefix) => e.name.startsWith(prefix))
   const contentSurface =
     e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent || partnerContent
   const noBackend = isHonestGap(e.name, e.route)

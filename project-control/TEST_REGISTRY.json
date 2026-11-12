@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 723,
-    "cases": 7758,
+    "suites": 724,
+    "cases": 7793,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 378,
       "SECURITY": 328,
-      "UNIT_OR_API": 5845,
+      "UNIT_OR_API": 5880,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -10149,7 +10149,7 @@
       ],
       "cases": [
         "names the organisation and the member, and shows the real pending count on the bell",
-        "offers only destinations whose screens exist: the nav is the overview alone until a portal registers more",
+        "offers only destinations whose screens exist: the insurer portal registered five, and nothing of the other kinds",
         "lists the workshop link waiting for an answer and accepts it for a member who may",
         "hides the answer buttons from a member without the edit grant",
         "points a member who has not turned on two-step verification at the setup screen",
@@ -10174,6 +10174,41 @@
           "method": null,
           "path": "/partner/insurer/",
           "norm": "partner/insurer"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/claims",
+          "norm": "partner/insurer/claims"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/network",
+          "norm": "partner/insurer/network"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/payments",
+          "norm": "partner/insurer/payments"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/settings",
+          "norm": "partner/insurer/settings"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/surveys",
+          "norm": "partner/insurer/surveys"
+        },
+        {
+          "method": null,
+          "path": "/partner/fleet/",
+          "norm": "partner/fleet"
+        },
+        {
+          "method": null,
+          "path": "/partner/supplier/",
+          "norm": "partner/supplier"
         },
         {
           "method": null,
@@ -28881,6 +28916,223 @@
         "supplier",
         "technician",
         "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTNER-INSURER-TEST-TS",
+      "file": "server/tests/partner-insurer.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a workshop sends a case to a linked insurer",
+        "isolation, on the real tables",
+        "the claim board and one claim",
+        "deciding",
+        "the field survey",
+        "settlements",
+        "the network and the settings",
+        "home",
+        "who may reach the insurer routes at all"
+      ],
+      "cases": [
+        "refuses an insurer with no active link, a case without consent, and a case not in review",
+        "creates one review per insurer, and a second send is a conflict",
+        "shows insurer A its own review and not insurer B\\'s on the same case",
+        "opens nothing for a pending or revoked link, even with a review row in place",
+        "closes the read when the policyholder withdraws consent",
+        "refuses, in the database, an insurer starting a review and a workshop deciding one",
+        "lists the claim with its deadline, and counts it",
+        "shows the estimate, the photos and the Najm reference as typed and unverified",
+        "answers the Najm fetch with a 503 in both languages",
+        "assigns, flags and refuses an assignee who is not on the claims team",
+        "checks the role: a surveyor and finance cannot decide",
+        "refuses malformed verdicts and an unexplained rejection",
+        "holds the reviewer to their own approval limit",
+        "approves line by line: approved + VAT - deductible",
+        "tells the workshop what was decided, in the workshop\\'s own tenant",
+        "rejects with a reason and leaves no approved amount",
+        "goes back to the workshop for information, and comes back when the workshop answers",
+        "takes a revised estimate after an approval, but not once the claim is batched",
+        "is requested from a claim, booked, and visible only to its surveyor",
+        "cannot be sent until all eight photographs are in",
+        "gives the reviewer the surveyor\\'s verdicts to decide from",
+        "is superseded by the decision",
+        "goes back to new when a survey is cancelled",
+        "is for finance, manager and owner only",
+        "has nothing ready until the workshop\\'s invoice agrees with the decision",
+        "does not show the insurer another insurer\\'s invoice",
+        "makes a batch, needs a second person to approve it, and records payment as a fact someone typed",
+        "frees a cancelled batch\\'s claims for the next one",
+        "lists linked workshops with counts the insurer has actually seen",
+        "puts a linked workshop under observation, privately, and refuses an unlinked one",
+        "keeps the decision windows to managers, and within range",
+        "reports every external dependency as unavailable, with the reason in both languages",
+        "summarises the month from what was decided, with no invented figures",
+        "refuses a fleet partner and a workshop user, and the partner routes need a session",
+        "does not let a workshop user send a case to an insurer without the insurance grant"
+      ],
+      "caseCount": 35,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/send-to-insurer",
+          "norm": "repair-cases/*/send-to-insurer"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/claims",
+          "norm": "partner/insurer/claims"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/claims/${b.body.items[0].id}",
+          "norm": "partner/insurer/claims/*"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/claims/${review1}/najm",
+          "norm": "partner/insurer/claims/*/najm"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/claims/${review1}/assign",
+          "norm": "partner/insurer/claims/*/assign"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/claims/${review1}/flag",
+          "norm": "partner/insurer/claims/*/flag"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/claims/${review1}/decision",
+          "norm": "partner/insurer/claims/*/decision"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/claims/${review1}/decision",
+          "norm": "partner/insurer/claims/*/decision"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-cases/:id/insurer-reviews",
+          "norm": "repair-cases/*/insurer-reviews"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/claims/${sent.body.id}/info-request",
+          "norm": "partner/insurer/claims/*/info-request"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/claims/${reviewId}/survey",
+          "norm": "partner/insurer/claims/*/survey"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/surveys",
+          "norm": "partner/insurer/surveys"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/surveys/${survey}",
+          "norm": "partner/insurer/surveys/*"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/surveys/${survey}/submit",
+          "norm": "partner/insurer/surveys/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/surveys/${survey}/photos",
+          "norm": "partner/insurer/surveys/*/photos"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/partner/insurer/surveys/${survey}/photos/${detail.body.survey.shots[0].id}/file",
+          "norm": "partner/insurer/surveys/*/photos/*/file"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/surveys/${asked.body.surveyId}/cancel",
+          "norm": "partner/insurer/surveys/*/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/payments",
+          "norm": "partner/insurer/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/payments/batches",
+          "norm": "partner/insurer/payments/batches"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/claims/${review1}/payment-correction",
+          "norm": "partner/insurer/claims/*/payment-correction"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/payments/batches/${batchId}/approve",
+          "norm": "partner/insurer/payments/batches/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/payments/batches/${batchId}/paid",
+          "norm": "partner/insurer/payments/batches/*/paid"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/payments/batches/${batchId}/release",
+          "norm": "partner/insurer/payments/batches/*/release"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/payments/batches/${batchId}/cancel",
+          "norm": "partner/insurer/payments/batches/*/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/network",
+          "norm": "partner/insurer/network"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/network/${SEED.orgId}/watch",
+          "norm": "partner/insurer/network/*/watch"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partner/insurer/settings",
+          "norm": "partner/insurer/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/settings",
+          "norm": "partner/insurer/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/integrations",
+          "norm": "partner/insurer/integrations"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/insurer/licence-check",
+          "norm": "partner/insurer/licence-check"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/insurer/home",
+          "norm": "partner/insurer/home"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "technician"
       ]
     },
     {

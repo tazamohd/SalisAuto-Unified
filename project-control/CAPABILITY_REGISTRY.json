@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 451,
-    "screensTotal": 451,
+    "screensMapped": 458,
+    "screensTotal": 458,
     "endpointsMapped": 1456,
     "endpointsTotal": 1456
   },
@@ -1928,7 +1928,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 52,
+      "screenCount": 59,
       "screens": [
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
@@ -1981,7 +1981,14 @@
         "F-261",
         "F-262",
         "F-263",
-        "F-264"
+        "F-264",
+        "F-250",
+        "F-251",
+        "F-252",
+        "F-253",
+        "F-254",
+        "F-255",
+        "F-256"
       ],
       "dataBackedScreens": 38,
       "entities": [],

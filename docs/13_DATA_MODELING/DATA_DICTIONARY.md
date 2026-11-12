@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
-Every column of every table, 5117 in total.
+Every column of every table, 5273 in total.
 
 ## `organizations`
 
@@ -8189,3 +8189,259 @@ An estimate a workshop sent to a fleet, and the fleet's decision (`drizzle/0163`
 | --- | --- | --- |
 | `fleet_estimate_approvals_estimate_idx` | yes | orgId, estimateId, fleetPartnerId |
 | `fleet_estimate_approvals_partner_idx` | no | fleetPartnerId, status, createdAt |
+
+## `insurer_claim_reviews`
+
+An insurer's review of one workshop repair case. Names the case; copies nothing of it. `estimate_halalas` is the subtotal the workshop submitted, frozen, so the figure the insurer decided on cannot move under it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `repair_case_id` | varchar(ULID_LENGTH) | NOT NULL | FK → repairCases | — | — |
+| `insurer_partner_id` | varchar(ULID_LENGTH) | NOT NULL | FK → partnerOrganizations | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'new' | — |
+| `submitted_at` | timestamptz | NOT NULL | — | now() | — |
+| `submitted_by_name` | varchar(200) | nullable | — | — | — |
+| `estimate_rev` | integer | NOT NULL | — | 1 | — |
+| `estimate_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `assigned_member_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `assigned_member_name` | varchar(200) | nullable | — | — | — |
+| `info_request` | text | nullable | — | — | — |
+| `info_requested_at` | timestamptz | nullable | — | — | — |
+| `flagged_at` | timestamptz | nullable | — | — | — |
+| `flag_note` | text | nullable | — | — | — |
+| `approved_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `payable_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `decision_note` | text | nullable | — | — | — |
+| `decided_by_member_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `decided_by_name` | varchar(200) | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_claim_reviews_case_partner_idx` | yes | repairCaseId, insurerPartnerId |
+| `insurer_claim_reviews_partner_idx` | no | insurerPartnerId, status, submittedAt |
+| `insurer_claim_reviews_org_idx` | no | orgId, repairCaseId |
+
+## `insurer_review_events`
+
+The trail of a review. Append-only for the insurer; readable by the workshop.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `review_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insurerClaimReviews | — | — |
+| `insurer_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `event_type` | varchar(32) | NOT NULL | — | — | — |
+| `actor_name` | varchar(200) | nullable | — | — | — |
+| `note` | text | nullable | — | — | — |
+| `amount_halalas` | bigint | nullable | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_review_events_review_idx` | no | reviewId, createdAt |
+
+## `insurer_line_decisions`
+
+A verdict on one estimate line, from the reviewer or from a surveyor.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `review_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insurerClaimReviews | — | — |
+| `insurer_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `case_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → repairCaseLines | — | — |
+| `source` | varchar(8) | NOT NULL | — | — | — |
+| `verdict` | varchar(12) | NOT NULL | — | — | — |
+| `approved_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `reason` | varchar(300) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_line_decisions_line_idx` | yes | reviewId, caseLineId, source |
+
+## `insurer_surveys`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `review_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insurerClaimReviews | — | — |
+| `insurer_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `status` | varchar(12) | NOT NULL | — | 'requested' | — |
+| `surveyor_member_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `surveyor_name` | varchar(200) | nullable | — | — | — |
+| `requested_by_name` | varchar(200) | nullable | — | — | — |
+| `scheduled_for` | timestamptz | nullable | — | — | — |
+| `note` | text | nullable | — | — | — |
+| `submitted_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_surveys_partner_idx` | no | insurerPartnerId, status, scheduledFor |
+| `insurer_surveys_review_idx` | no | reviewId |
+| `insurer_surveys_open_idx` | yes | reviewId |
+
+## `insurer_survey_photos`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `survey_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insurerSurveys | — | — |
+| `insurer_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `slot` | varchar(20) | NOT NULL | — | — | — |
+| `storage_key` | varchar(255) | NOT NULL | — | — | — |
+| `mime_type` | varchar(100) | NOT NULL | — | — | — |
+| `size_bytes` | integer | NOT NULL | — | — | — |
+| `uploaded_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_survey_photos_slot_idx` | yes | surveyId, slot |
+
+## `insurer_payment_batches`
+
+A payment batch: the insurer's own record, in its home organization.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → partnerOrganizations | — | — |
+| `batch_number` | varchar(24) | NOT NULL | — | — | — |
+| `status` | varchar(12) | NOT NULL | — | 'draft' | — |
+| `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `created_by_member_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `created_by_name` | varchar(200) | nullable | — | — | — |
+| `approved_by_member_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `approved_by_name` | varchar(200) | nullable | — | — | — |
+| `approved_at` | timestamptz | nullable | — | — | — |
+| `paid_at` | timestamptz | nullable | — | — | — |
+| `paid_on` | date | nullable | — | — | — |
+| `payment_reference` | varchar(80) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_payment_batches_number_idx` | yes | partnerOrgId, batchNumber |
+
+## `insurer_batch_items`
+
+One claim inside a batch, in the workshop's tenant so the workshop sees it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `batch_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insurerPaymentBatches | — | — |
+| `review_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insurerClaimReviews | — | — |
+| `insurer_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `paid_at` | timestamptz | nullable | — | — | — |
+| `payment_reference` | varchar(80) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_batch_items_review_idx` | yes | reviewId |
+| `insurer_batch_items_batch_idx` | no | batchId |
+
+## `insurer_settings`
+
+The insurer's decision windows. One row per partner, created on first save.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → partnerOrganizations | — | — |
+| `estimate_decision_hours` | integer | NOT NULL | — | 4 | — |
+| `survey_hours` | integer | NOT NULL | — | 24 | — |
+| `payment_terms_days` | integer | NOT NULL | — | 7 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_settings_partner_idx` | yes | partnerOrgId |
+
+## `insurer_workshop_watch`
+
+A workshop the insurer is keeping an eye on. Private to the insurer.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → partnerOrganizations | — | — |
+| `workshop_org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `note` | varchar(500) | nullable | — | — | — |
+| `review_scheduled_for` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurer_workshop_watch_pair_idx` | yes | partnerOrgId, workshopOrgId |

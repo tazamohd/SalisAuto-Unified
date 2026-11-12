@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12 · 391 requirements
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 400 requirements
 
 ## What these requirements are, and what they are not
 
@@ -47,7 +47,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 111 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 111 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 17 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 8 screens and 71 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 71 | 8 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PORTALS-001 | The system provides portals and channels through 52 screens and 17 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules. | CAP-PORTALS | 17 | 52 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PORTALS-001 | The system provides portals and channels through 59 screens and 17 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules. | CAP-PORTALS | 17 | 59 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-AI-001 | The system provides ai and automation through 22 screens and 42 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 42 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PLATFORM-001 | The system provides administration and platform through 54 screens and 247 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 247 | 54 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-IDENTITY-001 | The system provides identity and access through 30 screens and 23 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 23 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -100,8 +100,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | NFR-REL-001 | A replayed Idempotency-Key returns the stored response and creates no second business effect; the same key with a different body is refused. | server/src/http/idempotency.ts + idempotency_keys unique index | CODE_AND_SCHEMA |
 | NFR-REL-002 | Concurrent updates are resolved optimistically on a database-maintained version column; a stale write is refused, not silently applied. | bump_version trigger on every tenant table | DATABASE_CONSTRAINT |
 | NFR-A11Y-001 | Colour-contrast violations do not increase. The axe sweep is ratcheted per route and per viewport. | project-control/BASELINE.json axeColourContrastNodes + app/e2e/a11y.spec.ts | RATCHETED_BASELINE |
-| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 451 of 451, rtlHazards 0 | MEASURED_REGISTRY |
-| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 451 of 451 | MEASURED_REGISTRY |
+| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 458 of 458, rtlHazards 0 | MEASURED_REGISTRY |
+| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 458 of 458 | MEASURED_REGISTRY |
 | NFR-PERF-001 | Bundle size and golden-path timings stay within the recorded ratchet. | app/scripts/check-bundle.mjs, app/scripts/golden-paths.mjs | RATCHETED_BASELINE |
 | NFR-OPS-001 | The service exposes liveness and readiness probes that are reachable without a token. | GET /health, GET /ready (server/src/routes/health.ts) | CODE |
 
@@ -389,6 +389,15 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-FLEET-SETTINGS | `fleet_settings` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-FLEET-SERVICE-REQUESTS | `fleet_service_requests` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-FLEET-ESTIMATE-APPROVALS | `fleet_estimate_approvals` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-CLAIM-REVIEWS | `insurer_claim_reviews` holds 28 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-REVIEW-EVENTS | `insurer_review_events` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-LINE-DECISIONS | `insurer_line_decisions` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-SURVEYS | `insurer_surveys` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-SURVEY-PHOTOS | `insurer_survey_photos` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-PAYMENT-BATCHES | `insurer_payment_batches` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-BATCH-ITEMS | `insurer_batch_items` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-SETTINGS | `insurer_settings` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSURER-WORKSHOP-WATCH | `insurer_workshop_watch` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 
 ## Security requirements
 

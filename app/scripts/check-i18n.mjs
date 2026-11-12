@@ -53,6 +53,7 @@ const covered = new Set([
   ...recordKeys(resolve(srcDir, 'data/ar-overrides-3.ts')),
   ...recordKeys(resolve(srcDir, 'data/ar-overrides-supplier.ts')),
   ...recordKeys(resolve(srcDir, 'data/ar-overrides-fleet.ts')),
+  ...recordKeys(resolve(srcDir, 'data/ar-overrides-insurer.ts')),
 ])
 
 const files = walk(srcDir).sort()

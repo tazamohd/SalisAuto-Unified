@@ -64,13 +64,16 @@ RLS gives you the 404 for free (the row is invisible); do not write an
 
 ## 2. Who owns what
 
-Migration ranges (the foundation took 0149–0159):
+Migrations (the foundation is 0149–0154). `npm run check-migrations` requires
+each migration's number to equal its journal position, so numbers cannot be
+reserved in ranges: a portal's migrations take the next free numbers when it
+merges, and the tip snapshot is regenerated with `npm run db:snapshot`.
 
 | Portal | Migrations | Server code | App code |
 |---|---|---|---|
-| Insurer | `0160`–`0169` | `server/src/partner/insurer/**` | `app/src/screens/partner/insurer/**` |
-| Fleet | `0170`–`0179` | `server/src/partner/fleet/**` | `app/src/screens/partner/fleet/**` |
-| Supplier | `0180`–`0189` | `server/src/partner/supplier/**` | `app/src/screens/partner/supplier/**` |
+| Supplier | `0155`–`0159` | `server/src/partner/supplier/**` | `app/src/screens/partner/supplier/**` |
+| Fleet | `0160`–`0164` | `server/src/partner/fleet/**` | `app/src/screens/partner/fleet/**` |
+| Insurer | `0165`–`0167` | `server/src/partner/insurer/**` | `app/src/screens/partner/insurer/**` |
 
 Each portal also owns, and nobody else edits:
 

@@ -85,6 +85,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/identity-verification.md`](../gov-access/identity-verification.md) | Identity verification — open questions | `KEEP` |
 | [`docs/gov-access/impersonation-audit-retention.md`](../gov-access/impersonation-audit-retention.md) | Impersonation audit rows and PDPL retention — open questions | `KEEP` |
 | [`docs/gov-access/inbound-messaging.md`](../gov-access/inbound-messaging.md) | Inbound messaging — open questions | `KEEP` |
+| [`docs/gov-access/insurer-portal.md`](../gov-access/insurer-portal.md) | Insurer portal — open questions | `KEEP` |
 | [`docs/gov-access/integration-center.md`](../gov-access/integration-center.md) | Integration Center — open questions | `KEEP` |
 | [`docs/gov-access/ledger-immutability.md`](../gov-access/ledger-immutability.md) | Ledger immutability — open questions | `KEEP` |
 | [`docs/gov-access/marketing-consent-pdpl.md`](../gov-access/marketing-consent-pdpl.md) | Marketing consent as PDPL evidence — open questions | `KEEP` |

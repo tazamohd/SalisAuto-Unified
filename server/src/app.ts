@@ -182,6 +182,7 @@ import { registerDailyCloseRoutes } from './routes/daily-close'
 import { registerPartnerFoundation } from './partner'
 import { registerSupplierRoutes } from './partner/supplier'
 import { registerFleetPortal } from './partner/fleet'
+import { registerInsurerRoutes } from './partner/insurer'
 import { mediaStoreFor, storageStatus } from './storage/media'
 import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
@@ -1065,6 +1066,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerSupplierRoutes(api, { db: deps.db })
       /* Partner Portals · fleet. */
       registerFleetPortal(api, { db: deps.db })
+      /* Partner Portals · insurer: claims, surveys, settlements, network. */
+      registerInsurerRoutes(api, { db: deps.db, mediaStore })
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
        * corrects; one that reverses a debit note is served by the debit-note

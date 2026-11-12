@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**306 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 267 tenant-scoped tables, **0 lack a policy**.
+**315 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 276 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1052,6 +1052,62 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_partner_fleet` | `vehicles` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))` |
 | `p_partner_fleet` | `job_cards` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))` |
 | `p_partner_fleet` | `fleets` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT fleet_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))` |
+| `p_tenant` | `insurer_claim_reviews` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `insurer_claim_reviews` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `insurer_claim_reviews` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_claim_reviews` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_claim_reviews` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_claim_reviews` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurer_review_events` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner_read` | `insurer_review_events` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())` |
+| `p_partner_insert` | `insurer_review_events` | PERMISSIVE | INSERT | — |
+| `r_branch` | `insurer_review_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_review_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_review_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_review_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurer_line_decisions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `insurer_line_decisions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `insurer_line_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_line_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_line_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_line_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_partner_insurer` | `repair_cases` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT app_partner_review_cases()) AND consent_share_at IS NOT NULL` |
+| `p_partner_insurer` | `repair_case_lines` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND case_id IN (SELECT app_partner_review_cases()) AND case_id IN (SELECT c.id FROM repair_cases c)` |
+| `p_partner_insurer` | `repair_case_photos` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND case_id IN (SELECT app_partner_review_cases()) AND case_id IN (SELECT c.id FROM repair_cases c)` |
+| `p_partner_insurer` | `invoices` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN ( SELECT c.insurer_invoice_id FROM insurer_claim_reviews r JOIN repair_cases c ON c.id = r.repair_case_id WHERE r.status = 'approved' AND r.deleted_at IS NULL AND c.insurer_invoice_id IS NOT NULL )` |
+| `p_tenant` | `insurer_surveys` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `insurer_surveys` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `insurer_surveys` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_surveys` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_surveys` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_surveys` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurer_survey_photos` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `insurer_survey_photos` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `insurer_survey_photos` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_survey_photos` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_survey_photos` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_survey_photos` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurer_payment_batches` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `insurer_payment_batches` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_payment_batches` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_payment_batches` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_payment_batches` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurer_batch_items` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `insurer_batch_items` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND insurer_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `insurer_batch_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_batch_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_batch_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_batch_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurer_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `insurer_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurer_workshop_watch` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `insurer_workshop_watch` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `insurer_workshop_watch` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `insurer_workshop_watch` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurer_workshop_watch` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1387,6 +1443,16 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `fleet_service_requests_bump_version` | `fleet_service_requests` | `bump_version` | `server/drizzle/0162_fleet_service_requests.sql` |
 | `fleet_approvals_guard` | `fleet_estimate_approvals` | `fleet_approvals_guard` | `server/drizzle/0163_fleet_estimate_approvals.sql` |
 | `fleet_estimate_approvals_bump_version` | `fleet_estimate_approvals` | `bump_version` | `server/drizzle/0163_fleet_estimate_approvals.sql` |
+| `insurer_claim_reviews_bump_version` | `insurer_claim_reviews` | `bump_version` | `server/drizzle/0165_insurer_claim_reviews.sql` |
+| `insurer_claim_reviews_guard` | `insurer_claim_reviews` | `insurer_claim_reviews_guard` | `server/drizzle/0165_insurer_claim_reviews.sql` |
+| `insurer_review_events_bump_version` | `insurer_review_events` | `bump_version` | `server/drizzle/0165_insurer_claim_reviews.sql` |
+| `insurer_line_decisions_bump_version` | `insurer_line_decisions` | `bump_version` | `server/drizzle/0165_insurer_claim_reviews.sql` |
+| `insurer_surveys_bump_version` | `insurer_surveys` | `bump_version` | `server/drizzle/0166_insurer_surveys.sql` |
+| `insurer_survey_photos_bump_version` | `insurer_survey_photos` | `bump_version` | `server/drizzle/0166_insurer_surveys.sql` |
+| `insurer_payment_batches_bump_version` | `insurer_payment_batches` | `bump_version` | `server/drizzle/0167_insurer_settlements.sql` |
+| `insurer_batch_items_bump_version` | `insurer_batch_items` | `bump_version` | `server/drizzle/0167_insurer_settlements.sql` |
+| `insurer_settings_bump_version` | `insurer_settings` | `bump_version` | `server/drizzle/0167_insurer_settlements.sql` |
+| `insurer_workshop_watch_bump_version` | `insurer_workshop_watch` | `bump_version` | `server/drizzle/0167_insurer_settlements.sql` |
 
 ## Sequence: a request that reads tenant data
 
