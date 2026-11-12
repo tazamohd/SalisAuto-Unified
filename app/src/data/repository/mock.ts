@@ -1,6 +1,5 @@
 import type { RepairCaseRow } from './rows-repair-cases'
 import type { AccountGroupRow, AccountRow } from './rows-accounts'
-import * as T from '../generated/tables'
 import type {
   CalibrationEquipmentRow,
   CalibrationRecordRow,
@@ -181,23 +180,40 @@ function listSlice<TRow>(data: TRow[], query: Query) {
   }
 }
 
+/** The design-bundle fixture tables (`generated/tables.ts`) are only read by
+ *  a build with no API, and only once a screen asks for rows. Importing them
+ *  lazily keeps ~24 kB of demo data out of the entry chunk that every build —
+ *  live ones included — downloads on first paint. */
+type FixtureTables = typeof import('../generated/tables')
+let tablesPromise: Promise<FixtureTables> | null = null
+const loadTables = (): Promise<FixtureTables> => (tablesPromise ??= import('../generated/tables'))
+
+/** A fixture's seed: rows in hand, or a pick from the lazily loaded tables. */
+type FixtureSeed<TRow> = readonly TRow[] | ((tables: FixtureTables) => readonly TRow[])
+
 /** In-memory collection seeded from the design bundle.
  *
  *  Reads work identically to the old fixture. Writes mutate a session-local
  *  copy — data resets on reload, which is honest: no fake persistence, no
  *  silent data loss. This lets every screen with mutation hooks work in demo
  *  mode without a backend. */
-function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
-  const data: TRow[] = seed.slice()
+function fixture<TRow>(seed: FixtureSeed<TRow>): Collection<TRow> {
+  /* Resolved on first use, once: concurrent first calls share one promise, so
+   * a write made while the tables load is never overwritten by a second copy. */
+  let ready: Promise<TRow[]> | null = typeof seed === 'function' ? null : Promise.resolve(seed.slice())
+  const rows = (): Promise<TRow[]> =>
+    (ready ??= loadTables().then((tables) => (seed as (t: FixtureTables) => readonly TRow[])(tables).slice()))
 
   const idempotencyLog = new Map<string, TRow | TRow[] | void>()
 
   return {
     async list(query = {}) {
+      const data = await rows()
       return listSlice(data, query)
     },
 
     async get(id) {
+      const data = await rows()
       /* By `_id` or `id`, as the server resolves a ULID or a business code: a
        * row created this session carries both, and a detail link may name it
        * by either (DEF-002 parity). */
@@ -210,6 +226,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
     },
 
     async create(input, options) {
+      const data = await rows()
       if (options?.idempotencyKey && idempotencyLog.has(options.idempotencyKey)) {
         return idempotencyLog.get(options.idempotencyKey) as TRow
       }
@@ -221,6 +238,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
     },
 
     async update(id, patch, options) {
+      const data = await rows()
       const idx = data.findIndex((row) => rowId(row) === id)
       if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
       const existing = data[idx] as TRow & EntityMeta
@@ -240,12 +258,14 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
     },
 
     async delete(id) {
+      const data = await rows()
       const idx = data.findIndex((row) => rowId(row) === id)
       if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
       data.splice(idx, 1)
     },
 
     async bulkCreate(inputs) {
+      const data = await rows()
       const results: TRow[] = []
       for (const input of inputs) {
         const id = generateId()
@@ -257,6 +277,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
     },
 
     async bulkUpdate(ids, patch) {
+      const data = await rows()
       const results: TRow[] = []
       for (const id of ids) {
         const idx = data.findIndex((row) => rowId(row) === id)
@@ -276,6 +297,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
     },
 
     async bulkDelete(ids) {
+      const data = await rows()
       for (const id of ids) {
         const idx = data.findIndex((row) => rowId(row) === id)
         if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
@@ -396,19 +418,19 @@ export const mockRepository: Repository = {
    * honest mock: the fixture repository never invents rows, and the transfer
    * form already explains that a live API is needed for stock operations. */
   branches: fixture<BranchRow>([]),
-  vehicles: fixture(T.VEHICLES),
+  vehicles: fixture((T) => T.VEHICLES),
   /* No design fixture — the driver roster is new (MM-01). An empty mock is the
    * honest one: the fixture repository never invents rows, and a driver is
    * written through `POST /drivers`, which the fixture repository cannot
    * perform (`isLive` is false). The live API serves the roster once the
    * workshop has entered one. */
   drivers: fixture<DriverRow>([]),
-  invoices: fixture(T.INVOICES),
-  invoiceLines: fixture(T.INVOICE_LINES),
-  invoicePayments: fixture(T.INVOICE_PAYMENTS),
-  jobs: fixture(T.JOBS),
-  appointments: fixture(T.APPOINTMENTS),
-  estimates: fixture(T.ESTIMATES),
+  invoices: fixture((T) => T.INVOICES),
+  invoiceLines: fixture((T) => T.INVOICE_LINES),
+  invoicePayments: fixture((T) => T.INVOICE_PAYMENTS),
+  jobs: fixture((T) => T.JOBS),
+  appointments: fixture((T) => T.APPOINTMENTS),
+  estimates: fixture((T) => T.ESTIMATES),
   /* No design fixture — declined job tracking is new (Sprint 1, P0). An empty
    * read-only mock is the honest fixture: every row is born from an estimate
    * decline action, which the fixture repository cannot perform (`isLive` is
@@ -446,33 +468,33 @@ export const mockRepository: Repository = {
    * `screens/workshop/canned-job-api.ts` refuses it outright in that mode
    * rather than routing through this collection. */
   cannedJobs: fixture<CannedJobRow>([]),
-  customers: fixture(T.CUSTOMERS),
-  fleets: fixture(T.FLEETS),
+  customers: fixture((T) => T.CUSTOMERS),
+  fleets: fixture((T) => T.FLEETS),
   /* The design bundle's parts, each with the bay it is racked in (BLK-004).
    * `zoneCode` is absent from the generated fixture — the prototype had no
    * warehouse zones — so it is added here rather than left undefined, because
    * Golden Path 7 asserts a real numeric utilisation per zone in a build with
    * no API, and a fixture with no zone assignment could only ever show 0%. */
-  parts: fixture<PartRow>(
+  parts: fixture<PartRow>((T) =>
     T.PARTS.map((part) => ({ ...part, zoneCode: PART_ZONE_CODES[part.sku] ?? null }) as PartRow),
   ),
   warehouseZones: fixture<WarehouseZoneRow>(WAREHOUSE_ZONE_FIXTURE),
-  technicians: fixture(T.TECHS),
-  services: fixture(T.SERVICES),
-  leads: fixture(T.LEADS),
-  opportunities: fixture(T.OPPORTUNITIES),
-  campaigns: fixture(T.CAMPAIGNS),
-  segments: fixture(T.SEGMENTS),
-  crmTasks: fixture(T.CRM_TASKS),
+  technicians: fixture((T) => T.TECHS),
+  services: fixture((T) => T.SERVICES),
+  leads: fixture((T) => T.LEADS),
+  opportunities: fixture((T) => T.OPPORTUNITIES),
+  campaigns: fixture((T) => T.CAMPAIGNS),
+  segments: fixture((T) => T.SEGMENTS),
+  crmTasks: fixture((T) => T.CRM_TASKS),
   /* The bundle carries no feedback fixture — the capture form was write-only in
    * the prototype. An empty read-only collection is the honest mock; the live
    * API serves the seeded feedback rows. */
   feedback: fixture<FeedbackRow>([]),
-  chartOfAccounts: fixture<AccountRow>(T.ACCOUNTS_COA),
+  chartOfAccounts: fixture<AccountRow>((T) => T.ACCOUNTS_COA),
   /* Finance F1-01: no design fixture — groups are created by the accountant. */
   accountGroups: fixture<AccountGroupRow>([]),
-  journalEntries: fixture(T.JOURNAL_ENTRIES),
-  expenses: fixture(T.EXPENSES_DATA),
+  journalEntries: fixture((T) => T.JOURNAL_ENTRIES),
+  expenses: fixture((T) => T.EXPENSES_DATA),
   /* No design fixture for either report-source table (F-028). An empty
    * read-only collection is the honest mock; the live API serves the seeded
    * rows. Writes to `savedReports` need a server and are refused by the mock. */
@@ -554,11 +576,11 @@ export const mockRepository: Repository = {
   partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
   partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
   partsNetworkOrders: fixture<PartsNetworkOrderRow>([]),
-  receipts: fixture(T.RECEIPTS),
-  departments: fixture(T.DEPARTMENTS),
-  aiAgents: fixture(T.AI_AGENTS),
-  conversations: fixture(T.CONVERSATIONS),
-  obdDevices: fixture(T.OBD_DEVICES),
+  receipts: fixture((T) => T.RECEIPTS),
+  departments: fixture((T) => T.DEPARTMENTS),
+  aiAgents: fixture((T) => T.AI_AGENTS),
+  conversations: fixture((T) => T.CONVERSATIONS),
+  obdDevices: fixture((T) => T.OBD_DEVICES),
   /* No design fixture — the device↔dtc readings link is new (F-029). An empty
    * read-only collection is the honest mock; the live API serves recorded
    * readings, and the commands that write them refuse without a bridge. */
@@ -566,16 +588,16 @@ export const mockRepository: Repository = {
    * fabricated one would be the fixture-as-real defect this seam refuses. */
   supportTickets: fixture<SupportTicketRow>([]),
   obdReadings: fixture<ObdReadingRow>([]),
-  dtcCodes: fixture(T.DTC_CODES),
-  oemTools: fixture(T.OEM_TOOLS),
-  integrations: fixture(T.SYS_INTEGRATIONS),
-  kbProcedures: fixture(T.KB_PROCEDURES),
-  approvalLines: fixture(T.APPROVAL_LINES),
-  diagStages: fixture(T.DIAG_STAGES),
-  diagFindings: fixture(T.DIAG_FINDINGS),
-  diagParts: fixture(T.DIAG_PARTS),
-  diagLabour: fixture(T.DIAG_LABOUR),
-  diagCopies: fixture(T.DIAG_COPIES),
+  dtcCodes: fixture((T) => T.DTC_CODES),
+  oemTools: fixture((T) => T.OEM_TOOLS),
+  integrations: fixture((T) => T.SYS_INTEGRATIONS),
+  kbProcedures: fixture((T) => T.KB_PROCEDURES),
+  approvalLines: fixture((T) => T.APPROVAL_LINES),
+  diagStages: fixture((T) => T.DIAG_STAGES),
+  diagFindings: fixture((T) => T.DIAG_FINDINGS),
+  diagParts: fixture((T) => T.DIAG_PARTS),
+  diagLabour: fixture((T) => T.DIAG_LABOUR),
+  diagCopies: fixture((T) => T.DIAG_COPIES),
   /* No design fixture — the compliance registers are new (BLK-013 wave 2,
    * pack AF) and the server seeds none of them, because every row is a record
    * a person makes and a seeded one would be an invented compliance history.
