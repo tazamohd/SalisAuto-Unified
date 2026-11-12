@@ -1,0 +1,3907 @@
+{
+  "source": "C:\\Users\\Salisco\\OneDrive\\Desktop\\# SALIS AUTO — merged task backlog.txt",
+  "source_sha256": "0127904fb691dd927d466ec4930fd3aa835161827266901e1c11568c20de441b",
+  "organization": "Topic-based sections; no acceptance/dependency/status changes",
+  "total_tasks": 241,
+  "section_count": 14,
+  "source_aliases": {
+    "SAL-04": "API-005",
+    "SAL-06": "REM-T05",
+    "SAL-09": "LIVE-D01",
+    "SAL-10": "LIVE-D05"
+  },
+  "validation": {
+    "all_tasks_assigned_once": true,
+    "missing_tasks": [],
+    "duplicate_assignments": [],
+    "unknown_tasks": [],
+    "full_card_text_preserved": true,
+    "source_original_unchanged": true,
+    "normalized_dependencies_unchanged": true,
+    "dependency_graph_acyclic": true,
+    "generated_navigation_links_checked": 935
+  },
+  "sections": [
+    {
+      "number": 1,
+      "slug": "repository-baseline-and-recovery",
+      "title": "Repository baseline & recovery",
+      "scope": "Authoritative tree, preservation, repository integrity, cleanup ownership and unmerged work.",
+      "file": "01-repository-baseline-and-recovery.md",
+      "task_count": 6,
+      "task_ids": [
+        "REM-T00",
+        "REM-T25",
+        "UNF-008",
+        "UNF-017",
+        "UNF-018",
+        "UNF-025"
+      ]
+    },
+    {
+      "number": 2,
+      "slug": "engineering-ci-and-test-foundations",
+      "title": "Engineering, CI & test foundations",
+      "scope": "Missing tooling, compiler blockers, complete package suites, endpoint tests and maintainability.",
+      "file": "02-engineering-ci-and-test-foundations.md",
+      "task_count": 12,
+      "task_ids": [
+        "REM-T01",
+        "REM-T03",
+        "REM-T04",
+        "REM-T06",
+        "REM-T07",
+        "REM-T17",
+        "REM-T23",
+        "REM-T24",
+        "UNF-011",
+        "UNF-016",
+        "UNF-023",
+        "UNF-028"
+      ]
+    },
+    {
+      "number": 3,
+      "slug": "database-migrations-and-contracts",
+      "title": "Database, migrations & contracts",
+      "scope": "Migration lineage, referential integrity, lifecycle contracts and request-validation boundaries.",
+      "file": "03-database-migrations-and-contracts.md",
+      "task_count": 5,
+      "task_ids": [
+        "REM-T02",
+        "REM-T15",
+        "REM-T16",
+        "UNF-019",
+        "UNF-020"
+      ]
+    },
+    {
+      "number": 4,
+      "slug": "security-permissions-and-isolation",
+      "title": "Security, permissions & isolation",
+      "scope": "Authorization, suspension, credentials, dependency risks, RLS, consent boundaries and audit access.",
+      "file": "04-security-permissions-and-isolation.md",
+      "task_count": 10,
+      "task_ids": [
+        "REM-T08",
+        "REM-T09",
+        "REM-T10",
+        "REM-T11",
+        "REM-T12",
+        "BOARD-062",
+        "API-010",
+        "UNF-007",
+        "UNF-012",
+        "UNF-026"
+      ]
+    },
+    {
+      "number": 5,
+      "slug": "design-system-navigation-and-localization",
+      "title": "Design system, navigation & localization",
+      "scope": "Board authorization/source decisions, shared UI, shell/navigation, registry mapping and Arabic completeness.",
+      "file": "05-design-system-navigation-and-localization.md",
+      "task_count": 23,
+      "task_ids": [
+        "REM-T13",
+        "REM-T14",
+        "SET-001",
+        "SET-002",
+        "SET-003",
+        "SET-004",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-001",
+        "FIX-002",
+        "FIX-003",
+        "FIX-005",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "BOARD-039",
+        "BOARD-065",
+        "LIVE-D08",
+        "UNF-021",
+        "UNF-022",
+        "UNF-024",
+        "SAL-18"
+      ]
+    },
+    {
+      "number": 6,
+      "slug": "data-provenance-and-demo-policy",
+      "title": "Data provenance & demo-write policy",
+      "scope": "One repository-wide data/write policy, fixture/API selection, screen wiring and truthful data claims.",
+      "file": "06-data-provenance-and-demo-policy.md",
+      "task_count": 4,
+      "task_ids": [
+        "REM-T05",
+        "REM-T18",
+        "LIVE-D04",
+        "SAL-D1"
+      ]
+    },
+    {
+      "number": 7,
+      "slug": "workshop-jobs-and-approvals",
+      "title": "Workshop, jobs & approvals",
+      "scope": "Appointments, arrivals, technicians, inspection, estimate decisions, repair/QC and delivery workflows.",
+      "file": "07-workshop-jobs-and-approvals.md",
+      "task_count": 39,
+      "task_ids": [
+        "FIX-004",
+        "FIX-006",
+        "FIX-007",
+        "FIX-008",
+        "FIX-009",
+        "FIX-010",
+        "FIX-011",
+        "FIX-012",
+        "BOARD-004",
+        "BOARD-005",
+        "BOARD-006",
+        "BOARD-007",
+        "BOARD-008",
+        "BOARD-009",
+        "BOARD-010",
+        "BOARD-015",
+        "BOARD-042",
+        "BOARD-045",
+        "BOARD-049",
+        "BOARD-066",
+        "BOARD-028",
+        "BOARD-038",
+        "BOARD-043",
+        "BOARD-044",
+        "BOARD-050",
+        "BOARD-063",
+        "BOARD-067",
+        "LIVE-D07",
+        "API-002",
+        "API-003",
+        "API-004",
+        "API-043",
+        "API-044",
+        "SAL-D2",
+        "SAL-08",
+        "SAL-11",
+        "SAL-12",
+        "SAL-22",
+        "SAL-23"
+      ]
+    },
+    {
+      "number": 8,
+      "slug": "customers-vehicles-and-crm",
+      "title": "Customers, vehicles & CRM",
+      "scope": "Authentication/onboarding, customer and vehicle records, fleet relationships, leads, feedback and communications.",
+      "file": "08-customers-vehicles-and-crm.md",
+      "task_count": 25,
+      "task_ids": [
+        "FIX-013",
+        "BOARD-001",
+        "BOARD-002",
+        "BOARD-003",
+        "BOARD-011",
+        "BOARD-012",
+        "BOARD-013",
+        "BOARD-014",
+        "BOARD-029",
+        "BOARD-030",
+        "BOARD-037",
+        "BOARD-048",
+        "BOARD-056",
+        "BOARD-057",
+        "BOARD-058",
+        "BOARD-059",
+        "BOARD-060",
+        "BOARD-074",
+        "LIVE-D09",
+        "API-005",
+        "API-009",
+        "SAL-02",
+        "SAL-03",
+        "SAL-05",
+        "SAL-17"
+      ]
+    },
+    {
+      "number": 9,
+      "slug": "inventory-procurement-and-suppliers",
+      "title": "Inventory, procurement & suppliers",
+      "scope": "Parts requests/quotes, purchase orders, receiving, stock movement and supplier communications/performance.",
+      "file": "09-inventory-procurement-and-suppliers.md",
+      "task_count": 11,
+      "task_ids": [
+        "BOARD-016",
+        "BOARD-017",
+        "BOARD-018",
+        "BOARD-019",
+        "BOARD-020",
+        "BOARD-051",
+        "BOARD-069",
+        "BOARD-070",
+        "LIVE-D10",
+        "API-031",
+        "API-041"
+      ]
+    },
+    {
+      "number": 10,
+      "slug": "finance-dashboards-and-reporting",
+      "title": "Finance, dashboards & reporting",
+      "scope": "Invoices/payments, claims, bank matching, accounting, dashboard reconciliation and report/export correctness.",
+      "file": "10-finance-dashboards-and-reporting.md",
+      "task_count": 41,
+      "task_ids": [
+        "BOARD-040",
+        "BOARD-041",
+        "BOARD-021",
+        "BOARD-022",
+        "BOARD-023",
+        "BOARD-024",
+        "BOARD-025",
+        "BOARD-046",
+        "BOARD-047",
+        "BOARD-052",
+        "BOARD-053",
+        "BOARD-071",
+        "BOARD-026",
+        "BOARD-027",
+        "BOARD-054",
+        "BOARD-055",
+        "BOARD-064",
+        "BOARD-068",
+        "BOARD-072",
+        "BOARD-073",
+        "BOARD-075",
+        "LIVE-D01",
+        "LIVE-D02",
+        "LIVE-D03",
+        "LIVE-D11",
+        "API-001",
+        "API-008",
+        "API-022",
+        "API-023",
+        "API-024",
+        "API-032",
+        "API-033",
+        "API-034",
+        "API-035",
+        "API-036",
+        "API-037",
+        "API-038",
+        "API-039",
+        "API-040",
+        "API-045",
+        "SAL-07"
+      ]
+    },
+    {
+      "number": 11,
+      "slug": "administration-hr-and-templates",
+      "title": "Administration, HR & templates",
+      "scope": "Workshop/advanced settings, staff/branches, payroll, subscriptions, knowledge articles and document templates.",
+      "file": "11-administration-hr-and-templates.md",
+      "task_count": 16,
+      "task_ids": [
+        "BOARD-031",
+        "BOARD-032",
+        "BOARD-033",
+        "BOARD-034",
+        "BOARD-035",
+        "BOARD-036",
+        "BOARD-061",
+        "API-006",
+        "API-007",
+        "API-021",
+        "API-025",
+        "API-028",
+        "API-029",
+        "API-030",
+        "SAL-01",
+        "SAL-24"
+      ]
+    },
+    {
+      "number": 12,
+      "slug": "ai-automation-and-integrations",
+      "title": "AI, automation & integrations",
+      "scope": "AI and voice capabilities, automation, device/OEM/agent status, integration vocabulary and provider evidence.",
+      "file": "12-ai-automation-and-integrations.md",
+      "task_count": 16,
+      "task_ids": [
+        "LIVE-D05",
+        "LIVE-D06",
+        "API-011",
+        "API-012",
+        "API-013",
+        "API-014",
+        "API-015",
+        "API-016",
+        "API-017",
+        "API-018",
+        "API-019",
+        "API-020",
+        "API-027",
+        "API-042",
+        "UNF-010",
+        "SAL-D3"
+      ]
+    },
+    {
+      "number": 13,
+      "slug": "public-content-legal-and-compliance",
+      "title": "Public content, legal & compliance",
+      "scope": "Public claims/resources/support/pricing, hosting-root policy, government identity and legal/privacy approvals.",
+      "file": "13-public-content-legal-and-compliance.md",
+      "task_count": 13,
+      "task_ids": [
+        "REM-T22",
+        "UNF-004",
+        "UNF-005",
+        "UNF-006",
+        "UNF-009",
+        "SAL-D4",
+        "SAL-13",
+        "SAL-14",
+        "SAL-15",
+        "SAL-16",
+        "SAL-19",
+        "SAL-20",
+        "SAL-21"
+      ]
+    },
+    {
+      "number": 14,
+      "slug": "qa-operations-documentation-and-release",
+      "title": "QA, operations, documentation & release",
+      "scope": "Cross-product verification, build provenance, staging, native/operational evidence, governance and final certification.",
+      "file": "14-qa-operations-documentation-and-release.md",
+      "task_count": 20,
+      "task_ids": [
+        "REM-T19",
+        "REM-T20",
+        "REM-T21",
+        "REM-T26",
+        "API-026",
+        "QA-001",
+        "QA-002",
+        "QA-003",
+        "QA-004",
+        "QA-005",
+        "QA-006",
+        "UNF-001",
+        "UNF-002",
+        "UNF-003",
+        "UNF-013",
+        "UNF-014",
+        "UNF-015",
+        "UNF-027",
+        "SAL-PARITY",
+        "SAL-REGRESSION"
+      ]
+    }
+  ],
+  "tasks": {
+    "REM-T00": {
+      "section": 1,
+      "section_file": "01-repository-baseline-and-recovery.md",
+      "source_line": 293,
+      "source_card_sha256": "018beedc92352a1ec4327045f4e90cf47beb8f58e5e8525da8521785d421b5b9",
+      "dependencies": []
+    },
+    "REM-T01": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 334,
+      "source_card_sha256": "e43676350d83cedf36f43356aefa7a3cac239f7b2df0c11be0cc2cd0f8d00ca5",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "REM-T02": {
+      "section": 3,
+      "section_file": "03-database-migrations-and-contracts.md",
+      "source_line": 375,
+      "source_card_sha256": "9f504db413bf763cbde9633e09b4d33950c08d91097455b52ccac383bfa541c0",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "REM-T03": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 417,
+      "source_card_sha256": "64b04a1ec877126ce1c7ffdb4e021adb8391a241ccfb972316812543d3dc037d",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "REM-T04": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 458,
+      "source_card_sha256": "d81b0119f176a84890fbd551a3cde3e1fff50acc97043849d304596c103f1fb7",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "REM-T05": {
+      "section": 6,
+      "section_file": "06-data-provenance-and-demo-policy.md",
+      "source_line": 500,
+      "source_card_sha256": "b0c70a530e2eea4799efd3d2a22ecf684a08def4f4d1e5edc72ac5af4355a30f",
+      "dependencies": [
+        "REM-T04",
+        "SAL-PARITY",
+        "SAL-D1"
+      ]
+    },
+    "REM-T06": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 561,
+      "source_card_sha256": "c6232c717d3eba1f62d695a0bddee38874213d91573fd5922ca89279e6ce27be",
+      "dependencies": [
+        "REM-T05"
+      ]
+    },
+    "REM-T07": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 602,
+      "source_card_sha256": "8b3543c298d04b0dd6e275f7915c697eab3ff9104f322d08ce33e5ad6a5089ff",
+      "dependencies": [
+        "REM-T02",
+        "REM-T03"
+      ]
+    },
+    "REM-T08": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 643,
+      "source_card_sha256": "f08937dc827ab776ed778c782b67dbc88911b62dcc4a38a9d37b205b5f40b4e6",
+      "dependencies": [
+        "REM-T07"
+      ]
+    },
+    "REM-T09": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 684,
+      "source_card_sha256": "46e859c46508794e370775b29a6b85329ee4c052ef46cb757161295dfdc0a696",
+      "dependencies": [
+        "REM-T08"
+      ]
+    },
+    "REM-T10": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 725,
+      "source_card_sha256": "53ffd6723a62ca8abb258398f615ed7f791876bf4751c639e97c33befa04912b",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "REM-T11": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 767,
+      "source_card_sha256": "c574f95b65df5ad425912d2d7a40442119cda1d094b67c098d68fa9055f6fe54",
+      "dependencies": [
+        "REM-T06",
+        "REM-T07"
+      ]
+    },
+    "REM-T12": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 808,
+      "source_card_sha256": "0b321dd71679a5d293498713f00869731c2191a9d7a5da58848aafcf22dd9e47",
+      "dependencies": [
+        "REM-T02",
+        "REM-T07"
+      ]
+    },
+    "REM-T13": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 849,
+      "source_card_sha256": "a56c31503299b1b1fd35af342c24a7eb70a699fca3ccccc46875bf40a02bde33",
+      "dependencies": [
+        "REM-T06"
+      ]
+    },
+    "REM-T14": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 890,
+      "source_card_sha256": "0c204fcc792aa470a0c580dd69acb58fb4dcf91db2eac53a76d7e9ed59f6a3fc",
+      "dependencies": [
+        "REM-T06"
+      ]
+    },
+    "REM-T15": {
+      "section": 3,
+      "section_file": "03-database-migrations-and-contracts.md",
+      "source_line": 931,
+      "source_card_sha256": "035b2114d1a262c72fce1e4c84557b0a5d8cb68d9b110a1dd4e31591ae347b40",
+      "dependencies": [
+        "REM-T02",
+        "REM-T07"
+      ]
+    },
+    "REM-T16": {
+      "section": 3,
+      "section_file": "03-database-migrations-and-contracts.md",
+      "source_line": 972,
+      "source_card_sha256": "d2e1cb3a353238174dbe890c05d0308d81d5576e3fbd6d1a3e8893384f651759",
+      "dependencies": [
+        "REM-T07"
+      ]
+    },
+    "REM-T17": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 1013,
+      "source_card_sha256": "80b2fc6ae7e2aed06480fcd58c11a099d7c24787883edbf466b049a382161eba",
+      "dependencies": [
+        "REM-T07"
+      ]
+    },
+    "REM-T18": {
+      "section": 6,
+      "section_file": "06-data-provenance-and-demo-policy.md",
+      "source_line": 1054,
+      "source_card_sha256": "33bad07e91f365b051456989faab62fbf33c81ec03326fff192b69f49f264046",
+      "dependencies": [
+        "REM-T06",
+        "REM-T14"
+      ]
+    },
+    "REM-T19": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 1095,
+      "source_card_sha256": "6ae92356012319f17a39cdda6fbe7c308dcd502a6521595bf70abe70b28e2213",
+      "dependencies": [
+        "REM-T01",
+        "REM-T15",
+        "REM-T16",
+        "REM-T17",
+        "REM-T18"
+      ]
+    },
+    "REM-T20": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 1136,
+      "source_card_sha256": "66c77b8e762abe01995bab72ad7a020a0b1ca916017e8a1877aa42ecaecb3d0b",
+      "dependencies": [
+        "REM-T08",
+        "REM-T09",
+        "REM-T11",
+        "REM-T12",
+        "REM-T13",
+        "REM-T14",
+        "QA-001",
+        "QA-002",
+        "QA-003",
+        "QA-004",
+        "QA-005",
+        "QA-006"
+      ]
+    },
+    "REM-T21": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 1178,
+      "source_card_sha256": "d96b5d5ecc949f9597855634967ab3fbde01f4d3a62a5d6917668238755aedad",
+      "dependencies": [
+        "REM-T02",
+        "REM-T06",
+        "REM-T07"
+      ]
+    },
+    "REM-T22": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 1219,
+      "source_card_sha256": "5f43fc6efac213779b1955cea379dd8871d63b2a0ea57ecab3a29a6ff378d9d3",
+      "dependencies": [
+        "REM-T19"
+      ]
+    },
+    "REM-T23": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 1260,
+      "source_card_sha256": "bf55649137d1840d11fa63965527b83f02789a8b38c0f7386ed6d8c799ea1796",
+      "dependencies": [
+        "REM-T15",
+        "REM-T16",
+        "REM-T17",
+        "REM-T08",
+        "REM-T09",
+        "REM-T11",
+        "REM-T12"
+      ]
+    },
+    "REM-T24": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 1301,
+      "source_card_sha256": "9639cfa55bbb0ab2933a98c871a0dc5263c510b613e164d3ccabb5b1075a67ec",
+      "dependencies": [
+        "REM-T03",
+        "REM-T04"
+      ]
+    },
+    "REM-T25": {
+      "section": 1,
+      "section_file": "01-repository-baseline-and-recovery.md",
+      "source_line": 1342,
+      "source_card_sha256": "cf4526771e781aba8d3f06219f6cc347e8d7b00b1195063138dd7a86bbc7123f",
+      "dependencies": [
+        "REM-T00",
+        "REM-T01",
+        "REM-T19"
+      ]
+    },
+    "REM-T26": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 1383,
+      "source_card_sha256": "190e8177708c18e2a51846c4c8db9f4ccb081b9b3d8a4d1db57107e31e3bf803",
+      "dependencies": [
+        "REM-T25"
+      ]
+    },
+    "SET-001": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1428,
+      "source_card_sha256": "e2fe90c4fe8ae783adb7ff7276791acdf1d3cb2b54e31e1fe26a1291dd6f49c8",
+      "dependencies": []
+    },
+    "SET-002": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1442,
+      "source_card_sha256": "4d20eb095ecd686ae690b49e17aa0619fd9bff513fe73f30116916d8245cfb39",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "SET-003": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1456,
+      "source_card_sha256": "8b16415ec5965726757c227ace93a819340ccd7345c8baf582959d1398975f5c",
+      "dependencies": [
+        "SET-004",
+        "REM-T00"
+      ]
+    },
+    "SET-004": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1470,
+      "source_card_sha256": "07b3b26da514a75dca8364006df8c63327090d58a5ab08e3f429e1b41865031d",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "SET-006": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1484,
+      "source_card_sha256": "90a75798e4542ac8f3663dcfd54d6b3c659515695ba4278de91d3a105bac6715",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00"
+      ]
+    },
+    "SET-007": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1498,
+      "source_card_sha256": "aebc6af915b7d5c5ffa7fd44dc8d79ee715dfb10a798c32239c80df027ad978b",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "SET-010": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1512,
+      "source_card_sha256": "31e73e5ff63cf9c030d7876cc8af3d8209b1a2c0cb00b40d61792563a9b5875e",
+      "dependencies": [
+        "SET-004",
+        "REM-T00"
+      ]
+    },
+    "FIX-001": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1526,
+      "source_card_sha256": "cbe9ef41a3d7df77864d92f37902caa8290fa0e55b3fbf16bcd12053c4ce0962",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "FIX-002": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1540,
+      "source_card_sha256": "f824549ee150d18849aa0b24a146424b434815c0c32298fcf5a909f061dce601",
+      "dependencies": [
+        "SET-006",
+        "REM-T02",
+        "REM-T03",
+        "REM-T07",
+        "REM-T00"
+      ]
+    },
+    "FIX-003": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1554,
+      "source_card_sha256": "f8ff5566b46f462c545396ce816f42745e8abe3f6d2c5680d80fe61157bae68c",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "FIX-004": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1568,
+      "source_card_sha256": "3cefef6e087b5aef8eca517b07c120b7e2d464e65f96917e942b1efbe24e1b72",
+      "dependencies": [
+        "SET-006",
+        "REM-T02",
+        "REM-T03",
+        "REM-T07",
+        "REM-T00"
+      ]
+    },
+    "FIX-005": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1582,
+      "source_card_sha256": "dadd10ac28a16304f79a46754c4c1f92aabfb48c92ccda46490fed0bed625031",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "FIX-006": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1596,
+      "source_card_sha256": "64651711978c47f8835245a4a0a021b312781f2579ac1cab9fd2803f2ea8675a",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "FIX-007": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1610,
+      "source_card_sha256": "dd83fc088a64edeb6bf7a43c1ca64d36f4fb58b600c8b54e82909114d27e1065",
+      "dependencies": [
+        "SET-006",
+        "REM-T02",
+        "REM-T03",
+        "REM-T07",
+        "REM-T00"
+      ]
+    },
+    "FIX-008": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1624,
+      "source_card_sha256": "550be05fd2efafe51d00e8a57392aa63b0d97016c196fc6f67fbaed44d3652a7",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "FIX-009": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1638,
+      "source_card_sha256": "47998464f5cd077e6ab897af443a5ba614fe6c5cfa6510147245fa50d3c74f6e",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "FIX-010": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1652,
+      "source_card_sha256": "523227963f8a67a3c19d7feb4da2ce4b23b83a58a2cfafd2be059ef33f422c29",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "FIX-011": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1666,
+      "source_card_sha256": "ad95f4150987a0f1559fe19ed1ba49980d2f26fddff1e01e451f119d56028663",
+      "dependencies": [
+        "SET-006",
+        "REM-T02",
+        "REM-T03",
+        "REM-T07",
+        "REM-T00"
+      ]
+    },
+    "FIX-012": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1680,
+      "source_card_sha256": "d4499ae85d53bac0303acb272b88e3024331277ac679fa16355861f86c39eb5e",
+      "dependencies": [
+        "SET-006",
+        "REM-T02",
+        "REM-T03",
+        "REM-T07",
+        "REM-T00"
+      ]
+    },
+    "FIX-013": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 1694,
+      "source_card_sha256": "c49096d5f5cfa43741e50ae09500962029a882ca61a59c398b779ecb6b578089",
+      "dependencies": [
+        "SET-006",
+        "REM-T02",
+        "REM-T03",
+        "REM-T07",
+        "REM-T00"
+      ]
+    },
+    "FIX-014": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1708,
+      "source_card_sha256": "70df0439e03624a8e163f3c369b007d41bcd6f010f102f9ee61b80f35f6a77d6",
+      "dependencies": [
+        "SET-006",
+        "REM-T00"
+      ]
+    },
+    "BOARD-076": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1722,
+      "source_card_sha256": "df4fc8845bd9b5d0dae23006301fa1f61b2f0590c58a573a95d51cecb22c2d57",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "FIX-001",
+        "FIX-002",
+        "FIX-003",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-077": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 1738,
+      "source_card_sha256": "d1dbac981698e4010fef800a35d3d74795ce8e37d5b81b85b921efaa0628c36d",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-004": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1754,
+      "source_card_sha256": "5f375c55dd073f40b0029b1a0ce2b1152269bb0e4eda908d297f29d90fabe2e1",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-005": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1770,
+      "source_card_sha256": "38fd5d63be13be01e62540ea72599b681adeb6b7ebdf61a1e290bbd8e5b03183",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "FIX-004",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-006": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1786,
+      "source_card_sha256": "e33547123e6c798186be6434b7df6fea551c4d43d58496774ec8b87c57e6ab14",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "FIX-006",
+        "FIX-007",
+        "FIX-009",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-007": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1802,
+      "source_card_sha256": "eff46b873eac42f9d58f889430e512e434a85e32d5ce829e0e2fca3243d43746",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-008": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1818,
+      "source_card_sha256": "1851937c60da1c1bfb65c30bbf37cd163130d55aa3782109075be54a3819b44b",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "FIX-008",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-009": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1834,
+      "source_card_sha256": "c80ccbae8f3a1c6b7ef86e94d781b7bce9f9c03d7965256291ec5c3ab6934389",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-010": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1850,
+      "source_card_sha256": "b63c36c8a8aafdc852d10fda0c60c1f8d4531b267c93bfd29161a0c0ec51e37d",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "FIX-010",
+        "FIX-011",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-015": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1866,
+      "source_card_sha256": "725fa64848109e6c6dfedc6472d2c22671285d332f2ce6e618fb6c9f34b20a66",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-040": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 1882,
+      "source_card_sha256": "c36c228920d5163e8a2610225ee142c0c4909eb0a95d0ddcb607bbd6451c3c33",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "SET-003",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-041": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 1898,
+      "source_card_sha256": "253734ec7285766f003aee43029b92e5993974aaf0211ecef8efad4c1720cbb3",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "SET-003",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-042": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1914,
+      "source_card_sha256": "e9a3113853c07b543a4b04b6d4738f66b3de9114e5d51477f77efc2161fa170f",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-045": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1930,
+      "source_card_sha256": "e59ff3239975c9dc4a34558eadc4144f9b151086446462c347243b55d43e284c",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-049": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1946,
+      "source_card_sha256": "1ce4548c34f43bc8d77797cba61dca344b7ef73b163e39150b688147fffc1500",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-066": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 1962,
+      "source_card_sha256": "3b5d92c170321e531c706e4fc82b55658920d0c2d2f9a495fbf3f98d8879803f",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-016": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 1978,
+      "source_card_sha256": "67cb318310d44334386dd987878910e138b812d04b56696b15696ed7e620fd68",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-017": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 1994,
+      "source_card_sha256": "4ca011747dcd483b3f41287a68c1768367da79f127260da6478f1b3ee806d83c",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-018": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 2010,
+      "source_card_sha256": "f57b8f4d19ddf55aa1af0b71d85b44a78e6e39c69e6f34c8950c3439164446c6",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-019": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 2026,
+      "source_card_sha256": "3b78d5961633b5f294b3f934a60d6398e97b894f47dc474b18a86cb45e773382",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-020": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 2042,
+      "source_card_sha256": "f443b4b97b3cc42b52e9ae33a890bb9dc15cb2f2c8bd53417489fee6b3c41ff6",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-051": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 2058,
+      "source_card_sha256": "0f3b11e40657812e93357eeef64c2d7ad25b53fe721e0cf095a4458f17dffdfd",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-069": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 2074,
+      "source_card_sha256": "09a7075a334d6e00107a85b88deed4d1ea8a51cc2fae26144e89bf5ff897155a",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-070": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 2090,
+      "source_card_sha256": "d04ba912df982c049beb1d978d1fab09fb076905d815f59ce7c3c2f34c12b914",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-021": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2106,
+      "source_card_sha256": "ae3db0d651c6aaab713bc1668cdaa9e28f1f235493ad46e2ef8cba7c1c546f6f",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-022": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2122,
+      "source_card_sha256": "933a5f24a733c2f3a9ce6ae67c7c04b1b9a8b99b9f4aea9cd8146ba3e8491751",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-023": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2138,
+      "source_card_sha256": "7fac79a6f9b21c01f2881014e8935f078d92eeda13be1c5e62447e422269fc4c",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-024": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2154,
+      "source_card_sha256": "22cb2aecced7b8c453b632a43e89ada9b4e1bae7925334950766cc188e0bc274",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-025": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2170,
+      "source_card_sha256": "74eeb08f43e8f522647eb80a695f8bf797cd99dc3d2ae6c774dcfdaeb60e4e0e",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-046": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2186,
+      "source_card_sha256": "ee9544e29e466b31803bbb9a1c6b1e58930f751224d83cf4999bcc87c96551ca",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-047": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2202,
+      "source_card_sha256": "e3bcfbd7cf47c0c5725386d13b1ec7e6841d22e4ae274507d2fffa47d76a9426",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-052": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2218,
+      "source_card_sha256": "7cdcac4793b63289c1d4a5fd54f40888b5f63d2846eb1bca7770d073a18cc99a",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-053": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2234,
+      "source_card_sha256": "23fa5bb48e53c4a8ac0e3ec6c6542d7c86c0e284cf3823e5da55f6f80e5ec617",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-071": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2250,
+      "source_card_sha256": "df90018aa1d3328e1f79b20f8ec5905fb186c75591ba82fdafe66f59d3aa231d",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-001": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2266,
+      "source_card_sha256": "7c10de571282ad9208f938cba1bfe2005719e33dc2533191cc16195d9ca0cf32",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-002": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2282,
+      "source_card_sha256": "a6394479d0a329f8af5d1431a1414282c1b21fc2d5e288b4f73c1c6bf4876fea",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-003": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2298,
+      "source_card_sha256": "bd5e443b8962bed07dbd07481e8b85b0beaf4f1b8c0438f08a6a134cfedd80ef",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "FIX-013",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-011": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2314,
+      "source_card_sha256": "35fb5683a8b13ba22741cb4c977dbe4e5686b10ab8869398ac37d6c8d07a555a",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-012": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2330,
+      "source_card_sha256": "f1cf46ae4e0f231c478f8e193430bf05303e2704638284f9d5e7cdce29f621e9",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-013": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2346,
+      "source_card_sha256": "c4f50a9959cba3046b5f8a25255adea0d3677ddc8c9c7de0e238bd5ba2676fde",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-014": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2362,
+      "source_card_sha256": "6672e8fd16d7e2da00efcfc2bf3938d21cdcf2f6586bcdb7db522cde34f2b6d9",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-026": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2378,
+      "source_card_sha256": "d270644489428bf830d57e81e1697876e9fdd9c39905c9aa77ab17fb6ae0a13c",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-027": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2394,
+      "source_card_sha256": "697e77e239eed49bffb595c084efe1bd3867b91fa8b17d2057d0722ea7fd7b16",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-028": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 2410,
+      "source_card_sha256": "7e3d0d0752b126627b69fa16962f1c797cf05f2d2586277bbdea2aec0bbbec57",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-029": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2426,
+      "source_card_sha256": "720ccc200da4830e302a2999d6e14acb6299ad032277764504e39e3506f14f24",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-030": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2442,
+      "source_card_sha256": "42769f573249847bf93d6af73c8d485dfd5253315567c1a15ecc27aac1fcd018",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-031": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 2458,
+      "source_card_sha256": "72c269094cf6995362809ca4deec3556f35085d55e2cf52affa4b50950a7de39",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-032": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 2474,
+      "source_card_sha256": "dee084f86f893d819c2f68f2ee7478f919a0e11398c7b053123f0cd8c723a061",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-033": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 2490,
+      "source_card_sha256": "17fa164772cf2aa2ae6933e446576f4e3b25e46239de7f10af7509ce24db110d",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-034": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 2506,
+      "source_card_sha256": "c3d066f906a7af9f747809a8ebc796c279eb8306a4f17737143c6b8172b20d2b",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-035": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 2522,
+      "source_card_sha256": "1c01188186bce8a829fb0c558e0fffbe2172a28a01448521fd8f39a6c921e0a7",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-036": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 2538,
+      "source_card_sha256": "2cf1f143a40004535b8bf664e4fe66ae20b6f8b980cbe2c59b98fc3c03eb1c9c",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-037": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2554,
+      "source_card_sha256": "6f7da492bee54bf35128a368bce1d245f335fb7fa116c7d8749c965939846142",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-038": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 2570,
+      "source_card_sha256": "10ce7e3a0545850f39d20ae4971bc972a26056fcf12711fe9f3f496476039447",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "FIX-012",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-039": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 2586,
+      "source_card_sha256": "a7631c890da8456b9af2027e903bef48c3808b4c4fb7594ca3974bc6d4d2e67d",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-043": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 2602,
+      "source_card_sha256": "72236f7617d547199927e0817a2864201cfa1676675f7213e2ec85b1b166d375",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-044": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 2618,
+      "source_card_sha256": "ca1608ea599f22fe99082b648856c52c381108932135edc667dd725ce04a2d32",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-048": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2634,
+      "source_card_sha256": "9aa14a1d475320db3e3785d2a2d9b01ecd04078726699a8cb4e830082b1e07b5",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-050": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 2650,
+      "source_card_sha256": "a55effac0147fcd929f2dbf00695664b2980738a6b1a8d52777c50b5610c1209",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-054": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2666,
+      "source_card_sha256": "bea90d93a6289c99931f0c71e9e4fdf18bf81c121c5c392ed27e513e440c6d2c",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-055": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2682,
+      "source_card_sha256": "40ef757ee0616327896973e7b4e4a61d210f04792f8b834b93592f3d3b120634",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-056": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2698,
+      "source_card_sha256": "f5e7886065214a87a67c7db7ffa38643c646e541fd7430c23fb6fcab9e2f4fb6",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-057": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2714,
+      "source_card_sha256": "07212e0f4bd7178b97f915a1488f6b97f1927937defb194e5b1482645e3d222a",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-058": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2730,
+      "source_card_sha256": "540726fb62c824973672300ba7983579070c717e606c1efa51a1696c78f843de",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-059": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2746,
+      "source_card_sha256": "6ebfd2faf1b4fd00eff454e2e2872a5820e6bc7473e9d1b9ddf1321cef520b29",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-060": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2762,
+      "source_card_sha256": "177486c7285f6b41290196822d1e50168ed13b45d0895d410ff6abe50e1f36f6",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-061": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 2778,
+      "source_card_sha256": "e08717c96d94e3c67f5b80fdf875b63553f70450851dc8830c93ebe135ced2a3",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-062": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 2794,
+      "source_card_sha256": "52f252dd818d93679675045892dbfeae790a1e97e103adb718f58ad22c2223fe",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-063": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 2810,
+      "source_card_sha256": "1c6cb44741b83d775dd8fcfdbf56ecb235b425b0f175f46e62849805d45dc090",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-064": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2826,
+      "source_card_sha256": "8285d0cb7bcad6e313cc1f0ee139f37d7995349d17c5785f9800b35c487c1e57",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-065": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 2842,
+      "source_card_sha256": "4943081fcc1480bf8d4dad48d7212d6ce008ea545417d972bd46ef7273bcc116",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-067": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 2858,
+      "source_card_sha256": "7d91cce3df5fc70ca75d49d7fa22e3adff444b2312023a6912e0dcf9449a83c6",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-068": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2874,
+      "source_card_sha256": "cf7b4180996ab78630401a1ef2a75111ac93e1e450889122cf93ae4a9615c2b8",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-072": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2890,
+      "source_card_sha256": "31e163442466f0c41bd984faf7d40f623bc0c4a91755b7263840e5dd94d41b9e",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-073": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2906,
+      "source_card_sha256": "9401e21f86aa3eace56431fee98ade2bc7e88bd899991255acbebf6d30fdfa22",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-074": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 2922,
+      "source_card_sha256": "134b0e997b88108ea5cde02bf570e36b6702cc924dc771f054069b4e9675b344",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "BOARD-075": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2938,
+      "source_card_sha256": "1066f3025abf1fcfc9faabf470ddf1c24719cce5c42a19f9532b9c9aaed87293",
+      "dependencies": [
+        "SET-001",
+        "SET-002",
+        "SET-004",
+        "REM-T00",
+        "SET-006",
+        "SET-007",
+        "SET-010",
+        "FIX-014",
+        "BOARD-076",
+        "BOARD-077",
+        "FIX-005",
+        "REM-T04",
+        "REM-T05",
+        "REM-T13",
+        "REM-T14"
+      ]
+    },
+    "LIVE-D01": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2954,
+      "source_card_sha256": "63ff5ff5c058d91ec42578af4d0a5a5a65ad62eca3b769ef5d3cdf7212c372d5",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18",
+        "SAL-PARITY",
+        "REM-T05"
+      ]
+    },
+    "LIVE-D02": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 2992,
+      "source_card_sha256": "5fe8d87041bca3b17f1f832453a7ac301fe00bf2b417c7ee47882c1a9600062f",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "LIVE-D03": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3013,
+      "source_card_sha256": "8d198d1b81b5cb42336b4ca1c52955e0a29a128a0ae83582f6a0dc7009fe83e8",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "LIVE-D04": {
+      "section": 6,
+      "section_file": "06-data-provenance-and-demo-policy.md",
+      "source_line": 3032,
+      "source_card_sha256": "f9a86988af08a582f717ce4cbd9a36cd14eb6ed2ac3725052e54def846017285",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "LIVE-D05": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3053,
+      "source_card_sha256": "34b7a05800ba7230b9cd5282da95c51bbbb705f488ad537dfedd7219361a7a70",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18",
+        "SAL-PARITY",
+        "REM-T05",
+        "SAL-D3"
+      ]
+    },
+    "LIVE-D06": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3093,
+      "source_card_sha256": "0f182aaf44c994052907c9601291adbc6fec8b9e3ae235c13c71a910fea26283",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "LIVE-D07": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 3111,
+      "source_card_sha256": "634a34508e891acb1ffa9de0e708261380a76c66f550c6045d231ff89266339c",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "LIVE-D08": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 3131,
+      "source_card_sha256": "488b1d2e17a6ec7c7e8f3210ca4c2dc3aca1dc0aecac7c1f425c8c3c52c5c2df",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18",
+        "REM-T13"
+      ]
+    },
+    "LIVE-D09": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 3152,
+      "source_card_sha256": "ff3a683c4102987c95a58b06146bc6be3f66822e4480372cf3fe6308b03a3eba",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "LIVE-D10": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 3170,
+      "source_card_sha256": "a77f2647bd6fcd1dc53d80b9960b1132f5f76f04e76280eff4966fc88f785cbf",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "LIVE-D11": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3188,
+      "source_card_sha256": "84e2f260cfe19da0d0a0fd0d23b986782391b1a92417e187b75f614d6727b3bc",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "API-001": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3208,
+      "source_card_sha256": "2fff892fbe9e1d1b72f99ee49abaff143c71bf5aeb544c62d5b275f941361480",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-002": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 3224,
+      "source_card_sha256": "d7abf1cafeab334bd919e1efc0636c66337efd554494b7356766a5f91a7f81cb",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-003": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 3240,
+      "source_card_sha256": "07090f93038b708ad56ba06a41b59c668c6711da3026f1c8e932959904462b63",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-004": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 3256,
+      "source_card_sha256": "b8b3d6310b56f2e99d8240532e3366bc630ff8103c27e8dae04503971662b17c",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-005": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 3272,
+      "source_card_sha256": "8d2d2613a2a9b90049ceeb564ed80efb07757362e0d57f29d6202105fd9b29e1",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18",
+        "SAL-PARITY",
+        "SAL-D1"
+      ]
+    },
+    "API-006": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 3317,
+      "source_card_sha256": "d29c9f3d620e28945483786a11af5c757f2b138b36c9c6aea251c44b4f1ae72c",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-007": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 3333,
+      "source_card_sha256": "f1ae8368927ce90a227c27f5ac150606f652575d3c985acdea5f9973e42d44ba",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-008": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3349,
+      "source_card_sha256": "c12109e26ec9e8bd06f34ea9b261f80704acfc2d4b9a993fda6df6a3cd900b91",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-009": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 3365,
+      "source_card_sha256": "a7988579239ab0ea314ed3eed1eba94349e6f3404666ccf58efb8a4d550e48ac",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-010": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 3381,
+      "source_card_sha256": "9aa92f038fe0fa8ade2bb2a947fb576ebacffc48f89f067d9ce1c29c8deb4ff3",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-011": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3397,
+      "source_card_sha256": "c04b1c31b3fb7c0165890234b5b665dc39aa2c0bfa2e852d4ba7c00e76782f53",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-012": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3413,
+      "source_card_sha256": "c2eeb5cfd4dfbcb3bbdcb910e9bc28fd65260dbc0b22f0923de54562399a9c3d",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-013": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3429,
+      "source_card_sha256": "06618d9f7944d25932624b301f9c723a62926963ff06504b5a787cb67c502ee5",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-014": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3445,
+      "source_card_sha256": "330b1f78a2518ad82eb002860a79a126f2afb64fd8c96b5ee0785c3ebcb579c9",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-015": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3461,
+      "source_card_sha256": "2c065a31ffb00b17a7f2484b14ac47d1245edab6b7e4bb2662a13331902a7b16",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-016": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3477,
+      "source_card_sha256": "e0550737d7ba194673857ce8d595b68fc93e8ead6e7a691f809d16e393a1369a",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-017": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3493,
+      "source_card_sha256": "c5a7388bd7d665d576f5f754f4b2d8ec9948c35c84a546646899e1c2e437b3b1",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-018": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3509,
+      "source_card_sha256": "7e9299367448f2b40ebc115d589127d615300e8f461467051db33446c9a7c4c1",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-019": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3525,
+      "source_card_sha256": "6387baaec4a070ab31f5274c4505f5e928fabdd2f0fd823ae8aade08051f2cb7",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-020": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3541,
+      "source_card_sha256": "e698cd4523f8e7d79916418ecb9495ff720e90fe4eab1892f1432644665bf6e4",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-021": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 3557,
+      "source_card_sha256": "f7aedf41c3e88b95948063460531cbd9af536f5e75488d88bcab05e150be5b05",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-022": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3573,
+      "source_card_sha256": "d24b150f5970b675830f5c9324507dd4bbc90ec4c0495facb5cd99a7f83dc47b",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-023": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3589,
+      "source_card_sha256": "b91ab3906a11e8d589688bb5c75d03380ced11e317108aca8613f8d96798397d",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-024": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3605,
+      "source_card_sha256": "09edc0c8b83be86666344bf3a8ec58d2c88698b67e5efe158d83f080205a9ace",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-025": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 3621,
+      "source_card_sha256": "603da8aa245c83b5a1c32e66e56b9b8920eb2b3e60753417a64e5f8d679507f8",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-026": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 3637,
+      "source_card_sha256": "0addfdd3f1ea8260c0ca9d603ee8a17d63a58049725911108362d162ffc4f714",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-027": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3653,
+      "source_card_sha256": "a91bf2bb218b6542c9182a84eb3b28bb4ad5c1957edf2c08cd94f983c8cb9a72",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-028": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 3669,
+      "source_card_sha256": "d6ce47882b7728fe71c19112500e120f65ce4db29c4529f64c6bb36b2476b13a",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-029": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 3685,
+      "source_card_sha256": "13ebd3a6b47728cb2c2d7e4487d13b473439e160351d7e6012d4b3a8cedafe7d",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-030": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 3701,
+      "source_card_sha256": "9f6fa3b739b861b100a43e74b842d5d03128f627f8da7e2062d03c39d0f6b193",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-031": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 3717,
+      "source_card_sha256": "7e2674979849b5d6577d5c06913d6ce1dcbb0fa305c94fe88e91cc9467474a6d",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-032": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3733,
+      "source_card_sha256": "41db1e86f0afca024303887167c00dd409bdb767971600943eaeb757fd8a6bc8",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-033": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3749,
+      "source_card_sha256": "98670bd8dfd4261800a7ab8e93486156e0a31c77d3951b38d64472d6f8a1dffc",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-034": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3765,
+      "source_card_sha256": "4ff1dd1ef74597a27996f0905156ad0b1a1d9e6dbb5965c9529de80b51011077",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-035": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3781,
+      "source_card_sha256": "847d41db116caa79f1c818a8e0149a679d68fcb1e46a3a738ac198a2155fe38c",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-036": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3797,
+      "source_card_sha256": "ef6f9db74a1c02d9b9ebd22756101ad00a65008185ed893e4a1dd91941e0d6df",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-037": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3813,
+      "source_card_sha256": "6d9408323f918f23a78fff357d8c3e225b735a69d91198ed838faa20a59fa613",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-038": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3829,
+      "source_card_sha256": "870e1e68b4b3832066473a1d56082aa65e9fa35e6effafaefb29b7c78b1cd26c",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-039": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3845,
+      "source_card_sha256": "04f16f7a4921090eedde1d9ab282e2fd4995ceb052dfb3382f2c6d86b6f0c70b",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-040": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3861,
+      "source_card_sha256": "a5f5efe1e94d04773ed3afde7c896ba9bfc28f26c8ae49cac7679e604ec06970",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-041": {
+      "section": 9,
+      "section_file": "09-inventory-procurement-and-suppliers.md",
+      "source_line": 3877,
+      "source_card_sha256": "94ce7afd2ce4e44bf0e88b41f8fa60578b23bbba2bc42f57fbdca9175d54de32",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-042": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 3893,
+      "source_card_sha256": "d69ec456a9771f52c6feebd4bef883a0bd6d74b3ee4f53edb90cf1d6dcd7b62c",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-043": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 3909,
+      "source_card_sha256": "4d0c1de0ed3093151ddc7e5e11cbf8e290b48b7a9c53a5dfb30b20e411b5603e",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-044": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 3925,
+      "source_card_sha256": "a0d74299bbaf397029296a440c4f9866017169f82d706e07dddd99193a72af6e",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "API-045": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 3941,
+      "source_card_sha256": "876c29970ed1620359b16f1fe179c82245038e02d7fe2e881de0cff329788128",
+      "dependencies": [
+        "REM-T00",
+        "REM-T05",
+        "REM-T18"
+      ]
+    },
+    "QA-001": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 3957,
+      "source_card_sha256": "e6ed58cd4ba60a9401512336574da48c59730a77b754f3c051f80e023a85a389",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "QA-002": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 3971,
+      "source_card_sha256": "4f54870470dc6f0a2a98b7f442462a3a6f469db5d24fac2db4850e21a765a6f8",
+      "dependencies": [
+        "REM-T07",
+        "REM-T18"
+      ]
+    },
+    "QA-003": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 3985,
+      "source_card_sha256": "76ff2c0c552f96a07b1625b1201bdcbf0718872aca2f3df7af5d9a8d2b0478af",
+      "dependencies": [
+        "REM-T07",
+        "REM-T18"
+      ]
+    },
+    "QA-004": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 3999,
+      "source_card_sha256": "9197500f85bdce0331961f7bed66c0201a9080816ffc7775828a69d22911f147",
+      "dependencies": [
+        "REM-T07",
+        "REM-T18"
+      ]
+    },
+    "QA-005": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4013,
+      "source_card_sha256": "ee1d8c9e424946d91540bdb8fd504356bbd547d0b7d31650022d3a48812caaf0",
+      "dependencies": [
+        "REM-T07",
+        "REM-T18"
+      ]
+    },
+    "QA-006": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4027,
+      "source_card_sha256": "58a10224a4302031af5d8b65d8f9e2d60173e7f7c114692f3d41989003e44cb9",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "UNF-001": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4041,
+      "source_card_sha256": "a36a69cd6baa43d144a338ac7aca83ee2a4ed9342a3aa7982547a205be0b458d",
+      "dependencies": [
+        "REM-T21",
+        "REM-T22"
+      ]
+    },
+    "UNF-002": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4057,
+      "source_card_sha256": "9343b4e1ed608c0efa78d396c4fbdaf27aaaed3ff2e0e399332ba95f94639b30",
+      "dependencies": [
+        "REM-T00",
+        "REM-T01"
+      ]
+    },
+    "UNF-003": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4073,
+      "source_card_sha256": "d0352a1ad265e18601347afbf57504608823036106bf7f930543d85fdad2bdf1",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "UNF-004": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4089,
+      "source_card_sha256": "f638323cfefa1602f2641d4ce2b041bcebbb82c9f7e645c10cd64f36f7fe3904",
+      "dependencies": [
+        "REM-T00",
+        "REM-T18"
+      ]
+    },
+    "UNF-005": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4105,
+      "source_card_sha256": "6df1fe7a4101d6db54cb67cb5f7cd8456a5966e2395a7413e4b6afa0791df37c",
+      "dependencies": [
+        "REM-T00",
+        "REM-T02"
+      ]
+    },
+    "UNF-006": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4121,
+      "source_card_sha256": "fe133dca2bf18f7f0b0c1574b03f93462deefd65acc5e3c732092b1331fc7dbb",
+      "dependencies": [
+        "REM-T22"
+      ]
+    },
+    "UNF-007": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 4137,
+      "source_card_sha256": "350df90e27dc1607635d571effe7552edc80713803d1f2bc1c444ba5f2a1603e",
+      "dependencies": [
+        "REM-T00",
+        "REM-T07"
+      ]
+    },
+    "UNF-008": {
+      "section": 1,
+      "section_file": "01-repository-baseline-and-recovery.md",
+      "source_line": 4153,
+      "source_card_sha256": "1fddca9c70708d0bf5f0008340aacd09ba6c5d277f2075b196623fb895428696",
+      "dependencies": [
+        "REM-T00",
+        "REM-T10"
+      ]
+    },
+    "UNF-009": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4169,
+      "source_card_sha256": "8562720f236c879ec9a7b0c009c9c53df1ce71c0f4a4cf90eac84530af55b7e9",
+      "dependencies": [
+        "REM-T22"
+      ]
+    },
+    "UNF-010": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 4185,
+      "source_card_sha256": "3ab89b91b85534c2039ec20c1175ba3d3530339908f809e63dd33a01fccad1fd",
+      "dependencies": [
+        "REM-T18",
+        "REM-T17"
+      ]
+    },
+    "UNF-011": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 4201,
+      "source_card_sha256": "bb81c3a59bb4223722f49c8a5f565a2931b22bfc4b9124eb4a29fe0bdd8b0638",
+      "dependencies": [
+        "REM-T00",
+        "REM-T01"
+      ]
+    },
+    "UNF-012": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 4217,
+      "source_card_sha256": "ca30c62a509ddd80cab4990a89dd64c6741826429525166bea873d886b472451",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "UNF-013": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4233,
+      "source_card_sha256": "bd7f2e67e0cc46734e4b13f876eb60f3ab1402ceed775f44a2c8cfa084dbdcfb",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "UNF-014": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4249,
+      "source_card_sha256": "820be1dd95c01f43e14780aaeb7e3ab2ab1b8e0b8595b2aec8ff490e7fc70caa",
+      "dependencies": [
+        "REM-T21"
+      ]
+    },
+    "UNF-015": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4265,
+      "source_card_sha256": "ac7afe13d2a139b8c9031e264d63f9d77316e0fe2ee0b984383db0f3fe36d7bb",
+      "dependencies": [
+        "REM-T02",
+        "REM-T21"
+      ]
+    },
+    "UNF-016": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 4281,
+      "source_card_sha256": "612e38be5922cb92481252f312eefbd80b28e86b100789b435a403213ed5132a",
+      "dependencies": [
+        "REM-T01",
+        "REM-T04"
+      ]
+    },
+    "UNF-017": {
+      "section": 1,
+      "section_file": "01-repository-baseline-and-recovery.md",
+      "source_line": 4297,
+      "source_card_sha256": "b21743e1651d998b82ce5dc1e9556fc337bf5bd1be04c57487a27bfd4b20d227",
+      "dependencies": [
+        "REM-T00"
+      ]
+    },
+    "UNF-018": {
+      "section": 1,
+      "section_file": "01-repository-baseline-and-recovery.md",
+      "source_line": 4313,
+      "source_card_sha256": "310dce04c54eca8de72673ce1e0eb1ce771920de94362aa7122f1aaa550371a9",
+      "dependencies": [
+        "REM-T00",
+        "REM-T10",
+        "REM-T25"
+      ]
+    },
+    "UNF-019": {
+      "section": 3,
+      "section_file": "03-database-migrations-and-contracts.md",
+      "source_line": 4329,
+      "source_card_sha256": "a176cf0bf4faeb33aa5d6d0872276d7065b136f2efe3ae5251f0d139511624e1",
+      "dependencies": [
+        "REM-T02"
+      ]
+    },
+    "UNF-020": {
+      "section": 3,
+      "section_file": "03-database-migrations-and-contracts.md",
+      "source_line": 4345,
+      "source_card_sha256": "24cacd9230ecf73803966bb0be63063c059ea67f16c80ef83536b96165cab3f3",
+      "dependencies": [
+        "REM-T03",
+        "REM-T07"
+      ]
+    },
+    "UNF-021": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 4361,
+      "source_card_sha256": "5312d3899a33a5e97a6e315aaa5204258ec91d85e07718aadeb44ee7ec3ff66d",
+      "dependencies": [
+        "REM-T13"
+      ]
+    },
+    "UNF-022": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 4377,
+      "source_card_sha256": "7bdf57713bc804d5794f0b6ae62f8f66ff37eeae869378b2ba94f3fb5c4377e9",
+      "dependencies": [
+        "REM-T04",
+        "REM-T18"
+      ]
+    },
+    "UNF-023": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 4393,
+      "source_card_sha256": "a146df1d65733f0995c0d9a9b69930d69c3f7687d8034014fbd60b172664a0b3",
+      "dependencies": [
+        "REM-T04",
+        "REM-T06"
+      ]
+    },
+    "UNF-024": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 4409,
+      "source_card_sha256": "da624653f40984fda6c8258096e6b96ec7701c912a0401e6c6d4939688ff3892",
+      "dependencies": [
+        "REM-T04",
+        "REM-T14",
+        "REM-T18",
+        "SET-007"
+      ]
+    },
+    "UNF-025": {
+      "section": 1,
+      "section_file": "01-repository-baseline-and-recovery.md",
+      "source_line": 4425,
+      "source_card_sha256": "e8ae923a9ca2c20f07ded13b766f662905d8decb6334e3f47d2fe88cdd431dd2",
+      "dependencies": [
+        "REM-T00",
+        "REM-T25"
+      ]
+    },
+    "UNF-026": {
+      "section": 4,
+      "section_file": "04-security-permissions-and-isolation.md",
+      "source_line": 4441,
+      "source_card_sha256": "1c25c651b7f4f901257fc1811240b096c06fc5d71bd4ed5558090f6192ecd263",
+      "dependencies": [
+        "REM-T00",
+        "REM-T08"
+      ]
+    },
+    "UNF-027": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4457,
+      "source_card_sha256": "17e22bd8af2f410fc187b547b413024db6b9b8913fdc32aed8eb7cdaa8e639a2",
+      "dependencies": [
+        "REM-T19"
+      ]
+    },
+    "UNF-028": {
+      "section": 2,
+      "section_file": "02-engineering-ci-and-test-foundations.md",
+      "source_line": 4473,
+      "source_card_sha256": "36e79ac6da4e353c9cc6acd933f135ddfa1c14f33aa16cee00568b00f0d64686",
+      "dependencies": [
+        "REM-T06",
+        "REM-T13",
+        "REM-T20"
+      ]
+    },
+    "SAL-PARITY": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 4489,
+      "source_card_sha256": "7c91e89e8b645089edbbee49e23140381d537e79b2557a0fdc3b8b2272259af4",
+      "dependencies": [
+        "REM-T00",
+        "QA-006"
+      ]
+    },
+    "SAL-D1": {
+      "section": 6,
+      "section_file": "06-data-provenance-and-demo-policy.md",
+      "source_line": 4505,
+      "source_card_sha256": "c8074a105d978c0f98406eb2b1f5b0902c9a0eb75b5b1681083d5cbc86ce1eaa",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-D2": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 4521,
+      "source_card_sha256": "b1a35c0d94ae0d707b82e39f29d0b84ef1e4c0cc0b61860e125beb743e282cdd",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-D3": {
+      "section": 12,
+      "section_file": "12-ai-automation-and-integrations.md",
+      "source_line": 4537,
+      "source_card_sha256": "e54d9f0b059c7ea3892a15efcd3b0ac7554df1f70cc097031fdf1a44551170fd",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-D4": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4553,
+      "source_card_sha256": "dc15eb7d906dad5b2d439becf804d2a73f126b997adcd82c4476c8c1a11a5648",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-01": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 4569,
+      "source_card_sha256": "83dba6448453fd2bae1fafe49dec8c0efd6cbd529a65b1f08b90b4ea72328475",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D1"
+      ]
+    },
+    "SAL-02": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 4611,
+      "source_card_sha256": "dce3054e6477273c9acdd8ed02a01afcf0221519a00fcb3ae9d616805a5f6dd9",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D1"
+      ]
+    },
+    "SAL-03": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 4652,
+      "source_card_sha256": "c2386006277350cb6f7e3c85e2797f9bb5082dde1ed5f666fd18b9592ce3fc20",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D1"
+      ]
+    },
+    "SAL-05": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 4694,
+      "source_card_sha256": "d242a3e3a8351064536473ba0ebbf68d8229ebd95270d7c39a05812207e47ae7",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D1"
+      ]
+    },
+    "SAL-07": {
+      "section": 10,
+      "section_file": "10-finance-dashboards-and-reporting.md",
+      "source_line": 4732,
+      "source_card_sha256": "ab5352accb1161b23bd4068bc328e30f2b6aa275f0cf6d9c46f30b4a7c1ed190",
+      "dependencies": [
+        "SAL-PARITY",
+        "REM-T05"
+      ]
+    },
+    "SAL-08": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 4763,
+      "source_card_sha256": "18fcad5d49f3bc80be3d64936d015f37090e59c5eb034a1cdee3707a10b68e69",
+      "dependencies": [
+        "SAL-PARITY",
+        "REM-T05"
+      ]
+    },
+    "SAL-11": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 4794,
+      "source_card_sha256": "e033b0d2b682660e9950d067d9899dfe3abf6b286ef43ece8fe73055244a9261",
+      "dependencies": [
+        "SAL-PARITY",
+        "REM-T05",
+        "SAL-D2"
+      ]
+    },
+    "SAL-12": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 4825,
+      "source_card_sha256": "5a8cf31d4daf52b334c68be76af412b61d29938f9d53071a449c2f06a2dd9159",
+      "dependencies": [
+        "SAL-PARITY",
+        "REM-T05"
+      ]
+    },
+    "SAL-13": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4856,
+      "source_card_sha256": "fd4e2e9941425987bd33a1334f14e2056a23a2854c3f0e09380fcfbdb1c615e6",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D4"
+      ]
+    },
+    "SAL-14": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4887,
+      "source_card_sha256": "3f8b38cf5301a7dc88f4f3dbaa526d53f53cc49a8e7624f8be8bbffa21ac1107",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D4"
+      ]
+    },
+    "SAL-15": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4918,
+      "source_card_sha256": "76955632be7c5c24273a0e3e2410fed78a3f599b9c82e3e6457c8f57d601a5fe",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D4"
+      ]
+    },
+    "SAL-16": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 4949,
+      "source_card_sha256": "be499a97560f2e3bdf4d57ae01a08ee0e0a3240b7fc967fec3d66c7fcf19ee99",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-17": {
+      "section": 8,
+      "section_file": "08-customers-vehicles-and-crm.md",
+      "source_line": 4980,
+      "source_card_sha256": "6f15306e9d103cfaff819dc938a39066934b0d1b5b9348bc10d583a844df59a6",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-24": {
+      "section": 11,
+      "section_file": "11-administration-hr-and-templates.md",
+      "source_line": 5011,
+      "source_card_sha256": "53fab862eb31e6fb1091d8cae0786087b425b08f4b113edd58680ee0aa7c9630",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-18": {
+      "section": 5,
+      "section_file": "05-design-system-navigation-and-localization.md",
+      "source_line": 5042,
+      "source_card_sha256": "0d80404e179f5ca5ab975e70e7381a7e3c1fb0825a75ace063fc73294364edf4",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-19": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 5073,
+      "source_card_sha256": "61749ed053d34078054967540114fae01580d9c1c4784e1da956599ad249e3c7",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D4"
+      ]
+    },
+    "SAL-20": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 5104,
+      "source_card_sha256": "a60ce0cba7a4649861a2358ed1026a0a16b6a877bd66fe76d78a76aad609bd6d",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D4"
+      ]
+    },
+    "SAL-21": {
+      "section": 13,
+      "section_file": "13-public-content-legal-and-compliance.md",
+      "source_line": 5135,
+      "source_card_sha256": "3bf75fe37ac8d26a5ab0a650f4b2f3f75b10036aed646ac5507b5c3fb3e3d949",
+      "dependencies": [
+        "SAL-PARITY",
+        "SAL-D4"
+      ]
+    },
+    "SAL-22": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 5166,
+      "source_card_sha256": "a84e350a7129854627048c5163cac80bad411ef178193bb4a8da1fb7b2712cbf",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-23": {
+      "section": 7,
+      "section_file": "07-workshop-jobs-and-approvals.md",
+      "source_line": 5197,
+      "source_card_sha256": "689684edf5f66e6a5bc14000c5f96f4e38d8e083837d464ad2aa0b10066dfd23",
+      "dependencies": [
+        "SAL-PARITY"
+      ]
+    },
+    "SAL-REGRESSION": {
+      "section": 14,
+      "section_file": "14-qa-operations-documentation-and-release.md",
+      "source_line": 5230,
+      "source_card_sha256": "84d2461fc3e44d7802cb3e360a2aa2fcad0f4600b5d9ab9a5ef05935f5e131cc",
+      "dependencies": [
+        "SAL-01",
+        "SAL-02",
+        "SAL-03",
+        "API-005",
+        "SAL-05",
+        "REM-T05",
+        "SAL-07",
+        "SAL-08",
+        "LIVE-D01",
+        "LIVE-D05",
+        "SAL-11",
+        "SAL-12",
+        "SAL-13",
+        "SAL-14",
+        "SAL-15",
+        "SAL-16",
+        "SAL-17",
+        "SAL-24",
+        "SAL-18",
+        "SAL-19",
+        "SAL-20",
+        "SAL-21",
+        "SAL-22",
+        "SAL-23",
+        "REM-T07",
+        "REM-T20"
+      ]
+    }
+  }
+}
