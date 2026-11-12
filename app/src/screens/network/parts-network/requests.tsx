@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Form } from '@/components/ui/Form'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -15,7 +14,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { RepositoryError, useCollection, useDelete, useUpdate } from '@/data/useCollection'
 import { rowId } from '../../registry/writes'
-import { NetworkBadge, QuotationFormModal, RequestFields, useRequestForm, type NetworkRequest } from './bits'
+import { NetworkBadge, QuotationFormModal, type NetworkRequest } from './bits'
 import { useNetworkErrors } from './shared'
 
 // ── Dashboard ───────────────────────────────────────────────────────────────
@@ -377,63 +376,9 @@ export function PartsNetworkRequests() {
 }
 
 // ── Send a request ──────────────────────────────────────────────────────────
-export function PartsNetworkSendRequest() {
-  const { t } = usePreferences()
-  const { can } = useSession()
-  const navigate = useNavigate()
-  const toast = useToast()
-  /* Read through the seam in this screen's own body: the member picker needs the
-   * directory, and it is also what makes this screen data-backed rather than a
-   * form floating above nothing. */
-  const members = useCollection('partsNetworkMembers')
-  const mayCreate = can('network', 'c')
-
-  const { form } = useRequestForm({
-    onDone: (partName) => {
-      toast.show({ title: t('Request sent to the network'), description: partName })
-      navigate('/parts-network/requests')
-    },
-  })
-
-  if (members.isError) {
-    return <ErrorState description={members.error?.message} onRetry={() => void members.refetch()} />
-  }
-
-  return (
-    <>
-      <FeatureHeader
-        icon="Send"
-        title={t('Send Request')}
-        subtitle={t('Ask the network for a price on a part')}
-      />
-
-      <Section title={t('Part Details')}>
-        {mayCreate ? (
-          <Form form={form}>
-            <RequestFields members={members.data ?? []} />
-            <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={form.pending}>
-              {t('Send Request')}
-            </button>
-          </Form>
-        ) : (
-          <ReadOnlyNotice message={t('You may view network requests but not send one.')} />
-        )}
-      </Section>
-
-      <div className="flex justify-end gap-3">
-        <Button variant="outline" size="lg" onClick={() => navigate('/parts-network')}>
-          {t('Back')}
-        </Button>
-        {mayCreate ? (
-          <Button size="lg" onClick={() => form.submit()} disabled={form.pending}>
-            <Icon name="Send" size={16} />
-            {form.pending ? t('Sending...') : t('Send Request')}
-          </Button>
-        ) : null}
-      </div>
-    </>
-  )
-}
+/* Ported to the workshop-flow PartsRequest board in its own file; re-exported
+ * here so every existing import of it from this module keeps working. */
+export { PartsNetworkSendRequest } from './send-request'
 
 // ── Incoming requests ───────────────────────────────────────────────────────
 export function PartsNetworkIncoming() {

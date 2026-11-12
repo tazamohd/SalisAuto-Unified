@@ -37,7 +37,7 @@
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 5,
-    "productionReady": 27
+    "productionReady": 29
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [
@@ -5227,8 +5227,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Inventory.dc.html",
-      "designMobileSource": "project/Inventory.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Inventory.dc.html",
+      "designMobileSource": "project/workshop-flow/Inventory.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Spare-parts stock",
@@ -7947,15 +7947,15 @@
       "source": [
         "design"
       ],
-      "designSource": "project/PartsNetwork.Quotations.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/PartsQuotes.dc.html",
+      "designMobileSource": "project/workshop-flow/PartsQuotes.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -7966,6 +7966,7 @@
       "dataBacked": true,
       "dataSource": [
         "parts-network/quotations/:id/accept",
+        "partsNetworkMembers",
         "partsNetworkQuotations",
         "partsNetworkRequests"
       ],
@@ -7992,7 +7993,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -8094,15 +8095,15 @@
       "source": [
         "design"
       ],
-      "designSource": "project/PartsNetwork.SendRequest.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/PartsRequest.dc.html",
+      "designMobileSource": "project/workshop-flow/PartsRequest.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -8112,6 +8113,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "parts",
         "partsNetworkMembers"
       ],
       "crud": {
@@ -8137,7 +8139,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

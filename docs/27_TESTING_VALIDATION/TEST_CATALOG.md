@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-12
 
-778 spec files containing 8048 test cases.
+783 spec files containing 8094 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 586 | 5885 | Handler behaviour, repository seam, presentation |
-| E2E | 82 | 616 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 587 | 5895 | Handler behaviour, repository seam, presentation |
+| E2E | 84 | 633 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 43 | 491 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 24 | 320 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 21 | 389 | The shared rule functions both sides depend on |
 | SECURITY | 17 | 327 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 4 | 21 | Axe sweeps, ratcheted per route and viewport |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 321 | 4305 |
-| app | 362 | 3041 |
-| browser | 95 | 702 |
+| app | 364 | 3061 |
+| browser | 98 | 728 |
 
 ## Suites
 
@@ -106,11 +106,14 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/FleetInvoice.spec.ts` | FINANCIAL_INTEGRITY | 8 | owner |
 | `app/e2e/quadrants/FleetPlan.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/Inspection.spec.ts` | E2E | 13 | owner |
+| `app/e2e/quadrants/Inventory.spec.ts` | INVENTORY_INTEGRITY | 9 | owner |
 | `app/e2e/quadrants/JobCardDetail.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/JobCards.spec.ts` | E2E | 10 | owner |
 | `app/e2e/quadrants/LeaveRequests.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/Main.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/NewCustomer.spec.ts` | E2E | 10 | frontdesk |
+| `app/e2e/quadrants/PartsQuotes.spec.ts` | E2E | 8 | owner |
+| `app/e2e/quadrants/PartsRequest.spec.ts` | E2E | 9 | procurement |
 | `app/e2e/quadrants/PayrollPrep.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/ProfitLoss.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/QualityCheck.spec.ts` | E2E | 9 | owner |
@@ -256,7 +259,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/pack-aa-finance.test.tsx` | FINANCIAL_INTEGRITY | 11 | accountant, owner, manager |
 | `app/tests/component/pack-ah-admin.test.tsx` | UNIT_OR_API | 7 | owner, test, manager |
 | `app/tests/component/parts-catalog-seam.test.tsx` | UNIT_OR_API | 10 | parts, procurement |
-| `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 18 | procurement, superadmin, manager |
+| `app/tests/component/parts-network-quotations-mobile.test.tsx` | UNIT_OR_API | 2 | procurement |
+| `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 26 | procurement, superadmin, supplier, manager |
 | `app/tests/component/PaymentStateChip.test.tsx` | FINANCIAL_INTEGRITY | 3 | — |
 | `app/tests/component/Popover.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/portal-self-service.test.tsx` | UNIT_OR_API | 14 | owner, manager, customer, supplier, technician |
@@ -382,8 +386,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/insurance-workspace-live.test.tsx` | UNIT_OR_API | 11 | accountant, advisor |
 | `app/tests/inventory-branch-stock.test.tsx` | INVENTORY_INTEGRITY | 13 | owner, parts, advisor |
 | `app/tests/inventory-invariant.test.ts` | INVENTORY_INTEGRITY | 25 | — |
+| `app/tests/inventory-port.test.tsx` | INVENTORY_INTEGRITY | 8 | technician |
 | `app/tests/inventory-reports.test.tsx` | INVENTORY_INTEGRITY | 8 | — |
-| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 40 | parts, technician |
+| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 42 | parts, technician |
 | `app/tests/inventory-transport.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/invite-acceptance.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/invoice-line-tax.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant, advisor |

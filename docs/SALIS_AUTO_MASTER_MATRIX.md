@@ -115,9 +115,9 @@
 | PartsNetwork · Incoming | `/parts-network/incoming` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | PartsNetwork · Members | `/parts-network/members` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | PartsNetwork · Orders | `/parts-network/orders` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
-| PartsNetwork · Quotations | `/parts-network/quotations` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
+| PartsNetwork · Quotations | `/parts-network/quotations` | app | network | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | PRODUCTION_READY |
 | PartsNetwork · Requests | `/parts-network/requests` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
-| PartsNetwork · SendRequest | `/parts-network/send-request` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
+| PartsNetwork · SendRequest | `/parts-network/send-request` | app | network | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | PRODUCTION_READY |
 | PartsSupplyNetwork | `/parts-supply-network` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Payments | `/payments` | app | payments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | PrivacyPolicy | `/privacy-policy` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |

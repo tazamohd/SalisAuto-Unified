@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 778,
-    "cases": 8048,
+    "suites": 783,
+    "cases": 8094,
     "byKind": {
-      "INVENTORY_INTEGRITY": 301,
+      "INVENTORY_INTEGRITY": 320,
       "ACCESSIBILITY": 21,
-      "E2E": 616,
+      "E2E": 633,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5885,
+      "UNIT_OR_API": 5895,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -2863,6 +2863,48 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-INVENTORY-SPEC-TS",
+      "file": "app/e2e/quadrants/Inventory.spec.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "browser",
+      "describes": [
+        "Inventory — desktop",
+        "Inventory — mobile"
+      ],
+      "cases": [
+        "Inventory — desktop",
+        "renders the board’s breadcrumb, title, figures, filter and table",
+        "a low-stock figure filters the list",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Inventory — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-auto-reorder",
+          "norm": "parts-auto-reorder"
+        },
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-JOBCARDDETAIL-SPEC-TS",
       "file": "app/e2e/quadrants/JobCardDetail.spec.ts",
       "kind": "E2E",
@@ -3025,6 +3067,74 @@
       ],
       "touchesRoles": [
         "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
+      "file": "app/e2e/quadrants/PartsQuotes.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "PartsQuotes — desktop",
+        "PartsQuotes — mobile"
+      ],
+      "cases": [
+        "PartsQuotes — desktop",
+        "renders the board’s breadcrumb and title over an honest empty state",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "PartsQuotes — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": null,
+          "path": "/parts-network",
+          "norm": "parts-network"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-PARTSREQUEST-SPEC-TS",
+      "file": "app/e2e/quadrants/PartsRequest.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "PartsRequest — desktop",
+        "PartsRequest — mobile"
+      ],
+      "cases": [
+        "PartsRequest — desktop",
+        "renders the trail, heading, the parts-flow stepper and two sections",
+        "shows the workshop's own stock for a SKU it carries",
+        "fits 1280 with nothing spilling sideways",
+        "PartsRequest — mobile",
+        "owns its chrome: sub-header, stage bar, one scroller, action bar",
+        "keeps the confirm in view, below the scroller",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network/send-request",
+          "norm": "parts-network/send-request"
+        }
+      ],
+      "touchesRoles": [
+        "procurement"
       ]
     },
     {
@@ -7498,6 +7608,35 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-QUOTATIONS-MOBILE-TEST-TSX",
+      "file": "app/tests/component/parts-network-quotations-mobile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartsNetworkQuotations — phone"
+      ],
+      "cases": [
+        "draws the sub-header, the cards and the order total in the action bar",
+        "flags a quote that cannot cover the requested quantity"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network",
+          "norm": "parts-network"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        }
+      ],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
       "file": "app/tests/component/parts-network.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7520,22 +7659,37 @@
         "shows a read-only notice instead of Send Request for a role without create",
         "sends a request that then appears in My Requests",
         "offers no form at all to a role without network create",
+        "says plainly that confirming records the request and contacts nobody",
+        "shows this workshop's own stock for the SKU typed in Our SKU",
+        "marks a stocked SKU with nothing available as out of stock",
+        "says a SKU this workshop does not stock is not in the inventory",
+        "shows no stock to a role that may request parts but not view inventory",
         "lists an incoming request and opens a quotation prefilled with the asking member",
         "refuses a demo-mode quotation rather than reporting a false success",
         "shows an empty state, not a gap card, when nothing has come in",
         "shows a quotation against its request and rejects it for real",
         "does not offer Accept & Order on the fixtures, and says why",
         "tells a role without approval authority that it cannot place the order",
+        "orders the quotes for the deadline, by price and by member rating",
+        "tags the fastest and cheapest quote and prices the chosen one at the request quantity",
+        "opens the request a link names, by its code",
         "walks an order from placed to shipped to received",
         "hides every lifecycle action from a role without network edit",
         "counts real rows on the dashboard rather than rendering fixed figures",
         "separates the fulfilment and shipment tabs by direction and status"
       ],
-      "caseCount": 18,
-      "touches": [],
+      "caseCount": 26,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        }
+      ],
       "touchesRoles": [
         "procurement",
         "superadmin",
+        "supplier",
         "manager"
       ]
     },
@@ -10978,6 +11132,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-INVENTORY-PORT-TEST-TSX",
+      "file": "app/tests/inventory-port.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "on order, from the availability report",
+        "the board’s toolbar and figures",
+        "at 390px"
+      ],
+      "cases": [
+        "draws no «On order» at all when nothing can say what is on order",
+        "draws none either when the server says the role cannot see orders",
+        "reads every page, chips the parts on order, filters to them, and stops offering Reorder",
+        "narrows the list to one warehouse zone",
+        "says the fixture stock is valued at sell price, because it carries no cost",
+        "shows units on hand instead of a value to a role that may see neither price nor cost",
+        "draws the breadcrumb and the board’s title",
+        "heads the screen with the low and out counts, and keeps the cards tappable"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVENTORY-REPORTS-TEST-TSX",
       "file": "app/tests/inventory-reports.test.tsx",
       "kind": "INVENTORY_INTEGRITY",
@@ -11017,8 +11203,10 @@
       ],
       "cases": [
         "lists every part on Overview, with the stock figures",
-        "shows only the parts below their reorder point on Alerts, worst first",
-        "points to Parts Auto-Reorder for the rules, rather than showing the parts table again",
+        "shows only the parts at or below their reorder point under Low, worst first",
+        "counts the low and out-of-stock parts over the whole list, and filters by them",
+        "sends «Reorder low stock» to Parts Auto-Reorder, where reorder rules draft requisitions",
+        "offers Reorder only on a part that is low, and sends it to the parts network",
         "names the panel the active tab controls, so it is reachable and announced",
         "keeps the search visible on every tab it still filters",
         "prices parts on Pricing, and explains a dataset that carries no cost",
@@ -11053,12 +11241,23 @@
         "renders the screen in Arabic without leaving the tab labels in English",
         "keeps quantities and SKUs pinned LTR so the digits are not reordered",
         "replaces the table with the card list rather than narrowing it",
-        "carries the shortfall onto the alert cards",
+        "carries available against the reorder point onto the cards, with the bar",
         "opens the movement form as a full-screen sheet a thumb can reach",
         "shows the load failure with a retry rather than an empty table"
       ],
-      "caseCount": 40,
-      "touches": [],
+      "caseCount": 42,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-auto-reorder",
+          "norm": "parts-auto-reorder"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/send-request",
+          "norm": "parts-network/send-request"
+        }
+      ],
       "touchesRoles": [
         "parts",
         "technician"
