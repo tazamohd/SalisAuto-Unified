@@ -10,17 +10,21 @@
  *
  *      "SALISAR1"         8 bytes   magic + version
  *      header length      4 bytes   uint32
- *      header             N bytes   UTF-8 JSON: entries with path, bytes,
- *                                   sha256, mode, mtime
+ *      header             N bytes   UTF-8 JSON: entries with root, path,
+ *                                   bytes, sha256, mode, mtime
  *      per entry:         8 bytes   uint64 compressed length
  *                         M bytes   gzip of the file's bytes
  *
+ *  Version 2 adds the source-root label to every entry, so identical relative
+ *  paths from media and documents cannot overwrite one another on restore.
+ *  Version 1 remains readable in its original flat layout. The magic retains
+ *  its historical SALISAR1 bytes; the header's `v` field selects the format.
+ *
  *  Every entry is hashed before it is written and hashed again when it is
  *  verified, so a flipped bit in storage is a named failure rather than a
- *  corrupt photo nobody notices until a claim is disputed. Each entry is
- *  compressed and buffered individually, which bounds memory by the largest
- *  accepted upload — the store's own allow-lists cap those (inspection media
- *  and documents both refuse files over a few tens of megabytes).
+ *  corrupt photo nobody notices until a claim is disputed. Compressed entries
+ *  are spooled to a temporary file and copied sequentially, which bounds memory
+ *  by the largest accepted upload rather than the size of the whole archive.
  *
  *  Restore refuses an entry whose path escapes the target directory, reads
  *  nothing through a symlink, and writes every file `0600`. An archive is
@@ -28,12 +32,13 @@
  */
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { lstat, mkdir, open, readdir, stat, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, open, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, basename, join, relative, resolve, sep } from 'node:path'
 import { gzipSync, gunzipSync } from 'node:zlib'
 
 const MAGIC = Buffer.from('SALISAR1', 'ascii')
-const VERSION = 1
+const VERSION = 2
 const MAX_HEADER_BYTES = 32 * 1024 * 1024
 const MAX_ENTRY_BYTES = 512 * 1024 * 1024
 const MAX_ENTRIES = 200_000
@@ -46,6 +51,8 @@ export class ArchiveError extends Error {
 }
 
 export interface ArchiveEntry {
+  /** Source-root label in `ArchiveHeader.roots`. Required in v2; absent in v1. */
+  root?: string
   /** POSIX-separated path relative to the archived root. */
   path: string
   bytes: number
@@ -55,10 +62,10 @@ export interface ArchiveEntry {
 }
 
 export interface ArchiveHeader {
-  v: 1
+  v: 1 | 2
   createdAt: string
-  /** What was archived, for an operator reading the file years later. An
-   *  absolute path is **not** stored: it leaks a host layout into a bucket. */
+  /** Unique source-root labels. Absolute paths are **not** stored: they leak a
+   *  host layout into a bucket. */
   roots: string[]
   entries: ArchiveEntry[]
 }
@@ -110,12 +117,25 @@ export interface WriteArchiveOptions {
   createdAt?: Date
 }
 
+function archiveRootLabels(roots: string[]): string[] {
+  const used = new Set<string>()
+  return roots.map((root) => {
+    const base = basename(resolve(root)) || 'root'
+    let label = base
+    for (let suffix = 2; used.has(label); suffix += 1) label = `${base}-${suffix}`
+    used.add(label)
+    return label
+  })
+}
+
 export async function writeArchive(options: WriteArchiveOptions): Promise<{ header: ArchiveHeader; sourceBytes: number; archiveBytes: number }> {
   const createdAt = (options.createdAt ?? new Date()).toISOString()
-  const files: (ArchiveEntry & { absolute: string })[] = []
-  for (const root of options.roots) {
+  const rootLabels = archiveRootLabels(options.roots)
+  const files: (ArchiveEntry & { absolute: string; root: string })[] = []
+  for (const [rootIndex, root] of options.roots.entries()) {
     for (const file of await walkFiles(root)) {
       files.push({
+        root: rootLabels[rootIndex] as string,
         path: file.path,
         absolute: file.absolute,
         bytes: file.bytes,
@@ -125,49 +145,64 @@ export async function writeArchive(options: WriteArchiveOptions): Promise<{ head
       })
     }
   }
-  files.sort((a, b) => a.path.localeCompare(b.path))
+  files.sort((a, b) => a.root.localeCompare(b.root) || a.path.localeCompare(b.path))
 
-  const chunks: Buffer[] = []
+  /* The header needs each compressed length before the output starts. Spool the
+   * payloads instead of retaining them: only the current source file and its
+   * compressed bytes are resident, while the final copy streams in chunks. */
+  const temporaryDir = await mkdtemp(join(tmpdir(), 'salis-archive-'))
+  const spoolFile = join(temporaryDir, 'entries.bin')
+  let spool: Awaited<ReturnType<typeof open>> | undefined
   let sourceBytes = 0
-  for (const file of files) {
-    const bytes = await readFileBytes(file.absolute)
-    if (bytes.byteLength !== file.bytes) {
-      throw new ArchiveError(`${file.absolute} changed while the archive was being written (${file.bytes} → ${bytes.byteLength} bytes)`)
-    }
-    file.sha256 = createHash('sha256').update(bytes).digest('hex')
-    sourceBytes += bytes.byteLength
-    const compressed = gzipSync(bytes)
-    const length = Buffer.alloc(8)
-    length.writeBigUInt64BE(BigInt(compressed.byteLength))
-    chunks.push(length, compressed)
-  }
-
-  const header: ArchiveHeader = {
-    v: VERSION,
-    createdAt,
-    roots: options.roots.map((root) => basename(resolve(root))),
-    entries: files.map(({ path, bytes, sha256, mode, mtime }) => ({ path, bytes, sha256, mode, mtime })),
-  }
-  const headerBytes = Buffer.from(JSON.stringify(header), 'utf8')
-  if (headerBytes.byteLength > MAX_HEADER_BYTES) throw new ArchiveError('archive header is too large')
-  const length = Buffer.alloc(4)
-  length.writeUInt32BE(headerBytes.byteLength)
-
-  const handle = await open(options.outFile, 'w', 0o600)
   try {
-    await handle.write(MAGIC, 0, MAGIC.byteLength, 0)
-    await handle.write(length, 0, 4, MAGIC.byteLength)
-    await handle.write(headerBytes, 0, headerBytes.byteLength, MAGIC.byteLength + 4)
-    let offset = MAGIC.byteLength + 4 + headerBytes.byteLength
-    for (const chunk of chunks) {
-      await handle.write(chunk, 0, chunk.byteLength, offset)
-      offset += chunk.byteLength
+    spool = await open(spoolFile, 'w', 0o600)
+    for (const file of files) {
+      const bytes = await readFileBytes(file.absolute)
+      if (bytes.byteLength !== file.bytes) {
+        throw new ArchiveError(`${file.absolute} changed while the archive was being written (${file.bytes} → ${bytes.byteLength} bytes)`)
+      }
+      file.sha256 = createHash('sha256').update(bytes).digest('hex')
+      sourceBytes += bytes.byteLength
+      const compressed = gzipSync(bytes)
+      const length = Buffer.alloc(8)
+      length.writeBigUInt64BE(BigInt(compressed.byteLength))
+      await spool.write(length)
+      await spool.write(compressed)
     }
+    await spool.close()
+    spool = undefined
+
+    const header: ArchiveHeader = {
+      v: VERSION,
+      createdAt,
+      roots: rootLabels,
+      entries: files.map(({ root, path, bytes, sha256, mode, mtime }) => ({ root, path, bytes, sha256, mode, mtime })),
+    }
+    const headerBytes = Buffer.from(JSON.stringify(header), 'utf8')
+    if (headerBytes.byteLength > MAX_HEADER_BYTES) throw new ArchiveError('archive header is too large')
+    const length = Buffer.alloc(4)
+    length.writeUInt32BE(headerBytes.byteLength)
+
+    const handle = await open(options.outFile, 'w', 0o600)
+    try {
+      await handle.write(MAGIC, 0, MAGIC.byteLength, 0)
+      await handle.write(length, 0, 4, MAGIC.byteLength)
+      await handle.write(headerBytes, 0, headerBytes.byteLength, MAGIC.byteLength + 4)
+      let offset = MAGIC.byteLength + 4 + headerBytes.byteLength
+      for await (const chunk of createReadStream(spoolFile)) {
+        const buffer = chunk as Buffer
+        await handle.write(buffer, 0, buffer.byteLength, offset)
+        offset += buffer.byteLength
+      }
+    } finally {
+      await handle.close()
+    }
+    const { size } = await stat(options.outFile)
+    return { header, sourceBytes, archiveBytes: size }
   } finally {
-    await handle.close()
+    await spool?.close().catch(() => {})
+    await rm(temporaryDir, { recursive: true, force: true })
   }
-  const { size } = await stat(options.outFile)
-  return { header, sourceBytes, archiveBytes: size }
 }
 
 async function readFileBytes(file: string): Promise<Buffer> {
@@ -204,7 +239,9 @@ async function openArchive(file: string): Promise<{ header: ArchiveHeader; dataS
     const headerBytes = Buffer.alloc(headerLength)
     await handle.read(headerBytes, 0, headerLength, MAGIC.byteLength + 4)
     const header = JSON.parse(headerBytes.toString('utf8')) as ArchiveHeader
-    if (header.v !== VERSION || !Array.isArray(header.entries)) throw new ArchiveError(`${file} uses an unsupported archive version`)
+    if ((header.v !== 1 && header.v !== 2) || !Array.isArray(header.entries) || !Array.isArray(header.roots)) {
+      throw new ArchiveError(`${file} uses an unsupported archive version or header`)
+    }
     return { header, dataStart: MAGIC.byteLength + 4 + headerLength }
   } finally {
     await handle.close()
@@ -300,7 +337,13 @@ export async function verifyArchive(options: VerifyArchiveOptions): Promise<Veri
       total += bytes.byteLength
       if (extractedRoot) {
         try {
-          const destination = safeEntryPath(extractedRoot, entry.path)
+          if (header.v === 2 && (!entry.root || !header.roots.includes(entry.root))) {
+            throw new ArchiveError(`entry ${entry.path} has no declared source root`)
+          }
+          /* V1 was flat and stays flat for compatibility. V2 always namespaces
+           * by its root label, including single-root archives. */
+          const entryPath = header.v === 2 ? `${entry.root}/${entry.path}` : entry.path
+          const destination = safeEntryPath(extractedRoot, entryPath)
           await mkdir(dirname(destination), { recursive: true })
           await writeFile(destination, bytes, { mode: 0o600 })
         } catch (error) {

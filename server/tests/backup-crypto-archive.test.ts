@@ -136,9 +136,9 @@ describe('media archive', () => {
     expect(verified.failures).toEqual([])
     expect(verified.ok).toBe(true)
     expect(verified.bytes).toBe(written.sourceBytes)
-    expect(await readFile(join(target, 'org-a', 'photo.jpg'), 'utf8')).toBe('photo-bytes')
-    expect(await readFile(join(target, 'org-b', 'nested', 'document.pdf'), 'utf8')).toBe('%PDF-1.7 document')
-    expect((await readdir(target)).sort()).toEqual(['org-a', 'org-b'])
+    expect(await readFile(join(target, 'media', 'org-a', 'photo.jpg'), 'utf8')).toBe('photo-bytes')
+    expect(await readFile(join(target, 'media', 'org-b', 'nested', 'document.pdf'), 'utf8')).toBe('%PDF-1.7 document')
+    expect((await readdir(target)).sort()).toEqual(['media'])
   })
 
   it('detects a flipped byte inside one entry and names it', async () => {
