@@ -91,3 +91,125 @@ export function railLabelFor(stage: string | undefined): string {
 export function railIndexFor(stage: string | undefined): number {
   return isJobStage(stage) ? RAIL_POSITION[stage] : 0
 }
+
+/* ── the board status, and the one rule that keeps it and the stage in step ── */
+
+/** The board status — the coarse operational status the job board shows.
+ *
+ *  The contract models **two** facts about a job card and the app must not
+ *  confuse them: the *stage*, the gate machine the work walks through
+ *  (`checkin → … → closed`), and the *status*, the board's projection of it
+ *  (`packages/contract/src/entities/jobCard.ts`: "a gate cannot be skipped
+ *  and the board must still say `in_progress`"). The server owns the
+ *  projection; the screens show both, and must never invent a third. */
+export type BoardStatus = 'pending' | 'in_progress' | 'completed' | 'delivered' | 'cancelled'
+
+/** The board statuses, in the order the board shows them. */
+export const BOARD_STATUSES: readonly { id: BoardStatus; label: string }[] = [
+  { id: 'pending', label: 'Pending' },
+  { id: 'in_progress', label: 'In Progress' },
+  { id: 'completed', label: 'Completed' },
+  { id: 'delivered', label: 'Delivered' },
+  { id: 'cancelled', label: 'Cancelled' },
+]
+
+export function isBoardStatus(value: unknown): value is BoardStatus {
+  return typeof value === 'string' && (BOARD_STATUSES as readonly { id: string }[]).some((s) => s.id === value)
+}
+
+/** The stage each board status projects to — the server's own projection
+ *  (`STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`), mirrored.
+ *
+ *  Transcribed rather than imported, because the app deliberately does not
+ *  depend on `@salis/contract`. `tests/unit/job-status.test.ts` asserts the
+ *  round trip — `STATUS_FOR_STAGE[STAGE_FOR_STATUS[status]] === status` — so
+ *  the copy cannot drift from the rule the server enforces. */
+export const STATUS_FOR_STAGE: Readonly<Record<JobStage, BoardStatus>> = {
+  checkin: 'pending',
+  inspection: 'in_progress',
+  estimate: 'in_progress',
+  repair: 'in_progress',
+  qc: 'in_progress',
+  delivery: 'completed',
+  invoiced: 'completed',
+  closed: 'delivered',
+}
+
+/** The stage each board status implies, where the projection is one-to-one.
+ *
+ *  Three of the five name theirs exactly. `in_progress` spans four stages —
+ *  inspection, estimate, repair and quality check — so it names the one in
+ *  the middle of the work, `repair`, and every status that projects onto
+ *  `in_progress` agrees with it. A card at `qc` reads `in_progress` on the
+ *  board and `Quality Check` on the rail: two facts about one card, and
+ *  never a third.
+ *
+ *  This is a **reading aid**, not a position: a row that records no stage has
+ *  not recorded one, and the rail says so rather than inventing a gate the
+ *  record does not name. `stageForJob` is therefore deliberately not part of
+ *  this file — the rail keeps the stage the row carries. */
+export const STAGE_FOR_STATUS: Readonly<Record<BoardStatus, JobStage>> = {
+  pending: 'checkin',
+  in_progress: 'repair',
+  completed: 'delivery',
+  delivered: 'closed',
+  /* A cancelled card has left the pipeline — it has no stage of its own. The
+   * rail's last step is where a finished card sits, and nothing writes
+   * `cancelled` today; the board status is read from the row, not from here,
+   * so this never overrides it. */
+  cancelled: 'closed',
+}
+
+/** The canonical status of a job card (SAL-08).
+ *
+ *  One rule, so the dashboard, the job queue and the job card itself cannot
+ *  disagree about the same card. It used to: the dashboard and the queue read
+ *  the board status, the job card's rail read the stage, and the services
+ *  panel on that same card derived a *third* status from the rail position —
+ *  so one fixture card read "In Progress" on its pill and "Pending" two
+ *  centimetres below it, while the dashboard counted it under a third word.
+ *
+ *  The board status wins when the row carries one — it is the server's own
+ *  projection of the stage — and the stage is read through the same
+ *  projection when it does not. A row that carries neither fails closed on
+ *  `pending`, which is where a job card starts. */
+export interface JobStatusSummary {
+  /** The board status — one of the five the contract declares. */
+  key: BoardStatus
+  /** The label the screens print. */
+  label: string
+}
+
+export function jobStatusFor(job: { st?: string; stage?: string }): JobStatusSummary {
+  const key = isBoardStatus(job.st)
+    ? job.st
+    : isJobStage(job.stage)
+      ? STATUS_FOR_STAGE[job.stage]
+      : 'pending'
+  return { key, label: boardStatusLabel(key) }
+}
+
+/** The label for a board status. */
+export function boardStatusLabel(status: BoardStatus): string {
+  return BOARD_STATUSES.find((entry) => entry.id === status)?.label ?? status
+}
+
+/** How many job cards sit in each board status.
+ *
+ *  One aggregation, computed from `jobStatusFor`, so the pipeline strip, the
+ *  donut and the legend on the dashboard all count the same cards the same
+ *  way — and the job queue's own list cannot be a different number. */
+export function jobStatusCounts(
+  jobs: readonly { st?: string; stage?: string }[]
+): { id: BoardStatus; label: string; count: number }[] {
+  const counts = new Map<BoardStatus, number>()
+  for (const job of jobs) {
+    const { key } = jobStatusFor(job)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return BOARD_STATUSES.map((entry) => ({
+    id: entry.id,
+    label: entry.label,
+    count: counts.get(entry.id) ?? 0,
+  }))
+}

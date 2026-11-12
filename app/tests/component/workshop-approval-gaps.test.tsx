@@ -65,10 +65,25 @@ describe('GAP: workshop server capabilities rendered honestly', () => {
     expect(await screen.findByText(/Totals live on the estimate, not this report/)).toBeInTheDocument()
   })
 
-  it('GAP approval OTP / e-signature / estimate link — CustomerApproval marks them not connected', async () => {
+  it('GAP approval OTP / e-signature / estimate link — CustomerApproval says when the link carries no estimate', async () => {
     renderWithProviders(<CustomerApproval />, { role: 'customer' })
+    /* SAL-12: a link with no estimate behind it has nothing to approve, so
+     * the page says so — it does not fill the gap with the design bundle's
+     * generic work lines, and it offers no approval controls it cannot
+     * honour. */
+    expect(await screen.findByText('No estimate attached')).toBeInTheDocument()
+    expect(screen.queryByText('Authorise the work')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).not.toBeInTheDocument()
+  })
+
+  it('GAP approval OTP / e-signature — CustomerApproval marks the code not connected', async () => {
+    renderWithProviders(<CustomerApproval />, { role: 'customer', route: '/customer-approval?estimate=EST-0231' })
+    /* The estimate is there; the one-time code is not, because SMS is an
+     * external dependency this build has not got. The step is shown
+     * disabled, with the reason — never a button that pretends to send. */
     expect(await screen.findByText('Authorise the work')).toBeInTheDocument()
-    expect(screen.getAllByText('Not connected').length).toBeGreaterThanOrEqual(3)
+    expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeDisabled()
+    expect(screen.getByText(/no API configured/)).toBeInTheDocument()
   })
 
   it('GAP OBD device commands — OBDDiagnostics states re-scan/clear/add-to-job are absent', async () => {

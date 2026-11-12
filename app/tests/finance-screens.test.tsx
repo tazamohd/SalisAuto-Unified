@@ -107,12 +107,36 @@ describe('the invoice register', () => {
     expect(screen.getByText('SAR 1,340.00')).toBeInTheDocument()
   })
 
-  it('offers the row actions the design drew and never wired', async () => {
+  it('offers the row actions the invoice’s state allows (SAL-07)', async () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'accountant' })
 
+    /* An issued invoice takes money and nothing else: it is immutable, so it
+     * cannot be cancelled — a credit note reduces it, and that is a document
+     * of its own. The Cancel button used to be offered here anyway, and the
+     * API refused it. */
     expect(screen.getByRole('button', { name: 'Record payment' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Cancel invoice' })).not.toBeInTheDocument()
+  })
+
+  it('offers a draft its issue and its cancellation, and no payment', async () => {
+    rows.invoices = [serverInvoice({ status: 'draft', issuedAt: null, paidHalalas: 0, balanceHalalas: 184_000 })]
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    renderScreen(Invoices, { role: 'accountant' })
+
+    expect(screen.getByRole('button', { name: 'Issue' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Cancel invoice' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Record payment' })).not.toBeInTheDocument()
+  })
+
+  it('offers a paid invoice neither a payment nor a cancellation', async () => {
+    rows.invoices = [serverInvoice({ status: 'paid', paidHalalas: 184_000, balanceHalalas: 0 })]
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    renderScreen(Invoices, { role: 'accountant' })
+
+    expect(screen.queryByRole('button', { name: 'Record payment' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancel invoice' })).not.toBeInTheDocument()
+    expect(screen.getByText('No actions')).toBeInTheDocument()
   })
 
   it('offers no payment action to a role with no create on payments', async () => {

@@ -7,6 +7,7 @@ import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { fromHalalas } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
 import { isoDate, percentChange } from '@/screens/dashboard-metrics'
+import { jobStatusCounts, type BoardStatus } from '@/screens/workshop/stages'
 
 /** Total Revenue KPI: the server-computed period total (§A10 — the server
  *  sums, the client never adds up a page of invoices), for the current month
@@ -61,23 +62,32 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
   }
 }
 
-/** The five job-card statuses the `jobs` collection actually carries (§F-036
- *  audit: the design bundle's six-stage Check-In→…→Delivered pipeline is a
- *  different, server-side workflow vocabulary — `workshop/stages.ts`'s
- *  `JOB_STAGES` — that the `jobs` list row does not expose. Deriving "5
- *  pending / 9 active" style figures from a stage `jobs` cannot report would
- *  be inventing them; these five are the ones it can. */
-const STATUS_META = [
-  { st: 'pending', label: 'Pending', icon: 'Clock', gradient: 'linear-gradient(135deg,var(--salis-orange),var(--orange-light))' },
-  { st: 'in_progress', label: 'In Progress', icon: 'Wrench', gradient: 'linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))' },
-  { st: 'completed', label: 'Completed', icon: 'CheckCircle', gradient: 'linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))' },
-  { st: 'delivered', label: 'Delivered', icon: 'Car', gradient: 'linear-gradient(135deg,var(--salis-navy),var(--navy-dark))' },
-  { st: 'cancelled', label: 'Cancelled', icon: 'XCircle', gradient: 'linear-gradient(135deg,var(--text-muted),var(--neutral-400))' },
-] as const
+/** How the dashboard draws each board status: the icon and the gradient the
+ *  design puts on the pipeline card.
+ *
+ *  The **vocabulary** is not here — it is the shared one
+ *  (`screens/workshop/stages.ts`), so the dashboard cannot count a job card
+ *  under a word the job queue does not use for it (SAL-08). This table is
+ *  presentation only. */
+const STATUS_STYLE: Record<BoardStatus, { icon: string; gradient: string }> = {
+  pending: { icon: 'Clock', gradient: 'linear-gradient(135deg,var(--salis-orange),var(--orange-light))' },
+  in_progress: { icon: 'Wrench', gradient: 'linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))' },
+  completed: { icon: 'CheckCircle', gradient: 'linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))' },
+  delivered: { icon: 'Car', gradient: 'linear-gradient(135deg,var(--salis-navy),var(--navy-dark))' },
+  cancelled: { icon: 'XCircle', gradient: 'linear-gradient(135deg,var(--text-muted),var(--neutral-400))' },
+}
 
-export function useJobStatusCounts(jobs: readonly { st: string }[]) {
-  return STATUS_META.map((meta) => ({
-    ...meta,
-    count: jobs.filter((job) => job.st === meta.st).length,
+/** The five job-card statuses, counted from the shared rule.
+ *
+ *  The count is the shared aggregation (`jobStatusCounts`), which reads the
+ *  canonical status of every card — so the pipeline strip, the donut and the
+ *  legend agree with each other, and with the job queue's own list, about
+ *  which card is in which state (SAL-08). */
+export function useJobStatusCounts(jobs: readonly { st?: string; stage?: string }[]) {
+  return jobStatusCounts(jobs).map((entry) => ({
+    st: entry.id,
+    label: entry.label,
+    count: entry.count,
+    ...STATUS_STYLE[entry.id],
   }))
 }

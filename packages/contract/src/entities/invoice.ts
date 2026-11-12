@@ -79,6 +79,60 @@ export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly
   credited: [],
 }
 
+/** The status moves this invoice's state allows.
+ *
+ *  Empty for a state the table does not name, so a legacy or corrupt row
+ *  fails closed — it is eligible for nothing rather than for everything. */
+function invoiceTargets(status: string): readonly string[] {
+  const table = INVOICE_STATUS_TRANSITIONS as Readonly<Record<string, readonly string[]>>
+  return Object.prototype.hasOwnProperty.call(table, status) ? table[status] : []
+}
+
+/** Whether an invoice in this state can be **issued** — the move that signs
+ *  it, chains it to the ZATCA hash chain and opens it for payment
+ *  (`POST /invoices/:id/issue`).
+ *
+ *  Issuing is the move *out of* `draft`, to `unpaid` for a simplified (B2C)
+ *  document or `pending_clearance` for a standard (B2B) one, so the only
+ *  state an issue may start from is a draft. The check is "is this a draft"
+ *  and not "can this reach `unpaid`" because `pending_clearance → unpaid` is
+ *  the authority's clearance response, not an issue: the route refuses it
+ *  with a 409 (the invoice has already been issued) long before the table is
+ *  consulted. */
+export function invoiceMayIssue(status: string): boolean {
+  return status === 'draft' && invoiceTargets(status).includes('unpaid')
+}
+
+/** Whether an invoice in this state can be **cancelled**.
+ *
+ *  Cancellation is a plain edit — `PATCH /invoices/:id` with
+ *  `status: 'cancelled'` — and an edit may only cancel an invoice that has
+ *  **not** been issued: an issued invoice is immutable and is reduced by a
+ *  credit note instead, which is a document of its own with its own approval.
+ *
+ *  The table also lists `rejected → cancelled` (a ZATCA submission failure is
+ *  voided that way), but no route performs that move: it belongs to the ZATCA
+ *  chain, not to a status patch, and the edit refuses it with a 409. It stays
+ *  in the table for the action that will own it, and it is deliberately
+ *  **not** offered here — a button the API refuses is worse than no button. */
+export function invoiceMayCancel(status: string): boolean {
+  return status === 'draft' && invoiceTargets(status).includes('cancelled')
+}
+
+/** Whether an invoice in this state can **take a payment**.
+ *
+ *  A payment is the move to `paid`, so the eligible states are exactly those
+ *  whose table lists it: `unpaid`, `partial` and `overdue`. `paid`,
+ *  `cancelled` and `credited` are final and answer `false` — a settled
+ *  invoice exposes neither a payment nor a cancellation — and a draft has to
+ *  be issued before it is money.
+ *
+ *  This is the same set `checkPayment` (`rules/money.ts`) refuses, so the
+ *  screen that hides the button and the API that refuses the call agree. */
+export function invoiceMayPay(status: string): boolean {
+  return invoiceTargets(status).includes('paid')
+}
+
 /** Where a signed document stands with the authority (`invoices.zatca_status`
  *  and `credit_notes.zatca_status`). Null on a document issued without a
  *  Phase-2 CSID (not onboarded: Phase-1 QR only). */

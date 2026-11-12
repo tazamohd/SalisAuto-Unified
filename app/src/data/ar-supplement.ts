@@ -4305,4 +4305,34 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "رفضت هيئة الزكاة والضريبة والجمارك هذه الفاتورة. ألغِها وأصدر فاتورة صحيحة.",
   "This invoice is already paid in full.": "هذه الفاتورة مدفوعة بالكامل بالفعل.",
   "This invoice cannot take a payment.": "لا يمكن لهذه الفاتورة أن تستقبل دفعة.",
+
+  // ── SAL-11 · an estimate that has to be sent before it can be decided ──
+  "This estimate has to be sent before it can be decided.":
+    "يجب إرسال عرض السعر قبل أن يتخذ قرار بشأنه.",
+
+  // ── SAL-10 · a licence is not a connection ──
+  // The three screens that talk about an integration must not contradict
+  // each other: one counts what is licensed, one reports the runtime health
+  // the server decides, and one says the health cannot be established here.
+  "licensed / configured": "مرخّصة / مهيّأة",
+  "Paired": "مقترنة",
+  "Licence pending": "الترخيص معلّق",
+  "Not licensed": "غير مرخّصة",
+  "Health unknown": "الحالة غير معروفة",
+  "A licence is not a connection. This screen counts the tools the workshop is licensed for; whether one is connected at runtime is the Integration Center’s answer, and it needs the live API.":
+    "الترخيص ليس اتصالاً. تعرض هذه الشاشة الأدوات المرخّصة للورشة؛ أما اتصالها فعلياً فيجيب عنه مركز التكامل، وهو يحتاج الواجهة البرمجية الحية.",
+  "Live and sandbox are the server’s words: credentials complete and a health check that passed. A licence is not a connection.":
+    "«حي» و«بيئة اختبار» كلمات الخادم: بيانات اعتماد مكتملة وفحص سلامة ناجح. الترخيص ليس اتصالاً.",
+  "This build has no API, so the runtime health of an integration cannot be established here — the Integration Center asks the server. A licence is not a connection.":
+    "لا تحتوي هذه النسخة على واجهة برمجية، لذلك لا يمكن معرفة الحالة التشغيلية للتكامل هنا — مركز التكامل يسأل الخادم. الترخيص ليس اتصالاً.",
+  "Manufacturer tools the workshop is licensed for": "أدوات المصنّعين المرخّصة للورشة",
+
+  // ── The Journal Entries search (accounting/Accounting.tsx) ────────────────
+  // The ledger is searched on the server, and the search reaches the accounts
+  // an entry posted to as well as the entry's own words. The Arabic therefore
+  // names the three things a reader can look for — a posting, the document
+  // behind it, an account — so the box says what it reaches.
+  "Search entry, document or account": "ابحث عن قيد أو مستند أو حساب",
+  "matching entries": "قيد مطابق",
+  "No journal entries match the search": "لا توجد قيود يومية مطابقة للبحث",
 }

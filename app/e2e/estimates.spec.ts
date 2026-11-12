@@ -26,11 +26,21 @@ test.describe('Estimates', () => {
     expect(text).toContain('SAR 1,546.75')
   })
 
-  test('customer approval page loads with real approval lines', async ({ page }) => {
+  test('customer approval without an estimate says the link is empty', async ({ page }) => {
+    /* SAL-12: a link with no estimate behind it has nothing to approve, so
+     * the page says so — it does not fill the gap with the design bundle's
+     * generic recommended work. */
     await gotoReady(page, '/customer-approval')
     const text = await bodyText(page)
+    expect(text).toContain('No estimate attached')
+    expect(text).not.toContain('What we found')
+  })
+
+  test('customer approval with an estimate shows that estimate', async ({ page }) => {
+    await gotoReady(page, '/customer-approval?estimate=EST-0231')
+    const text = await bodyText(page)
+    expect(text).toContain('EST-0231')
     expect(text).toContain('What we found')
-    expect(text).toContain('Authorise the work')
   })
 
   test('approval inbox loads', async ({ page }) => {

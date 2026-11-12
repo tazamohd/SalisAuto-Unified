@@ -6,13 +6,14 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
+import { IntegrationStatusBadge, isIntegrationUsable } from '@/components/ui/IntegrationStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
 import { CrmTaskFormModal } from './CrmTaskFormModal'
 import { PRIORITY_TONE, STATUS_TONE, Tone } from './shared'
 
@@ -406,13 +407,25 @@ type Integration = RowOf<'integrations'>
 
 /** `integrations.status` is `not_connected | needs_credentials | sandbox | live`
  *  (`integrations_status_check`). Usable = live or sandbox. */
-const isWorking = (i: Integration) => i.status === 'live' || i.status === 'sandbox'
+const isWorking = (i: Integration) => isIntegrationUsable(i.status)
 
 export function Integrations() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { data: integrations = [], isLoading, isError, error, refetch } = useCollection('integrations')
   const [category, setCategory] = useState<string>('all')
+
+  /* **A runtime health, or the honest absence of one (SAL-10).**
+   *
+   *  `live` and `sandbox` are the server's words, decided from stored
+   *  credentials and a health check. A build with no API has never
+   *  authenticated against anything, so it may not report a connected count —
+   *  not even a zero, which is a claim about a server it never asked. It
+   *  reports "Health unknown" instead, which is what the Integration Center
+   *  says about the same integrations. */
+  const health = isLive
+    ? { label: 'Connected', value: integrations.filter(isWorking).length, caption: 'Live' }
+    : { label: 'Connected', value: '—', caption: 'Health unknown' }
 
   const categories = useMemo(
     () => ['all', ...new Set(integrations.map((i) => i.cat))],
@@ -431,9 +444,22 @@ export function Integrations() {
       <>
         <MobilePageHeader icon="Plug" title={t('Integrations')} />
         <StatRow stats={[
-          { label: 'Connected', value: integrations.filter(isWorking).length, caption: 'Live', highlight: true },
+          { label: health.label, value: health.value, caption: health.caption, highlight: true },
           { label: 'Pending', value: integrations.filter((i) => i.status === 'needs_credentials').length, caption: 'Setup incomplete', tone: 'warning' },
         ]} />
+        {/* The one place the runtime health is established (SAL-10). */}
+        <p className="flex items-start gap-1.5 text-[11px] text-muted">
+          <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+          <span>
+            {isLive
+              ? t(
+                  'Live and sandbox are the server’s words: credentials complete and a health check that passed. A licence is not a connection.',
+                )
+              : t(
+                  'This build has no API, so the runtime health of an integration cannot be established here — the Integration Center asks the server. A licence is not a connection.',
+                )}
+          </span>
+        </p>
         <div className="flex flex-col gap-3">
           {filtered.map((integration: Integration) => {
             return (
@@ -468,9 +494,9 @@ export function Integrations() {
       <StatRow
         stats={[
           {
-            label: 'Connected',
-            value: integrations.filter(isWorking).length,
-            caption: 'Live',
+            label: health.label,
+            value: health.value,
+            caption: health.caption,
             highlight: true,
           },
           {
@@ -488,6 +514,20 @@ export function Integrations() {
           { label: 'Categories', value: categories.length - 1, caption: 'Types' },
         ]}
       />
+
+      {/* The one place the runtime health is established (SAL-10). */}
+      <p className="flex items-start gap-1.5 text-[11px] text-muted">
+        <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+        <span>
+          {isLive
+            ? t(
+                'Live and sandbox are the server’s words: credentials complete and a health check that passed. A licence is not a connection.',
+              )
+            : t(
+                'This build has no API, so the runtime health of an integration cannot be established here — the Integration Center asks the server. A licence is not a connection.',
+              )}
+        </span>
+      </p>
 
       <ChipGroup label={t('Category')}>
         {categories.map((option) => (

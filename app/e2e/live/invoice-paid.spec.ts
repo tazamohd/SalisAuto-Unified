@@ -35,6 +35,10 @@ async function expectSettled(page: Page, request: APIRequestContext, token: stri
   // The screen shows the same verdict once it has loaded the invoice.
   await expect(page.getByRole('button', { name: 'Record payment' })).toHaveCount(0)
   await expect(page.getByText('Unpaid', { exact: true })).toHaveCount(0)
+
+  // SAL-07: a paid invoice is final, so it offers no cancellation either —
+  // an issued invoice is reduced by a credit note, never cancelled.
+  await expect(page.getByRole('button', { name: 'Cancel invoice' })).toHaveCount(0)
 }
 
 test.describe('Live API — invoice issued, paid and persisted', () => {

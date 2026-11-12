@@ -13,6 +13,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useRevenueMetric, useJobStatusCounts } from './kpis'
+import { jobStatusFor } from '@/screens/workshop/stages'
 import { MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './ExpiryAlertsCard'
 
@@ -33,7 +34,11 @@ export function OperationalDashboard() {
 
   const statusCounts = useJobStatusCounts(jobs)
   const totalJobs = jobs.length
-  const activeJobs = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'cancelled').length
+  /* The canonical status of every card, from the shared rule — so the
+   * dashboard's "active" figure counts exactly the cards the job queue and
+   * the job card itself call active (SAL-08). */
+  const jobStatuses = jobs.map((job) => jobStatusFor(job))
+  const activeJobs = jobStatuses.filter((status) => status.key !== 'delivered' && status.key !== 'cancelled').length
   const pendingCount = statusCounts.find((s) => s.st === 'pending')?.count ?? 0
   const inProgressCount = statusCounts.find((s) => s.st === 'in_progress')?.count ?? 0
   const customerCount = customers.data?.page.total
@@ -57,7 +62,7 @@ export function OperationalDashboard() {
     { header: 'Vehicle', cell: (job) => job.veh },
     { header: 'Service', cell: (job) => <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} /> },
     { header: 'Priority', cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} /> },
-    { header: 'Status', cell: (job) => <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} /> },
+    { header: 'Status', cell: (job) => <StatusBadge value={jobStatusFor(job).key} label={t(jobStatusFor(job).label)} /> },
   ]
 
   const donutChart = (size: number, ringInset: number, totalTextSize: string) => (
@@ -261,7 +266,7 @@ export function OperationalDashboard() {
                 <MobileCardHeader
                   title={job.id}
                   code
-                  trailing={<StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />}
+                  trailing={<StatusBadge value={jobStatusFor(job).key} label={t(jobStatusFor(job).label)} />}
                 />
                 <MobileCardRow>
                   {job.cust} · {job.veh}

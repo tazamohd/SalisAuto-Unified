@@ -15,7 +15,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
-import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { isJobStage, railLabelFor, jobStatusFor, type JobRow, type JobStatusSummary } from './stages'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
@@ -111,7 +111,13 @@ export function JobCardDetail() {
     : undefined
 
   const hideContact = fieldHidden('Customer contact details')
+  /* The board status — the coarse word the board shows — and the stage, the
+   * gate the card is at. They are two facts about one card, and the shared
+   * rule keeps them in step: a card at `repair` reads `in_progress` on the
+   * board (SAL-08). The rail shows the stage the row records, and says
+   * nothing about it when the row records none. */
   const stageLabel = railLabelFor(job.stage)
+  const status = jobStatusFor(job)
 
   const shared = {
     job,
@@ -122,6 +128,7 @@ export function JobCardDetail() {
     lines: (lines.data ?? []) as readonly LineRow[],
     linesLoading: lines.isLoading,
     hideContact,
+    status,
   }
 
   if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
@@ -159,7 +166,7 @@ export function JobCardDetail() {
           </div>
         </div>
         <span className="flex-1" />
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+        <StatusBadge value={status.key} label={t(status.label)} />
         <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
         <Button variant="subtle" size="md" onClick={() => window.print()}>
           <Icon name="Printer" size={14} />
@@ -207,6 +214,7 @@ function MobileLayout({
   linesLoading,
   hideContact,
   stageLabel,
+  status,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
 
@@ -222,7 +230,7 @@ function MobileLayout({
         >
           {job.id}
         </h1>
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+        <StatusBadge value={status.key} label={t(status.label)} />
         <PriorityBadge value={job.pr} label={t(job.pr)} />
       </div>
 
@@ -481,8 +489,17 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
 function ServicesPanel({ job }: { job: JobRow }) {
   const { t } = usePreferences()
   const title = useBiLabel('Services')
-  const index = railIndexFor(job.stage)
-  const state = index >= 5 ? 'Completed' : index === 0 ? 'Pending' : 'In Progress'
+  /* The status is the shared one — the board status the dashboard and the job
+   * queue count — and the stage is the gate the card is on. This panel used
+   * to derive a status of its own from the rail position, which made one
+   * card read "In Progress" on its pill and "Pending" here, two centimetres
+   * apart (SAL-08).
+   *
+   * The stage is shown only when the row records one: a row that records no
+   * stage has recorded none, and saying "Check-In" beside a card the board
+   * calls "In Progress" would be a claim the record does not make. */
+  const stage = isJobStage(job.stage) ? job.stage : null
+  const status = jobStatusFor(job)
 
   return (
     <Panel icon="Wrench" title={title.both}>
@@ -494,9 +511,11 @@ function ServicesPanel({ job }: { job: JobRow }) {
           <p className="truncate text-[13px] font-medium text-body">
             {t(job.svc.replace(/_/g, ' '))}
           </p>
-          <p className="mt-px text-[11px] text-muted">{t(railLabelFor(job.stage))}</p>
+          {stage ? (
+            <p className="mt-px text-[11px] text-muted">{t(railLabelFor(stage))}</p>
+          ) : null}
         </div>
-        <StatusBadge value={index >= 5 ? 'completed' : index === 0 ? 'pending' : 'in_progress'} label={t(state)} />
+        <StatusBadge value={status.key} label={t(status.label)} />
       </div>
     </Panel>
   )
@@ -686,6 +705,9 @@ interface SharedProps {
   lines: readonly LineRow[]
   linesLoading: boolean
   hideContact: boolean
+  /** The canonical board status, read once by the shared rule (SAL-08) and
+   *  shown by both layouts — so the phone and the desktop cannot disagree. */
+  status: JobStatusSummary
 }
 
 /** `customers`/`vehicles`/`technicians`/`invoices` now carry the columns the

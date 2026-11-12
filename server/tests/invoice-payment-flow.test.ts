@@ -201,6 +201,67 @@ describe('draft → issued → partially paid → paid', () => {
   })
 })
 
+describe('a paid invoice is final (SAL-07)', () => {
+  /* The screen stops offering Cancel and Record payment on a settled
+   * invoice; this is the other half of that claim — the API refuses both
+   * directly, and the refusal leaves the record exactly as it was. */
+  let invoice: Invoice
+
+  beforeAll(async () => {
+    invoice = await draftInvoice()
+    expectStatus(await api('accountant').post('/api/v1/invoices/:id/issue', { id: invoice.id }), 200)
+    const paid = await api('accountant').post(
+      '/api/v1/invoices/:id/payments',
+      { id: invoice.id },
+      { amountHalalas: invoice.totalHalalas, method: 'Cash' },
+      { headers: { 'idempotency-key': idemKey('pay') } },
+    )
+    expect(expectStatus(paid, 201).invoice).toMatchObject({ status: 'paid', balanceHalalas: 0 })
+  }, 60_000)
+
+  it('refuses a direct cancellation and leaves the invoice paid', async () => {
+    const cancelled = await api('accountant').patch('/api/v1/invoices/:id', { id: invoice.id }, { status: 'cancelled' })
+    expectStatus(cancelled, 422)
+
+    const reread = expectStatus(await api('accountant').get('/api/v1/invoices/:id', { id: invoice.id }), 200)
+    expect(reread).toMatchObject({ status: 'paid', balanceHalalas: 0, paidHalalas: invoice.totalHalalas })
+  })
+
+  it('refuses a direct payment and books nothing', async () => {
+    const payment = await api('accountant').post(
+      '/api/v1/invoices/:id/payments',
+      { id: invoice.id },
+      { amountHalalas: 1_000, method: 'Cash' },
+      { headers: { 'idempotency-key': idemKey('pay') } },
+    )
+    expectStatus(payment, 422)
+
+    const reread = expectStatus(await api('accountant').get('/api/v1/invoices/:id', { id: invoice.id }), 200)
+    expect(reread).toMatchObject({ status: 'paid', balanceHalalas: 0, paidHalalas: invoice.totalHalalas })
+
+    const payments = expectStatus(await api('accountant').get('/api/v1/invoices/:id/payments', { id: invoice.id }), 200)
+      .rows as { amountHalalas: number }[]
+    expect(payments).toHaveLength(1)
+    expect(payments[0]!.amountHalalas).toBe(invoice.totalHalalas)
+  })
+
+  it('refuses a receipt raised against a paid invoice, and raises no receipt', async () => {
+    const receipt = await api('accountant').post(
+      '/api/v1/receipts',
+      undefined,
+      { invoiceId: invoice.id, method: 'Cash' },
+      { headers: { 'idempotency-key': idemKey('rcpt') } },
+    )
+    expectStatus(receipt, 422)
+
+    const receipts = expectStatus(
+      await api('accountant').get('/api/v1/receipts', undefined, { query: { q: invoice.id } }),
+      200,
+    ).rows as { amountHalalas: number }[]
+    expect(receipts).toHaveLength(1)
+  })
+})
+
 describe('issuing is bounded by the issuer\'s ceiling', () => {
   it('refuses a manager above SAR 50,000 and leaves the invoice a draft', async () => {
     /* 44 000 SAR net + 15% = 50 600 SAR, just over the manager's ceiling. */

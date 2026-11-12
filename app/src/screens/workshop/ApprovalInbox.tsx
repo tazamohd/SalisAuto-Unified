@@ -12,6 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove, approvalLimit } from '@/data/rbac'
+import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { approvals, type ApprovalItem, type ApprovalQueue } from '@/data/repository'
 import { approveQueueItem, rejectQueueItem, transitionFailureMessage } from './api'
@@ -46,6 +47,11 @@ interface InboxItem {
   ceilingHalalas: number | null
   approvePath: string
   rejectPath: string | null
+  /** Whether this row's state allows the decision at all (SAL-11). An
+   *  estimate may be approved only when it was sent; the other sources carry
+   *  their own pending state, which the server has already filtered on. */
+  mayApprove: boolean
+  mayReject: boolean
 }
 
 /** What each source is called, so the copy names the document in front of the
@@ -157,11 +163,21 @@ export function ApprovalInbox() {
         ceilingHalalas: row.approval.ceilingHalalas,
         approvePath: row.approvePath,
         rejectPath: row.rejectPath,
+        /* The server already lists only what is pending, but the client does
+         * not take that on trust: an estimate may be decided only when it was
+         * sent (SAL-11). */
+        mayApprove: row.kind !== 'estimate' || estimateMayApprove(row.status),
+        mayReject: row.kind !== 'estimate' || estimateMayReject(row.status),
       }))
     }
     const rows = (estimates.data ?? []) as readonly Estimate[]
+    /* Only what is waiting on a decision (SAL-11). A draft is not a quote
+     * yet — it has never been put in front of the customer — so it is not
+     * work waiting on a signature, and offering an Approve on one is a
+     * button the API refuses. The server's own queue has read it this way
+     * since it was written: it selects `sent` estimates, and nothing else. */
     return rows
-      .filter((e) => e.status !== 'approved' && e.status !== 'rejected')
+      .filter((e) => estimateMayApprove(e.status))
       .map((e) => {
         const amountSar = e.totalHalalas != null ? e.totalHalalas / 100 : parseSar(e.amount)
         const withinCeiling = clientCeiling === null || amountSar <= clientCeiling
@@ -183,6 +199,8 @@ export function ApprovalInbox() {
           ceilingHalalas: clientCeiling === null ? null : clientCeiling * 100,
           approvePath: `estimates/${encodeURIComponent(ref)}/approve`,
           rejectPath: `estimates/${encodeURIComponent(ref)}/reject`,
+          mayApprove: estimateMayApprove(e.status),
+          mayReject: estimateMayReject(e.status),
         }
       })
   }, [live.data, estimates.data, clientCeiling, role])
@@ -334,16 +352,19 @@ export function ApprovalInbox() {
           <ul className="m-0 flex list-none flex-col p-0">
             {shown.map((item, index) => {
               const blocked = !item.withinCeiling
-              const allowed = item.canApprove
+              const allowed = item.canApprove && item.mayApprove
               const isBusy = busy === item.key
               /* Why the approve button is unavailable, in the row's own terms:
-               * an over-ceiling item escalates; the raiser cannot approve their
+               * a row whose state does not allow the decision at all; an
+               * over-ceiling item escalates; the raiser cannot approve their
                * own; otherwise the role simply lacks the authority. */
-              const refusal = item.isSubmitter
-                ? t('You raised this — it needs a different approver.')
-                : blocked
-                  ? `${t('Above your approval limit')} (${formatSar(ceiling ?? 0)}) — ${t('escalate to a manager')}`
-                  : t(KIND_NO_AUTHORITY[item.kind])
+              const refusal = !item.mayApprove
+                ? t('This estimate has to be sent before it can be decided.')
+                : item.isSubmitter
+                  ? t('You raised this — it needs a different approver.')
+                  : blocked
+                    ? `${t('Above your approval limit')} (${formatSar(ceiling ?? 0)}) — ${t('escalate to a manager')}`
+                    : t(KIND_NO_AUTHORITY[item.kind])
               return (
                 <li
                   key={item.key}
@@ -397,7 +418,7 @@ export function ApprovalInbox() {
                         {blocked && !item.isSubmitter ? t('Escalate') : t('Approve')}
                       </Button>
                     )}
-                    {allowed && item.rejectPath ? (
+                    {allowed && item.rejectPath && item.mayReject ? (
                       <Button
                         variant="outline"
                         size="sm"

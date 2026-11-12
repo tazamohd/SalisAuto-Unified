@@ -16,6 +16,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { rowId } from '../registry/writes'
 import type { JobRow } from './stages'
+import { jobStatusFor } from './stages'
 import { JobCardForm } from './JobCardForm'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
@@ -58,7 +59,9 @@ export function JobCards() {
   const filterGroups = useMemo<FilterGroup[]>(() => {
     const unique = (fn: (job: Job) => string) => [...new Set(jobs.map(fn))].filter(Boolean)
     return [
-      { id: 'status', label: 'Status', icon: 'Activity', options: unique((j) => j.st) },
+      /* The status filter reads the canonical status, so its options are the
+       * same words the column prints and the dashboard counts (SAL-08). */
+      { id: 'status', label: 'Status', icon: 'Activity', options: unique((j) => jobStatusFor(j).key) },
       { id: 'priority', label: 'Priority', icon: 'Flag', options: unique((j) => j.pr) },
       { id: 'service', label: 'Service Type', icon: 'Wrench', options: unique((j) => j.svc) },
     ]
@@ -81,7 +84,12 @@ export function JobCards() {
       }
       result = result.filter((job) => {
         for (const [groupId, values] of groups) {
-          const field = groupId === 'status' ? job.st : groupId === 'priority' ? job.pr : job.svc
+          const field =
+            groupId === 'status'
+              ? jobStatusFor(job).key
+              : groupId === 'priority'
+                ? job.pr
+                : job.svc
           if (!values.includes(field)) return false
         }
         return true
@@ -101,7 +109,7 @@ export function JobCards() {
     { header: 'Priority', cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} /> },
     {
       header: 'Status',
-      cell: (job) => <StatusBadge value={job.st} label={t((job.st ?? '').replace(/_/g, ' '))} />,
+      cell: (job) => <StatusBadge value={jobStatusFor(job).key} label={t(jobStatusFor(job).label)} />,
     },
     {
       header: 'Technician',
@@ -186,7 +194,7 @@ export function JobCards() {
                   <MobileCardHeader
                     title={job.id}
                     code
-                    trailing={<StatusBadge value={job.st} label={t((job.st ?? '').replace(/_/g, ' '))} />}
+                    trailing={<StatusBadge value={jobStatusFor(job).key} label={t(jobStatusFor(job).label)} />}
                   />
                   <MobileCardRow>{job.cust}</MobileCardRow>
                   <MobileCardRow>{job.veh}</MobileCardRow>
@@ -261,7 +269,7 @@ export function JobCards() {
             <MobileCardHeader
               title={job.id}
               code
-              trailing={<StatusBadge value={job.st} label={t((job.st ?? '').replace(/_/g, ' '))} />}
+              trailing={<StatusBadge value={jobStatusFor(job).key} label={t(jobStatusFor(job).label)} />}
             />
             <MobileCardRow>{job.cust}</MobileCardRow>
             <MobileCardRow>{job.veh}</MobileCardRow>

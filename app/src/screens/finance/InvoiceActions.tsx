@@ -10,8 +10,7 @@ import { queryKeys } from '@/data/useCollection'
 import type { Action } from '@/data/types'
 import { cancelInvoice, issueInvoice, writeFailureMessage } from './api'
 import { fromHalalas, invoiceMoney } from './money'
-import type { PayableInvoice } from './RecordPaymentModal'
-import { paymentBlockedReason } from './RecordPaymentModal'
+import { invoiceEligibility, type PayableInvoice } from './eligibility'
 
 /** The lifecycle actions on an invoice: issue it, cancel it, take money for it.
  *
@@ -118,17 +117,23 @@ export function useInvoiceLifecycle() {
  *
  *  Status first, permission second, and both are advisory — the API re-checks
  *  every one of them. What this decides is whether a button appears, not
- *  whether the action is permitted. */
+ *  whether the action is permitted.
+ *
+ *  The status half comes from `invoiceEligibility` (`eligibility.ts`), the one
+ *  rule for pay / issue / cancel: a paid, cancelled or credited invoice
+ *  exposes neither a payment nor a cancellation, and a draft exposes an
+ *  issue and a cancellation but no payment. Before this, the row offered
+ *  Cancel on a paid invoice and the payment dialog offered Record payment on
+ *  one — two actions the API refuses (SAL-07). */
 export function invoiceActionsFor(
   invoice: PayableInvoice,
   can: (module: string, action: Action) => boolean
 ): { pay: boolean; issue: boolean; cancel: boolean } {
-  const draft = invoice.status === 'draft'
-  const closed = invoice.status === 'cancelled'
+  const allowed = invoiceEligibility(invoice)
   return {
-    pay: can('payments', 'c') && paymentBlockedReason(invoice) === null,
-    issue: can('invoices', 'e') && draft,
-    cancel: can('invoices', 'e') && !closed,
+    pay: can('payments', 'c') && allowed.pay,
+    issue: can('invoices', 'e') && allowed.issue,
+    cancel: can('invoices', 'e') && allowed.cancel,
   }
 }
 

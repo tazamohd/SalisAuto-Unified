@@ -95,6 +95,10 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
+    // A failure that leaves no picture is a failure nobody can read. The
+    // trace says what happened; the screenshot says what it looked like at
+    // the moment it broke, and it is kept only when a test failed.
+    screenshot: 'only-on-failure',
     // `initialLanguage()` in PreferencesProvider defaults an unseeded session
     // to Arabic — the product default. This suite's ~250 test blocks assert
     // English copy, most through the bare `page` fixture with no per-test

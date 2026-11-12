@@ -17,6 +17,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove } from '@/data/rbac'
 import { history, type EntityHistory } from '@/data/repository'
+import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
 import {
   approveEstimate,
   rejectEstimate,
@@ -223,7 +224,17 @@ export function EstimateDetail() {
   }
 
   const decided = estimate.status === 'approved' || estimate.status === 'rejected'
-  const mayApprove = can('estimates', 'a') && canApprove(role, amount, 'estimates') && !decided
+  /* The shared eligibility rule (SAL-11): only a quote that was sent may be
+   * approved, and only a sent or expired one may be declined. A draft has to
+   * be sent first, and the API refuses it either way — this is the button
+   * agreeing with the server, not replacing it. */
+  const mayApprove =
+    can('estimates', 'a') &&
+    canApprove(role, amount, 'estimates') &&
+    !decided &&
+    estimateMayApprove(estimate.status)
+  const mayReject =
+    can('estimates', 'a') && !decided && estimateMayReject(estimate.status)
 
   const lineRows = lines.data?.rows ?? []
 
@@ -469,21 +480,21 @@ export function EstimateDetail() {
       actions={
         <>
           {mayApprove ? (
-            <>
-              <Button size="md" onClick={() => void decide('approve')} disabled={busy}>
-                <Icon name="Check" size={15} />
-                {t(busy ? 'Saving...' : 'Approve')}
-              </Button>
-              <Button
-                variant="outline"
-                size="md"
-                className="border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
-                onClick={() => void decide('reject')}
-                disabled={busy}
-              >
-                {t('Decline')}
-              </Button>
-            </>
+            <Button size="md" onClick={() => void decide('approve')} disabled={busy}>
+              <Icon name="Check" size={15} />
+              {t(busy ? 'Saving...' : 'Approve')}
+            </Button>
+          ) : null}
+          {mayReject ? (
+            <Button
+              variant="outline"
+              size="md"
+              className="border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
+              onClick={() => void decide('reject')}
+              disabled={busy}
+            >
+              {t('Decline')}
+            </Button>
           ) : null}
           {/* Named "Preview", not "Send": there is no automated delivery
               channel (email/SMS/WhatsApp) that puts this link in front of
@@ -510,7 +521,13 @@ export function EstimateDetail() {
           )}
         </>
       }
-      readOnly={decided ? `${t('This estimate is')} ${t(estimate.status)}.` : undefined}
+      readOnly={
+        decided
+          ? `${t('This estimate is')} ${t(estimate.status)}.`
+          : estimate.status === 'draft'
+            ? t('This estimate has to be sent before it can be decided.')
+            : undefined
+      }
       sections={sections}
       comments={
         <Comments items={demoComments} title={t('Notes')} />
