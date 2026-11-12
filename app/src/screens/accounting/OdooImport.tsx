@@ -5,7 +5,8 @@ import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { EmptyState, ErrorState } from '@/components/ui/States'
+import { Alert } from '@/components/ui/Alert'
+import { EmptyState } from '@/components/ui/States'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useWholeCollection } from '@/data/useCollection'
@@ -179,7 +180,9 @@ export function OdooImport() {
         </p>
       ) : null}
       {fileError ? (
-        <ErrorState title={t('The file could not be read')} description={fileError} />
+        <Alert variant="error" title={t('The file could not be read')}>
+          {fileError}
+        </Alert>
       ) : !file ? (
         <EmptyState
           icon="FileUp"
@@ -368,12 +371,12 @@ function Results({ run }: { run: DryRun }) {
 
         <SectionCard title="Dry-run findings" subtitle="Nothing is saved yet">
           {run.missing.length > 0 ? (
-            <ErrorState
-              title={t('Required columns are missing')}
-              description={`${t('Add these columns to the export and choose the file again:')} ${run.missing
-                .map((column) => column.headers[0])
-                .join(', ')}`}
-            />
+            <Alert variant="error" title={t('Required columns are missing')}>
+              {t('Add these columns to the export and choose the file again:')}{' '}
+              <span dir="ltr" className="font-mono">
+                {run.missing.map((column) => column.headers[0]).join(', ')}
+              </span>
+            </Alert>
           ) : run.findings.length === 0 ? (
             <p role="status" className="m-0 flex items-center gap-1.5 text-copy font-semibold text-salis-blue">
               <Icon name="CheckCircle2" size={16} />
