@@ -11,3 +11,5 @@
 | F1-07 | C4–C7, D1 | accepted (six orchestrator fixes folded in) | docs/finance/packages/F1-07.md (verification table) | 2026-11-07 |
 | F1-08 | G1, G2, G3 | accepted | docs/finance/packages/F1-08.md | 2026-11-07 |
 | F1-09 | H1–H4, H6, H7, F1, F2 | accepted | docs/finance/packages/F1-09.md | 2026-11-07 |
+
+Phase 1 (F1-01 … F1-09) merged to `main` on 2026-11-12 as `15e90da36` (PR #243), on local verification; Actions CI was red on every commit including `main`. Screen sweeps (four-quadrant, axe, RTL) on the new screens are not yet recorded here.
