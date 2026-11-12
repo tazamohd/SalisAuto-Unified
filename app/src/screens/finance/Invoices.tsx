@@ -15,6 +15,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
+import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -42,11 +43,22 @@ export const INVOICE_STATUS: Record<string, string> = {
   cancelled: 'Cancelled',
 }
 
-export function InvoiceStatusBadge({ status }: { status: string }) {
+export function InvoiceStatusBadge({ status, paymentState }: { status: string; paymentState?: string | null }) {
   const { t } = usePreferences()
   const label = INVOICE_STATUS[status] ?? (status ? status[0].toUpperCase() + status.slice(1) : '')
-  return <StatusChip tone={statusTone(status)}>{t(label)}</StatusChip>
+  const chip = <StatusChip tone={statusTone(status)}>{t(label)}</StatusChip>
+  if (!paymentState) return chip
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {chip}
+      <PaymentStateChip state={paymentState} />
+    </span>
+  )
 }
+
+/** `paymentState` of an invoice row; the fixture build's rows have none. */
+export const paymentStateOf = (invoice: unknown): string | null =>
+  (invoice as { paymentState?: string | null }).paymentState ?? null
 
 const detailPath = (invoice: { id: string }) => `/invoice-detail?id=${encodeURIComponent(invoice.id)}`
 
@@ -122,7 +134,7 @@ export function Invoices() {
       header: 'Balance',
       cell: (invoice) => <BalanceCell invoice={invoice} />,
     },
-    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} />, sortKey: 'status', sortValue: (invoice) => invoice.status },
+    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />, sortKey: 'status', sortValue: (invoice) => invoice.status },
     {
       header: 'Actions',
       cell: (invoice) => (

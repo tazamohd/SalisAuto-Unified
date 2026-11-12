@@ -3,38 +3,38 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 461,
-    "product": 402,
+    "capabilities": 462,
+    "product": 403,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 461,
+    "rendered": 462,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 5,
-    "noBackend": 0,
-    "dataBacked": 327,
-    "e2eCovered": 461,
-    "contentAsserted": 458,
+    "noBackend": 2,
+    "dataBacked": 326,
+    "e2eCovered": 462,
+    "contentAsserted": 459,
     "renderedWithoutAssertion": 3,
     "hasLoadingState": 332,
-    "hasErrorState": 327,
-    "hasEmptyState": 334,
-    "hasSuccessState": 90,
-    "axeSwept": 461,
+    "hasErrorState": 326,
+    "hasEmptyState": 333,
+    "hasSuccessState": 92,
+    "axeSwept": 462,
     "successStateOwed": 0,
-    "tabletVerified": 461,
-    "arabicVerified": 461,
+    "tabletVerified": 462,
+    "arabicVerified": 462,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 72,
-    "crudRead": 233,
-    "crudUpdate": 69,
-    "crudDelete": 45,
+    "crudCreate": 74,
+    "crudRead": 235,
+    "crudUpdate": 71,
+    "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 5,
     "productionReady": 29
@@ -1750,7 +1750,7 @@
       ],
       "crud": {
         "create": true,
-        "read": false,
+        "read": true,
         "update": true,
         "delete": true
       },
@@ -5457,6 +5457,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accountTaxes",
+        "chartOfAccounts",
         "customers"
       ],
       "crud": {
@@ -8257,6 +8259,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accountPayments",
         "invoices"
       ],
       "crud": {
@@ -12900,18 +12903,19 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accountTaxes",
         "accounting/tax/return",
         "invoices"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -16683,6 +16687,146 @@
       "flags": []
     },
     {
+      "screenId": "D-Odoo-Import",
+      "name": "Odoo-Import",
+      "title": "Odoo-Import",
+      "route": "/accounting/configuration/import-odoo",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "data-import/:id"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": true,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-Accounting-Config",
+      "name": "Accounting-Config",
+      "title": "Accounting-Config",
+      "route": "/accounting/configuration",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "MISSING",
+      "errorState": "MISSING",
+      "successState": "DONE",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": true,
+        "read": true,
+        "update": true,
+        "delete": true
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": true,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "MOCK_ONLY"
+      ]
+    },
+    {
       "screenId": "D-Claim-Settlement",
       "name": "Claim-Settlement",
       "title": "Claim-Settlement",
@@ -17489,76 +17633,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": []
-    },
-    {
-      "screenId": "D-Odoo-Import",
-      "name": "Odoo-Import",
-      "title": "Odoo-Import",
-      "route": "/odoo-import",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "workshop",
-      "owner": "08",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "N/A",
-      "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": true,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "IMPLEMENTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
     },
     {
       "screenId": "D-Notification-Settings",
@@ -27148,10 +27222,8 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "accounting/reports/trial-balance"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
         "read": false,
@@ -27175,11 +27247,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "IMPLEMENTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_BACKEND"
+      ]
     },
     {
       "screenId": "F-148",
@@ -27218,10 +27292,8 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "accounting/reports/trial-balance"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
         "read": false,
@@ -27245,11 +27317,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "IMPLEMENTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_BACKEND"
+      ]
     },
     {
       "screenId": "F-149",

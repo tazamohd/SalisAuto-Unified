@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-11-12",
-  "open": 4,
+  "open": 5,
   "blockers": [
     {
       "id": "BLK-004",
@@ -9,6 +9,41 @@
       "detail": "They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.",
       "owner": "05",
       "wave": "W2"
+    },
+    {
+      "id": "BLK-013",
+      "severity": "HIGH",
+      "title": "2 rendered capabilities have no backend collection yet",
+      "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
+      "owner": "05",
+      "wave": "W3",
+      "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
+      "inventoryCount": 2,
+      "backendLandedCount": 0,
+      "screens": [
+        {
+          "screenId": "F-146",
+          "name": "General-Ledger",
+          "title": "General Ledger",
+          "route": "/general-ledger",
+          "surface": "app",
+          "module": "accounting",
+          "domain": "featuremap",
+          "purpose": null,
+          "owner": "08–17"
+        },
+        {
+          "screenId": "F-148",
+          "name": "Trial-Balance",
+          "title": "Trial Balance",
+          "route": "/trial-balance",
+          "surface": "app",
+          "module": "accounting",
+          "domain": "featuremap",
+          "purpose": null,
+          "owner": "08–17"
+        }
+      ]
     },
     {
       "id": "BLK-012",

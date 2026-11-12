@@ -1,6 +1,7 @@
 import type { EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
 import { apiUrl, request } from './http'
+import type { GeneralLedger, GeneralLedgerQuery, TrialBalancePeriod, TrialBalancePeriodQuery } from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. Bespoke
  * live-only APIs: approvals, history, audit log, finance and CRM totals,
@@ -297,6 +298,10 @@ export interface FinanceReportsApi {
   invoicesSummary(query?: ReportRange & { status?: string }): Promise<InvoiceSummary>
   taxReturn(query?: ReportRange): Promise<TaxReturn>
   trialBalance(): Promise<TrialBalance>
+  /** `GET /accounting/reports/trial-balance-by-period` (finance F1-09, F2). */
+  trialBalanceByPeriod(query?: TrialBalancePeriodQuery): Promise<TrialBalancePeriod>
+  /** `GET /accounting/reports/general-ledger` (finance F1-09, F2). */
+  generalLedger(query: GeneralLedgerQuery): Promise<GeneralLedger>
   netIncomeByYear(query?: ReportRange): Promise<NetIncomeByYear>
 }
 
@@ -330,6 +335,24 @@ export function createFinanceReports(baseUrl: string): FinanceReportsApi {
     },
     async trialBalance() {
       return request<TrialBalance>(reportUrl(baseUrl, 'accounting/reports/trial-balance'))
+    },
+    async trialBalanceByPeriod(query = {}) {
+      return request<TrialBalancePeriod>(
+        reportUrl(baseUrl, 'accounting/reports/trial-balance-by-period', {
+          from: query.from,
+          to: query.to,
+          groupLevel: query.groupLevel === undefined ? undefined : String(query.groupLevel),
+        }),
+      )
+    },
+    async generalLedger(query) {
+      return request<GeneralLedger>(
+        reportUrl(baseUrl, 'accounting/reports/general-ledger', {
+          accountId: query.accountId,
+          from: query.from,
+          to: query.to,
+        }),
+      )
     },
     async netIncomeByYear(query = {}) {
       return request<NetIncomeByYear>(

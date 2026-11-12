@@ -19,12 +19,12 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
 | Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 281 | 31 | 50 of 51 |
-| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 24 | 2 | 5 of 5 |
+| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 31 | 3 | 5 of 5 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 11 | 66 | 6 | 11 of 11 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 15 | 38 | 4 | 15 of 15 |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 12 | 60 | 4 | 10 of 12 |
-| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 40 | 183 | 23 | 38 of 40 |
+| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 41 | 231 | 29 | 37 of 41 |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 111 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 17 of 18 |

@@ -1251,7 +1251,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "call": "مكالمة",
   "meeting": "اجتماع",
   "task": "مهمة",
-  "An organization-specific rate override would be stored per tenant. There is no tax-config collection on the server yet, so the rate is the single central value for every tenant.": "يُخزَّن تعديل النسبة الخاص بكل منشأة لكل مستأجر. لا توجد مجموعة إعدادات ضريبية على الخادم بعد، لذا فالنسبة قيمة مركزية واحدة لجميع المستأجرين.",
   "Parts lookup results": "نتائج البحث عن القطع",
   "Drivetrain": "نظام نقل الحركة",
   "EV / Hybrid": "كهربائية / هجينة",

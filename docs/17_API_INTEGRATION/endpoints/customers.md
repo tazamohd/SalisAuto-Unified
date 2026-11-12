@@ -10,34 +10,41 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12 · 24 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 31 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | token | `customers` | — | 31 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers` | customers:c | token | `customers` | — | 35 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/customers/:id` | customers:d | token | `customers` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/customers/:id` | customers:v | token | `customers` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/customers/:id` | customers:e | token | `customers` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers` | customers:? | token | `customers` | — | 31 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 41 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id/history` | customers:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | token | — | — | 4 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/customers/bulk-delete` | customers:d | token | `customers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers/bulk-update` | customers:e | token | `customers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/customers/export` | customers:x | token | `customers` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/fleets` | customers:v | token | `fleets` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/fleets` | customers:c | token | `fleets` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/fleets/:id` | customers:d | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/fleets/:id` | customers:v | token | `fleets` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/fleets/:id` | customers:e | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers/bulk-delete` | customers:? | token | `customers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers/bulk-update` | customers:? | token | `customers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers/export` | customers:? | token | `customers` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/fleets` | customers:? | token | `fleets` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/fleets` | customers:? | token | `fleets` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/fleets/:id` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/fleets/:id` | customers:? | token | `fleets` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/fleets/:id` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/fleets/:id/history` | customers:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/fleets/:id/metrics` | customers:v | token | — | — | 1 | `server/src/routes/fleets.ts` |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | token | — | — | 4 | `server/src/routes/fleets.ts` |
 | GET | `/api/v1/fleets/:id/versions` | customers:v | token | — | — | 1 | `server/src/routes/fleets.ts` |
 | POST | `/api/v1/fleets/:id/versions` | customers:e | token | — | — | 1 | `server/src/routes/fleets.ts` |
 | POST | `/api/v1/fleets/:id/versions/:versionId/decide` | customers:e | token | — | — | 1 | `server/src/routes/fleets.ts` |
-| POST | `/api/v1/fleets/bulk-delete` | customers:d | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/fleets/bulk-update` | customers:e | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/fleets/export` | customers:x | token | `fleets` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/fleets/bulk-delete` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/fleets/bulk-update` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/fleets/export` | customers:? | token | `fleets` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/partners` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/partners` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/partners/:id/history` | customers:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/partners/bulk-update` | customers:? | token | `partners` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/partners/export` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
@@ -45,5 +52,6 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | customers | `/customers` | `name`, `phone`, `email` | `name`, `phone`, `totalSpentHalalas`, `vehicleCount`, `createdAt` | `type`, `fleetId` | createdAt asc | yes |
 | fleets | `/fleets` | `name`, `contactName` | `name`, `vehicleCount`, `contractValueHalalas`, `renewalDate`, `createdAt` | `contractStatus`, `contractType` | createdAt asc | yes |
+| partners | `/partners` | `name`, `nameAr`, `ref`, `vatNumber`, `crNumber`, `phone`, `email` | `name`, `ref`, `kind`, `createdAt` | `kind`, `active`, `customerKind`, `customerId`, `supplierId`, `isCompany` | name asc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

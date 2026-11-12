@@ -30,6 +30,7 @@ import { VehicleFormModal } from './VehicleForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { VehicleStatusBadge } from './badges'
 import { rowId } from './writes'
+import { PartnerAccountingCard } from './PartnerAccountingCard'
 
 /** Customer profile — the staff side, drawn to
  *  `CustomerProfile{,.Mobile}.dc.html` (the canvas's name; the registry's is
@@ -485,10 +486,16 @@ export function CustomerDetail() {
           <Tab id="activity">{t('Activity')}</Tab>
           <Tab id="invoices">{t('Invoices')}</Tab>
           <Tab id="bookings">{t('Bookings')}</Tab>
+          <Tab id="accounting">{t('Accounting')}</Tab>
         </TabList>
         <TabPanel id="activity">{activityPanel}</TabPanel>
         <TabPanel id="invoices">{invoicePanel}</TabPanel>
         <TabPanel id="bookings">{bookingPanel}</TabPanel>
+        {/* Finance F1-05: the customer's partner — identification, National
+         *  Address, receivable, payment term and credit limit. */}
+        <TabPanel id="accounting">
+          <PartnerAccountingCard partnerId={customer.partnerId} side="customer" />
+        </TabPanel>
       </Tabs>
     </Card>
   )

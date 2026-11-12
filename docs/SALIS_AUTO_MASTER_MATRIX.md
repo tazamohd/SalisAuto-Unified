@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-461 capabilities · 461 rendering · 0 placeholder · 327 data-backed.
+462 capabilities · 462 rendering · 0 placeholder · 326 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -245,6 +245,8 @@
 | BookAppointment | `/book-appointment` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | Floor-Board | `/floor-board` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | GatePass | `/gate-pass` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
+| Odoo-Import | `/accounting/configuration/import-odoo` | app | accounting | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| Accounting-Config | `/accounting/configuration` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
 | Claim-Settlement | `/claims/settlements` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | ClaimDetail | `/claims/detail` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | ClaimSubmit | `/claims/new` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
@@ -256,7 +258,6 @@
 | Daily-Close | `/daily-close` | app | payments | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 7 roles | route | IMPLEMENTED |
 | Report-Export | `/report-export` | app | reports | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 10 roles | route | IMPLEMENTED |
 | Accounting-Dashboard | `/accounting` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
-| Odoo-Import | `/odoo-import` | app | accounting | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
 | Notification-Settings | `/notification-settings` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
 | System-Status | `/system-status` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
 | EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
@@ -386,8 +387,8 @@
 | Leave Requests | `/leave-requests` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
 | Training LMS | `/training-lms` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
 | Wearable Integration | `/wearable-integration` | app | hr | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |
-| General Ledger | `/general-ledger` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
-| Trial Balance | `/trial-balance` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| General Ledger | `/general-ledger` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
+| Trial Balance | `/trial-balance` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
 | Balance Sheet | `/balance-sheet` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | Income Statement | `/income-statement` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | Cash Flow Statement | `/cash-flow-statement` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |

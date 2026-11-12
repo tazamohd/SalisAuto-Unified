@@ -1534,9 +1534,10 @@ const EXPECTED_TEXT = {
   '/daily-close': "Daily-Close",
   '/report-export': "Report-Export",
   '/accounting': "Accounting-Dashboard",
-  '/odoo-import': "Odoo-Import",
+  '/accounting/configuration/import-odoo': "Odoo-Import",
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
+  '/accounting/configuration': "Accounting-Config",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

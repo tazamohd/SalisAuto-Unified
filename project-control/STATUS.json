@@ -1,38 +1,38 @@
 {
   "generatedAt": "2026-11-12",
   "totals": {
-    "capabilities": 461,
-    "product": 402,
+    "capabilities": 462,
+    "product": 403,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 461,
+    "rendered": 462,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 5,
-    "noBackend": 0,
-    "dataBacked": 327,
-    "e2eCovered": 461,
-    "contentAsserted": 458,
+    "noBackend": 2,
+    "dataBacked": 326,
+    "e2eCovered": 462,
+    "contentAsserted": 459,
     "renderedWithoutAssertion": 3,
     "hasLoadingState": 332,
-    "hasErrorState": 327,
-    "hasEmptyState": 334,
-    "hasSuccessState": 90,
-    "axeSwept": 461,
+    "hasErrorState": 326,
+    "hasEmptyState": 333,
+    "hasSuccessState": 92,
+    "axeSwept": 462,
     "successStateOwed": 0,
-    "tabletVerified": 461,
-    "arabicVerified": 461,
+    "tabletVerified": 462,
+    "arabicVerified": 462,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 72,
-    "crudRead": 233,
-    "crudUpdate": 69,
-    "crudDelete": 45,
+    "crudCreate": 74,
+    "crudRead": 235,
+    "crudUpdate": 71,
+    "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 5,
     "productionReady": 29
@@ -41,8 +41,8 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 77,
-      "DATA_BACKED": 234,
+      "IMPLEMENTED": 79,
+      "DATA_BACKED": 233,
       "TESTED": 62,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 29,
@@ -72,12 +72,12 @@
       "dataBacked": 3
     },
     "app": {
-      "total": 335,
-      "rendered": 335,
+      "total": 336,
+      "rendered": 336,
       "placeholder": 0,
       "mobileOwed": 1,
-      "e2e": 335,
-      "dataBacked": 299
+      "e2e": 336,
+      "dataBacked": 298
     },
     "call-center": {
       "total": 2,
@@ -162,12 +162,12 @@
       "dataBacked": 11
     },
     "workshop": {
-      "total": 41,
-      "rendered": 41,
+      "total": 42,
+      "rendered": 42,
       "placeholder": 0,
       "mobileOwed": 1,
-      "e2e": 41,
-      "dataBacked": 36
+      "e2e": 42,
+      "dataBacked": 37
     },
     "accounting": {
       "total": 23,
@@ -247,7 +247,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 205,
-      "dataBacked": 179
+      "dataBacked": 177
     }
   },
   "byModule": {
@@ -332,12 +332,12 @@
       "dataBacked": 4
     },
     "accounting": {
-      "total": 36,
-      "rendered": 36,
+      "total": 37,
+      "rendered": 37,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 36,
-      "dataBacked": 34
+      "e2e": 37,
+      "dataBacked": 33
     },
     "execreports": {
       "total": 11,

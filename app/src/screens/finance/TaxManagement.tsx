@@ -9,7 +9,12 @@ import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { TAX_TREATMENTS, TAX_TYPE_USES, taxLabel } from '@contract'
+import { TaxFormModal, rateToText } from './TaxFormModal'
 import { isLive } from '@/data/repository'
 import {
   AggregateGapNotice,
@@ -30,8 +35,10 @@ import { fromHalalas, invoiceMoney } from './money'
  *  rule uses and the parity test in `finance-money.test.ts` pins the client copy
  *  to. The number shown here is therefore the exact rate the server applied when
  *  it priced each invoice below — one source, so the screen and the ledger cannot
- *  quote different rates. Persisting an org-specific override needs a tax-config
- *  collection the server does not have yet; that gap is stated, not worked around.
+ *  quote different rates. Since F1-06 the organization's taxes are records
+ *  (`accounting/taxes`, listed and edited in "Tax rates" below); an invoice line
+ *  names one, and the server refuses a line whose rate differs from the header's
+ *  15 %, so a different rate becomes possible only when the header rate follows.
  *
  *  **Every VAT figure is the server's.** Each row shows the `taxHalalas` the API
  *  computed for that one invoice. There is deliberately no "total output VAT" —
@@ -40,6 +47,7 @@ import { fromHalalas, invoiceMoney } from './money'
  */
 
 type Invoice = RowOf<'invoices'>
+type Tax = RowOf<'accountTaxes'>
 
 const VAT_PERCENT = (VAT_RATE_BPS / 100).toFixed(2)
 
@@ -50,9 +58,12 @@ function carriesOutputVat(status: string): boolean {
 }
 
 export function TaxManagement() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
+  const { can } = useSession()
+  const taxes = useCollection('accountTaxes')
+  const [taxForm, setTaxForm] = useState<{ record?: Tax } | null>(null)
 
   const [query, setQuery] = useState('')
   const [from, setFrom] = useState('')
@@ -86,6 +97,16 @@ export function TaxManagement() {
     )
     downloadCsv('output-vat.csv', csv)
   }
+
+  const taxColumns: Column<Tax>[] = [
+    { header: 'Code', cell: (x) => x.code, code: true },
+    { header: 'Name', cell: (x) => (rtl && x.nameAr ? x.nameAr : x.name) },
+    { header: 'Applies To', cell: (x) => taxLabel(TAX_TYPE_USES, x.typeTaxUse, rtl ? 'ar' : 'en') },
+    { header: 'Rate', cell: (x) => <span dir="ltr">{taxRateText(x)}</span> },
+    { header: 'Tax Category', cell: (x) => taxLabel(TAX_TREATMENTS, x.treatment, rtl ? 'ar' : 'en') },
+    { header: 'Tax Account', cell: (x) => (x.accountCode ? <span dir="ltr" className="font-mono">{x.accountCode}</span> : <span className="text-muted">—</span>) },
+    { header: 'Status', cell: (x) => <TaxActiveBadge active={x.active} /> },
+  ]
 
   const columns: Column<Invoice>[] = [
     { header: 'Invoice', cell: (i) => i.id, code: true },
@@ -145,10 +166,52 @@ export function TaxManagement() {
         <p className="flex items-start gap-1.5 text-[11px] text-muted">
           <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
           {t(
-            'An organization-specific rate override would be stored per tenant. There is no tax-config collection on the server yet, so the rate is the single central value for every tenant.',
+            'Taxes are records of the organization. Until the invoice header rate can differ per tenant, the server accepts only 15% sale taxes on an invoice line.',
           )}
         </p>
       </Section>
+
+      <Section
+        title={t('Tax rates')}
+        subtitle={t('The taxes an invoice line can name, and the accounts their postings go to')}
+        toolbar={
+          can('accounting', 'c') ? (
+            <Button size="md" onClick={() => setTaxForm({})}>
+              <Icon name="Plus" size={16} />
+              {t('Add Tax')}
+            </Button>
+          ) : undefined
+        }
+      >
+        {taxes.error ? (
+          <ErrorState description={taxes.error.message} onRetry={() => void taxes.refetch()} />
+        ) : (
+          <DataTable
+            caption="Tax rates"
+            columns={taxColumns}
+            rows={taxes.data ?? []}
+            rowKey={(x) => String(x._id ?? x.code)}
+            loading={taxes.isLoading}
+            onRowClick={can('accounting', 'e') ? (x) => setTaxForm({ record: x }) : undefined}
+            mobileCard={(x) => (
+              <>
+                <MobileCardHeader title={x.code} code trailing={<TaxActiveBadge active={x.active} />} />
+                <MobileCardRow>{rtl && x.nameAr ? x.nameAr : x.name}</MobileCardRow>
+                <MobileCardRow label={t('Rate')}>{taxRateText(x)}</MobileCardRow>
+                <MobileCardRow label={t('Applies To')}>{taxLabel(TAX_TYPE_USES, x.typeTaxUse, rtl ? 'ar' : 'en')}</MobileCardRow>
+              </>
+            )}
+            empty={
+              <EmptyState
+                icon="Percent"
+                title={t('No taxes yet')}
+                description={t('Add the taxes your invoices use.')}
+              />
+            }
+          />
+        )}
+      </Section>
+      {taxForm ? <TaxFormModal open existingRecord={taxForm.record} onClose={() => setTaxForm(null)} /> : null}
 
       <Section
         title={t('Output VAT by invoice')}
@@ -294,6 +357,24 @@ function TaxReturnPanel({ from, to }: { from: string; to: string }) {
         {/* ── end pack S ── */}
       </div>
     </div>
+  )
+}
+
+/** `15%` for a percent tax, `SAR 2.50` for a fixed one. */
+function taxRateText(tax: Tax): string {
+  return tax.amountType === 'fixed' ? formatSar(fromHalalas(tax.amountBps)) : `${rateToText(tax.amountBps)}%`
+}
+
+function TaxActiveBadge({ active }: { active: boolean }) {
+  const { t } = usePreferences()
+  return (
+    <Badge
+      background={active ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
+      color={active ? 'var(--salis-blue)' : 'var(--text-muted)'}
+    >
+      <Icon name={active ? 'CircleCheck' : 'Archive'} size={12} className="me-1" />
+      {t(active ? 'Active' : 'Archived')}
+    </Badge>
   )
 }
 

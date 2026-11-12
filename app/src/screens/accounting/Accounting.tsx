@@ -16,10 +16,11 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { RaiseReceiptModal } from '@/screens/finance/RaiseReceiptModal'
-import { ACCOUNT_TYPES } from '@contract'
+import { ACCOUNT_TYPES, MOVE_TYPES } from '@contract'
 import { Toggle } from '@/components/ui/Toggle'
 import { AccountFormModal } from './AccountFormModal'
 import { AccountGroupFormModal } from './AccountGroupFormModal'
+import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { buildAccountTree, type TreeNode } from './coa-tree'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
 import { ExpenseFormModal } from './ExpenseFormModal'
@@ -44,6 +45,26 @@ const LEDGER_STATUS: Record<string, readonly [string, string]> = {
   cleared: ['var(--tint-blue)', 'var(--salis-blue)'],
   pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   rejected: ['var(--tint-neutral)', 'var(--text-muted)'],
+}
+
+/** Finance F1-04: what kind of move an entry is, and how far its receivable or
+ *  payable is settled. A plain entry shows neither. Settled is blue, open is
+ *  orange (no green or red), and every label is a translated string. */
+/** The move's kind (Odoo `move_type`) as a neutral badge, then its payment state as the shared chip. */
+function MoveBadges({ moveType, paymentState }: { moveType?: string; paymentState?: string | null }) {
+  const { rtl } = usePreferences()
+  const kind = MOVE_TYPES.find((item) => item.value === moveType && item.value !== 'entry')
+  if (!kind && !paymentState) return null
+  return (
+    <>
+      {kind && (
+        <Badge background="var(--tint-neutral)" color="var(--text-muted)">
+          {rtl ? kind.ar : kind.en}
+        </Badge>
+      )}
+      <PaymentStateChip state={paymentState} />
+    </>
+  )
 }
 
 function LedgerStatus({ value }: { value: string }) {
@@ -99,14 +120,14 @@ function localName(row: { name: string; nameAr?: string }, rtl: boolean, t: (key
   return rtl && row.nameAr ? row.nameAr : t(row.name)
 }
 
-/** Whether a node, or anything under it, passes the screen's filters. With
- *  no filter active every group shows, an empty one included — the tree is
- *  the only place a group is opened for editing, so a group with no accounts
- *  yet must stay reachable. */
-function visible(node: TreeNode, keep: (account: Account) => boolean, filtering: boolean): boolean {
+/** Whether a node, or anything under it, passes the screen's filters. A group
+ *  with nothing beneath it stays listed unless a search is on: its name is
+ *  the only way to open it for editing or deletion, and a group is empty the
+ *  moment it is created and again when its last account moves elsewhere. */
+function visible(node: TreeNode, keep: (account: Account) => boolean, searching: boolean): boolean {
   if (node.kind === 'account') return keep(node.account)
-  if (!filtering) return true
-  return node.children.some((child) => visible(child, keep, filtering))
+  if (node.children.length === 0) return !searching
+  return node.children.some((child) => visible(child, keep, searching))
 }
 
 /** The chart as a tree: groups, by code-prefix range and nested by parent,
@@ -118,16 +139,15 @@ export function AccountTree({
   groups,
   accounts,
   keep = () => true,
-  filtering = false,
+  searching = false,
   onEditAccount,
   onEditGroup,
 }: {
   groups: readonly AccountGroup[]
   accounts: readonly Account[]
   keep?: (account: Account) => boolean
-  /** A search is narrowing the rows: groups left with nothing to show are
-   *  hidden. (Hiding archived accounts alone keeps every group on screen.) */
-  filtering?: boolean
+  /** A text search is on: groups with no matching account are hidden too. */
+  searching?: boolean
   onEditAccount?: (account: Account) => void
   onEditGroup?: (group: AccountGroup) => void
 }) {
@@ -146,7 +166,7 @@ export function AccountTree({
   const rows: ReactNode[] = []
   const walk = (nodes: readonly TreeNode[], depth: number) => {
     for (const node of nodes) {
-      if (!visible(node, keep, filtering)) continue
+      if (!visible(node, keep, searching)) continue
       const indent = { paddingInlineStart: `${12 + depth * 20}px` }
       if (node.kind === 'group') {
         const { group } = node
@@ -248,8 +268,7 @@ export function ChartOfAccounts() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  /* Whole collections, not one page: a group's balance is the sum of every
-   * account in it, and a first page of 25 would leave accounts out of it. */
+  /* The whole chart, not page 1: group balances are sums over every account. */
   const { data: accounts = [], isLoading, isError, error, refetch } = useWholeCollection('chartOfAccounts')
   const { data: groups = [] } = useWholeCollection('accountGroups')
   const [query, setQuery] = useState('')
@@ -277,7 +296,7 @@ export function ChartOfAccounts() {
   const actions = can('accounting', 'c') ? (
     <>
       <Link
-        to="/odoo-import"
+        to="/accounting/configuration/import-odoo"
         className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-label font-semibold text-body no-underline hover:text-salis-blue"
       >
         <Icon name="FileUp" size={16} />
@@ -336,7 +355,7 @@ export function ChartOfAccounts() {
             groups={groups}
             accounts={accounts}
             keep={keep}
-            filtering={query.trim() !== ''}
+            searching={query.trim().length > 0}
             onEditAccount={canEdit ? setEditingAccount : undefined}
             onEditGroup={canEdit ? setEditingGroup : undefined}
           />
@@ -375,14 +394,27 @@ export function JournalEntries() {
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
+  /* Finance F1-03: the journal is the prefix of the entry's own number; an
+   * entry posted before journals existed has none. */
+  const journalOf = (e: JournalEntry) => (e.journalId && e.journal ? e.journal : t('Legacy JE'))
+
   const columns: Column<JournalEntry>[] = [
     { header: 'Entry #', cell: (e) => e.id, code: true },
+    { header: 'Journal', cell: (e) => journalOf(e) },
     { header: 'Date', cell: (e) => e.date },
     { header: 'Reference', cell: (e) => e.ref, code: true },
     { header: 'Narration', cell: (e) => t(e.narration) },
     { header: 'Debit', cell: (e) => <Money sar={parseSar(e.debit)} /> },
     { header: 'Credit', cell: (e) => <Money sar={parseSar(e.credit)} /> },
-    { header: 'Status', cell: (e) => <LedgerStatus value={e.status} /> },
+    {
+      header: 'Status',
+      cell: (e) => (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          <LedgerStatus value={e.status} />
+          <MoveBadges moveType={e.moveType} paymentState={e.paymentState} />
+        </span>
+      ),
+    },
   ]
 
   const balanceNotice = (
@@ -444,6 +476,7 @@ export function JournalEntries() {
             <>
               <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
               <MobileCardRow>{t(e.narration)}</MobileCardRow>
+              <MobileCardRow label={t('Journal')}>{journalOf(e)}</MobileCardRow>
               <MobileCardRow label={t('Reference')}>
                 <span className="font-mono" dir="ltr">
                   {e.ref}
@@ -492,6 +525,7 @@ export function JournalEntries() {
           <>
             <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
             <MobileCardRow>{t(e.narration)}</MobileCardRow>
+            <MobileCardRow label={t('Journal')}>{journalOf(e)}</MobileCardRow>
             <MobileCardRow label={t('Reference')}>
               <span className="font-mono" dir="ltr">
                 {e.ref}

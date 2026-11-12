@@ -1,0 +1,187 @@
+Code,Account Name,Type,Allow Reconciliation,Account Currency,id
+1,Assets,View,,,__export__.account_account_1001_0120a4f9
+10,Cash and Bank,View,,,__export__.account_account_1002_cf089f60
+101,Cash,View,,,__export__.account_account_1025_35d33b2b
+101001,Cash Box,Bank and Cash,False,,__export__.account_account_1049_104932fa
+101002,Petty Cash,Bank and Cash,False,,__export__.account_account_1050_da9b373f
+101003,Workshop Cash Register,Bank and Cash,False,,__export__.account_account_1051_676ca72a
+101004,Front Desk Cash,Bank and Cash,False,,__export__.account_account_1052_269a4dfc
+101005,Parts Counter Cash,Bank and Cash,False,,__export__.account_account_1053_e0b739ac
+101006,Cash in Transit,Bank and Cash,False,,__export__.account_account_1054_6dc8f05f
+102,Banks,View,,,__export__.account_account_1026_505481c9
+102001,Main Bank Account,Bank and Cash,False,,__export__.account_account_1055_91e24a6d
+102002,Savings Bank Account,Bank and Cash,False,,__export__.account_account_1056_74afacef
+102003,Payroll Bank Account,Bank and Cash,False,,__export__.account_account_1057_d2e5fe29
+102004,Foreign Currency Account,Bank and Cash,True,USD,__export__.account_account_1058_1ac4f5af
+102005,Mada Clearing,Bank and Cash,False,,__export__.account_account_1059_43a4ede8
+102006,Visa and Mastercard Clearing,Bank and Cash,False,,__export__.account_account_1060_5e4f72eb
+102991,zzzz Default Cash Difference Account,Current Assets,False,,__export__.account_account_1182_3b770ebe
+11,Receivables,View,,,__export__.account_account_1003_501b7a5a
+111,Trade Receivables,View,,,__export__.account_account_1027_a99d070d
+111001,Trade Receivable - Individuals,Receivable,True,,__export__.account_account_1061_3ad1eee3
+111002,Trade Receivable - Corporate,Receivable,True,,__export__.account_account_1062_f6be86c2
+111003,Trade Receivable - Insurance,Receivable,True,,__export__.account_account_1063_2b938fa6
+111004,Trade Receivable - Fleet,Receivable,True,,__export__.account_account_1064_05fb0369
+111005,Customer Retention,Receivable,True,,__export__.account_account_1065_56afac54
+111006,Doubtful Receivables,Current Assets,False,,__export__.account_account_1066_e60ab2e8
+112,Other Receivables,View,,,__export__.account_account_1028_69472ee0
+112001,Employee Advances,Current Assets,True,,__export__.account_account_1067_22532f18
+112002,Staff Loans,Current Assets,False,,__export__.account_account_1068_35efe358
+112003,Deposits Paid,Current Assets,False,,__export__.account_account_1069_9f13125c
+112004,Supplier Advances,Current Assets,True,,__export__.account_account_1070_dd686b09
+112005,Insurance Claims Receivable,Current Assets,False,,__export__.account_account_1071_364f86d3
+112993,zzzz Default Exchange Difference,Current Assets,False,,__export__.account_account_1184_a61d1457
+12,Inventory,View,,,__export__.account_account_1004_4bb420f6
+121,Inventory Accounts,View,,,__export__.account_account_1029_c15c1fe8
+121001,Spare Parts Inventory,Current Assets,False,,__export__.account_account_1072_199ea849
+121002,Lubricants and Fluids Inventory,Current Assets,False,,__export__.account_account_1073_202f2785
+121003,Tyres Inventory,Current Assets,False,,__export__.account_account_1074_906464a4
+121004,Batteries Inventory,Current Assets,False,,__export__.account_account_1075_19b41e72
+121005,Consumables Inventory,Current Assets,False,,__export__.account_account_1076_360125fa
+121006,Accessories Inventory,Current Assets,False,,__export__.account_account_1077_56e93fa9
+121992,zzzz Default Stock Interim Account,Current Assets,False,,__export__.account_account_1183_5cb7e380
+13,Prepayments and Tax Assets,View,,,__export__.account_account_1005_96bd502b
+131,Prepayments,View,,,__export__.account_account_1030_35a5c172
+131001,Prepaid Rent,Prepayments,False,,__export__.account_account_1078_ebb27841
+131002,Prepaid Insurance,Prepayments,False,,__export__.account_account_1079_5cd0e482
+131003,Prepaid Licences,Prepayments,False,,__export__.account_account_1080_261ffc59
+131004,Prepaid Maintenance Contracts,Prepayments,False,,__export__.account_account_1081_b4d75ebf
+131005,Other Prepayments,Prepayments,False,,__export__.account_account_1082_eeb47c9c
+132,Tax Receivable,View,,,__export__.account_account_1031_68794c21
+132001,VAT Receivable,Current Assets,False,,__export__.account_account_1083_c0be1e16
+132002,VAT Input - Standard Rate,Current Assets,False,,__export__.account_account_1084_f38a25d4
+132003,VAT Input - Imports,Current Assets,False,,__export__.account_account_1085_3ae0de05
+132004,Withholding Tax Receivable,Current Assets,False,,__export__.account_account_1086_d2c457fb
+132005,Excise Tax Receivable,Current Assets,False,,__export__.account_account_1087_01c3d5b4
+15,Fixed Assets,View,,,__export__.account_account_1006_2442f477
+151,Land and Buildings,View,,,__export__.account_account_1032_4427683b
+151001,Land,Fixed Assets,False,,__export__.account_account_1088_8c15e24a
+151002,Workshop Building,Fixed Assets,False,,__export__.account_account_1089_5e408ee0
+151003,Building Improvements,Fixed Assets,False,,__export__.account_account_1090_7cc882a7
+151004,Accumulated Depreciation - Buildings,Fixed Assets,False,,__export__.account_account_1091_242ee288
+151005,Leasehold Improvements,Fixed Assets,False,,__export__.account_account_1092_d6e910d8
+152,Equipment and Vehicles,View,,,__export__.account_account_1033_d4957db5
+152001,Workshop Equipment,Fixed Assets,False,,__export__.account_account_1093_cf0b57bc
+152002,Diagnostic Tools,Fixed Assets,False,,__export__.account_account_1094_603b0f68
+152003,Lifts and Hoists,Fixed Assets,False,,__export__.account_account_1095_91780f0b
+152004,Vehicles,Fixed Assets,False,,__export__.account_account_1096_49778ae1
+152005,Office Furniture,Fixed Assets,False,,__export__.account_account_1097_7ece6cad
+152006,Computers and IT Equipment,Fixed Assets,False,,__export__.account_account_1098_6f6eccd2
+2,Liabilities,View,,,__export__.account_account_1007_e1c80488
+20,Payables,View,,,__export__.account_account_1008_6ea595c3
+201,Trade Payables,View,,,__export__.account_account_1034_44fb58b8
+201001,Trade Payable - Parts Suppliers,Payable,True,,__export__.account_account_1099_9b9d6a3a
+201002,Trade Payable - Services,Payable,True,,__export__.account_account_1100_552fa78f
+201003,Trade Payable - Subcontractors,Payable,True,,__export__.account_account_1101_89633bd2
+201004,Trade Payable - Utilities,Payable,True,,__export__.account_account_1102_49c15b4c
+201005,Supplier Retention,Payable,True,,__export__.account_account_1103_02f96f03
+202,Other Payables,View,,,__export__.account_account_1035_a825cb5d
+202001,Customer Deposits,Current Liabilities,False,,__export__.account_account_1104_5564e577
+202002,Customer Credits,Current Liabilities,False,,__export__.account_account_1105_dcb36c60
+202003,Company Credit Card,Credit Card,False,,__export__.account_account_1106_297053b2
+202004,Fuel Card,Credit Card,False,,__export__.account_account_1107_f513feb5
+202005,Warranty Provision,Current Liabilities,False,,__export__.account_account_1108_266fc2ce
+202994,zzzz Default Suspense Account,Current Liabilities,False,,__export__.account_account_1185_8ed54f04
+21,Tax Liabilities,View,,,__export__.account_account_1009_da3cf9a6
+211,VAT Payable,View,,,__export__.account_account_1036_ae687121
+211001,VAT Payable,Current Liabilities,False,,__export__.account_account_1109_32d9fbac
+211002,VAT Output - Standard Rate,Current Liabilities,False,,__export__.account_account_1110_b339d96a
+211003,VAT Output - Zero Rate,Current Liabilities,False,,__export__.account_account_1111_e647e475
+211004,VAT Settlement,Current Liabilities,False,,__export__.account_account_1112_e5c24042
+211005,VAT Adjustments,Current Liabilities,False,,__export__.account_account_1113_9f9c0d7d
+212,Other Taxes Payable,View,,,__export__.account_account_1037_fcf35ebf
+212001,Withholding Tax Payable,Current Liabilities,False,,__export__.account_account_1114_56eaf316
+212002,Zakat Payable,Current Liabilities,False,,__export__.account_account_1115_485dca43
+212003,Excise Tax Payable,Current Liabilities,False,,__export__.account_account_1116_90b18ab6
+212004,Customs Duties Payable,Current Liabilities,False,,__export__.account_account_1117_4cccbc4d
+22,Accrued and Other Liabilities,View,,,__export__.account_account_1010_ef8e0573
+221,Accrued Expenses,View,,,__export__.account_account_1038_c9e2060e
+221001,Accrued Salaries,Current Liabilities,False,,__export__.account_account_1118_d5495c1c
+221002,Accrued End of Service Benefits,Current Liabilities,False,,__export__.account_account_1119_4096d697
+221003,Accrued Utilities,Current Liabilities,False,,__export__.account_account_1120_737dce6f
+221004,Accrued Rent,Current Liabilities,False,,__export__.account_account_1121_3e217746
+221005,Accrued Social Insurance,Current Liabilities,False,,__export__.account_account_1122_cc7754b4
+221006,Other Accruals,Current Liabilities,False,,__export__.account_account_1123_fe755030
+24,Non-current Liabilities,View,,,__export__.account_account_1011_39d64962
+241,Long-term Loans,View,,,__export__.account_account_1039_a7c32c69
+241001,Bank Loan,Non-current Liabilities,False,,__export__.account_account_1124_d7e62cd5
+241002,Equipment Financing,Non-current Liabilities,False,,__export__.account_account_1125_07adf9de
+241003,Vehicle Financing,Non-current Liabilities,False,,__export__.account_account_1126_49126f8c
+241004,Shareholder Loan,Non-current Liabilities,False,,__export__.account_account_1127_a8f0c6af
+241005,End of Service Provision,Non-current Liabilities,False,,__export__.account_account_1128_2ab5c687
+3,Equity,View,,,__export__.account_account_1012_8a9fd7df
+30,Capital and Reserves,View,,,__export__.account_account_1013_e99d7314
+301,Share Capital,View,,,__export__.account_account_1040_fcba49b7
+301001,Share Capital,Equity,False,,__export__.account_account_1129_97d6be31
+301002,Owner Current Account,Equity,False,,__export__.account_account_1130_bea766c5
+301003,Owner Drawings,Equity,False,,__export__.account_account_1131_2bebfba2
+301004,Capital Contribution,Equity,False,,__export__.account_account_1132_90d633c7
+302,Reserves,View,,,__export__.account_account_1041_c6db5708
+302001,Statutory Reserve,Equity,False,,__export__.account_account_1133_6f8c76a0
+302002,General Reserve,Equity,False,,__export__.account_account_1134_9653928e
+302003,Revaluation Reserve,Equity,False,,__export__.account_account_1135_1baa563e
+31,Earnings,View,,,__export__.account_account_1014_86256c13
+311,Retained Earnings,View,,,__export__.account_account_1042_dcb8301c
+311001,Retained Earnings,Equity,False,,__export__.account_account_1136_19b75679
+311002,Current Year Earnings,Current Year Earnings,False,,__export__.account_account_1137_845ee8f6
+311003,Prior Year Adjustments,Equity,False,,__export__.account_account_1138_2a6d189e
+4,Income,View,,,__export__.account_account_1015_b0b5c8f2
+40,Operating Income,View,,,__export__.account_account_1016_4d443df5
+401,Service Income,View,,,__export__.account_account_1043_e46aaf9a
+401001,Labour Income,Income,False,,__export__.account_account_1139_114cde9b
+401002,Parts Sales,Income,False,,__export__.account_account_1140_4f57d3fa
+401003,Lubricants Sales,Income,False,,__export__.account_account_1141_3118880a
+401004,Tyre Sales,Income,False,,__export__.account_account_1142_9df372b8
+401005,Battery Sales,Income,False,,__export__.account_account_1143_f7cfaffe
+401006,Inspection Income,Income,False,,__export__.account_account_1144_0cec4949
+401007,Towing Income,Income,False,,__export__.account_account_1145_802016d3
+401008,Car Wash Income,Income,False,,__export__.account_account_1146_795680db
+41,Other Income,View,,,__export__.account_account_1017_9381d72c
+411,Other Income Accounts,View,,,__export__.account_account_1044_33a7529b
+411001,Discount Received,Other Income,False,,__export__.account_account_1147_46b951cf
+411002,Scrap Sales,Other Income,False,,__export__.account_account_1148_2e220f17
+411003,Rental Income,Other Income,False,,__export__.account_account_1149_32683088
+411004,Foreign Exchange Gain,Other Income,False,,__export__.account_account_1150_57e3e3c2
+411005,Cash Difference Gain,Other Income,False,,__export__.account_account_1151_a994e05a
+5,Cost of Revenue,View,,,__export__.account_account_1018_37c965a8
+50,Direct Costs,View,,,__export__.account_account_1019_14f1f5de
+501,Direct Labour,View,,,__export__.account_account_1045_665efcfd
+501001,Technician Wages,Cost of Revenue,False,,__export__.account_account_1152_9a970dcf
+501002,Technician Overtime,Cost of Revenue,False,,__export__.account_account_1153_1600598c
+501003,Subcontracted Labour,Cost of Revenue,False,,__export__.account_account_1154_7835dc24
+501004,Direct Job Consumables,Cost of Revenue,False,,__export__.account_account_1155_588b4d7e
+501005,Warranty Costs,Cost of Revenue,False,,__export__.account_account_1156_ad319cff
+6,Expenses,View,,,__export__.account_account_1020_4a4314ef
+60,Payroll Expenses,View,,,__export__.account_account_1021_3dd8b720
+601,Salaries,View,,,__export__.account_account_1046_59590a45
+601001,Basic Salaries,Expenses,False,,__export__.account_account_1157_b9d97ee5
+601002,Housing Allowance,Expenses,False,,__export__.account_account_1158_c16d65f7
+601003,Transport Allowance,Expenses,False,,__export__.account_account_1159_ebe505f6
+601004,Overtime,Expenses,False,,__export__.account_account_1160_bf0fab79
+601005,Social Insurance - Employer,Expenses,False,,__export__.account_account_1161_d32b8725
+601006,End of Service Expense,Expenses,False,,__export__.account_account_1162_d9bebf4c
+61,Operating Expenses,View,,,__export__.account_account_1022_d9f2aaf1
+611,Operating Costs,View,,,__export__.account_account_1048_40496075
+611001,Rent Expense,Expenses,False,,__export__.account_account_1163_04fd334c
+611002,Electricity and Water,Expenses,False,,__export__.account_account_1164_97a72f09
+611003,Telephone and Internet,Expenses,False,,__export__.account_account_1165_ed7974b5
+611004,Repairs and Maintenance,Expenses,False,,__export__.account_account_1166_36c17a10
+611005,Fuel Expense,Expenses,False,,__export__.account_account_1167_1a2033ca
+611006,Vehicle Running Costs,Expenses,False,,__export__.account_account_1168_d9db5f52
+611007,Cleaning and Waste,Expenses,False,,__export__.account_account_1169_291cbb8b
+611995,zzzz Default Write-off Account,Expenses,False,,__export__.account_account_1186_4afbd36d
+62,Administrative Expenses,View,,,__export__.account_account_1023_f88720cc
+621,Office and Administration,View,,,__export__.account_account_1047_b4f872f6
+621001,Office Supplies,Expenses,False,,__export__.account_account_1170_1dccddbf
+621002,Printing and Stationery,Expenses,False,,__export__.account_account_1171_da8ff8d3
+621003,Professional Fees,Expenses,False,,__export__.account_account_1172_b524824c
+621004,Government Fees and Licences,Expenses,False,,__export__.account_account_1173_2afa6422
+621005,Marketing and Advertising,Expenses,False,,__export__.account_account_1174_f1c3b70a
+621006,Travel Expense,Expenses,False,,__export__.account_account_1175_4b0bbd31
+63,Finance and Depreciation,View,,,__export__.account_account_1024_22d4922f
+631001,Depreciation - Buildings,Depreciation,False,,__export__.account_account_1176_a7dd77dc
+631002,Depreciation - Equipment,Depreciation,False,,__export__.account_account_1177_58a9cd1f
+631003,Depreciation - Vehicles,Depreciation,False,,__export__.account_account_1178_c57c0f8f
+631004,Bank Charges,Expenses,False,,__export__.account_account_1179_e196fb17
+631005,Interest Expense,Expenses,False,,__export__.account_account_1180_c9ffd64b
+631006,Foreign Exchange Loss,Expenses,False,,__export__.account_account_1181_47cd0fd3

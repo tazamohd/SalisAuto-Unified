@@ -47,6 +47,7 @@ import {
   userMfa,
   users,
 } from '../db/schema'
+import { seedFinanceSetup } from '../accounting/templates/seed-finance-setup'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -1170,33 +1171,45 @@ export function createAuthService(deps: AuthDeps) {
             })),
           )
         }
-        return toUser(row as UserRow)
+        /* The books open with the organization: the Saudi garage chart and its
+         * groups, in this same transaction, so the first invoice or payment
+         * finds its accounts. Idempotent, and RLS (platform scope here) is
+         * what keeps the rows inside `orgId`. */
+        const finance = await seedFinanceSetup(tx, { orgId, userId })
+        return { user: toUser(row as UserRow), financeAccounts: finance.accountsCreated }
       })
 
-      const tokens = await openSession(created, facts)
-      const principal = principalOf(created)
+      const tokens = await openSession(created.user, facts)
+      const principal = principalOf(created.user)
       await withTenant(db, principal, async (tx) => {
         await writeAudit(tx, {
           actor: principal,
           action: 'create',
           entity: 'organization',
           entityId: orgId,
-          after: { event: 'registered', name: orgName, kind, branchId, defaultServices: defaultServices.length },
+          after: {
+            event: 'registered',
+            name: orgName,
+            kind,
+            branchId,
+            defaultServices: defaultServices.length,
+            financeAccounts: created.financeAccounts,
+          },
           ...facts,
         })
         await writeAudit(tx, {
           actor: principal,
           action: 'create',
           entity: 'user',
-          entityId: created.id,
+          entityId: created.user.id,
           /* `phone` is recorded as *given*, not stored on the user row: there
            * is no column for it, and an audit entry claiming a field the row
            * does not carry would be a fiction the log is meant to be free of. */
-          after: { event: 'registered', email, role: created.role, phoneProvided: !!input.phone?.trim() },
+          after: { event: 'registered', email, role: created.user.role, phoneProvided: !!input.phone?.trim() },
           ...facts,
         })
       })
-      return { tokens, user: created, organizationKind: kind }
+      return { tokens, user: created.user, organizationKind: kind }
     },
 
     /** A customer signing themselves up at a named garage.

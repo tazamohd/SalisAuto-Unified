@@ -79,6 +79,14 @@ export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly
   credited: [],
 }
 
+/** The statuses an issued invoice can still be paid from (one source for the
+ *  server's Register Payment wizard and the app's modal; finance F1-09). */
+export const INVOICE_PAYABLE_STATUSES: readonly InvoiceStatus[] = ['unpaid', 'partial', 'overdue']
+
+/** The statuses an invoice can be credited from: issued and not already
+ *  reversed. A paid invoice can be credited, and its credit becomes refundable. */
+export const INVOICE_CREDITABLE_STATUSES: readonly InvoiceStatus[] = [...INVOICE_PAYABLE_STATUSES, 'paid']
+
 /** Where a signed document stands with the authority (`invoices.zatca_status`
  *  and `credit_notes.zatca_status`). Null on a document issued without a
  *  Phase-2 CSID (not onboarded: Phase-1 QR only). */
@@ -130,6 +138,10 @@ export const invoiceLineCreate = z.object({
   /** The canned job a line was copied from (CC-07), for canned-job commission
    *  rules. Null for a hand-typed line. */
   cannedJobId: ulid.optional(),
+  /** The line's tax (`account_taxes`, finance F1-06); omitted means the organization's default sale tax. */
+  taxId: ulid.optional(),
+  /** An income account overriding the role of the line's kind; omitted means that role's account. */
+  incomeAccountId: ulid.optional(),
 })
 
 export type InvoiceLineCreate = z.infer<typeof invoiceLineCreate>
@@ -205,6 +217,9 @@ export const invoiceLineRow = appRow({
   part: z.string(),
   unitPriceHalalas: z.number().int().min(0),
   invoiceId: ulid,
+  /** The line's tax and income-account override (finance F1-06); null = the defaults. */
+  taxId: ulid.nullable().optional(),
+  incomeAccountId: ulid.nullable().optional(),
 })
 
 export type InvoiceLineRow = z.infer<typeof invoiceLineRow>

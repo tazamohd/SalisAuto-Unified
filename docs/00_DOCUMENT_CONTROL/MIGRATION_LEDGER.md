@@ -10,13 +10,13 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-Every one of the 1800 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1808 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 257 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 265 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -1478,6 +1478,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | --- | --- | --- | --- | --- |
 | [`finance/BACKLOG.md`](../finance/BACKLOG.md) | SALIS AUTO — Finance & Accounting backlog (Odoo-style) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 | [`finance/DECISIONS.md`](../finance/DECISIONS.md) | Finance build — decisions | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/PHASE1_REPORT.md`](../finance/PHASE1_REPORT.md) | Finance Phase 1 report: Odoo-style accounting in the workshop flow | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 | [`finance/report-scheduling.md`](../finance/report-scheduling.md) | Report scheduling — open questions | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 
 ### `docs/finance/packages/`
@@ -1486,6 +1487,13 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | --- | --- | --- | --- | --- |
 | [`finance/packages/F1-01.md`](../finance/packages/F1-01.md) | F1-01 · Chart of accounts model and groups (A1, A2, A3) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 | [`finance/packages/F1-02.md`](../finance/packages/F1-02.md) | F1-02 · Saudi garage template + seed at sign-up (A4, A5) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-03.md`](../finance/packages/F1-03.md) | F1-03 · Default accounts, journals, sequences (A6, A7, A8) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-04.md`](../finance/packages/F1-04.md) | F1-04 · Moves and items (A9, A10) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-05.md`](../finance/packages/F1-05.md) | F1-05 · Partners and payment terms (B1, B2, B3, B4, B5) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-06.md`](../finance/packages/F1-06.md) | F1-06 · Taxes and invoices as moves (D2, C1, C2, C3) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-07.md`](../finance/packages/F1-07.md) | F1-07 · Payments, matching, cash/bank journals, on-account (C4, C5, C6, C7, D1) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-08.md`](../finance/packages/F1-08.md) | F1-08 · Import from Odoo: chart, partners, external IDs (G1, G2, G3) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-09.md`](../finance/packages/F1-09.md) | F1-09 · UX shell, roles, core reports, cleanup (H1, H2, H3, H4, H6, H7, F1, F2) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 
 ### `docs/gov-access/`
 

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 754,
-    "cases": 7879,
+    "suites": 783,
+    "cases": 8094,
     "byKind": {
       "INVENTORY_INTEGRITY": 320,
-      "ACCESSIBILITY": 9,
+      "ACCESSIBILITY": 21,
       "E2E": 633,
-      "FINANCIAL_INTEGRITY": 399,
+      "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5784,
+      "UNIT_OR_API": 5895,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -5607,8 +5607,8 @@
         "rolls each group’s balance up from every account beneath it",
         "collapsing a group hides what it holds but keeps its total",
         "hides filtered-out accounts, and groups left empty, without changing the roll-up",
-        "shows Arabic names and Odoo’s Arabic type labels in Arabic",
-        "keeps an empty group on screen, unless a search is narrowing the rows"
+        "keeps an empty group listed, so it can be opened, until a search is on",
+        "shows Arabic names and Odoo’s Arabic type labels in Arabic"
       ],
       "caseCount": 6,
       "touches": [],
@@ -7399,6 +7399,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ODOO-IMPORT-TEST-TSX",
+      "file": "app/tests/component/odoo-import.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OdooImport"
+      ],
+      "cases": [
+        "fixture build: names the endpoint and disables every action",
+        "shows the fixed column map for each tab, naming the columns that are not stored",
+        "dry run: counts, findings with their action, and Import follows only a clean check",
+        "a dry run with problems lists them and keeps Import disabled",
+        "import then tie-out: every bucket is listed and they add up to the rows read"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-OEM-SOFTWARE-SUBSCRIPTIONS-TEST-TSX",
       "file": "app/tests/component/oem-software-subscriptions.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7595,14 +7616,20 @@
         "PartsNetworkQuotations — phone"
       ],
       "cases": [
-        "draws the sub-header, the cards and the order total in the action bar"
+        "draws the sub-header, the cards and the order total in the action bar",
+        "flags a quote that cannot cover the requested quantity"
       ],
-      "caseCount": 1,
+      "caseCount": 2,
       "touches": [
         {
           "method": null,
           "path": "/parts-network",
           "norm": "parts-network"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
         }
       ],
       "touchesRoles": [
@@ -7665,6 +7692,23 @@
         "supplier",
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PAYMENTSTATECHIP-TEST-TSX",
+      "file": "app/tests/component/PaymentStateChip.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "PaymentStateChip"
+      ],
+      "cases": [
+        "says the contract’s Arabic in Arabic mode",
+        "draws owed money in orange and settled money in blue",
+        "renders nothing for a draft with no move or an unknown state"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-POPOVER-TEST-TSX",
@@ -10095,6 +10139,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-FINANCE-CONFIG-PERMISSIONS-TEST-TSX",
+      "file": "app/tests/finance-config-permissions.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "configuration permissions"
+      ],
+      "cases": [
+        "opens a journal read-only for an Auditor: no save, fields disabled",
+        "lets an Accountant edit and save the journal",
+        "offers New tax to an Accountant only",
+        "reads Active or Archived as alternatives: both chips show both journals"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-DAILY-CLOSE-TEST-TSX",
       "file": "app/tests/finance-daily-close.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -10295,8 +10360,8 @@
         "TaxManagement — taxReturn",
         "ReportsAnalytics — trialBalance",
         "FinancialReports — trialBalance, F-008 banner stays visible",
-        "GeneralLedger — trialBalance accounts",
-        "TrialBalance — trialBalance accounts",
+        "GeneralLedger — one account’s journal items",
+        "TrialBalance — by period",
         "BalanceSheet — trialBalance accounts",
         "BalanceSheet — nothing posted",
         "IncomeStatement — nothing posted",
@@ -10315,10 +10380,11 @@
         "live: shows the server trial balance and keeps the imbalance banner",
         "live: reads the server-computed P&L, not a paginated client sum",
         "live: gaps the per-category expense chart instead of a paginated sum",
+        "fixture: names the gap, invents no lines",
+        "live: lists the items with the server running balance, ending on the closing balance",
         "fixture: names the gap, invents no account rows",
-        "live: renders the real chart-of-accounts rows with debit/credit placement",
-        "fixture: names the gap, invents no account rows",
-        "live: renders the server debit/credit columns and the honest imbalance",
+        "live: renders initial, period and end balances from the server",
+        "live: says so when the period does not balance",
         "fixture: names the gap, invents no line items",
         "live: sections are real accounts, and the identity is the server’s own balanceSheet block",
         "live: says no balances are posted instead of three sections of zeros",
@@ -10333,8 +10399,14 @@
         "fixture: honest that saved definitions need a server collection",
         "live: offers the saved-reports panel and drops the gap note"
       ],
-      "caseCount": 26,
-      "touches": [],
+      "caseCount": 27,
+      "touches": [
+        {
+          "method": null,
+          "path": "/general-ledger",
+          "norm": "general-ledger"
+        }
+      ],
       "touchesRoles": [
         "accountant",
         "owner"
@@ -10401,6 +10473,55 @@
         "accountant",
         "callcenter",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-FINANCE-SHELL-F1-09-TEST-TSX",
+      "file": "app/tests/finance-shell-f1-09.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the Accounting sidebar group",
+        "FinanceList",
+        "FinanceForm",
+        "Accounting → Configuration"
+      ],
+      "cases": [
+        "is the six Odoo tabs in order",
+        "keeps receivables, payables, budgets and cost centres inside the tabs on their old routes",
+        "leaves a cashier-only role without the Configuration tab",
+        "searches, filters and groups the rows it is given",
+        "keeps a favourite in this browser and applies it again",
+        "exports only the rows it shows",
+        "lays out the status rail, the smart buttons and the notebook",
+        "is tabs over the configuration records, with the Odoo import one link away"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting/configuration",
+          "norm": "accounting/configuration"
+        },
+        {
+          "method": null,
+          "path": "/trial-balance",
+          "norm": "trial-balance"
+        },
+        {
+          "method": null,
+          "path": "/general-ledger",
+          "norm": "general-ledger"
+        },
+        {
+          "method": null,
+          "path": "/accounting/configuration/import-odoo",
+          "norm": "accounting/configuration/import-odoo"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "accountant"
       ]
     },
     {
@@ -11195,6 +11316,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-INVOICE-LINE-TAX-TEST-TSX",
+      "file": "app/tests/invoice-line-tax.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the invoice line editor"
+      ],
+      "cases": [
+        "offers only the 15% sale taxes the server accepts, with the default preselected on every line",
+        "sends the default tax with each line, and an income account only when one is chosen",
+        "lists income accounts only, and hides the choice from a role that cannot view the ledger"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
       "file": "app/tests/kiosk-identify.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11470,34 +11611,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-ODOO-IMPORT-TEST-TSX",
-      "file": "app/tests/odoo-import.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "odooTypeOf",
-        "matchColumns",
-        "dryRunOdooChart",
-        "OdooImport screen"
-      ],
-      "cases": [
-        "reads Odoo display labels, technical values and the legacy View",
-        "finds the export labels and the technical names, case-insensitively",
-        "counts accounts and View groups and maps each type",
-        "reports what needs a decision and what is kept",
-        "does not report an account met again under the same Odoo external ID",
-        "stops at the mapping when a required column is missing",
-        "refuses a file that is not CSV",
-        "runs the dry run on the chosen file and keeps Import refused",
-        "refuses a workbook with a pointer to CSV"
-      ],
-      "caseCount": 9,
-      "touches": [],
-      "touchesRoles": [
-        "accountant"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-PART-WARRANTY-HISTORY-TEST-TSX",
       "file": "app/tests/part-warranty-history.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11515,6 +11628,27 @@
       "touches": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-ACCOUNTING-CARD-TEST-TSX",
+      "file": "app/tests/partner-accounting-card.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartnerAccountingCard"
+      ],
+      "cases": [
+        "shows the partner’s accounting fields and sends only what changed",
+        "is read-only for a role that cannot edit the customer, and bilingual",
+        "says so when no partner is linked"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "technician"
       ]
     },
     {
@@ -12510,6 +12644,44 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-REGISTER-PAYMENT-TEST-TSX",
+      "file": "app/tests/register-payment.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the Payments screen",
+        "the Register Payment wizard",
+        "the delivery desk",
+        "the delivery desk settles through Register Payment"
+      ],
+      "cases": [
+        "lists the payments Accounting holds, with their state in words",
+        "offers Register payment to accounting:c only",
+        "shows the partner and the state in Arabic",
+        "offers the customer’s open invoices only, sends the wizard body and shows the server’s figures",
+        "reuses the attempt’s key when the same payment is retried after a failure",
+        "refuses an on-account payment with no amount before it reaches the server",
+        "names the account the invoice is on, and whose",
+        "says it in Arabic with the Arabic name",
+        "says nothing of an account for an invoice that is not on one",
+        "pays the whole balance now, against the invoice",
+        "pays part of the balance, and refuses a part that is the whole",
+        "takes no money on account: the invoice stays open on the customer",
+        "registers a second identical partial payment as a new payment, with its own key",
+        "retries a failed payment under the same key",
+        "keeps each invoice’s choice to itself",
+        "offers no partial payment to a role without accounting:c"
+      ],
+      "caseCount": 16,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "accountant",
+        "owner",
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ROUTE-SMOKE-TEST-TSX",
       "file": "app/tests/route-smoke.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12861,6 +13033,27 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TAX-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/tax-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the tax rates list"
+      ],
+      "cases": [
+        "shows each tax with its rate, what it applies to, its account and its state",
+        "offers adding a tax to a role with accounting create, and opens the bilingual form",
+        "offers no way to add a tax to a role that cannot create in accounting",
+        "shows the Arabic names and labels in Arabic mode"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "callcenter"
+      ]
     },
     {
       "id": "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
@@ -13542,6 +13735,7 @@
         "adds an empty line without moving the total",
         "refuses to send an invoice with nothing on it",
         "sums debits and credits from the entries and reports the batch balanced",
+        "shows the journal of each entry, and a fixture entry (posted before journals) as legacy",
         "reports the report and the ledger the same revenue figure",
         "derives receivable from the invoices that are not paid",
         "F-008 fixed: the seeded balance sheet balances, and shows no warning",
@@ -13549,7 +13743,7 @@
         "weights the pipeline by probability, so the forecast sits below the gross",
         "averages the deal size over the opportunities it actually has"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -14469,6 +14663,21 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-USE-WHOLE-COLLECTION-TEST-TSX",
+      "file": "app/tests/unit/use-whole-collection.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "useWholeCollection"
+      ],
+      "cases": [
+        "asks for the largest page and then every page after it, in order"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-VEHICLE-CATALOG-TEST-TS",
       "file": "app/tests/unit/vehicle-catalog.test.ts",
       "kind": "UNIT_OR_API",
@@ -14582,6 +14791,23 @@
       "touchesRoles": [
         "qc"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-USE-WHOLE-COLLECTION-TEST-TSX",
+      "file": "app/tests/use-whole-collection.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "useWholeCollection"
+      ],
+      "cases": [
+        "reads past the capped count until a page comes back short",
+        "stops on the first short page of a small collection",
+        "stops at maxPages so a runaway collection cannot hold the screen open"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-VEHICLE-DRIVER-DOCUMENTS-FIXTURE-TEST-TSX",
@@ -14977,6 +15203,160 @@
         "customer",
         "qc",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+      "file": "server/tests/account-payments.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "a counter payment is an account payment",
+        "POST /accounting/payments · the Register Payment wizard",
+        "POST /accounting/payments/:id/cancel",
+        "GET /accounting/payments · the generic read-only collection"
+      ],
+      "cases": [
+        "cash is immediate: paid, Dr the cash journal’s account, and matched against the invoice with one number",
+        "a card waits on the outstanding receipts account: in process, and the invoice in payment",
+        "a part payment leaves the invoice partial with the rest open",
+        "refuses a role without accounting:c and a request without an Idempotency-Key",
+        "pays an invoice in full by default, and a replay of the same key is the same payment",
+        "pays part of an invoice: the invoice is partial",
+        "refuses a tender that is not a method code: no silent fall-back to cash",
+        "pays two invoices oldest first and leaves an excess open on the partner",
+        "takes a payment on account from a partner alone, and refuses documents of two partners",
+        "refuses an invoice paid outbound (400) and a draft invoice (422)",
+        "undoes the matches with a mirror entry, never an update of the posted one",
+        "reopens an invoice the counter finished: part by the wizard, the rest at the counter, the wizard part cancelled",
+        "refuses to cancel a counter payment: it is corrected on its document",
+        "lists and reads payments with an id and a version, and takes no generic write",
+        "serves nothing of another organization"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${row.partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments/${presented._id}/cancel",
+          "norm": "accounting/payments/*/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payments/${found[0]!._id}",
+          "norm": "accounting/payments/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/payments/${found[0]!._id}",
+          "norm": "accounting/payments/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/payments/${found[0]!._id}",
+          "norm": "accounting/payments/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+      "file": "server/tests/accounting-settings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET / PATCH /accounting/settings",
+        "isolation",
+        "the journal writer"
+      ],
+      "cases": [
+        "shows every role, the template defaults opened on first read",
+        "remaps a role, and unmaps one with null",
+        "refuses an account of another organization, an unknown key, and an unknown id (400)",
+        "is refused to a technician (403), and PATCH to a role without accounting:e",
+        "keeps each organization to its own journals and settings",
+        "shows a branch-scoped user the organization’s journals and its own cash journal only",
+        "creates a cash journal for a branch, and refuses a branch on any other type",
+        "refuses another organization’s account as a journal default (400)",
+        "keeps a journal’s code once it has numbered an entry (409, both languages), and lets it change before",
+        "does not delete a journal"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/journals/${journal._id}",
+          "norm": "accounting/journals/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/accounting/journals/${inv._id}",
+          "norm": "accounting/journals/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "technician",
+        "manager"
       ]
     },
     {
@@ -17202,6 +17582,22 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-BACKFILL-FINANCE-SETUP-TEST-TS",
+      "file": "server/tests/backfill-finance-setup.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "backfillFinanceSetup"
+      ],
+      "cases": [
+        "seeds an organization that has no accounts, then changes nothing on a second run",
+        "keeps an account the organization already has, and prints one line per organization"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-BACKUP-DRILLS-TEST-TS",
       "file": "server/tests/backup-drills.test.ts",
       "kind": "UNIT_OR_API",
@@ -18260,10 +18656,10 @@
         "an account created in a group lists its group",
         "another organization reads none of them",
         "an account with journal lines is not deleted, and the refusal is in both languages",
+        "an account a live budget names keeps its code; the refusal is in both languages",
         "a posted line is still immutable after the migration",
         "refuses posting to an archived account",
-        "refuses posting to a code only an account group covers, naming the group",
-        "refuses the ledger-usage check to a principal who sees only one branch’s lines"
+        "refuses posting to a code only an account group covers, naming the group"
       ],
       "caseCount": 12,
       "touches": [
@@ -18303,6 +18699,11 @@
           "norm": "accounting/coa/*"
         },
         {
+          "method": "POST",
+          "path": "/api/v1/budgets",
+          "norm": "budgets"
+        },
+        {
           "method": "PATCH",
           "path": "/accounting/coa/${created.body._id}",
           "norm": "accounting/coa/*"
@@ -18312,8 +18713,7 @@
         "owner",
         "test",
         "accountant",
-        "technician",
-        "manager"
+        "technician"
       ]
     },
     {
@@ -20866,10 +21266,10 @@
       "cases": [
         "checkout is an honest 503, and the read-back lists nothing",
         "lists an opened checkout as initiated, with its redirect, in halalas",
-        "after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr cash / Cr receivables",
+        "after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr card clearing / Cr receivables",
         "403s a role without payments:v; 404s another tenant and an unknown invoice",
         "is empty before any refund",
-        "lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr cash",
+        "lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr card clearing",
         "403s a role without payments:v; 404s another tenant and an unknown checkout"
       ],
       "caseCount": 7,
@@ -23082,7 +23482,7 @@
         "numbers the flat series (EST, REQ, PO) above the seeded codes",
         "gives two branches of one org distinct, consecutive invoice codes (no 409)",
         "keeps every code distinct under parallel creates from two branches",
-        "numbers the parallel postings with distinct, consecutive JE codes",
+        "numbers the parallel postings with distinct, consecutive INV journal codes",
         "forms one linear, verifiable chain across both branches",
         "lets only one of two simultaneous issues of the same invoice through",
         "does not advance the chain when the issue is refused",
@@ -24717,6 +25117,34 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-FINANCE-TEMPLATE-TEST-TS",
+      "file": "server/tests/finance-template.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the template data matches its contract types",
+        "accounts and groups",
+        "codes the code base already posts to",
+        "journals, taxes, terms and default accounts name template codes"
+      ],
+      "cases": [
+        "parses every group, account, journal, tax and payment term",
+        "has unique account codes and unique group ranges",
+        "lists parents before children and every parent exists",
+        "gives every account an Arabic name",
+        "places every account in exactly one narrowest group of its own class",
+        "nests a child group inside the range of its parent, in the same class",
+        "keeps every role in the class its postings assume",
+        "maps every default-account role to a template account, and names every role",
+        "gives each journal a unique code and a default account that exists",
+        "posts taxes to template accounts, with the 15% VAT rate in basis points",
+        "offers immediate, 15, 30, 60, 90 days and end of month"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",
       "file": "server/tests/fk-tenant-references.test.ts",
       "kind": "UNIT_OR_API",
@@ -25021,6 +25449,60 @@
         "advisor",
         "manager",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
+      "file": "server/tests/gate-pass-on-account.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the gate pass on account (D1)"
+      ],
+      "cases": [
+        "releases a corporate customer’s vehicle with the invoice open, and the invoice reads on account",
+        "refuses above the credit limit in both languages, and a payment on account brings it back within",
+        "keeps a corporate vehicle waiting for an invoice of the card billed to nobody",
+        "keeps an individual customer waiting for the payment",
+        "counts what is open in every branch against the limit, whatever branch the advisor works in"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "PATCH",
+          "path": "/partners/${row!.id}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/gate-pass",
+          "norm": "job-cards/*/gate-pass"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoiceId}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "accountant"
       ]
     },
     {
@@ -26591,6 +27073,76 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+      "file": "server/tests/invoice-moves.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "an issued invoice is a per-line move",
+        "a tax whose rate differs from the header rate is refused",
+        "a credit note is the mirror on the refund move",
+        "the presenters expose the move and its payment state"
+      ],
+      "cases": [
+        "posts income lines, one tax line on its base, the discount and the receivable",
+        "adds up to what the old aggregate posting carried, to the halala",
+        "an income account override and a tax are carried to the entry; an advisor cannot set the override",
+        "answers 400 in both languages for a 5 % sale tax, and for a purchase tax",
+        "posts Dr income, Cr discount, Dr tax on the tax refund account, Cr receivable",
+        "posts the tax line on the tax’s refund account when one is set",
+        "reports moveId, paymentState and residual, and moves them through a payment and a credit note",
+        "shows a draft invoice with no move yet"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${draft._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/credit-notes/${draft._id}",
+          "norm": "credit-notes/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
       "file": "server/tests/invoice-payment-flow.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -27326,6 +27878,27 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOURNAL-SEQUENCES-TEST-TS",
+      "file": "server/tests/journal-sequences.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "journal sequences"
+      ],
+      "cases": [
+        "numbers two concurrent postings on INV consecutively, with no gap",
+        "gives a rolled-back posting’s number back",
+        "starts another organization at 00001",
+        "starts a new year at 00001 and carries the old one on",
+        "writes the journal on the entry and keeps one counter row per journal and year"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-JOURNAL-SOURCE-UNIQUE-TEST-TS",
       "file": "server/tests/journal-source-unique.test.ts",
       "kind": "UNIT_OR_API",
@@ -27389,7 +27962,9 @@
         "a posted journal entry is frozen",
         "a draft entry is still editable, and still has to balance",
         "the posting path writes its lines before the entry is posted",
-        "the correction path still works"
+        "the correction path still works",
+        "a payment is canceled by a mirror entry (finance F1-07)",
+        "the mutable twins of a posted entry and its lines (drizzle/0150)"
       ],
       "cases": [
         "are row-level BEFORE UPDATE/DELETE on both journal tables",
@@ -27414,9 +27989,13 @@
         "accepts being posted, and is frozen from then on",
         "refuses an unbalanced draft at commit, with 23514",
         "an issued invoice posts a frozen, balanced entry through the ordinary route",
-        "a credit note posts a reversing entry and leaves the original untouched"
+        "a credit note posts a reversing entry and leaves the original untouched",
+        "cancels a Register Payment without touching its posted entry",
+        "can be updated — payment state, residual, matching number — while the entry and its lines still refuse",
+        "a posted entry’s state cannot be flipped by an UPDATE",
+        "keep a payment state inside the five Odoo words"
       ],
-      "caseCount": 23,
+      "caseCount": 27,
       "touches": [
         {
           "method": "POST",
@@ -27437,6 +28016,16 @@
           "method": "POST",
           "path": "/invoices/${invoice._id}/credit-notes",
           "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments/${paymentId}/cancel",
+          "norm": "accounting/payments/*/cancel"
         }
       ],
       "touchesRoles": [
@@ -27541,6 +28130,121 @@
       "touchesRoles": [
         "accountant",
         "procurement"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
+      "file": "server/tests/ledger-reports.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "General Ledger",
+        "Trial balance by period",
+        "Finance roles"
+      ],
+      "cases": [
+        "ends its running balance on the account balance for every account in the trial balance",
+        "walks the running balance item by item from the opening balance",
+        "moves each account by exactly the entry amounts inside the period, and not before it",
+        "refuses an unknown account and a reversed range",
+        "balances its period columns and its end balances",
+        "puts everything before an early period into the initial balance",
+        "rolls accounts up into their groups at each level",
+        "refuses a bad group level",
+        "refuses a cashier (front desk, Billing) every journal entry and ledger read",
+        "still lets the cashier read the invoices (Billing)",
+        "refuses the service advisor (Billing) the journal entries too",
+        "lets an Auditor read the reports and refuses the wizard"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/reports/trial-balance-by-period${query}",
+          "norm": "accounting/reports/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/general-ledger",
+          "norm": "accounting/reports/general-ledger"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/trial-balance-by-period",
+          "norm": "accounting/reports/trial-balance-by-period"
+        },
+        {
+          "method": null,
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": null,
+          "path": "/accounting/reports/trial-balance-by-period",
+          "norm": "accounting/reports/trial-balance-by-period"
+        },
+        {
+          "method": null,
+          "path": "/accounting/reports/general-ledger",
+          "norm": "accounting/reports/general-ledger"
+        },
+        {
+          "method": null,
+          "path": "/accounting/reports/trial-balance",
+          "norm": "accounting/reports/trial-balance"
+        },
+        {
+          "method": null,
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": null,
+          "path": "/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "frontdesk",
+        "advisor",
+        "manager"
       ]
     },
     {
@@ -28943,6 +29647,130 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MOVE-STATE-TRIGGER-TEST-TS",
+      "file": "server/tests/move-state-trigger.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "journal_entries.state mirrors status",
+        "the new trigger does not loosen 0106"
+      ],
+      "cases": [
+        "on INSERT: draft → draft, posted → posted, cancelled and reversed → cancel, anything else → draft",
+        "on the draft → posted transition postJournalEntry makes, and on a later status change of a non-posted row",
+        "cannot be set to something that disagrees with status",
+        "refuses a value outside draft / posted / cancel at the CHECK",
+        "posting still works (draft → lines → posted) and the posted row refuses UPDATE and DELETE, state included"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
+      "file": "server/tests/moves-and-items.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a customer invoice is an out_invoice move",
+        "a credit note is an out_refund move naming the entry it reverses",
+        "a supplier bill is an in_invoice move",
+        "a vendor bill linked to a received order is owed in full",
+        "the presenter shows the new fields"
+      ],
+      "cases": [
+        "carries its dates and the receivable line carries its maturity",
+        "a payment is a plain entry whose receivable line is matched against the invoice",
+        "sets reversed_entry_id on the reversal and never on the original",
+        "names the supplier, the due date and the payable line’s maturity",
+        "starts its payment-state twin at the whole bill, not just the remainder its own payable line carries",
+        "lists moveType, state, partner, dates, paymentState and the residual; legacy rows derive state"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${draft._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/void",
+          "norm": "accounting/supplier-bills/*/void"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries/${move.id}",
+          "norm": "accounting/journal-entries/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
       "file": "server/tests/mvp-coverage-check.test.ts",
       "kind": "UNIT_OR_API",
@@ -29051,6 +29879,21 @@
         "frontdesk",
         "parts"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-NO-HARDCODED-ACCOUNT-CODES-TEST-TS",
+      "file": "server/tests/no-hardcoded-account-codes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "no hard-coded account codes in posting code"
+      ],
+      "cases": [
+        "covers the accounting module and every posting caller"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
@@ -29383,6 +30226,59 @@
       "touchesRoles": [
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ODOO-IMPORT-TEST-TS",
+      "file": "server/tests/odoo-import.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the 186-row chart (Odoo 17, Saudi localisation layout)",
+        "the findings a dry run reports, each with an action",
+        "contacts",
+        "odoo_external_ids",
+        "who may check a file and who may commit it"
+      ],
+      "cases": [
+        "a dry run reports 133 accounts, 48 groups and 5 archive candidates, and writes nothing",
+        "the real run imports 133 accounts and 48 groups and archives 5, each with its Odoo id on the row and in the index",
+        "maps display types to Odoo’s technical types, nests groups, and fills no Arabic name it was not given",
+        "a second run changes 0 rows: counts say so, and no row’s updated_at or version moves",
+        "a re-run with a changed name updates that one row and leaves the archive choice alone",
+        "a thinner file does not reset what the accounts already carry",
+        "fills the Arabic name from the template for a code it has, and leaves one it does not have empty",
+        "reports a type mismatch, a parent mismatch, a duplicate and a group-level posting account",
+        "imports the flagged rows as the file says, skipping only the repeat",
+        "keeps the code of an account a live budget names, and says so",
+        "skips a repeated Odoo id with a duplicate finding instead of taking the index from the first row",
+        "does not let another Odoo database’s id take over an account matched by code",
+        "refuses a contact cell longer than its column in the dry run, not with a 500 at the write",
+        "refuses an unknown column, a missing required one and an unknown type, and nothing lands",
+        "reads headers regardless of case and spacing, technical types and Arabic labels",
+        "a dry run reads 20 contacts, flags the one invalid IBAN and the tags, and writes nothing",
+        "imports standalone partners with VAT, CR, address, payment terms by name, accounts by code and the IBAN",
+        "a second run changes 0 rows",
+        "matches by VAT number when the file has no Odoo id, and never duplicates",
+        "matches by name and phone when there is neither an id nor a VAT number",
+        "flags a payment term and an account it cannot find, and leaves them empty",
+        "keeps the mirrored name of a partner that is a customer’s, and still enriches it",
+        "re-imports a partner that was deleted since, instead of failing on its stale index row",
+        "is invisible to another organization, which can use the same Odoo ids independently",
+        "refuses a row for another organization, a branch-level row, a model/table pair that does not match and a repeated id",
+        "a dry run needs accounting:c (the accountant) or admin:c (the owner); nobody else",
+        "a real run needs admin:c: the accountant may check a file but only the owner commits it",
+        "writes an audit row per record, tagged as an import, and one for the batch"
+      ],
+      "caseCount": 28,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "accountant",
+        "manager",
+        "advisor",
+        "technician"
       ]
     },
     {
@@ -29789,6 +30685,110 @@
         "manager",
         "procurement",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTNERS-TEST-TS",
+      "file": "server/tests/partners.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the 0151 backfill",
+        "the sync triggers",
+        "the partners collection",
+        "journal entries name their partner"
+      ],
+      "cases": [
+        "gives every customer and every supplier exactly one partner",
+        "creates, renames and archives a customer’s partner as the customer changes",
+        "does the same for a supplier, Arabic name included",
+        "is invisible to another organization",
+        "stores identification and the National Address, and refuses a VAT number that fails the 15-digit rule",
+        "refuses an override account of the wrong type and an edit of a mirrored field",
+        "needs the module of each side its kind covers",
+        "resolves a partner id and an F1-04 customer id alike"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/${customer._id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/customers/${customer._id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/customers/${customer._id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/procurement/suppliers/${supplier._id}",
+          "norm": "procurement/suppliers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/partners",
+          "norm": "partners"
+        },
+        {
+          "method": "GET",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/partners",
+          "norm": "partners"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries/${encodeURIComponent(entry!.code)}",
+          "norm": "accounting/journal-entries/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries/JE-LEGACY-PARTNER",
+          "norm": "accounting/journal-entries/JE-LEGACY-PARTNER"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "supplier",
+        "owner",
+        "procurement",
+        "technician",
+        "advisor",
+        "accountant"
       ]
     },
     {
@@ -30262,7 +31262,7 @@
         "replays the stored response and posts exactly one entry",
         "refuses a missing key, an unknown method and a missing invoice",
         "refuses a receipt against a draft invoice",
-        "settles the balance by invoice code, clears the receipt and posts Dr cash / Cr receivables once",
+        "settles the balance by invoice code, clears the receipt and posts Dr card clearing / Cr receivables once",
         "lets only one of two concurrent receipts with different keys take the balance",
         "is 404 on another tenant's invoice and 403 without the payments grant"
       ],
@@ -30300,6 +31300,190 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS",
+      "file": "server/tests/payment-method-lines.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the template’s lines",
+        "writes"
+      ],
+      "cases": [
+        "are seeded on the organization’s journals",
+        "refuses a role without accounting:c, a duplicate line, a foreign journal and an unknown branch",
+        "a branch line wins for a payment made in that branch, and its own account makes it immediate",
+        "deletes an unused line"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/payment-method-lines/${line._id}",
+          "norm": "accounting/payment-method-lines/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/payment-method-lines/${line._id}",
+          "norm": "accounting/payment-method-lines/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
+      "file": "server/tests/payment-terms.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the template terms",
+        "the payment-terms collection",
+        "invoice due dates follow the customer’s term",
+        "the receivable follows the partner",
+        "the vendor side"
+      ],
+      "cases": [
+        "are seeded for the organization, bilingual, and a second seed adds none",
+        "refuses invalid lines on POST and PATCH",
+        "refuses to delete a term a partner uses, in both languages",
+        "refuses an unknown or archived term on a partner",
+        "a customer on 30 Days gets invoice_date_due and the receivable date_maturity 30 days out",
+        "with no term, the invoice’s own due date stands",
+        "a corporate customer’s invoice debits the corporate receivable and its payment credits the same account",
+        "insurer and fleet customers post to the corporate receivable too; an individual stays on 1100",
+        "honours the partner’s own receivable account on issue and payment",
+        "a vendor’s term sets the bill’s due date and its payable override is credited, then debited by the payment",
+        "a receipt-accrued bill is paid against the payable the receipt credited, even after the override changed"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${row.partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/payment-terms/${id}",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/payment-terms/${id}",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${billId}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${billId}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "advisor",
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
       "file": "server/tests/payments-gateway.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -30317,13 +31501,13 @@
         "stays unconfigured when moyasar is selected with a credential missing, naming only what is missing",
         "refuses a card refund with 503 and writes nothing, while counter refunds stay available",
         "opens a hosted page through the Moyasar API with halalas and our ids in metadata",
-        "captures once on a signed webhook, posts Dr cash / Cr receivables, and ignores redelivery",
+        "captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery",
         "re-reads the gateway: a webhook claiming \"paid\" for an unpaid checkout captures nothing",
         "rejects a webhook with a missing or wrong signature, before touching anything",
         "captures exactly once when confirms race each other",
         "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
-        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr cash",
+        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
@@ -31228,6 +32412,186 @@
         "parts",
         "customer",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+      "file": "server/tests/posting-roles.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "invoice issue resolves its accounts from the settings",
+        "every automatic posting carries a journal and its sequence number",
+        "purchases"
+      ],
+      "cases": [
+        "posts Dr the receivable and Cr the income account the settings name, in INV",
+        "moves the next invoice when labour income is remapped through PATCH /accounting/settings",
+        "refuses a posting whose role is unmapped, naming the role, and posts nothing",
+        "a tax with no account of its own posts on the outputVat role, and is refused when that role is unmapped",
+        "invoice payments: cash in the branch cash journal, cards in MADA, a transfer in BNK1",
+        "a credit note reverses in INV",
+        "a debit note posts in INV",
+        "a supplier bill posts in BILL and its bank payment in BNK1",
+        "a goods receipt posts in BILL",
+        "a payroll run posts in MISC",
+        "an insurance claim: the approval in INV, the settlement in MISC",
+        "an expense: approval and payment in MISC",
+        "shows the journal on the journal-entries list, and legacy entries as such"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${draft._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issued._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issued._id}/debit-notes",
+          "norm": "invoices/*/debit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${note.id}/issue",
+          "norm": "debit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "GET",
+          "path": "/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${runId}/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "GET",
+          "path": "/insurance-policies",
+          "norm": "insurance-policies"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims/${claimId}/approve",
+          "norm": "insurance-claims/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims/${claimId}/pay",
+          "norm": "insurance-claims/*/pay"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/EXP-0044/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${expense!.id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "procurement",
+        "hr"
       ]
     },
     {
@@ -35061,6 +36425,49 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-RECONCILE-TEST-TS",
+      "file": "server/tests/reconcile.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "reconcileLines",
+        "unreconcilePartial"
+      ],
+      "cases": [
+        "matches two payments against one invoice and stamps one number on the whole group",
+        "leaves a partial match unnumbered with the rest open",
+        "refuses a non-reconcilable line, lines of different accounts and lines of different partners",
+        "gives the amount back to both lines and clears the group’s number"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REFERRALS-TEST-TS",
       "file": "server/tests/referrals.test.ts",
       "kind": "UNIT_OR_API",
@@ -36457,6 +37864,74 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
+      "file": "server/tests/signup-finance-e2e.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "a fresh tenant, from sign-up to a paid invoice"
+      ],
+      "cases": [
+        "registers an organization whose books are already open",
+        "records how many accounts the sign-up created in the organization audit entry",
+        "lists the template chart and its groups to the new owner",
+        "creates a customer, a vehicle, a job card and an issued, paid invoice",
+        "posts balanced entries, and only to template accounts",
+        "seeds nothing a second time"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/register",
+          "norm": "auth/register"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/account-groups",
+          "norm": "accounting/account-groups"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-SSO-SSRF-TEST-TS",
       "file": "server/tests/sso-ssrf.test.ts",
       "kind": "UNIT_OR_API",
@@ -36790,6 +38265,7 @@
         "RBAC",
         "posting",
         "POST /accounting/supplier-bills/:id/payments",
+        "POST /accounting/payments · a bill paid through the Register Payment wizard",
         "POST /accounting/supplier-bills/:id/void",
         "tenant isolation",
         "GET /accounting/payables/summary",
@@ -36825,6 +38301,7 @@
         "bounds paidOn by the bill date and today (Riyadh), both inclusive; a refusal writes nothing",
         "refuses any payment on a bill dated after today: no paid-on date can satisfy both bounds",
         "lists a bill\\'s payments",
+        "pays a posted bill outbound: the bill is paid, its own figures and its move agree",
         "voids a draft with a reason and posts nothing",
         "voids a posted bill with the exact mirror entry, returning every balance",
         "refuses voiding a partially paid bill (422)",
@@ -36837,7 +38314,7 @@
         "refuses a payment above the remaining balance, or of nothing",
         "checkBillPaidOn: bill date and today inclusive, before or after refused on paidOn"
       ],
-      "caseCount": 40,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -36918,6 +38395,11 @@
           "method": "GET",
           "path": "/accounting/supplier-bills/${bill.code}/payments",
           "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
         }
       ],
       "touchesRoles": [
@@ -37001,6 +38483,115 @@
         "hr",
         "frontdesk",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TAXES-EDGE-CASES-TEST-TS",
+      "file": "server/tests/taxes-edge-cases.test.ts",
+      "kind": "ACCESSIBILITY",
+      "surface": "server",
+      "describes": [
+        "several taxes on one document",
+        "a zero-priced first line of a tax",
+        "the default tax of an organization with no taxes",
+        "a tax account named by an empty id"
+      ],
+      "cases": [
+        "posts one tax line per tax on its own base, the header tax split by base",
+        "writes no line for it, and no tax line for a tax whose only line is free",
+        "still balances when the zero line is the first of a tax that has other lines",
+        "seeds the template once and fills every line that names none with VAT15S",
+        "is refused on its field, while an income override left empty keeps the product account"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TAXES-TEST-TS",
+      "file": "server/tests/taxes.test.ts",
+      "kind": "ACCESSIBILITY",
+      "surface": "server",
+      "describes": [
+        "the template taxes",
+        "the taxes collection",
+        "isolation"
+      ],
+      "cases": [
+        "are seeded for the organization, bilingual, with their accounts, and a second seed adds none",
+        "link the VAT-return grids, which the read-only collection serves in both languages",
+        "creates and edits a tax, and refuses a bad account in both languages",
+        "refuses a duplicate code (409, both languages) and a user without an accounting grant",
+        "deletes an unused tax but refuses one a document line names (409, both languages)",
+        "another organization sees its own taxes only, and cannot read or change ours",
+        "the grids and the tax-to-grid links are the organization’s own, under row-level security"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax-grids",
+          "norm": "accounting/tax-grids"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/tax-grids",
+          "norm": "accounting/tax-grids"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/taxes/${tax._id}",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/taxes/${(unused.json() as Tax)._id}",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/taxes/${mine._id}",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax-grids/${ours.rows[0]!._id}",
+          "norm": "accounting/tax-grids/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor"
       ]
     },
     {

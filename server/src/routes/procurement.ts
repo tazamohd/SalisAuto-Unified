@@ -56,7 +56,8 @@ import {
   purchaseOrderTotals,
   requisitionEstimatedTotalHalalas,
 } from '@salis/contract/rules'
-import { ACCOUNT, postJournalEntry } from '../accounting/posting'
+import { postJournalEntry } from '../accounting/posting'
+import { supplierDocumentPosting } from '../accounting/accounts'
 import { writeAudit } from '../audit/audit'
 import {
   inventoryMovements,
@@ -855,16 +856,33 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
        * returns the stored response without re-entering this block at all. */
       const receiptValue = stockedValueHalalas + unstockedValueHalalas
       if (receiptValue > 0) {
+        /* F1-05: the vendor's partner id, and its own payable account (else
+         * the default payable), so a bill that clears this accrual and its
+         * payment move the same account. */
+        const receivedOn = new Date().toISOString().slice(0, 10)
+        const counterparty = await supplierDocumentPosting(tx, order.orgId, order.supplierId, receivedOn, receivedOn)
         await postJournalEntry(tx, principal, {
+          journal: 'BILL',
           entryDate: new Date().toISOString().slice(0, 10),
           ref: order.code,
           narration: `Goods received against ${order.code}`,
           source: 'goods_receipt',
           sourceId: receiptId,
+          /* A plain entry (Odoo books the receipt as a stock move, not a bill).
+           * An order with a free-text supplier has no partner. The accrued
+           * payable matures when the bill arrives, so it carries the receipt
+           * date. */
+          partnerId: counterparty.partnerId,
           lines: [
-            { accountCode: ACCOUNT.inventory, debitHalalas: stockedValueHalalas },
-            { accountCode: ACCOUNT.operatingExpenses, debitHalalas: unstockedValueHalalas },
-            { accountCode: ACCOUNT.accountsPayable, creditHalalas: receiptValue },
+            { role: 'inventory', debitHalalas: stockedValueHalalas, name: `Receipt ${order.code}` },
+            { role: 'expense', debitHalalas: unstockedValueHalalas, name: `Receipt ${order.code}` },
+            {
+              ...counterparty.payable,
+              creditHalalas: receiptValue,
+              partnerId: counterparty.partnerId,
+              name: `Receipt ${order.code}`,
+              dateMaturity: receivedOn,
+            },
           ],
         })
       }

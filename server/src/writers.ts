@@ -174,6 +174,10 @@ import { STAFF_WRITERS } from './staff-writers'
 /* ── end pack U ── */
 /* ── finance F1-01: chart of accounts and account groups ── */
 import { COA_WRITERS } from './coa-writers'
+import { JOURNAL_WRITERS } from './journal-writers'
+import { PARTNER_WRITERS } from './partner-writers'
+import { TAX_WRITERS } from './tax-writers'
+import { PAYMENT_WRITERS } from './payment-writers'
 
 export interface WriteContext {
   tx: Tx
@@ -1716,6 +1720,14 @@ const RAW_WRITERS: Record<string, Writer> = {
   /* ── end pack U ── */
   /* ── finance F1-01: chartOfAccounts, accountGroups — see `coa-writers.ts`. ── */
   ...COA_WRITERS,
+  /* ── finance F1-03: accountJournals — see `journal-writers.ts`. ── */
+  ...JOURNAL_WRITERS,
+  /* ── finance F1-05: partners, paymentTerms — see `partner-writers.ts`. ── */
+  ...PARTNER_WRITERS,
+  /* ── finance F1-06: accountTaxes — see `tax-writers.ts`. ── */
+  ...TAX_WRITERS,
+  /* ── finance F1-07: paymentMethodLines — see `payment-writers.ts`. ── */
+  ...PAYMENT_WRITERS,
 
 
   /* ── NS7 insurance providers ── A tenant-owned register, writable through
