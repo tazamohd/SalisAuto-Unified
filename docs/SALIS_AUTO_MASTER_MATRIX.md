@@ -232,7 +232,7 @@
 | Welcome | `/welcome` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | WhatsAppCampaigns | `/whats-app-campaigns` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | WorkflowBuilder | `/workflow-builder` | app | aiadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 3 roles | route | PRODUCTION_READY |
-| WorkshopCheckIn | `/workshop-check-in` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
+| WorkshopCheckIn | `/workshop-check-in` | app | jobcards | DONE | DONE | MISSING | VERIFIED | VERIFIED | DONE | 11 roles | route | TESTED |
 | WorkshopDelivery | `/workshop-delivery` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
 | WorkshopEstimate | `/workshop-estimate` | app | estimates | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
 | WorkshopInspection | `/workshop-inspection` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-23",
+  "generatedAt": "2026-11-12",
   "domains": [
     {
       "id": "workshop",
@@ -147,7 +147,7 @@
           "route": "/workshop-check-in",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },

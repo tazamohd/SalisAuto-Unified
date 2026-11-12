@@ -4454,8 +4454,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "PRODUCTION_READY",
-    "flags": [],
+    "status": "TESTED",
+    "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY"
+    ],
     "inNav": false,
     "designSource": "project/WorkshopCheckIn.dc.html",
     "designMobileSource": "project/WorkshopCheckIn.Mobile.dc.html",

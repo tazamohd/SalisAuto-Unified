@@ -9,7 +9,7 @@
     "externalDependency": 31,
     "rendered": 441,
     "placeholder": 0,
-    "designedMobileOwed": 0,
+    "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
@@ -17,10 +17,10 @@
     "e2eCovered": 441,
     "contentAsserted": 441,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 315,
-    "hasErrorState": 309,
+    "hasLoadingState": 316,
+    "hasErrorState": 310,
     "hasEmptyState": 317,
-    "hasSuccessState": 80,
+    "hasSuccessState": 81,
     "axeSwept": 441,
     "successStateOwed": 0,
     "tabletVerified": 441,
@@ -34,10 +34,10 @@
     "crudCreate": 63,
     "crudRead": 224,
     "crudUpdate": 63,
-    "crudDelete": 40,
+    "crudDelete": 41,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 56,
-    "productionReady": 31
+    "orphanScreenFiles": 54,
+    "productionReady": 30
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -89,8 +89,6 @@
     "src\\screens\\registry\\registryShared.tsx",
     "src\\screens\\registry\\Vehicles.tsx",
     "src\\screens\\workshop\\ScheduleTimeline.tsx",
-    "src\\screens\\workshop\\StageFrame.tsx",
-    "src\\screens\\workshop\\useStageDraft.ts",
     "src\\screens\\workshop\\vehicle-catalog\\american.ts",
     "src\\screens\\workshop\\vehicle-catalog\\german.ts",
     "src\\screens\\workshop\\vehicle-catalog\\index.ts",
@@ -5807,7 +5805,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -5822,7 +5820,7 @@
         "create": false,
         "read": true,
         "update": false,
-        "delete": false
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -15360,9 +15358,9 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
@@ -15777,8 +15775,8 @@
       "purpose": "Vehicle intake at the workshop",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
+      "mobile": "MISSING",
+      "responsive": "MISSING",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -15818,11 +15816,14 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOBILE_MISSING",
+        "DESKTOP_ONLY"
+      ]
     },
     {
       "screenId": "D-WorkshopDelivery",
