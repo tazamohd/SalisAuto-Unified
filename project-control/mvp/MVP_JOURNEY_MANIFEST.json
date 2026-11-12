@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 460,
+    "screensInScopeLedger": 461,
     "endpointsInRegistry": 1456,
     "excludedScreens": 78,
-    "supportingMvpScreens": 241,
+    "supportingMvpScreens": 242,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 241,
+      "mvpScreensNotOnAJourney": 242,
       "full": 140,
       "reference": 28
     }
@@ -312,6 +312,7 @@
       "screens": [
         "D-CustomerDetail",
         "D-CustomerFeedback",
+        "D-NewCustomer",
         "F-004"
       ]
     },

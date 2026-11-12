@@ -3716,10 +3716,26 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Add vehicle": "إضافة مركبة",
   "No bookings for this customer.": "لا توجد حجوزات لهذا العميل.",
   "Job cards and invoices for this customer appear here.": "تظهر هنا بطاقات العمل والفواتير الخاصة بهذا العميل.",
+  // Customer list, workshop-flow port (Customers).
+  "Customers & vehicles": "العملاء والمركبات",
+  "Individuals": "أفراد",
+  "Corporate": "شركات",
+  "Corporate customer": "شركة",
+  "Tags": "الوسوم",
+  "Name, mobile or email": "الاسم أو الجوال أو البريد الإلكتروني",
+  "shown": "معروضة",
   /* FloorBoard's empty state */
   "No cars on the floor": "لا توجد سيارات في الورشة",
   "No card matches your search": "لا توجد بطاقة تطابق بحثك",
   "Try a job number, a customer name or a plate.": "جرّب رقم بطاقة العمل أو اسم العميل أو رقم اللوحة.",
   "Cars appear here from check-in until they are delivered.": "تظهر السيارات هنا من الاستلام حتى التسليم.",
   "No bank statements yet": "لا توجد كشوف بنكية بعد",
+  /* VehicleProfile (VehicleDetail) — Arabic from the board where it writes one. */
+  "Vehicle not found": "المركبة غير موجودة",
+  "Deferred work": "توصية مؤجلة",
+  "Documents & expiry": "الوثائق",
+  "Specs": "المواصفات",
+  "Trim": "الفئة",
+  "The work lines could not be read.": "تعذّرت قراءة بنود العمل.",
+  "No approved work on this card yet.": "لا توجد أعمال معتمدة على هذه البطاقة بعد.",
 }

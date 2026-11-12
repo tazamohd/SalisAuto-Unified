@@ -296,6 +296,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "NewCustomer",
+          "route": "/customers/new",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Quotes",
           "route": "/quotes",
           "status": "built",
@@ -4255,8 +4264,8 @@
     }
   ],
   "totals": {
-    "total": 460,
-    "built": 460,
+    "total": 461,
+    "built": 461,
     "designedMobile": 114
   }
 }

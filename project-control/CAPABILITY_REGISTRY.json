@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 460,
-    "screensTotal": 460,
+    "screensMapped": 461,
+    "screensTotal": 461,
     "endpointsMapped": 1456,
     "endpointsTotal": 1456
   },
@@ -491,14 +491,15 @@
         "API-FLEETS-POSTBULK-UPDATE",
         "API-FLEETS-GETEXPORT"
       ],
-      "screenCount": 4,
+      "screenCount": 5,
       "screens": [
         "D-CustomerDetail",
         "D-CustomerFeedback",
         "D-Customers",
+        "D-NewCustomer",
         "F-004"
       ],
-      "dataBackedScreens": 4,
+      "dataBackedScreens": 5,
       "entities": [
         "customers",
         "fleets"

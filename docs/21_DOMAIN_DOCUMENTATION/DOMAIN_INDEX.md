@@ -19,7 +19,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
 | Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 281 | 31 | 50 of 51 |
-| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 4 | 24 | 2 | 4 of 4 |
+| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 24 | 2 | 5 of 5 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 11 | 66 | 6 | 11 of 11 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 15 | 38 | 4 | 15 of 15 |

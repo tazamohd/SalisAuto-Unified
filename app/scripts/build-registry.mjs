@@ -425,6 +425,7 @@ const CANVAS_NAME = new Map([
   ['Claim-Settlement', 'ClaimSettlement'],
   // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
   ['CustomerDetail', 'CustomerProfile'],
+  ['VehicleDetail', 'VehicleProfile'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))

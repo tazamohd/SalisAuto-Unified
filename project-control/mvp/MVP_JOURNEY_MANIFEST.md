@@ -12,9 +12,9 @@ Generated: 2026-11-12 from `project-control/mvp/lib/journeys.mjs`, validated aga
 | Steps | 33 |
 | Screens named by a step | 51 |
 | Endpoint calls named by a step | 105 |
-| Screens in the scope ledger | 460 |
+| Screens in the scope ledger | 461 |
 | Endpoints in the API registry | 1456 |
-| MVP screens not named by a step | 241 |
+| MVP screens not named by a step | 242 |
 | FULL screens (in the product, not this MVP) | 140 |
 | REFERENCE screens | 28 |
 | Screens in an explicit exclusion | 78 |
@@ -221,7 +221,7 @@ A parts requirement becomes an RFQ, suppliers quote, the garage compares and ord
 
 ## MVP screens not named by a journey step
 
-The freeze keeps a capability whole, so the 241 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
+The freeze keeps a capability whole, so the 242 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
 
 | Capability | Supporting MVP screens | Count |
 |---|---|---:|
@@ -236,7 +236,7 @@ The freeze keeps a capability whole, so the 241 screens below are MVP because th
 | CAP-INVENTORY | F-054, F-055, F-059, F-061, F-062, F-063, F-064, F-066, F-067, F-232 | 10 |
 | CAP-GOVERNANCE | D-AuditLog, F-182, F-186, F-187, F-188, F-189, F-239 | 7 |
 | CAP-BILLING | D-InvoicePreview, D-FleetInvoice, D-Daily-Close, F-053, F-152, F-166 | 6 |
-| CAP-CUSTOMERS | D-CustomerDetail, D-CustomerFeedback, F-004 | 3 |
+| CAP-CUSTOMERS | D-CustomerDetail, D-CustomerFeedback, D-NewCustomer, F-004 | 4 |
 | CAP-WEBSITE | D-PublicPortal.BookDemo, D-PublicPortal.Contact, D-PublicPortal.RequestDemo | 3 |
 | CAP-CUSTOMERAPP | D-CustomerApp.Profile | 1 |
 

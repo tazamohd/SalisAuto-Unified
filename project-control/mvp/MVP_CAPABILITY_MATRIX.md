@@ -7,12 +7,12 @@ Generated: 2026-11-12 from `project-control/MASTER_REGISTRY.json` (generator: `a
 | Classification | Count | Share |
 |---|---:|---:|
 | DONE | 158 | 34.3% |
-| NEEDS OWNERSHIP FIX | 233 | 50.7% |
+| NEEDS OWNERSHIP FIX | 234 | 50.8% |
 | MVP GAP | 10 | 2.2% |
 | EXTERNAL DEPENDENCY | 7 | 1.5% |
 | POST-MVP | 28 | 6.1% |
 | FUTURE | 24 | 5.2% |
-| **TOTAL** | **460** | 100% |
+| **TOTAL** | **461** | 100% |
 
 ## Scope classes
 
@@ -20,7 +20,7 @@ The three words the owner is asked to accept. `MVP` is a step of a frozen journe
 
 | Scope class | Screens | Share |
 |---|---:|---:|
-| MVP | 292 | 63.5% |
+| MVP | 293 | 63.6% |
 | FULL | 140 | 30.4% |
 | REFERENCE | 28 | 6.1% |
 
@@ -30,7 +30,7 @@ Registry status rungs (source of truth, not reclassified silently):
 |---|---:|---|
 | PRODUCTION_READY | 27 | DONE |
 | TESTED | 64 | DONE |
-| DATA_BACKED | 233 | NEEDS OWNERSHIP FIX |
+| DATA_BACKED | 234 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 77 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
@@ -54,7 +54,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
 | CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 15 |
-| CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 4 | 4 | 24 |
+| CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 5 | 5 | 24 |
 | CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
 | CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 71 |
 | CAP-HR | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 460 of 460 attributed. Endpoints: 1456 of 1456. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 461 of 461 attributed. Endpoints: 1456 of 1456. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

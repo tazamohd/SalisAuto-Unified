@@ -1909,3 +1909,274 @@ its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue`
 **Coverage, measured in this tree after `npm run registry`:** check-design-coverage OK — 34 of
 72 ported and swept, 38 owed; all four boards ✓. The ledger was not lowered here
 (`--update` not run).
+
+## Screens — NewCustomer, 2026-11-12
+
+Ported by the design-port agent for NewCustomer, in the same working tree as the Customers,
+Vehicles and VehicleProfile ports. Not committed here; the orchestrator commits.
+
+- **NewCustomer** (`/customers/new`, class B′, carved out of `registry/CustomerForm.tsx` and
+  `registry/VehicleForm.tsx`; RBAC module `customers`, a `crm` barrel screen routed in
+  `FLEET_INSURANCE_ROUTES` beside `FleetPlan`/`FleetInvoice`). Both modals are unchanged and
+  still open where they did. The page writes the customer and then the vehicle through the same
+  collections and the same contract schemas (`customerCreate`, `vehicleCreate`); a vehicle
+  refused after its customer was created keeps the customer, and a retry creates only the
+  vehicle. Desktop in a `max-w-[1240px]` column with the board's 880px form; phone is
+  `MobileSubHeader` over one scroller over `MobileActionBar` (in `OWNS_MOBILE_CHROME`), the
+  menu opener being the tablet gate's addition. Files: `app/src/screens/registry/NewCustomer.tsx`,
+  `app/src/screens/registry/new-customer-parts.tsx`, `app/e2e/quadrants/NewCustomer.spec.ts`.
+- **What is real.** The duplicate-mobile check is a server search (`?q=` over name, phone,
+  email) by the number's last four digits at the page-size ceiling, narrowed to the same national
+  number once spacing, `+966` and a leading `0` are stripped. The VIN decode is the contract's
+  offline `decodeVin` (make, manufacturer, country, model year, «probable» when the year is
+  inferred); pressing Decode fills an empty Make & Model with the decoded make.
+- **Gaps — drawn on the board, not built, because nothing can serve them:**
+  - **«Different person sharing the number».** A mobile is unique per garage
+    (`customers_org_phone_idx`), so a second customer with it cannot be saved. The only
+    resolution offered is «Same person — add this vehicle to their profile», or correcting the
+    number.
+  - **«Check in now».** The check-in stage (`/workshop-check-in`) opens an existing job card
+    (`useJobStage`) and accepts no customer or vehicle, so there is nothing to hand the new
+    records to. The success panel offers Open profile and All customers.
+  - **Company VAT number** (the «Corporate» type's field): no customer column holds one.
+  - **«Corporate» as a type**: the contract's types are `individual` and `fleet`; the picker
+    shows the registry's own words, Individual and Fleet Account.
+  - **Decoded model and engine**: positions 4–8 of a VIN are each maker's private coding; the
+    offline decoder does not read them, so the advisor types the model.
+  - **Visit count on the duplicate card**: not on the customer row; the card shows the derived
+    vehicle count instead.
+- **Differs from the board, deliberately.** The VIN is optional (as the contract has it and as
+  the board's own «don't know the VIN?» link implies), so Decode is not a precondition of
+  saving; a Make & Model field is always shown because `vehicleCreate` requires it. The plate
+  takes one to three letters and one to four digits (the board's hint says exactly three and
+  four; real Saudi plates have fewer).
+- **Limit of the duplicate check, recorded rather than hidden:** a phone stored with its last
+  four digits split by a space (`… 44 71`) would not be found by the `?q=` term. Rows the app
+  writes, and the fixtures, keep them together (`+966 55 210 4471`).
+- **Not changed:** the Customers list's «New customer» action still opens the modal. The
+  Customers list belongs to the agent porting it in parallel; pointing that action at
+  `/customers/new` is a one-line change left to that port or the orchestrator.
+
+## Screens — VehicleProfile, 2026-11-12
+
+`VehicleProfile{,.Mobile}.dc.html` → `VehicleDetail` at `/vehicle-detail`, both compositions. Alias
+pair added to both maps (`REGISTRY_ALIAS` board → entry, `CANVAS_NAME` entry → board); the route
+is in `OWNS_MOBILE_CHROME`. The screen moved off `DetailPage` onto the `CustomerDetail` pattern:
+desktop in a `max-w-[1240px]` column (breadcrumb Vehicles / owner / car with Edit and Delete; the
+identity card with Book appointment and the one orange «بطاقة عمل · New job card»; main column
+beside the aside), phone as `MobileSubHeader` (make; plate · owner) over one scroller over
+`MobileActionBar`. Panels live in `screens/registry/vehicle-detail-parts.tsx`.
+
+#### What turned out to be real
+
+- **Deferred work.** `declinedJobs` (the decline route's rows) still open for follow-up
+  (`declined`, `follow_up_scheduled`, `contacted`, `reconsidering`), joined on the vehicle label as
+  job cards are; shown only to a role with `estimates:v`, and absent when nothing is deferred.
+  Value in halalas, declined date and the advisor's follow-up date where set.
+- **Service history.** The job cards raised for the car, newest first, as the board's disclosure
+  rows: service, code, opened date, check-in odometer (`odometerKm`, presented by `GET /jobs` but
+  untyped on the row until now), status. Opening a row reads `GET /jobs/:id/work-lines` (live
+  builds only; the fixture build serves no lines, so there the row offers only the link) and links
+  to `/job-card-detail`. The amount is the sum of the card's **issued** invoices
+  (`invoices.jobCardId`, read through the owner's `customerId`, `invoices:v` only); a card with
+  none shows no amount rather than an estimate presented as a bill.
+- **Documents & expiry.** `VehicleExpiryPanel` (MM-02): the server's own days-left count per
+  paper, recorded by hand. Live only; the fixture build shows its own "recorded by the server"
+  note.
+- **Specs.** The label parts the vehicle row holds (`vehicleBrand`, `vehicleSeries`,
+  `vehicleModel`, `vehicleYear`, presented by `GET /vehicles` since 0052) and the odometer.
+- **Odometer.** `odometerReadings` (CC-04), unchanged, re-laid as the board's list.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Transfer owner.** No transfer action exists. The owner changes through Edit (the owner
+  picker) or as a dated `legal_owner` party role (V5-05). *Owner question: is a transfer its own
+  action — ending the old owner's role and starting the new one in one step — or is Edit enough?*
+- **The deferred item's "Auto-reminder at 49,200 km or in 30 days".** Nothing schedules a
+  reminder from a declined line; the advisor's `followUpDate` is shown where it is set.
+- **«تذكير العميل · Remind customer» on a document.** No route sends a customer a
+  document-expiry reminder; MM-02's alerts are staff notifications. Omitted (G-03 / G-12 rows
+  unchanged — no authority is asked either way).
+- **Engine, gearbox, colour, fuel, oil, tyres** and "decoded from VIN". No column holds them,
+  and the offline VIN decoder deliberately names no model or engine from the VDS.
+- **«اقتراح فقط · Suggestion only» mileage forecast.** No source for km-per-month or a
+  next-service date projection; the server's **Next service due** panel (MM-03,
+  `VehicleMaintenance`, live builds only) stands in that slot.
+- **Hijri dates.** Dates go through `formatDate`, Hijri in Arabic only where the platform locale
+  makes it so.
+
+#### Kept although the boards do not draw them
+
+Book appointment, Edit, Delete, the estimates panel (desktop), party roles, part warranties
+(GL-07), document verification (G-03) and the filed documents. Dropped from the old screen: the
+summary stat strip and the activity feed and "Notes" comments, which were both job cards
+restated under other names — the service history now carries them.
+
+#### Found on the way
+
+- **`text-on-navy` compiles to nothing.** No Tailwind key or CSS class defines it, yet 28 call
+  sites use it (counted in this working tree, 2026-11-12; found by searching the
+  Tailwind config and every stylesheet — not yet confirmed by grepping a built `dist/assets/*.css`) (including `CustomerDetail`'s menu opener). Trap §6 again. This screen uses
+  `text-white`, as `MobileShell`'s own `NAVY_ICON_BUTTON` does; the others were left alone (out of
+  scope).
+- The old screen linked history rows to `/job-detail`; the board links to the job card, so the
+  rows now go to `/job-card-detail?id=<code>`.
+- `e2e/customers.spec.ts` and `e2e/existing-customer-service.spec.ts` asserted the old panel
+  title "Latest Job Cards"; both now assert «Service history».
+
+#### Added to the Arabic catalog (VehicleProfile)
+
+Seven keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Vehicle not found,
+Deferred work, Documents & expiry, Specs, Trim, and the work-lines error and empty copy.
+
+## Screens — Customers, 2026-11-12
+
+Ported by the design-port agent for the staff customer list. Not committed here; the
+orchestrator commits. Class A, a reskin. The board's name and the registry's are the same
+(`Customers`, `/customers`), so neither `CANVAS_NAME` nor `REGISTRY_ALIAS` needed a pair.
+
+- **Where it lives now.** `app/src/screens/registry/Customers.tsx` (the route loads it from
+  there); `Registries.tsx` re-exports it so the two suites that import it from that file
+  (`crm-customers`, `deep-record-resolution`) are unchanged. `/customers` is in
+  `OWNS_MOBILE_CHROME`.
+- **Desktop.** `max-w-[1240px]` column: breadcrumb (Dashboard / Customers) with the link across
+  to Vehicles, the title «العملاء والمركبات · Customers & vehicles» with Import and the one
+  orange action, two figures, the search with its «n of N shown» count, the type filter
+  (All / Individuals / Corporate, each with the server's count), then one row per customer:
+  avatar (round for a person, square navy for a company, as drawn), name linking to the profile
+  and the mobile number under it, vehicle count, last visit, lifetime spend, tags, and Call /
+  Open plus Edit / Delete.
+- **Phone.** `MobileSubHeader` (back to the dashboard, «Customers · N», the menu opener the
+  tablet gate requires) over one scroller (search, filter, count, cards, pager) over
+  `MobileActionBar` with the new customer.
+- **Data.** Searched, filtered and paged on the server: `q` (name, mobile, email) and
+  `filter[type]` (`individual` / `fleet`, a filterable column already). The figures and the
+  filter counts are one-row reads of the server's `page.total`, shown with «+» when that total
+  is a lower bound. Nothing is computed from the page on screen.
+
+**Omitted, because nothing can serve them:**
+
+- «نشطون 90 يوماً · Active 90 days» figure — the customer row carries `last` as a display label;
+  `last_visit_at` exists in the table but is neither presented nor filterable, so nothing counts
+  customers by visit date.
+- «صيانة مستحقة · Service due» figure, the matching filter chip and the «Due» tag, and «Send
+  reminders» — no service-interval source (the same gap CustomerProfile recorded).
+- «+64 هذا الشهر · this month» under the total — no created-at filter on the customer list.
+  (`GET /bi/reports/overview` does carry `customers.addedInPeriod`, but under the BI module's
+  grant; reading a BI report from the registry was not done here — an owner decision.)
+- «412 مركبة · vehicles» under Corporate — would need every corporate row summed.
+- «عليهم رصيد · Balance» filter and the «الرصيد · Balance SAR» column — a customer row has no
+  balance; computing it means one invoice read per row. The slot shows the lifetime spend
+  (`totalSpentHalalas`) under its own header, «Total Spent», which the screen showed before.
+- «في الورشة · In shop» and «مميز · VIP» tags — no open-job count and no loyalty tier on the row.
+  The only tag drawn is «شركة · Corporate customer», from `type`.
+- The car names in the vehicles column («كامري · RUH 4821 +1») and the plate in the search hint —
+  the row knows only a count, and the server's customer search does not reach plates. The hint
+  says «Name, mobile or email», which is what the search does.
+- The branch name under the title — the session holds only a branch id.
+- A corporate row opening the fleet account (the board's `FleetAccount` link) — the customer row
+  carries `fleetId`, and `/fleet-contract` is keyed by fleet name; every row opens the profile.
+
+**Deliberate differences:**
+
+- The orange action is still the existing «Add Customer» modal (`CustomerFormModal`), not a link
+  to the NewCustomer page: `crm-customers.test.tsx`, `e2e/crud-flow.spec.ts` and
+  `e2e/responsive.spec.ts` drive that modal from this screen. Pointing it at `/customers/new` once
+  NewCustomer lands is an orchestrator decision and would move those tests with it.
+- «استيراد Excel · Import» is a link to `/data-import-export` (CSV, dry run first,
+  all-or-nothing, audited), shown only on a live build to a role holding `customers:c` and
+  `admin:c` — the import screen's own rule. The old in-page Import and Export panels were
+  removed: the import returned a fixed zero result and the export did nothing, so neither was a
+  capability. Export remains on the data import screen (`customers:x`).
+- Edit and Delete stay on each row and each phone card (kept from before; the board draws only
+  Open).
+
+**Verified here:** `npm run registry`; `check-design-coverage --verbose` shows `✓ Customers`;
+typecheck, check-no-fake, check-tokens, check-i18n, check-a11y, lint:css, lint:a11y and the
+remaining gate links green; `check-ux-ratchet` OK on the final run (an earlier run in this
+shared tree failed on `emptyStateMissingOnDataBacked` 0 → 1 from `Vehicles`, mid-port). Vitest:
+`customers-port` (new, 7), `crm-customers`, `deep-record-resolution`, route-smoke, ux-states,
+i18n, app-shell — 333 passed. **Not run:** Playwright (`e2e/quadrants/Customers.spec.ts` is
+written, unexecuted), the full `npm test`, and the build (so the new utilities were not grepped
+in `dist/` CSS; all are names other screens already use, plus arbitrary values).
+
+#### Added to the Arabic catalog (Customers)
+
+Seven keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Customers &
+vehicles, Individuals, Corporate, Corporate customer, Tags, Name, mobile or email, shown.
+
+## Screens — Vehicles, 2026-11-12
+
+`Vehicles{,.Mobile}.dc.html` → `Vehicles` at `/vehicles`, both compositions. The names match, so
+neither alias map changed; the route is in `OWNS_MOBILE_CHROME`. The screen moved out of
+`Registries.tsx` into `screens/registry/Vehicles.tsx` (with `vehicles-parts.tsx` and
+`vehicles-api.ts`), and `Registries.tsx` re-exports it, so the route table and the tests that
+import it from there are unchanged. Desktop in a `max-w-[1240px]` column: breadcrumb Dashboard /
+Vehicles with the board's Customers link, the title with «New vehicle», the figures, the search
+with the status chips, then the table. Phone: `MobileSubHeader` (back, title, total; the menu
+opener is the tablet gate's) over one scroller (search, chips, cards) over `MobileActionBar`.
+
+#### What turned out to be real
+
+- **Total and in-service figures, and the chip counts.** The server's own `page.total` for a
+  one-row page of `vehicles`, unfiltered and per status (`filter[status]`), so they count the
+  whole register, not the page. A total the server reports as a floor shows `+`.
+- **Status chips.** All, In Service, Active, Inactive — `filter[status]` on the server (DEF-008),
+  so a chip narrows every row. The board's «In shop» is the app's existing «In Service» term (the
+  dictionary wins, P6).
+- **Service due figure and Next service column.** `GET /service-reminders` without a `vehicleId`
+  (the route the delivery desk reads per car): `summary.due` for the figure; per row, the first
+  `due` reminder else the first `pending` one, at km and/or date, orange once due, with a
+  «Service due» tag. Live only. Reading the route also runs the server's date half of the
+  reminder rule (no scheduler exists) — the server's documented behaviour for any reader.
+- **Docs expiring figure and tag.** `GET /document-expiries` (MM-02), the same query key as the
+  dashboard's expiry card: distinct vehicles with an outstanding alert whose paper ends within
+  30 days (lapsed papers included), a driver's alert excluded. `+` when the alert list was
+  truncated. Live only.
+- **Scan VIN.** The existing native `ScanButton` (the vehicle form's VIN scanner), feeding the
+  search, which matches VIN on the server. Off native it renders nothing; the search box is the
+  fallback.
+- **Owner link.** To `/customer-detail?id=` when the row carries a `customerId`; plain text
+  otherwise.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Individuals / fleet split under the total, the «Fleet» chip and the «أسطول» tag.** A vehicle
+  row carries no account type, and the list filters only on `status` and `customerId`, so a fleet
+  filter would mean reading every owner. *Owner question: should `GET /vehicles` filter on the
+  owner's account type (a join on `customers.type`), or is the fleet register the place for it?*
+  The total's context line shows the active / inactive split instead, which the server can count.
+- **«6 bays · 3 waiting» under in-shop, and the «بانتظار قطع · Waiting for parts» tag.** No
+  vehicle-level read of bay occupancy or of parts holds; both live on job cards.
+- **«Due» and «Docs expiring» chips** (and the docs tile acting as that filter). The server
+  cannot filter vehicles by a reminder or an alert; filtering the page in the browser would hide
+  matches on other pages, which is the failure DEF-008 removed. The tile is a figure, not a
+  button.
+- **The «N of M shown» count beside the search.** The pager already states the range and total
+  when there is more than one page.
+- **Next service on a fixture build.** No reminders route; the column and the figure are not
+  drawn rather than showing an invented "none".
+
+#### Kept although the boards do not draw them
+
+Edit and delete per row (`vehicles:e`, `vehicles:d`), the Active and Inactive chips, and the
+existing «Add New Vehicle» label and modal (the board links to NewCustomer; the app's add-vehicle
+path is the vehicle form). Dropped: the make filter, which narrowed only the page on screen; the
+search already matches make and model on the server.
+
+#### Found on the way
+
+- `tests/component/server-search-registries.test.tsx` opened the old Filters panel to pick the
+  `service` status; it now clicks the «In Service» chip. Its assertions (the `filter[status]`
+  request, the off-page match) are unchanged.
+- The registry's empty-state detector reads the screen's own file, so the empty state is drawn
+  inline with `EmptyState` rather than through `registry-shared`'s `NoMatches`; same copy.
+- The service-reminders list is capped at 200 rows, `due` first, so on a register with more
+  pending reminders than that a row may show no next service although one exists. The figure
+  (`summary.due`) is uncapped.
+
+#### Added to the Arabic catalog (Vehicles)
+
+Nine keys in `ar-overrides-2.ts`, Arabic from the board where it writes one: the subtitle, the
+search placeholder, Total vehicles, Vehicles in the workshop now, By kilometres or date, Docs
+expiring (and its 30-day form), the papers line and the alerts error.

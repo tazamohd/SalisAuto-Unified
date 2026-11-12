@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 24 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 24 API endpoints and 2 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -58,11 +58,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 28 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 32 |
-| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 7 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 13 |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 7 |
+| GET | `/api/v1/customers` | customers:v | generated | — | 31 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 35 |
+| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 9 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 15 |
+| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 9 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 3 |
@@ -129,6 +129,7 @@ stateDiagram-v2
 | D-CustomerDetail | `/customer-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
 | D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
+| D-NewCustomer | `/customers/new` | app | yes | yes | yes | yes | verified | yes |
 | F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

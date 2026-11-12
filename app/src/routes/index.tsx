@@ -160,7 +160,7 @@ const APP_SCREENS: Record<string, ComponentType> = {
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
   Payments: lazyNamed(() => import('@/screens/finance/Payments'), 'Payments'),
   Inventory: lazyNamed(() => import('@/screens/feature/Inventory'), 'Inventory'),
-  Customers: lazyNamed(() => import('@/screens/registry/Registries'), 'Customers'),
+  Customers: lazyNamed(() => import('@/screens/registry/Customers'), 'Customers'),
   Vehicles: lazyNamed(() => import('@/screens/registry/Registries'), 'Vehicles'),
   Estimates: lazyNamed(() => import('@/screens/registry/Registries'), 'Estimates'),
   Technicians: lazyNamed(() => import('@/screens/registry/Registries'), 'Technicians'),
@@ -322,6 +322,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'FleetContract',
     'FleetPlan',
     'FleetInvoice',
+    'NewCustomer',
     'LeadDetail',
     'CRMCalendar',
     'Customers-List',
@@ -683,6 +684,10 @@ const FLEET_INSURANCE_ROUTES = [
    * keyed by `?id=` like `/fleet-contract`. */
   { name: 'FleetPlan', path: '/fleet-plan' },
   { name: 'FleetInvoice', path: '/fleet-invoice' },
+  /* The new customer & vehicle page (NewCustomer board), carved out of the
+   * customer and vehicle modals `Customers` opens (PLAN.md §2, class B′). A
+   * `crm` screen like the two fleet pages above, routed the same way. */
+  { name: 'NewCustomer', path: '/customers/new' },
 ] as const
 
 // ── Workshop Flow · finance ──
