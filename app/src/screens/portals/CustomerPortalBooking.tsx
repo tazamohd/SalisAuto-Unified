@@ -264,7 +264,7 @@ export function CustomerPortalBooking() {
                         {vehicle.plate}
                       </span>
                     </span>
-                    {picked ? <Icon name="CheckCircle" size={16} aria-label={t('Selected')} /> : null}
+                    {picked ? <Icon name="CheckCircle" size={16} aria-hidden /> : null}
                   </button>
                 )
               })}
@@ -314,7 +314,7 @@ export function CustomerPortalBooking() {
                   >
                     <Icon name={icon} size={18} className="text-salis-blue" />
                     <span className="flex-1">{t(label)}</span>
-                    {picked ? <Icon name="CheckCircle" size={16} className="text-salis-blue" aria-label={t('Selected')} /> : null}
+                    {picked ? <Icon name="CheckCircle" size={16} className="text-salis-blue" aria-hidden /> : null}
                   </button>
                 )
               })}
@@ -415,7 +415,7 @@ export function CustomerPortalBooking() {
 
         {/* The screen's one orange primary, 52px in the fixed bottom bar
           * (MASTER §10). The spacer keeps the last card clear of it. */}
-        <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="md:hidden" />
+        <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="desktop:hidden" />
         <BottomActionBar>
           <Button
             type="submit"

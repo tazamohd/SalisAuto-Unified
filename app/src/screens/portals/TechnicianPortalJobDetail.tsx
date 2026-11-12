@@ -298,16 +298,16 @@ export function TechnicianPortalJobDetail() {
                   <span
                     className={
                       done
-                        ? 'flex-1 text-xs text-muted line-through'
+                        ? 'flex-1 text-sm text-muted line-through'
                         : currentStep
-                          ? 'flex-1 text-xs font-semibold text-heading'
-                          : 'flex-1 text-xs text-body'
+                          ? 'flex-1 text-sm font-semibold text-heading'
+                          : 'flex-1 text-sm text-body'
                     }
                   >
                     {t(label)}
                   </span>
                   {currentStep ? (
-                    <span className="rounded-full bg-tint-blue px-2.5 py-0.5 text-[10px] font-semibold text-salis-blue">
+                    <span className="rounded-full bg-tint-blue px-2.5 py-0.5 text-xs font-semibold text-salis-blue">
                       {t('Current')}
                     </span>
                   ) : null}
@@ -363,7 +363,7 @@ function BilledParts({ jobRef }: { jobRef: string }) {
           className="flex items-center gap-2 border-b border-border py-1.5 text-xs last:border-b-0"
         >
           <span className="min-w-0 flex-1 truncate text-body">{part.desc}</span>
-          <span className="font-mono text-[10px] text-muted" dir="ltr">
+          <span className="font-mono text-xs text-muted" dir="ltr">
             {part.part}
           </span>
           <Money sar={part.unit} className="font-semibold text-heading" />

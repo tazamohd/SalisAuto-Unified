@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -16,9 +17,6 @@ import { isDone } from '../portal-data'
 import { formatHm, useServerClock } from './time-clock-parts'
 
 type Job = JobRow
-
-/** The English line beside the Arabic title (MASTER §3). */
-const PAGE_TITLE_EN = 'My jobs'
 
 /** Stages a technician is working in. A job that is booked, awaiting delivery
  *  or closed is assigned to them but not "active". */
@@ -100,7 +98,7 @@ export function TechnicianPortalMyJobs() {
           </span>
           <div className="flex min-w-0 flex-col">
             <h1 className="m-0 truncate font-display text-xl font-bold">
-              {t('My Jobs')} <span className="text-sm font-normal opacity-75">· {PAGE_TITLE_EN}</span>
+              <Bilingual en="My Jobs" inline subClassName="text-sm text-white opacity-75" />
             </h1>
             <span className="truncate text-sm opacity-80">
               {userName} · {t(roleMeta.label)}
@@ -138,8 +136,8 @@ export function TechnicianPortalMyJobs() {
           />
         </Card>
       ) : (
-        <div className="flex flex-wrap items-start gap-6">
-          <JobSection title="Now" titleEn="Now" jobs={now} className="flex-[999_1_560px]" emphasis>
+        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-3">
+          <JobSection title="Now" jobs={now} emphasis>
             {(job) => {
               const here = timerOn(job)
               return here ? (
@@ -154,10 +152,8 @@ export function TechnicianPortalMyJobs() {
               ) : null
             }}
           </JobSection>
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-            <JobSection title="Next" titleEn="Next" jobs={next} />
-            <JobSection title="Waiting" titleEn="Waiting" jobs={waiting} />
-          </div>
+          <JobSection title="Next" jobs={next} />
+          <JobSection title="Waiting" jobs={waiting} />
         </div>
       )}
     </div>
@@ -168,14 +164,12 @@ export function TechnicianPortalMyJobs() {
  *  or a quiet line when it has none. */
 function JobSection({
   title,
-  titleEn,
   jobs,
   emphasis = false,
   className,
   children,
 }: {
   title: string
-  titleEn: string
   jobs: readonly Job[]
   emphasis?: boolean
   className?: string
@@ -186,7 +180,7 @@ function JobSection({
   return (
     <section aria-label={t(title)} className={cn('flex min-w-0 flex-col gap-3', className)}>
       <h2 className="m-0 font-display text-xl font-bold text-heading">
-        {t(title)} <span className="text-sm font-normal text-muted">· {titleEn}</span>
+        <Bilingual en={title} inline subClassName="text-sm" />
       </h2>
       {jobs.length === 0 ? (
         <p className="m-0 rounded-xl border border-dashed border-border p-4 text-sm text-muted">
@@ -216,7 +210,7 @@ function JobCardLink({ job, emphasis, extra }: { job: Job; emphasis: boolean; ex
       className={cn(
         'flex min-h-[60px] flex-col gap-2 rounded-xl border bg-card p-4 text-body no-underline hover:no-underline',
         'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
-        emphasis ? 'border-2 border-salis-orange p-5' : waiting ? 'border-orange-tint-border' : 'border-border',
+        emphasis ? 'border-2 border-salis-blue p-5' : waiting ? 'border-orange-tint-border' : 'border-border',
       )}
     >
       <span className="flex flex-wrap items-center justify-between gap-2">
@@ -240,7 +234,7 @@ function JobCardLink({ job, emphasis, extra }: { job: Job; emphasis: boolean; ex
         <Progress pct={progressOf(job)} />
       </span>
       {emphasis ? (
-        <span className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-salis-orange px-5 font-action text-base font-bold text-on-orange">
+        <span className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-salis-blue px-5 font-action text-base font-bold text-white">
           {t('Open the job')}
         </span>
       ) : null}

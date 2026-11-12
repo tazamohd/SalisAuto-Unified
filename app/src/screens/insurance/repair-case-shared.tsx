@@ -174,9 +174,11 @@ export function PhotoThumb({
           type="button"
           onClick={onRemove}
           aria-label={t('Remove photo')}
-          className="absolute end-1 top-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-md border-0 bg-salis-navy text-white"
+          className="absolute end-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center border-0 bg-transparent p-0"
         >
-          <Icon name="X" size={12} />
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-salis-navy text-white">
+            <Icon name="X" size={12} />
+          </span>
         </button>
       ) : null}
     </figure>

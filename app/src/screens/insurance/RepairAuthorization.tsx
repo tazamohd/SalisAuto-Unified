@@ -358,8 +358,9 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
           <PlateTag plate={row.vehiclePlate} />
         </div>
         <h3 className="m-0 font-display text-2xl font-bold text-heading">
-          <span dir="ltr">
-            {row.vehicleMake} {row.vehicleYear}
+          {row.vehicleMake}{' '}
+          <span dir="ltr" className="font-mono">
+            {row.vehicleYear}
           </span>
         </h3>
         <dl className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
@@ -421,9 +422,16 @@ function DecisionChip({ row }: { row: RepairCaseRow }) {
   return <StatusChip tone="neutral">{t('Not sent to the insurer')}</StatusChip>
 }
 
+const LINE_KIND_LABEL: Record<RepairCaseLineRow['kind'], string> = { part: 'Part', labour: 'Labour', paint: 'Paint' }
+
+function LineKindLabel({ kind }: { kind: RepairCaseLineRow['kind'] }) {
+  const { t } = usePreferences()
+  return <>{t(LINE_KIND_LABEL[kind])}</>
+}
+
 const ESTIMATE_COLUMNS: readonly Column<RepairCaseLineRow>[] = [
   { header: 'Item', cell: (l) => l.description },
-  { header: 'Line type', cell: (l) => l.kind },
+  { header: 'Line type', cell: (l) => <LineKindLabel kind={l.kind} /> },
   { header: 'Quantity', cell: (l) => String(l.quantity), code: true },
   { header: 'Requested amount', cell: (l) => l.amountHalalas, kind: 'money' },
 ]

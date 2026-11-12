@@ -165,7 +165,7 @@ export function PartsQuotes({
       meta={
         requestRow && quotations.data ? (
           <StatusChip tone={pending.length ? 'progress' : 'neutral'}>
-            {t('Quotes received')}: <span dir="ltr" className="font-mono">{rows.length}</span> · {pending.length} {t('pending')}
+            {t('Quotes received')}: <span dir="ltr" className="font-mono">{rows.length}</span> · <span dir="ltr" className="font-mono">{pending.length}</span> {t('pending')}
           </StatusChip>
         ) : null
       }

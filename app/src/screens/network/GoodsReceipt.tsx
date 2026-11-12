@@ -528,7 +528,8 @@ function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     queryFn: () => api.purchaseOrderLines(order.id),
   })
   const lines = linesQuery.data ?? []
-  const receivedValue = lines.reduce((sum, line) => sum + line.receivedQty * line.unitPriceHalalas, 0)
+  const unavailable = linesQuery.isLoading || linesQuery.isError
+  const receivedValue = lines.reduce((sum, line) => sum + Math.min(line.receivedQty, line.qty) * line.unitPriceHalalas, 0)
   const ordered = lines.reduce((sum, line) => sum + line.qty, 0)
   const received = lines.reduce((sum, line) => sum + Math.min(line.receivedQty, line.qty), 0)
   return (
@@ -544,16 +545,19 @@ function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: Procuremen
         <div className="flex flex-col gap-1 rounded-md bg-blue-tint px-4 py-3">
           <dt className="text-[13px] text-blue-ink">{t('Received value before VAT')}</dt>
           <dd className="m-0">
-            {linesQuery.isLoading ? '—' : <Money halalas={receivedValue} className="text-lg font-semibold text-heading" />}
+            {unavailable ? '—' : <Money halalas={receivedValue} className="text-lg font-semibold text-heading" />}
           </dd>
         </div>
         <div className="flex flex-col gap-1 rounded-md bg-chip px-4 py-3">
           <dt className="text-[13px] text-muted">{t('Units received')}</dt>
           <dd className="m-0 font-mono text-lg font-semibold text-heading" dir="ltr">
-            {linesQuery.isLoading ? '—' : `${received} / ${ordered}`}
+            {unavailable ? '—' : `${received} / ${ordered}`}
           </dd>
         </div>
       </dl>
+      {linesQuery.isError ? (
+        <ErrorState title={t("Couldn't load the order lines")} onRetry={() => void linesQuery.refetch()} />
+      ) : null}
       <p className="m-0 text-sm text-muted">{t('Supplier invoices are not recorded against purchase orders, so only the order and the receipt are compared.')}</p>
     </Card>
   )
@@ -567,7 +571,9 @@ function AfterReceipt({ order }: { order: PurchaseOrderRow }) {
     <Card padded tint="blue" className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
       <CardHeader icon="Info" title={<Bilingual en="After confirmation" inline />} />
       <p className="m-0 text-sm text-body">
-        {t('Confirming books the received quantities into stock against')} <MonoId id={order.code} />.{' '}
+        {t('Confirming books the received quantities into stock against %code.')
+          .split('%code')
+          .flatMap((part, index) => (index === 0 ? [part] : [<MonoId key="code" id={order.code} />, part]))}{' '}
         {t('Approved part requests waiting on these parts are then issued to their job cards below.')}
       </p>
     </Card>

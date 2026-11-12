@@ -25,11 +25,12 @@ export function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChang
   const { busy, run } = useAction(onChanged)
   const row = ws.case
   const subtotalSar = ws.estimateSubtotalHalalas / 100
+  const showSar = (sar: number) => (Number.isFinite(sar) ? formatSar(sar) : '—')
   const damage = ws.photos.filter((p) => p.phase === 'damage')
   /* Deciding at all needs the authority grant; the ceiling bounds only the
    *  approval amount, so amendment and rejection stay available above it. */
   const mayDecide = can('insurance', 'a', role)
-  const [amount, setAmount] = useState(formatSar(subtotalSar, { bare: true }))
+  const [amount, setAmount] = useState(Number.isFinite(subtotalSar) ? formatSar(subtotalSar, { bare: true }) : '')
   /* The ceiling bounds the amount actually entered, not the whole subtotal:
    * a decider whose ceiling sits below the estimate may still approve less. */
   const mayApprove = canApprove(role, parseSar(amount), 'insurance')
@@ -103,13 +104,18 @@ export function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChang
             <Money sar={row.deductibleHalalas / 100} bare className="font-semibold" /> {t('on the customer')}
           </span>
           <span className="font-mono text-2xl font-bold text-heading" dir="ltr">
-            {formatSar(insurerShareSar)}
+            {showSar(insurerShareSar)}
           </span>
           <span className="text-xs text-muted">
             {t('Amendment and rejection need a reason of at least 10 characters. The approval must exceed the deductible and cannot exceed the submitted estimate.')}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {!mayApprove ? (
+            <span className="basis-full text-xs font-semibold text-orange-ink" role="note">
+              {t('This amount is above your approval ceiling.')}
+            </span>
+          ) : null}
           <Button
             variant="outline"
             disabled={busy || note.trim().length < 10}

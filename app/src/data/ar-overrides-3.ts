@@ -3631,4 +3631,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Customer consent not recorded": "موافقة العميل غير مسجلة",
   "Insurer share after the deductible": "حصة التأمين بعد التحمل",
   "on the customer": "على العميل",
+  "Confirming books the received quantities into stock against %code.": "التأكيد يُدخل الكميات المستلمة إلى المخزون مقابل %code.",
+  "Paint": "طلاء",
 }

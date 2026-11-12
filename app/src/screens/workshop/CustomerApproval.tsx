@@ -597,7 +597,7 @@ export function CustomerApproval() {
 
       {showBar ? (
         <>
-          <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="md:hidden" />
+          <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="desktop:hidden" />
           <BottomActionBar>
             {answering ? (
               <Button

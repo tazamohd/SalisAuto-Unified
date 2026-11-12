@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
@@ -115,8 +116,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="m-0 flex items-center gap-2 font-display text-xl font-bold text-heading">
             <Icon name="ListChecks" size={20} className="text-salis-blue" />
-            {t('Approved work')}
-            <span className="text-sm font-normal text-muted">· {APPROVED_EN}</span>
+            <Bilingual en="Approved work" inline subClassName="text-sm" />
           </h2>
           {rows.length > 0 ? (
             <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
@@ -176,7 +176,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
                   : t('No timer running')}
             </p>
             {timerHere || timerElsewhere ? (
-              <Link to="/technician-portal-job-timer" className="inline-flex min-h-11 items-center font-action text-sm font-semibold text-link">
+              <Link to="/technician-portal-job-timer" className="inline-flex min-h-14 items-center font-action text-sm font-semibold text-link">
                 {t('Open the job timer')}
               </Link>
             ) : can('timeclock', 'c') ? (
@@ -226,9 +226,6 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
     </div>
   )
 }
-
-/** The English line beside the Arabic section title (MASTER §3). */
-const APPROVED_EN = 'Approved lines only'
 
 /** Where a finding stands in the GL-06 review, in the technician's terms:
  *  who has it now, and whether it is part of the work yet. */
