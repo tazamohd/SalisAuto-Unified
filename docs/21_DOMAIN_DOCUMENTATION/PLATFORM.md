@@ -266,7 +266,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 5 |
 | GET | `/api/v1/parts-network/requests/:id/history` | network:v | explicit | — | 1 |
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:? | generated | — | 2 |
-| POST | `/api/v1/parts-network/requests/bulk-update` | network:? | generated | — | 2 |
+| POST | `/api/v1/parts-network/requests/bulk-update` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/requests/export` | network:? | generated | — | 4 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |

@@ -143,6 +143,66 @@ export function MemberRating({ rating }: { rating: number | null }) {
   )
 }
 
+/* An order's or quotation's header names line 1's part beside the quantity
+ * summed across every line (migration 0155), so a screen that shows only the
+ * header shows a wrong quantity for that part and hides the others. These
+ * read the lines instead. */
+
+/** «Brake pads +2 more» for an order of three lines; the part alone for one. */
+export function orderPartsLabel(order: NetworkOrder, t: (key: string) => string): string {
+  const first = order.lines[0]?.partName ?? order.partName
+  return order.lines.length > 1
+    ? `${first} ${t('+%n more').replace('%n', String(order.lines.length - 1))}`
+    : first
+}
+
+/** An order's parts for a table cell: the part alone for one line, else each
+ *  line with its own quantity. Pair with `OrderQty`. */
+export function OrderParts({ order }: { order: NetworkOrder }) {
+  if (order.lines.length <= 1) return <>{order.lines[0]?.partName ?? order.partName}</>
+  return (
+    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+      {order.lines.map((line) => (
+        <li key={line.id}>
+          <span dir="ltr" className="text-muted">{`${line.qty} ×`}</span> {line.partName}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The order's quantity, or «By line» when `OrderParts` lists one per line. */
+export function OrderQty({ order }: { order: NetworkOrder }) {
+  const { t } = usePreferences()
+  return <>{order.lines.length > 1 ? t('By line') : order.qty}</>
+}
+
+/** The parts a quotation prices, named from the request's own lines: the one
+ *  part when it prices one line — whichever line that is, not the request's
+ *  first — else the first it prices «+N more»; and «2 of 3 lines priced» when
+ *  it leaves some of a several-line request unpriced. A quotation whose lines
+ *  name none of the request's lines falls back to the request's header part.
+ *  Null when the request itself is unknown. */
+export function quotedPartsLabel(
+  quote: Quotation,
+  request: NetworkRequest | undefined,
+  t: (key: string) => string,
+): string | null {
+  if (!request) return null
+  const requestLines = new Map(request.lines.map((line) => [line.id, line]))
+  const priced = quote.lines
+    .map((line) => requestLines.get(line.requestLineId))
+    .filter((line): line is NetworkRequest['lines'][number] => line !== undefined)
+    .sort((a, b) => a.lineNo - b.lineNo)
+  const first = priced[0]
+  if (!first) return request.partName
+  const head =
+    priced.length > 1 ? `${first.partName} ${t('+%n more').replace('%n', String(priced.length - 1))}` : first.partName
+  return priced.length < request.lines.length
+    ? `${head} · ${t('%q of %n lines priced').replace('%q', String(priced.length)).replace('%n', String(request.lines.length))}`
+    : head
+}
+
 /** Member options for a picker, active members first. */
 export function memberOptions(members: readonly Member[]) {
   return members

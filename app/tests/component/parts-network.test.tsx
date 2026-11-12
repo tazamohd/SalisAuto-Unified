@@ -809,4 +809,58 @@ describe('Parts network part lines (fixture build)', () => {
     await user.click(within(dialog).getByRole('button', { name: /^Submit Quotation$/ }))
     expect(await within(dialog).findByText('A quotation prices at least one part line.')).toBeInTheDocument()
   })
+
+  /* An order header names line 1's part beside the quantity summed over every
+   * line, so a row reading only the header shows a wrong quantity for that
+   * part and hides the rest. Two parts: 4 pads and 6 cans of cleaner. */
+  const twoLineOrder = (prefix: string) =>
+    [
+      { id: `${prefix}-1`, requestLineId: null, lineNo: 1, partName: `${prefix} Pads`, qty: 4, unitPriceHalalas: 18_500, totalHalalas: 74_000 },
+      { id: `${prefix}-2`, requestLineId: null, lineNo: 2, partName: `${prefix} Cleaner`, qty: 6, unitPriceHalalas: 2_200, totalHalalas: 13_200 },
+    ] as PartsNetworkOrderRow['lines']
+
+  it('lists every part of a multi-line order with its own quantity on Orders', async () => {
+    await seedOrder({
+      partName: 'Ordered Lines Pads',
+      memberName: 'Several Lines Vendor',
+      qty: 10,
+      lines: twoLineOrder('Ordered Lines'),
+    })
+    renderWithProviders(<PartsNetworkOrders />, { role: 'procurement' })
+
+    const row = (await screen.findByText('Ordered Lines Pads')).closest('tr')!
+    expect(within(row).getByText('Ordered Lines Cleaner')).toBeInTheDocument()
+    expect(within(row).getByText('4 ×')).toBeInTheDocument()
+    expect(within(row).getByText('6 ×')).toBeInTheDocument()
+    /* The summed 10 is not shown as if it were the pads' quantity. */
+    expect(within(row).queryByText('10')).toBeNull()
+    expect(within(row).getByText('By line')).toBeInTheDocument()
+  })
+
+  it('lists every part of a multi-line order in the supply network fulfilment tab', async () => {
+    await seedOrder({
+      partName: 'Fulfilled Lines Pads',
+      memberName: 'Several Lines Peer',
+      direction: 'inbound',
+      qty: 10,
+      lines: twoLineOrder('Fulfilled Lines'),
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsSupplyNetwork />, { role: 'procurement' })
+    await user.click(await screen.findByRole('tab', { name: /Fulfillment Orders/ }))
+
+    const row = (await screen.findByText('Fulfilled Lines Pads')).closest('tr')!
+    expect(within(row).getByText('Fulfilled Lines Cleaner')).toBeInTheDocument()
+    expect(within(row).getByText('6 ×')).toBeInTheDocument()
+    expect(within(row).queryByText('10')).toBeNull()
+  })
+
+  it('keeps a one-line order as its part and quantity', async () => {
+    await seedOrder({ partName: 'Single Line Gasket', memberName: 'One Line Vendor', qty: 3 })
+    renderWithProviders(<PartsNetworkOrders />, { role: 'procurement' })
+
+    const row = (await screen.findByText('Single Line Gasket')).closest('tr')!
+    expect(within(row).getByText('3')).toBeInTheDocument()
+    expect(within(row).queryByText('By line')).toBeNull()
+  })
 })

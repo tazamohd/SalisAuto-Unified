@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 785,
-    "cases": 8129,
+    "cases": 8136,
     "byKind": {
       "INVENTORY_INTEGRITY": 320,
       "ACCESSIBILITY": 21,
       "E2E": 634,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5929,
+      "UNIT_OR_API": 5936,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -7685,9 +7685,12 @@
         "looks up this workshop's stock for each line's own SKU",
         "shows a multi-line request with its extra line count in My Requests",
         "prices a quotation line by line, totals it by the rule and tags short and unquoted lines",
-        "offers a price and an availability input for every request line on the quotation form"
+        "offers a price and an availability input for every request line on the quotation form",
+        "lists every part of a multi-line order with its own quantity on Orders",
+        "lists every part of a multi-line order in the supply network fulfilment tab",
+        "keeps a one-line order as its part and quantity"
       ],
-      "caseCount": 32,
+      "caseCount": 35,
       "touches": [
         {
           "method": null,
@@ -7885,13 +7888,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "PurchaseAgentQuotations (fixture build)"
+        "PurchaseAgentQuotations (fixture build)",
+        "a quotation pricing some lines of a several-line request"
       ],
       "cases": [
         "lists a real quotation linked to its real request",
-        "filters by search term"
+        "filters by search term",
+        "PurchaseAgentQuotations names the one later line it prices, and summarises several",
+        "PartsMarketplace names the one later line an offer prices",
+        "names a quote that prices every line by its first part and the rest"
       ],
-      "caseCount": 2,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "procurement"
@@ -31048,6 +31055,7 @@
         "edits a one-line request through the single-part fields, keeping the line",
         "refuses the single-part fields on a request of several lines",
         "freezes its lines once a quotation has arrived",
+        "is audited with its lines, on create, update and bulk update",
         "is refused to a technician, who holds nothing on the network",
         "prices some lines, and totals min(requested, available) × price over them",
         "ignores a posted total",
@@ -31066,7 +31074,7 @@
         "lets the linked supplier price a broadcast request’s lines and read them back",
         "gives each header-only request, quotation and order the one line its header describes"
       ],
-      "caseCount": 24,
+      "caseCount": 25,
       "touches": [
         {
           "method": "POST",
@@ -31094,6 +31102,11 @@
           "norm": "parts-network/requests/*"
         },
         {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests/bulk-update",
+          "norm": "parts-network/requests/bulk-update"
+        },
+        {
           "method": "GET",
           "path": "/api/v1/parts-network/quotations/:id",
           "norm": "parts-network/quotations/*"
@@ -31112,6 +31125,11 @@
           "method": "GET",
           "path": "/api/v1/parts-network/orders/:id",
           "norm": "parts-network/orders/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/deliveries",
+          "norm": "procurement/deliveries"
         },
         {
           "method": "GET",

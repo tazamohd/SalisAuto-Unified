@@ -42,8 +42,8 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 79,
-      "DATA_BACKED": 233,
-      "TESTED": 62,
+      "DATA_BACKED": 232,
+      "TESTED": 63,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 29,
       "BLOCKED": 31,

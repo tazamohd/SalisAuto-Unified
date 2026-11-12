@@ -318,7 +318,7 @@
 | Barcode Scanner | `/barcode-scanner` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | Internal Warehouse | `/internal-warehouse` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | TESTED |
 | Interactive 3D Parts | `/interactive-3-d-parts` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
-| Parts Marketplace | `/parts-marketplace` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
+| Parts Marketplace | `/parts-marketplace` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Dynamic Pricing | `/dynamic-pricing` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | Intelligent Price Optimizer | `/intelligent-price-optimizer` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | Suppliers | `/suppliers` | app | procurement | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |

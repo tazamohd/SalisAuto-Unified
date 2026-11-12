@@ -274,8 +274,11 @@ export interface DeliveryNetworkOrder {
   _id: string
   code: string
   memberName: string
+  /** The order header's summary of its lines (migration 0155): line 1's part
+   *  and the quantity summed; `lineCount` is how many parts that stands for. */
   partName: string
   qty: number
+  lineCount: number
   status: PartsNetworkOrderRow['status']
   trackingRef: string | null
   expectedAt: string | null

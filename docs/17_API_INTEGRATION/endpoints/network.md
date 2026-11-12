@@ -49,7 +49,7 @@
 | PATCH | `/api/v1/parts-network/requests/:id` | network:? | token | `partsNetworkRequests` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/requests/:id/history` | network:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:? | token | `partsNetworkRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/requests/bulk-update` | network:? | token | `partsNetworkRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/requests/bulk-update` | network:? | token | `partsNetworkRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/requests/export` | network:? | token | `partsNetworkRequests` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 

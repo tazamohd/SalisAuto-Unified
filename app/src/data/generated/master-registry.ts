@@ -6106,7 +6106,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
+    "status": "TESTED",
     "flags": [],
     "inNav": false,
     "designSource": null,

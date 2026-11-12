@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-12
 
-785 spec files containing 8129 test cases.
+785 spec files containing 8136 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 589 | 5929 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 589 | 5936 | Handler behaviour, repository seam, presentation |
 | E2E | 84 | 634 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 43 | 491 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 24 | 320 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 322 | 4329 |
-| app | 365 | 3071 |
+| server | 322 | 4330 |
+| app | 365 | 3077 |
 | browser | 98 | 729 |
 
 ## Suites
@@ -260,7 +260,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/pack-ah-admin.test.tsx` | UNIT_OR_API | 7 | owner, test, manager |
 | `app/tests/component/parts-catalog-seam.test.tsx` | UNIT_OR_API | 10 | parts, procurement |
 | `app/tests/component/parts-network-quotations-mobile.test.tsx` | UNIT_OR_API | 3 | procurement |
-| `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 32 | procurement, superadmin, supplier, manager |
+| `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 35 | procurement, superadmin, supplier, manager |
 | `app/tests/component/PaymentStateChip.test.tsx` | FINANCIAL_INTEGRITY | 3 | — |
 | `app/tests/component/Popover.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/portal-self-service.test.tsx` | UNIT_OR_API | 14 | owner, manager, customer, supplier, technician |
@@ -268,7 +268,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/procurement-insights.test.tsx` | INVENTORY_INTEGRITY | 9 | owner, procurement, technician |
 | `app/tests/component/productivity-tracker.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/public-estimate-approval.test.tsx` | UNIT_OR_API | 2 | — |
-| `app/tests/component/purchase-agent-quotations.test.tsx` | UNIT_OR_API | 2 | procurement |
+| `app/tests/component/purchase-agent-quotations.test.tsx` | UNIT_OR_API | 5 | procurement |
 | `app/tests/component/quality-control.test.tsx` | UNIT_OR_API | 6 | qc |
 | `app/tests/component/reference-arabic.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/referral-program.test.tsx` | UNIT_OR_API | 5 | advisor |
@@ -713,7 +713,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/partners.test.ts` | UNIT_OR_API | 8 | customer, supplier, owner, procurement, technician, advisor, accountant |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |
 | `server/tests/parts-network-bulk.test.ts` | UNIT_OR_API | 12 | procurement, parts, owner, technician, supplier |
-| `server/tests/parts-network-lines.test.ts` | UNIT_OR_API | 24 | procurement, parts, technician, supplier |
+| `server/tests/parts-network-lines.test.ts` | UNIT_OR_API | 25 | procurement, parts, technician, supplier |
 | `server/tests/parts-network.test.ts` | UNIT_OR_API | 34 | procurement, supplier, technician, parts |
 | `server/tests/payment-acceptance-boundary.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, manager |
 | `server/tests/payment-idempotency.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant, technician |

@@ -26,11 +26,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { eq, sql, TransactionRollbackError } from 'drizzle-orm'
+import { and, eq, sql, TransactionRollbackError } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { users } from '../src/db/schema'
+import { auditLog, users } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
 import { client, expectStatus } from './route-client'
 
@@ -219,6 +219,46 @@ describe('a request of several part lines', () => {
     expect((reread as RequestBody).lines.map((l) => l.id)).toEqual(created.lines.map((l) => l.id))
   })
 
+  it('is audited with its lines, on create, update and bulk update', async () => {
+    const created = await multiLineRequest()
+    expectStatus(
+      await api('procurement').patch('/api/v1/parts-network/requests/:id', { id: created._id }, {
+        lines: [{ partName: 'Wiper blades', qty: 2 }],
+      }),
+      200,
+    )
+    expectStatus(
+      await api('procurement').post('/api/v1/parts-network/requests/bulk-update', undefined, {
+        ids: [created._id],
+        patch: { notes: 'Chased by phone' },
+      }),
+      200,
+    )
+
+    const entries = await harness.handle.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true)`)
+      return tx
+        .select({ action: auditLog.action, before: auditLog.before, after: auditLog.after })
+        .from(auditLog)
+        .where(and(eq(auditLog.entity, 'parts_network_request'), eq(auditLog.entityId, created._id)))
+    })
+    const partsOf = (snapshot: unknown) =>
+      (snapshot as { lines?: { partName: string; qty: number }[] } | null)?.lines?.map((l) => [l.partName, l.qty])
+    const byAction = new Map(entries.map((entry) => [entry.action, entry]))
+
+    /* The child lines `afterWrite` persisted are in each `after`, the same
+     * shape as the `before` an update reads through `findOne`. */
+    expect(partsOf(byAction.get('create')?.after)).toEqual([
+      ['Rear brake pads', 4],
+      ['Cabin filter', 1],
+      ['Brake cleaner spray', 6],
+    ])
+    expect(partsOf(byAction.get('update')?.before)).toHaveLength(3)
+    expect(partsOf(byAction.get('update')?.after)).toEqual([['Wiper blades', 2]])
+    expect(partsOf(byAction.get('bulk_update')?.before)).toEqual([['Wiper blades', 2]])
+    expect(partsOf(byAction.get('bulk_update')?.after)).toEqual([['Wiper blades', 2]])
+  })
+
   it('is refused to a technician, who holds nothing on the network', async () => {
     expectStatus(await api('technician').post('/api/v1/parts-network/requests', undefined, { lines: THREE_PARTS }), 403)
   })
@@ -360,6 +400,16 @@ describe('accepting a quotation of several lines', () => {
 
     const order = expectStatus(await api('parts').get('/api/v1/parts-network/orders/:id', { id: body.order.code }), 200)
     expect((order as OrderBody).lines).toHaveLength(2)
+    /* The delivery report names line 1's part, and says it stands for two. */
+    const deliveries = expectStatus(
+      await api('procurement').get('/api/v1/procurement/deliveries', undefined, { query: { view: 'all' } }),
+      200,
+    ) as { networkOrders: { code: string; partName: string; qty: number; lineCount: number }[] }
+    expect(deliveries.networkOrders.find((o) => o.code === body.order.code)).toMatchObject({
+      partName: 'Rear brake pads',
+      qty: 7,
+      lineCount: 2,
+    })
     const req = expectStatus(await api('parts').get('/api/v1/parts-network/requests/:id', { id: request._id }), 200)
     expect((req as RequestBody).status).toBe('ordered')
   })
