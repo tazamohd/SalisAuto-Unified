@@ -20,6 +20,22 @@ import type {
   CrRequesterKind,
   CrStaffRow,
 } from '@/data/repository/rows-control-room'
+// Control Room · staff group
+import type {
+  CrArticleStatus,
+  CrHelpArticleRow,
+  CrHelpSection,
+  CrHelpSettingKey,
+  CrPermissionScope,
+  CrPresence,
+  CrSecurityAlertRow,
+  CrSecurityLevel,
+  CrSecurityPolicyRow,
+  CrSecurityResolution,
+  CrTeamPolicyKey,
+  CrTeamRole,
+} from '@/data/repository/rows-control-room'
+import type { CrKey } from './nav'
 
 /** `fill('{count} tenants', { count: 17 })` → `17 tenants`. The template is
  *  the translated string, so Arabic word order survives. */
@@ -139,3 +155,276 @@ export function useCrText() {
     [component, componentState, channel, priority, requester, plan, name, firstName, clock],
   )
 }
+
+/* ── Control Room · staff group ── team · security · help · more ── */
+
+/** The team, security, help-centre and More words, in the same one-literal-
+ *  per-case shape as `useCrText`. */
+export function useCrStaffText() {
+  const { t } = usePreferences()
+
+  return useMemo(() => {
+    const teamRole = (role: CrTeamRole): string => {
+      switch (role) {
+        case 'support':
+          return t('Support')
+        case 'billing':
+          return t('Billing')
+        case 'engineering':
+          return t('Engineering')
+        case 'review':
+          return t('Request review')
+        case 'success':
+          return t('Customer success')
+        case 'admin':
+          return t('General manager')
+      }
+    }
+
+    const presence = (code: CrPresence): string => {
+      switch (code) {
+        case 'online':
+          return t('Online')
+        case 'on_call':
+          return t('On call')
+        case 'later':
+          return t('Later')
+        case 'offline':
+          return t('Away')
+      }
+    }
+
+    const openWork = (kind: 'tickets' | 'refunds' | 'requests', count: number): string => {
+      switch (kind) {
+        case 'tickets':
+          return fill(t('{count} open tickets'), { count })
+        case 'refunds':
+          return fill(t('{count} refunds'), { count })
+        case 'requests':
+          return fill(t('{count} requests'), { count })
+      }
+    }
+
+    const scope = (code: CrPermissionScope, refundLimit: string | null): string => {
+      switch (code) {
+        case 'tickets':
+          return t('Tickets')
+        case 'support_access_with_consent':
+          return t('Support access with consent')
+        case 'no_billing':
+          return t('No billing')
+        case 'invoices':
+          return t('Invoices')
+        case 'refunds':
+          return refundLimit ? fill(t('Refunds up to {amount}'), { amount: refundLimit }) : t('Refunds')
+        case 'health':
+          return t('Health')
+        case 'incidents':
+          return t('Incidents')
+        case 'deploys':
+          return t('Deployments')
+        case 'subscriptions':
+          return t('Subscriptions')
+        case 'customizations':
+          return t('Customizations')
+        case 'everything':
+          return t('Everything')
+        case 'second_approval':
+          return t('Second approval')
+      }
+    }
+
+    const teamPolicy = (key: CrTeamPolicyKey, threshold: string | null): { label: string; caption: string } => {
+      switch (key) {
+        case 'refund_two_approvals':
+          return {
+            label: threshold ? fill(t('Two approvals for any refund over {amount}'), { amount: threshold }) : t('Two approvals for any refund'),
+            caption: '',
+          }
+        case 'support_access_consent':
+          return { label: t("Support access needs the tenant's consent"), caption: '' }
+        case 'audit_everything':
+          return { label: t('Record every action'), caption: t('Cannot be switched off') }
+      }
+    }
+
+    const securityLevel = (level: CrSecurityLevel): string => {
+      switch (level) {
+        case 'high':
+          return t('High')
+        case 'review':
+          return t('Review')
+        case 'locked':
+          return t('Locked')
+        case 'cleanup':
+          return t('Clean-up')
+        case 'normal':
+          return t('Normal')
+      }
+    }
+
+    const securityActionLabel = (resolution: CrSecurityResolution): string => {
+      switch (resolution) {
+        case 'locked_and_notified':
+          return t('Lock and tell the owner')
+        case 'owner_asked':
+          return t('Check with the owner')
+        case 'key_revoked':
+          return t('Revoke the key')
+      }
+    }
+
+    const securityResolution = (resolution: CrSecurityResolution): string => {
+      switch (resolution) {
+        case 'locked_and_notified':
+          return t('Account locked · recovery link sent')
+        case 'owner_asked':
+          return t('Question sent to the owner')
+        case 'key_revoked':
+          return t('Key revoked')
+      }
+    }
+
+    const accountHolder = (subject: CrSecurityAlertRow['subject']): string => {
+      switch (subject) {
+        case 'owner':
+          return t('Owner')
+        case 'manager':
+          return t('Manager')
+        case 'user':
+          return t('A user')
+        case 'staff':
+          return t('SALIS team')
+      }
+    }
+
+    const securityPolicy = (row: CrSecurityPolicyRow, date: string | null): { label: string; caption: string } => {
+      switch (row.key) {
+        case 'lockout':
+          return {
+            label: fill(t('Lock after {count} attempts'), { count: row.value }),
+            caption: row.minutes ? fill(t('{minutes} minutes'), { minutes: row.minutes }) : '',
+          }
+        case 'owner_mfa':
+          return { label: t('Two-step verification required for owners'), caption: date ? fill(t('From {date}'), { date }) : '' }
+        case 'export_alert':
+          return { label: fill(t('Alert when more than {count} records are exported'), { count: row.value.toLocaleString('en-US') }), caption: '' }
+        case 'session_timeout':
+          return { label: fill(t('Sign out after {hours} hours'), { hours: row.value }), caption: '' }
+      }
+    }
+
+    const helpSection = (code: CrHelpSection): string => {
+      switch (code) {
+        case 'invoicing':
+          return t('Invoicing')
+        case 'quotes':
+          return t('Quotes')
+        case 'cards':
+          return t('Job cards')
+        case 'identity':
+          return t('Identity & templates')
+        case 'data':
+          return t('Data')
+        case 'zatca':
+          return t('ZATCA')
+      }
+    }
+
+    const articleStatus = (code: CrArticleStatus): string => {
+      switch (code) {
+        case 'published':
+          return t('Published')
+        case 'draft':
+          return t('Draft')
+        case 'outdated':
+          return t('Outdated')
+      }
+    }
+
+    const staleReason = (code: NonNullable<CrHelpArticleRow['staleReason']>): string => {
+      switch (code) {
+        case 'portal_screenshots':
+          return t('Screenshots are out of date since the Fatoora portal update')
+        case 'screens_changed':
+          return t('The screens changed in a release')
+      }
+    }
+
+    const helpSetting = (key: CrHelpSettingKey): { label: string; caption: string } => {
+      switch (key) {
+        case 'suggest_before_ticket':
+          return { label: t('Suggest an article before a ticket is opened'), caption: t("On the workshop's support screen") }
+        case 'bilingual':
+          return { label: t('In Arabic and English'), caption: '' }
+        case 'enterprise_only':
+          return { label: t('Enterprise-only articles'), caption: t('For features only that plan has') }
+      }
+    }
+
+    /** What the More hub says under each destination. */
+    const destinationCaption = (key: CrKey): string => {
+      switch (key) {
+        case 'home':
+          return t('Everything that needs a decision today')
+        case 'requests':
+          return t('Sign-ups, upgrades, customizations and refunds')
+        case 'review':
+          return t('One subscription request')
+        case 'tickets':
+          return t('Tenant and car-owner tickets')
+        case 'ticket':
+          return t('One ticket')
+        case 'comms':
+          return t('Announcements, the status page and the team')
+        case 'help':
+          return t('Articles the workshops read for themselves')
+        case 'whatsapp':
+          return t('Message templates and their Meta approval')
+        case 'health':
+          return t('Systems, uptime and incidents')
+        case 'incident':
+          return t('One incident')
+        case 'releases':
+          return t('Releases, feature flags and deployments')
+        case 'security':
+          return t('Suspicious sign-ins, exports and policies')
+        case 'analytics':
+          return t('The onboarding funnel and feature use')
+        case 'tenants':
+          return t('Every workshop on the platform')
+        case 'tenant':
+          return t('One tenant')
+        case 'billing':
+          return t('Recurring revenue, invoices and refunds')
+        case 'partners':
+          return t('Partners, resellers and their commissions')
+        case 'staff':
+          return t('On-call, permissions and the audit trail')
+        case 'more':
+          return t('Every section of the Control Room')
+        case 'states':
+          return t('Empty, error and permission states')
+      }
+    }
+
+    return {
+      teamRole,
+      presence,
+      openWork,
+      scope,
+      teamPolicy,
+      securityLevel,
+      securityActionLabel,
+      securityResolution,
+      accountHolder,
+      securityPolicy,
+      helpSection,
+      articleStatus,
+      staleReason,
+      helpSetting,
+      destinationCaption,
+    }
+  }, [t])
+}
+/* ── end Control Room · staff group ── */

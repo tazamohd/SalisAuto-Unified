@@ -93,6 +93,22 @@ Planned and not served. The live client throws `RepositoryError('unsupported')` 
 - `POST /platform/support-tickets` → body `CrTicketDraft`; assigns the ticket and stamps the SLA due time by priority (P1 1 h, P2 4 h, P3 24 h)
 - Incidents, release notes, security, analytics, billing, partners, staff and on-call: owned by the Control Room screens that need them, and added here when they are built.
 
+Control Room · staff group (CRStaff, CRSecurity, CRHelp; CRMore reads nothing). Planned and not served; the live client throws `RepositoryError('unsupported')` for each, and the row shapes are `CrTeam`, `CrSecurity` and `CrHelp` in `rows-control-room.ts`. Every write's undo is the inverse call named beside it:
+- `GET  /platform/team` → `CrTeam` (members with presence and open work, today's rota, swap requests, role permissions, the audit trail, the team safeguards, today's first-reply time and satisfaction)
+- `POST /platform/team/invitations` → body `CrTeamInviteDraft`; refuses an address outside the company domain (422) or one already invited (409). Undo: `DELETE /platform/team/invitations/:id`
+- `POST /platform/team/rota/swaps/:id/approve`. Undo: `POST /platform/team/rota/swaps/:id/reopen`
+- `PUT  /platform/team/policies/:key` → body `{on}`; `audit_everything` answers 403. Undo: the same call with the previous value
+- `GET  /platform/security` → `CrSecurity` (today's alerts, sign-in policies, owners without 2FA, the last checks; a check with no date on record is `null`)
+- `POST /platform/security/alerts/:id/resolve` → locks the account and sends a recovery link, asks the owner, or revokes the integration key, by alert kind (`securityAction` in the client). Undo: `DELETE /platform/security/alerts/:id/resolution`
+- `POST /platform/security/mfa-activation` → sends the 2FA activation to every owner without it. Undo: `DELETE /platform/security/mfa-activation` (withdraws the unread invitations)
+- `PUT  /platform/security/policies/:key` → body `{on}`. Undo: the same call with the previous value
+- `GET  /platform/help` → `CrHelp` (articles, recurring questions with no article, display settings, impact)
+- `POST /platform/help/articles` → body `CrHelpArticleDraft`, saved as a draft for the reviewer. Undo: `DELETE /platform/help/articles/:id`
+- `POST /platform/help/articles/:id/publish`. Undo: `POST /platform/help/articles/:id/unpublish`
+- `POST /platform/help/articles/:id/assign-update` → the reviewer takes the update. Undo: `PUT` the previous assignee
+- `POST /platform/help/gaps/:id/draft` and `POST /platform/help/gaps/draft-all` → drafts from the team's last ticket reply. Undo: delete the drafts created
+- `PUT  /platform/help/settings/:key` → body `{on}`. Undo: the same call with the previous value
+
 ## Subscription (tenant admin)
 - `GET  /subscription` — current plan + entitlements + usage
 - `GET  /subscription/plans`
