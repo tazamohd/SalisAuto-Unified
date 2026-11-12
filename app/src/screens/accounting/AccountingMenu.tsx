@@ -31,7 +31,7 @@ export const ACCOUNTING_MENU: readonly MenuItem[] = [
   { key: 'customers', label: 'Customers', to: '/invoices', screen: 'Invoices' },
   { key: 'vendors', label: 'Vendors', to: '/accounts-payable', screen: 'Accounts-Payable' },
   { key: 'accounting', label: 'Accounting', to: '/bank-reconciliation', screen: 'BankReconciliation' },
-  { key: 'reporting', label: 'Reporting', to: '/partners-current-account', screen: 'Partners-Current-Account' },
+  { key: 'reporting', label: 'Reports', to: '/partners-current-account', screen: 'Partners-Current-Account' },
   { key: 'configuration', label: 'Configuration', to: '/chart-of-accounts', screen: 'ChartOfAccounts' },
 ]
 
