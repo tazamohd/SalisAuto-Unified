@@ -151,6 +151,28 @@ export interface StockPosting {
   lines: StockPostingLine[]
 }
 
+/** The moving-average unit cost after stock arrives at a stated cost.
+ *
+ *  The first valued receipt into an empty part establishes its basis. Later
+ *  receipts against known positive stock average the old and new value, rounded
+ *  to the nearest halala. Positive stock whose existing cost is unknown stays
+ *  unknown rather than pretending the new receipt valued the old units too.
+ *  Negative-stock receipts retain their existing basis; backorder settlement
+ *  needs its own accounting policy and must not be hidden in this average. */
+export function nextMovingAverageCost(args: {
+  onHand: number
+  costHalalas: number | null
+  incomingQty: number
+  incomingUnitCostHalalas: number
+}): number | null {
+  if (args.onHand === 0) return args.incomingUnitCostHalalas
+  if (args.onHand < 0 || args.costHalalas === null) return args.costHalalas
+  const nextQty = args.onHand + args.incomingQty
+  return Math.round(
+    (args.onHand * args.costHalalas + args.incomingQty * args.incomingUnitCostHalalas) / nextQty,
+  )
+}
+
 /** What a stock movement does to the chart of accounts.
  *
  *  A movement is a quantity until it is valued, and a valued movement is a

@@ -39,6 +39,7 @@ import {
   checkReservation,
   checkReservationRelease,
   movementDelta,
+  nextMovingAverageCost,
 } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { postStockMovement, STOCK_POSTING_SOURCE, type StockPostingResult } from '../accounting/stock-posting'
@@ -369,12 +370,25 @@ export async function bookMovement(
    * reservation releases it as it goes. */
   const onHandDelta = isTransfer ? 0 : delta
   const reservedDelta = input.type === 'out' && input.fromReservation ? -input.qty : 0
+  /* A stated inbound cost values this movement and becomes the basis for later
+   * releases. Keep it on the part in the same row lock and transaction; without
+   * this update a first receipt posts to the ledger but its later issue cannot
+   * be valued. Existing known stock uses the shared moving-average rule. */
+  const costHalalas = input.unitCostHalalas === undefined
+    ? part.costHalalas
+    : nextMovingAverageCost({
+        onHand: part.onHand,
+        costHalalas: part.costHalalas,
+        incomingQty: input.qty,
+        incomingUnitCostHalalas: input.unitCostHalalas,
+      })
 
   const [updated] = await tx
     .update(parts)
     .set({
       onHand: part.onHand + onHandDelta,
       reserved: part.reserved + reservedDelta,
+      costHalalas,
       updatedBy: principal.userId,
     })
     .where(eq(parts.id, part.id))

@@ -170,6 +170,23 @@ describe('a stock movement reaches the chart of accounts', () => {
     expect(row.postedAccounts).toEqual(['1200', '2000'])
   })
 
+  it('carries a first receipt cost into the later issue that releases that stock', async () => {
+    const part = await createPart({ costHalalas: undefined, openingStock: 0 })
+    const before = await accountBalance('1200')
+
+    expectStatus(
+      await move(part._id, { type: 'in', qty: 3, unitCostHalalas: 1_250, ref: 'GRN-SP-3' }),
+      200,
+    )
+    expectStatus(await move(part._id, { type: 'out', qty: 3, ref: 'JC-SP-3' }), 200)
+
+    const movements = await ledger(part._id)
+    expect(movements).toHaveLength(2)
+    expect(movements.map((row) => row.valuedHalalas)).toEqual([3_750, 3_750])
+    expect(movements.every((row) => row.journalEntryId !== null)).toBe(true)
+    expect(await accountBalance('1200')).toBe(before)
+  })
+
   it('refuses a stated cost on a movement that releases stock', async () => {
     const part = await createPart()
     const refused = await move(part._id, { type: 'out', qty: 1, unitCostHalalas: 1 })
