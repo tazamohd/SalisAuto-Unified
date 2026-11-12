@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 47 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules.
 
 
 ## Actors
@@ -123,12 +123,17 @@ _No lifecycle in the contract belongs to this domain._
 | F-240 | `/client-portal-privacy-requests` | app | yes | yes | yes | yes | verified | yes |
 | F-241 | `/partner` | app | **mock** | yes | — | yes | verified | yes |
 | F-242 | `/partner/security` | app | **mock** | — | — | — | verified | yes |
+| F-270 | `/partner/supplier/requests` | app | **mock** | — | — | — | verified | yes |
+| F-271 | `/partner/supplier/orders` | app | **mock** | — | — | — | verified | yes |
+| F-272 | `/partner/supplier/delivery` | app | **mock** | — | — | — | verified | yes |
+| F-273 | `/partner/supplier/catalog` | app | **mock** | — | — | yes | verified | yes |
+| F-274 | `/partner/supplier/finance` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **4 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **9 of 47 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **3 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **8 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

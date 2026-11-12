@@ -2413,6 +2413,10 @@ export const suppliers = pgTable(
     contactEmail: varchar('contact_email', { length: 254 }),
     status: varchar('status', { length: 16 }).notNull().default('active'),
     notes: text('notes'),
+    /** Partner Portals (`drizzle/0155`): set when this vendor of record is
+     *  also a SALIS supplier partner. Written by the workshop's link route
+     *  only; the partner's orders and requests are derived from it. */
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('suppliers_org_code_idx').on(t.orgId, t.code),
@@ -2501,6 +2505,9 @@ export const purchaseOrders = pgTable(
      *  input; null until the order has fully arrived. The lead-time report
      *  reads `ordered_at → received_at`. */
     receivedAt: timestamp('received_at', { withTimezone: true }),
+    /** Derived from `suppliers.partner_org_id` by trigger (`drizzle/0155`),
+     *  never accepted as input. The supplier portal reads orders by it. */
+    supplierPartnerId: varchar('supplier_partner_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('purchase_orders_org_code_idx').on(t.orgId, t.code),
@@ -3494,6 +3501,9 @@ export const partsNetworkRequests = pgTable(
     orderedAt: timestamp('ordered_at', { withTimezone: true }),
     closedAt: timestamp('closed_at', { withTimezone: true }),
     notes: text('notes'),
+    /** Derived from the aimed-at member's supplier by trigger
+     *  (`drizzle/0155`), never accepted as input. */
+    supplierPartnerId: varchar('supplier_partner_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('parts_network_requests_org_code_idx').on(t.orgId, t.code),
@@ -8778,3 +8788,143 @@ export const partnerApplicationDocuments = pgTable(
 )
 
 /* ── end partner portals foundation ── */
+
+// ── Partner · supplier ──
+// drizzle/0155–0159. The supplier's own catalogue is a plain tenant table in
+// its home organization; every other table belongs to the WORKSHOP (`org_id`)
+// and names the supplier partner, the ARCHITECTURE.md recipe (3).
+
+export const supplierCatalogItems = pgTable(
+  'supplier_catalog_items',
+  {
+    ...tenant,
+    sku: varchar('sku', { length: 64 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    brand: varchar('brand', { length: 80 }),
+    oemNumber: varchar('oem_number', { length: 64 }),
+    /** `oem` · `aftermarket` · `used`. */
+    condition: varchar('condition', { length: 16 }).notNull().default('oem'),
+    unitPriceHalalas: money('unit_price_halalas').notNull(),
+    stockQty: integer('stock_qty').notNull().default(0),
+    lowStockThreshold: integer('low_stock_threshold').notNull().default(10),
+    leadTimeDays: integer('lead_time_days'),
+    warrantyMonths: integer('warranty_months'),
+    /** `active` · `inactive`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+  },
+  (t) => ({
+    bySku: uniqueIndex('supplier_catalog_items_sku_idx')
+      .on(t.orgId, t.sku, t.condition)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('supplier_catalog_items_org_idx').on(t.orgId, t.status),
+  }),
+)
+
+export const supplierQuotations = pgTable(
+  'supplier_quotations',
+  {
+    ...tenant,
+    supplierPartnerId: varchar('supplier_partner_id', { length: ULID_LENGTH }).notNull(),
+    requestId: varchar('request_id', { length: ULID_LENGTH }).notNull(),
+    catalogItemId: varchar('catalog_item_id', { length: ULID_LENGTH }),
+    /** Null only on a decline. */
+    condition: varchar('condition', { length: 16 }),
+    unitPriceHalalas: money('unit_price_halalas'),
+    qtyAvailable: integer('qty_available'),
+    /** `2h` · `today` · `tomorrow`. */
+    deliveryWindow: varchar('delivery_window', { length: 16 }),
+    warrantyMonths: integer('warranty_months'),
+    /** `sent` · `declined` · `withdrawn` · `accepted` · `rejected`. */
+    status: varchar('status', { length: 16 }).notNull().default('sent'),
+    note: text('note'),
+  },
+  (t) => ({
+    offer: uniqueIndex('supplier_quotations_offer_idx')
+      .on(t.requestId, t.supplierPartnerId, t.condition)
+      .where(sql`${t.condition} is not null and ${t.deletedAt} is null`),
+    decline: uniqueIndex('supplier_quotations_decline_idx')
+      .on(t.requestId, t.supplierPartnerId)
+      .where(sql`${t.condition} is null and ${t.deletedAt} is null`),
+    byPartner: index('supplier_quotations_partner_idx').on(t.supplierPartnerId, t.status),
+  }),
+)
+
+export const supplierFulfilments = pgTable(
+  'supplier_fulfilments',
+  {
+    ...tenant,
+    supplierPartnerId: varchar('supplier_partner_id', { length: ULID_LENGTH }).notNull(),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }).notNull(),
+    /** `confirmed` · `dispatched` · `delivered` · `declined`. */
+    status: varchar('status', { length: 16 }).notNull(),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    etaAt: timestamp('eta_at', { withTimezone: true }),
+    declineReason: varchar('decline_reason', { length: 300 }),
+    driverMemberId: varchar('driver_member_id', { length: ULID_LENGTH }),
+    driverName: varchar('driver_name', { length: 200 }),
+    dispatchedAt: timestamp('dispatched_at', { withTimezone: true }),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    receivedByName: varchar('received_by_name', { length: 200 }),
+    deliveryNote: varchar('delivery_note', { length: 500 }),
+  },
+  (t) => ({
+    perOrder: uniqueIndex('supplier_fulfilments_po_idx')
+      .on(t.purchaseOrderId)
+      .where(sql`${t.deletedAt} is null`),
+    byPartner: index('supplier_fulfilments_partner_idx').on(t.supplierPartnerId, t.status),
+  }),
+)
+
+export const supplierInvoices = pgTable(
+  'supplier_invoices',
+  {
+    ...tenant,
+    supplierPartnerId: varchar('supplier_partner_id', { length: ULID_LENGTH }).notNull(),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }).notNull(),
+    purchaseOrderCode: varchar('purchase_order_code', { length: 32 }).notNull(),
+    number: varchar('number', { length: 32 }).notNull(),
+    /** `draft` · `issued` · `partially_paid` · `paid` · `void`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    issueDate: date('issue_date'),
+    dueDate: date('due_date'),
+    subtotalHalalas: money('subtotal_halalas').notNull(),
+    taxHalalas: money('tax_halalas').notNull(),
+    totalHalalas: money('total_halalas').notNull(),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    /** `not_submitted` · `pending` · `cleared` · `reported` · `rejected`. */
+    zatcaStatus: varchar('zatca_status', { length: 16 }).notNull().default('not_submitted'),
+    voidedAt: timestamp('voided_at', { withTimezone: true }),
+    voidReason: varchar('void_reason', { length: 300 }),
+  },
+  (t) => ({
+    byNumber: uniqueIndex('supplier_invoices_number_idx')
+      .on(t.supplierPartnerId, t.number)
+      .where(sql`${t.deletedAt} is null`),
+    perOrder: uniqueIndex('supplier_invoices_po_idx')
+      .on(t.purchaseOrderId)
+      .where(sql`${t.status} <> 'void' and ${t.deletedAt} is null`),
+    orgScopedId: uniqueIndex('supplier_invoices_org_id_key').on(t.orgId, t.id),
+    byPartner: index('supplier_invoices_partner_idx').on(t.supplierPartnerId, t.status, t.dueDate),
+  }),
+)
+
+export const supplierInvoicePayments = pgTable(
+  'supplier_invoice_payments',
+  {
+    ...tenant,
+    supplierPartnerId: varchar('supplier_partner_id', { length: ULID_LENGTH }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    receivedOn: date('received_on').notNull(),
+    /** `bank_transfer` · `cash` · `mada` · `cheque`. */
+    method: varchar('method', { length: 16 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+  },
+  (t) => ({
+    byInvoice: index('supplier_invoice_payments_invoice_idx').on(t.invoiceId),
+    byPartner: index('supplier_invoice_payments_partner_idx').on(t.supplierPartnerId, t.receivedOn),
+  }),
+)
+
+/* ── end partner · supplier ── */

@@ -8,7 +8,7 @@
 
 # PROCUREMENT ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 6 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 6 tables
 
 ### PROCUREMENT
 
@@ -24,6 +24,7 @@ erDiagram
     varchar contact_email
     varchar status
     text notes
+    varchar partner_org_id FK
   }
   requisitions {
     varchar id PK

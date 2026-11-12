@@ -4079,13 +4079,58 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Supplier Parts Requests",
+          "route": "/partner/supplier/requests",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supplier Orders",
+          "route": "/partner/supplier/orders",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supplier Delivery",
+          "route": "/partner/supplier/delivery",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supplier Catalogue",
+          "route": "/partner/supplier/catalog",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supplier Invoices and Payments",
+          "route": "/partner/supplier/finance",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 441,
-    "built": 441,
+    "total": 446,
+    "built": 446,
     "designedMobile": 114
   }
 }

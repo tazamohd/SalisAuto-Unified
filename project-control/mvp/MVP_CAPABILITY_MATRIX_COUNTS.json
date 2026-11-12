@@ -1,15 +1,15 @@
 {
-  "total": 441,
+  "total": 446,
   "counts": {
     "DONE": 156,
     "NEEDS OWNERSHIP FIX": 219,
-    "MVP GAP": 7,
+    "MVP GAP": 12,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
   "scopeClasses": {
-    "MVP": 277,
+    "MVP": 282,
     "FULL": 136,
     "REFERENCE": 28
   },
@@ -203,7 +203,7 @@
       "capability": "CAP-PORTALS",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 40,
+      "screens": 45,
       "dataBacked": 38,
       "endpoints": 17
     },
@@ -298,8 +298,8 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 441,
-      "attributed": 441,
+      "total": 446,
+      "attributed": 446,
       "ok": true
     },
     "endpoints": {

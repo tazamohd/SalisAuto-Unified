@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
-Every one of the 1802 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1803 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 259 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 260 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -1519,6 +1519,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`gov-access/pdpl-retention.md`](../gov-access/pdpl-retention.md) | PDPL data retention — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/REGISTER.md`](../gov-access/REGISTER.md) | Government access register | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/store-tax-invoices.md`](../gov-access/store-tax-invoices.md) | Tax invoices for store orders — ZATCA, and the Salla order link | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
+| [`gov-access/supplier-einvoicing.md`](../gov-access/supplier-einvoicing.md) | Supplier e-invoicing (PS-1) | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/tam-unidentified-service.md`](../gov-access/tam-unidentified-service.md) | "TAM" — named in the V5-22 brief, not identifiable from this repository | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/taqdeer-damage-estimates.md`](../gov-access/taqdeer-damage-estimates.md) | Taqdeer — damage estimates and repair-cost assessment | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/telephony.md`](../gov-access/telephony.md) | Inbound telephony / CTI — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |

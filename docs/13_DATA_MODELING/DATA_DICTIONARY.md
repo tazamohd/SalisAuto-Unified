@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
-Every column of every table, 4915 in total.
+Every column of every table, 5017 in total.
 
 ## `organizations`
 
@@ -1817,6 +1817,7 @@ A tenant-owned vendor directory. The parts network carried only free-text suppli
 | `contact_email` | varchar(254) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `notes` | text | nullable | — | — | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1910,6 +1911,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 | `approved_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `approved_at` | timestamptz | nullable | — | — | — |
 | `received_at` | timestamptz | nullable | — | — | — |
+| `supplier_partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -2835,6 +2837,7 @@ A part request. `direction` is what makes the single-tenant model honest: `outgo
 | `ordered_at` | timestamptz | nullable | — | — | — |
 | `closed_at` | timestamptz | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `supplier_partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -7861,3 +7864,155 @@ A data subject's access, correction or erasure request. `dueOn` and `responseDay
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `partner_application_documents_type_idx` | yes | applicationId, docType |
+
+## `supplier_catalog_items`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `sku` | varchar(64) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `brand` | varchar(80) | nullable | — | — | — |
+| `oem_number` | varchar(64) | nullable | — | — | — |
+| `condition` | varchar(16) | NOT NULL | — | 'oem' | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `stock_qty` | integer | NOT NULL | — | 0 | — |
+| `low_stock_threshold` | integer | NOT NULL | — | 10 | — |
+| `lead_time_days` | integer | nullable | — | — | — |
+| `warranty_months` | integer | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'active' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_catalog_items_sku_idx` | yes | orgId, sku, condition |
+| `supplier_catalog_items_org_idx` | no | orgId, status |
+
+## `supplier_quotations`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplier_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `catalog_item_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `condition` | varchar(16) | nullable | — | — | — |
+| `unit_price_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `qty_available` | integer | nullable | — | — | — |
+| `delivery_window` | varchar(16) | nullable | — | — | — |
+| `warranty_months` | integer | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'sent' | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_quotations_offer_idx` | yes | requestId, supplierPartnerId, condition |
+| `supplier_quotations_decline_idx` | yes | requestId, supplierPartnerId |
+| `supplier_quotations_partner_idx` | no | supplierPartnerId, status |
+
+## `supplier_fulfilments`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplier_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purchase_order_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `status` | varchar(16) | NOT NULL | — | — | — |
+| `confirmed_at` | timestamptz | nullable | — | — | — |
+| `eta_at` | timestamptz | nullable | — | — | — |
+| `decline_reason` | varchar(300) | nullable | — | — | — |
+| `driver_member_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `driver_name` | varchar(200) | nullable | — | — | — |
+| `dispatched_at` | timestamptz | nullable | — | — | — |
+| `delivered_at` | timestamptz | nullable | — | — | — |
+| `received_by_name` | varchar(200) | nullable | — | — | — |
+| `delivery_note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_fulfilments_po_idx` | yes | purchaseOrderId |
+| `supplier_fulfilments_partner_idx` | no | supplierPartnerId, status |
+
+## `supplier_invoices`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplier_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purchase_order_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purchase_order_code` | varchar(32) | NOT NULL | — | — | — |
+| `number` | varchar(32) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `issue_date` | date | nullable | — | — | — |
+| `due_date` | date | nullable | — | — | — |
+| `subtotal_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `tax_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `zatca_status` | varchar(16) | NOT NULL | — | 'not_submitted' | — |
+| `voided_at` | timestamptz | nullable | — | — | — |
+| `void_reason` | varchar(300) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_invoices_number_idx` | yes | supplierPartnerId, number |
+| `supplier_invoices_po_idx` | yes | purchaseOrderId |
+| `supplier_invoices_org_id_key` | yes | orgId, id |
+| `supplier_invoices_partner_idx` | no | supplierPartnerId, status, dueDate |
+
+## `supplier_invoice_payments`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplier_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `received_on` | date | NOT NULL | — | — | — |
+| `method` | varchar(16) | NOT NULL | — | — | — |
+| `reference` | varchar(64) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_invoice_payments_invoice_idx` | no | invoiceId |
+| `supplier_invoice_payments_partner_idx` | no | supplierPartnerId, receivedOn |

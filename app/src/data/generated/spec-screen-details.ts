@@ -1428,5 +1428,35 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "roles": "Partner",
     "group": "Partner Portals",
     "screenshot": ""
+  },
+  "270": {
+    "purpose": "Parts quote requests from linked workshops: send an original and a commercial price, or say the part cannot be supplied.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "271": {
+    "purpose": "Purchase orders from linked workshops: confirm or decline, hand to a driver, and raise the invoice once delivered.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "272": {
+    "purpose": "Delivery dispatch and tracking: orders waiting for a driver, orders on the road, and proof of delivery.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "273": {
+    "purpose": "The supplier's parts catalogue: prices, stock levels and low-stock alerts.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "274": {
+    "purpose": "Invoices, recorded payments and per-workshop statements for the supplier.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
   }
 }

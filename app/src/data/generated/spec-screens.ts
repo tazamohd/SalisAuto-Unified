@@ -1666,5 +1666,40 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "title": "Partner Security",
     "route": "/partner/security",
     "designScreen": null
+  },
+  {
+    "id": "270",
+    "name": "Partner-Supplier-Requests",
+    "title": "Supplier Parts Requests",
+    "route": "/partner/supplier/requests",
+    "designScreen": null
+  },
+  {
+    "id": "271",
+    "name": "Partner-Supplier-Orders",
+    "title": "Supplier Orders",
+    "route": "/partner/supplier/orders",
+    "designScreen": null
+  },
+  {
+    "id": "272",
+    "name": "Partner-Supplier-Delivery",
+    "title": "Supplier Delivery",
+    "route": "/partner/supplier/delivery",
+    "designScreen": null
+  },
+  {
+    "id": "273",
+    "name": "Partner-Supplier-Catalog",
+    "title": "Supplier Catalogue",
+    "route": "/partner/supplier/catalog",
+    "designScreen": null
+  },
+  {
+    "id": "274",
+    "name": "Partner-Supplier-Finance",
+    "title": "Supplier Invoices and Payments",
+    "route": "/partner/supplier/finance",
+    "designScreen": null
   }
 ]

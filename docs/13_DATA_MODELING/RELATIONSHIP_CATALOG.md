@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
 ## The one thing to read first
 
-Of 750 relationships in the model, **327 are backed by a database foreign key** and **423 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 763 relationships in the model, **332 are backed by a database foreign key** and **431 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -770,6 +770,19 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-PARTNER-INVITES-BRANCH-ID | `partner_invites` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-PARTNER-WORKSHOP-LINKS-ORG-ID | `partner_workshop_links` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PARTNER-WORKSHOP-LINKS-BRANCH-ID | `partner_workshop_links` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-CATALOG-ITEMS-ORG-ID | `supplier_catalog_items` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SUPPLIER-CATALOG-ITEMS-BRANCH-ID | `supplier_catalog_items` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-QUOTATIONS-ORG-ID | `supplier_quotations` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-SUPPLIER-QUOTATIONS-BRANCH-ID | `supplier_quotations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-FULFILMENTS-ORG-ID | `supplier_fulfilments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-SUPPLIER-FULFILMENTS-BRANCH-ID | `supplier_fulfilments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-FULFILMENTS-PURCHASE-ORDER-ID | `supplier_fulfilments` | `purchase_order_id` | `purchase_orders` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SUPPLIER-INVOICES-ORG-ID | `supplier_invoices` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SUPPLIER-INVOICES-BRANCH-ID | `supplier_invoices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-INVOICES-PURCHASE-ORDER-ID | `supplier_invoices` | `purchase_order_id` | `purchase_orders` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SUPPLIER-INVOICE-PAYMENTS-ORG-ID | `supplier_invoice_payments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-SUPPLIER-INVOICE-PAYMENTS-BRANCH-ID | `supplier_invoice_payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-INVOICE-PAYMENTS-INVOICE-ID | `supplier_invoice_payments` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
 
 ## Reference columns with no resolvable target
 
@@ -795,6 +808,8 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `job_holds` | `owner_user_id` |
 | `inventory_movements` | `to_branch_id` |
 | `inventory_movements` | `transfer_id` |
+| `suppliers` | `partner_org_id` |
+| `purchase_orders` | `supplier_partner_id` |
 | `leads` | `converted_opportunity_id` |
 | `chart_of_accounts` | `parent_id` |
 | `chart_of_accounts` | `odoo_external_id` |
@@ -804,6 +819,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `journal_entries` | `source_id` |
 | `insurance_claims` | `incident_id` |
 | `parts_network_requests` | `member_id` |
+| `parts_network_requests` | `supplier_partner_id` |
 | `parts_network_quotations` | `member_id` |
 | `parts_network_orders` | `member_id` |
 | `portal_messages` | `feedback_id` |
@@ -896,3 +912,10 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `partner_workshop_links` | `partner_org_id` |
 | `partner_applications` | `partner_org_id` |
 | `partner_application_documents` | `application_id` |
+| `supplier_quotations` | `supplier_partner_id` |
+| `supplier_quotations` | `request_id` |
+| `supplier_quotations` | `catalog_item_id` |
+| `supplier_fulfilments` | `supplier_partner_id` |
+| `supplier_fulfilments` | `driver_member_id` |
+| `supplier_invoices` | `supplier_partner_id` |
+| `supplier_invoice_payments` | `supplier_partner_id` |

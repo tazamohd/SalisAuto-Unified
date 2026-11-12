@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
-720 spec files containing 7666 test cases.
+721 spec files containing 7701 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 564 | 5753 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 565 | 5788 | Handler behaviour, repository seam, presentation |
 | E2E | 62 | 490 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 29 | 378 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 302 | 4175 |
+| server | 303 | 4210 |
 | app | 344 | 2923 |
 | browser | 74 | 568 |
 
@@ -654,6 +654,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 17 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
 | `server/tests/partner-foundation.test.ts` | UNIT_OR_API | 41 | customer, owner, supplier, technician, superadmin |
+| `server/tests/partner-supplier.test.ts` | UNIT_OR_API | 35 | supplier, owner |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |
 | `server/tests/parts-network-bulk.test.ts` | UNIT_OR_API | 12 | procurement, parts, owner, technician, supplier |
 | `server/tests/parts-network.test.ts` | UNIT_OR_API | 34 | procurement, supplier, technician, parts |

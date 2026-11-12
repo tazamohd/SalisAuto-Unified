@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-441 capabilities · 441 rendering · 0 placeholder · 311 data-backed.
+446 capabilities · 446 rendering · 0 placeholder · 311 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -447,3 +447,8 @@
 | Client Portal Privacy Requests | `/client-portal-privacy-requests` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | Partner Home | `/partner` | app | partnerportal | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Security | `/partner/security` | app | partnerportal | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Supplier Parts Requests | `/partner/supplier/requests` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Supplier Orders | `/partner/supplier/orders` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Supplier Delivery | `/partner/supplier/delivery` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Supplier Catalogue | `/partner/supplier/catalog` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Supplier Invoices and Payments | `/partner/supplier/finance` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |

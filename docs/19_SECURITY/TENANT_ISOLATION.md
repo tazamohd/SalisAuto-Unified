@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-12
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**295 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 256 tenant-scoped tables, **0 lack a policy**.
+**300 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 261 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -980,6 +980,38 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own` | `partner_application_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
 | `r_self` | `partner_application_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `partner_application_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_partner_read` | `purchase_orders` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org()) AND status IN ('sent', 'receiving', 'received', 'closed') AND deleted_at IS NULL` |
+| `p_partner_read` | `purchase_order_lines` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND purchase_order_id IN (SELECT id FROM purchase_orders) AND deleted_at IS NULL` |
+| `p_partner_read` | `parts_network_requests` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND direction = 'outgoing' AND supplier_partner_id = (SELECT app_partner_org()) AND deleted_at IS NULL` |
+| `p_tenant` | `supplier_catalog_items` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `supplier_catalog_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `supplier_catalog_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `supplier_catalog_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `supplier_catalog_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `supplier_quotations` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `supplier_quotations` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `supplier_quotations` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `supplier_quotations` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `supplier_quotations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `supplier_quotations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `supplier_fulfilments` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `supplier_fulfilments` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `supplier_fulfilments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `supplier_fulfilments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `supplier_fulfilments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `supplier_fulfilments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `supplier_invoices` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `supplier_invoices` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `supplier_invoices` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `supplier_invoices` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `supplier_invoices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `supplier_invoices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `supplier_invoice_payments` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `supplier_invoice_payments` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `supplier_invoice_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `supplier_invoice_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `supplier_invoice_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `supplier_invoice_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1298,6 +1330,15 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `partner_workshop_links_bump_version` | `partner_workshop_links` | `bump_version` | `server/drizzle/0152_partner_workshop_links.sql` |
 | `partner_applications_bump_version` | `partner_applications` | `bump_version` | `server/drizzle/0153_partner_applications.sql` |
 | `partner_application_documents_bump_version` | `partner_application_documents` | `bump_version` | `server/drizzle/0154_partner_application_documents.sql` |
+| `suppliers_partner_guard` | `suppliers` | `suppliers_partner_guard` | `server/drizzle/0155_partner_supplier_links.sql` |
+| `purchase_orders_derive_partner` | `purchase_orders` | `purchase_orders_derive_partner` | `server/drizzle/0155_partner_supplier_links.sql` |
+| `parts_network_requests_derive_partner` | `parts_network_requests` | `parts_network_requests_derive_partner` | `server/drizzle/0155_partner_supplier_links.sql` |
+| `suppliers_propagate_partner` | `suppliers` | `suppliers_propagate_partner` | `server/drizzle/0155_partner_supplier_links.sql` |
+| `supplier_catalog_items_bump_version` | `supplier_catalog_items` | `bump_version` | `server/drizzle/0156_supplier_catalog_items.sql` |
+| `supplier_quotations_bump_version` | `supplier_quotations` | `bump_version` | `server/drizzle/0157_supplier_quotations.sql` |
+| `supplier_fulfilments_bump_version` | `supplier_fulfilments` | `bump_version` | `server/drizzle/0158_supplier_fulfilments.sql` |
+| `supplier_invoices_bump_version` | `supplier_invoices` | `bump_version` | `server/drizzle/0159_supplier_invoices.sql` |
+| `supplier_invoice_payments_bump_version` | `supplier_invoice_payments` | `bump_version` | `server/drizzle/0159_supplier_invoices.sql` |
 
 ## Sequence: a request that reads tenant data
 

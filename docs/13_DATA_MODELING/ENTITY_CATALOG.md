@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
-269 tables. 256 are tenant-scoped (carry `org_id`) and 262 have row-level security enabled and forced.
+274 tables. 261 are tenant-scoped (carry `org_id`) and 267 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -81,10 +81,10 @@
 | ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PART-BRANCH-STOCK | `part_branch_stock` | 5 | yes | yes | no | no | no | yes | — | 0 |
-| ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-SUPPLIERS | `suppliers` | 18 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-REQUISITIONS | `requisitions` | 20 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-REQUISITION-LINES | `requisition_lines` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-PURCHASE-ORDERS | `purchase_orders` | 24 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-PURCHASE-ORDERS | `purchase_orders` | 25 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-PURCHASE-ORDER-LINES | `purchase_order_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-REORDER-RULES | `reorder_rules` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TECHNICIANS | `technicians` | 14 | yes | yes | yes | yes | yes | yes | — | 3 |
@@ -117,7 +117,7 @@
 | ENT-DEVICE-TOKENS | `device_tokens` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-NOTIFICATION-PREFERENCES | `notification_preferences` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-MEMBERS | `parts_network_members` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-PARTS-NETWORK-REQUESTS | `parts_network_requests` | 27 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PARTS-NETWORK-REQUESTS | `parts_network_requests` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-QUOTATIONS | `parts_network_quotations` | 22 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS-NETWORK-ORDERS | `parts_network_orders` | 26 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-EMPLOYEES | `employees` | 18 | yes | yes | yes | yes | yes | yes | 1 | 8 |
@@ -293,6 +293,11 @@
 | ENT-PARTNER-WORKSHOP-LINKS | `partner_workshop_links` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTNER-APPLICATIONS | `partner_applications` | 17 | no | no | no | no | no | yes | — | 0 |
 | ENT-PARTNER-APPLICATION-DOCUMENTS | `partner_application_documents` | 7 | no | no | no | no | no | yes | — | 0 |
+| ENT-SUPPLIER-CATALOG-ITEMS | `supplier_catalog_items` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-SUPPLIER-QUOTATIONS | `supplier_quotations` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-SUPPLIER-FULFILMENTS | `supplier_fulfilments` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SUPPLIER-INVOICES | `supplier_invoices` | 23 | yes | yes | yes | yes | yes | yes | 4 | 0 |
+| ENT-SUPPLIER-INVOICE-PAYMENTS | `supplier_invoice_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 
 ## Tables without full universal-column coverage
 

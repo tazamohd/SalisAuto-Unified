@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-08",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 720,
-    "cases": 7666,
+    "suites": 721,
+    "cases": 7701,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 378,
       "SECURITY": 328,
-      "UNIT_OR_API": 5753,
+      "UNIT_OR_API": 5788,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -28664,6 +28664,205 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PARTNER-SUPPLIER-TEST-TS",
+      "file": "server/tests/partner-supplier.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the workshop makes a linked supplier one of its vendors",
+        "isolation: what a supplier can read of a workshop",
+        "the grants",
+        "quotations",
+        "order, delivery, invoice and payment",
+        "the catalogue",
+        "unlinking a vendor"
+      ],
+      "cases": [
+        "creates the vendor record once, and again is a no-op",
+        "refuses a link that is not active and a partner that is not a supplier",
+        "a link of another workshop is a 404",
+        "derives the order and request partner by trigger, never from a client",
+        "reads its own sent order only: not a draft, not another supplier\\'s, not an unlinked workshop\\'s",
+        "reads the request aimed at it and nobody else\\'s",
+        "cannot write a workshop order, and cannot write into an unlinked workshop",
+        "cannot answer as another supplier",
+        "another supplier\\'s order and request are a 404 on every write",
+        "a revoked link closes the reach on the very next request, and reopens with the link",
+        "refuses an insurer, a workshop owner and an anonymous caller on a supplier route",
+        "a viewer reads and cannot change anything",
+        "a driver reads no prices, no invoices and no catalogue",
+        "sends an original and a commercial price, then revises one",
+        "the workshop reads the supplier\\'s offers with its own policy; another workshop does not",
+        "rejects fractional money, a duplicate condition and a negative quantity",
+        "a decline withdraws the offers, and a later quote withdraws the decline",
+        "shows the order as waiting for confirmation",
+        "cannot invoice, dispatch or deliver before the earlier step",
+        "confirms once",
+        "dispatches to a driver of its own team and to nobody else",
+        "the assigned driver sees the stop; another driver does not and cannot complete it",
+        "the driver completes it with the receiver\\'s name, once",
+        "invoices the delivered order with the amounts the ORDER holds, once",
+        "records payments up to the balance, no more, and settles the invoice",
+        "the statement runs the balance through invoices and payments",
+        "the other supplier cannot see the invoice or its payments",
+        "submitting to the tax authority is refused in both languages and records nothing",
+        "the overview counts only what happened",
+        "declines an order with a reason, and the reason is required",
+        "creates, lists, searches and filters by stock",
+        "refuses a duplicate SKU for the same condition and a fractional price",
+        "updates stock and price, and soft-deletes",
+        "another supplier neither sees nor changes it",
+        "stops the partner reading new orders at once"
+      ],
+      "caseCount": 35,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/partner-links/${id}/vendor",
+          "norm": "partner-links/*/vendor"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/orders",
+          "norm": "partner/supplier/orders"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/requests",
+          "norm": "partner/supplier/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/orders/${poOther}/confirm",
+          "norm": "partner/supplier/orders/*/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/requests/${reqOther}/quotes",
+          "norm": "partner/supplier/requests/*/quotes"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/requests/${reqOther}/decline",
+          "norm": "partner/supplier/requests/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/overview",
+          "norm": "partner/supplier/overview"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/catalog",
+          "norm": "partner/supplier/catalog"
+        },
+        {
+          "method": null,
+          "path": "/partner/supplier/overview",
+          "norm": "partner/supplier/overview"
+        },
+        {
+          "method": null,
+          "path": "/partner/supplier/orders",
+          "norm": "partner/supplier/orders"
+        },
+        {
+          "method": null,
+          "path": "/partner/supplier/requests",
+          "norm": "partner/supplier/requests"
+        },
+        {
+          "method": null,
+          "path": "/partner/supplier/catalog",
+          "norm": "partner/supplier/catalog"
+        },
+        {
+          "method": null,
+          "path": "/partner/supplier/finance",
+          "norm": "partner/supplier/finance"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/deliveries",
+          "norm": "partner/supplier/deliveries"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/finance/invoices",
+          "norm": "partner/supplier/finance/invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/orders/${poSent}/dispatch",
+          "norm": "partner/supplier/orders/*/dispatch"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/orders/${poSent}/deliver",
+          "norm": "partner/supplier/orders/*/deliver"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/drivers",
+          "norm": "partner/supplier/drivers"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/finance",
+          "norm": "partner/supplier/finance"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/finance/invoices/${inv.id}/payments",
+          "norm": "partner/supplier/finance/invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/finance/invoices/${inv.id}/void",
+          "norm": "partner/supplier/finance/invoices/*/void"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/finance/statement/${SEED.orgId}",
+          "norm": "partner/supplier/finance/statement/*"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/finance/invoices/${inv.id}/zatca",
+          "norm": "partner/supplier/finance/invoices/*/zatca"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/orders/${poOther}/decline",
+          "norm": "partner/supplier/orders/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/catalog",
+          "norm": "partner/supplier/catalog"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partner/supplier/catalog/${itemId}",
+          "norm": "partner/supplier/catalog/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/partner/supplier/catalog/${itemId}",
+          "norm": "partner/supplier/catalog/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/partner-links/${id}/vendor",
+          "norm": "partner-links/*/vendor"
+        }
+      ],
+      "touchesRoles": [
+        "supplier",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
       "file": "server/tests/parts-network-accepted-quotation-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -35005,7 +35204,7 @@
       "cases": [
         "refuses superadmin, and leaves the account exactly as it was",
         "refuses every platform-scoped role in the matrix",
-        "derives the allow-list from the matrix: every non-platform role, and no other",
+        "derives the allow-list from the matrix: every in-tenant role, and no other",
         "still switches into every allowed role, never minting a platform-scope token",
         "does not honour a stale acting_role of superadmin already on the row",
         "still refuses an account that is not the test account",

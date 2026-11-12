@@ -273,3 +273,6 @@ function createPartnerApi(): PartnerApi {
 export const partnerAuthApi: PartnerAuthApi | null = API_URL ? createPartnerAuthApi() : null
 export const partnerPublicApi: PartnerPublicApi | null = API_URL ? createPartnerPublicApi() : null
 export const partnerApi: PartnerApi | null = API_URL ? createPartnerApi() : null
+
+/* Partner Portals · supplier: the supplier portal's calls live in their own file and are re-exported here, the one partner client. */
+export * from './apis-partner-supplier'

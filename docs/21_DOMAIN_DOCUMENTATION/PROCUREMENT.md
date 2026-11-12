@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
@@ -38,7 +38,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `suppliers` | 17 | yes | yes | yes | yes | — |
+| `suppliers` | 18 | yes | yes | yes | yes | — |
 | `requisitions` | 20 | yes | yes | yes | yes | `estimated_total_halalas` |
 
 ### Relationships

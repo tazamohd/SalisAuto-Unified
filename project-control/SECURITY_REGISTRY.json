@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-08",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -255,6 +255,11 @@
       "subscription_requests",
       "supplier_bill_payments",
       "supplier_bills",
+      "supplier_catalog_items",
+      "supplier_fulfilments",
+      "supplier_invoice_payments",
+      "supplier_invoices",
+      "supplier_quotations",
       "suppliers",
       "support_tickets",
       "technician_docs",
@@ -552,6 +557,11 @@
       "subscription_requests",
       "supplier_bill_payments",
       "supplier_bills",
+      "supplier_catalog_items",
+      "supplier_fulfilments",
+      "supplier_invoice_payments",
+      "supplier_invoices",
+      "supplier_quotations",
       "suppliers",
       "support_tickets",
       "technician_docs",
@@ -9106,6 +9116,294 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0154_partner_application_documents.sql"
+      },
+      {
+        "name": "p_partner_read",
+        "appliesTo": "purchase_orders",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org()) AND status IN ('sent', 'receiving', 'received', 'closed') AND deleted_at IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0155_partner_supplier_links.sql"
+      },
+      {
+        "name": "p_partner_read",
+        "appliesTo": "purchase_order_lines",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND purchase_order_id IN (SELECT id FROM purchase_orders) AND deleted_at IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0155_partner_supplier_links.sql"
+      },
+      {
+        "name": "p_partner_read",
+        "appliesTo": "parts_network_requests",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND direction = 'outgoing' AND supplier_partner_id = (SELECT app_partner_org()) AND deleted_at IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0155_partner_supplier_links.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "supplier_catalog_items",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0156_supplier_catalog_items.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "supplier_catalog_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0156_supplier_catalog_items.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "supplier_catalog_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0156_supplier_catalog_items.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "supplier_catalog_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0156_supplier_catalog_items.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "supplier_catalog_items",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0156_supplier_catalog_items.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "supplier_quotations",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0157_supplier_quotations.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "supplier_quotations",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0157_supplier_quotations.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "supplier_quotations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0157_supplier_quotations.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "supplier_quotations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0157_supplier_quotations.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "supplier_quotations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0157_supplier_quotations.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "supplier_quotations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0157_supplier_quotations.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "supplier_fulfilments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0158_supplier_fulfilments.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "supplier_fulfilments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0158_supplier_fulfilments.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "supplier_fulfilments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0158_supplier_fulfilments.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "supplier_fulfilments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0158_supplier_fulfilments.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "supplier_fulfilments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0158_supplier_fulfilments.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "supplier_fulfilments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0158_supplier_fulfilments.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "supplier_invoices",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "supplier_invoices",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "supplier_invoices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "supplier_invoices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "supplier_invoices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "supplier_invoices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "supplier_invoice_payments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "supplier_invoice_payments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND supplier_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "supplier_invoice_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "supplier_invoice_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "supplier_invoice_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "supplier_invoice_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0159_supplier_invoices.sql"
       }
     ],
     "triggers": [
@@ -10987,6 +11285,60 @@
         "table": "partner_application_documents",
         "function": "bump_version",
         "file": "server/drizzle/0154_partner_application_documents.sql"
+      },
+      {
+        "name": "suppliers_partner_guard",
+        "table": "suppliers",
+        "function": "suppliers_partner_guard",
+        "file": "server/drizzle/0155_partner_supplier_links.sql"
+      },
+      {
+        "name": "purchase_orders_derive_partner",
+        "table": "purchase_orders",
+        "function": "purchase_orders_derive_partner",
+        "file": "server/drizzle/0155_partner_supplier_links.sql"
+      },
+      {
+        "name": "parts_network_requests_derive_partner",
+        "table": "parts_network_requests",
+        "function": "parts_network_requests_derive_partner",
+        "file": "server/drizzle/0155_partner_supplier_links.sql"
+      },
+      {
+        "name": "suppliers_propagate_partner",
+        "table": "suppliers",
+        "function": "suppliers_propagate_partner",
+        "file": "server/drizzle/0155_partner_supplier_links.sql"
+      },
+      {
+        "name": "supplier_catalog_items_bump_version",
+        "table": "supplier_catalog_items",
+        "function": "bump_version",
+        "file": "server/drizzle/0156_supplier_catalog_items.sql"
+      },
+      {
+        "name": "supplier_quotations_bump_version",
+        "table": "supplier_quotations",
+        "function": "bump_version",
+        "file": "server/drizzle/0157_supplier_quotations.sql"
+      },
+      {
+        "name": "supplier_fulfilments_bump_version",
+        "table": "supplier_fulfilments",
+        "function": "bump_version",
+        "file": "server/drizzle/0158_supplier_fulfilments.sql"
+      },
+      {
+        "name": "supplier_invoices_bump_version",
+        "table": "supplier_invoices",
+        "function": "bump_version",
+        "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "supplier_invoice_payments_bump_version",
+        "table": "supplier_invoice_payments",
+        "function": "bump_version",
+        "file": "server/drizzle/0159_supplier_invoices.sql"
       }
     ],
     "contextFunctions": [
@@ -10996,9 +11348,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 256,
-      "rlsEnabled": 295,
-      "forced": 294,
+      "tenantScopedTables": 261,
+      "rlsEnabled": 300,
+      "forced": 299,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": [
         "x"
@@ -11159,7 +11511,12 @@
       "server/drizzle/0151_partner_invites.sql",
       "server/drizzle/0152_partner_workshop_links.sql",
       "server/drizzle/0153_partner_applications.sql",
-      "server/drizzle/0154_partner_application_documents.sql"
+      "server/drizzle/0154_partner_application_documents.sql",
+      "server/drizzle/0155_partner_supplier_links.sql",
+      "server/drizzle/0156_supplier_catalog_items.sql",
+      "server/drizzle/0157_supplier_quotations.sql",
+      "server/drizzle/0158_supplier_fulfilments.sql",
+      "server/drizzle/0159_supplier_invoices.sql"
     ]
   },
   "authenticationSurface": [

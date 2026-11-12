@@ -1522,6 +1522,11 @@ const EXPECTED_TEXT = {
   '/client-portal-privacy-requests': "Client Portal Privacy Requests",
   '/partner': "Partner Home",
   '/partner/security': "Partner Security",
+  '/partner/supplier/requests': "Supplier Parts Requests",
+  '/partner/supplier/orders': "Supplier Orders",
+  '/partner/supplier/delivery': "Supplier Delivery",
+  '/partner/supplier/catalog': "Supplier Catalogue",
+  '/partner/supplier/finance': "Supplier Invoices and Payments",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

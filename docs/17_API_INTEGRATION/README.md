@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
 The API surface, per domain, generated from the routers.
 
@@ -100,6 +100,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/pdpl-retention.md`](../gov-access/pdpl-retention.md) | PDPL data retention — open questions | `KEEP` |
 | [`docs/gov-access/REGISTER.md`](../gov-access/REGISTER.md) | Government access register | `KEEP` |
 | [`docs/gov-access/store-tax-invoices.md`](../gov-access/store-tax-invoices.md) | Tax invoices for store orders — ZATCA, and the Salla order link | `KEEP` |
+| [`docs/gov-access/supplier-einvoicing.md`](../gov-access/supplier-einvoicing.md) | Supplier e-invoicing (PS-1) | `KEEP` |
 | [`docs/gov-access/tam-unidentified-service.md`](../gov-access/tam-unidentified-service.md) | "TAM" — named in the V5-22 brief, not identifiable from this repository | `KEEP` |
 | [`docs/gov-access/taqdeer-damage-estimates.md`](../gov-access/taqdeer-damage-estimates.md) | Taqdeer — damage estimates and repair-cost assessment | `KEEP` |
 | [`docs/gov-access/telephony.md`](../gov-access/telephony.md) | Inbound telephony / CTI — open questions | `KEEP` |

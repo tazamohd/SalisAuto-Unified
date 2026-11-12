@@ -189,3 +189,4 @@ export * from './daily-close'
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */
 export * from './partner'
+export * from './partner-supplier'

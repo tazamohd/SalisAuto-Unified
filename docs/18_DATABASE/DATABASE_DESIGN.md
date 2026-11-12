@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
-PostgreSQL, accessed through Drizzle ORM. 269 tables, 4915 columns, 155 migrations.
+PostgreSQL, accessed through Drizzle ORM. 274 tables, 5017 columns, 160 migrations.
 
 ## Migrations
 
@@ -171,24 +171,29 @@ PostgreSQL, accessed through Drizzle ORM. 269 tables, 4915 columns, 155 migratio
 | `server/drizzle/0152_partner_workshop_links.sql` | — |
 | `server/drizzle/0153_partner_applications.sql` | — |
 | `server/drizzle/0154_partner_application_documents.sql` | — |
+| `server/drizzle/0155_partner_supplier_links.sql` | — |
+| `server/drizzle/0156_supplier_catalog_items.sql` | — |
+| `server/drizzle/0157_supplier_quotations.sql` | — |
+| `server/drizzle/0158_supplier_fulfilments.sql` | — |
+| `server/drizzle/0159_supplier_invoices.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 295 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 295 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 41 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 294 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 300 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 300 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 46 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 299 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 250 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 76 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 255 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 80 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **327 of 750** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 423 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **332 of 763** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 431 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -673,3 +678,16 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `partner_applications` | `partner_applications_open_cr_idx` | yes | crNumber, kind |
 | `partner_applications` | `partner_applications_status_idx` | no | status, submittedAt |
 | `partner_application_documents` | `partner_application_documents_type_idx` | yes | applicationId, docType |
+| `supplier_catalog_items` | `supplier_catalog_items_sku_idx` | yes | orgId, sku, condition |
+| `supplier_catalog_items` | `supplier_catalog_items_org_idx` | no | orgId, status |
+| `supplier_quotations` | `supplier_quotations_offer_idx` | yes | requestId, supplierPartnerId, condition |
+| `supplier_quotations` | `supplier_quotations_decline_idx` | yes | requestId, supplierPartnerId |
+| `supplier_quotations` | `supplier_quotations_partner_idx` | no | supplierPartnerId, status |
+| `supplier_fulfilments` | `supplier_fulfilments_po_idx` | yes | purchaseOrderId |
+| `supplier_fulfilments` | `supplier_fulfilments_partner_idx` | no | supplierPartnerId, status |
+| `supplier_invoices` | `supplier_invoices_number_idx` | yes | supplierPartnerId, number |
+| `supplier_invoices` | `supplier_invoices_po_idx` | yes | purchaseOrderId |
+| `supplier_invoices` | `supplier_invoices_org_id_key` | yes | orgId, id |
+| `supplier_invoices` | `supplier_invoices_partner_idx` | no | supplierPartnerId, status, dueDate |
+| `supplier_invoice_payments` | `supplier_invoice_payments_invoice_idx` | no | invoiceId |
+| `supplier_invoice_payments` | `supplier_invoice_payments_partner_idx` | no | supplierPartnerId, receivedOn |

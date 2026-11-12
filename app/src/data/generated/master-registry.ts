@@ -8533,5 +8533,110 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": null
+  },
+  {
+    "screenId": "F-270",
+    "name": "Partner-Supplier-Requests",
+    "title": "Supplier Parts Requests",
+    "route": "/partner/supplier/requests",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnersupplier",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-271",
+    "name": "Partner-Supplier-Orders",
+    "title": "Supplier Orders",
+    "route": "/partner/supplier/orders",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnersupplier",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-272",
+    "name": "Partner-Supplier-Delivery",
+    "title": "Supplier Delivery",
+    "route": "/partner/supplier/delivery",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnersupplier",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-273",
+    "name": "Partner-Supplier-Catalog",
+    "title": "Supplier Catalogue",
+    "route": "/partner/supplier/catalog",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnersupplier",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-274",
+    "name": "Partner-Supplier-Finance",
+    "title": "Supplier Invoices and Payments",
+    "route": "/partner/supplier/finance",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnersupplier",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
   }
 ]

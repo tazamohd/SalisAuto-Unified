@@ -276,6 +276,11 @@ export const SCREEN_ENTRIES = composeScreens({
   partner: lazyBarrel(() => import('@/screens/domains/partner'), ['Partner-Home', 'Partner-Security'], {
     shell: PartnerShell,
   }),
+  'partner-supplier': lazyBarrel(
+    () => import('@/screens/domains/partner-supplier'),
+    ['Partner-Supplier-Requests', 'Partner-Supplier-Orders', 'Partner-Supplier-Delivery', 'Partner-Supplier-Catalog', 'Partner-Supplier-Finance'],
+    { shell: PartnerShell }
+  ),
   dashboard: lazyBarrel(() => import('@/screens/domains/dashboard'), [
     'Dashboard-Home',
     'Dashboard-Main',

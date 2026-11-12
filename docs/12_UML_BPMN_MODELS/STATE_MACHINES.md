@@ -8,11 +8,11 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-11-08
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
 ## What is and is not declared
 
-108 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 48 declare a set of states with no table of legal moves.
+110 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 50 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1986,6 +1986,26 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/partWarranty.ts`
 
 States: `pending` · `fitted`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### partner-supplier — `supplierFulfilmentStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/partner-supplier.ts`
+
+States: `confirmed` · `dispatched` · `delivered` · `declined`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### partner-supplier — `supplierInvoiceStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/partner-supplier.ts`
+
+States: `draft` · `issued` · `partially_paid` · `paid` · `void`
 
 Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 

@@ -1231,6 +1231,11 @@ export const RBAC_UNGATED: readonly string[] = [
 export const SCREEN_MODULE: Record<string, string> = {
   "Partner-Home": "partnerportal",
   "Partner-Security": "partnerportal",
+  "Partner-Supplier-Requests": "partnersupplier",
+  "Partner-Supplier-Orders": "partnersupplier",
+  "Partner-Supplier-Delivery": "partnersupplier",
+  "Partner-Supplier-Catalog": "partnersupplier",
+  "Partner-Supplier-Finance": "partnersupplier",
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
   "TechnicianKB": "technicians",

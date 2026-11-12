@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { lazy, type ComponentType } from 'react'
 import type { PartnerKind } from '@contract'
 
 /** Where each partner portal puts its own dashboard on `/partner`.
@@ -15,4 +15,6 @@ import type { PartnerKind } from '@contract'
  *      }
  *
  *  Each kind's entry is edited only by that kind's agent. */
-export const KIND_HOMES: Readonly<Partial<Record<PartnerKind, ComponentType>>> = {}
+export const KIND_HOMES: Readonly<Partial<Record<PartnerKind, ComponentType>>> = {
+  supplier: lazy(() => import('./supplier/SupplierHome').then((m) => ({ default: m.SupplierHome }))),
+}

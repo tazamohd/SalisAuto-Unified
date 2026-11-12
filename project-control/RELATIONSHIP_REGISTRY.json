@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-08",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 750,
-    "declared": 327,
-    "inferred": 423,
-    "orphanReferenceColumns": 119
+    "relationships": 763,
+    "declared": 332,
+    "inferred": 431,
+    "orphanReferenceColumns": 129
   },
   "orphanReferences": [
     {
@@ -87,6 +87,14 @@
       "column": "transfer_id"
     },
     {
+      "table": "suppliers",
+      "column": "partner_org_id"
+    },
+    {
+      "table": "purchase_orders",
+      "column": "supplier_partner_id"
+    },
+    {
       "table": "leads",
       "column": "converted_opportunity_id"
     },
@@ -121,6 +129,10 @@
     {
       "table": "parts_network_requests",
       "column": "member_id"
+    },
+    {
+      "table": "parts_network_requests",
+      "column": "supplier_partner_id"
     },
     {
       "table": "parts_network_quotations",
@@ -489,6 +501,34 @@
     {
       "table": "partner_application_documents",
       "column": "application_id"
+    },
+    {
+      "table": "supplier_quotations",
+      "column": "supplier_partner_id"
+    },
+    {
+      "table": "supplier_quotations",
+      "column": "request_id"
+    },
+    {
+      "table": "supplier_quotations",
+      "column": "catalog_item_id"
+    },
+    {
+      "table": "supplier_fulfilments",
+      "column": "supplier_partner_id"
+    },
+    {
+      "table": "supplier_fulfilments",
+      "column": "driver_member_id"
+    },
+    {
+      "table": "supplier_invoices",
+      "column": "supplier_partner_id"
+    },
+    {
+      "table": "supplier_invoice_payments",
+      "column": "supplier_partner_id"
     }
   ],
   "relationships": [
@@ -11740,6 +11780,201 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-CATALOG-ITEMS-ORG-ID",
+      "from": "supplier_catalog_items",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-CATALOG-ITEMS-BRANCH-ID",
+      "from": "supplier_catalog_items",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-QUOTATIONS-ORG-ID",
+      "from": "supplier_quotations",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-QUOTATIONS-BRANCH-ID",
+      "from": "supplier_quotations",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-FULFILMENTS-ORG-ID",
+      "from": "supplier_fulfilments",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-FULFILMENTS-BRANCH-ID",
+      "from": "supplier_fulfilments",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-FULFILMENTS-PURCHASE-ORDER-ID",
+      "from": "supplier_fulfilments",
+      "fromColumn": "purchase_order_id",
+      "to": "purchase_orders",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-INVOICES-ORG-ID",
+      "from": "supplier_invoices",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-INVOICES-BRANCH-ID",
+      "from": "supplier_invoices",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-INVOICES-PURCHASE-ORDER-ID",
+      "from": "supplier_invoices",
+      "fromColumn": "purchase_order_id",
+      "to": "purchase_orders",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-INVOICE-PAYMENTS-ORG-ID",
+      "from": "supplier_invoice_payments",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-INVOICE-PAYMENTS-BRANCH-ID",
+      "from": "supplier_invoice_payments",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-SUPPLIER-INVOICE-PAYMENTS-INVOICE-ID",
+      "from": "supplier_invoice_payments",
+      "fromColumn": "invoice_id",
+      "to": "invoices",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     }
   ]
