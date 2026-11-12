@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "https://api.salisauto.app/api/$1"
+    },
+    {
       "source": "/2030",
       "destination": "/2030/index.html"
     },
