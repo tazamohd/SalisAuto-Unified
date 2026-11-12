@@ -24,6 +24,11 @@ import { CRStaff } from '../control-room/CRStaff'
 import { CRRequests } from '../control-room/CRRequests'
 import { CRReview } from '../control-room/CRReview'
 import { CRStates } from '../control-room/CRStates'
+// Control Room · tickets group
+import { CRComms } from '../control-room/CRComms'
+import { CRTicket } from '../control-room/CRTicket'
+import { CRTickets } from '../control-room/CRTickets'
+import { CRWhatsApp } from '../control-room/CRWhatsApp'
 
 export const SCREENS: DomainScreens = {
   'Control-Room': { component: CRHome, shell: ControlRoomShell },
@@ -36,4 +41,9 @@ export const SCREENS: DomainScreens = {
   'Control-Room-Requests': { component: CRRequests, shell: ControlRoomShell },
   'Control-Room-Review': { component: CRReview, shell: ControlRoomShell },
   'Control-Room-States': { component: CRStates, shell: ControlRoomShell },
+  // Control Room · tickets group
+  'Control-Room-Tickets': { component: CRTickets, shell: ControlRoomShell },
+  'Control-Room-Ticket': { component: CRTicket, shell: ControlRoomShell },
+  'Control-Room-Comms': { component: CRComms, shell: ControlRoomShell },
+  'Control-Room-WhatsApp': { component: CRWhatsApp, shell: ControlRoomShell },
 }

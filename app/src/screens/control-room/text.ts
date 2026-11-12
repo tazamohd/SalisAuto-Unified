@@ -585,3 +585,233 @@ export function useCrRequestText() {
   return useMemo(() => ({ track, action, finding, checkKey, checkState }), [track, action, finding, checkKey, checkState])
 }
 /* ── end Control Room · requests group ── */
+/* ── Control Room · tickets group: words for CRTickets · CRTicket · CRComms ·
+ * CRWhatsApp codes, in the same one-literal-per-case shape as above. ── */
+import type {
+  CrAnnouncementStatus,
+  CrAudienceKey,
+  CrCommsChannel,
+  CrReplyTemplateKey,
+  CrTeamChannelKey,
+  CrTicketActionKind,
+  CrTicketRuleKey,
+  CrTicketStatus,
+  CrWaAccount,
+  CrWaButton,
+  CrWaCategory,
+  CrWaStatus,
+} from '@/data/repository/rows-control-room'
+
+export function useCrTicketsText() {
+  const { t } = usePreferences()
+
+  return useMemo(() => {
+    const ticketStatus = (code: CrTicketStatus): string => {
+      switch (code) {
+        case 'new':
+          return t('New')
+        case 'open':
+          return t('Open')
+        case 'pending':
+          return t('Waiting on the requester')
+        case 'resolved':
+          return t('Resolved')
+      }
+    }
+
+    /** The button a ticket line carries for its next step. */
+    const actionLabel = (kind: CrTicketActionKind, what?: 'refund' | 'deploy'): string => {
+      switch (kind) {
+        case 'link_incident':
+          return t('Link to incident')
+        case 'take':
+          return t('Take')
+        case 'route':
+          return t('Hand over')
+        case 'canned_reply':
+          return t('Ready reply')
+        case 'refer_tenant':
+          return t('Refer to the workshop')
+        case 'approve':
+          return what === 'deploy' ? t('Approve deployment') : t('Approve')
+      }
+    }
+
+    /** P1 1 h · P2 4 h · P3 one working day, from `SLA_HOURS`. */
+    const slaSpan = (hours: number): string => {
+      if (hours === 1) return t('1 hour')
+      if (hours === 24) return t('One working day')
+      return fill(t('{count} hours'), { count: hours })
+    }
+
+    const rule = (key: CrTicketRuleKey): { title: string; caption: string } => {
+      switch (key) {
+        case 'by_skill':
+          return { title: t('By skill'), caption: t('Billing · engineering · support · customer success') }
+        case 'enterprise_first':
+          return { title: t('Enterprise first'), caption: t('Their priority goes up one step') }
+        case 'incident_autoreply':
+          return { title: t('Automatic status reply during incidents'), caption: '' }
+        case 'auto_close':
+          return { title: t('Close after 3 days with no reply'), caption: t('With a message before it') }
+      }
+    }
+
+    const audience = (key: CrAudienceKey): string => {
+      switch (key) {
+        case 'all':
+          return t('All tenants')
+        case 'incident_affected':
+          return t('Affected by the incident')
+        case 'enterprise':
+          return t('Enterprise tenants')
+        case 'region_eastern':
+          return t('Eastern Province')
+        case 'zatca_unlinked':
+          return t('Tenants not yet linked to e-invoicing phase two')
+      }
+    }
+
+    const commsChannel = (key: CrCommsChannel): string => {
+      switch (key) {
+        case 'in_app':
+          return t('In the app')
+        case 'whatsapp':
+          return t('WhatsApp to owners')
+        case 'email':
+          return t('Email')
+        case 'sms':
+          return t('Text message for emergencies only')
+      }
+    }
+
+    /** The same channels in a line's short form: «داخل التطبيق + واتساب». */
+    const commsChannelShort = (key: CrCommsChannel): string => {
+      switch (key) {
+        case 'in_app':
+          return t('In the app')
+        case 'whatsapp':
+          return t('WhatsApp')
+        case 'email':
+          return t('Email')
+        case 'sms':
+          return t('Text message')
+      }
+    }
+
+    const announcementStatus = (code: CrAnnouncementStatus): string => {
+      switch (code) {
+        case 'draft':
+          return t('Draft')
+        case 'scheduled':
+          return t('Scheduled')
+        case 'queued':
+          return t('Queued')
+        case 'active':
+          return t('Active')
+      }
+    }
+
+    const teamChannel = (key: CrTeamChannelKey): string => {
+      switch (key) {
+        case 'on_call':
+          return t('#on-call')
+        case 'billing':
+          return t('#billing')
+        case 'success':
+          return t('#customer-success')
+      }
+    }
+
+    const replyTemplate = (key: CrReplyTemplateKey): { title: string; caption: string } => {
+      switch (key) {
+        case 'received':
+          return { title: t('We received your request'), caption: t('An automatic first reply with the ticket number and the SLA') }
+        case 'incident_update':
+          return { title: t('Incident update'), caption: t('What happened · what we are doing · when the next update is') }
+        case 'welcome':
+          return { title: t('Welcome a new tenant'), caption: t('Set-up link · support number · a three-minute video') }
+        case 'missing_document':
+          return { title: t('Missing document'), caption: t('What is missing and why · the upload link') }
+      }
+    }
+
+    const waCategory = (code: CrWaCategory): string => {
+      switch (code) {
+        case 'utility':
+          return t('Utility')
+        case 'marketing':
+          return t('Marketing')
+        case 'authentication':
+          return t('Authentication (code)')
+      }
+    }
+
+    const waStatus = (code: CrWaStatus): string => {
+      switch (code) {
+        case 'approved':
+          return t('Approved')
+        case 'pending':
+          return t('Waiting on Meta')
+        case 'rejected':
+          return t('Rejected')
+      }
+    }
+
+    const waButton = (code: CrWaButton): string => {
+      switch (code) {
+        case 'pay_now':
+          return t('Pay now')
+        case 'location':
+          return t('Location')
+        case 'review_sign':
+          return t('Review and sign')
+        case 'download_pdf':
+          return t('Download PDF')
+        case 'unsubscribe':
+          return t('Unsubscribe')
+        case 'confirm':
+          return t('Confirm')
+        case 'copy_code':
+          return t('Copy code')
+      }
+    }
+
+    const waQuality = (code: CrWaAccount['quality']): string => {
+      switch (code) {
+        case 'high':
+          return t('High')
+        case 'medium':
+          return t('Medium')
+        case 'low':
+          return t('Low')
+      }
+    }
+
+    /** «متبقي 22 د» / «متأخرة 0:15» — what CRHome prints for an SLA. */
+    const slaClock = (dueAt: string, now = Date.now()): string => {
+      const left = remaining(new Date(dueAt).getTime() - now)
+      if (left.late) return fill(t('{time} overdue'), { time: left.label })
+      return left.minutes < 60 ? fill(t('{minutes} min left'), { minutes: left.minutes }) : fill(t('{time} left'), { time: left.label })
+    }
+
+    return {
+      ticketStatus,
+      actionLabel,
+      slaSpan,
+      rule,
+      audience,
+      commsChannel,
+      commsChannelShort,
+      announcementStatus,
+      teamChannel,
+      replyTemplate,
+      waCategory,
+      waStatus,
+      waButton,
+      waQuality,
+      slaClock,
+    }
+  }, [t])
+}
+/* ── end tickets group ── */
