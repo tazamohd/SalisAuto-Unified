@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-08",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -25614,7 +25614,8 @@
         "compliance.contractType",
         "fleet.FLEET_CONTRACT_STATUS_TRANSITIONS",
         "fleet.FleetRow",
-        "fleet.fleetRenewBody"
+        "fleet.fleetRenewBody",
+        "partner-fleet.fleetContract"
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [

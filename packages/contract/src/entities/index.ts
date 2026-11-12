@@ -190,3 +190,4 @@ export * from './zatca-admin'
 /* -- end ZATCA administration -- */
 export * from './partner'
 export * from './partner-supplier'
+export * from './partner-fleet'

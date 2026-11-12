@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-12
 
-721 spec files containing 7701 test cases.
+723 spec files containing 7758 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 565 | 5788 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 567 | 5845 | Handler behaviour, repository seam, presentation |
 | E2E | 62 | 490 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 29 | 378 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 303 | 4210 |
-| app | 344 | 2923 |
+| server | 304 | 4260 |
+| app | 345 | 2930 |
 | browser | 74 | 568 |
 
 ## Suites
@@ -361,6 +361,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/native-pages.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/part-warranty-history.test.tsx` | UNIT_OR_API | 3 | manager |
 | `app/tests/partner-entry.test.tsx` | UNIT_OR_API | 19 | supplier |
+| `app/tests/partner-fleet.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/partner-shell.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/partner-vocabulary.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 24 | manager, procurement, parts |
@@ -653,6 +654,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/otp-resend-cooldown.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 17 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
+| `server/tests/partner-fleet.test.ts` | UNIT_OR_API | 50 | manager, technician |
 | `server/tests/partner-foundation.test.ts` | UNIT_OR_API | 41 | customer, owner, supplier, technician, superadmin |
 | `server/tests/partner-supplier.test.ts` | UNIT_OR_API | 35 | supplier, owner |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |

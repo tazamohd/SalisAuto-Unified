@@ -1489,6 +1489,7 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-supplier.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-fleet.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -1989,7 +1990,7 @@ for (const e of entries) {
    * tenant row and has no fixture to fall back to (`apis-partner.ts` says why
    * there is no mock). Named, like the entries above, rather than crediting
    * `usePartnerMe` generally. */
-  const partnerContent = e.name === 'Partner-Home' || e.name === 'Partner-Security'
+  const partnerContent = e.name === 'Partner-Home' || e.name === 'Partner-Security' || e.name.startsWith('Partner-Fleet-')
   const contentSurface =
     e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent || partnerContent
   const noBackend = isHonestGap(e.name, e.route)

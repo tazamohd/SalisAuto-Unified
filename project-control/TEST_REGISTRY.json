@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 721,
-    "cases": 7701,
+    "suites": 723,
+    "cases": 7758,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 378,
       "SECURITY": 328,
-      "UNIT_OR_API": 5788,
+      "UNIT_OR_API": 5845,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -10109,6 +10109,35 @@
       "touchesRoles": [
         "supplier"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-FLEET-TEST-TSX",
+      "file": "app/tests/partner-fleet.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fleet approvals",
+        "fleet billing",
+        "fleet home and shared states"
+      ],
+      "cases": [
+        "lets the member approve an estimate their limit covers and sends the decision",
+        "does not offer approval above the member limit, and explains why",
+        "refuses to decline without a reason and sends nothing",
+        "shows the server wording when online payment is not configured, and nothing else changes",
+        "leaves off a figure the member has no grant to see instead of showing zero",
+        "offers a retry when the server cannot be reached",
+        "says the member is suspended in the server wording"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/partner/fleet",
+          "norm": "partner/fleet"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-PARTNER-SHELL-TEST-TSX",
@@ -28458,6 +28487,197 @@
         "manager",
         "procurement",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTNER-FLEET-TEST-TS",
+      "file": "server/tests/partner-fleet.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "isolation at the database: the workshop rows a fleet may read",
+        "isolation at the database: service requests and approvals",
+        "the guards the database holds",
+        "vehicles and drivers (the fleet’s own registry)",
+        "service requests",
+        "estimate approvals against the member’s own limit",
+        "billing",
+        "the home overview",
+        "tying a customer account to a fleet (the workshop’s side)"
+      ],
+      "cases": [
+        "reads its own account at a linked workshop and nothing else of that workshop",
+        "never shows a draft invoice, another customer, or any customer record",
+        "a second fleet linked to the same workshop, with no account, sees none of it",
+        "a non-fleet partner linked nowhere sees none of it",
+        "a fleet cannot write to a workshop table it can read",
+        "revoking the link closes every one of those reads on the next statement",
+        "writes a request into a linked workshop, and is refused for an unlinked or pending one",
+        "cannot write a request in another partner’s name",
+        "a second fleet at the same workshop cannot read the first fleet’s requests",
+        "a fleet may withdraw its own request and change nothing else on it",
+        "the estimate itself opens only for the fleet it was sent to",
+        "a fleet cannot move the total it is asked to approve",
+        "a decided estimate is final, even for the fleet that decided it",
+        "keeps status and decision time in step: no decision without a time, no time without a decision",
+        "a workshop cannot decide for the fleet",
+        "adds a driver, then a vehicle held by that driver",
+        "derives “at the workshop” from the workshop’s own open job card on the same plate",
+        "refuses a duplicate plate, a bad chassis number and an odometer that goes backwards",
+        "flags documents that are past or inside the window",
+        "keeps one fleet’s registry from another’s: 404, never 403",
+        "answers the national registry look-up with an explicit 503 in both languages",
+        "stores settings and uses them for the warning windows",
+        "lets a manager change the registry and refuses a requester, by the member’s own role",
+        "confines a driver to the vehicles named on their membership",
+        "keeps every other kind and every workshop role out of the fleet routes",
+        "lists only the workshops this fleet is actively linked to, and whether each has tied an account",
+        "raises a request to a linked workshop with a snapshot of the vehicles",
+        "answers 404 for a workshop that is not linked or only pending, and for a vehicle that is not ours",
+        "holds a budget to the requester’s own request limit",
+        "lets the workshop see and answer it, once",
+        "refuses to withdraw a request the workshop has already answered, and withdraws one it has not",
+        "does not let a workshop role without the link grant answer a request",
+        "lets the workshop send an estimate only for the tied customer, only once sent to the customer, only to a linked fleet",
+        "shows the fleet the estimate with its lines and whether its own limit covers it",
+        "refuses an approval above the member’s limit and accepts one inside it",
+        "treats a member with no approval limit as approving nothing, and the owner as having no ceiling",
+        "does not decide a decided estimate twice, and a decline must say why",
+        "records the decision for the workshop to read, without touching the estimate",
+        "answers 404 to a fleet that was not sent the estimate, for both reading and deciding",
+        "does not let a requester decide",
+        "reads the account’s issued invoices, statements, contract and cost centres, and nothing of anyone else",
+        "shows a fleet with no account an empty ledger, not another fleet’s",
+        "needs the approval grant: a requester gets 403",
+        "refuses online payment explicitly, in both languages, and records no payment",
+        "answers 404 for an invoice that is not the fleet’s, a draft, or another workshop customer’s",
+        "counts what needs attention from the fleet’s own data and the workshop’s",
+        "withholds the figures a member has no grant to see, rather than showing zero",
+        "refuses a customer that is not on that fleet account, an unlinked partner and a non-fleet partner",
+        "ties an account for a linked fleet, and lists it",
+        "does not let a technician tie one"
+      ],
+      "caseCount": 50,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/partner/fleet/drivers",
+          "norm": "partner/fleet/drivers"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/fleet/vehicles",
+          "norm": "partner/fleet/vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/fleet/vehicles",
+          "norm": "partner/fleet/vehicles"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partner/fleet/vehicles/${carId}",
+          "norm": "partner/fleet/vehicles/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partner/fleet/drivers/${driverId}",
+          "norm": "partner/fleet/drivers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/fleet/vehicles/registry-lookup",
+          "norm": "partner/fleet/vehicles/registry-lookup"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partner/fleet/settings",
+          "norm": "partner/fleet/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/fleet/settings",
+          "norm": "partner/fleet/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/fleet/approvals",
+          "norm": "partner/fleet/approvals"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/fleet/billing",
+          "norm": "partner/fleet/billing"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/fleet/workshops",
+          "norm": "partner/fleet/workshops"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/fleet/requests",
+          "norm": "partner/fleet/requests"
+        },
+        {
+          "method": "GET",
+          "path": "/partner-fleet/requests",
+          "norm": "partner-fleet/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/partner-fleet/requests/${requestId}/respond",
+          "norm": "partner-fleet/requests/*/respond"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/fleet/requests",
+          "norm": "partner/fleet/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/fleet/requests/${requestId}/cancel",
+          "norm": "partner/fleet/requests/*/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/partner-fleet/approvals",
+          "norm": "partner-fleet/approvals"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/fleet/approvals/${approvalId}/decision",
+          "norm": "partner/fleet/approvals/*/decision"
+        },
+        {
+          "method": "GET",
+          "path": "/partner-fleet/approvals",
+          "norm": "partner-fleet/approvals"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/fleet/billing/invoices/${ids.invIssued}/pay-online",
+          "norm": "partner/fleet/billing/invoices/*/pay-online"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/fleet/overview",
+          "norm": "partner/fleet/overview"
+        },
+        {
+          "method": "PUT",
+          "path": "/partner-fleet/accounts",
+          "norm": "partner-fleet/accounts"
+        },
+        {
+          "method": "GET",
+          "path": "/partner-fleet/accounts",
+          "norm": "partner-fleet/accounts"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician"
       ]
     },
     {

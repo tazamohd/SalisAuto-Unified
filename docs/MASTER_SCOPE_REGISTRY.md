@@ -8,28 +8,28 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 446 |
-| product | 387 |
+| capabilities | 451 |
+| product | 392 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 446 |
+| rendered | 451 |
 | placeholder | 0 |
 | designed mobile owed | 1 |
 | untested | 0 |
 | mock only | 5 |
 | no backend | 0 |
 | data backed | 311 |
-| e2e covered | 446 |
-| content asserted | 446 |
+| e2e covered | 451 |
+| content asserted | 451 |
 | rendered without assertion | 0 |
 | has loading state | 314 |
 | has error state | 307 |
-| has empty state | 316 |
+| has empty state | 317 |
 | has success state | 85 |
-| axe swept | 446 |
+| axe swept | 451 |
 | success state owed | 0 |
-| tablet verified | 446 |
-| arabic verified | 446 |
+| tablet verified | 451 |
+| arabic verified | 451 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -49,7 +49,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 323 | 323 | 0 | 1 | 323 |
+| app | 328 | 328 | 0 | 1 | 328 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -75,7 +75,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Parts & inventory | 10 | G6 | `████████████████████` 100% | 10 | 10 |
 | Public website | 17 | G11 | `████████████████████` 100% | 40 | 40 |
 | Procurement | 11 | G6 | `████████████████████` 100% | 1 | 1 |
-| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 212 | 212 |
+| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 217 | 217 |
 
 ## By RBAC module
 
@@ -102,6 +102,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | jobcards | 29 | 29 |
 | kiosk | 1 | 1 |
 | network | 13 | 13 |
+| partnerfleet | 5 | 5 |
 | partnerportal | 2 | 2 |
 | partnersupplier | 5 | 5 |
 | payments | 3 | 3 |

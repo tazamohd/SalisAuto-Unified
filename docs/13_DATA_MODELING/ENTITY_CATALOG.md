@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
-274 tables. 261 are tenant-scoped (carry `org_id`) and 267 have row-level security enabled and forced.
+280 tables. 267 are tenant-scoped (carry `org_id`) and 273 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -298,6 +298,12 @@
 | ENT-SUPPLIER-FULFILMENTS | `supplier_fulfilments` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SUPPLIER-INVOICES | `supplier_invoices` | 23 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-SUPPLIER-INVOICE-PAYMENTS | `supplier_invoice_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-FLEET-ACCOUNT-LINKS | `fleet_account_links` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-DRIVERS | `fleet_drivers` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-VEHICLES | `fleet_vehicles` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-SETTINGS | `fleet_settings` | 12 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-FLEET-SERVICE-REQUESTS | `fleet_service_requests` | 22 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-FLEET-ESTIMATE-APPROVALS | `fleet_estimate_approvals` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 
 ## Tables without full universal-column coverage
 

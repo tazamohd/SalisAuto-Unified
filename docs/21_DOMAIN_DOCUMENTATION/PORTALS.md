@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 47 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 52 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules.
 
 
 ## Actors
@@ -128,12 +128,17 @@ _No lifecycle in the contract belongs to this domain._
 | F-272 | `/partner/supplier/delivery` | app | **mock** | — | — | — | verified | yes |
 | F-273 | `/partner/supplier/catalog` | app | **mock** | — | — | yes | verified | yes |
 | F-274 | `/partner/supplier/finance` | app | **mock** | — | — | — | verified | yes |
+| F-260 | `/partner/fleet/vehicles` | app | **mock** | — | — | yes | verified | yes |
+| F-261 | `/partner/fleet/request` | app | **mock** | — | — | — | verified | yes |
+| F-262 | `/partner/fleet/approvals` | app | **mock** | — | — | — | verified | yes |
+| F-263 | `/partner/fleet/billing` | app | **mock** | — | — | — | verified | yes |
+| F-264 | `/partner/fleet/settings` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **9 of 47 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **14 of 52 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **8 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **13 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

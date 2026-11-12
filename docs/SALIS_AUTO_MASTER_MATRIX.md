@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-446 capabilities · 446 rendering · 0 placeholder · 311 data-backed.
+451 capabilities · 451 rendering · 0 placeholder · 311 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -452,3 +452,8 @@
 | Supplier Delivery | `/partner/supplier/delivery` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Supplier Catalogue | `/partner/supplier/catalog` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Supplier Invoices and Payments | `/partner/supplier/finance` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Fleet Vehicles | `/partner/fleet/vehicles` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Fleet Request | `/partner/fleet/request` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Fleet Approvals | `/partner/fleet/approvals` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Fleet Billing | `/partner/fleet/billing` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Fleet Settings | `/partner/fleet/settings` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |

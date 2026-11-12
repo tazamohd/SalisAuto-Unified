@@ -1458,5 +1458,35 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "roles": "Partner",
     "group": "Partner Portals",
     "screenshot": ""
+  },
+  "260": {
+    "purpose": "The fleet's vehicles and drivers: odometer, service and document dates, where each car is now.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "261": {
+    "purpose": "Send vehicles to a linked workshop for a service, with a budget the sender is allowed to pre-authorise.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "262": {
+    "purpose": "Workshop estimates waiting for the fleet's approval, decided within each member's own limit.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "263": {
+    "purpose": "Invoices, monthly statements, contracts and cost centres issued to the fleet by its linked workshops.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "264": {
+    "purpose": "Team members and their limits, drivers, linked workshops and the fleet's budget and warning windows.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
   }
 }

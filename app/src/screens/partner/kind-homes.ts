@@ -17,4 +17,5 @@ import type { PartnerKind } from '@contract'
  *  Each kind's entry is edited only by that kind's agent. */
 export const KIND_HOMES: Readonly<Partial<Record<PartnerKind, ComponentType>>> = {
   supplier: lazy(() => import('./supplier/SupplierHome').then((m) => ({ default: m.SupplierHome }))),
+  fleet: lazy(() => import('./fleet/FleetHome').then((m) => ({ default: m.FleetHome }))),
 }

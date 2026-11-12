@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**300 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 261 tenant-scoped tables, **0 lack a policy**.
+**306 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 267 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1012,6 +1012,46 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own` | `supplier_invoice_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
 | `r_self` | `supplier_invoice_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `supplier_invoice_payments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_account_links` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `fleet_account_links` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND partner_org_id = (SELECT app_partner_org()) AND deleted_at IS NULL` |
+| `r_branch` | `fleet_account_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `fleet_account_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `fleet_account_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_account_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_drivers` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_drivers` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `fleet_drivers` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `fleet_drivers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_drivers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_vehicles` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_vehicles` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `fleet_vehicles` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `fleet_vehicles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_vehicles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `fleet_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `fleet_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_service_requests` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `fleet_service_requests` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND fleet_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `fleet_service_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `fleet_service_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `fleet_service_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_service_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_estimate_approvals` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `fleet_estimate_approvals` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND fleet_partner_id = (SELECT app_partner_org())` |
+| `p_partner_decide` | `fleet_estimate_approvals` | PERMISSIVE | UPDATE | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND fleet_partner_id = (SELECT app_partner_org())` |
+| `r_branch` | `fleet_estimate_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `fleet_estimate_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `fleet_estimate_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_estimate_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_partner_fleet` | `estimates` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT estimate_id FROM fleet_estimate_approvals WHERE fleet_partner_id = (SELECT app_partner_org()))` |
+| `p_partner_fleet` | `estimate_lines` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND estimate_id IN (SELECT estimate_id FROM fleet_estimate_approvals WHERE fleet_partner_id = (SELECT app_partner_org()))` |
+| `p_partner_fleet` | `invoices` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND status NOT IN ('draft', 'cancelled', 'rejected', 'pending_clearance') AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))` |
+| `p_partner_fleet` | `vehicles` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))` |
+| `p_partner_fleet` | `job_cards` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))` |
+| `p_partner_fleet` | `fleets` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT fleet_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))` |
 
 ## Triggers
 
@@ -1339,6 +1379,14 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `supplier_fulfilments_bump_version` | `supplier_fulfilments` | `bump_version` | `server/drizzle/0158_supplier_fulfilments.sql` |
 | `supplier_invoices_bump_version` | `supplier_invoices` | `bump_version` | `server/drizzle/0159_supplier_invoices.sql` |
 | `supplier_invoice_payments_bump_version` | `supplier_invoice_payments` | `bump_version` | `server/drizzle/0159_supplier_invoices.sql` |
+| `fleet_account_links_bump_version` | `fleet_account_links` | `bump_version` | `server/drizzle/0160_fleet_account_links.sql` |
+| `fleet_drivers_bump_version` | `fleet_drivers` | `bump_version` | `server/drizzle/0161_fleet_registry.sql` |
+| `fleet_vehicles_bump_version` | `fleet_vehicles` | `bump_version` | `server/drizzle/0161_fleet_registry.sql` |
+| `fleet_settings_bump_version` | `fleet_settings` | `bump_version` | `server/drizzle/0161_fleet_registry.sql` |
+| `fleet_requests_guard` | `fleet_service_requests` | `fleet_requests_guard` | `server/drizzle/0162_fleet_service_requests.sql` |
+| `fleet_service_requests_bump_version` | `fleet_service_requests` | `bump_version` | `server/drizzle/0162_fleet_service_requests.sql` |
+| `fleet_approvals_guard` | `fleet_estimate_approvals` | `fleet_approvals_guard` | `server/drizzle/0163_fleet_estimate_approvals.sql` |
+| `fleet_estimate_approvals_bump_version` | `fleet_estimate_approvals` | `bump_version` | `server/drizzle/0163_fleet_estimate_approvals.sql` |
 
 ## Sequence: a request that reads tenant data
 

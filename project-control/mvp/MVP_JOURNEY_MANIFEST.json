@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 446,
+    "screensInScopeLedger": 451,
     "endpointsInRegistry": 1456,
     "excludedScreens": 78,
-    "supportingMvpScreens": 231,
+    "supportingMvpScreens": 236,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 231,
+      "mvpScreensNotOnAJourney": 236,
       "full": 136,
       "reference": 28
     }
@@ -106,7 +106,12 @@
         "F-271",
         "F-272",
         "F-273",
-        "F-274"
+        "F-274",
+        "F-260",
+        "F-261",
+        "F-262",
+        "F-263",
+        "F-264"
       ]
     },
     {

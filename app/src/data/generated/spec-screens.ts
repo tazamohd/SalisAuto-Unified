@@ -1701,5 +1701,40 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "title": "Supplier Invoices and Payments",
     "route": "/partner/supplier/finance",
     "designScreen": null
+  },
+  {
+    "id": "260",
+    "name": "Partner-Fleet-Vehicles",
+    "title": "Partner Fleet Vehicles",
+    "route": "/partner/fleet/vehicles",
+    "designScreen": null
+  },
+  {
+    "id": "261",
+    "name": "Partner-Fleet-Request",
+    "title": "Partner Fleet Request",
+    "route": "/partner/fleet/request",
+    "designScreen": null
+  },
+  {
+    "id": "262",
+    "name": "Partner-Fleet-Approvals",
+    "title": "Partner Fleet Approvals",
+    "route": "/partner/fleet/approvals",
+    "designScreen": null
+  },
+  {
+    "id": "263",
+    "name": "Partner-Fleet-Billing",
+    "title": "Partner Fleet Billing",
+    "route": "/partner/fleet/billing",
+    "designScreen": null
+  },
+  {
+    "id": "264",
+    "name": "Partner-Fleet-Settings",
+    "title": "Partner Fleet Settings",
+    "route": "/partner/fleet/settings",
+    "designScreen": null
   }
 ]

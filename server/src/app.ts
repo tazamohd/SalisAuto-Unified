@@ -181,6 +181,7 @@ import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from '
 import { registerDailyCloseRoutes } from './routes/daily-close'
 import { registerPartnerFoundation } from './partner'
 import { registerSupplierRoutes } from './partner/supplier'
+import { registerFleetPortal } from './partner/fleet'
 import { mediaStoreFor, storageStatus } from './storage/media'
 import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
@@ -1062,6 +1063,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
       })
       registerSupplierRoutes(api, { db: deps.db })
+      /* Partner Portals · fleet. */
+      registerFleetPortal(api, { db: deps.db })
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
        * corrects; one that reverses a debit note is served by the debit-note

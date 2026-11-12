@@ -22,7 +22,7 @@ _None — every product screen has a backend collection._
 
 | Flag | Count | Meaning |
 |---|---|---|
-| CONTENT_ONLY | 73 | auth or public surface: renders content, reads no collection by design |
+| CONTENT_ONLY | 78 | auth or public surface: renders content, reads no collection by design |
 | MOCK_ONLY | 5 | renders, but from fixtures rather than an API |
 | DESKTOP_ONLY | 1 | renders on desktop with no mobile treatment |
 | MOBILE_MISSING | 1 | a .Mobile design exists and is not built |

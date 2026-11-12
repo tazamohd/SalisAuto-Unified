@@ -8928,3 +8928,167 @@ export const supplierInvoicePayments = pgTable(
 )
 
 /* ── end partner · supplier ── */
+
+// ── Partner · fleet ──
+
+/** The workshop's statement that a customer account IS a fleet partner
+ *  (`drizzle/0160`). `org_id` is the WORKSHOP. A partner reads the workshop's
+ *  invoices, vehicles and job cards only for the customer named here. */
+export const fleetAccountLinks = pgTable(
+  'fleet_account_links',
+  {
+    ...tenant,
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => partnerOrganizations.id, { onDelete: 'restrict' }),
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    pair: uniqueIndex('fleet_account_links_pair_idx').on(t.orgId, t.partnerOrgId).where(sql`${t.deletedAt} is null`),
+    byPartner: index('fleet_account_links_partner_idx').on(t.partnerOrgId),
+    fleet: foreignKey({
+      name: 'fleet_account_links_fleet_fk',
+      columns: [t.orgId, t.fleetId],
+      foreignColumns: [fleets.orgId, fleets.id],
+    }).onDelete('restrict'),
+    customer: foreignKey({
+      name: 'fleet_account_links_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The fleet's own drivers (`drizzle/0161`), in the partner's HOME organisation. */
+export const fleetDrivers = pgTable(
+  'fleet_drivers',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    /** `active` · `inactive`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('fleet_drivers_org_id_key').on(t.orgId, t.id),
+    byOrg: index('fleet_drivers_org_idx').on(t.orgId, t.status),
+  }),
+)
+
+/** The fleet's own vehicle registry (`drizzle/0161`). Not a workshop's `vehicles`:
+ *  the fleet types the odometer and the service history itself. */
+export const fleetVehicles = pgTable(
+  'fleet_vehicles',
+  {
+    ...tenant,
+    plate: varchar('plate', { length: 16 }).notNull(),
+    vin: varchar('vin', { length: 17 }),
+    makeModel: varchar('make_model', { length: 160 }).notNull(),
+    year: integer('year'),
+    odometerKm: integer('odometer_km').notNull().default(0),
+    odometerAt: timestamp('odometer_at', { withTimezone: true }),
+    driverId: varchar('driver_id', { length: ULID_LENGTH }),
+    costCenter: varchar('cost_center', { length: 80 }),
+    /** `active` · `retired`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    serviceIntervalKm: integer('service_interval_km'),
+    lastServiceKm: integer('last_service_km'),
+    registrationExpiresOn: date('registration_expires_on'),
+    insuranceExpiresOn: date('insurance_expires_on'),
+    inspectionExpiresOn: date('inspection_expires_on'),
+  },
+  (t) => ({
+    platePerOrg: uniqueIndex('fleet_vehicles_plate_idx').on(t.orgId, t.plate).where(sql`${t.deletedAt} is null`),
+    vinPerOrg: uniqueIndex('fleet_vehicles_vin_idx')
+      .on(t.orgId, t.vin)
+      .where(sql`${t.vin} is not null and ${t.deletedAt} is null`),
+    byOrg: index('fleet_vehicles_org_idx').on(t.orgId, t.status),
+    driver: foreignKey({
+      name: 'fleet_vehicles_driver_fk',
+      columns: [t.orgId, t.driverId],
+      foreignColumns: [fleetDrivers.orgId, fleetDrivers.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** One row per fleet (`drizzle/0161`): the budget and the warning windows. */
+export const fleetSettings = pgTable(
+  'fleet_settings',
+  {
+    ...tenant,
+    monthlyBudgetHalalas: money('monthly_budget_halalas'),
+    serviceWarningKm: integer('service_warning_km').notNull().default(1000),
+    documentWarningDays: integer('document_warning_days').notNull().default(30),
+  },
+  (t) => ({
+    perOrg: uniqueIndex('fleet_settings_org_idx').on(t.orgId),
+  }),
+)
+
+/** A service request from a fleet to a linked workshop (`drizzle/0162`).
+ *  `org_id` is the WORKSHOP; `vehicles` is a snapshot of the registry rows named. */
+export const fleetServiceRequests = pgTable(
+  'fleet_service_requests',
+  {
+    ...tenant,
+    fleetPartnerId: varchar('fleet_partner_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => partnerOrganizations.id, { onDelete: 'restrict' }),
+    code: varchar('code', { length: 32 }).notNull(),
+    serviceKind: varchar('service_kind', { length: 16 }).notNull(),
+    logistics: varchar('logistics', { length: 16 }).notNull(),
+    vehicles: jsonb('vehicles')
+      .$type<{ fleetVehicleId: string; plate: string; vin: string | null; makeModel: string; odometerKm: number }[]>()
+      .notNull(),
+    preferredAt: timestamp('preferred_at', { withTimezone: true }),
+    notes: text('notes'),
+    budgetHalalas: money('budget_halalas'),
+    requesterName: varchar('requester_name', { length: 200 }).notNull(),
+    /** `submitted` · `accepted` · `declined` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('submitted'),
+    responseNote: text('response_note'),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+    respondedBy: varchar('responded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('fleet_service_requests_code_idx').on(t.orgId, t.code),
+    byPartner: index('fleet_service_requests_partner_idx').on(t.fleetPartnerId, t.createdAt),
+    byWorkshop: index('fleet_service_requests_workshop_idx').on(t.orgId, t.status, t.createdAt),
+  }),
+)
+
+/** An estimate a workshop sent to a fleet, and the fleet's decision
+ *  (`drizzle/0163`). `total_halalas` is the figure the decision was made on. */
+export const fleetEstimateApprovals = pgTable(
+  'fleet_estimate_approvals',
+  {
+    ...tenant,
+    fleetPartnerId: varchar('fleet_partner_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => partnerOrganizations.id, { onDelete: 'restrict' }),
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    totalHalalas: money('total_halalas').notNull(),
+    /** `pending` · `approved` · `declined`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    submittedByName: varchar('submitted_by_name', { length: 200 }),
+    note: text('note'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decidedByMemberId: varchar('decided_by_member_id', { length: ULID_LENGTH }),
+    decidedByName: varchar('decided_by_name', { length: 200 }),
+    decisionNote: text('decision_note'),
+  },
+  (t) => ({
+    perEstimate: uniqueIndex('fleet_estimate_approvals_estimate_idx')
+      .on(t.orgId, t.estimateId, t.fleetPartnerId)
+      .where(sql`${t.deletedAt} is null`),
+    byPartner: index('fleet_estimate_approvals_partner_idx').on(t.fleetPartnerId, t.status, t.createdAt),
+    estimate: foreignKey({
+      name: 'fleet_estimate_approvals_estimate_fk',
+      columns: [t.orgId, t.estimateId],
+      foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/* ── end partner · fleet ── */

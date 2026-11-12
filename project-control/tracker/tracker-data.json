@@ -4124,13 +4124,58 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Partner Fleet Vehicles",
+          "route": "/partner/fleet/vehicles",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Partner Fleet Request",
+          "route": "/partner/fleet/request",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Partner Fleet Approvals",
+          "route": "/partner/fleet/approvals",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Partner Fleet Billing",
+          "route": "/partner/fleet/billing",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Partner Fleet Settings",
+          "route": "/partner/fleet/settings",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 446,
-    "built": 446,
+    "total": 451,
+    "built": 451,
     "designedMobile": 114
   }
 }

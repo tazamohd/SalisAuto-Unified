@@ -81,6 +81,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/driver-licence-and-iqama.md`](../gov-access/driver-licence-and-iqama.md) | Driver licence and residence permit — open questions | `KEEP` |
 | [`docs/gov-access/employee-performance-kpis.md`](../gov-access/employee-performance-kpis.md) | Employee performance KPIs — open questions | `KEEP` |
 | [`docs/gov-access/field-encryption.md`](../gov-access/field-encryption.md) | Field-level encryption — open questions (OC-02) | `KEEP` |
+| [`docs/gov-access/fleet-vehicle-registry.md`](../gov-access/fleet-vehicle-registry.md) | Fleet portal: looking a vehicle up in a national registry | `KEEP` |
 | [`docs/gov-access/identity-verification.md`](../gov-access/identity-verification.md) | Identity verification — open questions | `KEEP` |
 | [`docs/gov-access/impersonation-audit-retention.md`](../gov-access/impersonation-audit-retention.md) | Impersonation audit rows and PDPL retention — open questions | `KEEP` |
 | [`docs/gov-access/inbound-messaging.md`](../gov-access/inbound-messaging.md) | Inbound messaging — open questions | `KEEP` |

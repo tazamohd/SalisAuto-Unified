@@ -18,18 +18,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 657 |
+| Documents authored by hand | 658 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 274 of 274 |
-| Relationships documented | 763 (332 FK-backed, 431 convention only) |
+| Entities documented | 280 of 280 |
+| Relationships documented | 782 (345 FK-backed, 437 convention only) |
 | Endpoints documented | 1456 of 1456 |
 | Endpoints with a linked test | 1285 of 1456 |
 | Business rules documented | 123, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 110 |
-| Screens registered and mapped to a capability | 446 of 446 |
-| Screens wired to the live API | 311 of 446 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 5 of 446 |
-| Test suites catalogued | 721 containing 7701 cases |
+| Screens registered and mapped to a capability | 451 of 451 |
+| Screens wired to the live API | 311 of 451 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 5 of 451 |
+| Test suites catalogued | 723 containing 7758 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-431 of 763 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+437 of 782 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 110 lifecycles declare their legal transitions
 
@@ -103,9 +103,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 135 of 446 screens are not wired to the live API
+### 5. 140 of 451 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 5 still render design fixtures (MOCK_ONLY, BLK-004). The other 130 are unwired by design: 73 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 446 of 446 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 5 still render design fixtures (MOCK_ONLY, BLK-004). The other 135 are unwired by design: 78 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 451 of 451 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -244,5 +244,5 @@ _None — every required document is present._
 3. **Confirm the 28 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 171 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 5 product screens to the API** (0 with no backend collection, 5 still on design fixtures). This is the bulk of the product work still outstanding. The other 130 unwired screens read no collection by design.
+6. **Connect the remaining 5 product screens to the API** (0 with no backend collection, 5 still on design fixtures). This is the bulk of the product work still outstanding. The other 135 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

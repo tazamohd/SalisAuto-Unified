@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-12
 
-PostgreSQL, accessed through Drizzle ORM. 274 tables, 5017 columns, 160 migrations.
+PostgreSQL, accessed through Drizzle ORM. 280 tables, 5117 columns, 165 migrations.
 
 ## Migrations
 
@@ -176,24 +176,29 @@ PostgreSQL, accessed through Drizzle ORM. 274 tables, 5017 columns, 160 migratio
 | `server/drizzle/0157_supplier_quotations.sql` | — |
 | `server/drizzle/0158_supplier_fulfilments.sql` | — |
 | `server/drizzle/0159_supplier_invoices.sql` | — |
+| `server/drizzle/0160_fleet_account_links.sql` | — |
+| `server/drizzle/0161_fleet_registry.sql` | — |
+| `server/drizzle/0162_fleet_service_requests.sql` | — |
+| `server/drizzle/0163_fleet_estimate_approvals.sql` | — |
+| `server/drizzle/0164_fleet_partner_read_policies.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 300 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 300 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 46 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 299 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 306 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 306 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 52 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 305 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 255 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 80 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 261 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **332 of 763** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 431 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **345 of 782** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 437 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -691,3 +696,16 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `supplier_invoices` | `supplier_invoices_partner_idx` | no | supplierPartnerId, status, dueDate |
 | `supplier_invoice_payments` | `supplier_invoice_payments_invoice_idx` | no | invoiceId |
 | `supplier_invoice_payments` | `supplier_invoice_payments_partner_idx` | no | supplierPartnerId, receivedOn |
+| `fleet_account_links` | `fleet_account_links_pair_idx` | yes | orgId, partnerOrgId |
+| `fleet_account_links` | `fleet_account_links_partner_idx` | no | partnerOrgId |
+| `fleet_drivers` | `fleet_drivers_org_id_key` | yes | orgId, id |
+| `fleet_drivers` | `fleet_drivers_org_idx` | no | orgId, status |
+| `fleet_vehicles` | `fleet_vehicles_plate_idx` | yes | orgId, plate |
+| `fleet_vehicles` | `fleet_vehicles_vin_idx` | yes | orgId, vin |
+| `fleet_vehicles` | `fleet_vehicles_org_idx` | no | orgId, status |
+| `fleet_settings` | `fleet_settings_org_idx` | yes | orgId |
+| `fleet_service_requests` | `fleet_service_requests_code_idx` | yes | orgId, code |
+| `fleet_service_requests` | `fleet_service_requests_partner_idx` | no | fleetPartnerId, createdAt |
+| `fleet_service_requests` | `fleet_service_requests_workshop_idx` | no | orgId, status, createdAt |
+| `fleet_estimate_approvals` | `fleet_estimate_approvals_estimate_idx` | yes | orgId, estimateId, fleetPartnerId |
+| `fleet_estimate_approvals` | `fleet_estimate_approvals_partner_idx` | no | fleetPartnerId, status, createdAt |

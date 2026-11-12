@@ -109,10 +109,16 @@
       "expenses",
       "expiry_alerts",
       "feature_flags",
+      "fleet_account_links",
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
+      "fleet_drivers",
+      "fleet_estimate_approvals",
+      "fleet_service_requests",
+      "fleet_settings",
       "fleet_sla_targets",
+      "fleet_vehicles",
       "fleets",
       "franchise_units",
       "fuel_logs",
@@ -411,10 +417,16 @@
       "expenses",
       "expiry_alerts",
       "feature_flags",
+      "fleet_account_links",
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
+      "fleet_drivers",
+      "fleet_estimate_approvals",
+      "fleet_service_requests",
+      "fleet_settings",
       "fleet_sla_targets",
+      "fleet_vehicles",
       "fleets",
       "franchise_units",
       "fuel_logs",
@@ -9404,6 +9416,366 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_account_links",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0160_fleet_account_links.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "fleet_account_links",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND partner_org_id = (SELECT app_partner_org()) AND deleted_at IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0160_fleet_account_links.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_account_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0160_fleet_account_links.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "fleet_account_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0160_fleet_account_links.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_account_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0160_fleet_account_links.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_account_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0160_fleet_account_links.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_drivers",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_drivers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "fleet_drivers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_drivers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_drivers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_vehicles",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_vehicles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "fleet_vehicles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_vehicles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_vehicles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_settings",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "fleet_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_service_requests",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "fleet_service_requests",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND fleet_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_service_requests",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "fleet_service_requests",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_service_requests",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_service_requests",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_estimate_approvals",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "fleet_estimate_approvals",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND fleet_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "p_partner_decide",
+        "appliesTo": "fleet_estimate_approvals",
+        "type": "PERMISSIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND fleet_partner_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_estimate_approvals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "fleet_estimate_approvals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_estimate_approvals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_estimate_approvals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "p_partner_fleet",
+        "appliesTo": "estimates",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT estimate_id FROM fleet_estimate_approvals WHERE fleet_partner_id = (SELECT app_partner_org()))",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "p_partner_fleet",
+        "appliesTo": "estimate_lines",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND estimate_id IN (SELECT estimate_id FROM fleet_estimate_approvals WHERE fleet_partner_id = (SELECT app_partner_org()))",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "p_partner_fleet",
+        "appliesTo": "invoices",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND status NOT IN ('draft', 'cancelled', 'rejected', 'pending_clearance') AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))",
+        "purpose": null,
+        "file": "server/drizzle/0164_fleet_partner_read_policies.sql"
+      },
+      {
+        "name": "p_partner_fleet",
+        "appliesTo": "vehicles",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))",
+        "purpose": null,
+        "file": "server/drizzle/0164_fleet_partner_read_policies.sql"
+      },
+      {
+        "name": "p_partner_fleet",
+        "appliesTo": "job_cards",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND customer_id IN (SELECT customer_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))",
+        "purpose": null,
+        "file": "server/drizzle/0164_fleet_partner_read_policies.sql"
+      },
+      {
+        "name": "p_partner_fleet",
+        "appliesTo": "fleets",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND org_id IN (SELECT app_partner_tenants()) AND id IN (SELECT fleet_id FROM fleet_account_links WHERE partner_org_id = (SELECT app_partner_org()))",
+        "purpose": null,
+        "file": "server/drizzle/0164_fleet_partner_read_policies.sql"
       }
     ],
     "triggers": [
@@ -11339,6 +11711,54 @@
         "table": "supplier_invoice_payments",
         "function": "bump_version",
         "file": "server/drizzle/0159_supplier_invoices.sql"
+      },
+      {
+        "name": "fleet_account_links_bump_version",
+        "table": "fleet_account_links",
+        "function": "bump_version",
+        "file": "server/drizzle/0160_fleet_account_links.sql"
+      },
+      {
+        "name": "fleet_drivers_bump_version",
+        "table": "fleet_drivers",
+        "function": "bump_version",
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "fleet_vehicles_bump_version",
+        "table": "fleet_vehicles",
+        "function": "bump_version",
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "fleet_settings_bump_version",
+        "table": "fleet_settings",
+        "function": "bump_version",
+        "file": "server/drizzle/0161_fleet_registry.sql"
+      },
+      {
+        "name": "fleet_requests_guard",
+        "table": "fleet_service_requests",
+        "function": "fleet_requests_guard",
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "fleet_service_requests_bump_version",
+        "table": "fleet_service_requests",
+        "function": "bump_version",
+        "file": "server/drizzle/0162_fleet_service_requests.sql"
+      },
+      {
+        "name": "fleet_approvals_guard",
+        "table": "fleet_estimate_approvals",
+        "function": "fleet_approvals_guard",
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
+      },
+      {
+        "name": "fleet_estimate_approvals_bump_version",
+        "table": "fleet_estimate_approvals",
+        "function": "bump_version",
+        "file": "server/drizzle/0163_fleet_estimate_approvals.sql"
       }
     ],
     "contextFunctions": [
@@ -11348,9 +11768,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 261,
-      "rlsEnabled": 300,
-      "forced": 299,
+      "tenantScopedTables": 267,
+      "rlsEnabled": 306,
+      "forced": 305,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": [
         "x"
@@ -11516,7 +11936,12 @@
       "server/drizzle/0156_supplier_catalog_items.sql",
       "server/drizzle/0157_supplier_quotations.sql",
       "server/drizzle/0158_supplier_fulfilments.sql",
-      "server/drizzle/0159_supplier_invoices.sql"
+      "server/drizzle/0159_supplier_invoices.sql",
+      "server/drizzle/0160_fleet_account_links.sql",
+      "server/drizzle/0161_fleet_registry.sql",
+      "server/drizzle/0162_fleet_service_requests.sql",
+      "server/drizzle/0163_fleet_estimate_approvals.sql",
+      "server/drizzle/0164_fleet_partner_read_policies.sql"
     ]
   },
   "authenticationSurface": [

@@ -281,6 +281,12 @@ export const SCREEN_ENTRIES = composeScreens({
     ['Partner-Supplier-Requests', 'Partner-Supplier-Orders', 'Partner-Supplier-Delivery', 'Partner-Supplier-Catalog', 'Partner-Supplier-Finance'],
     { shell: PartnerShell }
   ),
+  /* Partner portals · fleet. Signed-in pages in `PartnerShell`. */
+  'partner-fleet': lazyBarrel(
+    () => import('@/screens/domains/partner-fleet'),
+    ['Partner-Fleet-Vehicles', 'Partner-Fleet-Request', 'Partner-Fleet-Approvals', 'Partner-Fleet-Billing', 'Partner-Fleet-Settings'],
+    { shell: PartnerShell }
+  ),
   dashboard: lazyBarrel(() => import('@/screens/domains/dashboard'), [
     'Dashboard-Home',
     'Dashboard-Main',

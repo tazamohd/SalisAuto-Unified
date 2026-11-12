@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 763 relationships in the model, **332 are backed by a database foreign key** and **431 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 782 relationships in the model, **345 are backed by a database foreign key** and **437 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -783,6 +783,25 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-SUPPLIER-INVOICE-PAYMENTS-ORG-ID | `supplier_invoice_payments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SUPPLIER-INVOICE-PAYMENTS-BRANCH-ID | `supplier_invoice_payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-SUPPLIER-INVOICE-PAYMENTS-INVOICE-ID | `supplier_invoice_payments` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-ACCOUNT-LINKS-ORG-ID | `fleet_account_links` | `org_id` | `fleets` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-ACCOUNT-LINKS-BRANCH-ID | `fleet_account_links` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-ACCOUNT-LINKS-PARTNER-ORG-ID | `fleet_account_links` | `partner_org_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-ACCOUNT-LINKS-FLEET-ID | `fleet_account_links` | `fleet_id` | `fleets` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-FLEET-ACCOUNT-LINKS-CUSTOMER-ID | `fleet_account_links` | `customer_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-FLEET-DRIVERS-ORG-ID | `fleet_drivers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-DRIVERS-BRANCH-ID | `fleet_drivers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-VEHICLES-ORG-ID | `fleet_vehicles` | `org_id` | `fleet_drivers` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-VEHICLES-BRANCH-ID | `fleet_vehicles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-VEHICLES-DRIVER-ID | `fleet_vehicles` | `driver_id` | `fleet_drivers` | many-to-one | optional | DECLARED (FK) | no |
+| REL-FLEET-SETTINGS-ORG-ID | `fleet_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-SETTINGS-BRANCH-ID | `fleet_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-ORG-ID | `fleet_service_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-SERVICE-REQUESTS-BRANCH-ID | `fleet_service_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-FLEET-PARTNER-ID | `fleet_service_requests` | `fleet_partner_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-ESTIMATE-APPROVALS-ORG-ID | `fleet_estimate_approvals` | `org_id` | `estimates` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-ESTIMATE-APPROVALS-BRANCH-ID | `fleet_estimate_approvals` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-ESTIMATE-APPROVALS-FLEET-PARTNER-ID | `fleet_estimate_approvals` | `fleet_partner_id` | `partner_organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-ESTIMATE-APPROVALS-ESTIMATE-ID | `fleet_estimate_approvals` | `estimate_id` | `estimates` | many-to-one | mandatory | DECLARED (FK) | yes |
 
 ## Reference columns with no resolvable target
 
@@ -919,3 +938,4 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `supplier_fulfilments` | `driver_member_id` |
 | `supplier_invoices` | `supplier_partner_id` |
 | `supplier_invoice_payments` | `supplier_partner_id` |
+| `fleet_estimate_approvals` | `decided_by_member_id` |

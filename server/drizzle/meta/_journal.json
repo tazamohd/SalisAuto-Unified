@@ -1119,6 +1119,41 @@
       "when": 1793391600001,
       "tag": "0159_supplier_invoices",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1793395200001,
+      "tag": "0160_fleet_account_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "7",
+      "when": 1793398800001,
+      "tag": "0161_fleet_registry",
+      "breakpoints": true
+    },
+    {
+      "idx": 162,
+      "version": "7",
+      "when": 1793402400001,
+      "tag": "0162_fleet_service_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 163,
+      "version": "7",
+      "when": 1793406000001,
+      "tag": "0163_fleet_estimate_approvals",
+      "breakpoints": true
+    },
+    {
+      "idx": 164,
+      "version": "7",
+      "when": 1793409600001,
+      "tag": "0164_fleet_partner_read_policies",
+      "breakpoints": true
     }
   ]
 }

@@ -42,6 +42,7 @@ import type {
   PartnerWorkshopLink,
 } from '@contract'
 import { API_URL } from './active'
+import { createFleetPartnerApi, type FleetPartnerApi } from './apis-partner-fleet'
 import { request } from './http'
 
 /** The header that carries the application's bearer token. Restated from the
@@ -124,7 +125,7 @@ export interface PartnerTeam {
   invites: PartnerInvite[]
 }
 
-export interface PartnerApi {
+export interface PartnerApi extends FleetPartnerApi {
   me(): Promise<PartnerMe>
   /** `POST /auth/2fa/enrol` — a pending authenticator secret, shown once. */
   startTotpEnrolment(): Promise<{ secret: string; otpauthUri: string }>
@@ -219,6 +220,7 @@ function createPartnerPublicApi(): PartnerPublicApi {
 function createPartnerApi(): PartnerApi {
   /* `request` attaches the bearer token the session layer registered. */
   return {
+    ...createFleetPartnerApi(),
     async me() {
       const { me } = await request<{ me: PartnerMe }>(root('/partner/me'))
       return me

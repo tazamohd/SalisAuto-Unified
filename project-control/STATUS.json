@@ -1,28 +1,28 @@
 {
   "generatedAt": "2026-11-12",
   "totals": {
-    "capabilities": 446,
-    "product": 387,
+    "capabilities": 451,
+    "product": 392,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 446,
+    "rendered": 451,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 5,
     "noBackend": 0,
     "dataBacked": 311,
-    "e2eCovered": 446,
-    "contentAsserted": 446,
+    "e2eCovered": 451,
+    "contentAsserted": 451,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 314,
     "hasErrorState": 307,
-    "hasEmptyState": 316,
+    "hasEmptyState": 317,
     "hasSuccessState": 85,
-    "axeSwept": 446,
+    "axeSwept": 451,
     "successStateOwed": 0,
-    "tabletVerified": 446,
-    "arabicVerified": 446,
+    "tabletVerified": 451,
+    "arabicVerified": 451,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -41,7 +41,7 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 78,
+      "IMPLEMENTED": 83,
       "DATA_BACKED": 219,
       "TESTED": 64,
       "VISUAL_VERIFIED": 0,
@@ -72,11 +72,11 @@
       "dataBacked": 3
     },
     "app": {
-      "total": 323,
-      "rendered": 323,
+      "total": 328,
+      "rendered": 328,
       "placeholder": 0,
       "mobileOwed": 1,
-      "e2e": 323,
+      "e2e": 328,
       "dataBacked": 285
     },
     "call-center": {
@@ -242,11 +242,11 @@
       "dataBacked": 1
     },
     "featuremap": {
-      "total": 212,
-      "rendered": 212,
+      "total": 217,
+      "rendered": 217,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 212,
+      "e2e": 217,
       "dataBacked": 179
     }
   },
@@ -548,6 +548,14 @@
       "dataBacked": 0
     },
     "partnersupplier": {
+      "total": 5,
+      "rendered": 5,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 5,
+      "dataBacked": 0
+    },
+    "partnerfleet": {
       "total": 5,
       "rendered": 5,
       "placeholder": 0,

@@ -1527,6 +1527,11 @@ const EXPECTED_TEXT = {
   '/partner/supplier/delivery': "Supplier Delivery",
   '/partner/supplier/catalog': "Supplier Catalogue",
   '/partner/supplier/finance': "Supplier Invoices and Payments",
+  '/partner/fleet/vehicles': "Partner Fleet Vehicles",
+  '/partner/fleet/request': "Partner Fleet Request",
+  '/partner/fleet/approvals': "Partner Fleet Approvals",
+  '/partner/fleet/billing': "Partner Fleet Billing",
+  '/partner/fleet/settings': "Partner Fleet Settings",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

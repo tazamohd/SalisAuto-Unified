@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
-Every column of every table, 5017 in total.
+Every column of every table, 5117 in total.
 
 ## `organizations`
 
@@ -8016,3 +8016,176 @@ A data subject's access, correction or erasure request. `dueOn` and `responseDay
 | --- | --- | --- |
 | `supplier_invoice_payments_invoice_idx` | no | invoiceId |
 | `supplier_invoice_payments_partner_idx` | no | supplierPartnerId, receivedOn |
+
+## `fleet_account_links`
+
+The workshop's statement that a customer account IS a fleet partner (`drizzle/0160`). `org_id` is the WORKSHOP. A partner reads the workshop's invoices, vehicles and job cards only for the customer named here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → partnerOrganizations | — | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_account_links_pair_idx` | yes | orgId, partnerOrgId |
+| `fleet_account_links_partner_idx` | no | partnerOrgId |
+
+## `fleet_drivers`
+
+The fleet's own drivers (`drizzle/0161`), in the partner's HOME organisation.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'active' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_drivers_org_id_key` | yes | orgId, id |
+| `fleet_drivers_org_idx` | no | orgId, status |
+
+## `fleet_vehicles`
+
+The fleet's own vehicle registry (`drizzle/0161`). Not a workshop's `vehicles`: the fleet types the odometer and the service history itself.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `plate` | varchar(16) | NOT NULL | — | — | — |
+| `vin` | varchar(17) | nullable | — | — | — |
+| `make_model` | varchar(160) | NOT NULL | — | — | — |
+| `year` | integer | nullable | — | — | — |
+| `odometer_km` | integer | NOT NULL | — | 0 | — |
+| `odometer_at` | timestamptz | nullable | — | — | — |
+| `driver_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `cost_center` | varchar(80) | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'active' | — |
+| `service_interval_km` | integer | nullable | — | — | — |
+| `last_service_km` | integer | nullable | — | — | — |
+| `registration_expires_on` | date | nullable | — | — | — |
+| `insurance_expires_on` | date | nullable | — | — | — |
+| `inspection_expires_on` | date | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_vehicles_plate_idx` | yes | orgId, plate |
+| `fleet_vehicles_vin_idx` | yes | orgId, vin |
+| `fleet_vehicles_org_idx` | no | orgId, status |
+
+## `fleet_settings`
+
+One row per fleet (`drizzle/0161`): the budget and the warning windows.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `monthly_budget_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `service_warning_km` | integer | NOT NULL | — | 1000 | — |
+| `document_warning_days` | integer | NOT NULL | — | 30 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_settings_org_idx` | yes | orgId |
+
+## `fleet_service_requests`
+
+A service request from a fleet to a linked workshop (`drizzle/0162`). `org_id` is the WORKSHOP; `vehicles` is a snapshot of the registry rows named.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `fleet_partner_id` | varchar(ULID_LENGTH) | NOT NULL | FK → partnerOrganizations | — | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `service_kind` | varchar(16) | NOT NULL | — | — | — |
+| `logistics` | varchar(16) | NOT NULL | — | — | — |
+| `vehicles` | jsonb | NOT NULL | — | — | — |
+| `preferred_at` | timestamptz | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+| `budget_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `requester_name` | varchar(200) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'submitted' | — |
+| `response_note` | text | nullable | — | — | — |
+| `responded_at` | timestamptz | nullable | — | — | — |
+| `responded_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_service_requests_code_idx` | yes | orgId, code |
+| `fleet_service_requests_partner_idx` | no | fleetPartnerId, createdAt |
+| `fleet_service_requests_workshop_idx` | no | orgId, status, createdAt |
+
+## `fleet_estimate_approvals`
+
+An estimate a workshop sent to a fleet, and the fleet's decision (`drizzle/0163`). `total_halalas` is the figure the decision was made on.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `fleet_partner_id` | varchar(ULID_LENGTH) | NOT NULL | FK → partnerOrganizations | — | — |
+| `estimate_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `submitted_by_name` | varchar(200) | nullable | — | — | — |
+| `note` | text | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `decided_by_member_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `decided_by_name` | varchar(200) | nullable | — | — | — |
+| `decision_note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_estimate_approvals_estimate_idx` | yes | orgId, estimateId, fleetPartnerId |
+| `fleet_estimate_approvals_partner_idx` | no | fleetPartnerId, status, createdAt |

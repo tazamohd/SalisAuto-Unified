@@ -8638,5 +8638,110 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": null
+  },
+  {
+    "screenId": "F-260",
+    "name": "Partner-Fleet-Vehicles",
+    "title": "Partner Fleet Vehicles",
+    "route": "/partner/fleet/vehicles",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerfleet",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-261",
+    "name": "Partner-Fleet-Request",
+    "title": "Partner Fleet Request",
+    "route": "/partner/fleet/request",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerfleet",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-262",
+    "name": "Partner-Fleet-Approvals",
+    "title": "Partner Fleet Approvals",
+    "route": "/partner/fleet/approvals",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerfleet",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-263",
+    "name": "Partner-Fleet-Billing",
+    "title": "Partner Fleet Billing",
+    "route": "/partner/fleet/billing",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerfleet",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-264",
+    "name": "Partner-Fleet-Settings",
+    "title": "Partner Fleet Settings",
+    "route": "/partner/fleet/settings",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerfleet",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
   }
 ]
