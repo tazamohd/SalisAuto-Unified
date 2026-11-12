@@ -676,6 +676,7 @@ const FINANCE_ROUTES = [
   { name: 'Quote-New', path: '/quotes/new' },
   { name: 'Daily-Close', path: '/daily-close' },
   { name: 'Report-Export', path: '/report-export' },
+  { name: 'Accounting-Dashboard', path: '/accounting' },
 ] as const
 // ── end Workshop Flow · finance ──
 

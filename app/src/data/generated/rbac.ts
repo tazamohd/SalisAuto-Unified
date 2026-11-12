@@ -1372,6 +1372,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Quote-New": "estimates",
   "Daily-Close": "payments",
   "Report-Export": "reports",
+  "Accounting-Dashboard": "accounting",
   "Part-Detail": "inventory",
   "Parts-Quotes": "network",
   "Goods-Receipt": "procurement",

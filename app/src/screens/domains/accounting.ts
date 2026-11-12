@@ -57,6 +57,7 @@ import { DailyClose } from '../finance/DailyClose'
 import { QuoteNew } from '../finance/QuoteNew'
 import { Quotes } from '../finance/Quotes'
 import { ReportExport } from '../finance/ReportExport'
+import { AccountingDashboard } from '../accounting/AccountingDashboard'
 // ── end Workshop Flow · finance ──
 
 export const SCREENS: DomainScreens = {
@@ -106,5 +107,7 @@ export const SCREENS: DomainScreens = {
   'Quote-New': QuoteNew,
   'Daily-Close': DailyClose,
   'Report-Export': ReportExport,
+  // Finance flow (project/finance-flow/Dashboard.dc.html), routed at /accounting.
+  'Accounting-Dashboard': AccountingDashboard,
   // ── end Workshop Flow · finance ──
 }

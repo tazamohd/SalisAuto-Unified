@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
@@ -14,6 +14,7 @@ import { StatusChip } from '@/components/ui/StatusChip'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import {
   dailyCloseApi,
@@ -25,24 +26,65 @@ import { formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
 import { newIdempotencyKey, writeFailureMessage } from './api'
 import { fromHalalas, toHalalas } from './money'
 
-/** Daily close — the branch's end-of-day cash-up (DailyClose.dc.html).
+/** Design: project/finance-flow/CashBox.dc.html
+ *
+ *  Daily close — the branch cash box, one session per business day.
  *
  *  Four tiles are the server's sums of the day's payments for this branch
  *  (`GET /daily-close`): cash, card, transfer, and the invoices paid. The
- *  cashier types only what is in the drawer; the variance shown while typing
- *  is `counted − expected` against the server's figure, and the server works
- *  it out again when the count is saved. A non-zero variance turns the card
- *  to the attention tone and needs a note before the day can be closed. A
- *  closed day is read-only.
+ *  cashier types only what is in the drawer — as one figure, or note by note
+ *  in the denomination count, which fills that figure in; the variance shown
+ *  while typing is `counted − expected` against the server's figure, and the
+ *  server works it out again when the count is saved. A non-zero variance
+ *  turns the card to the attention tone and needs a note before the day can be
+ *  closed. A closed day is read-only.
+ *
+ *  The session rail is derived from the record and nothing else (`stageOf`).
+ *  What the board draws and the API does not hold is left out rather than
+ *  invented: the opening float, the per-receipt movement list with times and
+ *  sources, petty-cash expenses, a session number, the posting of the
+ *  difference to a cash-difference account, and the bank deposit — which is
+ *  why the rail's last step is never marked done.
  *
  *  Live only: with no API there are no payments to sum, and the screen says
  *  so instead of showing zeros that would read as a quiet day. */
 
 const COUNT_FIELD = 'daily-close-counted'
 const NOTE_FIELD = 'daily-close-note'
+const COINS_FIELD = 'daily-close-coins'
+
+/** The session rail of the board, as `WorkflowStepper` stage keys. */
+const SESSION_STAGES = ['Session open', 'Collecting', 'Count cash', 'Close session', 'Deposited'] as const
+type SessionStage = (typeof SESSION_STAGES)[number]
+
+/** Saudi riyal notes counted one by one; everything smaller is entered as a
+ *  coin amount. */
+const NOTES = [500, 200, 100, 50, 10, 5, 1] as const
+
+/** Where the day's session is, from what the server holds:
+ *
+ *  - no record and no payment yet — the session has not started;
+ *  - payments taken, or a record with no count — collecting;
+ *  - a provisional count saved — counting, waiting for the close;
+ *  - closed — the close is done and the bank deposit is the step left, which
+ *    this system does not record. */
+export function stageOf(view: DailyCloseView): SessionStage {
+  const record = view.close
+  if (record?.status === 'closed') return 'Deposited'
+  if (record?.countedCashHalalas != null) return 'Count cash'
+  if (record || view.expected.paymentCount > 0) return 'Collecting'
+  return 'Session open'
+}
+
+/** Halalas → the plain decimal the counted field takes (`2743.50`), with
+ *  integer arithmetic only. */
+function halalasInput(halalas: number): string {
+  return `${Math.trunc(halalas / 100)}.${String(halalas % 100).padStart(2, '0')}`
+}
 
 /** Today as `YYYY-MM-DD` on this device, the upper bound of the day picker. */
 function localToday(): string {
@@ -50,6 +92,8 @@ function localToday(): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+type Header = (meta?: string, primary?: ReactNode) => ReactNode
 
 export function DailyClose() {
   const { t } = usePreferences()
@@ -61,15 +105,19 @@ export function DailyClose() {
     enabled: dailyCloseApi !== null,
   })
 
-  const header = (meta?: string) => (
-    <PageHeader
-      title="Daily close"
-      titleEn="Daily close"
-      subtitle="Count the till against the day's payments, then close the day."
-      breadcrumb={[{ label: t('Finance'), to: '/payments' }, { label: t('Daily close') }]}
-    >
-      <DatePill date={meta ? `${meta}T12:00:00` : undefined} />
-    </PageHeader>
+  const header: Header = (meta, primary) => (
+    <>
+      <AccountingMenu active="accounting" />
+      <PageHeader
+        title="Branch cash box"
+        titleEn="Branch cash box"
+        subtitle="One session per business day: count the drawer against the day's payments, then close it."
+        breadcrumb={[{ label: 'Accounting', to: ACCOUNTING_DASHBOARD_ROUTE }, { label: 'Daily close' }]}
+        primaryAction={primary}
+      >
+        <DatePill date={meta ? `${meta}T12:00:00` : undefined} />
+      </PageHeader>
+    </>
   )
 
   if (!dailyCloseApi) {
@@ -112,13 +160,14 @@ export function DailyClose() {
     )
   }
 
+  /* Keyed by day, so switching days starts a fresh count. */
   return (
-    <div className="flex flex-col gap-6">
-      {header(day.data.businessDate)}
-      <DayPicker value={day.data.businessDate} onChange={setDate} />
-      {/* Keyed by day, so switching days starts a fresh count. */}
-      <DailyCloseBody key={day.data.businessDate} view={day.data} />
-    </div>
+    <DailyCloseBody
+      key={day.data.businessDate}
+      view={day.data}
+      header={header}
+      picker={<DayPicker value={day.data.businessDate} onChange={setDate} />}
+    />
   )
 }
 
@@ -144,7 +193,7 @@ function DayPicker({ value, onChange }: { value: string; onChange: (next: string
   )
 }
 
-function DailyCloseBody({ view }: { view: DailyCloseView }) {
+function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header: Header; picker: ReactNode }) {
   const { t } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
@@ -157,6 +206,8 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
   const [counted, setCounted] = useState(
     record?.countedCashHalalas != null ? fromHalalas(record.countedCashHalalas).toFixed(2) : '',
   )
+  const [notes, setNotes] = useState<Record<number, string>>({})
+  const [coins, setCoins] = useState('')
   const [note, setNote] = useState(record?.note ?? '')
   const [issues, setIssues] = useState<ValidationIssue[]>([])
   const [saving, setSaving] = useState<DailyCloseBody['action'] | null>(null)
@@ -167,10 +218,34 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
   const countedHalalas = counted.trim() === '' ? null : toHalalas(counted)
   const variance = closed && record ? record.varianceHalalas : countedHalalas === null ? null : countedHalalas - expected
   const balanced = variance === 0
+  const shownCounted = closed && record ? record.countedCashHalalas : countedHalalas
 
   const cardTotal = closed && record ? record.cardTotalHalalas : view.expected.cardHalalas
   const transferTotal = closed && record ? record.transferTotalHalalas : view.expected.transferHalalas
   const invoiceCount = closed && record ? record.invoiceCount : view.expected.invoiceCount
+  const stage = stageOf(view)
+
+  const noteValid = (raw: string) => raw.trim() === '' || /^\d+$/.test(raw.trim())
+  const coinsHalalas = coins.trim() === '' ? 0 : toHalalas(coins)
+  const coinsValid = coinsHalalas !== null && coinsHalalas >= 0
+
+  /** A denomination edit fills the counted figure in, once every entry is a
+   *  whole count and the coins an amount; clearing them all clears it. */
+  function recount(nextNotes: Record<number, string>, nextCoins: string) {
+    const coinPart = nextCoins.trim() === '' ? 0 : toHalalas(nextCoins)
+    if (coinPart === null || coinPart < 0) return
+    if (!NOTES.every((value) => noteValid(nextNotes[value] ?? ''))) return
+    const empty = nextCoins.trim() === '' && NOTES.every((value) => (nextNotes[value] ?? '').trim() === '')
+    if (empty) {
+      setCounted('')
+      return
+    }
+    const total = NOTES.reduce(
+      (sum, value) => sum + Number((nextNotes[value] ?? '').trim() || 0) * value * 100,
+      coinPart,
+    )
+    setCounted(halalasInput(total))
+  }
 
   function validate(action: DailyCloseBody['action']): ValidationIssue[] {
     const found: ValidationIssue[] = []
@@ -232,13 +307,29 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
       tint={variance !== null && !balanced ? 'orange' : undefined}
       role="status"
       aria-label={t('Variance')}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3"
     >
-      <Bilingual en="Variance" />
+      <Bilingual en="Variance" as="h2" className="font-display text-lg font-bold text-heading" />
+      <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+        <dt className="text-body">{t('Counted cash')}</dt>
+        <dd className="m-0 text-end">
+          {shownCounted == null ? (
+            <span className="text-muted">—</span>
+          ) : (
+            <Money halalas={shownCounted} className="font-semibold text-heading" />
+          )}
+        </dd>
+        <dt className="text-body">{t('Expected in the drawer')}</dt>
+        <dd className="m-0 text-end">
+          <Money halalas={expected} className="text-body" />
+        </dd>
+      </dl>
       {variance === null ? (
-        <p className="m-0 text-sm text-muted">{t('Enter the counted cash to see the variance.')}</p>
+        <p className="m-0 border-t border-border pt-3 text-sm text-muted">
+          {t('Enter the counted cash to see the variance.')}
+        </p>
       ) : (
-        <>
+        <div className="flex flex-col gap-2 border-t border-border pt-3">
           <Money
             halalas={variance}
             className={balanced ? 'text-[26px] font-semibold text-heading' : 'text-[26px] font-semibold text-orange-ink'}
@@ -251,7 +342,7 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
                 ? t('The drawer is short of the expected cash.')
                 : t('The drawer holds more than the expected cash.')}
           </p>
-        </>
+        </div>
       )}
     </Card>
   )
@@ -271,7 +362,20 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
     ) : null
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
+      {header(view.businessDate, isMobile ? undefined : primary)}
+      {picker}
+
+      <div className="flex flex-col gap-2">
+        <WorkflowStepper stages={SESSION_STAGES} current={stage} />
+        {closed ? (
+          <p className="m-0 flex items-start gap-2 text-xs text-muted">
+            <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0" />
+            {t("Banking a closed day's cash is not recorded in this system, so the deposit step stays open.")}
+          </p>
+        ) : null}
+      </div>
+
       <KpiGrid label="The day's payments">
         <KpiCard
           label={t('Expected in the drawer')}
@@ -335,13 +439,84 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
         </Card>
       ) : null}
 
-      <div className="flex flex-wrap gap-6">
+      <div className="flex flex-wrap items-start gap-6">
         {!closed ? (
-          <Card padded className="flex min-w-0 flex-[999_1_360px] flex-col gap-4">
+          <Card padded className="flex min-w-0 flex-[999_1_420px] flex-col gap-4">
             <Bilingual en="Count the drawer" as="h2" className="font-display text-xl font-bold text-heading" />
             {!mayWrite ? <ReadOnlyNotice message={t('Only a manager or an accountant can close the day.')} /> : null}
             <ValidationSummary issues={issues} />
-            <div className="flex flex-col gap-1.5">
+
+            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+              <legend className="mb-2 p-0">
+                <Bilingual en="Cash count by denomination" size="sm" />
+              </legend>
+              <div className="grid grid-cols-3 items-center gap-x-3 gap-y-2 text-sm">
+                <span aria-hidden="true" className="text-xs text-muted">{t('Note value')}</span>
+                <span aria-hidden="true" className="text-xs text-muted">{t('Count')}</span>
+                <span aria-hidden="true" className="text-end text-xs text-muted">{t('Amount')}</span>
+                {NOTES.map((value) => {
+                  const id = `daily-close-note-${value}`
+                  const raw = notes[value] ?? ''
+                  const valid = noteValid(raw)
+                  return (
+                    <Fragment key={value}>
+                      <label htmlFor={id} className="font-mono text-heading">
+                        <span className="sr-only">{t('Number of notes of')} </span>
+                        <Money halalas={value * 100} />
+                      </label>
+                      <Input
+                        id={id}
+                        inputMode="numeric"
+                        dir="ltr"
+                        className="font-mono"
+                        placeholder="0"
+                        value={raw}
+                        disabled={!mayWrite}
+                        invalid={!valid}
+                        onChange={(event) => {
+                          const next = { ...notes, [value]: event.target.value }
+                          setNotes(next)
+                          recount(next, coins)
+                        }}
+                      />
+                      <span className="text-end">
+                        {valid && raw.trim() !== '' ? (
+                          <Money halalas={Number(raw.trim()) * value * 100} className="text-body" />
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </span>
+                    </Fragment>
+                  )
+                })}
+                <label htmlFor={COINS_FIELD} className="text-heading">
+                  {t('Coins (SAR)')}
+                </label>
+                <Input
+                  id={COINS_FIELD}
+                  inputMode="decimal"
+                  dir="ltr"
+                  className="font-mono"
+                  placeholder="0.00"
+                  value={coins}
+                  disabled={!mayWrite}
+                  invalid={!coinsValid}
+                  onChange={(event) => {
+                    setCoins(event.target.value)
+                    recount(notes, event.target.value)
+                  }}
+                />
+                <span className="text-end">
+                  {coinsValid && coins.trim() !== '' ? (
+                    <Money halalas={coinsHalalas} className="text-body" />
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
+                </span>
+              </div>
+            </fieldset>
+
+            <div className="flex flex-col gap-1.5 border-t border-border pt-4">
               <label htmlFor={COUNT_FIELD}>
                 <Bilingual en="Counted cash (SAR)" size="sm" />
               </label>
@@ -390,7 +565,6 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
                 >
                   {t('Save count')}
                 </Button>
-                {primary}
               </div>
             ) : null}
           </Card>
@@ -405,6 +579,7 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
           {primary}
         </BottomActionBar>
       ) : null}
-    </>
+    </div>
   )
 }
+
