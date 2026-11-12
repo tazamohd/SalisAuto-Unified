@@ -416,9 +416,18 @@ function DecisionChip({ row }: { row: RepairCaseRow }) {
   const { t } = usePreferences()
   if (row.outcome === 'void') return <StatusChip tone="neutral">{t('Voided')}</StatusChip>
   if (row.outcome === 'rejected') return <StatusChip tone="attention">{t('Rejected by insurer')}</StatusChip>
-  if (row.approvedHalalas != null) return <StatusChip tone="done">{t('Approved by insurer')}</StatusChip>
+  // A supplement bumps the revision and reopens evidence without clearing the
+  // earlier approved amount, so the open revision's state is read first; the
+  // approval is shown only once no newer revision is pending.
   if (row.stage === 'review') return <StatusChip tone="attention">{t('Awaiting the insurer decision')}</StatusChip>
-  if (row.amendmentNote) return <StatusChip tone="attention">{t('Amendment requested')}</StatusChip>
+  if (row.amendmentNote) {
+    return (
+      <StatusChip tone="attention">
+        {t(row.approvedHalalas != null ? 'Supplement requested' : 'Amendment requested')}
+      </StatusChip>
+    )
+  }
+  if (row.approvedHalalas != null) return <StatusChip tone="done">{t('Approved by insurer')}</StatusChip>
   return <StatusChip tone="neutral">{t('Not sent to the insurer')}</StatusChip>
 }
 

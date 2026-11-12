@@ -520,7 +520,9 @@ function QtyInput({
  *  without its third leg: supplier invoices are not recorded against a
  *  purchase order in this system, so only the order and what arrived are
  *  compared. The order subtotal is the server's; the received value is each
- *  line's booked quantity at its own unit cost, before VAT like the subtotal. */
+ *  line's booked quantity at its own unit cost, before VAT like the subtotal.
+ *  Approved over-receipts count in full, as the server books them, so a
+ *  received total above the ordered total shows the excess. */
 function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: ProcurementApi }) {
   const { t } = usePreferences()
   const linesQuery = useQuery({
@@ -529,9 +531,9 @@ function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: Procuremen
   })
   const lines = linesQuery.data ?? []
   const unavailable = linesQuery.isLoading || linesQuery.isError
-  const receivedValue = lines.reduce((sum, line) => sum + Math.min(line.receivedQty, line.qty) * line.unitPriceHalalas, 0)
+  const receivedValue = lines.reduce((sum, line) => sum + line.receivedQty * line.unitPriceHalalas, 0)
   const ordered = lines.reduce((sum, line) => sum + line.qty, 0)
-  const received = lines.reduce((sum, line) => sum + Math.min(line.receivedQty, line.qty), 0)
+  const received = lines.reduce((sum, line) => sum + line.receivedQty, 0)
   return (
     <Card padded className="flex min-w-0 flex-[999_1_420px] flex-col gap-4">
       <CardHeader icon="Scale" title={<Bilingual en="Order vs. received" inline />} />

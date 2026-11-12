@@ -369,6 +369,10 @@ function LinesTable({
         mobileCard={(row) => (
           <>
             <MobileCardHeader title={row.description} trailing={statusChip(row)} />
+            {row.partSku ? <MonoId id={row.partSku} className="text-xs" /> : null}
+            <p className="m-0 text-[13px] text-muted">
+              {t('Requested by technician')}: {row.technicianName} · {row.reason}
+            </p>
             <MobileCardRow label="Job card">
               <MonoId id={row.jobCode} />
             </MobileCardRow>

@@ -12,7 +12,7 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { jobTimerApi, RepositoryError } from '@/data/repository'
-import { queryKeys, useCollection } from '@/data/useCollection'
+import { queryKeys, useWholeCollection } from '@/data/useCollection'
 import type { InspectionFindingReviewStatus } from '@/data/repository/rows-inspection'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -245,7 +245,7 @@ const REVIEW_STATUS: Readonly<Record<InspectionFindingReviewStatus, { label: str
  *  the lines, the advisor prices them. */
 function RepairFindings({ jobRef }: { jobRef: string }) {
   const { t, rtl } = usePreferences()
-  const findings = useCollection('inspectionFindings', { filter: { jobCardId: jobRef } })
+  const findings = useWholeCollection('inspectionFindings', { filter: { jobCardId: jobRef } })
   const rows = findings.data ?? []
 
   if (findings.isLoading) return <Loading inline label="Loading..." />
