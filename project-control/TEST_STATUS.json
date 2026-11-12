@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "suites": {
     "unit": {
       "runner": "vitest",
       "present": true,
       "covered": 6,
       "of": 439,
-      "note": "343 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
+      "note": "344 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
     },
     "component": {
       "runner": "vitest+RTL",

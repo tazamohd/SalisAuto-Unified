@@ -14,7 +14,11 @@
  *     honoured on issue and payment; an individual stays on the individual
  *     receivable;
  *   - a vendor's payment term sets the bill's due date, and its payable
- *     override is credited by the bill and debited by its payment.
+ *     override is credited by the bill and debited by its payment;
+ *   - a PO-linked bill its goods receipt fully accrued, with no VAT, posts no
+ *     payable line of its own: its payment debits the payable the receipt
+ *     credited, even after the vendor's override changed in between, and
+ *     clears the receipt's line.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
@@ -360,5 +364,107 @@ describe('the vendor side', () => {
     )
     const payment = await entryOf('supplier_bill_payment', paymentRow!.id)
     expect(payment.lines.find((l) => l.debit === 23_000)?.account_code).toBe('2010')
+  })
+
+  it('a receipt-accrued bill is paid against the payable the receipt credited, even after the override changed', async () => {
+    const owner = await harness.token('owner')
+    const accountant = await harness.token('accountant')
+    const procurement = await harness.token('procurement')
+    const supplier = await call('POST', '/procurement/suppliers', owner, { name: 'Override Vendor' })
+    expect(supplier.statusCode, supplier.body).toBe(201)
+    const { _id: supplierId, partnerId } = supplier.json() as { _id: string; partnerId: string }
+    async function payableAccount(code: string, name: string, nameAr: string): Promise<string> {
+      const res = await call('POST', '/accounting/coa', accountant, {
+        code,
+        name,
+        nameAr,
+        accountType: 'liability_payable',
+        reconcile: true,
+      })
+      expect(res.statusCode, res.body).toBe(201)
+      return (res.json() as { _id: string })._id
+    }
+    const atReceipt = await payableAccount('2011', 'Payable — at receipt', 'ذمم دائنة — عند الاستلام')
+    const atPayment = await payableAccount('2012', 'Payable — after change', 'ذمم دائنة — بعد التغيير')
+    const first = await call('PATCH', `/partners/${partnerId}`, owner, { payableAccountId: atReceipt })
+    expect(first.statusCode, first.body).toBe(200)
+
+    /* An order received in full: the receipt accrues Cr 2011 for 10 × 3,000. */
+    const raised = await call('POST', '/procurement/purchase-orders', owner, {
+      supplierId,
+      lines: [{ description: 'Brake pads', qty: 10, unitPriceHalalas: 3_000 }],
+    })
+    expect(raised.statusCode, raised.body).toBe(201)
+    const po = raised.json() as { _id: string; code: string }
+    const approved = await call('POST', `/procurement/purchase-orders/${po.code}/approve`, procurement, {})
+    expect(approved.statusCode, approved.body).toBe(200)
+    const poLines = await call('GET', `/procurement/purchase-orders/${po.code}/lines`, procurement)
+    const lineId = (poLines.json() as { rows: { _id: string }[] }).rows[0]!._id
+    const received = await call(
+      'POST',
+      `/procurement/purchase-orders/${po.code}/receive`,
+      procurement,
+      { lines: [{ lineId, qty: 10 }] },
+      crypto.randomUUID(),
+    )
+    expect(received.statusCode, received.body).toBe(200)
+    const receiptLines = await rows<{ id: string; account_code: string; credit: string }>(sql`
+      select l.id, l.account_code, l.credit_halalas as credit
+        from journal_lines l join journal_entries e on e.id = l.journal_entry_id
+       where e.source = 'goods_receipt' and e.ref = ${po.code} and e.deleted_at is null and l.credit_halalas > 0`)
+    expect(receiptLines.map((l) => [l.account_code, Number(l.credit)])).toEqual([['2011', 30_000]])
+
+    /* The override moves before the bill and its payment. */
+    const second = await call('PATCH', `/partners/${partnerId}`, owner, { payableAccountId: atPayment })
+    expect(second.statusCode, second.body).toBe(200)
+
+    const billDate = today()
+    const created = await call(
+      'POST',
+      '/accounting/supplier-bills',
+      accountant,
+      {
+        supplierId,
+        supplierBillNumber: `OV-${Date.now()}`,
+        billDate,
+        dueDate: billDate,
+        purchaseOrderId: po._id,
+        netHalalas: 30_000,
+        vatHalalas: 0,
+        expenseAccountCode: '6000',
+      },
+      crypto.randomUUID(),
+    )
+    expect(created.statusCode, created.body).toBe(201)
+    const billId = (created.json() as { _id: string })._id
+    const posted = await call('POST', `/accounting/supplier-bills/${billId}/post`, owner, {}, crypto.randomUUID())
+    expect(posted.statusCode, posted.body).toBe(200)
+    expect((posted.json() as { accrualClearedHalalas: number }).accrualClearedHalalas).toBe(30_000)
+    /* Fully accrued and no VAT: the bill credits no payable of its own. */
+    const billPayables = await rows<{ n: number }>(sql`
+      select count(*)::int as n
+        from journal_lines l join journal_entries e on e.id = l.journal_entry_id
+       where e.source = 'supplier_bill' and e.source_id = ${billId} and e.deleted_at is null and l.credit_halalas > 0`)
+    expect(Number(billPayables[0]?.n ?? 0)).toBe(0)
+
+    const paid = await call(
+      'POST',
+      `/accounting/supplier-bills/${billId}/payments`,
+      accountant,
+      { amountHalalas: 30_000, method: 'Bank transfer' },
+      crypto.randomUUID(),
+    )
+    expect(paid.statusCode, paid.body).toBe(201)
+    const [paymentRow] = await rows<{ id: string }>(
+      sql`select id from supplier_bill_payments where supplier_bill_id = ${billId} order by created_at desc limit 1`,
+    )
+    const payment = await entryOf('supplier_bill_payment', paymentRow!.id)
+    expect(payment.lines.find((l) => l.debit === 30_000)?.account_code).toBe('2011')
+    expect(payment.lines.some((l) => l.account_code === '2012')).toBe(false)
+    /* The receipt's accrued payable is settled, not left open. */
+    const [state] = await rows<{ residual: string }>(sql`
+      select amount_residual_halalas as residual from journal_line_reconcile_state
+       where journal_line_id = ${receiptLines[0]!.id}`)
+    expect(Number(state?.residual)).toBe(0)
   })
 })

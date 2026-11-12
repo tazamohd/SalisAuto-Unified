@@ -15,7 +15,7 @@
  *  still unmapped refuses the posting with a message naming it — there is no
  *  fallback to a literal code.
  */
-import { and, asc, eq, gt, inArray, isNull } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, isNull, sql } from 'drizzle-orm'
 import {
   ACCOUNT_ROLES,
   accountRoleSettingKey,
@@ -34,9 +34,12 @@ import {
   chartOfAccounts,
   companyAccountingSettings,
   journalEntries,
+  journalLineReconcileState,
   journalLines,
   partners,
   paymentTerms,
+  purchaseOrders,
+  supplierBills,
 } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
@@ -436,8 +439,11 @@ export async function supplierDocumentPosting(
 }
 
 /** The payable a payment of a vendor bill debits: the account the bill's own
- *  entry credited, else (a bill its goods receipts already accrued, which
- *  posted no payable line of its own) the vendor's payable today. */
+ *  entry credited, else — a bill on a purchase order its goods receipts
+ *  already accrued, which posted no payable line of its own — the account
+ *  those receipts' entries credited, so the payment clears the accrual the
+ *  receipt opened even when the vendor's payable override changed since.
+ *  Only when neither exists, the vendor's payable today. */
 export async function documentPayable(
   tx: Tx,
   orgId: string,
@@ -447,6 +453,66 @@ export async function documentPayable(
 ): Promise<ReturnType<typeof payableTarget>> {
   return (
     (await settledAccountOf(tx, orgId, 'payable', source, sourceId)) ??
+    (source === 'supplier_bill' ? await receiptAccruedPayableOf(tx, orgId, sourceId) : null) ??
     payableTarget(await partnerFor(tx, { orgId, supplierId }))
   )
+}
+
+/** The payable the goods receipts of a bill's purchase order credited
+ *  (`source = 'goods_receipt'`, `ref` = the order's code, as
+ *  `routes/procurement.ts` posts them and `matchBillPayment` finds them):
+ *  the oldest receipt payable line still open, else the oldest one. `null`
+ *  for a bill with no order, no cleared accrual, or no receipt entry. */
+async function receiptAccruedPayableOf(
+  tx: Tx,
+  orgId: string,
+  billId: string,
+): Promise<{ accountId: string } | null> {
+  const [bill] = await tx
+    .select({ code: purchaseOrders.code, cleared: supplierBills.accrualClearedHalalas })
+    .from(supplierBills)
+    .innerJoin(
+      purchaseOrders,
+      and(eq(purchaseOrders.orgId, supplierBills.orgId), eq(purchaseOrders.id, supplierBills.purchaseOrderId)),
+    )
+    .where(and(eq(supplierBills.orgId, orgId), eq(supplierBills.id, billId)))
+    .limit(1)
+  if (!bill || bill.cleared <= 0) return null
+  const [line] = await tx
+    .select({ accountId: journalLines.accountId })
+    .from(journalLines)
+    .innerJoin(
+      journalEntries,
+      and(eq(journalEntries.orgId, journalLines.orgId), eq(journalEntries.id, journalLines.journalEntryId)),
+    )
+    .innerJoin(
+      chartOfAccounts,
+      and(eq(chartOfAccounts.orgId, journalLines.orgId), eq(chartOfAccounts.id, journalLines.accountId)),
+    )
+    .leftJoin(
+      journalLineReconcileState,
+      and(
+        eq(journalLineReconcileState.orgId, journalLines.orgId),
+        eq(journalLineReconcileState.journalLineId, journalLines.id),
+      ),
+    )
+    .where(
+      and(
+        eq(journalEntries.orgId, orgId),
+        eq(journalEntries.source, 'goods_receipt'),
+        eq(journalEntries.ref, bill.code),
+        isNull(journalEntries.deletedAt),
+        eq(chartOfAccounts.accountType, 'liability_payable'),
+        gt(journalLines.creditHalalas, 0),
+      ),
+    )
+    .orderBy(
+      /* Open lines (no state row yet counts as open) before settled ones. */
+      sql`case when coalesce(${journalLineReconcileState.amountResidualHalalas}, -1) <> 0 then 0 else 1 end`,
+      asc(journalEntries.entryDate),
+      asc(journalEntries.id),
+      asc(journalLines.sort),
+    )
+    .limit(1)
+  return line ? { accountId: line.accountId } : null
 }
