@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 54 screens, 247 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 247 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -478,6 +478,8 @@ stateDiagram-v2
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
+| D-Notification-Settings | `/notification-settings` | app | **mock** | yes | yes | yes | verified | yes |
+| D-System-Status | `/system-status` | app | **mock** | yes | yes | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
 | F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
@@ -509,7 +511,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **7 of 54 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **9 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **9 of 247 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

@@ -7,7 +7,7 @@ import { DatePill } from '@/components/ui/DatePill'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { financeReports, isLive, payablesApi } from '@/data/repository'
@@ -283,7 +283,11 @@ function BankCard() {
       {state ??
         (all.data && open.data ? (
           all.data.page.total === 0 ? (
-            <Notice>{t('No bank statement lines have been imported yet.')}</Notice>
+            <EmptyState
+              icon="Landmark"
+              title="No bank statements yet"
+              description="No bank statement lines have been imported yet."
+            />
           ) : (
             <>
               <Row label={t('Statement lines')}>

@@ -5,9 +5,11 @@ import { setViewportWidth } from '@/test-setup'
 
 /** The insurance workspace on a live build.
  *
- *  The accessors are mocked to return data and to observe the lifecycle calls,
- *  so the list, the claim lifecycle and its refusal mapping are all proven
- *  without a server. The fixture path — accessors null, an honest "connect the
+ *  The accessors are mocked to return data, so the claims list (the Claims
+ *  board), its stage filter, the role gate and the browse tabs are proven
+ *  without a server. The claim's lifecycle moved with the drawer to its own
+ *  screen and is proven in `claim-detail.test.tsx`; filing moved with the
+ *  modal and is proven in `claim-submit.test.tsx`. The fixture path — accessors null, an honest "connect the
  *  API" state and no reachable action — is its sibling file.
  */
 
@@ -165,311 +167,54 @@ afterEach(() => {
 })
 
 describe('the claims list', () => {
-  it('lists the claim with its number, policy, vehicle and claimed amount', () => {
+  it('lists the claim with its number, holder, insurer, vehicle and value', () => {
     renderScreen(InsuranceClaims, { role: 'accountant' })
-    expect(screen.getByText('CLM-2026-0007')).toBeInTheDocument()
-    expect(screen.getByText('POL-2026-0003')).toBeInTheDocument()
-    expect(screen.getByText('Toyota Camry 2022 · RUH 4821')).toBeInTheDocument()
-    expect(screen.getByText('15,000.00 SAR')).toBeInTheDocument()
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('CLM-2026-0007')).toBeInTheDocument()
+    // The holder and the insurer come from the claim's policy, not the claim.
+    expect(within(table).getByText('Ahmed Al-Rashid')).toBeInTheDocument()
+    expect(within(table).getByText('Tawuniya')).toBeInTheDocument()
+    expect(within(table).getByText('Toyota Camry 2022 · RUH 4821')).toBeInTheDocument()
+    expect(within(table).getByText('15,000.00 SAR')).toBeInTheDocument()
   })
 
-  it('filters the list by status', () => {
+  it('links each claim to its own page', () => {
     renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('radio', { name: 'paid' }))
+    expect(screen.getByRole('link', { name: 'CLM-2026-0007' })).toHaveAttribute(
+      'href',
+      '/claims/detail?id=01CLAIM0001',
+    )
+  })
+
+  it('counts the open claims and their value on the first tile', () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    const tile = screen.getByRole('group', { name: /Open claims/ })
+    expect(within(tile).getByText('1')).toBeInTheDocument()
+    expect(within(tile).getByText('15,000.00 SAR')).toBeInTheDocument()
+  })
+
+  it('filters the list by stage from the stage rail', () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('button', { name: /paid$/ }))
     expect(screen.queryByText('CLM-2026-0007')).not.toBeInTheDocument()
     expect(screen.getByText('No claims match this status.')).toBeInTheDocument()
   })
-})
 
-describe('the claim lifecycle', () => {
-  it('shows the server’s case answers when the detail opens', async () => {
+  it('hides paid claims under Open and shows them under All', () => {
+    rows.insuranceClaims = [submittedClaim({ status: 'paid', amountApprovedHalalas: 1_400_000 })]
     renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(await screen.findByText('Case')).toBeInTheDocument()
-    expect(
-      screen.getByText('Rear bumper collision in a car park. (collision, shared fault).'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('Who acts next:')).toBeInTheDocument()
-    expect(screen.getByText('Insurer — coverage and liability review.')).toBeInTheDocument()
-    expect(screen.getByText('Coverage decision on the claim.')).toBeInTheDocument()
-    expect(screen.getByText('claim submitted')).toBeInTheDocument()
-    await waitFor(() =>
-      expect(claimsApi.caseSummary).toHaveBeenCalledWith('01CLAIM0001'),
-    )
-  })
-
-  it('approves a claim for an amount not exceeding the claimed figure', async () => {
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-
-    const amount = screen.getByLabelText('Approved amount (SAR)') as HTMLInputElement
-    expect(amount.value).toBe('15,000.00')
-    fireEvent.change(amount, { target: { value: '12,000.00' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
-
-    // The wrapper posts the approved figure as the action body; the underlying
-    // accessor (this mock) receives it wrapped.
-    await waitFor(() =>
-      expect(claimsApi.approve).toHaveBeenCalledWith('01CLAIM0001', {
-        approvedAmountHalalas: 1_200_000,
-      }),
-    )
-  })
-
-  it('refuses an approved amount above the claim without calling the server', () => {
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    fireEvent.change(screen.getByLabelText('Approved amount (SAR)'), {
-      target: { value: '20,000.00' },
-    })
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled()
-    expect(screen.getByText('Enter an amount between 0 and the claimed figure.')).toBeInTheDocument()
-    expect(claimsApi.approve).not.toHaveBeenCalled()
-  })
-
-  it('requires a reason to reject, then posts it', async () => {
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('Rejection reason'), {
-      target: { value: 'Damage predates the policy.' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
-
-    await waitFor(() =>
-      expect(claimsApi.reject).toHaveBeenCalledWith('01CLAIM0001', 'Damage predates the policy.'),
-    )
-  })
-
-  it('pays an approved claim', async () => {
-    rows.insuranceClaims = [
-      submittedClaim({ status: 'approved', amountApprovedHalalas: 1_400_000, approvedBy: 'Omar Manager' }),
-    ]
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Pay claim' }))
-    await waitFor(() => expect(claimsApi.pay).toHaveBeenCalledWith('01CLAIM0001'))
-  })
-
-  it('maps a segregation-of-duties refusal to the server’s own words', async () => {
-    claimsApi.approve.mockRejectedValue(
-      new RepositoryError(
-        'rule_violated',
-        'A claim you submitted must be approved by a different approver.',
-      ),
-    )
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
-
-    expect(
-      await screen.findByText('A claim you submitted must be approved by a different approver.'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('Segregation of duties')).toBeInTheDocument()
-  })
-})
-
-describe('NS7 case-layer actions', () => {
-  it('authorizes a repair on an approved claim with the ceiling in halalas', async () => {
-    rows.insuranceClaims = [
-      submittedClaim({ status: 'approved', amountApprovedHalalas: 1_400_000 }),
-    ]
-    claimsApi.caseSummary.mockResolvedValue({
-      _id: '01CLAIM0001',
-      whatHappened: 'Rear bumper collision.',
-      coverageSummary: 'Claim status: approved. Coverage: covered.',
-      whoActsNext: 'Workshop — proceed under the repair authorization.',
-      missingItems: [],
-      nextUpdateDue: null,
-      verifiedContributionHalalas: 0,
-      closureRequirements: ['Repair authorization and workshop completion.'],
-      incidentType: 'collision',
-      liabilityStatus: 'confirmed',
-      coverageStatus: 'covered',
-      incident: null,
-      parties: [],
-      repairAuthorizations: [],
-      supplements: [],
-      timeline: [],
-    })
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(await screen.findByLabelText('Authorized amount (SAR)')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Authorized amount (SAR)'), {
-      target: { value: '9,000.00' },
-    })
-    fireEvent.change(screen.getByLabelText('Scope'), {
-      target: { value: 'Rear bumper replacement' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Authorize repair' }))
-
-    await waitFor(() =>
-      expect(claimsApi.authorize).toHaveBeenCalledWith('01CLAIM0001', {
-        claimId: '01CLAIM0001',
-        authorizedHalalas: 900_000,
-        scopeSummary: 'Rear bumper replacement',
-        authorizedRepairer: undefined,
-        notes: undefined,
-      }),
-    )
-  })
-
-  it('does not show the authorize form on a submitted claim', () => {
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    expect(screen.queryByLabelText('Authorized amount (SAR)')).not.toBeInTheDocument()
-  })
-
-  it('requests a supplement on an open claim with the amount in halalas', async () => {
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(await screen.findByLabelText('Supplement amount (SAR)')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Supplement amount (SAR)'), {
-      target: { value: '1,500.00' },
-    })
-    fireEvent.change(screen.getByLabelText('Description'), {
-      target: { value: 'Additional parts for the bumper' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Request supplement' }))
-
-    await waitFor(() =>
-      expect(claimsApi.requestSupplement).toHaveBeenCalledWith('01CLAIM0001', {
-        claimId: '01CLAIM0001',
-        description: 'Additional parts for the bumper',
-        amountHalalas: 150_000,
-        authorizationId: undefined,
-      }),
-    )
-  })
-
-  it('responds to a pending supplement as the insurer', async () => {
-    claimsApi.caseSummary.mockResolvedValue({
-      _id: '01CLAIM0001',
-      whatHappened: 'Rear bumper collision.',
-      coverageSummary: 'Claim status: approved. Coverage: covered.',
-      whoActsNext: 'Insurer — respond to the pending supplement(s).',
-      missingItems: [],
-      nextUpdateDue: null,
-      verifiedContributionHalalas: 0,
-      closureRequirements: [],
-      incidentType: 'collision',
-      liabilityStatus: 'confirmed',
-      coverageStatus: 'covered',
-      incident: null,
-      parties: [],
-      repairAuthorizations: [],
-      supplements: [
-        {
-          _id: '01SUPP1',
-          supplementNumber: 'INS-SUP-0001',
-          description: 'Additional parts',
-          amountHalalas: 150_000,
-          status: 'submitted',
-          insurerResponse: null,
-        },
-      ],
-      timeline: [],
-    })
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(await screen.findByText('INS-SUP-0001')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Respond' }))
-
-    await waitFor(() =>
-      expect(claimsApi.respondToSupplement).toHaveBeenCalledWith('01SUPP1', {
-        insurerResponse: 'approved',
-        responseNotes: undefined,
-        approvedAmountHalalas: undefined,
-      }),
-    )
-  })
-})
-
-describe('filing a claim', () => {
-  it('submits against a chosen policy with the claimed amount in halalas', async () => {
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'New claim' }))
-
-    fireEvent.change(screen.getByLabelText('Policy'), { target: { value: '01POLICY' } })
-    fireEvent.change(screen.getByLabelText('Amount claimed (SAR)'), { target: { value: '8,500' } })
-    fireEvent.change(screen.getByLabelText('Incident date'), { target: { value: '2026-08-10' } })
-    fireEvent.change(screen.getByLabelText('Description'), {
-      target: { value: 'Windscreen crack' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'File claim' }))
-
-    await waitFor(() =>
-      expect(claimsApi.submit).toHaveBeenCalledWith(
-        expect.objectContaining({
-          policyId: '01POLICY',
-          amountClaimedHalalas: 850_000,
-          incidentDate: '2026-08-10',
-          description: 'Windscreen crack',
-        }),
-        undefined,
-      ),
-    )
-  })
-
-  it('links a recorded incident and carries its NS7 case fields into the submit', async () => {
-    rows.insuranceIncidents = [
-      {
-        _id: '01INC1',
-        incidentNumber: 'INS-INC-0001',
-        occurredAt: '2026-08-01T10:00:00.000Z',
-        location: 'Car park B',
-        city: 'Riyadh',
-        description: 'Rear bumper collision.',
-        incidentType: 'collision',
-        faultStatus: 'shared',
-        reportSource: 'manual',
-        reportReference: 'NJM-99',
-        reportDate: '2026-08-01',
-        customerId: null,
-      },
-    ]
-    renderScreen(InsuranceClaims, { role: 'accountant' })
-    fireEvent.click(screen.getByRole('button', { name: 'New claim' }))
-
-    fireEvent.change(screen.getByLabelText('Policy'), { target: { value: '01POLICY' } })
-    fireEvent.change(screen.getByLabelText('Incident (optional)'), { target: { value: '01INC1' } })
-
-    // Choosing the incident fills the date and description from the record.
-    expect((screen.getByLabelText('Incident date') as HTMLInputElement).value).toBe('2026-08-01')
-    expect((screen.getByLabelText('Description') as HTMLTextAreaElement).value).toBe(
-      'Rear bumper collision.',
-    )
-    // The select option and the "Filing against" note both name the incident.
-    expect(screen.getAllByText(/INS-INC-0001/).length).toBeGreaterThan(0)
-
-    fireEvent.change(screen.getByLabelText('Amount claimed (SAR)'), { target: { value: '15,000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'File claim' }))
-
-    await waitFor(() =>
-      expect(claimsApi.submit).toHaveBeenCalledWith(
-        expect.objectContaining({
-          policyId: '01POLICY',
-          amountClaimedHalalas: 1_500_000,
-          incidentDate: '2026-08-01',
-          description: 'Rear bumper collision.',
-          incidentId: '01INC1',
-          incidentType: 'collision',
-          faultStatus: 'shared',
-          reportSource: 'manual',
-          reportReference: 'NJM-99',
-        }),
-        undefined,
-      ),
-    )
+    expect(screen.queryByText('CLM-2026-0007')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'All (1)' }))
+    expect(screen.getByText('CLM-2026-0007')).toBeInTheDocument()
   })
 })
 
 describe('the role gate is UX, honestly surfaced', () => {
+  it('opens the new-claim screen for a role that may file', () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    expect(screen.getByRole('button', { name: 'New claim' })).toBeEnabled()
+  })
+
   it('disables filing for a role without the accounting create grant', () => {
     // `advisor` holds no accounting grant, so the create button is off and says why.
     renderScreen(InsuranceClaims, { role: 'advisor' })

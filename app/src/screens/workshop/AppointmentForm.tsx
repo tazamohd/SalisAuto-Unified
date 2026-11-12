@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { Card } from '@/components/ui/Card'
+import { MobileActionBar } from '@/components/shell/MobileShell'
 import {
   Field,
   Form,
@@ -35,6 +37,7 @@ import {
 } from './VehicleFields'
 import { VinAutofill } from './VinAutofill'
 import { AppointmentSeriesPanel } from './AppointmentSeriesPanel'
+import { BookingSlots } from './BookingSlots'
 
 type Appointment = AppointmentRow
 
@@ -201,12 +204,24 @@ function guessJobService(serviceLabel: string): string {
   return 'maintenance'
 }
 
+/** What a booking made on the page reports back, for its confirmation. */
+export interface BookedSummary {
+  customerName: string
+  scheduledDate: string
+  timeLabel: string
+  bay: string
+}
+
 export function AppointmentForm({
   open,
   onClose,
   defaultDate,
   existingRecord,
   prefill,
+  layout = 'modal',
+  compact = false,
+  onBooked,
+  notice,
 }: {
   open: boolean
   onClose: () => void
@@ -215,6 +230,17 @@ export function AppointmentForm({
   /** A new booking started from a customer's or a vehicle's profile opens
    *  with who and which car already filled in. Ignored when editing. */
   prefill?: { customerName?: string; customerId?: string; plate?: string }
+  /** `page` is the booking page (BookAppointment.dc.html): the same form,
+   *  laid out as numbered sections beside a summary, with the day strip and
+   *  the time grid in place of the date and time inputs. New bookings only —
+   *  an edit stays the modal over the schedule. */
+  layout?: 'modal' | 'page'
+  /** `page` only: the phone composition — one scroller over an action bar. */
+  compact?: boolean
+  /** `page` only: called with what was booked, in place of `onClose`. */
+  onBooked?: (booking: BookedSummary) => void
+  /** `page` only: shown above the first section — the page's own notice. */
+  notice?: ReactNode
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -387,7 +413,16 @@ export function AppointmentForm({
         })
       }
       form.reset()
-      onClose()
+      if (layout === 'page') {
+        onBooked?.({
+          customerName: values.customerName,
+          scheduledDate: values.scheduledDate,
+          timeLabel: values.timeLabel,
+          bay: values.bay,
+        })
+      } else {
+        onClose()
+      }
     },
   })
 
@@ -463,6 +498,131 @@ export function AppointmentForm({
 
   const busy = form.pending || remove.isPending || opening
 
+  // ── The field groups, shared by the modal and the booking page ─────────────
+  const customerFields = (
+    <>
+      <Field
+        name="customerName"
+        label="Customer"
+        kind="combobox"
+        required
+        placeholder={t('Ahmed Al-Rashid')}
+        options={customers.map((customer) => ({
+          value: rowId(customer) ?? customer.name,
+          label: customer.name,
+          hint: customer.phone,
+        }))}
+        onSearch={setCustomerTerm}
+        searching={customersSearching}
+        onPick={(option) =>
+          setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
+        <VinAutofill />
+      </div>
+      <VehicleFields />
+    </>
+  )
+
+  /* The garage's own list when it has one. A garage that has not set one up
+   * yet — every newly registered one, since registration creates no services
+   * and the collection is read-only — would face a required select with
+   * nothing in it, so there the field takes typing, the way the bay does. */
+  const serviceField = (
+    <Field
+      name="serviceLabel"
+      label="Service"
+      kind={serviceOptions.length > 0 || services.isLoading ? 'select' : 'combobox'}
+      required
+      options={serviceOptions}
+      placeholder="Select service"
+      hint={
+        serviceOptions.length === 0 && !services.isLoading
+          ? 'This garage has no services listed yet — type the service.'
+          : undefined
+      }
+    />
+  )
+
+  const bayAndDuration = (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Field
+        name="bay"
+        label="Bay"
+        kind="combobox"
+        required
+        options={bayOptions}
+        placeholder={bayOptions[0]?.label ?? 'Bay 1'}
+        hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
+      />
+      <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
+    </div>
+  )
+
+  const technicianField = (
+    <Field
+      name="technicianId"
+      label="Technician"
+      kind="select"
+      options={technicianOptions}
+      placeholder="Unassigned"
+      hint={technicianOptions.length === 0 && !technicians.isLoading ? 'No technicians on the roster yet.' : undefined}
+    />
+  )
+
+  /* The booking that repeats (MM-10). Only offered where the server can
+   * actually book a series: a fixture board has no series behind it, and a
+   * repeat control that quietly did nothing would be worse than no repeat
+   * control at all. */
+  const repeatSection =
+    !editing && isLive && appointmentsApi !== null ? (
+      <section aria-labelledby="repeat-booking-heading" className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <Icon name="RefreshCw" size={16} className="text-salis-blue" />
+          <h3 id="repeat-booking-heading" className="m-0 font-display text-sm font-bold text-heading">
+            <Bilingual inline en="Repeat This Booking" />
+          </h3>
+        </div>
+        <p className="text-xs text-muted">
+          {t(
+            'The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.',
+          )}
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field name="repeat" label="Repeat" kind="select" options={REPEAT_OPTIONS} />
+          <Field name="repeatUntil" label="Repeat Until" kind="date" />
+        </div>
+        <Field
+          name="onConflict"
+          label="When A Date Clashes"
+          kind="select"
+          options={CONFLICT_OPTIONS}
+          hint={t('Skipping books the dates it can and reports the rest. Refusing books none of them.')}
+        />
+      </section>
+    ) : null
+
+  if (layout === 'page') {
+    return (
+      <BookingPageLayout
+        form={form}
+        compact={compact}
+        notice={notice}
+        technicianLabel={technicianOptions.find((option) => option.value === form.values.technicianId)?.label}
+        sections={[
+          { title: 'Customer & vehicle', body: customerFields },
+          { title: 'Service', body: <>{serviceField}{technicianField}</> },
+          { title: 'Day & time', body: <>{bayAndDuration}<BookingSlots /></> },
+        ]}
+        extra={repeatSection}
+      />
+    )
+  }
+
+
   return (
     <Modal
       open={open}
@@ -509,104 +669,16 @@ export function AppointmentForm({
       <Form form={form}>
         <FormErrorSummary />
 
-        <Field
-          name="customerName"
-          label="Customer"
-          kind="combobox"
-          required
-          placeholder={t('Ahmed Al-Rashid')}
-          options={customers.map((customer) => ({
-            value: rowId(customer) ?? customer.name,
-            label: customer.name,
-            hint: customer.phone,
-          }))}
-          onSearch={setCustomerTerm}
-          searching={customersSearching}
-          onPick={(option) =>
-            setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
-          }
-        />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
-          <VinAutofill />
-        </div>
-        <VehicleFields />
-
-        {/* The garage's own list when it has one. A garage that has not set
-            one up yet — every newly registered one, since registration
-            creates no services and the collection is read-only — would face
-            a required select with nothing in it, so there the field takes
-            typing, the way the bay does. */}
-        <Field
-          name="serviceLabel"
-          label="Service"
-          kind={serviceOptions.length > 0 || services.isLoading ? 'select' : 'combobox'}
-          required
-          options={serviceOptions}
-          placeholder="Select service"
-          hint={
-            serviceOptions.length === 0 && !services.isLoading
-              ? 'This garage has no services listed yet — type the service.'
-              : undefined
-          }
-        />
+        {customerFields}
+        {serviceField}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field name="scheduledDate" label="Date" kind="date" required />
           <Field name="timeLabel" label="Time" kind="select" required options={timeOptions} placeholder="Select time" />
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field
-            name="bay"
-            label="Bay"
-            kind="combobox"
-            required
-            options={bayOptions}
-            placeholder={bayOptions[0]?.label ?? 'Bay 1'}
-            hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
-          />
-          <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
-        </div>
-        <Field
-          name="technicianId"
-          label="Technician"
-          kind="select"
-          options={technicianOptions}
-          placeholder="Unassigned"
-          hint={technicianOptions.length === 0 && !technicians.isLoading ? 'No technicians on the roster yet.' : undefined}
-        />
-
-        {/* The booking that repeats (MM-10). Only offered where the server can
-            actually book a series: a fixture board has no series behind it,
-            and a repeat control that quietly did nothing would be worse than
-            no repeat control at all. */}
-        {!editing && isLive && appointmentsApi !== null ? (
-          <section aria-labelledby="repeat-booking-heading" className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Icon name="RefreshCw" size={16} className="text-salis-blue" />
-              <h3 id="repeat-booking-heading" className="m-0 font-display text-sm font-bold text-heading">
-                <Bilingual inline en="Repeat This Booking" />
-              </h3>
-            </div>
-            <p className="text-xs text-muted">
-              {t(
-                'The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.',
-              )}
-            </p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field name="repeat" label="Repeat" kind="select" options={REPEAT_OPTIONS} />
-              <Field name="repeatUntil" label="Repeat Until" kind="date" />
-            </div>
-            <Field
-              name="onConflict"
-              label="When A Date Clashes"
-              kind="select"
-              options={CONFLICT_OPTIONS}
-              hint={t('Skipping books the dates it can and reports the rest. Refusing books none of them.')}
-            />
-          </section>
-        ) : null}
+        {bayAndDuration}
+        {technicianField}
+        {repeatSection}
 
         <button type="submit" className="sr-only" tabIndex={-1}>
           {t(editing ? 'Save Changes' : 'Book Appointment')}
@@ -682,5 +754,139 @@ export function AppointmentForm({
         </section>
       ) : null}
     </Modal>
+  )
+}
+
+/** The booking page's frame (BookAppointment.dc.html): numbered sections
+ *  beside a summary with the one confirm action. On a phone the sections are
+ *  one scroller and the summary line and confirm sit in the action bar under
+ *  it, inside the same `<form>` so Enter and the button submit alike.
+ *
+ *  The confirm stays enabled: pressing it with something missing runs the
+ *  same validation as the modal and focuses the first gap, and the line under
+ *  it says what is still missing before then, as the board's does. */
+function BookingPageLayout({
+  form,
+  compact,
+  notice,
+  technicianLabel,
+  sections,
+  extra,
+}: {
+  form: ReturnType<typeof useZodForm<AppointmentFormValues, AppointmentFormOutput>>
+  compact: boolean
+  notice?: ReactNode
+  technicianLabel?: string
+  sections: readonly { title: string; body: ReactNode }[]
+  extra: ReactNode
+}) {
+  const { t, tPair } = usePreferences()
+  const whyId = useId()
+  const values = form.values
+  const missing = !values.serviceLabel
+    ? 'Pick a service'
+    : !values.bay
+      ? 'Pick a bay'
+      : !values.scheduledDate || !values.timeLabel
+        ? 'Pick a free time'
+        : null
+  const when =
+    values.scheduledDate && values.timeLabel ? (
+      <span dir="ltr" className="font-mono">
+        {values.scheduledDate} · {values.timeLabel}
+      </span>
+    ) : (
+      t('No time yet')
+    )
+  const confirm = (
+    <Button
+      type="submit"
+      size="lg"
+      className="w-full"
+      loading={form.pending}
+      aria-describedby={missing ? whyId : undefined}
+    >
+      <Icon name="CalendarCheck" size={18} />
+      {t('Confirm booking')}
+    </Button>
+  )
+  const why = missing ? (
+    <span id={whyId} className="text-xs text-muted">
+      {t(missing)}
+    </span>
+  ) : null
+
+  const body = sections.map((section, index) => {
+    const pair = tPair(section.title)
+    return (
+      <section key={section.title} className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5">
+        <h2 className="m-0 font-display text-base font-bold text-heading">
+          <span dir="ltr">{index + 1}</span> · {pair.primary}
+          {pair.secondary ? <span className="font-ui text-sm font-normal text-muted"> · {pair.secondary}</span> : null}
+        </h2>
+        {section.body}
+      </section>
+    )
+  })
+
+  if (compact) {
+    return (
+      <Form form={form} className="flex min-h-0 flex-1 flex-col gap-0">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          <FormErrorSummary />
+          {notice}
+          {body}
+          {extra}
+        </div>
+        <MobileActionBar
+          primary={
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-semibold text-heading">{when}</span>
+              {confirm}
+              {why}
+            </div>
+          }
+        />
+      </Form>
+    )
+  }
+
+  return (
+    <Form form={form}>
+      <div className="flex flex-wrap items-start gap-5">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+          {notice}
+          {body}
+          {extra}
+        </div>
+        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4" aria-label={t('Summary')}>
+          <Card className="flex flex-col gap-3 p-5">
+            <h2 className="m-0 font-display text-base font-bold text-heading">{t('Summary')}</h2>
+            <SummaryRow label="When">{when}</SummaryRow>
+            <SummaryRow label="Duration">
+              <span dir="ltr" className="font-mono">
+                {values.durationMins ? `${values.durationMins} min` : '—'}
+              </span>
+            </SummaryRow>
+            <SummaryRow label="Bay & technician">
+              {[values.bay || null, technicianLabel ?? null].filter(Boolean).join(' · ') || '—'}
+            </SummaryRow>
+            <FormErrorSummary />
+            {confirm}
+            {why}
+          </Card>
+        </aside>
+      </div>
+    </Form>
+  )
+}
+
+function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = usePreferences()
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-0 border-b border-solid border-border pb-2 text-[13px]">
+      <span className="text-muted">{t(label)}</span>
+      <span className="text-end font-semibold text-heading">{children}</span>
+    </div>
   )
 }

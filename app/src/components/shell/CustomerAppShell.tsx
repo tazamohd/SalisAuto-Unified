@@ -15,11 +15,16 @@ import { DemoBadge } from './DemoBadge'
  *  centres rather than stretching, which is what the design's
  *  `max-width:430px;margin:0 auto` does. */
 
+/* The four tabs the workshop-flow customer boards draw (`CustomerHome.dc.html`
+ * and its siblings): Home, Bookings, Invoices, Account. Invoices is the orders
+ * screen, where the customer's invoices and their payment live
+ * (`CustomerPay.dc.html`). The garage has no tab on those boards; Home links
+ * to it, and the account list below still reaches every other screen. */
 const TABS = [
   { to: '/customer-app/home', label: 'Home', icon: 'Home', end: true },
-  { to: '/customer-app/garage', label: 'Garage', icon: 'Car' },
   { to: '/customer-app/appointments', label: 'Bookings', icon: 'Calendar' },
-  { to: '/customer-app/profile', label: 'More', icon: 'Menu' },
+  { to: '/customer-app/orders', label: 'Invoices', icon: 'Receipt' },
+  { to: '/customer-app/profile', label: 'Account', icon: 'User' },
 ] as const
 
 export function CustomerAppShell({ children }: { children: ReactNode }) {
