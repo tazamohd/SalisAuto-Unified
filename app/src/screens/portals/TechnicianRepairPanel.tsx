@@ -3,13 +3,17 @@ import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
+import { Loading } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { jobTimerApi, RepositoryError } from '@/data/repository'
-import { queryKeys } from '@/data/useCollection'
+import { queryKeys, useCollection } from '@/data/useCollection'
+import type { InspectionFindingReviewStatus } from '@/data/repository/rows-inspection'
+import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -34,6 +38,15 @@ import type { JobRow } from '@/screens/workshop/stages'
  *  - **Parts** — the parts-request screen.
  *  - **Something new found** — recorded as a finding and the card sent back
  *    to the estimate, so the customer approves the extra work first.
+ *
+ *  - **The findings on the card** — each with where it stands in the GL-06
+ *    review (supervisor, then customer), beside the work on a wide screen.
+ *
+ *  Laid out as the workshop-floor tablet's job screen (`TechJob.dc.html`):
+ *  approved lines as 64 px checkbox rows with the hand-over beneath them, the
+ *  findings in the column beside. What the artboard shows and the work-lines
+ *  read does not carry — a per-line part status, the customer-declined line
+ *  drawn locked, a photo on a finding — is left out rather than simulated.
  *
  *  "Mark repair complete" says what it is waiting for. The server's gate
  *  (D-216) is the rule; the list here only spares a refused request. */
@@ -97,107 +110,180 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
   if (timerHere) blockers.push(t('Stop the timer on this job first'))
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <Card className="flex flex-col gap-2.5 p-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="m-0 flex items-center gap-1.5 text-sm font-bold text-heading">
-            <Icon name="ListChecks" size={14} className="text-salis-blue" />
+    <div className="flex flex-wrap items-start gap-6">
+      <section aria-label={t('Approved work')} className="flex min-w-0 flex-[999_1_560px] flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="m-0 flex items-center gap-2 font-display text-xl font-bold text-heading">
+            <Icon name="ListChecks" size={20} className="text-salis-blue" />
             {t('Approved work')}
+            <span className="text-sm font-normal text-muted">· {APPROVED_EN}</span>
           </h2>
           {rows.length > 0 ? (
-            <span className="text-xs text-muted">
-              {rows.length - remaining} / {rows.length} {t('done')}
+            <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
+              {rows.length - remaining} / {rows.length}
             </span>
           ) : null}
         </div>
         {lines.isLoading ? (
-          <p className="m-0 text-xs text-muted">{t('Loading...')}</p>
+          <p className="m-0 text-sm text-muted">{t('Loading...')}</p>
         ) : lines.isError ? (
-          <p className="m-0 text-xs text-muted">{lines.error.message}</p>
+          <p className="m-0 text-sm text-muted">{lines.error.message}</p>
         ) : rows.length === 0 ? (
-          <p className="m-0 text-xs text-muted">{t('No approved lines on this job card.')}</p>
+          <p className="m-0 rounded-xl border border-dashed border-border p-4 text-sm text-muted">
+            {t('No approved lines on this job card.')}
+          </p>
         ) : (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {rows.map((row) => (
               <li key={row.lineId}>
-                <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2">
+                {/* A 64 px row the whole of which ticks the line (MASTER §11). */}
+                <label
+                  className={cn(
+                    'flex min-h-16 cursor-pointer items-center gap-4 rounded-xl border px-4 py-3',
+                    row.done ? 'border-blue-tint-border bg-blue-tint' : 'border-border bg-card',
+                  )}
+                >
                   <input
                     type="checkbox"
-                    className="h-5 w-5 accent-salis-blue"
+                    className="size-7 shrink-0 accent-salis-blue"
                     checked={row.done}
                     disabled={!mayEdit || toggle.isPending}
                     onChange={(e) => toggle.mutate({ lineId: row.lineId, done: e.target.checked })}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-semibold text-heading">
+                    <span className="block text-base font-semibold text-heading">
                       {rtl && row.descriptionAr ? row.descriptionAr : row.description}
                     </span>
-                    <span className="text-[11px] text-muted">
+                    <span className="text-xs text-muted">
                       {t(row.kind === 'labour' ? 'Labor' : 'Part')} · {row.qty} · <span dir="ltr">{row.estimateCode}</span>
                     </span>
                   </span>
+                  {row.done ? <StatusChip tone="done">{t('Done')}</StatusChip> : null}
                 </label>
               </li>
             ))}
           </ul>
         )}
-      </Card>
 
-      {jobTimerApi !== null ? (
-        <Card className="flex flex-wrap items-center justify-between gap-2 p-3.5">
-          <p className="m-0 flex items-center gap-1.5 text-[13px] text-heading">
-            <Icon name="Clock" size={14} className="text-salis-blue" />
-            {timerHere
-              ? t(entry?.status === 'paused' ? 'Timer paused on this job' : 'Timer running on this job')
-              : timerElsewhere
-                ? t('Your timer is running on %code').replace('%code', entry?.jobCode ?? '')
-                : t('No timer running')}
-          </p>
-          {timerHere || timerElsewhere ? (
-            <Link to="/technician-portal-job-timer" className="font-action text-[13px] font-medium text-salis-blue">
-              {t('Open the job timer')}
-            </Link>
-          ) : can('timeclock', 'c') ? (
-            <Button size="sm" variant="outline" onClick={() => startTimer.mutate()} disabled={startTimer.isPending}>
-              <Icon name="Play" size={13} />
-              {t('Start timer on this job')}
-            </Button>
-          ) : null}
-        </Card>
-      ) : null}
+        {jobTimerApi !== null ? (
+          <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="m-0 flex items-center gap-2 text-sm text-heading">
+              <Icon name="Clock" size={16} className="text-salis-blue" />
+              {timerHere
+                ? t(entry?.status === 'paused' ? 'Timer paused on this job' : 'Timer running on this job')
+                : timerElsewhere
+                  ? t('Your timer is running on %code').replace('%code', entry?.jobCode ?? '')
+                  : t('No timer running')}
+            </p>
+            {timerHere || timerElsewhere ? (
+              <Link to="/technician-portal-job-timer" className="inline-flex min-h-11 items-center font-action text-sm font-semibold text-link">
+                {t('Open the job timer')}
+              </Link>
+            ) : can('timeclock', 'c') ? (
+              <Button variant="outline" className="min-h-14" onClick={() => startTimer.mutate()} disabled={startTimer.isPending}>
+                <Icon name="Play" size={16} />
+                {t('Start timer on this job')}
+              </Button>
+            ) : null}
+          </Card>
+        ) : null}
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Link
-          to="/technician-portal-parts"
-          className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-border bg-card font-action text-[13px] font-semibold text-heading no-underline"
-        >
-          <Icon name="Package" size={15} />
-          {t('Request parts')}
-        </Link>
+        {blockers.length > 0 ? (
+          <Card tint="orange" className="flex items-start gap-2 p-4 text-sm text-orange-ink">
+            <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0" />
+            <ul className="m-0 list-none p-0">
+              {blockers.map((blocker) => (
+                <li key={blocker}>{blocker}</li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/technician-portal-parts"
+            className="flex min-h-16 flex-[1_1_200px] items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 font-action text-base font-semibold text-heading no-underline hover:no-underline"
+          >
+            <Icon name="Package" size={18} />
+            {t('Request parts')}
+          </Link>
+          <Button
+            size="lg"
+            className="min-h-16 flex-[2_1_280px] text-base"
+            disabled={!mayEdit || blockers.length > 0 || complete.isPending}
+            onClick={() => complete.mutate()}
+          >
+            <Icon name="CheckCircle" size={18} />
+            {t(complete.isPending ? 'Saving...' : 'Mark Repair Complete')}
+          </Button>
+        </div>
+      </section>
+
+      <section aria-label={t('Findings')} className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
         {mayEdit ? <NewFindingButton job={job} /> : null}
-      </div>
-
-      {blockers.length > 0 ? (
-        <Card className="flex items-start gap-2 p-3 text-[12.5px] text-salis-orange-ink">
-          <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0" />
-          <ul className="m-0 list-none p-0">
-            {blockers.map((blocker) => (
-              <li key={blocker}>{blocker}</li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-
-      <Button
-        size="lg"
-        className="w-full"
-        disabled={!mayEdit || blockers.length > 0 || complete.isPending}
-        onClick={() => complete.mutate()}
-      >
-        <Icon name="CheckCircle" size={16} />
-        {t(complete.isPending ? 'Saving...' : 'Mark Repair Complete')}
-      </Button>
+        <RepairFindings jobRef={jobRef} />
+      </section>
     </div>
+  )
+}
+
+/** The English line beside the Arabic section title (MASTER §3). */
+const APPROVED_EN = 'Approved lines only'
+
+/** Where a finding stands in the GL-06 review, in the technician's terms:
+ *  who has it now, and whether it is part of the work yet. */
+const REVIEW_STATUS: Readonly<Record<InspectionFindingReviewStatus, { label: string; tone: StatusTone }>> = {
+  recorded: { label: 'Recorded', tone: 'neutral' },
+  check_requested: { label: 'Awaiting supervisor', tone: 'attention' },
+  supervisor_approved: { label: 'Supervisor approved', tone: 'progress' },
+  supervisor_declined: { label: 'Supervisor declined', tone: 'neutral' },
+  advisor_released: { label: 'Awaiting customer', tone: 'attention' },
+  customer_approved: { label: 'Customer approved', tone: 'done' },
+  customer_declined: { label: 'Customer declined', tone: 'neutral' },
+}
+
+/** The findings recorded on this card (`GET /inspection-findings`, the same
+ *  read the inspection screen makes), each with its review status — the
+ *  artboard's supervisor and customer chips. No prices: a technician works
+ *  the lines, the advisor prices them. */
+function RepairFindings({ jobRef }: { jobRef: string }) {
+  const { t, rtl } = usePreferences()
+  const findings = useCollection('inspectionFindings', { filter: { jobCardId: jobRef } })
+  const rows = findings.data ?? []
+
+  if (findings.isLoading) return <Loading inline label="Loading..." />
+  if (findings.isError) return <p className="m-0 text-sm text-muted">{findings.error?.message}</p>
+  if (rows.length === 0) {
+    return <p className="m-0 text-sm text-muted">{t('No findings recorded on this job card.')}</p>
+  }
+  return (
+    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+      {rows.map((finding) => {
+        const status = REVIEW_STATUS[finding.reviewStatus] ?? REVIEW_STATUS.recorded
+        const pendingReview = finding.reviewStatus === 'recorded' || finding.reviewStatus === 'check_requested'
+        return (
+          <li key={finding._id ?? finding.item}>
+            <Card tint={status.tone === 'attention' ? 'orange' : undefined} className="flex flex-col gap-2 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <span className="min-w-0 flex-1 text-base font-semibold text-heading">
+                  {rtl && finding.itemAr ? finding.itemAr : finding.item}
+                </span>
+                <StatusChip tone={status.tone}>{t(status.label)}</StatusChip>
+              </div>
+              <span className="text-xs text-muted">
+                {rtl && finding.categoryAr ? finding.categoryAr : t(finding.category)}
+                {finding.severity !== 'ok' ? ` · ${t(SEVERITY_LABEL[finding.severity])}` : ''}
+              </span>
+              {pendingReview ? (
+                <span className="text-xs text-muted">{t('Not added to the estimate until a supervisor approves it.')}</span>
+              ) : finding.reviewStatus === 'customer_approved' ? (
+                <span className="text-xs text-muted">{t('Added to the approved work.')}</span>
+              ) : null}
+            </Card>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -248,14 +334,14 @@ function NewFindingButton({ job }: { job: JobRow }) {
 
   if (!open) {
     return (
-      <Button variant="outline" className="min-h-[48px]" onClick={() => setOpen(true)}>
-        <Icon name="AlertTriangle" size={15} />
+      <Button variant="outline" className="min-h-16 w-full border-dashed text-base" onClick={() => setOpen(true)}>
+        <Icon name="AlertTriangle" size={18} />
         {t('Found something new')}
       </Button>
     )
   }
   return (
-    <Card className="flex flex-col gap-2.5 p-3.5 sm:col-span-2">
+    <Card className="flex flex-col gap-2.5 p-4">
       <label className="flex flex-col gap-1 text-[12.5px] font-medium text-heading">
         {t('What did you find?')}
         <Input value={item} onChange={(e) => setItem(e.target.value)} maxLength={120} />

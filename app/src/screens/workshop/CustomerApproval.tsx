@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { StatusChip, toneOf, type StatusTone } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { Button } from '@/components/ui/Button'
+import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -337,6 +338,11 @@ export function CustomerApproval() {
 
   /* ── an estimate link: the real record, wherever it could be resolved ───── */
   const lineRows = lines.data?.rows ?? []
+  /* The screen's one primary action lives in the fixed bottom bar (design):
+   * ask for the code, then verify it. Both act on the same OTP state above. */
+  const answering =
+    otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && otp.reason === 'wrong_code')
+  const showBar = otpReady && otp.kind !== 'verified'
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4">
@@ -374,6 +380,9 @@ export function CustomerApproval() {
               <div>
                 <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
                 <p className="m-0 mt-0.5"><MonoId id={estimate?.id ?? estimateId ?? ''} /></p>
+                <p className="mt-1 text-xs text-muted">
+                  {t('The work your advisor recommends, with the reason for each.')}
+                </p>
               </div>
               {estimate ? <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip> : null}
             </div>
@@ -463,7 +472,7 @@ export function CustomerApproval() {
                 ) : null}
                 <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-bold text-heading first:border-t-0 first:pt-0">
                   <span>{t('Total due')}</span>
-                  <Money sar={amount} className="font-bold" />
+                  <Money sar={amount} className="text-[17px] font-bold" />
                 </div>
                 {estimate.validUntil && !expired ? (
                   <p className="mt-1 text-xs text-muted">
@@ -509,21 +518,6 @@ export function CustomerApproval() {
                   {t('Enter the one-time code we send you to sign off this estimate.')}
                 </p>
 
-                {otp.kind === 'idle' ||
-                otp.kind === 'requesting' ||
-                otp.kind === 'unavailable' ||
-                otp.kind === 'error' ||
-                (otp.kind === 'rejected' && otp.reason !== 'wrong_code') ? (
-                  <Button
-                    size="sm"
-                    onClick={() => void requestCode()}
-                    disabled={otp.kind === 'requesting'}
-                  >
-                    <Icon name="Smartphone" size={13} />
-                    {t(otp.kind === 'requesting' ? 'Sending...' : 'Send one-time code')}
-                  </Button>
-                ) : null}
-
                 {otp.kind === 'sent' ||
                 otp.kind === 'verifying' ||
                 (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
@@ -543,14 +537,6 @@ export function CustomerApproval() {
                       className="font-mono"
                       dir="ltr"
                     />
-                    <Button
-                      size="sm"
-                      onClick={() => void verifyCode()}
-                      disabled={otp.kind === 'verifying' || code.trim().length < MIN_CODE_LENGTH}
-                    >
-                      <Icon name="Check" size={13} />
-                      {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
-                    </Button>
                   </>
                 ) : null}
 
@@ -608,6 +594,37 @@ export function CustomerApproval() {
           </Card>
         </div>
       </div>
+
+      {showBar ? (
+        <>
+          <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="md:hidden" />
+          <BottomActionBar>
+            {answering ? (
+              <Button
+                variant="primary"
+                size="lg"
+                className="flex-1"
+                onClick={() => void verifyCode()}
+                disabled={otp.kind === 'verifying' || code.trim().length < MIN_CODE_LENGTH}
+              >
+                <Icon name="Check" size={18} />
+                {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="lg"
+                className="flex-1"
+                onClick={() => void requestCode()}
+                disabled={otp.kind === 'requesting'}
+              >
+                <Icon name="Smartphone" size={18} />
+                {t(otp.kind === 'requesting' ? 'Sending...' : 'Send one-time code')}
+              </Button>
+            )}
+          </BottomActionBar>
+        </>
+      ) : null}
     </div>
   )
 }

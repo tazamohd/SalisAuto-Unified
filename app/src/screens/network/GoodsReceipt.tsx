@@ -180,6 +180,10 @@ export function GoodsReceipt({
     <>
       {header}
       <ReceivePanel order={order} api={api} />
+      <div className="flex flex-wrap gap-6">
+        <ReceiptMatch order={order} api={api} />
+        <AfterReceipt order={order} />
+      </div>
       <IssuePanel order={order} api={api} requestsApi={requestsApi} />
     </>
   )
@@ -333,34 +337,37 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       ? t('Only an approved order can be received against.')
       : null
 
+  const resultChip = (line: PurchaseOrderLineRow) =>
+    remainingOf(line) === 0 ? (
+      <StatusChip tone="done">{t('Fully received')}</StatusChip>
+    ) : line.receivedQty > 0 ? (
+      <StatusChip tone="progress">
+        {t('Partly received')} · <span dir="ltr" className="font-mono">{remainingOf(line)}</span> {t('Outstanding')}
+      </StatusChip>
+    ) : (
+      <StatusChip tone="attention">{t('Awaiting delivery')}</StatusChip>
+    )
+
+  // Column order follows `PartsReceive.dc.html`: part, ordered, received,
+  // part number, then the line's outcome.
   const columns: Column<PurchaseOrderLineRow>[] = [
     {
       header: 'Item',
-      cell: (line) => (
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-semibold text-heading">{line.description}</span>
-          {line.partSku ? <MonoId id={line.partSku} to={`/parts/${encodeURIComponent(line.partSku)}`} className="text-xs" /> : null}
-        </div>
-      ),
+      cell: (line) => <span className="font-semibold text-heading">{line.description}</span>,
     },
     { header: 'Ordered', cell: (line) => <span dir="ltr" className="font-mono">{line.qty}</span>, align: 'end' },
     { header: 'Received', cell: (line) => <span dir="ltr" className="font-mono">{line.receivedQty}</span>, align: 'end' },
-    { header: 'Unit cost', kind: 'money', cell: (line) => line.unitPriceHalalas },
     {
       header: 'Receiving now',
       cell: (line) => <QtyInput line={line} value={valueOf(line)} onChange={setValue} disabled={Boolean(blockedReason)} invalid={issues.some((i) => i.fieldId === qtyFieldId(line))} />,
     },
     {
-      header: 'Status',
+      header: 'Part number',
       cell: (line) =>
-        remainingOf(line) === 0 ? (
-          <StatusChip tone="done">{t('Fully received')}</StatusChip>
-        ) : line.receivedQty > 0 ? (
-          <StatusChip tone="progress">{t('Partly received')}</StatusChip>
-        ) : (
-          <StatusChip tone="attention">{t('Awaiting delivery')}</StatusChip>
-        ),
+        line.partSku ? <MonoId id={line.partSku} to={`/parts/${encodeURIComponent(line.partSku)}`} /> : <span className="text-muted">—</span>,
     },
+    { header: 'Unit cost', kind: 'money', cell: (line) => line.unitPriceHalalas },
+    { header: 'Result', cell: resultChip },
   ]
 
   const primary = (
@@ -413,12 +420,12 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
           empty={<EmptyState icon="PackageCheck" title="This order has no lines" description="Add lines on the purchase order before receiving." />}
           mobileCard={(line) => (
             <>
-              <MobileCardHeader
-                title={line.description}
-                trailing={
-                  remainingOf(line) === 0 ? <StatusChip tone="done">{t('Fully received')}</StatusChip> : null
-                }
-              />
+              <MobileCardHeader title={line.description} trailing={resultChip(line)} />
+              {line.partSku ? (
+                <MobileCardRow label="Part number">
+                  <MonoId id={line.partSku} />
+                </MobileCardRow>
+              ) : null}
               <MobileCardRow label="Ordered">
                 <span dir="ltr" className="font-mono">{line.qty}</span>
               </MobileCardRow>
@@ -504,6 +511,66 @@ function QtyInput({
         +
       </button>
     </span>
+  )
+}
+
+/* ═══════════════════════════════════════════════ order against receipt */
+
+/** «الأمر مقابل المستلم · Order vs. received» — the design's 3-way-match card
+ *  without its third leg: supplier invoices are not recorded against a
+ *  purchase order in this system, so only the order and what arrived are
+ *  compared. The order subtotal is the server's; the received value is each
+ *  line's booked quantity at its own unit cost, before VAT like the subtotal. */
+function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: ProcurementApi }) {
+  const { t } = usePreferences()
+  const linesQuery = useQuery({
+    queryKey: ['purchase-order-lines', order.id],
+    queryFn: () => api.purchaseOrderLines(order.id),
+  })
+  const lines = linesQuery.data ?? []
+  const receivedValue = lines.reduce((sum, line) => sum + line.receivedQty * line.unitPriceHalalas, 0)
+  const ordered = lines.reduce((sum, line) => sum + line.qty, 0)
+  const received = lines.reduce((sum, line) => sum + Math.min(line.receivedQty, line.qty), 0)
+  return (
+    <Card padded className="flex min-w-0 flex-[999_1_420px] flex-col gap-4">
+      <CardHeader icon="Scale" title={<Bilingual en="Order vs. received" inline />} />
+      <dl className="m-0 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))]">
+        <div className="flex flex-col gap-1 rounded-md bg-chip px-4 py-3">
+          <dt className="text-[13px] text-muted">{t('Order subtotal')}</dt>
+          <dd className="m-0">
+            <Money halalas={order.subtotalHalalas} className="text-lg font-semibold text-heading" />
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 rounded-md bg-blue-tint px-4 py-3">
+          <dt className="text-[13px] text-blue-ink">{t('Received value before VAT')}</dt>
+          <dd className="m-0">
+            {linesQuery.isLoading ? '—' : <Money halalas={receivedValue} className="text-lg font-semibold text-heading" />}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 rounded-md bg-chip px-4 py-3">
+          <dt className="text-[13px] text-muted">{t('Units received')}</dt>
+          <dd className="m-0 font-mono text-lg font-semibold text-heading" dir="ltr">
+            {linesQuery.isLoading ? '—' : `${received} / ${ordered}`}
+          </dd>
+        </div>
+      </dl>
+      <p className="m-0 text-sm text-muted">{t('Supplier invoices are not recorded against purchase orders, so only the order and the receipt are compared.')}</p>
+    </Card>
+  )
+}
+
+/** «بعد التأكيد · After confirmation» — what a receipt does, stated as the
+ *  routes do it: stock first, then the job cards in a separate step below. */
+function AfterReceipt({ order }: { order: PurchaseOrderRow }) {
+  const { t } = usePreferences()
+  return (
+    <Card padded tint="blue" className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
+      <CardHeader icon="Info" title={<Bilingual en="After confirmation" inline />} />
+      <p className="m-0 text-sm text-body">
+        {t('Confirming books the received quantities into stock against')} <MonoId id={order.code} />.{' '}
+        {t('Approved part requests waiting on these parts are then issued to their job cards below.')}
+      </p>
+    </Card>
   )
 }
 

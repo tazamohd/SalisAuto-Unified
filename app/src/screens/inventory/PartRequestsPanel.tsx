@@ -2,21 +2,25 @@ import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
-import { Card } from '@/components/ui/Card'
-import { StatusBadge } from '@/components/ui/Badge'
+import { Card, CardHeader } from '@/components/ui/Card'
+import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
+import { Money } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Textarea } from '@/components/ui/Textarea'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, ReadOnlyNotice, TableSkeleton } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { partRequestsApi, type PartRequest } from '@/data/repository'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { partsFlowHrefs } from '../network/parts-flow'
 import { NotConfiguredNotice, writeErrorMessage } from '../portals/portal-live'
-import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from '../portals/technician/part-request-status'
+import { PART_REQUEST_LABEL } from '../portals/technician/part-request-status'
 
 /** Technician part requests — the approver's and the storekeeper's side
  *  (GL-05, `GET/POST /part-requests`).
@@ -69,24 +73,26 @@ export function PartRequestsPanel() {
 
   if (!visible) return null
 
-  // Stage 1 of the parts flow: the rail sits above the queue so a request is
-  // read as the first step towards quotes, an order and the receipt.
+  // Stage 1 of the parts flow (`Main.dc.html`, «طلب القطع · Parts request»):
+  // the rail sits above the lines so a request is read as the first step
+  // towards quotes, an order and the receipt.
   const frame = (body: ReactNode) => (
-    <Card padded className="flex flex-col gap-4">
+    <section aria-labelledby="part-requests-title" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-display text-xl font-bold text-heading">
+        <h2 id="part-requests-title" className="m-0 font-display text-xl font-bold text-heading">
           <Bilingual en="Technician part requests" inline />
         </h2>
         <p className="m-0 text-sm text-muted">{t('Approve requests for more parts on a job, then issue them from stock.')}</p>
       </div>
       <WorkflowStepper flow="parts" current="Parts request" hrefs={partsFlowHrefs()} className="px-4 py-3" />
       {body}
-    </Card>
+    </section>
   )
+  const panel = (body: ReactNode) => frame(<Card padded>{body}</Card>)
 
-  if (!live) return frame(<ReadOnlyNotice message={t('Part requests need a live server')} />)
-  if (queue.isError) return frame(<ErrorState onRetry={() => void queue.refetch()} />)
-  if (queue.isLoading || !queue.data) return frame(<TableSkeleton rows={3} cols={5} />)
+  if (!live) return panel(<ReadOnlyNotice message={t('Part requests need a live server')} />)
+  if (queue.isError) return panel(<ErrorState onRetry={() => void queue.refetch()} />)
+  if (queue.isLoading || !queue.data) return panel(<TableSkeleton rows={3} cols={5} />)
 
   const { approval, canIssue } = queue.data
   const open = queue.data.rows.filter((row) => row.status === 'requested' || row.status === 'approved')
@@ -98,7 +104,7 @@ export function PartRequestsPanel() {
   }
 
   return frame(
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {approval.configured ? null : <NotConfiguredNotice title={t('Who approves part requests')} decision={approval.decision} />}
       {approve.isError ? (
         <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
@@ -107,37 +113,20 @@ export function PartRequestsPanel() {
       ) : null}
 
       {open.length === 0 ? (
-        <EmptyState icon="ClipboardList" title={t('No open part requests')} description={t('Requests technicians raise on their jobs appear here.')} />
+        <Card padded>
+          <EmptyState icon="ClipboardList" title={t('No open part requests')} description={t('Requests technicians raise on their jobs appear here.')} />
+        </Card>
       ) : (
-        <ul className="m-0 list-none divide-y divide-border p-0">
-          {open.map((row) => {
+        <RequestLines
+          rows={open}
+          withStock={can('inventory', 'v')}
+          actions={(row) => {
             const own = user?.id === row.requestedBy
             const mayDecide = row.status === 'requested' && approval.canDecide && !own
             const mayIssue = row.status === 'approved' && canIssue
             return (
-              <li key={row.id} className="flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between">
-                <div className="min-w-0">
-                  <p className="m-0 flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-heading">
-                    <span>{row.description}</span>
-                    <span className="text-muted">× {row.qty}</span>
-                    <StatusBadge value={PART_REQUEST_BADGE[row.status]} label={t(PART_REQUEST_LABEL[row.status])} />
-                  </p>
-                  <p className="m-0 mt-0.5 text-[12.5px] text-muted">
-                    <MonoId id={row.code} className="text-[12.5px]" /> · <MonoId id={row.jobCode} to={`/job-card-detail?id=${encodeURIComponent(row.jobCode)}`} className="text-[12.5px]" />
-                    {row.vehicle ? ` · ${row.vehicle}` : ''} · {row.technicianName}
-                    {row.partSku ? (
-                      <>
-                        {' · '}
-                        <span dir="ltr" className="font-mono">{row.partSku}</span>
-                      </>
-                    ) : null}
-                  </p>
-                  <p className="m-0 mt-0.5 text-[12.5px] text-body">{row.reason}</p>
-                  {own && row.status === 'requested' ? (
-                    <p className="m-0 mt-0.5 text-[12px] text-muted">{t('You raised this request, so someone else must decide it.')}</p>
-                  ) : null}
-                </div>
-                <div className="flex flex-shrink-0 gap-2">
+              <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap gap-2">
                   {mayDecide ? (
                     <>
                       <Button variant="secondary" size="sm" disabled={busy} onClick={() => approve.mutate(row.id)}>
@@ -157,10 +146,13 @@ export function PartRequestsPanel() {
                     </Button>
                   ) : null}
                 </div>
-              </li>
+                {own && row.status === 'requested' ? (
+                  <p className="m-0 text-[12px] text-muted">{t('You raised this request, so someone else must decide it.')}</p>
+                ) : null}
+              </div>
             )
-          })}
-        </ul>
+          }}
+        />
       )}
 
       <Modal
@@ -232,5 +224,232 @@ export function PartRequestsPanel() {
         </div>
       </Modal>
     </div>,
+  )
+}
+
+/** Request status → chip tone (MASTER §2): a technician's request waiting on
+ *  a decision is attention, approved is under way, issued is finished. */
+const REQUEST_TONE: Record<PartRequest['status'], StatusTone> = {
+  requested: 'attention',
+  approved: 'progress',
+  declined: 'neutral',
+  issued: 'done',
+}
+
+type Part = RowOf<'parts'>
+
+/** Where a requested line stands against the catalogue's unreserved stock. */
+type StockState = 'in_stock' | 'short' | 'unmatched'
+
+const STOCK_LABEL: Record<StockState, string> = {
+  in_stock: 'In stock',
+  short: 'Short in stock',
+  unmatched: 'No catalogue stock figure',
+}
+
+/** The line's stock state and, when the catalogue carries one, its sell
+ *  price for the requested quantity. A line with no SKU, a SKU the catalogue
+ *  does not carry, or a part read without its stock figure is `unmatched`. */
+function stockOf(row: PartRequest, bySku: ReadonlyMap<string, Part>): { state: StockState; priceHalalas?: number } {
+  const part = row.partSku ? bySku.get(row.partSku.toUpperCase()) : undefined
+  const priceHalalas = part?.priceHalalas === undefined ? undefined : part.priceHalalas * row.qty
+  if (!part || part.available === undefined) return { state: 'unmatched', priceHalalas }
+  return { state: part.available >= row.qty ? 'in_stock' : 'short', priceHalalas }
+}
+
+/** The open lines (`Main.dc.html` «بنود القطع») beside the two summary cards
+ *  «فحص المخزون» and «المجموع التقديري».
+ *
+ *  Stock and price come from the parts catalogue (`GET /parts`), matched on
+ *  the SKU the technician gave: `available` is on-hand less reserved, and the
+ *  price is the catalogue sell price before VAT. A line without a SKU, or one
+ *  the catalogue does not carry, is counted as unmatched and left unpriced
+ *  rather than guessed. Without `inventory:v` the catalogue is not read and
+ *  the lines show without either. */
+function RequestLines({
+  rows,
+  withStock,
+  actions,
+}: {
+  rows: readonly PartRequest[]
+  withStock: boolean
+  actions: (row: PartRequest) => ReactNode
+}) {
+  return withStock ? <StockedLines rows={rows} actions={actions} /> : <LinesTable rows={rows} actions={actions} bySku={null} />
+}
+
+function StockedLines({ rows, actions }: { rows: readonly PartRequest[]; actions: (row: PartRequest) => ReactNode }) {
+  const { t } = usePreferences()
+  const parts = useWholeCollection('parts')
+  const bySku = new Map((parts.data ?? []).map((part) => [part.sku.toUpperCase(), part] as const))
+  return (
+    <div className="flex flex-wrap gap-6">
+      <div className="flex min-w-0 flex-[999_1_560px] flex-col">
+        <LinesTable rows={rows} actions={actions} bySku={parts.data ? bySku : null} />
+      </div>
+      <aside aria-label={t('Summary')} className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
+        <StockSummary rows={rows} bySku={bySku} loading={parts.isLoading} failed={parts.isError} onRetry={() => void parts.refetch()} />
+      </aside>
+    </div>
+  )
+}
+
+function LinesTable({
+  rows,
+  actions,
+  bySku,
+}: {
+  rows: readonly PartRequest[]
+  actions: (row: PartRequest) => ReactNode
+  /** Null while the catalogue is unread or not readable by this role. */
+  bySku: ReadonlyMap<string, Part> | null
+}) {
+  const { t } = usePreferences()
+  const stockCell = (row: PartRequest) => {
+    if (!bySku) return <span className="text-muted">—</span>
+    const { state } = stockOf(row, bySku)
+    return state === 'in_stock' ? (
+      <StatusChip tone="progress">{t(STOCK_LABEL.in_stock)}</StatusChip>
+    ) : state === 'short' ? (
+      <StatusChip tone="attention">{t(STOCK_LABEL.short)}</StatusChip>
+    ) : (
+      <span className="text-[13px] text-muted">{t(STOCK_LABEL.unmatched)}</span>
+    )
+  }
+  const priceCell = (row: PartRequest) => {
+    const price = bySku ? stockOf(row, bySku).priceHalalas : undefined
+    return price === undefined ? <span className="text-muted">—</span> : <Money halalas={price} className="font-semibold text-heading" />
+  }
+  const partCell = (row: PartRequest) => (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="font-semibold text-heading">{row.description}</span>
+      {row.partSku ? <MonoId id={row.partSku} className="text-xs" /> : null}
+      <span className="text-[12px] text-muted">
+        {t('Requested by technician')}: {row.technicianName} · {row.reason}
+      </span>
+    </div>
+  )
+  const statusChip = (row: PartRequest) => <StatusChip tone={REQUEST_TONE[row.status]}>{t(PART_REQUEST_LABEL[row.status])}</StatusChip>
+
+  const columns: Column<PartRequest>[] = [
+    { header: 'Part', cell: partCell },
+    {
+      header: 'Job card',
+      cell: (row) => (
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <MonoId id={row.jobCode} to={`/job-card-detail?id=${encodeURIComponent(row.jobCode)}`} />
+          {row.vehicle ? <span className="text-[12px] text-muted">{row.vehicle}</span> : null}
+        </div>
+      ),
+    },
+    { header: 'Qty', cell: (row) => <span dir="ltr" className="font-mono">{row.qty}</span>, align: 'end' },
+    { header: 'Stock', cell: stockCell },
+    { header: 'Price', cell: priceCell, align: 'end' },
+    { header: 'Status', cell: statusChip },
+    { header: 'Action', cell: actions },
+  ]
+
+  return (
+    <Card padded className="flex flex-col gap-4">
+      <CardHeader
+        icon="ClipboardList"
+        title={<Bilingual en="Part lines" inline />}
+        action={
+          <span className="text-[13px] text-muted">
+            <span dir="ltr" className="font-mono font-semibold text-heading">{rows.length}</span> {t('open')}
+          </span>
+        }
+      />
+      <DataTable
+        caption="Open technician part requests"
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        minWidth={980}
+        mobileCard={(row) => (
+          <>
+            <MobileCardHeader title={row.description} trailing={statusChip(row)} />
+            <MobileCardRow label="Job card">
+              <MonoId id={row.jobCode} />
+            </MobileCardRow>
+            <MobileCardRow label="Qty">
+              <span dir="ltr" className="font-mono">{row.qty}</span>
+            </MobileCardRow>
+            <MobileCardRow label="Stock">{stockCell(row)}</MobileCardRow>
+            <MobileCardRow label="Price">{priceCell(row)}</MobileCardRow>
+            {actions(row)}
+          </>
+        )}
+      />
+    </Card>
+  )
+}
+
+/** «فحص المخزون · Stock check» and «المجموع التقديري · Estimated total». The
+ *  total covers only the lines the catalogue prices, and says how many it
+ *  left out, so a partial figure never reads as the whole. */
+function StockSummary({
+  rows,
+  bySku,
+  loading,
+  failed,
+  onRetry,
+}: {
+  rows: readonly PartRequest[]
+  bySku: ReadonlyMap<string, Part>
+  loading: boolean
+  failed: boolean
+  onRetry: () => void
+}) {
+  const { t } = usePreferences()
+  if (failed) {
+    return (
+      <Card padded>
+        <ErrorState title={t("Couldn't load the parts catalogue")} onRetry={onRetry} />
+      </Card>
+    )
+  }
+  const counts: Record<StockState, number> = { in_stock: 0, short: 0, unmatched: 0 }
+  let total = 0
+  let priced = 0
+  for (const row of rows) {
+    const { state, priceHalalas } = stockOf(row, bySku)
+    counts[state] += 1
+    if (priceHalalas !== undefined) {
+      total += priceHalalas
+      priced += 1
+    }
+  }
+  const value = (n: number) => (loading ? '—' : <span dir="ltr" className="font-mono font-semibold text-heading">{n}</span>)
+  return (
+    <>
+      <Card padded className="flex flex-col gap-3" aria-busy={loading || undefined}>
+        <CardHeader icon="PackageSearch" title={<Bilingual en="Stock check" inline />} />
+        <dl className="m-0 flex flex-col gap-2 text-sm">
+          {(['in_stock', 'short', 'unmatched'] as const).map((state) => (
+            <div key={state} className="flex items-baseline justify-between gap-3">
+              <dt className="text-body">{t(STOCK_LABEL[state])}</dt>
+              <dd className="m-0">{value(counts[state])}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="m-0 border-t border-border pt-2 text-xs text-muted">{t('Available is on-hand stock less what is already reserved.')}</p>
+      </Card>
+      <Card padded tint="blue" className="flex flex-col gap-3">
+        <CardHeader icon="Calculator" title={<Bilingual en="Estimated total" inline />} />
+        <div className="flex items-baseline justify-between gap-3 text-sm">
+          <span className="text-blue-ink">{t('Priced lines')}</span>
+          {loading ? '—' : <Money halalas={total} className="text-lg font-semibold text-heading" />}
+        </div>
+        <p className="m-0 text-xs text-body">
+          {t('Catalogue sell prices before VAT.')}{' '}
+          {loading ? null : (
+            <>
+              <span dir="ltr" className="font-mono">{rows.length - priced}</span> {t('lines without a catalogue price are not included.')}
+            </>
+          )}
+        </p>
+      </Card>
+    </>
   )
 }

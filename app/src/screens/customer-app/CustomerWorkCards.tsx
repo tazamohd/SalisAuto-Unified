@@ -38,16 +38,21 @@ function PickupBlock({ card }: { card: CustomerWorkCard }) {
   const { t } = usePreferences()
   const { pickup } = card
   if (pickup.state === 'not_applicable') return null
+  /* Locked until the server issues the code (design: the gate pass sits behind
+   * a lock until the invoice is paid) — the lock follows the server's state. */
+  const locked = pickup.state === 'not_issued'
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-inset p-3">
-      <div className="flex items-center gap-2">
-        <Icon name="KeyRound" size={14} className="text-salis-blue" />
-        <span className="text-[13px] font-semibold text-heading">{t('Ready for pickup')}</span>
+    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-inset p-3.5">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-card text-salis-blue" aria-hidden>
+          <Icon name={locked ? 'Lock' : 'KeyRound'} size={20} />
+        </span>
+        <span className="text-sm font-semibold text-heading">{t('Ready for pickup')}</span>
       </div>
       {pickup.state === 'issued' ? (
         <>
           <span className="text-xs text-muted">{t('Show this code to the guard at the gate.')}</span>
-          <span dir="ltr" translate="no" className="font-mono text-[22px] font-bold tracking-widest text-heading">
+          <span dir="ltr" translate="no" className="font-mono text-[28px] font-bold tracking-widest text-heading">
             {pickup.code}
           </span>
         </>
@@ -77,9 +82,12 @@ function InvoiceBlock({ invoice }: { invoice: CustomerWorkInvoice }) {
   const pay = useMutation({ mutationFn: () => customerWorkApi!.payOnline(invoice.id) })
   const refusal = pay.error as { messages?: { en: string; ar: string }; message?: string } | null
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <MonoId id={invoice.code} />
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs text-muted">{t('Invoice')}</span>
+          <MonoId id={invoice.code} />
+        </div>
         <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
       </div>
       <dl className="m-0 grid grid-cols-3 gap-2 text-xs">
@@ -97,7 +105,7 @@ function InvoiceBlock({ invoice }: { invoice: CustomerWorkInvoice }) {
         </div>
         <div>
           <dt className="text-muted">{t('Balance')}</dt>
-          <dd className="m-0 font-semibold text-heading">
+          <dd className="m-0 text-base font-bold text-heading">
             <Money sar={fromHalalas(invoice.balanceHalalas)} />
           </dd>
         </div>
@@ -133,14 +141,18 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
           <div className="truncate text-sm font-semibold text-heading">{card.vehicleLabel}</div>
           <MonoId id={card.code} />
         </div>
-        <StatusChip tone={toneOf(card.stage)}>{t(card.stage)}</StatusChip>
+      </div>
+      {/* The current stage, led with: what the customer opens this to see. */}
+      <div className="flex flex-col gap-1 rounded-xl bg-salis-blue p-4 text-white">
+        <span className="text-xs">{t('Current stage')}</span>
+        <span className="font-display text-xl font-bold">{t(card.stage)}</span>
       </div>
       <StageProgressBar current={railIndexFor(card.stage) + 1} className="px-0" />
 
       {card.approval ? (
-        <div className="flex flex-col gap-1.5 rounded-xl border border-orange-tint-border bg-orange-tint p-3">
+        <div className="flex flex-col gap-2 rounded-xl border border-orange-tint-border bg-orange-tint p-3.5">
           <div className="flex items-center gap-2">
-            <Icon name="AlertTriangle" size={14} className="text-orange-ink" />
+            <Icon name="AlertTriangle" size={20} className="text-orange-ink" />
             <span className="text-[13px] font-semibold text-heading">{t('Approval needed')}</span>
           </div>
           <span className="text-xs text-muted">

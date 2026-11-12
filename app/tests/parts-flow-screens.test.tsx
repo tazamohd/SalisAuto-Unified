@@ -337,7 +337,7 @@ describe('PartsQuotes', () => {
     const api = fakeNetwork()
     mountQuotes(request.code, { api, insights: null })
 
-    const table = await screen.findByRole('table', { name: /Supplier quotations for this request/ })
+    const table = await screen.findByRole('radiogroup', { name: /Supplier quotations for this request/ })
     expect(await within(table).findByText('Al-Jazeera Parts')).toBeInTheDocument()
     expect(within(table).getByText('Cheap but short')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Step 2 of 4: Supplier quotes/ })).toHaveAttribute('aria-current', 'step')
@@ -383,7 +383,7 @@ describe('PartsQuotes', () => {
     const request = await seedRequest('Front pads — offline')
     await seedQuote(request._id as string, { memberName: 'Offline Member' })
     mountQuotes(request.code, { api: null, insights: null })
-    const table = await screen.findByRole('table', { name: /Supplier quotations for this request/ })
+    const table = await screen.findByRole('radiogroup', { name: /Supplier quotations for this request/ })
     expect(await within(table).findByText('Offline Member')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Accept & Order/ })).toBeDisabled()
     expect(screen.getByText(/needs a live connection/)).toBeInTheDocument()

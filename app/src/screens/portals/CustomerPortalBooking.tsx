@@ -244,14 +244,14 @@ export function CustomerPortalBooking() {
                       form.markTouched('vehicle')
                     }}
                     className={cn(
-                      'flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-none p-2.5 text-start font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                      'flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl bg-card p-3 text-start font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                       picked
-                        ? 'bg-salis-blue/[.08] text-salis-blue'
-                        : 'bg-inset text-body hover:bg-salis-blue/[.04]'
+                        ? 'border-2 border-salis-blue text-heading'
+                        : 'border border-border text-body hover:border-salis-blue'
                     )}
                   >
-                    <span className="flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-1.5 text-salis-blue">
-                      <Icon name="Car" size={14} />
+                    <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-tint-blue text-salis-blue">
+                      <Icon name="Car" size={22} />
                     </span>
                     <span className="min-w-0 flex-1">
                       {/* Through t() like every other make in the app: the demo
@@ -292,7 +292,7 @@ export function CustomerPortalBooking() {
               description={t('The workshop has not listed any bookable services yet. Call the front desk to book.')}
             />
           ) : (
-            <div role="radiogroup" aria-label={t('Select Service')} className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label={t('Select Service')} className="flex flex-col gap-2">
               {serviceRows.map(([icon, label]) => {
                 const picked = form.values.service === label
                 return (
@@ -306,14 +306,15 @@ export function CustomerPortalBooking() {
                       form.markTouched('service')
                     }}
                     className={cn(
-                      'flex cursor-pointer items-center gap-1.5 rounded-lg border-none px-3.5 py-2 font-action text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                      'flex min-h-14 w-full cursor-pointer items-center gap-2.5 rounded-xl bg-card px-3.5 py-2 text-start font-action text-[14px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                       picked
-                        ? 'bg-salis-blue text-white'
-                        : 'bg-inset text-body hover:bg-salis-blue/[.06]'
+                        ? 'border-2 border-salis-blue text-heading'
+                        : 'border border-border text-body hover:border-salis-blue'
                     )}
                   >
-                    <Icon name={icon} size={14} />
-                    {t(label)}
+                    <Icon name={icon} size={18} className="text-salis-blue" />
+                    <span className="flex-1">{t(label)}</span>
+                    {picked ? <Icon name="CheckCircle" size={16} className="text-salis-blue" aria-label={t('Selected')} /> : null}
                   </button>
                 )
               })}
@@ -328,7 +329,7 @@ export function CustomerPortalBooking() {
           <div
             role="radiogroup"
             aria-label={t('Date & Time')}
-            className="flex gap-1.5 overflow-x-auto pb-1"
+            className="flex gap-2 overflow-x-auto pb-1"
           >
             {days.map((day) => {
               const picked = form.values.date === day.iso
@@ -345,21 +346,21 @@ export function CustomerPortalBooking() {
                     form.setValue('time', '')
                   }}
                   className={cn(
-                    'flex min-w-[48px] flex-shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl border-none px-3 py-2 font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                    'flex h-14 min-w-[56px] flex-1 flex-shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-3 font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                     picked
-                      ? 'bg-salis-blue text-white'
-                      : 'bg-inset text-body hover:bg-salis-blue/[.06]'
+                      ? 'border border-salis-blue bg-salis-blue text-white'
+                      : 'border border-border bg-card text-muted hover:border-salis-blue'
                   )}
                 >
-                  <span className="text-xs opacity-70">{day.weekday}</span>
-                  <span className="text-base font-bold" dir="ltr">
+                  <span className="text-xs">{day.weekday}</span>
+                  <span className={cn('text-[15px] font-bold', picked ? 'text-white' : 'text-heading')} dir="ltr">
                     {day.dayOfMonth}
                   </span>
                 </button>
               )
             })}
           </div>
-          <div role="radiogroup" aria-label={t('Select Time')} className="grid grid-cols-3 gap-1.5">
+          <div role="radiogroup" aria-label={t('Select Time')} className="grid grid-cols-3 gap-2">
             {SLOT_TIMES.map((slot) => {
               const busy = taken.has(slot)
               const picked = form.values.time === slot
@@ -376,12 +377,12 @@ export function CustomerPortalBooking() {
                   }}
                   dir="ltr"
                   className={cn(
-                    'h-[38px] rounded-lg border-none font-mono text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                    'h-11 rounded-full font-ui text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                     busy
-                      ? 'cursor-default bg-inset text-muted opacity-50'
+                      ? 'cursor-default border border-border bg-card text-muted line-through opacity-60'
                       : picked
-                        ? 'cursor-pointer bg-salis-blue text-white'
-                        : 'cursor-pointer bg-inset text-body hover:bg-salis-blue/[.06]'
+                        ? 'cursor-pointer border-2 border-salis-blue bg-tint-blue font-semibold text-blue-ink'
+                        : 'cursor-pointer border border-border bg-card text-body hover:border-salis-blue'
                   )}
                 >
                   {slot}

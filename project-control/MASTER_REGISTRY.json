@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-08",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -13121,6 +13121,7 @@
       "dataSource": [
         "invoiceLines",
         "invoices",
+        "job-timer/current",
         "jobs"
       ],
       "crud": {
@@ -22060,6 +22061,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "job-timer/current",
         "jobs"
       ],
       "crud": {

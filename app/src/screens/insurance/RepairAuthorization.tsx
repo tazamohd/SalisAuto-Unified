@@ -1,20 +1,27 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
+import { Alert } from '@/components/ui/Alert'
 import { Card } from '@/components/ui/Card'
+import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { formatSar, parseSar } from '@/components/ui/Money'
+import { SummaryRow, formatSar, parseSar } from '@/components/ui/Money'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import {
   isLive,
+  type RepairCaseLineRow,
   type RepairCaseRow,
   type RepairCaseStage,
   type RepairCaseWorkspace,
@@ -316,6 +323,7 @@ function RepairCaseDetail({ id, onClose }: { id: string; onClose: () => void }) 
       title={ws ? ws.case.caseNumber : t('Repair case')}
       meta={ws ? <StagePill row={ws.case} /> : undefined}
       dismissible
+      className="max-w-[1040px]"
     >
       {workspace.isLoading ? <Loading label="Loading repair case..." /> : null}
       {workspace.isError ? (
@@ -335,44 +343,51 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
   /* A rejection closes the file straight from review, and a void straight
    * from intake or verify, so the rail must not paint the stages either one
    * skipped as done. */
-  const rejected = row.outcome === 'rejected'
-  const voided = row.outcome === 'void'
-  const idx = rejected ? STAGES.indexOf('review') : voided ? STAGES.indexOf('verify') : STAGES.indexOf(row.stage)
+  const railStage: RepairCaseStage =
+    row.outcome === 'rejected' ? 'review' : row.outcome === 'void' ? 'verify' : row.stage
+  const insurer = language === 'ar' ? (row.insurerNameAr ?? row.insurerName) : row.insurerName
   return (
-    <div className="flex flex-col gap-4">
-      {/* stage rail */}
-      <ol className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
-        {STAGES.map((s, i) => (
-          <li key={s} className="flex items-center gap-1.5 text-xs">
-            <span
-              className={
-                'flex h-5 w-5 items-center justify-center rounded-full border border-solid font-mono text-[10px] ' +
-                (i < idx || row.outcome === 'completed'
-                  ? 'border-salis-blue bg-salis-blue text-white'
-                  : i === idx
-                    ? 'border-salis-orange text-salis-orange-ink'
-                    : 'border-border text-muted')
-              }
-              aria-hidden="true"
-            >
-              {i < idx || row.outcome === 'completed' ? '✓' : i + 1}
-            </span>
-            <span className={i === idx ? 'font-semibold text-heading' : 'text-muted'}>{t(STAGE_EN[s])}</span>
-          </li>
-        ))}
-      </ol>
+    <div className="flex flex-col gap-6">
+      {/* claim card header: what the car is and every reference the file carries */}
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusChip tone="progress">{t('Repair case')}</StatusChip>
+          <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
+            {row.caseNumber}
+          </span>
+          <PlateTag plate={row.vehiclePlate} />
+        </div>
+        <h3 className="m-0 font-display text-2xl font-bold text-heading">
+          <span dir="ltr">
+            {row.vehicleMake} {row.vehicleYear}
+          </span>
+        </h3>
+        <dl className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
+          <Ref label="Insurer" value={insurer} />
+          <Ref label="Policy no." value={row.policyNo} mono />
+          <Ref label="Claim ref." value={row.claimRef} mono />
+          <Ref label="Accident report no." value={row.najmRef ?? '—'} mono />
+          <Ref label="Loss date" value={row.lossDate} mono />
+          {row.authorizationNo ? <Ref label="Authorization no." value={row.authorizationNo} mono /> : null}
+        </dl>
+      </header>
 
-      {/* references */}
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
-        <Fact label="Claim ref." value={row.claimRef} mono />
-        <Fact label="Policy no." value={row.policyNo} mono />
-        <Fact label="Accident report no." value={row.najmRef ?? '—'} mono />
-        <Fact label="Insurer" value={language === 'ar' ? (row.insurerNameAr ?? row.insurerName) : row.insurerName} />
-        <Fact label="Loss date" value={row.lossDate} mono />
-        {row.authorizationNo ? <Fact label="Authorization no." value={row.authorizationNo} mono /> : null}
-        <Fact label="Vehicle" value={`${row.vehicleMake} ${row.vehicleYear} · ${row.vehiclePlate}`} />
-        <Fact label="Policyholder" value={row.holderName} />
-        <Fact label="ID / Iqama" value={`•••• ${row.holderIdLast4}`} mono />
+      {row.stage === 'review' && row.submittedAt ? (
+        <Alert variant="warning" title={t('Awaiting the insurer decision')}>
+          {t('Submitted to the insurer on')}{' '}
+          <span dir="ltr">{formatDate(row.submittedAt, language, DATE_TIME)}</span>.{' '}
+          {t('The repair does not start until the insurer decides.')}
+        </Alert>
+      ) : null}
+
+      <WorkflowStepper stages={STAGES.map((s) => STAGE_EN[s])} current={STAGE_EN[railStage]} />
+
+      <div className="flex flex-wrap items-start gap-6">
+        <EstimateSection ws={ws} />
+        <aside aria-label={t('Who pays what')} className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+          <PaySplit ws={ws} />
+          <VerificationChecks row={row} />
+        </aside>
       </div>
 
       <StageCard ws={ws} onChanged={onChanged} />
@@ -381,15 +396,135 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
   )
 }
 
-function Fact({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function Ref({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   const { t } = usePreferences()
   return (
-    <div className="min-w-0">
-      <p className="m-0 text-[10px] font-semibold uppercase tracking-[.06em] text-muted">{t(label)}</p>
-      <p className={'m-0 truncate text-[13px] text-heading' + (mono ? ' font-mono' : '')} dir={mono ? 'ltr' : undefined}>
+    <div className="flex items-baseline gap-1.5">
+      <dt>{t(label)}</dt>
+      <dd className={'m-0 font-semibold text-heading' + (mono ? ' font-mono' : '')} dir={mono ? 'ltr' : undefined}>
         {value}
-      </p>
+      </dd>
     </div>
+  )
+}
+
+/** Where the insurer's answer stands. The decision is recorded on the whole
+ *  estimate revision (`repair_case_decisions`), so it is one chip for the
+ *  table, never a per-line verdict the server does not hold. */
+function DecisionChip({ row }: { row: RepairCaseRow }) {
+  const { t } = usePreferences()
+  if (row.outcome === 'void') return <StatusChip tone="neutral">{t('Voided')}</StatusChip>
+  if (row.outcome === 'rejected') return <StatusChip tone="attention">{t('Rejected by insurer')}</StatusChip>
+  if (row.approvedHalalas != null) return <StatusChip tone="done">{t('Approved by insurer')}</StatusChip>
+  if (row.stage === 'review') return <StatusChip tone="attention">{t('Awaiting the insurer decision')}</StatusChip>
+  if (row.amendmentNote) return <StatusChip tone="attention">{t('Amendment requested')}</StatusChip>
+  return <StatusChip tone="neutral">{t('Not sent to the insurer')}</StatusChip>
+}
+
+const ESTIMATE_COLUMNS: readonly Column<RepairCaseLineRow>[] = [
+  { header: 'Item', cell: (l) => l.description },
+  { header: 'Line type', cell: (l) => l.kind },
+  { header: 'Quantity', cell: (l) => String(l.quantity), code: true },
+  { header: 'Requested amount', cell: (l) => l.amountHalalas, kind: 'money' },
+]
+
+function EstimateSection({ ws }: { ws: RepairCaseWorkspace }) {
+  const { t } = usePreferences()
+  const row = ws.case
+  const damage = ws.photos.filter((p) => p.phase === 'damage').length
+  return (
+    <section aria-label={t('Estimate lines')} className="flex min-w-0 flex-[999_1_560px] flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 font-display text-xl font-bold text-heading">
+          {row.submittedAt ? t('Estimate sent') : t('Estimate')}{' '}
+          <span className="text-sm font-semibold text-muted">
+            · {t('rev')} {row.estimateRev}
+          </span>
+        </h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[13px] text-muted">
+            {damage} {t('damage photos attached')}
+          </span>
+          <DecisionChip row={row} />
+        </div>
+      </div>
+      <DataTable
+        caption="Estimate lines"
+        columns={ESTIMATE_COLUMNS}
+        rows={ws.lines}
+        rowKey={(l) => l._id ?? String(l.lineNo)}
+        emptyState={{ title: 'No estimate lines yet', description: 'The estimate is built at the damage evidence stage.' }}
+      />
+      {ws.lines.length ? (
+        <div className="flex w-full max-w-64 flex-col gap-1 self-end">
+          <SummaryRow label={t('Subtotal')} halalas={ws.estimateSubtotalHalalas} />
+          <SummaryRow label={t('VAT 15%')} halalas={ws.estimateVatHalalas} muted />
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+/** The deductible is the customer's; the insurer carries the rest of what it
+ *  approved (the server refuses an approval at or below the deductible). Until
+ *  a decision exists the insurer share is read off the submitted estimate and
+ *  labelled as estimated. */
+function PaySplit({ ws }: { ws: RepairCaseWorkspace }) {
+  const { t } = usePreferences()
+  const row = ws.case
+  const approved = row.approvedHalalas
+  const base = approved ?? ws.estimateSubtotalHalalas
+  const insurerShare = Math.max(0, base - row.deductibleHalalas)
+  return (
+    <Card padded className="flex flex-col gap-3">
+      <h3 className="m-0 font-display text-xl font-bold text-heading">{t('Who pays what')}</h3>
+      <SummaryRow label={t('Deductible on the customer')} halalas={row.deductibleHalalas} />
+      <SummaryRow
+        label={approved != null ? t('Insurer share (excl. VAT)') : t('Insurer share, estimated (excl. VAT)')}
+        halalas={insurerShare}
+      />
+      <p className="m-0 text-xs text-muted">
+        {t('Two invoices at settlement: the customer is invoiced for the deductible and the insurer for the rest.')}
+      </p>
+    </Card>
+  )
+}
+
+function VerificationChecks({ row }: { row: RepairCaseRow }) {
+  const { t } = usePreferences()
+  const checks: readonly [boolean, string, string][] = [
+    [row.vehicleVin === row.policyVin, 'VIN matches the policy', 'VIN does not match the policy'],
+    [row.vehiclePlate === row.policyPlate, 'Plate matches the policy', 'Plate does not match the policy'],
+    [Boolean(row.holderVerifiedAt), 'Policyholder ID verified', 'Policyholder ID not verified yet'],
+    [Boolean(row.otpVerifiedAt), 'Policyholder OTP verified', 'Policyholder OTP not verified yet'],
+    [
+      Boolean(row.consentShareAt && row.consentUseAt),
+      'Customer consent recorded',
+      'Customer consent not recorded',
+    ],
+  ]
+  return (
+    <Card padded className="flex flex-col gap-3">
+      <h3 className="m-0 font-display text-xl font-bold text-heading">{t('Verification')}</h3>
+      <p className="m-0 text-[13px] text-body">
+        {row.holderName} ·{' '}
+        <span className="font-mono" dir="ltr">
+          •••• {row.holderIdLast4}
+        </span>
+      </p>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {checks.map(([ok, okLabel, badLabel]) => (
+          <li key={okLabel} className="flex items-center gap-2 text-[13px]">
+            <Icon
+              name={ok ? 'Check' : 'AlertTriangle'}
+              size={16}
+              className={ok ? 'flex-shrink-0 text-salis-blue' : 'flex-shrink-0 text-orange-ink'}
+            />
+            <span className={ok ? 'text-heading' : 'font-semibold text-orange-ink'}>{t(ok ? okLabel : badLabel)}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }
 

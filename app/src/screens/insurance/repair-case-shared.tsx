@@ -1,8 +1,15 @@
 import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { repairCasesApi, type RepairCaseRow, type RepairCaseStage } from '@/data/repository'
+import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
+import {
+  repairCasesApi,
+  type RepairCasePhotoRow,
+  type RepairCaseRow,
+  type RepairCaseStage,
+} from '@/data/repository'
 import { claimActionFailureMessage } from './api'
 
 /** Shared vocabulary and helpers of the repair-authorization workspace tab —
@@ -139,3 +146,39 @@ export function StageMeter({ stage }: { stage: RepairCaseStage }) {
   )
 }
 
+/** One evidence photo, fetched with the session's credentials. Shared by the
+ *  evidence and completion grids and the insurer review strip. */
+export function PhotoThumb({
+  photo,
+  onRemove,
+  mayRemove,
+}: {
+  photo: RepairCasePhotoRow
+  onRemove?: () => void
+  mayRemove: boolean
+}) {
+  const { t } = usePreferences()
+  const media = useAuthenticatedMediaUrl(photo._id ? api().photoFileUrl(photo._id) : undefined)
+  return (
+    <figure className="relative m-0 overflow-hidden rounded-lg border border-solid border-border bg-tint-neutral">
+      {media.src ? (
+        <img src={media.src} alt={photo.caption ?? t('Evidence photo')} className="aspect-[4/3] w-full object-cover" />
+      ) : (
+        <div className="flex aspect-[4/3] w-full items-center justify-center text-muted">
+          <Icon name="Camera" size={18} />
+        </div>
+      )}
+      <figcaption className="truncate px-1.5 py-0.5 text-[10.5px] text-muted">{photo.caption ?? ''}</figcaption>
+      {mayRemove && onRemove ? (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={t('Remove photo')}
+          className="absolute end-1 top-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-md border-0 bg-salis-navy text-white"
+        >
+          <Icon name="X" size={12} />
+        </button>
+      ) : null}
+    </figure>
+  )
+}

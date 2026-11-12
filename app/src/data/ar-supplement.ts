@@ -1262,7 +1262,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading your jobs...": "جارٍ تحميل مهامك...",
   "Technician assigned jobs": "المهام المسندة للفني",
   "Repair guides": "أدلة الإصلاح",
-  "Technician assigned work orders": "أوامر العمل المسندة للفني",
   "Connected devices streaming vehicle data": "أجهزة متصلة تبث بيانات المركبات",
   "Data Points": "نقاط البيانات",
   "Last 24h": "آخر 24 ساعة",
@@ -4435,5 +4434,21 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Net profit": "صافي الربح",
   "Total revenue": "إجمالي الإيرادات",
   "Management view, not audited statements.": "ملخص إداري وليس قوائم مالية مدققة.",
+
+  // ── Design port · technician floor tablet (2026-11) ─────────────────────────
+  // TechJobs / TechJob / TechQC artboards. «فتح المهمة» and the supervisor
+  // note are the artboards' own Arabic.
+  "No jobs here right now.": "لا مهام هنا الآن.",
+  "Open the job": "فتح المهمة",
+  "Back to My Jobs": "رجوع إلى مهامي",
+  "No findings recorded on this job card.": "لا ملاحظات مسجّلة على هذه البطاقة.",
+  "Not added to the estimate until a supervisor approves it.": "لن تُضاف للتقدير حتى يعتمدها المشرف.",
+  "Added to the approved work.": "أُضيفت للبنود المعتمدة.",
+  "passed": "ناجحة",
+  "Supervisor approved": "اعتمدها المشرف",
+  "Supervisor declined": "رفضها المشرف",
+  "Awaiting customer": "بانتظار العميل",
+  "With quality control": "لدى فحص الجودة",
+  "Any item not OK sends the card back to the technician with the reason. A pass needs every item OK.": "أي بند غير سليم يعيد البطاقة للفني مع السبب. الاعتماد يتطلب أن تكون كل البنود سليمة.",
 
 }

@@ -19,15 +19,16 @@ describe('TechnicianPortalMyJobs', () => {
     expect(screen.queryByText('WO-8830')).toBeNull()
   })
 
-  it('renders each row as a reachable action, wired to open a job', async () => {
+  it('renders each job as a reachable link, wired to open that job', async () => {
     renderWithProviders(<TechnicianPortalMyJobs />, { role: 'technician' })
     await screen.findByText('A3F8B2C1')
-    // DataTable gives an onRowClick row a real tabIndex and Enter/Space
-    // handling, not a static table cell — the same wiring workshop/JobCards.tsx
-    // relies on. Not `role="button"` (an Actions column can carry a real
-    // `<button>`, and a widget role must not nest another one) — `tabIndex`
-    // is what puts it in the tab order.
-    const rows = screen.getAllByRole('row').filter((row) => row.getAttribute('tabindex') === '0')
-    expect(rows.length).toBeGreaterThan(0)
+    // Each job is one whole-card link to the technician's job screen (the
+    // floor tablet's touch card), carrying the job code in its href — a real
+    // focusable, navigable element, not a click handler on static markup.
+    const links = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('/technician-portal/job-detail?id='))
+    expect(links.length).toBeGreaterThan(0)
+    expect(links.some((link) => link.getAttribute('href') === '/technician-portal/job-detail?id=A3F8B2C1')).toBe(true)
   })
 })
