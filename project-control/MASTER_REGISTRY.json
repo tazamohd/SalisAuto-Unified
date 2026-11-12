@@ -24748,8 +24748,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "jobs"
+        "integrations/oem-subscriptions/summary",
+        "jobs",
+        "portal/technician/parts",
+        "time-clock/current"
       ],
       "crud": {
         "create": false,
