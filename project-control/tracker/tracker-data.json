@@ -147,7 +147,7 @@
           "route": "/workshop-check-in",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -220,6 +220,24 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supplier-Bill-Detail",
+          "route": "/supplier-bill-detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Purchase-Order-Detail",
+          "route": "/purchase-order-detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -4273,8 +4291,8 @@
     }
   ],
   "totals": {
-    "total": 462,
-    "built": 462,
+    "total": 464,
+    "built": 464,
     "designedMobile": 114
   }
 }

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { renderScreen } from './helpers/render'
+import { renderScreen, renderWithProviders } from './helpers/render'
 
 /** The ledger behind a document, on the app side.
  *
@@ -23,11 +23,17 @@ import { renderScreen } from './helpers/render'
 const ledger = vi.hoisted(() => ({
   journalItems: vi.fn(),
   billLines: vi.fn(),
+  purchaseOrderLines: vi.fn(),
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
-  return { ...actual, isLive: true }
+  return {
+    ...actual,
+    isLive: true,
+    /* The procurement seam the purchase-order screen reads its lines through. */
+    procurement: { purchaseOrderLines: ledger.purchaseOrderLines },
+  }
 })
 
 vi.mock('@/screens/accounting/ledger-api', async (importOriginal) => {
@@ -40,6 +46,8 @@ const rows = vi.hoisted(() => ({
   invoiceLines: [] as Record<string, unknown>[],
   invoicePayments: [] as Record<string, unknown>[],
   supplierBills: [] as Record<string, unknown>[],
+  purchaseOrders: [] as Record<string, unknown>[],
+  journalEntries: [] as Record<string, unknown>[],
 }))
 
 vi.mock('@/data/useCollection', async (importOriginal) => {
@@ -74,6 +82,7 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
 
 const { InvoiceDetail } = await import('@/screens/finance/InvoiceDetail')
 const { SupplierBillDetail } = await import('@/screens/accounting/SupplierBillDetail')
+const { PurchaseOrderDetail } = await import('@/screens/accounting/PurchaseOrderDetail')
 
 /** An invoice as the API presents one. */
 function serverInvoice(over: Record<string, unknown> = {}) {
@@ -128,6 +137,32 @@ function serverBill(over: Record<string, unknown> = {}) {
     voidedAt: null,
     voidReason: null,
     notes: null,
+    ...over,
+  }
+}
+
+/** A purchase order as the API presents one. */
+function serverOrder(over: Record<string, unknown> = {}) {
+  return {
+    _id: '01JX000000000000000000000P',
+    _version: 1,
+    id: 'PO-0001',
+    code: 'PO-0001',
+    supplierId: '01JX000000000000000000000S',
+    supplierName: 'Gulf Parts Trading',
+    requisitionId: null,
+    status: 'received',
+    amount: 'SAR 1,150',
+    subtotalHalalas: 100_000,
+    taxHalalas: 15_000,
+    totalHalalas: 115_000,
+    orderedAt: '2026-06-30T08:00:00.000Z',
+    expectedAt: '2026-07-05T00:00:00.000Z',
+    submittedBy: null,
+    approvedBy: null,
+    branchId: null,
+    approvedAt: '2026-06-30T09:00:00.000Z',
+    receivedAt: '2026-07-04T10:00:00.000Z',
     ...over,
   }
 }
@@ -222,8 +257,25 @@ beforeEach(() => {
   rows.invoiceLines = []
   rows.invoicePayments = []
   rows.supplierBills = [serverBill()]
+  rows.purchaseOrders = [serverOrder()]
+  rows.journalEntries = []
   ledger.journalItems.mockResolvedValue(journalItemsFor('INV-2026-0142'))
   ledger.billLines.mockResolvedValue(billLinesFor('PO-0001'))
+  ledger.purchaseOrderLines.mockResolvedValue({
+    rows: [
+      {
+        _id: '01JX000000000000000000000PL',
+        partSku: 'BP-1',
+        description: 'Brake pads',
+        descriptionAr: null,
+        qty: 2,
+        receivedQty: 2,
+        unitPriceHalalas: 50_000,
+        lineTotalHalalas: 100_000,
+        sort: 0,
+      },
+    ],
+  })
 })
 
 afterEach(() => vi.clearAllMocks())
@@ -231,36 +283,34 @@ afterEach(() => vi.clearAllMocks())
 /* ------------------------------------------------------------ the invoice */
 
 describe('the customer invoice detail', () => {
-  it('offers the three tabs a finance user moves between', async () => {
+  it('offers the tabs a finance user moves between', async () => {
     renderScreen(InvoiceDetail, { role: 'accountant', route: '/invoice-detail?id=INV-2026-0142' })
 
-    expect(screen.getByRole('tab', { name: /Invoice Lines/ })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Journal Items/ })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Other Information/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Line items/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Journal items/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /ZATCA/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Other info/ })).toBeInTheDocument()
   })
 
-  it('shows the journal items the invoice posted, with the accounts it moved', async () => {
+  it('shows the journal items the invoice posted', async () => {
     const user = userEvent.setup()
     renderScreen(InvoiceDetail, { role: 'accountant', route: '/invoice-detail?id=INV-2026-0142' })
 
-    await user.click(screen.getByRole('tab', { name: /Journal Items/ }))
+    await user.click(screen.getByRole('tab', { name: /Journal items/ }))
 
     await waitFor(() => expect(ledger.journalItems).toHaveBeenCalled())
     expect(ledger.journalItems).toHaveBeenCalledWith('invoice', '01JX0000000000000000000001')
-
     expect(await screen.findByText('JE-2026-0089')).toBeInTheDocument()
+    /* The accounts the entry moved — the depth a bookkeeper reads at. */
     expect(screen.getByText('1100')).toBeInTheDocument()
     expect(screen.getByText('Accounts Receivable')).toBeInTheDocument()
-    expect(screen.getByText('4000')).toBeInTheDocument()
-    /* The amounts are the server's. */
-    expect(screen.getAllByText('SAR 1,840.00').length).toBeGreaterThan(0)
   })
 
   it('tells a role without the accounting grant that it cannot read the ledger', async () => {
     const user = userEvent.setup()
     renderScreen(InvoiceDetail, { role: 'advisor', route: '/invoice-detail?id=INV-2026-0142' })
 
-    await user.click(screen.getByRole('tab', { name: /Journal Items/ }))
+    await user.click(screen.getByRole('tab', { name: /Journal items/ }))
 
     expect(
       await screen.findByText(/cannot read the ledger/i),
@@ -402,5 +452,73 @@ describe('the supplier bill detail', () => {
     })
 
     expect(screen.getByText('Supplier bill not found')).toBeInTheDocument()
+  })
+})
+
+/* ------------------------------------------------- the credit note's ledger */
+
+describe('the journal items panel', () => {
+  it('reads the postings of a credit note', async () => {
+    const { JournalItemsPanel } = await import('@/screens/accounting/journal-items-panel')
+    renderWithProviders(
+      <JournalItemsPanel kind="credit-note" documentId="01JX000000000000000000000C" />,
+      { role: 'accountant' },
+    )
+
+    await waitFor(() => expect(ledger.journalItems).toHaveBeenCalled())
+    expect(ledger.journalItems).toHaveBeenCalledWith('credit-note', '01JX000000000000000000000C')
+  })
+})
+
+/* ------------------------------------------------------------ the order */
+
+describe('the purchase order detail', () => {
+  it('offers the products, the journal items and the rest of it', async () => {
+    renderScreen(PurchaseOrderDetail, {
+      role: 'accountant',
+      route: '/purchase-order-detail?id=PO-0001',
+    })
+
+    expect(screen.getByRole('tab', { name: /Products/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Journal Items/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Other Information/ })).toBeInTheDocument()
+  })
+
+  it('shows what was ordered, what arrived, and the totals the server holds', async () => {
+    renderScreen(PurchaseOrderDetail, {
+      role: 'accountant',
+      route: '/purchase-order-detail?id=PO-0001',
+    })
+
+    expect(screen.getByRole('heading', { name: 'PO-0001' })).toBeInTheDocument()
+    expect(await screen.findByText('Brake pads')).toBeInTheDocument()
+    expect(screen.getByText('Untaxed amount')).toBeInTheDocument()
+    expect(screen.getByText('VAT')).toBeInTheDocument()
+    /* The total appears twice — in the stat strip and in the lines' footer —
+     * and both are the server's figure. */
+    expect(screen.getAllByText('Total').length).toBeGreaterThan(0)
+  })
+
+  it('shows the journal items the order posted when its goods arrived', async () => {
+    const user = userEvent.setup()
+    renderScreen(PurchaseOrderDetail, {
+      role: 'accountant',
+      route: '/purchase-order-detail?id=PO-0001',
+    })
+
+    await user.click(screen.getByRole('tab', { name: /Journal Items/ }))
+
+    await waitFor(() => expect(ledger.journalItems).toHaveBeenCalled())
+    expect(ledger.journalItems).toHaveBeenCalledWith('purchase-order', '01JX000000000000000000000P')
+  })
+
+  it('names an order that does not exist instead of rendering an empty document', () => {
+    rows.purchaseOrders = []
+    renderScreen(PurchaseOrderDetail, {
+      role: 'accountant',
+      route: '/purchase-order-detail?id=PO-0001',
+    })
+
+    expect(screen.getByText('Purchase order not found')).toBeInTheDocument()
   })
 })

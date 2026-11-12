@@ -9,10 +9,9 @@ import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
+import { Money, SummaryRow } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { Bilingual } from '@/components/ui/Bilingual'
-import { StatusChip } from '@/components/ui/StatusChip'
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -28,6 +27,7 @@ import { zatcaLabel } from './zatca-label'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useEntity, MAX_PAGE_SIZE } from '@/data/useCollection'
+import { JournalItemsPanel } from '@/screens/accounting/journal-items-panel'
 
 /** The Phase-2 and document-chain columns `GET /invoices/:id` serves beside the
  *  design's fixture shape (`invoiceRow` in packages/contract). All optional: a
@@ -456,29 +456,11 @@ export function InvoiceDetail() {
             </TabPanel>
 
             <TabPanel id="journal" className="pt-4">
-              {!mayViewLedger ? (
-                <p className="m-0 text-sm text-muted">{t('Journal items need view access to accounting.')}</p>
-              ) : journal.isLoading ? (
-                <Loading label={t('Loading journal items...')} />
-              ) : journal.isError ? (
-                <ErrorState
-                  title={t('The journal items could not be loaded')}
-                  description={journal.error?.message}
-                  onRetry={() => void journal.refetch()}
-                />
-              ) : entries.length === 0 ? (
-                <EmptyState
-                  icon="BookOpen"
-                  title={t('No journal items')}
-                  description={
-                    issued
-                      ? t('No entry on the ledger carries this invoice’s number yet.')
-                      : t('A draft posts nothing; the entry is written when the invoice is issued.')
-                  }
-                />
-              ) : (
-                <JournalTable entries={entries} />
-              )}
+              {/* The ledger behind the invoice, read from the server's own
+                  document read: the entries the invoice posted and the
+                  accounts each one moved — the depth a bookkeeper reads a
+                  journal items tab at. */}
+              <JournalItemsPanel kind="invoice" documentId={serverId} />
             </TabPanel>
 
             <TabPanel id="zatca" className="flex flex-col gap-4 pt-4">
@@ -649,54 +631,6 @@ function LinesTable({ lines, rtl, isMobile }: { lines: readonly LineRow[]; rtl: 
                   sar={fromHalalas(roundHalfUp(line.qty * lineUnitHalalas(line)))}
                   className="font-semibold text-heading"
                 />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-type JournalEntry = { id: string; date: string; ref: string; narration: string; debit: string; credit: string; status: string }
-
-/** The entries the ledger holds against this invoice, as `GET
- *  /accounting/journal-entries` presents them: header totals per entry. */
-function JournalTable({ entries }: { entries: readonly JournalEntry[] }) {
-  const { t } = usePreferences()
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr>
-            <Th align="start">{t('Entry')}</Th>
-            <Th align="start">{t('Date')}</Th>
-            <Th align="start">{t('Narration')}</Th>
-            <Th align="end">{t('Debit')}</Th>
-            <Th align="end">{t('Credit')}</Th>
-            <Th align="start">{t('Status')}</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <tr key={entry.id}>
-              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 align-top">
-                <MonoId id={entry.id} />
-              </td>
-              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 align-top">
-                <span dir="ltr" className="font-mono text-xs">{entry.date}</span>
-              </td>
-              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 align-top text-body">
-                {entry.narration}
-              </td>
-              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 text-end align-top">
-                <Money sar={parseSar(entry.debit)} />
-              </td>
-              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 text-end align-top">
-                <Money sar={parseSar(entry.credit)} />
-              </td>
-              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 align-top">
-                <StatusChip tone={entry.status === 'posted' ? 'done' : 'neutral'}>{t(entry.status)}</StatusChip>
               </td>
             </tr>
           ))}

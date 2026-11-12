@@ -1173,6 +1173,15 @@ export const RBAC_UNGATED: readonly string[] = [
 // GET /accounting/supplier-bills/:id/lines), all three gated on
 // `accounting:v`. Gating it on the same module means the roles without it
 // cannot open a screen whose every read would answer 403.
+//
+// "Purchase-Order-Detail": "procurement" is hand-applied the same way, and it
+// is gated on the module the *data* belongs to rather than the one the screen
+// sits in: the order is read through `purchaseOrders` and
+// GET /procurement/purchase-orders/:id/lines, both `procurement` reads. The
+// accountant holds `procurement:vax`, so the finance user who opens the order
+// behind a bill can read it; the roles without it cannot open a screen whose
+// reads would answer 403. Its ledger tab is an `accounting` read and says so
+// when the role has no accounting grant.
 // ── end pack S ──
 // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
 // `server/src/routes/customer-notification-preferences.ts`, which requires
@@ -1575,7 +1584,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Native.Android": "portalcustomer",
   "Fuel-Log": "vehicles",
   "Vehicle-Cost-Report": "accounting",
-  "Supplier-Bill-Detail": "accounting"
+  "Supplier-Bill-Detail": "accounting",
+  "Purchase-Order-Detail": "procurement"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

@@ -290,9 +290,18 @@ export function SupplierBillDetail() {
                   <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
                     {order.code}
                   </span>
-                  <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                    {t(order.status.replace(/_/g, ' '))}
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+                      {t(order.status.replace(/_/g, ' '))}
+                    </Badge>
+                    <Link
+                      to={`/purchase-order-detail?id=${encodeURIComponent(order.code)}`}
+                      className="inline-flex items-center gap-1.5 font-action text-[13px] font-medium text-salis-blue"
+                    >
+                      <Icon name="ArrowUpRight" size={14} />
+                      {t('Open the purchase order')}
+                    </Link>
+                  </div>
                 </div>
                 <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   <Fact label={t('Supplier')} value={order.supplierName} />

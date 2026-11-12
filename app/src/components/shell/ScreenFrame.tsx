@@ -179,9 +179,8 @@ export function ScreenFrame({
             </div>
           ) : undefined
         }
-      >
-        {toolbar}
-      </PageHeader>
+        toolbar={toolbar}
+      />
       {readOnly ? (
         <ReadOnlyNotice message={typeof readOnly === 'string' ? t(readOnly) : undefined} />
       ) : null}

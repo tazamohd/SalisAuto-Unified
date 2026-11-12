@@ -10,9 +10,10 @@ Computed from the registry. Every line is a query, not an opinion.
 |---|---|---|---|---|
 | BLK-004 | CRITICAL | 5 rendered capabilities are mock-only | 05 | W2 |
 | BLK-013 | HIGH | 2 rendered capabilities have no backend collection yet | 05 | W3 |
-| BLK-012 | HIGH | 3 rendering capabilities are visited but assert nothing | 07 | W2 |
+| BLK-012 | HIGH | 4 rendering capabilities are visited but assert nothing | 07 | W2 |
 | BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
-| BLK-010 | MEDIUM | 5 screen files are unreachable from any route | 02 | W0 |
+| BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
+| BLK-010 | MEDIUM | 57 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -29,7 +30,7 @@ Computed from the registry. Every line is a query, not an opinion.
 |---|---|---|
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
 | MOCK_ONLY | 5 | renders, but from fixtures rather than an API |
-| NO_CONTENT_ASSERTION | 3 | the route is visited but nothing is asserted about it |
+| NO_CONTENT_ASSERTION | 4 | the route is visited but nothing is asserted about it |
 | NO_BACKEND | 2 | shows the honest gap state: no collection exists yet for it to read |
 | DESKTOP_ONLY | 1 | renders on desktop with no mobile treatment |
 | MOBILE_MISSING | 1 | a .Mobile design exists and is not built |
@@ -73,14 +74,66 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 
 ## Designs not in the registry
 
-_None — the registry covers every design file._
+- `project/PublicPortal.Marketplace.dc.html`
 
 ## Screen files no route reaches
 
+- `app/src/screens/admin/SettingsShell.tsx`
+- `app/src/screens/admin/useSystemIntegrations.ts`
+- `app/src/screens/ai/AIAutomation.tsx`
+- `app/src/screens/ai/AIChatbot.tsx`
+- `app/src/screens/ai/AIChatbotAssistant.tsx`
+- `app/src/screens/ai/AIServiceAdvisor.tsx`
+- `app/src/screens/ai/SmartPartsRecommendations.tsx`
+- `app/src/screens/auth/AuthFormField.tsx`
+- `app/src/screens/auth/firstRun.ts`
+- `app/src/screens/auth/OneTimeCodeInput.tsx`
 - `app/src/screens/dashboard/OperationalDashboard.tsx`
+- `app/src/screens/feature/FeatureLayouts.tsx`
+- `app/src/screens/feature/layouts.ts`
 - `app/src/screens/hr/payroll-modals.tsx`
 - `app/src/screens/hr/staff-modals.tsx`
+- `app/src/screens/hr/StaffGap.tsx`
+- `app/src/screens/inventory/AddPartModal.tsx`
+- `app/src/screens/inventory/InventoryBits.tsx`
+- `app/src/screens/inventory/InventoryReportPanels.tsx`
+- `app/src/screens/inventory/InventoryReportTable.tsx`
+- `app/src/screens/inventory/InventoryScreen.tsx`
+- `app/src/screens/inventory/ledger.ts`
+- `app/src/screens/inventory/movementApi.ts`
+- `app/src/screens/inventory/MovementDrawer.tsx`
+- `app/src/screens/inventory/MovementHistory.tsx`
+- `app/src/screens/inventory/movementKinds.ts`
+- `app/src/screens/inventory/MovementModal.tsx`
+- `app/src/screens/inventory/partFields.ts`
+- `app/src/screens/inventory/PartsTable.tsx`
+- `app/src/screens/inventory/PricingTab.tsx`
+- `app/src/screens/inventory/RecordMovementModal.tsx`
+- `app/src/screens/inventory/ReservationModal.tsx`
+- `app/src/screens/parts/PartsNetworkDashboardSpec.tsx`
+- `app/src/screens/parts/PartsNetworkIncomingRequests.tsx`
+- `app/src/screens/parts/PartsNetworkMyRequests.tsx`
+- `app/src/screens/public/Marketplace.tsx`
+- `app/src/screens/public/sections/CtaBanner.tsx`
+- `app/src/screens/public/sections/Hero.tsx`
+- `app/src/screens/public/sections/HowItWorks.tsx`
+- `app/src/screens/public/sections/LeadField.tsx`
+- `app/src/screens/public/sections/LeadOutcome.tsx`
+- `app/src/screens/public/sections/PartnerLogos.tsx`
+- `app/src/screens/public/sections/Testimonials.tsx`
+- `app/src/screens/public/sections/TrustBand.tsx`
+- `app/src/screens/public/sections/ValueProposition.tsx`
+- `app/src/screens/registry/registryShared.tsx`
 - `app/src/screens/workshop/delivery-parts.tsx`
+- `app/src/screens/workshop/ScheduleTimeline.tsx`
+- `app/src/screens/workshop/vehicle-catalog/american.ts`
+- `app/src/screens/workshop/vehicle-catalog/german.ts`
+- `app/src/screens/workshop/vehicle-catalog/index.ts`
+- `app/src/screens/workshop/vehicle-catalog/japanese.ts`
+- `app/src/screens/workshop/vehicle-catalog/korean.ts`
+- `app/src/screens/workshop/vehicle-catalog/other.ts`
+- `app/src/screens/workshop/vehicle-catalog/types.ts`
+- `app/src/screens/workshop/VehiclePicker.tsx`
 - `app/src/screens/workshop/workshop-qc-parts.tsx`
 
 ## Retained as reference, deliberately not routed

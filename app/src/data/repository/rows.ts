@@ -810,6 +810,10 @@ export interface PurchaseOrderRow extends EntityMeta {
   expectedAt: string | null
   submittedBy: string | null
   approvedBy: string | null
+  /** The workshop the goods are delivered to — the branch the order belongs
+   *  to. Null for an order that belongs to the organization rather than to
+   *  one branch. */
+  branchId?: string | null
   /** When it was approved and when its last line arrived (BLK-013 wave 2) —
    *  derived from the transitions server-side, never sent. */
   approvedAt?: string | null

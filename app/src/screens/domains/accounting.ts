@@ -114,6 +114,10 @@ export const SCREENS: DomainScreens = {
    * Accounts Payable list, and routed explicitly (see `FLOOR_ROUTES` in
    * `routes/index.tsx`): no design source names it. */
   'Supplier-Bill-Detail': SupplierBillDetail,
+  /* The purchase order's own document — the same arrangement. It reads the
+   * order through `procurement`, so its module is `procurement` even though
+   * the finance lane owns the screen. */
+  'Purchase-Order-Detail': PurchaseOrderDetail,
   // ── Workshop Flow · finance ──
   // Quotes are estimates with no job card; the cash-up and the export are
   // routed below in FINANCE_ROUTES (routes/index.tsx).

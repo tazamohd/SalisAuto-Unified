@@ -18,7 +18,12 @@ import { API_URL, getAccessToken, isLive, RepositoryError } from '@/data/reposit
 
 /** Which document the journal items are wanted for. The server names the
  *  table each one resolves to; the client only passes the kind along. */
-export type JournalDocumentKind = 'invoice' | 'supplier-bill'
+export type JournalDocumentKind =
+  | 'invoice'
+  | 'supplier-bill'
+  | 'purchase-order'
+  | 'credit-note'
+  | 'debit-note'
 
 /** One line of a journal entry — one account, one side, one amount. */
 export interface JournalLine {

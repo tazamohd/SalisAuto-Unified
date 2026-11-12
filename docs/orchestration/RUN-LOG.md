@@ -171,3 +171,22 @@ While the gates ran, seven files were modified by something other than this sess
 The edits are coherent, not corruption: they wire `Purchase-Order-Detail` end to end — the domain map, `SCREEN_ENTRIES`, `FLOOR_ROUTES`, the server registry and the journal-items route — which is exactly the gap `cfx-app-screens` had flagged. They also re-added the import the orchestrator had removed, and the `ScreenFrame` toolbar fix is present in the working tree but absent from the index, meaning that file was rewritten after it was staged.
 
 This violates the one rule that made the parallel resolution safe: never two writers in one worktree. The index was not touched — 0 unmerged, resolution intact — so the merge can still be committed from the index alone, which captures the resolution and leaves the concurrent work uncommitted in the tree. But the regenerated artifacts can no longer be staged cleanly: `master-registry.ts` and `MASTER_REGISTRY.json` now describe a `Purchase-Order-Detail` screen that the index does not contain. Attribution is unknown and is not guessed here.
+
+### The merge is committed
+
+`1cb5057ef4`, a true merge commit with two parents: `9abee5ce1c` (branch) and `15e90da36a` (`origin/main` as it stood when the merge began). 1,589 files, committed from the index alone, so it carries the verified resolution and nothing of the concurrent work. No `Co-Authored-By` trailer — `.claude/settings.json` has no `attribution` block, and this project's `CLAUDE.md` forbids one without it.
+
+**`origin/main` moved while we worked.** It is now `8082b86de0`, two commits ahead of what was merged: PR #268, "finance-sweep-fixes" — valid definition lists on the accounting dashboard, and a CustomerProfile quadrant spec. So this merge is complete against the tree it was taken from, and a second, much smaller merge will be needed before the branch can land. That upstream finance sweep is also the most likely explanation for the concurrent finance edits sitting in this checkout, though attribution is still not established.
+
+**New baseline for every lane:**
+
+| | |
+|---|---|
+| Branch | `feature/port-16-boards` |
+| Commit | `1cb5057ef4` |
+| `origin/main` merged to | `15e90da36a` (now 2 commits behind `origin/main`) |
+| Working tree | dirty — 47 paths: the regenerated artifacts and the concurrent `Purchase-Order-Detail` / journal-items work |
+| Verified | typecheck 0; 12/13 frontend gates; site build and `check.mjs` |
+| Unverifiable here | every DB-backed check — no Postgres on this machine |
+
+`REM-T00` is now substantially closed: the two trees are reconciled and the baseline is a single commit. What remains in that card is the owner's — the stash disposition, the preservation records, and `REM-T02`'s lineage reconciliation for any deployed database.

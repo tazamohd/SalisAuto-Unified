@@ -3958,4 +3958,18 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Trim": "الفئة",
   "The work lines could not be read.": "تعذّرت قراءة بنود العمل.",
   "No approved work on this card yet.": "لا توجد أعمال معتمدة على هذه البطاقة بعد.",
+  /* ── The purchase order's own document: Products | Journal Items | Other
+   * Information, opened from the bill that clears it ── */
+  "Approved on": "تاريخ الاعتماد",
+  "Couldn't load this purchase order": "تعذّر تحميل أمر الشراء هذا",
+  "Deliver To": "التسليم إلى",
+  "Loading the purchase order...": "جارٍ تحميل أمر الشراء...",
+  "Open the purchase order": "فتح أمر الشراء",
+  "Ordered on": "تاريخ الطلب",
+  "Products": "المنتجات",
+  "The branch is the workshop the goods are delivered to. The order records the branch it belongs to; it holds no delivery address of its own.":
+    "الفرع هو الورشة التي تُسلَّم إليها البضاعة. يسجّل الأمر الفرع الذي ينتمي إليه، ولا يحمل عنوان تسليم خاصًا به.",
+  "The order is not assigned to a branch.": "الأمر غير مُسنَد إلى فرع.",
+  "What this credit note posted to the ledger, and the accounts it moved.":
+    "ما رحّلته هذه الفاتورة الدائنة إلى الدفتر، والحسابات التي حرّكها.",
 }

@@ -22,6 +22,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection } from '@/data/useCollection'
+import { JournalItemsPanel } from './journal-items-panel'
 import {
   creditNotesApi,
   isLive,
@@ -93,6 +94,7 @@ type Dialog =
   | { kind: 'issue'; note: CreditNoteListRow }
   | { kind: 'cancel'; note: CreditNoteListRow }
   | { kind: 'refund'; note: CreditNoteListRow }
+  | { kind: 'journal'; note: CreditNoteListRow }
 
 export function RefundManagement() {
   const { t } = usePreferences()
@@ -134,7 +136,24 @@ export function RefundManagement() {
       : `${t('Above your approval ceiling of')} ${sar(note.standing.ceilingHalalas)} — ${t('escalate')}`
 
   function rowActions(note: CreditNoteListRow): ReactNode {
-    if (!isLive || !mayEdit) return null
+    /* The ledger read is a *read*: it is offered to every role that can see
+     * the list, not only to the one that may act on the note. */
+    const ledgerButton = isLive ? (
+      <Button
+        key="journal"
+        size="sm"
+        type="button"
+        variant="outline"
+        onClick={() => setDialog({ kind: 'journal', note })}
+        aria-label={`${t('Journal items')} ${note.code}`}
+      >
+        <Icon name="BookOpen" size={13} />
+        {t('Journal items')}
+      </Button>
+    ) : null
+    if (!isLive || !mayEdit) {
+      return ledgerButton ? <div className="flex justify-end">{ledgerButton}</div> : null
+    }
     const s = note.standing
     const buttons: ReactNode[] = []
     if (note.status === 'draft') {
@@ -315,6 +334,18 @@ export function RefundManagement() {
         <DecideDialog kind={dialog.kind} note={dialog.note} onClose={() => setDialog(null)} />
       ) : null}
       {dialog?.kind === 'refund' ? <RefundDialog note={dialog.note} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === 'journal' ? (
+        <Modal
+          open
+          onClose={() => setDialog(null)}
+          title={t('Journal items')}
+          icon="BookOpen"
+          subject={dialog.note.code}
+          description={t('What this credit note posted to the ledger, and the accounts it moved.')}
+        >
+          <JournalItemsPanel kind="credit-note" documentId={dialog.note._id} />
+        </Modal>
+      ) : null}
     </div>
   )
 }

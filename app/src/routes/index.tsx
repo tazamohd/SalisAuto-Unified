@@ -398,6 +398,8 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── end pack S ── */
     /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
     'Supplier-Bill-Detail',
+    /* The purchase order's own document (routed below, in FLOOR_ROUTES). */
+    'Purchase-Order-Detail',
     // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
     'Quotes',
     'Quote-New',
@@ -675,6 +677,7 @@ const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
   { name: 'Supplier-Bill-Detail', path: '/supplier-bill-detail' },
+  { name: 'Purchase-Order-Detail', path: '/purchase-order-detail' },
   /* BookAppointment.dc.html: the booking form as a page of its own. */
   { name: 'BookAppointment', path: '/book-appointment' },
   { name: 'Floor-Board', path: '/floor-board' },

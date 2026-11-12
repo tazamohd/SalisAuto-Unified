@@ -4455,11 +4455,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CheckIn.dc.html",
     "designMobileSource": "project/workshop-flow/CheckIn.Mobile.dc.html",
@@ -4634,6 +4631,46 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": true,
     "designSource": "project/workshop-flow/Arrivals.dc.html",
     "designMobileSource": "project/workshop-flow/Arrivals.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Supplier-Bill-Detail",
+    "name": "Supplier-Bill-Detail",
+    "title": "Supplier-Bill-Detail",
+    "route": "/supplier-bill-detail",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "accounting",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Purchase-Order-Detail",
+    "name": "Purchase-Order-Detail",
+    "title": "Purchase-Order-Detail",
+    "route": "/purchase-order-detail",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "procurement",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {

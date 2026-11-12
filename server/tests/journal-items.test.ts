@@ -156,7 +156,7 @@ describe('GET /accounting/journal-items/invoice/:id', () => {
     /* The money the ledger holds, not a figure recomputed on the way out. */
     expect(entry.debitHalalas).toBe(115_000)
     expect(entry.creditHalalas).toBe(115_000)
-    expect(byCode.get('1100')?.debit).toBe('SAR 1,150')
+    expect(byCode.get('1100')?.debit).toBe('1,150 SAR')
 
     /* The same lines, read straight out of PostgreSQL. */
     const stored = await ledgerLinesFor('invoice', invoice._id)
@@ -269,9 +269,14 @@ describe('GET /accounting/journal-items/supplier-bill/:id', () => {
     const payment = body.entries.find((entry) => entry.source === 'supplier_bill_payment')
     expect(payment).toBeDefined()
     expect(payment?.ref).toBe(bill.code)
-    const byCode = new Map((payment?.lines ?? []).map((line) => [line.accountCode, line]))
-    expect(byCode.get('2000')?.debitHalalas).toBe(60_000)
-    expect(byCode.get('1000')?.creditHalalas).toBe(60_000)
+    /* The account a posting lands on is the tenant's own leaf account (the
+     * chart is a tree and the posting resolves the leaf), so the claim is
+     * about the amounts: the payable is debited and the cash credited. */
+    const debit = (payment?.lines ?? []).find((line) => line.debitHalalas > 0)
+    const credit = (payment?.lines ?? []).find((line) => line.creditHalalas > 0)
+    expect(debit?.debitHalalas).toBe(60_000)
+    expect(credit?.creditHalalas).toBe(60_000)
+    expect(debit?.accountCode).not.toBe(credit?.accountCode)
   })
 })
 

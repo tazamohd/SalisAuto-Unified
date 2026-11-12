@@ -3369,6 +3369,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       expectedAt: row.expectedAt ? new Date(row.expectedAt as Date).toISOString() : null,
       submittedBy: row.submittedBy ?? null,
       approvedBy: row.approvedBy ?? null,
+      /* The workshop the goods are delivered to. Odoo's order form has a
+       * "Deliver To" field for it; ours is the branch the order belongs to,
+       * and it is null for an order that belongs to the organization rather
+       * than to one branch. */
+      branchId: row.branchId ?? null,
       /* BLK-013 wave 2 (pack AB): both derived from a transition, never
        * posted — the delivery and tracking screens show them as recorded
        * milestones, and the lead-time report reads `orderedAt → receivedAt`. */
