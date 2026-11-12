@@ -3,13 +3,6 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/2030/",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/2030",

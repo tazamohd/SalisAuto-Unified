@@ -4335,4 +4335,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Search entry, document or account": "ابحث عن قيد أو مستند أو حساب",
   "matching entries": "قيد مطابق",
   "No journal entries match the search": "لا توجد قيود يومية مطابقة للبحث",
+
+  // ── SAL-13 · the public capability claims, qualified in English and Arabic ──
+  // A capability that is in testing, planned or in development says so, in
+  // both languages: a qualification that exists only in English leaves the
+  // Arabic visitor reading an unqualified promise.
+  "Fault prediction and repair recommendations — in testing, not yet available":
+    "تنبؤ الأعطال وتوصيات الإصلاح — قيد الاختبار، غير متاح بعد",
+  "Live workshop KPIs, bay status and revenue metrics — planned for a future release":
+    "مؤشرات أداء الورشة الحيّة وحالة الرفوف ومقاييس الإيرادات — مخطط لها في إصدار مستقبلي",
+  "Technician and customer companion apps — in development, not yet published":
+    "تطبيقات مرافقة للفنيين وللعملاء — قيد التطوير، لم تُنشر بعد",
 }
