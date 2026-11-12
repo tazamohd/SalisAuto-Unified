@@ -22,6 +22,7 @@ import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
 import { InvoiceQr } from './InvoiceQr'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, paymentHalalas, roundHalfUp } from './money'
+import { zatcaLabel } from './zatca-label'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useEntity, MAX_PAGE_SIZE } from '@/data/useCollection'
@@ -90,13 +91,6 @@ export function invoiceRail(invoice: { status: string; paidHalalas?: number } & 
     default:
       return null
   }
-}
-
-/** ZATCA's state in words, from `zatcaStatus` — never a "cleared" the server
- *  did not report. */
-function zatcaStateLabel(status: string, zatcaStatus: string | null | undefined): string {
-  if (zatcaStatus) return `ZATCA: ${zatcaStatus.replace(/_/g, ' ')}`
-  return status === 'draft' ? 'ZATCA: not submitted' : 'ZATCA: Phase 1 QR only'
 }
 
 /** One customer invoice, Odoo-form style (`CustomerInvoice.dc.html`):
@@ -386,7 +380,7 @@ export function InvoiceDetail() {
               )}
             </KeyValue>
             <KeyValue label={t('Due date')}>{t(invoice.due)}</KeyValue>
-            <KeyValue label={t('ZATCA')}>{t(zatcaStateLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
+            <KeyValue label={t('ZATCA')}>{t(zatcaLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
           </dl>
 
           <Tabs value={tab} onChange={setTab}>
@@ -487,7 +481,7 @@ export function InvoiceDetail() {
 
             <TabPanel id="zatca" className="flex flex-col gap-4 pt-4">
               <dl className={cn('m-0 grid gap-x-8 gap-y-3.5 text-sm', isMobile ? 'grid-cols-1' : 'grid-cols-2')}>
-                <KeyValue label={t('Status')}>{t(zatcaStateLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
+                <KeyValue label={t('Status')}>{t(zatcaLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
                 <KeyValue label={t('Profile')}>
                   {extras.zatcaProfile ? t(extras.zatcaProfile === 'standard' ? 'Standard (B2B)' : 'Simplified (B2C)') : '—'}
                 </KeyValue>
@@ -758,7 +752,7 @@ function Chatter({
         ))
       )}
       {extras.zatcaStatus ? (
-        <LogEntry title={t(zatcaStateLabel(invoice.status, extras.zatcaStatus))}>
+        <LogEntry title={t(zatcaLabel(invoice.status, extras.zatcaStatus))}>
           {extras.zatcaUuid ? (
             <>
               UUID <span dir="ltr" className="font-mono">{extras.zatcaUuid}</span>

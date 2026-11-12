@@ -21,6 +21,7 @@ import {
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
+import { zatcaLabel } from '@/screens/finance/zatca-label'
 import { RecordPaymentModal, paymentBlockedReason, type PayableInvoice } from '@/screens/finance/RecordPaymentModal'
 import type { PaymentMethod } from '@/screens/finance/api'
 
@@ -336,14 +337,6 @@ export function DeliveryBilling({
 type InvoiceLine = RowOf<'invoiceLines'> & { unitPriceHalalas?: number }
 
 const KIND_LABEL: Record<string, string> = { labour: 'Labour', part: 'Parts', fee: 'Fee' }
-
-/** ZATCA's word for an invoice, from `zatcaStatus` alone. A draft has not been
- *  submitted; an issued invoice with no Phase-2 status was issued without a
- *  CSID (Phase-1 QR only). Never a "cleared" the server did not report. */
-export function zatcaLabel(status: string, zatcaStatus: string | null | undefined): string {
-  if (zatcaStatus) return `ZATCA: ${zatcaStatus.replace(/_/g, ' ')}`
-  return status === 'draft' ? 'ZATCA: not submitted' : 'ZATCA: Phase 1 QR only'
-}
 
 /** The board's «الفاتورة · Invoice preview» card body: the invoice's lines
  *  with their type, and the server's totals. The line amount is a display
