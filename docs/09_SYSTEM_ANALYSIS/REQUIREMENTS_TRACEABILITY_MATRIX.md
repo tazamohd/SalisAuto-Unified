@@ -27,8 +27,8 @@ Every link below is derived from a real identifier — a permission module, a ta
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 51 | 0 | 108 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 44 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 19 | 0 | 43 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 5 | 0 | 49 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 19 | 0 | 46 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 18 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 60 | 9 | 12 | 0 | 71 |

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 742,
-    "cases": 7780,
+    "suites": 749,
+    "cases": 7834,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
-      "E2E": 581,
+      "E2E": 616,
       "FINANCIAL_INTEGRITY": 399,
       "SECURITY": 327,
-      "UNIT_OR_API": 5756,
+      "UNIT_OR_API": 5775,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -2577,6 +2577,52 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
+      "file": "app/e2e/quadrants/Customers.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Customers — desktop",
+        "Customers — mobile"
+      ],
+      "cases": [
+        "Customers — desktop",
+        "renders the board’s breadcrumb, figures, filter and table",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Customers — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-DELIVERY-SPEC-TS",
       "file": "app/e2e/quadrants/Delivery.spec.ts",
       "kind": "E2E",
@@ -2944,6 +2990,44 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
+      "file": "app/e2e/quadrants/NewCustomer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "NewCustomer — desktop",
+        "NewCustomer — mobile"
+      ],
+      "cases": [
+        "NewCustomer — desktop",
+        "renders the board’s trail, heading and two numbered sections",
+        "finds the customer who already has the mobile",
+        "decodes a VIN offline and shows what it read",
+        "fits 1280 with nothing spilling sideways",
+        "NewCustomer — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "keeps the save in view, below the scroller",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-PAYROLLPREP-SPEC-TS",
       "file": "app/e2e/quadrants/PayrollPrep.spec.ts",
       "kind": "E2E",
@@ -3193,6 +3277,94 @@
           "method": null,
           "path": "/staff-directory",
           "norm": "staff-directory"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-VEHICLEPROFILE-SPEC-TS",
+      "file": "app/e2e/quadrants/VehicleProfile.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "VehicleProfile — desktop",
+        "VehicleProfile — mobile"
+      ],
+      "cases": [
+        "VehicleProfile — desktop",
+        "renders the board’s breadcrumb, identity card and the two columns",
+        "opens a history row to the link to its job card",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "VehicleProfile — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-VEHICLES-SPEC-TS",
+      "file": "app/e2e/quadrants/Vehicles.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Vehicles — desktop",
+        "Vehicles — mobile"
+      ],
+      "cases": [
+        "Vehicles — desktop",
+        "renders the board’s breadcrumb, title, figures, chips and table",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Vehicles — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
         }
       ],
       "touchesRoles": [
@@ -5706,13 +5878,16 @@
         "opens the edit modal on the record",
         "translates its chrome and leaves the record own words alone",
         "leads with the make on desktop and carries the plate and VIN beneath",
-        "leads with the plate on a phone, and drops the estimates panel",
+        "opens a history row to the card’s approved work, its billed total and a link to the card",
+        "shows deferred work still open for this car, and nothing for another car or a closed one",
+        "draws no deferred-work card when nothing is deferred",
+        "shows the phone board at 390 — the make over plate and owner, the VIN card and the job-card bar",
         "accepts the plate as the reference, as the registry links do",
         "says so when the link names no vehicle",
         "shows an empty related panel with copy rather than a blank card",
         "gives an accountant a read-only vehicle"
       ],
-      "caseCount": 18,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -5743,6 +5918,11 @@
           "method": null,
           "path": "/customers",
           "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -6268,6 +6448,53 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMERS-PORT-TEST-TSX",
+      "file": "app/tests/component/customers-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Customers — type filter and figures",
+        "Customers — row actions",
+        "Customers — Import",
+        "Customers — phone"
+      ],
+      "cases": [
+        "narrows by type on the server and counts each type from the server total",
+        "marks a figure capped by the server count ceiling as a lower bound",
+        "dials the stored number and opens the profile by id",
+        "drops Call where contact details are redacted for the role",
+        "owns its chrome: sub-header back to the dashboard, cards, and the new customer in the action bar"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/data-import-export",
+          "norm": "data-import-export"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "manager"
       ]
     },
     {
@@ -8824,6 +9051,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
+      "file": "app/tests/component/vehicles-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Vehicles board — live signals"
+      ],
+      "cases": [
+        "shows the due reminder as next service and tags the row",
+        "tags only the vehicle whose paper ends inside 30 days",
+        "fills the figures from the server’s counts, not the page"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-VENDOR-BILL-VIEW-TEST-TSX",
       "file": "app/tests/component/vendor-bill-view.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10986,6 +11238,43 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
+      "file": "app/tests/new-customer.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "mobile numbers",
+        "NewCustomer"
+      ],
+      "cases": [
+        "reads the national number however it was typed",
+        "stores a number in the spacing the registry uses",
+        "flags a customer who already has the mobile and adds the vehicle to them",
+        "creates the customer, then the vehicle owned by it",
+        "keeps the customer when the vehicle is refused, and retries the vehicle alone",
+        "decodes the VIN offline: the maker fills an empty make, no model is invented",
+        "refuses a VIN whose mandatory check digit is wrong",
+        "tells a role that cannot create customers instead of offering the form"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-ODOO-IMPORT-TEST-TSX",

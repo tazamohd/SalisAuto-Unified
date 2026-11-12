@@ -150,6 +150,23 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * bar's «New job card». No overflow control is drawn, so the menu opener is
    * the tablet gate's. */
   '/customer-detail',
+  /* Customers.Mobile.dc.html — the staff customer list: `MobileSubHeader`
+   * (back, title, total) over one scroller over the action bar's new customer.
+   * No overflow control is drawn, so the menu opener is the tablet gate's. */
+  '/customers',
+  /* Vehicles.Mobile.dc.html — the staff vehicle register: `MobileSubHeader`
+   * (back, title, total) over one scroller over the action bar's new vehicle.
+   * No overflow control is drawn, so the menu opener is the tablet gate's. */
+  '/vehicles',
+  /* NewCustomer.Mobile.dc.html — `MobileSubHeader` over one scroller over the
+   * action bar's save. No overflow control is drawn, so the menu opener is the
+   * tablet gate's. */
+  '/customers/new',
+  /* VehicleProfile.Mobile.dc.html — one car's page: `MobileSubHeader` (back,
+   * make, plate and owner) over one scroller over the action bar's «New job
+   * card». No overflow control is drawn, so the menu opener is the tablet
+   * gate's. */
+  '/vehicle-detail',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

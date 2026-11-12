@@ -1217,6 +1217,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "EstimateDetail": "estimates",
   "Customers": "customers",
   "CustomerDetail": "customers",
+  "NewCustomer": "customers",
   "CustomerFeedback": "customers",
   "Vehicles": "vehicles",
   "VehicleDetail": "vehicles",

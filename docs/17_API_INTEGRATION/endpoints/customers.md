@@ -14,11 +14,11 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | token | `customers` | — | 28 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers` | customers:c | token | `customers` | — | 32 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/customers/:id` | customers:d | token | `customers` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/customers/:id` | customers:v | token | `customers` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/customers/:id` | customers:e | token | `customers` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers` | customers:v | token | `customers` | — | 31 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers` | customers:c | token | `customers` | — | 35 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/customers/:id` | customers:d | token | `customers` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers/:id` | customers:v | token | `customers` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/customers/:id` | customers:e | token | `customers` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id/history` | customers:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | token | — | — | 4 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | token | `customers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

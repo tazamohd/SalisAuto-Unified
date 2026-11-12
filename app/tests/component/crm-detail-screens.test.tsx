@@ -12,6 +12,8 @@ import { renderWithProviders } from '../helpers/render'
 
 const CUSTOMER_ID = '01HQ8ZK3M4N5P6R7S8T9V0WXYZ'
 const VEHICLE_ID = '01HQ8ZK3M4N5P6R7S8T9V0WXY1'
+/** The vehicle's owner is the customer above, joined by id. */
+const VEHICLE_OWNER_ID = CUSTOMER_ID
 
 const h = vi.hoisted(() => ({
   state: {
@@ -21,6 +23,8 @@ const h = vi.hoisted(() => ({
     invoices: [] as Record<string, unknown>[],
     appointments: [] as Record<string, unknown>[],
     estimates: [] as Record<string, unknown>[],
+    declinedJobs: [] as Record<string, unknown>[],
+    workLineCalls: [] as string[],
     deleted: [] as string[],
     failList: false,
   },
@@ -80,12 +84,35 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
+/* The vehicle profile's history rows read a job card's approved lines when
+ * opened. The repository mock above says the build is live, so the read is
+ * answered here rather than by a network call. */
+vi.mock('@/screens/workshop/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/workshop/api')>()
+  return {
+    ...actual,
+    fetchWorkLines: async (code: string) => {
+      h.state.workLineCalls.push(code)
+      return {
+        jobCardId: code,
+        stage: 'repair',
+        rows: [
+          { lineId: 'L1', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Oil filter', descriptionAr: null, kind: 'part', qty: 1, done: true, doneAt: null, doneBy: null, note: null },
+          { lineId: 'L2', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Front brake pads', descriptionAr: null, kind: 'part', qty: 2, done: false, doneAt: null, doneBy: null, note: null },
+        ],
+      }
+    },
+  }
+})
+
 const { CustomerDetail } = await import('@/screens/registry/CustomerDetail')
 const { VehicleDetail } = await import('@/screens/registry/VehicleDetail')
 
 beforeEach(() => {
   h.state.failList = false
   h.state.deleted = []
+  h.state.declinedJobs = []
+  h.state.workLineCalls = []
   h.state.customers = [
     {
       _id: CUSTOMER_ID,
@@ -313,21 +340,91 @@ describe('VehicleDetail', () => {
     expect(screen.getByText('In Service')).toBeInTheDocument()
     expect(screen.getByText('Odometer')).toBeInTheDocument()
 
-    // Joined the way the mobile design joins them: jobs by make, estimates too.
-    expect(screen.getByRole('link', { name: /A3F8B2C1/ })).toBeInTheDocument()
+    // The breadcrumb runs Vehicles, the owner, the car; the owner is a link
+    // to their profile by the record's own customer id.
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(crumbs).getByRole('link', { name: 'Ahmed Al-Rashid' })).toHaveAttribute(
+      'href',
+      `/customer-detail?id=${VEHICLE_OWNER_ID}`,
+    )
+    // The one orange action starts a job card at check-in.
+    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    // No transfer action exists, so the board's Transfer owner is not drawn.
+    expect(screen.queryByRole('button', { name: /Transfer/ })).not.toBeInTheDocument()
+
+    // Joined the way the board joins them: jobs by make, estimates too. The
+    // history row is the board's disclosure, not a link.
+    const row = screen.getByRole('button', { name: /A3F8B2C1/ })
+    expect(row).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('link', { name: /EST-0231/ })).toBeInTheDocument()
   })
 
-  it('leads with the plate on a phone, and drops the estimates panel', async () => {
+  it('opens a history row to the card’s approved work, its billed total and a link to the card', async () => {
+    const user = userEvent.setup()
+    h.state.jobs = [
+      { _id: 'JOB-ULID-1', id: 'A3F8B2C1', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'completed', pr: 'medium', odometerKm: 48200 },
+    ]
+    h.state.invoices = [
+      // Issued against the card: counted.
+      { id: 'INV-1', cust: 'Ahmed Al-Rashid', amount: '1,546.75 SAR', due: '', status: 'paid', totalHalalas: 154675, jobCardId: 'JOB-ULID-1' },
+      // A draft bills nobody: not counted.
+      { id: 'INV-2', cust: 'Ahmed Al-Rashid', amount: '999.00 SAR', due: '', status: 'draft', totalHalalas: 99900, jobCardId: 'JOB-ULID-1' },
+    ]
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+    await screen.findByRole('heading', { level: 1, name: 'Toyota Camry 2022' })
+
+    const row = await screen.findByRole('button', { name: /A3F8B2C1/ })
+    await waitFor(() => expect(row).toHaveTextContent('1,546.75'))
+    expect(row).not.toHaveTextContent('2,545.75')
+    expect(row).toHaveTextContent('48,200 km')
+    expect(screen.queryByRole('link', { name: 'Open job card' })).not.toBeInTheDocument()
+
+    await user.click(row)
+    expect(row).toHaveAttribute('aria-expanded', 'true')
+    expect(await screen.findByText(/Oil filter/)).toBeInTheDocument()
+    expect(screen.getByText(/Front brake pads/)).toBeInTheDocument()
+    expect(h.state.workLineCalls).toEqual(['A3F8B2C1'])
+    expect(screen.getByRole('link', { name: 'Open job card' })).toHaveAttribute('href', '/job-card-detail?id=A3F8B2C1')
+  })
+
+  it('shows deferred work still open for this car, and nothing for another car or a closed one', async () => {
+    h.state.declinedJobs = [
+      { _id: 'D1', estimateId: 'E1', vehicle: 'Toyota Camry 2022', description: 'Rear brake pads', valueHalalas: 46000, value: '460.00 SAR', status: 'declined', declinedAt: '2026-11-10T09:00:00.000Z', followUpDate: null },
+      { _id: 'D2', estimateId: 'E1', vehicle: 'Toyota Camry 2022', description: 'Wiper blades', valueHalalas: 9000, value: '90.00 SAR', status: 'approved_later', declinedAt: null, followUpDate: null },
+      { _id: 'D3', estimateId: 'E2', vehicle: 'Nissan Patrol 2021', description: 'Timing belt', valueHalalas: 120000, value: '1,200.00 SAR', status: 'declined', declinedAt: null, followUpDate: null },
+    ]
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+    await screen.findByRole('heading', { level: 1, name: 'Toyota Camry 2022' })
+
+    const card = (await screen.findByRole('heading', { name: 'Deferred work' })).closest('div') as HTMLElement
+    expect(within(card).getByText('Rear brake pads')).toBeInTheDocument()
+    expect(within(card).getByText(/460\.00/)).toBeInTheDocument()
+    expect(within(card).queryByText('Wiper blades')).not.toBeInTheDocument()
+    expect(within(card).queryByText('Timing belt')).not.toBeInTheDocument()
+  })
+
+  it('draws no deferred-work card when nothing is deferred', async () => {
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+    await screen.findByRole('heading', { level: 1, name: 'Toyota Camry 2022' })
+    expect(screen.queryByText('Deferred work')).not.toBeInTheDocument()
+  })
+
+  it('shows the phone board at 390 — the make over plate and owner, the VIN card and the job-card bar', async () => {
     renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
     await screen.findByRole('heading', { name: 'Toyota Camry 2022' })
 
     act(() => setViewportWidth(390))
     const heading = screen.getByRole('heading', { level: 1 })
-    expect(heading).toHaveTextContent('RUH 4821')
-    expect(heading).toHaveAttribute('dir', 'ltr')
-    expect(screen.getByText('Latest Job Cards')).toBeInTheDocument()
+    expect(heading).toHaveTextContent('Toyota Camry 2022')
+    // Plate and owner are the line under the title, in the sub-header.
+    expect(heading.closest('header')).toHaveTextContent('RUH 4821 · Ahmed Al-Rashid')
+    expect(screen.getByText('6T1BF1FK5CX123456')).toBeInTheDocument()
+    expect(screen.getByText('Service history')).toBeInTheDocument()
+    expect(screen.getByText('Documents & expiry')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    // The phone board draws no estimates panel and no breadcrumb.
     expect(screen.queryByText('EST-0231')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()
   })
 
   it('accepts the plate as the reference, as the registry links do', async () => {

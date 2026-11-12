@@ -8,36 +8,36 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 460 |
-| product | 401 |
+| capabilities | 461 |
+| product | 402 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 460 |
+| rendered | 461 |
 | placeholder | 0 |
 | designed mobile owed | 1 |
 | untested | 0 |
 | mock only | 5 |
 | no backend | 0 |
-| data backed | 326 |
-| e2e covered | 460 |
-| content asserted | 457 |
+| data backed | 327 |
+| e2e covered | 461 |
+| content asserted | 458 |
 | rendered without assertion | 3 |
-| has loading state | 331 |
-| has error state | 326 |
-| has empty state | 333 |
-| has success state | 89 |
-| axe swept | 460 |
+| has loading state | 332 |
+| has error state | 327 |
+| has empty state | 334 |
+| has success state | 90 |
+| axe swept | 461 |
 | success state owed | 0 |
-| tablet verified | 460 |
-| arabic verified | 460 |
+| tablet verified | 461 |
+| arabic verified | 461 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 71 |
-| crud read | 232 |
+| crud create | 72 |
+| crud read | 233 |
 | crud update | 69 |
 | crud delete | 45 |
 | unregistered designs | 0 |
@@ -49,7 +49,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 334 | 334 | 0 | 1 | 334 |
+| app | 335 | 335 | 0 | 1 | 335 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -65,7 +65,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Auth & onboarding | 06 | G3 | `████████████████████` 100% | 30 | 30 |
 | Administration | 25 | G9 | `████████████████████` 100% | 26 | 26 |
 | AI & automation | 15 | G9 | `████████████████████` 100% | 11 | 11 |
-| Workshop & Mini ERP | 08 | G5 | `████████████████████` 100% | 40 | 40 |
+| Workshop & Mini ERP | 08 | G5 | `████████████████████` 100% | 41 | 41 |
 | Accounting & reporting | 12 | G7 | `████████████████████` 100% | 23 | 23 |
 | Portals, call centre & kiosk | 16 | G10 | `████████████████████` 100% | 17 | 17 |
 | Customers, vehicles & CRM | 09 | G4/G8 | `████████████████████` 100% | 17 | 17 |
@@ -91,7 +91,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | callcenter | 4 | 4 |
 | compliance | 3 | 3 |
 | crm | 26 | 26 |
-| customers | 4 | 4 |
+| customers | 5 | 5 |
 | dashboard | 12 | 12 |
 | estimates | 12 | 12 |
 | execreports | 11 | 11 |

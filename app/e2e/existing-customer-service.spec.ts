@@ -32,7 +32,7 @@ test.describe('Existing Customer Service (Golden Path 2)', () => {
     const text = await bodyText(page)
     expect(text).toContain('RUH 4821')
     expect(text).toContain('Ahmed Al-Rashid')
-    expect(text).toContain('Latest Job Cards')
+    expect(text).toContain('Service history')
     expect(text).toContain('A3F8B2C1')
   })
 

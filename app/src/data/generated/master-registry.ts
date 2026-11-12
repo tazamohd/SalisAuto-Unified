@@ -927,8 +927,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Customers.dc.html",
-    "designMobileSource": "project/Customers.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Customers.dc.html",
+    "designMobileSource": "project/workshop-flow/Customers.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4323,8 +4323,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": "project/VehicleDetail.dc.html",
-    "designMobileSource": "project/VehicleDetail.Mobile.dc.html",
+    "designSource": "project/workshop-flow/VehicleProfile.dc.html",
+    "designMobileSource": "project/workshop-flow/VehicleProfile.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4342,8 +4342,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Vehicles.dc.html",
-    "designMobileSource": "project/Vehicles.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Vehicles.dc.html",
+    "designMobileSource": "project/workshop-flow/Vehicles.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4783,6 +4783,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": "project/workshop-flow/FleetInvoice.dc.html",
     "designMobileSource": "project/workshop-flow/FleetInvoice.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-NewCustomer",
+    "name": "NewCustomer",
+    "title": "NewCustomer",
+    "route": "/customers/new",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "customers",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": "project/workshop-flow/NewCustomer.dc.html",
+    "designMobileSource": "project/workshop-flow/NewCustomer.Mobile.dc.html",
     "featureMapSource": null
   },
   {

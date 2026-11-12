@@ -234,6 +234,7 @@ const REGISTRY_ALIAS = new Map([
   ['ClaimSettlement', 'Claim-Settlement'],
   // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
   ['CustomerProfile', 'CustomerDetail'],
+  ['VehicleProfile', 'VehicleDetail'],
 ])
 
 /** Boards whose screen is public by design: reached from a link with no
