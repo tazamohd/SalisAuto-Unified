@@ -1,0 +1,131 @@
+/** The migration journal's timestamps, and the repair for databases recorded
+ *  under the old ones (scripts/migration-journal.ts).
+ *
+ *  Drizzle applies an entry only when its `when` is above the newest recorded
+ *  row's. Entries 0138–0154 (and a few older ones) were committed below an
+ *  earlier entry's `when`, so:
+ *   - a database that held 0137 skipped every one of them on upgrade;
+ *   - a database built from empty recorded them under those low values, so
+ *     re-stamping the journal alone would make it run them a second time.
+ *  One scratch database is put through both, in that order, with the same two
+ *  calls `runMigrations()` makes: reconcile, then drizzle's migrator. */
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { drizzle } from 'drizzle-orm/postgres-js'
+import { migrate } from 'drizzle-orm/postgres-js/migrator'
+import postgres from 'postgres'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { loadDotEnvFile, loadEnv } from '../src/env'
+import {
+  MIGRATIONS_FOLDER,
+  journalMigrations,
+  pendingMigrations,
+  reconcileJournalTimestamps,
+  recordedMigrations,
+} from '../scripts/migration-journal'
+
+const DB = 'salis_migration_journal_test'
+const UPGRADE_FROM = 137
+/** Where 0138 sat before the re-stamp: below 0137's `when`. */
+const OLD_0138_WHEN = 1792845860435
+
+let base = ''
+let client: ReturnType<typeof postgres>
+const journal = journalMigrations()
+
+function swap(url: string, database: string): string {
+  const parsed = new URL(url)
+  parsed.pathname = `/${database}`
+  return parsed.toString()
+}
+
+/** A copy of `drizzle/` with its journal entries passed through `edit`. */
+function migrationsFolderWith(edit: (entries: { idx: number; when: number }[]) => { idx: number; when: number }[]) {
+  const dir = mkdtempSync(join(tmpdir(), 'migration-journal-'))
+  cpSync(MIGRATIONS_FOLDER, dir, { recursive: true })
+  const path = join(dir, 'meta', '_journal.json')
+  const parsed = JSON.parse(readFileSync(path, 'utf8')) as { entries: { idx: number; when: number }[] }
+  parsed.entries = edit(parsed.entries)
+  writeFileSync(path, JSON.stringify(parsed))
+  return dir
+}
+
+const db = () => drizzle(client)
+const rowCount = async () => (await recordedMigrations(client)).length
+const tableExists = async (name: string) =>
+  Boolean((await client<{ ok: boolean }[]>`select to_regclass(${`public.${name}`}) is not null as ok`)[0]?.ok)
+
+beforeAll(async () => {
+  loadDotEnvFile()
+  const env = loadEnv()
+  base = env.DATABASE_ADMIN_URL ?? env.DATABASE_URL
+  const maintenance = postgres(swap(base, 'postgres'), { max: 1, onnotice: () => {} })
+  await maintenance.unsafe(`drop database if exists ${DB} with (force)`)
+  await maintenance.unsafe(`create database ${DB}`)
+  await maintenance.end({ timeout: 5 })
+  client = postgres(swap(base, DB), { max: 1, onnotice: () => {} })
+}, 60_000)
+
+afterAll(async () => {
+  await client?.end({ timeout: 5 })
+  const maintenance = postgres(swap(base, 'postgres'), { max: 1, onnotice: () => {} })
+  await maintenance.unsafe(`drop database if exists ${DB} with (force)`)
+  await maintenance.end({ timeout: 5 })
+})
+
+describe('the journal', () => {
+  it('gives every entry a `when` above every entry before it', () => {
+    journal.forEach((entry, i) => {
+      if (i > 0) expect(entry.when, entry.tag).toBeGreaterThan(journal[i - 1]!.when)
+    })
+  })
+
+  it('reads pending through recorded hashes, not their stale timestamps', () => {
+    const recorded = journal.slice(0, 140).map((entry, i) => ({ hash: entry.hash, createdAt: i >= 138 ? 1 : entry.when }))
+    expect(pendingMigrations(journal, recorded).map((e) => e.tag)).toEqual(journal.slice(140).map((e) => e.tag))
+    expect(pendingMigrations(journal, [])).toHaveLength(journal.length)
+  })
+})
+
+describe('a database upgraded from 0137, then one recorded under the old timestamps', () => {
+  it('applies 0138 onwards to a database that holds 0137', async () => {
+    await migrate(db(), { migrationsFolder: migrationsFolderWith((e) => e.filter((x) => x.idx <= UPGRADE_FROM)) })
+    expect(await rowCount()).toBe(UPGRADE_FROM + 1)
+    expect(await tableExists('payment_terms')).toBe(false)
+
+    /* The defect, reproduced: with 0138 back at its old `when`, drizzle skips it. */
+    await migrate(db(), {
+      migrationsFolder: migrationsFolderWith((e) =>
+        e.filter((x) => x.idx <= 138).map((x) => (x.idx === 138 ? { ...x, when: OLD_0138_WHEN } : x)),
+      ),
+    })
+    expect(await rowCount()).toBe(UPGRADE_FROM + 1)
+
+    /* The fix: the committed journal, as runMigrations() applies it. */
+    expect(pendingMigrations(journal, await recordedMigrations(client))).toHaveLength(journal.length - UPGRADE_FROM - 1)
+    expect(await reconcileJournalTimestamps(client, journal)).toBe(0)
+    await migrate(db(), { migrationsFolder: MIGRATIONS_FOLDER })
+    expect(await rowCount()).toBe(journal.length)
+    expect(await tableExists('payment_terms')).toBe(true)
+  }, 240_000)
+
+  it('runs nothing twice on a database that recorded 0138 onwards under their old, low timestamps', async () => {
+    const late = journal.slice(UPGRADE_FROM + 1).map((e) => e.hash)
+    await client`
+      update drizzle.__drizzle_migrations set created_at = created_at - 3000000000 where hash = any(${late})`
+    /* Unreconciled, the newest row is 0137's and every later entry looks new. */
+    const stale = await recordedMigrations(client)
+    expect(Math.max(...stale.map((r) => r.createdAt))).toBe(journal[UPGRADE_FROM]!.when)
+    expect(pendingMigrations(journal, stale)).toEqual([])
+
+    expect(await reconcileJournalTimestamps(client, journal)).toBe(late.length)
+    await migrate(db(), { migrationsFolder: MIGRATIONS_FOLDER })
+    expect(await rowCount()).toBe(journal.length)
+    const recorded = new Map((await recordedMigrations(client)).map((r) => [r.hash, r.createdAt]))
+    for (const entry of journal) expect(recorded.get(entry.hash), entry.tag).toBe(entry.when)
+
+    /* Idempotent: a second pass finds nothing to change. */
+    expect(await reconcileJournalTimestamps(client, journal)).toBe(0)
+  }, 240_000)
+})

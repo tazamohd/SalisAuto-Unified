@@ -43,6 +43,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from '../src/env'
 import { runMigrations } from './migrate'
+import { journalMigrations, pendingMigrations, recordedMigrations } from './migration-journal'
 import {
   REPO_JOURNAL,
   assertCanBypassRls,
@@ -210,15 +211,9 @@ export async function deployMigrate(
     locked = true
 
     /* ── pending ───────────────────────────────────────────────────────── */
-    const [present] = await lock<{ ok: boolean }[]>`select to_regclass('drizzle.__drizzle_migrations') is not null as ok`
-    let appliedMax = -1
-    if (present?.ok) {
-      const [m] = await lock<{ max: string | null }[]>`select max(created_at)::text as max from drizzle.__drizzle_migrations`
-      appliedMax = m?.max == null ? -1 : Number(m.max)
-    }
-    const pendingBefore = journalEntries()
-      .filter((e) => e.when > appliedMax)
-      .map((e) => e.tag)
+    /* Read through the journal's hashes, as runMigrations() will reconcile
+     * them before drizzle compares timestamps (scripts/migration-journal.ts). */
+    const pendingBefore = pendingMigrations(journalMigrations(), await recordedMigrations(lock)).map((e) => e.tag)
     log(`database    ${redactUrl(adminUrl)}`)
     log(`pending     ${pendingBefore.length === 0 ? 'none' : pendingBefore.join(', ')}`)
 

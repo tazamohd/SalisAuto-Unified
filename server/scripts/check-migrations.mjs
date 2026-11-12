@@ -63,6 +63,20 @@ entries.forEach((entry, i) => {
     note(`journal entry ${i} is tagged ${entry.tag} — its number must match its position`)
   }
 })
+/* Drizzle applies an entry only when its `when` is above the newest one a
+ * database has recorded, so an entry not above every earlier one is skipped on
+ * any database that already holds them. 0138–0154 shipped that way; see
+ * scripts/migration-journal.ts. */
+let newestWhen = -Infinity
+for (const entry of entries) {
+  if (!(entry.when > newestWhen)) {
+    note(
+      `journal entry ${entry.tag} has when ${entry.when}, not above ${newestWhen} before it — ` +
+        'a database that already holds the earlier entries would never apply it. Give it a later `when`.',
+    )
+  }
+  newestWhen = Math.max(newestWhen, entry.when)
+}
 const byPrefix = new Map()
 for (const entry of entries) {
   const prefix = entry.tag.slice(0, 4)

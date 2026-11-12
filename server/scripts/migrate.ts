@@ -13,11 +13,11 @@ import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import { sql } from 'drizzle-orm'
 import postgres from 'postgres'
 import { fileURLToPath } from 'node:url'
-import { dirname, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { loadEnv } from '../src/env'
+import { MIGRATIONS_FOLDER, reconcileJournalTimestamps } from './migration-journal'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const migrationsFolder = resolve(here, '..', 'drizzle')
+const migrationsFolder = MIGRATIONS_FOLDER
 
 function appRoleFrom(url: string): { role: string; password: string | null } {
   const parsed = new URL(url)
@@ -46,6 +46,10 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       await db.execute(sql`create schema public`)
     }
 
+    /* Drizzle applies by timestamp only; bring the recorded rows in line with
+     * the journal first, so nothing is skipped or run twice
+     * (scripts/migration-journal.ts). */
+    await reconcileJournalTimestamps(client)
     await migrate(db, { migrationsFolder })
 
     const { role, password } = appRoleFrom(config.DATABASE_URL)
