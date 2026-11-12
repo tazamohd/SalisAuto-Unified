@@ -98,6 +98,17 @@ if (!apiUrl) {
 }
 
 const allowed = connectSources(apiUrl)
+/* A single leading slash is a same-origin API path, not a URL parse failure.
+ * Protocol-relative values are deliberately excluded: they name another host
+ * and must go through the absolute-origin validation below. */
+let sameOrigin = false
+if (apiUrl.startsWith('/') && !apiUrl.startsWith('//')) {
+  try {
+    sameOrigin = new URL(apiUrl, 'https://same-origin.invalid').origin === 'https://same-origin.invalid'
+  } catch {
+    sameOrigin = false
+  }
+}
 const csp = readCspFromVercelConfig()
 if (!csp) {
   console.error(
@@ -111,7 +122,7 @@ if (!csp) {
 }
 
 const connectSrc = /connect-src ([^;]*)/.exec(csp)?.[1]?.trim() ?? ''
-const apiOrigin = allowed[1]
+const apiOrigin = sameOrigin ? "'self'" : allowed[1]
 if (!apiOrigin || !connectSrc.split(/\s+/).includes(apiOrigin)) {
   console.error(
     'check-production-delivery: FAIL — the API origin is not in the shipped connect-src.\n' +

@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { jsxTagProps, passesTableLoading } from '../../scripts/lib/jsx-props.mjs'
+import { jsxTagProps, passesScreenFrameQuery, passesTableLoading } from '../../scripts/lib/jsx-props.mjs'
 
 describe('reading an element’s own props', () => {
   it('reads past arrow functions and nested elements to the tag’s real end', () => {
@@ -64,5 +64,24 @@ describe('crediting a DataTable loading state', () => {
   it('credits UsersTeams, whose staff read feeds the table’s skeleton rows', () => {
     const src = readFileSync(resolve(process.cwd(), 'src/screens/admin/UsersTeams.tsx'), 'utf8')
     expect(passesTableLoading(src)).toBe(true)
+  })
+})
+
+describe('crediting ScreenFrame query states', () => {
+  it('credits the query that drives the frame’s loading and error panels', () => {
+    expect(passesScreenFrameQuery(`<ScreenFrame query={vehiclesQuery}><Table /></ScreenFrame>`)).toBe(true)
+  })
+
+  it.each([null, false])('does not credit a query prop set to %s', (value) => {
+    expect(passesScreenFrameQuery(`<ScreenFrame query={${value}} />`)).toBe(false)
+  })
+
+  it('does not credit a nested component’s query prop', () => {
+    expect(passesScreenFrameQuery(`<ScreenFrame toolbar={<Panel query={query} />} />`)).toBe(false)
+  })
+
+  it.each(['Customers', 'Vehicles'])('credits the %s registry’s shared-frame query', (screen) => {
+    const src = readFileSync(resolve(process.cwd(), `src/screens/registry/${screen}.tsx`), 'utf8')
+    expect(passesScreenFrameQuery(src)).toBe(true)
   })
 })

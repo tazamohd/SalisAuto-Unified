@@ -29,7 +29,7 @@ import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
-import { passesTableLoading } from './lib/jsx-props.mjs'
+import { passesScreenFrameQuery, passesTableLoading } from './lib/jsx-props.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -446,10 +446,11 @@ const stateImplemented = (() => {
         /* `<ReportState isLoading error onRetry>` (accounting/PeriodControls.tsx)
          * is the shared loading-and-error pair the report screens render. */
         const reportState = /<ReportState\b[^>]*\berror=/.test(src)
-        const hasLoading = reportState ||
+        const screenFrameQuery = passesScreenFrameQuery(src)
+        const hasLoading = reportState || screenFrameQuery ||
           (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
           passesTableLoading(src)
-        const hasError = reportState || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
+        const hasError = reportState || screenFrameQuery || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
         const hasEmpty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))
         if (!hasLoading && !hasError && !hasEmpty) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {

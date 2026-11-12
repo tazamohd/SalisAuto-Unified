@@ -69,3 +69,12 @@ export const passesTableLoading = (src) =>
     const value = props.get('loading')
     return value !== undefined && value !== 'false'
   })
+
+/** `ScreenFrame` derives both its loading skeleton and retryable error panel
+ *  from the query result passed to this prop (components/shell/ScreenFrame.tsx).
+ *  A missing or explicitly null/false query does not wire either state. */
+export const passesScreenFrameQuery = (src) =>
+  jsxTagProps(src, 'ScreenFrame').some((props) => {
+    const queryValue = props.get('query')
+    return queryValue !== undefined && queryValue !== 'null' && queryValue !== 'false'
+  })
