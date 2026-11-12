@@ -137,6 +137,13 @@ function wouldInstall(dir) {
     /* npm writes the diagnosis to stderr and the plan to stdout; both are
      * wanted, because the useful part of a failure is the "Missing:" list. */
     stdio: ['ignore', 'pipe', 'pipe'],
+    /* On Windows `npm` is a shim (npm.cmd / npm.ps1), not an executable, so a
+     * spawn without a shell cannot start it and fails with ENOENT — which
+     * reads as "npm is missing" rather than "npm is a .cmd". The same call in
+     * tools/ci/npm-audit.mjs already carries this. The arguments here are
+     * fixed literals, never interpolated, so the shell adds no injection
+     * surface. */
+    shell: process.platform === 'win32',
   })
 
   if (result.error) {
