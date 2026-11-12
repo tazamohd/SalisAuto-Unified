@@ -3,8 +3,8 @@
 | Field          | Value                        |
 |----------------|------------------------------|
 | Document ID    | SA-LGL-003                   |
-| Version        | 1.1                          |
-| Date           | 2026-10-15                   |
+| Version        | 1.2                          |
+| Date           | 2026-11-12                   |
 | Author         | SALIS AUTO PMO               |
 | Status         | Draft                        |
 | Classification | Internal -- Confidential     |
@@ -103,13 +103,26 @@ A complete description of security measures is maintained in the [Data Protectio
 
 The Controller authorizes the Processor to engage the following Sub-processors:
 
-| Sub-processor            | Processing Activity                           | Data Processed                      | Location            |
-|--------------------------|-----------------------------------------------|--------------------------------------|---------------------|
-| Cloud hosting provider   | Infrastructure hosting, data storage, backups | All tenant data (encrypted)          | Kingdom of Saudi Arabia |
-| ZATCA (Fatoora Platform) | E-invoice clearance and reporting             | Invoice data, VAT numbers, XML      | Kingdom of Saudi Arabia |
-| Moyasar                  | Payment processing                            | Transaction amounts, payment tokens  | Kingdom of Saudi Arabia |
-| SMS provider             | OTP delivery and notifications                | Phone numbers, message content       | Kingdom of Saudi Arabia |
-| Email service provider   | Transactional email delivery                  | Email addresses, notification content| Compliant jurisdiction |
+| Sub-processor | Processing Activity | Data Processed | Location |
+|---|---|---|---|
+| Google Cloud, Dammam region (`me-central2`), supplied through the reseller CNTXT | Infrastructure hosting, data storage, backups | All tenant data (encrypted) | Kingdom of Saudi Arabia |
+| ZATCA (Fatoora Platform) | E-invoice clearance and reporting | Invoice data, VAT numbers, XML | Kingdom of Saudi Arabia |
+| Moyasar | Payment processing | Transaction amounts, payment tokens | Kingdom of Saudi Arabia |
+| Unifonic | OTP delivery and notifications | Phone numbers, message content | Kingdom of Saudi Arabia |
+| Vercel Inc. | Serves the web application to the browser | Visitor IP addresses, user agents and request metadata | **Outside the Kingdom** — global edge network, no region pinned. Engaged under §9.2 |
+| Transactional email provider | Password reset and notification email | Email addresses, notification content | **Not engaged.** No provider is selected or configured. To be in the Kingdom when selected |
+
+4.1.1. The locations stated above for infrastructure hosting and SMS delivery are the
+locations of the selected suppliers. They become statements of fact only once the
+corresponding environment is contracted and deployed; until then they describe the
+committed configuration.
+
+4.1.2. Every supplier named above other than Vercel Inc. was selected under the
+Processor's standing requirement that sub-processors handling Personal Data be authorized
+to operate in the Kingdom. Google Cloud's Dammam region holds a Communications, Space and
+Technology Commission licence covering the Qualifying and Class A, B and C tiers; Unifonic
+states that it holds a CST bulk-messaging licence and processes within the Kingdom;
+Moyasar is licensed by the Saudi Central Bank.
 
 ### 4.2 Authorization and Notification
 
@@ -299,3 +312,4 @@ The Processor shall cooperate with the Controller in investigating, remediating,
 |---------|------------|------------------|--------------------------------|
 | 1.0     | 2026-09-02 | SALIS AUTO PMO   | Initial release                |
 | 1.1     | 2026-10-15 | SALIS AUTO PMO   | Corrected payment processor to Moyasar; updated Section 4.1 sub-processor list |
+| 1.2     | 2026-11-12 | SALIS AUTO PMO   | Named the infrastructure host (Google Cloud Dammam via CNTXT) and the SMS provider (Unifonic); disclosed Vercel Inc. as a sub-processor outside the Kingdom under §9.2; marked transactional email as not engaged; added §4.1.1 and §4.1.2 |

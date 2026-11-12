@@ -950,10 +950,10 @@
       "observedAt": null
     },
     "Codex": {
-      "evidence": "Live Codex get_usage_limits 2026-11-11T05:57Z; 10080-minute window 55% used; reset 1794610483.",
-      "source": "operator-or-tool-receipt",
-      "observedAt": "2026-11-11T05:58:21.7020690Z",
-      "usedPercent": 55.0
+      "usedPercent": 90.0,
+      "observedAt": "2026-11-12T06:02:15.6499699Z",
+      "evidence": "Live Codex get_usage_limits 2026-11-12T06:01Z; 10080-minute window 90% used; reset 1794610483.",
+      "source": "operator-or-tool-receipt"
     },
     "MiniMax": {
       "usedPercent": null,

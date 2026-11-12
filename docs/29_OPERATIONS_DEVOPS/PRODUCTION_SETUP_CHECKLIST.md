@@ -5,11 +5,16 @@
 The short version of [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) and
 [`deploy/staging/README.md`](../../deploy/staging/README.md): what to rent, what to type, in order.
 
-**Two assumptions used throughout.** Change them everywhere if you decide otherwise
-(they are owner decisions OA-14 and OA-26, both still open):
+**Decided 2026-11-12 (OA-14).** The API and database go on **Google Cloud in the Dammam
+region (`me-central2`)**, purchased through the reseller **CNTXT**, and SMS goes to
+**Unifonic**.
+
+**Two assumptions still used throughout.** Change them everywhere if you decide otherwise
+(hostname is owner decision OA-26, still open):
 
 - API hostname: **`api.salisauto.app`**
-- Web app origin: **`https://salisauto.app`** (already on Vercel)
+- Web app origin: **`https://salisauto.app`** (already on Vercel — which the in-Kingdom
+  constraint does not cover; see SP-01 in the sub-processor register)
 
 **This reuses the `deploy/staging/` machinery, pointed at production values.** That stack is
 the only deploy path the repository actually ships — one VPS, Caddy for TLS, an external
@@ -19,13 +24,38 @@ PostgreSQL 16, and a guarded migrator. There is no separate production stack to 
 
 ## Step 0 — Rent these five things
 
+**Owner constraint, recorded 2026-11-12 (OA-14): every sub-processor must be authorized in
+the Kingdom.** For hosting that means a provider registered with the Communications, Space
+and Technology Commission in Category C, running the workload in an in-Kingdom region. Check
+the chosen provider against the
+[CST register of cloud computing service providers](https://www.cst.gov.sa/en/knowledge-center/digital-knowledge/cloud-computing/registered-cloud-computing-services-providers)
+before signing — the claims below are vendor-stated and were not confirmed against the
+register when this was written.
+
+Candidates that are Class C **and** give the plain Linux VM plus managed PostgreSQL 16 this
+stack needs: **Google Cloud (Dammam)**, **Oracle OCI (Jeddah / Riyadh)**, **Huawei Cloud
+(Riyadh)** and **stc Cloud (Riyadh / Jeddah)**. AWS and Microsoft Azure had no live Saudi
+region when this was written. Hetzner, DigitalOcean, Linode, Vultr, Railway, Render and
+Fly.io have no in-Kingdom presence and are excluded by the constraint.
+
+**Checked 2026-11-12 — Google Cloud Dammam (`me-central2`).** Google's own documentation
+states the CST licence covers the Qualifying and Class A, B and C tiers, granted on an
+assessment by the National Cybersecurity Authority against its Essential Cybersecurity
+Controls and Cloud Cybersecurity Controls. Compute Engine has zones `me-central2-a/-b/-c`
+and Cloud SQL for PostgreSQL is available in the region, though the machine series on offer
+there are narrower than in Google's larger regions. **Two things to plan around:** an account
+with a KSA billing address must buy Dammam services through the reseller **CNTXT**, not
+directly from Google, so budget lead time for that contract; and confirm PostgreSQL **16**
+specifically at instance-creation time, since this stack's `pg_dump` and `pg_restore` must
+match the server's major version.
+
 | # | What | Spec that matters | Notes |
 |---|---|---|---|
-| 1 | Linux VPS | 2 vCPU / 4 GB, Ubuntu 22.04+, Docker Engine with **compose plugin ≥ 2.23** | Pick a KSA/Gulf region if the privacy docs are to keep claiming KSA hosting |
-| 2 | Managed PostgreSQL **16** | Must be 16 — the client tools' major version has to match the server's | Same region as the VPS |
+| 1 | Linux VM from a CST Category C provider | 2 vCPU / 4 GB, Ubuntu 22.04+, Docker Engine with **compose plugin ≥ 2.23** | In-Kingdom region. The `deploy/staging/` machinery needs a plain VM with root — not a platform-as-a-service |
+| 2 | Managed PostgreSQL **16** | Must be 16 — the client tools' major version has to match the server's | Same in-Kingdom region as the VM |
 | 3 | DNS A record | `api.salisauto.app` → VPS IP (AAAA too if IPv6) | Caddy cannot issue a certificate until it resolves |
 | 4 | Firewall open | **80/tcp, 443/tcp, 443/udp** inbound | Port 80 is needed for the certificate challenge even though traffic is HTTPS |
-| 5 | SMS + email providers | Unifonic (SMS), any SMTP relay | Without these: no OTP login, no password reset, no staff invites |
+| 5 | SMS + email providers | Unifonic (SMS), an in-Kingdom SMTP relay | Without these: no OTP login, no password reset, no staff invites. Unifonic states a CST licence, in-Kingdom hosting, ISO 27001/27017/27018/42001, CSA STAR Level 2 and SOC 2 Type I and II — all self-reported; ask for the residency documentation in writing |
 
 ---
 
