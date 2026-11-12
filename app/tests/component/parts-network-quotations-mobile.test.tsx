@@ -66,6 +66,8 @@ describe('PartsNetworkQuotations — phone', () => {
     expect(radios[0]).toBeChecked()
     expect(screen.getByText('Same day')).toBeInTheDocument()
     expect(screen.getByText(/Warranty 6 months/)).toBeInTheDocument()
+    expect(screen.getByText(/Available/)).toHaveTextContent('Available 5')
+    expect(screen.queryByText('Short of request')).toBeNull()
 
     /* 3 × 42.50 — the figure the accept route will compute for the order —
      * appears on the card and again beside the action bar's label. */
@@ -73,5 +75,52 @@ describe('PartsNetworkQuotations — phone', () => {
     expect(screen.getAllByText('127.50 SAR')).toHaveLength(2)
     /* No sort rail on the phone board. */
     expect(screen.queryByRole('tablist')).toBeNull()
+  })
+
+  it('flags a quote that cannot cover the requested quantity', async () => {
+    const request = (await repository.partsNetworkRequests.create({
+      code: 'NRQ-PHONE2',
+      direction: 'outgoing',
+      memberId: null,
+      memberName: null,
+      partSku: null,
+      partNumber: null,
+      partName: 'Phone Short Rotors',
+      qty: 4,
+      urgency: 'normal',
+      vehicleInfo: null,
+      jobCode: null,
+      neededBy: null,
+      status: 'quoted',
+      quotationCount: 1,
+      quotedAt: null,
+      orderedAt: null,
+      closedAt: null,
+      notes: null,
+    } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
+    await repository.partsNetworkQuotations.create({
+      code: 'NQT-PHONE2',
+      requestId: request._id,
+      memberId: null,
+      memberName: 'Phone Short Vendor',
+      unitPriceHalalas: 10000,
+      unitPrice: '100.00 SAR',
+      qtyAvailable: 2,
+      leadTimeDays: 1,
+      condition: 'new',
+      warrantyMonths: null,
+      status: 'pending',
+      acceptedAt: null,
+      rejectedAt: null,
+      notes: null,
+    } as Partial<PartsNetworkQuotationRow>)
+
+    renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement', route: '/parts-network/quotations?request=NRQ-PHONE2' })
+
+    await screen.findAllByText('Phone Short Vendor')
+    /* 2 on hand against 4 requested: the accept route would refuse this
+     * order, so the phone card says so before the user picks it. */
+    expect(screen.getByText(/Available/)).toHaveTextContent('Available 2')
+    expect(screen.getByText('Short of request')).toBeInTheDocument()
   })
 })

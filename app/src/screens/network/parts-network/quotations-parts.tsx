@@ -194,6 +194,9 @@ export function QuoteCard({
   const total = qty === null ? quote.unitPriceHalalas : quote.unitPriceHalalas * qty
   const lowest = open && quote.unitPriceHalalas === tags.lowest
   const fastest = open && tags.fastest !== null && quote.leadTimeDays === tags.fastest
+  /* The accept route refuses an order for more than the supplier has, so a
+   * short quote is flagged on both cards, not only the desktop one. */
+  const short = qty !== null && quote.qtyAvailable < qty
 
   const radio = (
     <input
@@ -231,6 +234,13 @@ export function QuoteCard({
           <Money halalas={total} className="text-[17px] font-semibold text-heading" />
         </span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+          <span>
+            {t('Available')}{' '}
+            <span dir="ltr" className="font-mono font-semibold text-heading">
+              {quote.qtyAvailable}
+            </span>
+          </span>
+          {short ? <span className={cn(TAG, 'bg-orange-tint text-orange-ink')}>{t('Short of request')}</span> : null}
           <NetworkBadge dictionary="condition" value={quote.condition} />
           <Arrival quote={quote} daysLeft={daysLeft} />
           <span>
@@ -271,7 +281,7 @@ export function QuoteCard({
             <span dir="ltr" className="font-mono">
               {quote.qtyAvailable}
             </span>
-            {qty !== null && quote.qtyAvailable < qty ? (
+            {short ? (
               <span className={cn(TAG, 'bg-orange-tint text-orange-ink')}>{t('Short of request')}</span>
             ) : null}
           </dd>
