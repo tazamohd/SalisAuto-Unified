@@ -1,3 +1,5 @@
+/* Design: project/finance-flow/JobBilling.dc.html (the delivery & billing
+ * stage; the checklist, odometer and signature panels predate that board). */
 import { useEffect, useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useNavigate } from 'react-router'
@@ -7,7 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Input } from '@/components/ui/Input'
-import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { Checklist, countChecked, type ChecklistItem } from '@/components/ui/Checklist'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -23,7 +25,30 @@ import { ItemsLeftBadge, StageActions, StageHeader, StagePanel } from './StageFr
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
 import { GatePassQr } from './GatePassQr'
-import { DeliveryBilling } from './DeliveryBilling'
+import { DeliveryBilling, InvoicePreview, billingState, collectionChip } from './DeliveryBilling'
+
+/** The board's rail: the six workshop stages with delivery renamed for what
+ *  the desk does there, then the two finance stages the card goes on to. Keys
+ *  outside the workshop flow carry their own copy through `t()`. */
+const BILLING_RAIL = [
+  'Check-In',
+  'Inspection',
+  'Estimate',
+  'Repair',
+  'Quality Check',
+  'Delivery & billing',
+  'Paid / on account',
+  'Closed',
+] as const
+
+const RAIL_ROUTES: Record<string, string> = {
+  'Check-In': '/workshop-check-in',
+  Inspection: '/workshop-inspection',
+  Estimate: '/workshop-estimate',
+  Repair: '/job-card-detail',
+  'Quality Check': '/workshop-qc',
+  'Delivery & billing': '/workshop-delivery',
+}
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
 
@@ -124,12 +149,9 @@ export function WorkshopDelivery() {
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
   const lineRows = (lines.data ?? []) as readonly RowOf<'invoiceLines'>[]
 
-  // `unit` is already SAR (`sarNumber(row.unitPriceHalalas)`), same field
-  // WorkshopQC reads — a per-row total is a display-only `qty × unit`.
-  const partsTotal = lineRows.filter((l) => l.kind !== 'labour').reduce((sum, l) => sum + l.qty * l.unit, 0)
-  const labourTotal = lineRows.filter((l) => l.kind === 'labour').reduce((sum, l) => sum + l.qty * l.unit, 0)
-  const vat = invoice?.taxHalalas != null ? invoice.taxHalalas / 100 : 0
-  const grandTotal = invoice?.totalHalalas != null ? invoice.totalHalalas / 100 : invoice ? parseSar(invoice.amount) : 0
+  const estimateRows = (estimates.data ?? []) as readonly EstimateRow[]
+  const billing = billingState(invoiceRows, estimateRows)
+  const collection = collectionChip(invoiceRows)
   const invoiceLoading = invoices.isLoading || (Boolean(invoice) && lines.isLoading)
   /* A failed read of the invoice or its lines is not "no invoice yet" — and a
    * summary over lines that did not load would total to nothing (BLK-013 pack
@@ -238,6 +260,24 @@ export function WorkshopDelivery() {
 
   const odometerInvalid = Boolean(odometerOut.trim()) && !/^\d{1,7}$/.test(odometerOut.trim())
 
+  /* Where the card stands on the billing rail. Closed is the card's own
+   * stage. Paid / on account is reached once every invoice is settled, or
+   * once a gate pass exists — the server issues one only on full payment or
+   * for a garage that releases on account (D-221). Otherwise the desk is at
+   * delivery and billing, the screen's own stage. */
+  const railCurrent =
+    stage.job?.stage === 'closed'
+      ? 'Closed'
+      : billing.settled || gatePass
+        ? 'Paid / on account'
+        : 'Delivery & billing'
+  const jobCode = stage.job?.id
+  const railHrefs = jobCode
+    ? Object.fromEntries(
+        Object.entries(RAIL_ROUTES).map(([key, route]) => [key, `${route}?id=${encodeURIComponent(jobCode)}`])
+      )
+    : RAIL_ROUTES
+
   return (
     <div className="flex flex-col gap-6">
       <StageHeader
@@ -245,15 +285,29 @@ export function WorkshopDelivery() {
         title="Vehicle Delivery"
         titleEn="Vehicle Delivery"
         job={stage.job}
+        breadcrumb={[
+          { label: 'Workshop' },
+          { label: 'Job Cards', to: '/job-cards' },
+          { label: jobCode ?? 'Vehicle Delivery' },
+        ]}
+        rail={<WorkflowStepper stages={BILLING_RAIL} current={railCurrent} hrefs={railHrefs} />}
         meta={
-          invoice ? (
-            <span className="flex flex-wrap items-center gap-2">
-              <MonoId id={invoice.id} />
-              {/* Payment state at a glance: paid is finished blue, partial in
-                * progress, unpaid neutral, overdue attention — each with its word. */}
-              <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
-            </span>
-          ) : null
+          <span className="flex flex-wrap items-center gap-2">
+            {invoice ? (
+              <>
+                <MonoId id={invoice.id} />
+                {/* Payment state at a glance: paid is finished blue, partial in
+                  * progress, unpaid neutral, overdue attention — each with its word. */}
+                <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
+              </>
+            ) : null}
+            {isMobile ? null : (
+              <Button variant="secondary" onClick={() => window.print()}>
+                <Icon name="Printer" size={16} />
+                {t('Print Delivery Note')}
+              </Button>
+            )}
+          </span>
         }
       />
 
@@ -261,7 +315,7 @@ export function WorkshopDelivery() {
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
-          <StagePanel icon="Receipt" title="Invoice Summary">
+          <StagePanel icon="Receipt" title="Invoice">
             {invoiceLoading ? (
               <Loading label={t('Loading invoice...')} />
             ) : invoiceFailed ? (
@@ -270,42 +324,14 @@ export function WorkshopDelivery() {
                 description={invoiceError?.message}
                 onRetry={retryInvoice}
               />
+            ) : !invoice ? (
+              <EmptyState
+                icon="ReceiptText"
+                title={t('No invoice yet')}
+                description={t('No invoice is linked to this job card yet.')}
+              />
             ) : (
-              <div className="flex flex-col gap-4">
-                {!invoice ? (
-                  <EmptyState
-                    icon="ReceiptText"
-                    title={t('No invoice yet')}
-                    description={t('No invoice is linked to this job card yet.')}
-                  />
-                ) : (
-                  <div className="flex flex-col gap-2.5">
-                    <SummaryRow label={t('Parts')} sar={partsTotal} />
-                    <SummaryRow label={t('Labor')} sar={labourTotal} />
-                    <SummaryRow label={t('VAT (15%)')} sar={vat} />
-                    <div className="flex items-baseline justify-between gap-3 border-0 border-t border-solid border-border pt-3 text-heading">
-                      <span className="text-base font-bold">{t('Grand Total')}</span>
-                      <Money sar={grandTotal} className="text-2xl font-bold" />
-                    </div>
-                  </div>
-                )}
-                {estimates.isError ? (
-                  <ErrorState
-                    title={t('The estimates could not be loaded')}
-                    description={estimates.error?.message}
-                    onRetry={() => void estimates.refetch()}
-                  />
-                ) : jobCardId ? (
-                  <DeliveryBilling
-                    invoices={invoiceRows}
-                    estimates={(estimates.data ?? []) as readonly EstimateRow[]}
-                    onChanged={() => {
-                      stage.reload()
-                      void gatePasses.refetch()
-                    }}
-                  />
-                ) : null}
-              </div>
+              <InvoicePreview invoice={invoice} lines={lineRows} />
             )}
           </StagePanel>
 
@@ -372,7 +398,40 @@ export function WorkshopDelivery() {
           </StagePanel>
         </div>
 
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+        <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-6">
+          <StagePanel
+            icon="CreditCard"
+            title="Collect payment"
+            action={collection ? <StatusChip tone={collection.tone}>{t(collection.label)}</StatusChip> : undefined}
+          >
+            {estimates.isError ? (
+              <ErrorState
+                title={t('The estimates could not be loaded')}
+                description={estimates.error?.message}
+                onRetry={() => void estimates.refetch()}
+              />
+            ) : invoices.isLoading ? (
+              <Loading label={t('Loading invoice...')} />
+            ) : invoices.isError ? (
+              <ErrorState
+                title={t('The invoice could not be loaded')}
+                description={invoices.error?.message}
+                onRetry={() => void invoices.refetch()}
+              />
+            ) : jobCardId ? (
+              <DeliveryBilling
+                invoices={invoiceRows}
+                estimates={estimateRows}
+                onChanged={() => {
+                  stage.reload()
+                  void gatePasses.refetch()
+                }}
+              />
+            ) : (
+              <p className="m-0 text-sm text-muted">{t('No approved estimate on this job card to invoice yet.')}</p>
+            )}
+          </StagePanel>
+
           <StagePanel icon="PenTool" title="Customer Signature">
             {signoffs.isLoading ? (
               <Loading label={t('Loading signature...')} />
@@ -422,7 +481,16 @@ export function WorkshopDelivery() {
            * barrier, as a scannable QR image (`GatePassQr`) beside the same
            * code printed large and in mono — the text is what the customer
            * reads out or photographs if the image cannot be drawn. */}
-          <StagePanel icon="QrCode" title="Gate Pass">
+          <StagePanel
+            icon="QrCode"
+            title="Gate Pass"
+            tint={!gatePass && billing.payable.length > 0 ? 'orange' : undefined}
+            action={
+              !gatePass && billing.payable.length > 0 ? (
+                <StatusChip tone="attention">{t('Awaiting payment')}</StatusChip>
+              ) : undefined
+            }
+          >
             {gatePasses.isLoading ? (
               <Loading label={t('Loading gate pass...')} />
             ) : gatePasses.isError ? (
@@ -488,18 +556,15 @@ export function WorkshopDelivery() {
       </div>
 
       <StageActions
-        secondary={
-          isMobile ? null : (
-            <Button variant="secondary" size="lg" onClick={() => window.print()}>
-              <Icon name="Printer" size={18} />
-              {t('Print Delivery Note')}
-            </Button>
-          )
-        }
+        note={billing.invoicing ? t('Issue the invoice before handing the vehicle over.') : undefined}
         primary={
           mayDeliver ? (
             <Button
               size="lg"
+              /* One orange action at a time: while the invoice is still to
+               * raise or issue, that is the next step (the board's «إصدار
+               * الفاتورة»), and the hand-over waits in secondary. */
+              variant={billing.invoicing ? 'secondary' : 'primary'}
               className={isMobile ? 'flex-1' : 'min-w-[240px]'}
               onClick={() => void completeDelivery()}
               loading={completing || stage.status === 'saving'}
