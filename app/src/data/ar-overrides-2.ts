@@ -3334,7 +3334,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   // ── finance-flow port (Agent B): JobBilling + CustomerInvoice boards ──
   "Collect payment": "التحصيل",
   "Payment journal": "دفتر الدفع",
-  "Cash box": "نقد — صندوق الفرع",
+  "Cash box": "صندوق النقد",
   "Not paid": "غير مدفوعة",
   "Delivery & billing": "التسليم والفوترة",
   "Paid / on account": "مدفوع / على الحساب",
