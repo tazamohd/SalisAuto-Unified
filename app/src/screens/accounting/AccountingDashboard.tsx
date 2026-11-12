@@ -1,3 +1,4 @@
+// Design: project/finance-flow/Dashboard.dc.html
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -19,9 +20,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { AccountingMenu } from './AccountingMenu'
 import { useInvoicesSummary } from './useFinanceReports'
 
-/** Design: project/finance-flow/Dashboard.dc.html
- *
- *  The accounting dashboard (board 08): one card per journal — customer
+/** The accounting dashboard (board 08): one card per journal — customer
  *  invoices, vendor bills, bank, card clearing, the branch cash box and
  *  miscellaneous entries — over the month-close rail.
  *
@@ -100,9 +99,15 @@ function Row({ label, children, attention }: { label: string; children: ReactNod
   )
 }
 
-/** A count, mono and pinned LTR like every figure on the board. */
-function Count({ value }: { value: number }) {
-  return <span dir="ltr">{value}</span>
+/** A count, mono and pinned LTR like every figure on the board. A total the
+ *  server stopped counting at its ceiling reads "5000+", never as exact. */
+function Count({ value, lowerBound }: { value: number; lowerBound?: boolean }) {
+  return (
+    <span dir="ltr">
+      {value}
+      {lowerBound ? '+' : null}
+    </span>
+  )
 }
 
 function Notice({ children }: { children: ReactNode }) {
@@ -274,10 +279,10 @@ function BankCard() {
           ) : (
             <>
               <Row label={t('Statement lines')}>
-                <Count value={all.data.page.total} />
+                <Count value={all.data.page.total} lowerBound={all.data.page.totalIsLowerBound} />
               </Row>
               <Row label={t('To reconcile')} attention={toReconcile > 0}>
-                <Count value={toReconcile} />
+                <Count value={toReconcile} lowerBound={open.data.page.totalIsLowerBound} />
               </Row>
             </>
           )
@@ -288,7 +293,7 @@ function BankCard() {
 
 /** Today's cash-up for the active branch, shared by the card-clearing and
  *  cash-box cards (one request: the query key is the daily-close screen's). */
-function useToday() {
+function useTodaysClose() {
   return useQuery({
     queryKey: dailyCloseKey('today'),
     queryFn: () => dailyCloseApi!.get(),
@@ -298,7 +303,7 @@ function useToday() {
 
 function CardClearingCard() {
   const { t } = usePreferences()
-  const day = useToday()
+  const day = useTodaysClose()
   const state = cardState(t, {
     loading: day.isLoading,
     error: day.error,
@@ -319,7 +324,7 @@ function CardClearingCard() {
 
 function CashBoxCard() {
   const { t } = usePreferences()
-  const day = useToday()
+  const day = useTodaysClose()
   const state = cardState(t, {
     loading: day.isLoading,
     error: day.error,
@@ -379,7 +384,7 @@ function MiscCard() {
       {state ??
         (drafts.data ? (
           <Row label={t('Draft entries')} attention={count > 0}>
-            <Count value={count} />
+            <Count value={count} lowerBound={drafts.data.page.totalIsLowerBound} />
           </Row>
         ) : null)}
     </JournalCard>
