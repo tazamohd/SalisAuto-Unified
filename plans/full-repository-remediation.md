@@ -176,7 +176,7 @@ remain outstanding and are not part of T00's scope.
 
 ### T01 — Restore CI, lockfile, and documentation tooling
 
-- [ ] **Status:** not started
+- [x] **Status:** in progress
 - **Priority / owner:** P0 — tooling lead.
 - **Depends on:** T00. **Parallel with:** T02, T03, T04, T10.
 - **Primary scope:** `.github/workflows/ci.yml`, `tools/ci/`, `tools/docs/`, package-script references.
@@ -185,9 +185,9 @@ remain outstanding and are not part of T00's scope.
 
 **Tasks**
 
-- [ ] Inventory every local module invoked by CI, package scripts, and docs generation; compare with files in the authoritative tree.
-- [ ] Restore required implementations from reviewed history or intentionally rewire CI to existing supported equivalents.
-- [ ] Do not create empty wrappers, bypass checks, or remove jobs merely to make startup succeed.
+- [x] Inventory every local module invoked by CI, package scripts, and docs generation; compare with files in the authoritative tree.
+- [x] Restore required implementations from reviewed history or intentionally rewire CI to existing supported equivalents.
+- [x] Do not create empty wrappers, bypass checks, or remove jobs merely to make startup succeed.
 - [ ] Validate lockfile installation, package-script targets, app-gate wiring, docs generation, and docs checks.
 - [ ] Record any intentionally retired tool and its replacement in the relevant documentation.
 
@@ -196,6 +196,50 @@ remain outstanding and are not part of T00's scope.
 **Exit criteria:** all referenced modules exist; lockfile and docs checks execute; CI reaches actual assertions rather than `MODULE_NOT_FOUND`.
 
 **Rollback:** restore only the task’s tooling edits; preserve recovered historical implementations for review.
+
+#### T01 evidence record — 2026-11-12
+
+**Module inventory (first bullet).** Every module CI and the package scripts
+invoke now exists in the authoritative tree. The audit's claim that CI
+"references absent modules" no longer holds: `tools/ci/check-lockfiles.mjs`,
+`tools/ci/npm-audit.mjs`, `tools/ci/check-package-scripts.mjs`,
+`tools/ci/check-app-gates-wired.mjs`, `tools/docs/check.mjs` and
+`tools/docs/lib/stamp.mjs` are all present and tracked. Nothing was restored
+from history and no CI job was rewired or removed — the modules were there.
+The audit saw a different tree.
+
+**The real blocker (second bullet).** Not a missing module: `npm` could not
+be started. `tools/ci/check-lockfiles.mjs` and `tools/ci/npm-audit.mjs`
+both spawn `npm`. On Windows `npm` is a shim — `npm.cmd` / `npm.ps1` —
+not an executable, so a spawn without a shell fails with `ENOENT`, which the
+tool reported as "could not run for app: spawnSync npm ENOENT" and
+"UNCHECKABLE" for all three workspaces. `tools/ci/npm-audit.mjs` already
+carried `shell: process.platform === 'win32'`; `check-lockfiles.mjs` did
+not. Fixed in `c8888d9c47` by applying the same pattern to the second call
+site. The arguments are fixed literals, never interpolated, so the shell adds
+no injection surface.
+
+**No check was weakened.** No wrapper was created, no job was removed, no
+baseline was raised. The fix restores the check's ability to run; it does not
+change what the check asserts.
+
+**State of each named verification command** at `c8888d9c47`:
+
+| Command | Result |
+| --- | --- |
+| `node tools/ci/check-package-scripts.mjs` | **PASS** — every tsx/node script in 3 packages points at an existing file |
+| `node tools/ci/check-app-gates-wired.mjs` | **PASS** — all 16 check-only frontend gates are invoked by `ci.yml` |
+| `node tools/ci/check-lockfiles.mjs` | **PASS** (after the fix) — all 3 workspaces: ranges agree with their package.json and would install with `npm ci` |
+| `node tools/ci/npm-audit.mjs app` | **FAIL, correctly** — 3 blocking high advisories in `undici` (GHSA-4w7w-5xrc-9h26, GHSA-2m5v-pch6-74hx, GHSA-qrxm-fqhp-jwvm). This is the check working: before the fix it could not start npm at all. T11 owns the remediation. |
+| `node tools/docs/check.mjs` | **FAIL** — 1,348 problems (see T00's record). T19 owns the disposition; the check must not be weakened. |
+| CI workflow dry run / real CI job | **Not run** — GitHub Actions still fails to start (DEF-091). The local runs above are the substitute. |
+
+**Still open in T01.** The CI workflow itself has not executed, so "CI reaches
+actual assertions" is established only for the five local tools, not for the
+workflow. Whether `npm audit` in CI reports the same three `undici`
+advisories is unverified. `check-lockfiles` prints Node's `DEP0190`
+deprecation warning for `shell: true`; it is expected and harmless for
+fixed arguments.
 
 ### T02 — Reconcile migration journals, snapshots, and upgrade lineage
 
