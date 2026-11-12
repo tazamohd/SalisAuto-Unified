@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -22,31 +22,32 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 439 | `STATUS.json` |
-| Rendering | 439 of 439 | `STATUS.json` |
-| Wired to the API | 311 of 439 | `STATUS.json` |
-| Reading design fixtures | 0 of 439 | `STATUS.json` |
-| Product screens still to connect | 0 of 439 | `MASTER_REGISTRY.json` |
+| Registered capabilities | 440 | `STATUS.json` |
+| Rendering | 440 of 440 | `STATUS.json` |
+| Wired to the API | 312 of 440 | `STATUS.json` |
+| Reading design fixtures | 0 of 440 | `STATUS.json` |
+| Product screens still to connect | 0 of 440 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 439 of 439 | `STATUS.json` |
+| End-to-end covered | 440 of 440 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 439 of 439 | `STATUS.json` |
-| Tablet verified | 439 of 439 | `STATUS.json` |
+| Arabic verified | 440 of 440 | `STATUS.json` |
+| Tablet verified | 440 of 440 | `STATUS.json` |
 | API endpoints | 1456 | the route files |
-| Test cases | 7588 | the spec files |
+| Test cases | 7596 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 2 | `BLOCKERS.json` |
+| Open blockers | 3 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 14 of 14 (measured 2026-10-13) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**0 of 439 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 440 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
+| BLK-012 | HIGH | 1 rendering capabilities are visited but assert nothing | The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test. | 07 |
 | BLK-006 | HIGH | 1 built screens owe their designed mobile layout | A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables. | 18 |
 | BLK-010 | MEDIUM | 6 screen files are unreachable from any route | src/screens/dashboard/OperationalDashboard.tsx, src/screens/finance/bank-recon-parts.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx | 02 |
 

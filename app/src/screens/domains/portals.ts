@@ -32,6 +32,7 @@ import { ClientPortalServiceHistory } from '../portals/client/ClientPortalServic
 import { ClientPortalLiveTracking } from '../portals/client/ClientPortalLiveTracking'
 import { ClientPortalReminders } from '../portals/client/ClientPortalReminders'
 import { ClientPortalReviewChat } from '../portals/client/ClientPortalReviewChat'
+import { ClientPortalApprovals } from '../portals/client/ClientPortalApprovals'
 import { TechnicianPortalDashboard } from '../portals/technician/TechnicianPortalDashboard'
 import { TechnicianPortalMyJobs } from '../portals/technician/TechnicianPortalMyJobs'
 import { TechnicianPortalTimeClock } from '../portals/technician/TechnicianPortalTimeClock'
@@ -89,6 +90,7 @@ export const SCREENS: DomainScreens = {
   'Client-Portal-Review-Chat': { component: ClientPortalReviewChat, shell: PortalShell },
   'Client-Portal-Notification-Preferences': { component: ClientPortalNotificationPreferences, shell: PortalShell },
   'Client-Portal-Privacy-Requests': { component: ClientPortalPrivacyRequests, shell: PortalShell },
+  'Client-Portal-Approvals': { component: ClientPortalApprovals, shell: PortalShell },
   'Technician-Portal-Dashboard': { component: TechnicianPortalDashboard, shell: PortalShell },
   'Technician-Portal-My-Jobs': { component: TechnicianPortalMyJobs, shell: PortalShell },
   'Technician-Portal-Time-Clock': { component: TechnicianPortalTimeClock, shell: PortalShell },

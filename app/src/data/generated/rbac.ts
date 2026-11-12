@@ -1183,7 +1183,13 @@ export const RBAC_UNGATED: readonly string[] = [
  * The reasoning lives here, above the literal, and not inside it: the
  * generator reads this object with a plain `JSON.parse` of the braces
  * (`scripts/build-registry.mjs` `pickObject`), so a comment between the
- * entries would fail the build rather than document it. */
+ * entries would fail the build rather than document it.
+ *
+ * "Client-Portal-Approvals" is gated on `portalcustomer` like the client-portal
+ * screens beside it. Its one read is `GET /estimates` (`estimates:v`), and
+ * every role holding `portalcustomer:v` also holds `estimates:v`, so no role
+ * is listed a screen whose read answers 403. Signing goes through
+ * `CustomerApproval`'s one-time-code routes, which check the caller there. */
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -1402,6 +1408,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Client-Portal-Review-Chat": "portalcustomer",
   "Client-Portal-Notification-Preferences": "portalcustomer",
   "Client-Portal-Privacy-Requests": "portalcustomer",
+  "Client-Portal-Approvals": "portalcustomer",
   "Customer-App-Booking": "portalcustomer",
   "Customer-App-Vehicles": "portalcustomer",
   "Customer-App-Payments": "portalcustomer",

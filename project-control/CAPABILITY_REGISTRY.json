@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 439,
-    "screensTotal": 439,
+    "screensMapped": 440,
+    "screensTotal": 440,
     "endpointsMapped": 1456,
     "endpointsTotal": 1456
   },
@@ -1922,7 +1922,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 40,
+      "screenCount": 41,
       "screens": [
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
@@ -1963,9 +1963,10 @@
         "F-125",
         "F-126",
         "F-236",
-        "F-240"
+        "F-240",
+        "F-241"
       ],
-      "dataBackedScreens": 38,
+      "dataBackedScreens": 39,
       "entities": [],
       "rules": [],
       "roles": [

@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -29,7 +29,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 111 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 17 | 5 | 0 | 17 of 17 |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 71 | 7 | 8 of 8 |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 40 | 17 | 0 | 38 of 40 |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 41 | 17 | 0 | 39 of 41 |
 | AI and automation | [CAP-AI](AI.md) | 22 | 42 | 5 | 13 of 22 |
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 54 | 247 | 13 | 47 of 54 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 23 | 0 | 3 of 30 |

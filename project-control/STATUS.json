@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "totals": {
-    "capabilities": 439,
-    "product": 380,
+    "capabilities": 440,
+    "product": 381,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 439,
+    "rendered": 440,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 311,
-    "e2eCovered": 439,
-    "contentAsserted": 439,
+    "dataBacked": 312,
+    "e2eCovered": 440,
+    "contentAsserted": 440,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 313,
-    "hasErrorState": 307,
-    "hasEmptyState": 314,
+    "hasLoadingState": 314,
+    "hasErrorState": 308,
+    "hasEmptyState": 315,
     "hasSuccessState": 85,
-    "axeSwept": 439,
+    "axeSwept": 440,
     "successStateOwed": 0,
-    "tabletVerified": 439,
-    "arabicVerified": 439,
+    "tabletVerified": 440,
+    "arabicVerified": 440,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -30,7 +30,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 68,
-    "crudRead": 222,
+    "crudRead": 223,
     "crudUpdate": 66,
     "crudDelete": 43,
     "unregisteredDesigns": 0,
@@ -42,7 +42,7 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 71,
-      "DATA_BACKED": 219,
+      "DATA_BACKED": 220,
       "TESTED": 64,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 26,
@@ -72,12 +72,12 @@
       "dataBacked": 3
     },
     "app": {
-      "total": 316,
-      "rendered": 316,
+      "total": 317,
+      "rendered": 317,
       "placeholder": 0,
       "mobileOwed": 1,
-      "e2e": 316,
-      "dataBacked": 285
+      "e2e": 317,
+      "dataBacked": 286
     },
     "call-center": {
       "total": 2,
@@ -242,12 +242,12 @@
       "dataBacked": 1
     },
     "featuremap": {
-      "total": 205,
-      "rendered": 205,
+      "total": 206,
+      "rendered": 206,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 205,
-      "dataBacked": 179
+      "e2e": 206,
+      "dataBacked": 180
     }
   },
   "byModule": {
@@ -372,12 +372,12 @@
       "dataBacked": 21
     },
     "portalcustomer": {
-      "total": 35,
-      "rendered": 35,
+      "total": 36,
+      "rendered": 36,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 35,
-      "dataBacked": 32
+      "e2e": 36,
+      "dataBacked": 33
     },
     "customers": {
       "total": 4,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 716,
-    "cases": 7588,
+    "suites": 717,
+    "cases": 7596,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 378,
       "SECURITY": 327,
-      "UNIT_OR_API": 5676,
+      "UNIT_OR_API": 5684,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -4027,6 +4027,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-CLIENT-PORTAL-APPROVALS-TEST-TSX",
+      "file": "app/tests/client-portal-approvals.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClientPortalApprovals"
+      ],
+      "cases": [
+        "asks the server for sent estimates only",
+        "counts awaiting, signed and lapsed estimates and adds the awaiting totals in halalas",
+        "marks each row with where it stands",
+        "offers approval only on an unsigned, unexpired estimate",
+        "hands approval to the customer one-time-code screen for that estimate",
+        "withholds the counts when the list holds fewer estimates than the server has",
+        "says so when nothing is waiting",
+        "states the approval modes the portal does not offer"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
       "file": "app/tests/client-portal-statement.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7443,10 +7473,16 @@
       ],
       "cases": [
         "lists real job cards, not fabricated work orders",
-        "renders each row as a reachable action, wired to open a job"
+        "renders each job as a reachable link, wired to open that job"
       ],
       "caseCount": 2,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
       "touchesRoles": [
         "technician"
       ]

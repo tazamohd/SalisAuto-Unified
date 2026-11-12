@@ -9,23 +9,23 @@
 
 # Production readiness
 
-**Sources as of:** 2026-11-07 · **12 of 15 criteria met**
+**Sources as of:** 2026-11-12 · **11 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
 | ID | Criterion | Met | Evidence |
 | --- | --- | --- | --- |
 | PR-01 | Every registered screen renders | yes | project-control/STATUS.json — placeholder: 0 |
-| PR-02 | Every screen has an end-to-end assertion on its content | yes | contentAsserted: 439 of 439 |
+| PR-02 | Every screen has an end-to-end assertion on its content | **no** | contentAsserted: 439 of 440 |
 | PR-03 | Golden paths pass | yes | 23 passing, 0 failing, 0 unwritten |
-| PR-04 | Screens are wired to the live API rather than design fixtures | yes | 311 of 439 wired; 0 no backend, 0 mock-only |
+| PR-04 | Screens are wired to the live API rather than design fixtures | yes | 312 of 440 wired; 0 no backend, 0 mock-only |
 | PR-05 | Tenant isolation covers every tenant-scoped table | yes | 288 tables with RLS, all FORCEd; 0 uncovered |
 | PR-06 | The permission matrix is enforced server-side and the two copies are asserted identical | yes | server/tests/rbac-parity.test.ts |
 | PR-07 | Segregation of duties is enforced, not advisory | yes | server/tests/authz-sod.test.ts |
 | PR-08 | The audit log is append-only at the database level | yes | server/drizzle/0011_audit_log_statement_immutability.sql |
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
-| PR-10 | Arabic is verified on every screen | yes | arabicVerified: 439 of 439 |
-| PR-11 | Tablet layouts are verified | yes | tabletVerified: 439 of 439 |
+| PR-10 | Arabic is verified on every screen | yes | arabicVerified: 440 of 440 |
+| PR-11 | Tablet layouts are verified | yes | tabletVerified: 440 of 440 |
 | PR-12 | Every endpoint has a test matched to it | **no** | 171 of 1456 unmatched by normalised path and method |
 | PR-13 | No open release blocker | **no** | project-control/BLOCKERS.json |
 | PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 60 of 104 declared |
@@ -33,6 +33,6 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 
 ## What the failing criteria mean together
 
-The product is much further along than a 12-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **0 of 439 product screens are not yet connected to the API** (0 with no backend collection, 0 on design fixtures), so a large share of the product has never exchanged a byte with the API under real conditions.
+The product is much further along than a 11-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **0 of 440 product screens are not yet connected to the API** (0 with no backend collection, 0 on design fixtures), so a large share of the product has never exchanged a byte with the API under real conditions.
 
 That single fact is why the remaining criteria fail the way they do, and why a release decision should turn on it rather than on the overall count.

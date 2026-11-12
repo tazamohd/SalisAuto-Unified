@@ -497,6 +497,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'Client-Portal-Notification-Preferences',
       /* ── OC-03: the data subject's own privacy requests ── */
       'Client-Portal-Privacy-Requests',
+      'Client-Portal-Approvals',
       'Technician-Portal-Dashboard', 'Technician-Portal-My-Jobs', 'Technician-Portal-Time-Clock',
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
