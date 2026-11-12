@@ -50,9 +50,9 @@ test.describe('CustomerProfile — desktop', () => {
       const main = page.locator('main')
       // The four figures.
       await expect(main.locator('section[aria-label] > div')).toHaveCount(4)
-      // Activity, Invoices, Bookings — the notes tab has no backing store.
+      // Activity, Invoices, Bookings, Accounting — the notes tab has no backing store.
       await expect(main.getByRole('tablist')).toHaveCount(1)
-      await expect(main.getByRole('tab')).toHaveCount(3)
+      await expect(main.getByRole('tab')).toHaveCount(4)
       await expect(main.getByRole('tab', { selected: true })).toHaveCount(1)
       // The one orange action goes to check-in.
       await expect(main.locator('a[href="/workshop-check-in"]')).toHaveCount(1)
