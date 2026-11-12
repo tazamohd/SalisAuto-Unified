@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
@@ -55,8 +55,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 16 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 17 |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 17 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 18 |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 8 |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 3 |

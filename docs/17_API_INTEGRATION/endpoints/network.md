@@ -10,7 +10,7 @@
 
 # API — network
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 38 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 38 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -32,8 +32,8 @@
 | POST | `/api/v1/parts-network/orders/bulk-delete` | network:d | token | `partsNetworkOrders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/parts-network/orders/bulk-update` | network:e | token | `partsNetworkOrders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/orders/export` | network:x | token | `partsNetworkOrders` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/quotations` | network:v | token | `partsNetworkQuotations` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/quotations` | network:c | token | `partsNetworkQuotations` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/quotations` | network:v | token | `partsNetworkQuotations` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/quotations` | network:c | token | `partsNetworkQuotations` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/parts-network/quotations/:id` | network:d | token | `partsNetworkQuotations` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/quotations/:id` | network:v | token | `partsNetworkQuotations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/parts-network/quotations/:id` | network:e | token | `partsNetworkQuotations` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

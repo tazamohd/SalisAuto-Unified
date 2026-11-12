@@ -89,7 +89,7 @@ const EXPECTED_TEXT = {
   '/diagnostics-obd-hub': 'Connected Devices',
   '/parts-network': 'Parts Network',
   '/parts-network/requests': 'My Requests',
-  '/parts-network/quotations': 'Quotations',
+  '/parts-network/quotations': 'Supplier quotes',
   '/parts-network/orders': 'Orders',
   '/parts-network/members': 'Network Members',
   '/parts-network/incoming': 'Incoming Requests',
@@ -1556,6 +1556,8 @@ Object.assign(EXPECTED_TEXT, {
   '/fleet-plan': 'Bulk maintenance',
   '/fleet-invoice': 'Monthly statement',
   '/customers/new': 'New customer',
+  // PartsRequest port: the form's section title replaced «Part Details».
+  '/parts-network/send-request': 'Requested part & availability',
   '/quotes/new': 'Quick quote',
   '/daily-close': 'Branch cash box',
   '/report-export': 'Export reports',

@@ -1387,8 +1387,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Inventory.dc.html",
-    "designMobileSource": "project/Inventory.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Inventory.dc.html",
+    "designMobileSource": "project/workshop-flow/Inventory.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -2126,11 +2126,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/PartsNetwork.Quotations.dc.html",
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/PartsQuotes.dc.html",
+    "designMobileSource": "project/workshop-flow/PartsQuotes.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -2164,11 +2164,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/PartsNetwork.SendRequest.dc.html",
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/PartsRequest.dc.html",
+    "designMobileSource": "project/workshop-flow/PartsRequest.Mobile.dc.html",
     "featureMapSource": null
   },
   {

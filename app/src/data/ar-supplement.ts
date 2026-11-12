@@ -3038,7 +3038,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No posted journal entry in this period touches a cash account. The cash balance is reconciled below. Choose another period above.": "لا يمسّ أي قيد مرحَّل في هذه الفترة حساب نقدية. رصيد النقدية مُسوًّى أدناه. اختر فترة أخرى من الأعلى.",
   "No equity accounts": "لا توجد حسابات حقوق ملكية",
   "The chart of accounts has no account of type Equity, so there is no owners' capital to list. The balance-sheet check below still reads the whole ledger.": "لا يتضمن دليل الحسابات أي حساب من نوع حقوق الملكية، لذا لا يوجد رأس مال للملاك لعرضه. يظل فحص الميزانية أدناه يقرأ الدفتر كاملًا.",
-  "Parts Auto-Reorder lists the reorder rule for each part and drafts requisitions for the parts that are due.": "تعرض شاشة إعادة طلب قطع الغيار قاعدة إعادة الطلب لكل قطعة وتُعدّ طلبات الشراء للقطع المستحقة.",
 
   // ── Sprint 3 · PR-10: reference gallery demo vocabulary ──
   // Every key below reaches t() by variable from the reference galleries

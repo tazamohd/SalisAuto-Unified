@@ -1908,8 +1908,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // ── NS5 · HR screens ──
   "Rework": "إعادة العمل",
   // ── NS4 · parts screens ──
-  "Manage reorder rules on Parts Auto-Reorder": "إدارة قواعد إعادة الطلب في إعادة طلب قطع الغيار",
-  "parts sit at or below their reorder points right now.": "القطع الموجودة الآن عند حدود إعادة الطلب أو دونها.",
   // ── NS5 · client portal screens ──
   "No reminders": "لا توجد تذكيرات",
   "No reviews": "لا توجد مراجعات",
@@ -3730,6 +3728,13 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Try a job number, a customer name or a plate.": "جرّب رقم بطاقة العمل أو اسم العميل أو رقم اللوحة.",
   "Cars appear here from check-in until they are delivered.": "تظهر السيارات هنا من الاستلام حتى التسليم.",
   "No bank statements yet": "لا توجد كشوف بنكية بعد",
+  /* PartsQuotes (PartsNetwork.Quotations) — Arabic from the board where it writes one. */
+  "Best for deadline": "الأنسب للموعد",
+  "Choose a quote": "اختر العرض",
+  "Fastest": "الأسرع",
+  "Arrives": "التوصيل",
+  "Misses the needed-by date": "يتأخر عن الموعد المطلوب",
+  "Order total": "إجمالي الطلب",
   /* VehicleProfile (VehicleDetail) — Arabic from the board where it writes one. */
   "Vehicle not found": "المركبة غير موجودة",
   "Deferred work": "توصية مؤجلة",
@@ -3738,4 +3743,22 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Trim": "الفئة",
   "The work lines could not be read.": "تعذّرت قراءة بنود العمل.",
   "No approved work on this card yet.": "لا توجد أعمال معتمدة على هذه البطاقة بعد.",
+  // Inventory (design port, 2026-11-12)
+  "Below reorder point": "تحت حد الطلب",
+  "Show list": "عرض القائمة",
+  "At cost": "بسعر التكلفة",
+  "reserved for jobs": "محجوزة للبطاقات",
+  "Committed to open jobs": "محجوزة لبطاقات العمل المفتوحة",
+  "Purchase orders could not be loaded": "تعذّر تحميل أوامر الشراء",
+  "Reorder": "طلب",
+  "available": "متاح",
+  "Filter by stock level": "تصفية حسب مستوى المخزون",
+  "Not put away": "لم تُخزَّن بعد",
+  "Part name or SKU": "اسم القطعة أو رمز SKU",
+  "Receive goods": "استلام بضاعة",
+  "Reorder low stock": "إعادة طلب الناقص",
+  "Request from network": "اطلب من شبكة القطع",
+  "Bin": "الرف",
+  "Available / reorder point": "المتاح / حد الطلب",
+  "Try the SKU, or request the part from the parts network.": "جرّب رمز SKU، أو اطلب القطعة من شبكة القطع.",
 }

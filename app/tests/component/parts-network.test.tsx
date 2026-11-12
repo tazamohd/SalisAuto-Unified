@@ -139,6 +139,20 @@ function rowOf(text: string) {
   return row
 }
 
+type PartInput = Parameters<typeof repository.parts.create>[0]
+
+/** A part in this workshop's own stock, through the same generic write path. */
+async function seedPart(part: { name: string; sku: string; stock: number; zoneCode: string | null }) {
+  return repository.parts.create({
+    name: part.name,
+    sku: part.sku,
+    stock: part.stock,
+    reorder: 5,
+    price: '100 SAR',
+    zoneCode: part.zoneCode,
+  } as unknown as PartInput)
+}
+
 describe('PartsNetworkMembers (fixture build)', () => {
   it('lists the member directory and adds a member through the real write path', async () => {
     await seedMember({ name: 'Directory Listed Garage', city: 'Riyadh', kind: 'dealer' })
@@ -236,7 +250,7 @@ describe('PartsNetworkSendRequest (fixture build)', () => {
     await user.type(await screen.findByLabelText(/Part Name/), 'Page Submitted Compressor')
     await user.clear(screen.getByLabelText(/Quantity/))
     await user.type(screen.getByLabelText(/Quantity/), '6')
-    await user.click(screen.getAllByRole('button', { name: /Send Request/ })[0]!)
+    await user.click(screen.getByRole('button', { name: /Confirm request/ }))
 
     /* The row is genuinely in the collection afterwards, not merely toasted. */
     await waitFor(async () => {
@@ -257,9 +271,58 @@ describe('PartsNetworkSendRequest (fixture build)', () => {
 
   it('offers no form at all to a role without network create', async () => {
     renderWithProviders(<PartsNetworkSendRequest />, { role: 'superadmin' })
-    expect(await screen.findByRole('heading', { name: 'Send Request' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Parts request' })).toBeInTheDocument()
     expect(screen.queryByLabelText(/Part Name/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Confirm request/ })).toBeNull()
     expect(screen.getByText(/may view network requests but not send one/)).toBeInTheDocument()
+  })
+
+  /* PartsRequest board: nothing carries a request to a member's system
+   * (server/drizzle/0024_parts_network.sql), so the page must not claim a send. */
+  it('says plainly that confirming records the request and contacts nobody', async () => {
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
+    expect(await screen.findByText(/does not send it to them/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Send Request$/ })).toBeNull()
+  })
+
+  it("shows this workshop's own stock for the SKU typed in Our SKU", async () => {
+    const sku = `PRQ-IN-${Math.random().toString(36).slice(2, 7).toUpperCase()}`
+    await seedPart({ name: 'Parts Request Stocked Pad', sku, stock: 7, zoneCode: 'Z-PRQ1' })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
+
+    const stock = await screen.findByTestId('parts-request-stock')
+    expect(within(stock).getByText(/Enter our SKU/)).toBeInTheDocument()
+    await user.type(screen.getByLabelText(/Our SKU/), sku)
+    expect(await within(stock).findByText(/In stock/)).toHaveTextContent('7')
+    expect(within(stock).getByText('Z-PRQ1')).toBeInTheDocument()
+  })
+
+  it('marks a stocked SKU with nothing available as out of stock', async () => {
+    const sku = `PRQ-OUT-${Math.random().toString(36).slice(2, 7).toUpperCase()}`
+    await seedPart({ name: 'Parts Request Empty Bin', sku, stock: 0, zoneCode: null })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
+
+    await user.type(await screen.findByLabelText(/Our SKU/), sku)
+    const stock = screen.getByTestId('parts-request-stock')
+    expect(await within(stock).findByText(/Out of stock/)).toHaveTextContent('0')
+  })
+
+  it('says a SKU this workshop does not stock is not in the inventory', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'procurement' })
+
+    await user.type(await screen.findByLabelText(/Our SKU/), 'PRQ-NOWHERE-0000')
+    const stock = screen.getByTestId('parts-request-stock')
+    expect(await within(stock).findByText('Not in our inventory')).toBeInTheDocument()
+  })
+
+  it('shows no stock to a role that may request parts but not view inventory', async () => {
+    /* `supplier` holds network create and nothing on inventory. */
+    renderWithProviders(<PartsNetworkSendRequest />, { role: 'supplier' })
+    expect(await screen.findByLabelText(/Our SKU/)).toBeInTheDocument()
+    expect(screen.queryByTestId('parts-request-stock')).toBeNull()
   })
 })
 
@@ -331,6 +394,32 @@ describe('PartsNetworkIncoming (fixture build)', () => {
   })
 })
 
+/** The quote card a supplier's name belongs to. The Quotations screen draws
+ *  the PartsQuotes board: one radio card per quote rather than a table row. */
+function cardOf(name: string) {
+  /* The name also heads the Selected panel when the quote is chosen. */
+  const card = screen
+    .getAllByText(name)
+    .map((el) => el.closest('label'))
+    .find((el): el is HTMLLabelElement => el !== null)
+  if (!card) throw new Error(`expected a quote card containing "${name}"`)
+  return card
+}
+
+/** The Quotations screen compares one request's quotes at a time; the fixture
+ *  is shared across this file, so each case opens its own request first. */
+async function openRequest(user: ReturnType<typeof userEvent.setup>, requestId: string) {
+  const picker = await screen.findByLabelText('Parts request')
+  await user.selectOptions(picker, requestId)
+}
+
+/** An ISO date `days` from today, for a request's needed-by date. */
+function isoInDays(days: number) {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 describe('PartsNetworkQuotations (fixture build)', () => {
   it('shows a quotation against its request and rejects it for real', async () => {
     const request = await seedRequest({ partName: 'Contested Brake Disc', qty: 4, status: 'quoted' })
@@ -344,26 +433,34 @@ describe('PartsNetworkQuotations (fixture build)', () => {
     })
     const user = userEvent.setup()
     renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement' })
+    await openRequest(user, request._id)
 
-    const row = rowOf(await screen.findByText('Rejectable Vendor').then((el) => el.textContent ?? ''))
-    /* The request the quote answers is resolved and shown, not just its id. */
-    expect(within(row).getByText('Contested Brake Disc')).toBeInTheDocument()
-    expect(within(row).getByText('120 SAR')).toBeInTheDocument()
-    expect(within(row).getByText('OEM')).toBeInTheDocument()
-    expect(within(row).getByText('Pending')).toBeInTheDocument()
+    await screen.findAllByText('Rejectable Vendor')
+    const card = cardOf('Rejectable Vendor')
+    /* The request the quote answers is resolved and shown, not just its id:
+     * its part and quantity head the screen and price the card. */
+    expect(screen.getByText('Contested Brake Disc × 4')).toBeInTheDocument()
+    expect(within(card).getByText('480.00 SAR')).toBeInTheDocument()
+    expect(within(card).getByText('OEM')).toBeInTheDocument()
+    /* An open quote is chosen by default, so the actions apply to it. */
+    expect(within(card).getByRole('radio')).toBeChecked()
 
-    await user.click(within(row).getByRole('button', { name: /Reject/ }))
+    await user.click(screen.getByRole('button', { name: /Reject/ }))
     await waitFor(() => {
-      expect(within(rowOf('Rejectable Vendor')).getByText('Rejected')).toBeInTheDocument()
+      expect(within(cardOf('Rejectable Vendor')).getByText('Rejected')).toBeInTheDocument()
     })
+    /* A decided quote can no longer be chosen. */
+    expect(within(cardOf('Rejectable Vendor')).getByRole('radio')).toBeDisabled()
   })
 
   it('does not offer Accept & Order on the fixtures, and says why', async () => {
     const request = await seedRequest({ partName: 'Unacceptable Here Part', status: 'quoted' })
     await seedQuotation({ requestId: request._id, memberName: 'Live Only Vendor' })
+    const user = userEvent.setup()
     renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement' })
+    await openRequest(user, request._id)
 
-    await screen.findByText('Live Only Vendor')
+    await screen.findAllByText('Live Only Vendor')
     /* Accepting rejects the siblings, orders the request and raises the order in
      * one server transaction. A fixture that faked it would be the
      * false-success write BLK-004 forbids, so the button is absent and the
@@ -375,15 +472,95 @@ describe('PartsNetworkQuotations (fixture build)', () => {
   it('tells a role without approval authority that it cannot place the order', async () => {
     const request = await seedRequest({ partName: 'Manager Cannot Order Part', status: 'quoted' })
     await seedQuotation({ requestId: request._id, memberName: 'Manager View Vendor' })
+    const user = userEvent.setup()
     /* `manager` holds `network: vcedx` — it may compare and reject, but `a` is
      * what commits the money and it does not hold it. */
     renderWithProviders(<PartsNetworkQuotations />, { role: 'manager' })
+    await openRequest(user, request._id)
 
-    await screen.findByText('Manager View Vendor')
+    await screen.findAllByText('Manager View Vendor')
     expect(screen.queryByRole('button', { name: /Accept & Order/ })).toBeNull()
     expect(screen.getByText(/needs approval authority on the network/)).toBeInTheDocument()
     /* It can still reject: `e` is held. */
-    expect(within(rowOf('Manager View Vendor')).getByRole('button', { name: /Reject/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Reject/ })).toBeEnabled()
+  })
+
+  it('orders the quotes for the deadline, by price and by member rating', async () => {
+    const rated = await seedMember({ name: 'Rated Supplier Co', rating: 4.8, ratingTenths: 48 })
+    const modest = await seedMember({ name: 'Middling Supplier Co', rating: 3.1, ratingTenths: 31 })
+    const request = await seedRequest({ partName: 'Deadline Pads', qty: 2, neededBy: isoInDays(2), status: 'quoted' })
+    await seedQuotation({ requestId: request._id, memberName: 'Slow Cheap Parts', unitPriceHalalas: 10000, leadTimeDays: 5 })
+    await seedQuotation({
+      requestId: request._id,
+      memberName: 'Fast Dear Parts',
+      unitPriceHalalas: 20000,
+      leadTimeDays: 1,
+      memberId: rated._id,
+    })
+    await seedQuotation({
+      requestId: request._id,
+      memberName: 'Middle Parts',
+      unitPriceHalalas: 15000,
+      leadTimeDays: 3,
+      memberId: modest._id,
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement' })
+    await openRequest(user, request._id)
+    await screen.findAllByText('Slow Cheap Parts')
+
+    const order = () =>
+      within(screen.getByRole('radiogroup'))
+        .getAllByRole('radio')
+        .map((r) => (r.getAttribute('aria-label') ?? '').split(' — ')[1])
+
+    /* Best for deadline: the only quote that arrives within two days first,
+     * then the late ones by lead time, each saying it misses the date. */
+    expect(order()).toEqual(['Fast Dear Parts', 'Middle Parts', 'Slow Cheap Parts'])
+    expect(within(cardOf('Slow Cheap Parts')).getByText(/Misses the needed-by date/)).toBeInTheDocument()
+    expect(within(cardOf('Fast Dear Parts')).queryByText(/Misses the needed-by date/)).toBeNull()
+
+    await user.click(screen.getByRole('tab', { name: 'Price' }))
+    expect(order()).toEqual(['Slow Cheap Parts', 'Middle Parts', 'Fast Dear Parts'])
+
+    /* The quote with no member sorts last, never as a fabricated zero that
+     * happens to rank it. */
+    await user.click(screen.getByRole('tab', { name: 'Rating' }))
+    expect(order()).toEqual(['Fast Dear Parts', 'Middle Parts', 'Slow Cheap Parts'])
+  })
+
+  it('tags the fastest and cheapest quote and prices the chosen one at the request quantity', async () => {
+    const request = await seedRequest({ partName: 'Tagged Pads', qty: 2, status: 'quoted' })
+    await seedQuotation({ requestId: request._id, memberName: 'Tagged Cheap Parts', unitPriceHalalas: 10000, leadTimeDays: 5 })
+    await seedQuotation({ requestId: request._id, memberName: 'Tagged Fast Parts', unitPriceHalalas: 20000, leadTimeDays: 1 })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement' })
+    await openRequest(user, request._id)
+    await screen.findAllByText('Tagged Cheap Parts')
+
+    expect(within(cardOf('Tagged Fast Parts')).getByText('Fastest')).toBeInTheDocument()
+    expect(within(cardOf('Tagged Cheap Parts')).getByText('Lowest price')).toBeInTheDocument()
+
+    /* The cheapest open quote that covers the quantity is chosen by default. */
+    const selected = screen.getByRole('region', { name: 'Selected' })
+    expect(within(selected).getByText('Tagged Cheap Parts')).toBeInTheDocument()
+    expect(within(selected).getByText('200.00 SAR')).toBeInTheDocument()
+
+    await user.click(within(cardOf('Tagged Fast Parts')).getByRole('radio'))
+    expect(within(selected).getByText('Tagged Fast Parts')).toBeInTheDocument()
+    expect(within(selected).getByText('400.00 SAR')).toBeInTheDocument()
+  })
+
+  it('opens the request a link names, by its code', async () => {
+    const request = await seedRequest({ partName: 'Linked Request Part', qty: 1, status: 'quoted' })
+    await seedQuotation({ requestId: request._id, memberName: 'Linked Request Vendor' })
+    renderWithProviders(<PartsNetworkQuotations />, {
+      role: 'procurement',
+      route: `/parts-network/quotations?request=${encodeURIComponent(request.code)}`,
+    })
+
+    expect(await screen.findAllByText('Linked Request Vendor')).not.toHaveLength(0)
+    expect(screen.getByLabelText('Parts request')).toHaveValue(request._id)
   })
 })
 

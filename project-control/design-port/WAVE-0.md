@@ -2180,3 +2180,308 @@ search already matches make and model on the server.
 Nine keys in `ar-overrides-2.ts`, Arabic from the board where it writes one: the subtitle, the
 search placeholder, Total vehicles, Vehicles in the workshop now, By kilometres or date, Docs
 expiring (and its 30-day form), the papers line and the alerts error.
+
+## Screens — PartsQuotes, 2026-11-12
+
+`PartsQuotes{,.Mobile}.dc.html` → `PartsNetwork.Quotations` at `/parts-network/quotations`, both
+compositions. The alias pair already existed in both maps; the route is in `OWNS_MOBILE_CHROME`.
+**Identity, checked first:** the route renders `PartsNetworkQuotations` (lazily from
+`PartsNetwork.tsx`), not `screens/network/PartsQuotes.tsx` — that file is the `Parts-Quotes`
+record screen at `/parts-quotes/:requestId`, the same comparison inside the parts flow, built
+earlier and left untouched. The board compares one request's quotes; this route lists the quotes
+for every request. So the quotes are grouped by request and a «Parts request» picker chooses one
+(kept in `?request=`, which takes the code or the id; requests with an open quote first), and the
+board's comparison is drawn for it. The screen moved out of `parts-network/trading.tsx` into
+`parts-network/quotations.tsx` (with `quotations-parts.tsx`), and `trading.tsx` re-exports it, so
+the `PartsNetwork` barrel, the route table and the tests' imports are unchanged.
+
+Desktop in a `max-w-[1240px]` column: breadcrumb Parts Network / Quotations with the request code
+(linking to `/parts-quotes/:code`), the title with the request's part × qty and the reply count,
+the picker, then the sort rail and the quote cards beside «Selected». Phone: `MobileSubHeader`
+(back to `/parts-network`, title, part × qty; the menu opener is the tablet gate's) over the
+picker and count, one scroller of the compact cards, and `MobileActionBar` with the order total
+and Accept & Order (Reject beside it for `network:e`).
+
+#### What turned out to be real
+
+- **Supplier, city and rating.** `memberName` on the quote; city and rating from the quoting
+  member (`partsNetworkMembers`, via `memberId`). An unrated or unlinked member shows a dash.
+- **Total and unit × qty.** `unitPriceHalalas × request.qty` — exactly the `totalHalalas` the
+  accept route computes for the network order.
+- **Arrives.** `leadTimeDays` («Same day» at 0), blue when it lands by the request's `neededBy`
+  counted from today, orange with a clock and «Misses the needed-by date» when it does not, plain
+  when either date is unknown.
+- **Condition and warranty.** The quote's `condition` badge and `warrantyMonths` («None stated»
+  when null).
+- **Available.** Not drawn on the board; added in the brand slot because the accept route refuses
+  an order above it — with «Short of request» when it is under the quantity.
+- **Sort rail.** Best for deadline (in time first, then by lead time, then price), Price, Rating
+  (unrated last). Decided quotes sort after open ones under every order.
+- **«Fastest» and «Lowest price» tags.** Among open quotes, only when there are two or more.
+- **Reply count.** «Quotes received: n · Pending: m» from the request's quotes.
+- **Create PO.** The existing Accept & Order (`POST /parts-network/quotations/:id/accept`,
+  `network:a`, live-only — absent on the fixtures with the existing notice). The label stays
+  Accept & Order: it raises a network order (NOR), not a procurement PO.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Counter-offer.** No route, no field and no quotation status for a counter; the quote's only
+  edits are reject and withdraw. *Owner question: is a counter-offer a new quotation status plus a
+  counter price on the row, or a message to the member (which would need a messaging channel the
+  network does not have)?* Reject (`network:e`), kept from the screen before the port, sits where
+  the board draws it.
+- **Brand and origin.** Not on the quotation (PLAN §2 names origin as a comparison axis). *Owner
+  question: add `brand` and `origin` to `partsNetworkQuotationCreate`?*
+- **«3 of 5 replied», «closes 1:30 PM» and the «2 suppliers haven't replied yet» row.** A request
+  records no invited members and no closing time; the count shown is quotes received and pending.
+- **The suggestion panel («Suggestion only»).** No recommendation source; the sort rail is the
+  honest version.
+- **VAT 15% and the VAT-inclusive total.** A network order carries no VAT line (`totalHalalas` is
+  `qty × unitPriceHalalas`), so «Selected» shows unit price × qty and the order total only.
+- **«Customer margin (280.00)».** The selling price of the part on the job is not read here.
+- **Stepper (stage 2 of the parts flow).** It belongs to the per-request flow at
+  `/parts-quotes/:requestId`, which the request code links to; this route is not a flow stage.
+- **Sort rail on the phone.** The phone board draws none, so none is drawn.
+
+#### Kept although the boards do not draw them
+
+Reject per quote (`network:e`), the two read-only notices (live connection; approval authority),
+the request link to `/parts-quotes/:code`, and «Available».
+
+#### Found on the way
+
+- `screens/network/PartsQuotes.tsx` (`/parts-quotes/:requestId`) says «VAT 15% is added by the
+  server when the order is raised». The accept route raises the network order with
+  `totalHalalas = qty × unitPriceHalalas` and no VAT line, so the sentence is not true of what the
+  route does. Not changed here (out of scope); a small task for that screen's owner.
+- `tests/component/parts-network.test.tsx`: the three Quotations cases now open their own request
+  in the picker and look for the quote card rather than a table row; their assertions (request
+  resolved, price, condition, reject is a real write, no Accept on the fixtures, manager may
+  reject but not order) are unchanged in meaning. The price assertion now reads the formatted
+  total (`480.00 SAR`) rather than the fixture's `unitPrice` string. Two cases were added (the
+  three orders, tags, the needed-by colouring, default selection and its total; the `?request=`
+  link), plus `parts-network-quotations-mobile.test.tsx` for the phone composition.
+- `scripts/smoke.mjs`: the route's expected text is now «Supplier quotes», the board's title.
+
+#### Added to the Arabic catalog (PartsQuotes)
+
+Six keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Best for deadline,
+Choose a quote, Fastest, Arrives, Misses the needed-by date, Order total. Supplier quotes, Lowest
+price, Selected, Choose quotation and the rest were already in the dictionary, which wins (P6).
+
+## Screens — PartsRequest, 2026-11-12
+
+`PartsRequest{,.Mobile}.dc.html` → `PartsNetwork.SendRequest` at `/parts-network/send-request`,
+both compositions. Identity confirmed by reading the board against the screen: both are stage one
+of the parts flow, a part asked of the network for quotes, and the board's CTA leads to
+`PartsQuotes` exactly as the screen's requests lead to `/parts-quotes/:code`. The names differ, so
+the pair is in both maps (`CANVAS_NAME` and `REGISTRY_ALIAS`, beside the PartsQuotes pair). The
+route is in `OWNS_MOBILE_CHROME`. The screen moved out of `parts-network/requests.tsx` into
+`parts-network/send-request.tsx`, and `requests.tsx` re-exports it, so the `PartsNetwork.tsx`
+barrel, the route table and the tests that import it are unchanged. RBAC module `network`
+(create to see the form; anything less gets the read-only notice).
+
+Desktop in a `max-w-[1240px]` column: trail Parts Network / Parts request, the title, the
+four-step parts `WorkflowStepper` at its first step, then the board's two columns: the requested
+part (left) and the network request with the confirm (right). Phone: `MobileSubHeader` (back to the
+network, «1 of 4»; the menu opener is the tablet gate's), the four-segment `StageProgressBar`, one
+scroller, the confirm in `MobileActionBar`. Files: `app/src/screens/network/parts-network/send-request.tsx`,
+`app/e2e/quadrants/PartsRequest.spec.ts`; `requests.tsx` and `bits.tsx` trimmed.
+
+#### What turned out to be real
+
+- **The form**: part name, part number, our SKU, quantity, vehicle, job card code, send to (the
+  tenant's own member directory or the whole network), urgency, needed by, notes. All of it is
+  `partsNetworkRequestCreate`, written through the existing `useRequestForm`.
+- **The availability chip.** Once «Our SKU» is typed, the workshop's own `parts` collection is
+  searched (`?q=` over name and SKU, at the page-size ceiling) and narrowed to that exact SKU:
+  «In stock · n» or, at zero available, the orange «Out of stock · 0», with the part's zone when it
+  has one; «Not in our inventory» when no part has the SKU. Available is on hand less reserved.
+  Shown only to a role with `inventory:v` (so not to `supplier`, which may request but sees no
+  stock).
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Several part lines per request and «Add part».** A `parts_network_requests` row holds one part.
+  *Owner question: should one job's parts request carry lines (a header and line table), or stay
+  one request per part?*
+- **The per-line source choice** (reserve from stock, transfer from another branch, take from a
+  purchase order, get network quotes). This page can only record a network request; reserving
+  and transferring belong to inventory (`job_part_requests` and branch stock), and nothing
+  relates a network request to a purchase order line. The stock chip is shown; the decision is not.
+- **Accepted brands and Regions.** No request column holds either. Members carry a `city`, but a
+  request is addressed to one member or to the whole network, not to a region.
+- **The request code in the header** (`PR-26-00318`). Codes are assigned by the server on save;
+  nothing is drawn before then.
+- **The job's vehicle, plate and «requested by» in the subtitle.** The page is not opened from a
+  job card (nothing links here with a job), so the job code and vehicle are fields to fill in.
+- **«In-stock lines are reserved to the job immediately».** Nothing here reserves stock.
+
+#### Differs from the board, deliberately
+
+- **«Confirm request», not «Confirm & send».** `server/drizzle/0024_parts_network.sql` sets out
+  that no transport to another organization exists: the request is this workshop's own record.
+  The page says so under the confirm (SALIS has no connection to members' systems and does not
+  send the request to them), and the success toast reads «Parts request recorded», replacing the
+  former «Request sent to the network». Nothing third-party is called or faked.
+- **Urgency and Send to** are kept although the board does not draw them; both are request fields
+  the screen already had.
+
+#### Found on the way
+
+- `RequestFields` in `bits.tsx` had only this screen as its consumer; it is removed and
+  `URGENCY_OPTIONS` is exported for the page instead. The comment that said the form was shared
+  with a «New Request» action on the requests list was wrong (that action navigates here) and is
+  corrected.
+- Two Arabic overrides lost their only consumer with the old screen («Part Details», «Request
+  sent to the network»); both are UI copy, never an API value, and are removed so the
+  orphaned-overrides ratchet does not rise.
+- `scripts/smoke.mjs` expects «Requested part & availability» on the route now (override appended
+  in the shadowing block).
+
+#### Added to the Arabic catalog (PartsRequest)
+
+Fourteen keys in `ar-overrides-2.ts`, Arabic from the board where it writes one: Requested part &
+availability, Request quotes from the network, Notes to supplier, the notes placeholder, Confirm
+request, Parts request recorded, the members-loading and empty-directory lines, the
+recorded-not-sent line, Stock here, the SKU prompt, Checking stock, Stock could not be checked, Not
+in our inventory. Parts request, Send To, Needed By, Urgency, In stock, Out of stock and Zone were
+already in the dictionary, which wins (P6).
+
+## Screens — Inventory, 2026-11-12
+
+`Inventory{,.Mobile}.dc.html` → `Inventory` at `/inventory`, both compositions. Class A, a reskin.
+The board's name and the registry's are the same, so neither `CANVAS_NAME` nor `REGISTRY_ALIAS`
+changed; the route is in `OWNS_MOBILE_CHROME`. The screen stays at
+`app/src/screens/feature/Inventory.tsx`; the board's pieces (figures, level filter, level chip,
+available-against-reorder bar, phone card, open-orders and on-order reads) are in the new sibling
+`inventory/stock-list.tsx`. Desktop in a `max-w-[1240px]` column: breadcrumb Dashboard / Inventory
+with the session's branch scope opposite, the title «المخزون وقطع الغيار» (the dictionary's
+`Inventory & Parts`, which is the board's own Arabic) with the SKU count, «Receive goods», «Add part»
+and the one orange action «Reorder low stock», the four figures, the view tabs, then the stock table
+with the search, scan, location and level filter in its toolbar. Phone: `MobileSubHeader` (back,
+title, low and out counts) over one scroller (view tabs, search, filter, cards) over
+`MobileActionBar` (Receive goods, Add part).
+
+#### What turned out to be real
+
+- **Every part, not the first 25.** The screen read `useCollection('parts')` with no page size, so it
+  showed the API's default first page (25 rows), and its «Total Parts», low-stock and value figures
+  were sums over those 25. It now reads every page (`useWholeCollection`), so the figures, the
+  filter counts and the in-browser search cover the whole stock. The SKU count under the title is
+  the server's own `page.total` (a one-row page, as Customers and Vehicles count), with «+» when the
+  server reports a floor.
+- **Stock value.** At cost («بسعر التكلفة · at cost», as drawn) only when every part carries a
+  cost the role may see; otherwise at sell price, said so in the context line; otherwise, for a role
+  that may see neither, units on hand. The fixtures carry no cost, so a demo build shows sell price.
+- **Below reorder point and Out of stock.** Counts over every part, drawn as the board's two orange
+  tiles and, as on the board, buttons that set the level filter (`aria-pressed`).
+- **Open purchase orders.** The server's own count of orders that are `approved`, `sent` or
+  `receiving` (one `filter[status]` read each, the statuses the availability report already treats
+  as inbound), with their value when the role may see purchase prices and every open order arrived
+  in the one page — never a partial sum — and the units reserved for jobs (`parts.reserved`).
+  Shown to a role with `procurement:v`; any other role gets the old «Reserved Units» figure instead.
+- **Level filter.** All / Low / Out of stock, each with its count; «Low» includes out, as the
+  board's filter does. Low and Out list the worst shortfall first, which is the order the old Alerts
+  tab used.
+- **«On order».** `GET /inventory/reports/availability` already sums the unreceived quantity of open
+  order lines per SKU (`onOrderQty`). Read page by page, it gives the board's «On order» filter and
+  its count, and an «On order · n» chip drawn beside the level chip rather than instead of it (a
+  part on order can still be out today). A part already on order is not offered «Reorder», as on the
+  board. Live only, and only for a role the server tells `onOrderTracked`; otherwise none is drawn.
+- **Bin and Location.** The part's `zoneCode` (BLK-004) is the bin column, and the board's Location
+  dropdown filters on it, with «Not put away» for parts that have no zone.
+- **Available / reorder point with the bar.** `available` (on hand less reserved) over the reorder
+  level, the reserved count beside it when there is one, and the bar full at twice the reorder point
+  (the board's own arithmetic), blue with headroom and orange once low.
+- **Scan.** The existing native `ScanButton` (kind `part`) feeding the search. Off native it renders
+  nothing; the search box is the fallback.
+- **Actions.** «Receive goods» → `/purchase-orders`, where goods are received against an order
+  (the board's GoodsReceipt is per order, `/goods-receipt/:poId`, so it needs an order first).
+  «Reorder low stock» → `/parts-auto-reorder`, which evaluates the reorder rules and drafts the
+  requisitions. Row «Reorder» → `/parts-network/send-request`, as the board sends it. Each is shown
+  only to a role whose `canScreen` admits the target.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **Category column and filter.** A part has no category.
+- **OEM-number and vehicle search** (the placeholder «Part, SKU, OEM #, vehicle»). No field holds an
+  OEM number or a fitment; the search matches name and SKU and its hint says so.
+- **Arabic and English names per part** (the board's two-line name). A part has one `name`.
+- **«3 needed by open jobs»** under Out of stock. Reservations are counted, but nothing joins an
+  out-of-stock part to the open jobs waiting on it.
+- **«last count 17 Oct»** under the title. No stock-count date is recorded; a count shows up only as
+  an `adjust` movement in one part's ledger.
+- **The store's name** («مستودع العليا الرئيسي · Olaya main store»). The session holds only a branch
+  id, and nothing lists branches by name; the existing branch-scope line is shown there instead.
+- **The «Suggestion only» strip** (brake pads run out every 9 days). Nothing computes a consumption
+  rate per part on this screen; `Smart-Inventory-Forecasting` is a separate screen and was not read
+  into this one.
+- **The part-detail link on the name.** `PartDetail` exists (`/parts/:id`), but the row's click is
+  the stock ledger, which the whole movement flow and its tests hang on; the ledger's header links
+  on to `/parts/:id`. Linking the name would have taken the row's main target away from it.
+
+#### Kept although the boards do not draw them, and removed
+
+Kept as view tabs beside the board's list: By Branch, Transfers, Pricing and Audit — each its own
+content (branch shelves, the transfer ledger, price and margin, the reconciling audit). The board
+draws none of them and replaces none of them. Removed: the Alerts tab (it is now the «Low» filter,
+same rows, same order) and the Auto-Reorder tab (it only pointed at Parts Auto-Reorder, which
+«Reorder low stock» now opens). The eight Arabic entries only those two tabs used were pruned
+(`ar-supplement.ts` 1, `ar-overrides-1.ts` 4, `-2` 1, `-3` 2); the orphan ratchet would otherwise
+have risen by two and the supplement rule failed on one.
+
+#### Found on the way
+
+- **`useWholeCollection` is invisible to the registry's data-source detector.** `SEAM_CALL` in
+  `build-registry.mjs` does not list it, so a screen that reads only through it reports no
+  `dataSource`. Adding it was tried and reverted: it correctly credits `Odoo-Import` and
+  `ChartOfAccounts` too, and `Odoo-Import` then fails `loadingStateMissingOnDataBacked` (0 → 1) —
+  rightly: it dry-runs an uploaded chart against `chart.data ?? []` with no loading or error state,
+  so a dry run started before the chart arrives compares against an empty chart. Not fixed here
+  (out of scope). This screen's `dataSource` comes from its one-row `usePagedCollection('parts')`
+  count, which is a real read, not a marker.
+- **`AppShell` no longer gives a screen its own phone chrome.** On this tree
+  `components/shell/AppShell.tsx` always draws its own `MobileHeader` and no longer reads
+  `ownsMobileChrome` or provides `useMobileNav`, so every ported screen's phone view shows the
+  shell's header above its own `MobileSubHeader`, without the sub-header's menu opener. The
+  quadrant test «owns its chrome» fails identically for `Vehicles` (3 header buttons where 1 is
+  expected), so this is the shell, not this port.
+- **The entry chunk is over budget.** `check-bundle` (not a `gates` link; CI runs it) reports the
+  entry at 313.7 kB against 300 kB on this tree. This port adds only the `'/inventory'` member of
+  `OWNS_MOBILE_CHROME` to the entry; the screen and its Arabic are in lazy chunks.
+
+#### Tests
+
+- `tests/inventory-screen.test.tsx` — six tests rewritten where the board changed the layout: the
+  Overview columns are now «Available / reorder point» and «Bin»; the Alerts test is the «Low»
+  filter with the same assertions (every low part, no healthy part) plus the worst-first order; the
+  Auto-Reorder pointer test is «Reorder low stock» linking to `/parts-auto-reorder`; the tab-panel
+  test uses Pricing; the Arabic test reads the new heading and the Pricing tab; the 390 px
+  shortfall test is the card's available / reorder text and bar. Added: the figures count and filter,
+  and Reorder shown only on a low part. No assertion was weakened; 42 pass.
+- `tests/inventory-port.test.tsx` (new, 8) — on order absent without a reader and when the server
+  says untracked; every availability page read, the chip, the filter and Reorder withheld for a
+  part on order; the location filter; the value figure's at-sell-price and units-on-hand cases;
+  breadcrumb and title; the phone header's counts.
+- `app/e2e/quadrants/Inventory.spec.ts` (new).
+
+**Verified here:** `npm run registry`; `check-design-coverage --verbose` shows `✓ Inventory`;
+`npm run gates` exit 0 (ux-ratchet OK, i18n 7,328 of 7,328, tokens 0 forbidden / 3 inline);
+`lint:css` and `lint:a11y` clean; `npm run typecheck` clean; vitest on the six inventory suites,
+route-smoke, the i18n and Arabic-coverage suites, ux-states, app-shell, icon-registry,
+read-empty-states and route-shells — 443 passed; `SALIS_BUILD_KIND=demo npm run build` exit 0 and
+the new arbitrary utilities grepped present in `dist/assets/*.css`. Quadrant run: 24 of 28 passed;
+the 4 failures are «owns its chrome» in each quadrant, the shell finding above. (The installed
+Playwright browser is `chromium_headless_shell-1243` and this Playwright asks for `-1234`; the run
+used a symlink `/opt/pw-browsers/chromium_headless_shell-1234` → `-1243`, left in place.) **Not run:** the full
+`npm test`.
+
+#### Added to the Arabic catalog (Inventory)
+
+Seventeen keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Below reorder
+point, Show list, At cost, reserved for jobs, Committed to open jobs, Purchase orders could not be
+loaded, Reorder, available, Filter by stock level, Not put away, Part name or SKU, Receive goods,
+Reorder low stock, Request from network, Bin, Available / reorder point, and the no-match hint.
+Inventory & Parts, Stock Value, Low, Out of stock, In stock, On order, Location, All locations,
+Open purchase orders and SKUs were already in the dictionary, which wins (P6).

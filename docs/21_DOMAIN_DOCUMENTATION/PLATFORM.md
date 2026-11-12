@@ -249,8 +249,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/orders/bulk-delete` | network:d | generated | — | 2 |
 | POST | `/api/v1/parts-network/orders/bulk-update` | network:e | generated | — | 2 |
 | GET | `/api/v1/parts-network/orders/export` | network:x | generated | — | 3 |
-| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 7 |
-| POST | `/api/v1/parts-network/quotations` | network:c | generated | — | 8 |
+| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 9 |
+| POST | `/api/v1/parts-network/quotations` | network:c | generated | — | 10 |
 | DELETE | `/api/v1/parts-network/quotations/:id` | network:d | generated | — | 3 |
 | GET | `/api/v1/parts-network/quotations/:id` | network:v | generated | — | 4 |
 | PATCH | `/api/v1/parts-network/quotations/:id` | network:e | generated | — | 5 |
