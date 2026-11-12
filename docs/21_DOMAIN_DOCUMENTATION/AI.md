@@ -51,10 +51,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/ai/agents` | ai:v | generated | — | 2 |
-| GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/agents` | ai:? | generated | — | 2 |
+| GET | `/api/v1/ai/agents/:id` | ai:? | generated | — | 2 |
 | GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | 1 |
-| GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 2 |
+| GET | `/api/v1/ai/agents/export` | ai:? | generated | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | yes | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 4 |
@@ -67,10 +67,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | explicit | — | 2 |
 | POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | explicit | — | 1 |
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | explicit | — | 1 |
-| GET | `/api/v1/ai/conversations` | ai:v | generated | — | 2 |
-| GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/conversations` | ai:? | generated | — | 2 |
+| GET | `/api/v1/ai/conversations/:id` | ai:? | generated | — | 2 |
 | GET | `/api/v1/ai/conversations/:id/history` | ai:v | explicit | — | 1 |
-| GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | 2 |
+| GET | `/api/v1/ai/conversations/export` | ai:? | generated | — | 2 |
 | POST | `/api/v1/ai/explain` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | explicit | — | 2 |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
@@ -78,21 +78,21 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 4 |
 | GET | `/api/v1/ai/templates` | ai:v | explicit | — | 3 |
 | POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 3 |
-| GET | `/api/v1/emerging-technologies` | ai:v | generated | — | 1 |
-| GET | `/api/v1/emerging-technologies/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/emerging-technologies` | ai:? | generated | — | 1 |
+| GET | `/api/v1/emerging-technologies/:id` | ai:? | generated | — | 1 |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v | explicit | — | **0** |
-| GET | `/api/v1/emerging-technologies/export` | ai:x | generated | — | 1 |
-| GET | `/api/v1/next-gen-technologies` | ai:v | generated | — | 1 |
-| GET | `/api/v1/next-gen-technologies/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/emerging-technologies/export` | ai:? | generated | — | 1 |
+| GET | `/api/v1/next-gen-technologies` | ai:? | generated | — | 1 |
+| GET | `/api/v1/next-gen-technologies/:id` | ai:? | generated | — | 1 |
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
-| GET | `/api/v1/next-gen-technologies/export` | ai:x | generated | — | 1 |
-| GET | `/api/v1/workflow-builder` | aiadmin:v | generated | — | 3 |
-| POST | `/api/v1/workflow-builder` | aiadmin:c | generated | — | 3 |
-| GET | `/api/v1/workflow-builder/:id` | aiadmin:v | generated | — | 1 |
-| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:e | generated | — | 1 |
+| GET | `/api/v1/next-gen-technologies/export` | ai:? | generated | — | 1 |
+| GET | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 3 |
+| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 3 |
+| GET | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 1 |
+| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 1 |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
-| POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:e | generated | — | **0** |
-| GET | `/api/v1/workflow-builder/export` | aiadmin:x | generated | — | 1 |
+| POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:? | generated | — | **0** |
+| GET | `/api/v1/workflow-builder/export` | aiadmin:? | generated | — | 1 |
 
 ## Business rules
 

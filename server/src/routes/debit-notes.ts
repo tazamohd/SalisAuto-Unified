@@ -34,6 +34,7 @@ import {
   debitNoteCreate,
   debitNotePaymentCreate,
   debitNoteReversalCreate,
+  INVOICE_CREDITABLE_STATUSES,
   QTY_SCALE,
   ZATCA_DEBIT_NOTE_TYPE_CODE,
 } from '@salis/contract'
@@ -46,8 +47,13 @@ import {
   quantityToMilli,
 } from '@salis/contract/rules'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import { applyDebitReversalEffects, CUSTOMER_REFUNDS_ACCOUNT, ensureCustomerRefundsAccount } from '../accounting/credit-effects'
-import { ACCOUNT, postJournalEntry } from '../accounting/posting'
+import { applyDebitReversalEffects } from '../accounting/credit-effects'
+import { postedEntryIdOf } from '../accounting/posting'
+import { recordAccountPayment } from '../accounting/account-payments'
+import { matchLineAgainstEntries } from '../accounting/reconcile'
+import { NO_MOVE, moveFactOf, moveFactsOf, syncPaymentState, type MoveFacts } from '../accounting/document-postings'
+import { inheritedLineTaxIds, prepareDocumentLines } from '../accounting/taxes'
+import { documentReceivable, partnerFor } from '../accounting/accounts'
 import { writeAudit } from '../audit/audit'
 import { creditNoteLines, creditNoteRefunds, creditNotes, debitNoteLines, debitNotePayments, debitNotes, organizations } from '../db/schema'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../db/document-sequences'
@@ -83,8 +89,8 @@ type DebitNotePaymentRecord = typeof debitNotePayments.$inferSelect
 /** The invoice states a debit note may be raised against: issued, a tax
  *  document (not awaiting clearance or rejected), and not voided or fully
  *  reversed. A paid invoice may take one — that is the case a separate
- *  receivable exists for. */
-const DEBITABLE_STATUSES: readonly string[] = ['unpaid', 'partial', 'overdue', 'paid']
+ *  receivable exists for. The contract's creditable list: the same states. */
+const DEBITABLE_STATUSES: readonly string[] = INVOICE_CREDITABLE_STATUSES
 
 function parse<S extends z.ZodTypeAny>(schema: S, body: unknown, what: string): z.output<S> {
   const parsed = schema.safeParse(body ?? {})
@@ -129,12 +135,18 @@ function presentDebitNote(
   dn: DebitNoteRecord,
   lines: readonly DebitNoteLineRecord[],
   pays: readonly DebitNotePaymentRecord[],
+  move: MoveFacts = NO_MOVE,
 ) {
   const iso = (value: Date | string | null) => (value ? new Date(value).toISOString() : null)
   return redact(principal, {
     ...meta(dn),
     id: dn.code,
     code: dn.code,
+    /* Finance F1-06: the note's move (`out_invoice`) and where its payment
+     * stands; null for a note with no posted entry. */
+    moveId: move.moveId,
+    paymentState: move.paymentState,
+    residualHalalas: move.residualHalalas,
     invoiceId: dn.invoiceId,
     invoiceCode: dn.invoiceCode,
     status: dn.status,
@@ -177,6 +189,8 @@ function presentDebitNote(
       unitPriceHalalas: count(line.unitPriceHalalas),
       lineAmountHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
       part: line.partSku ?? '',
+      taxId: line.taxId ?? null,
+      incomeAccountId: line.incomeAccountId ?? null,
     })),
     payments: pays.map((p) => ({
       _id: p.id,
@@ -258,6 +272,7 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
           })
           .returning()
         if (!dn) throw notFound('Debit note')
+        const lineTaxIds = await prepareDocumentLines(tx, principal, input.lines)
         const lines = await tx
           .insert(debitNoteLines)
           .values(
@@ -272,6 +287,8 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
               qty: line.qty,
               unitPriceHalalas: line.unitPriceHalalas,
               partSku: line.partSku ?? null,
+              taxId: lineTaxIds[index] as string,
+              incomeAccountId: line.incomeAccountId ?? null,
               sort: index,
               createdBy: principal.userId,
               updatedBy: principal.userId,
@@ -301,7 +318,7 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const dn = await loadDebitNote(tx, id)
-      return presentDebitNote(principal, dn, await linesOf(tx, dn.id), await paymentsOf(tx, dn.id))
+      return presentDebitNote(principal, dn, await linesOf(tx, dn.id), await paymentsOf(tx, dn.id), await moveFactOf(tx, 'debit_note', dn.id))
     })
   })
 
@@ -316,9 +333,10 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
         .from(debitNotes)
         .where(and(eq(debitNotes.invoiceId, invoice.id), isNull(debitNotes.deletedAt)))
         .orderBy(debitNotes.createdAt)
+      const moveOf = await moveFactsOf(tx, 'debit_note', notes.map((n) => n.id))
       const rows = []
       for (const dn of notes) {
-        rows.push(presentDebitNote(principal, dn, await linesOf(tx, dn.id), await paymentsOf(tx, dn.id)))
+        rows.push(presentDebitNote(principal, dn, await linesOf(tx, dn.id), await paymentsOf(tx, dn.id), moveOf.get(dn.id)))
       }
       return {
         invoiceId: invoice.id,
@@ -448,12 +466,14 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
         await submitAfterCommit(deps.zatca, request, issued.after.orgId, issued.submissionId)
         return withTenant(deps.db, principal, async (tx) => {
           const dn = await loadDebitNote(tx, issued.after.id)
-          return presentDebitNote(principal, dn, issued.lines, [])
+          return presentDebitNote(principal, dn, issued.lines, [], await moveFactOf(tx, 'debit_note', dn.id))
         })
       }
       deps.zatca.schedule(issued.after.orgId, 0)
     }
-    return presentDebitNote(principal, issued.after, issued.lines, [])
+    return withTenant(deps.db, principal, async (tx) =>
+      presentDebitNote(principal, issued.after, issued.lines, [], await moveFactOf(tx, 'debit_note', issued.after.id)),
+    )
   })
 
   /* -------------------------------------------------------------- cancel */
@@ -541,19 +561,42 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
           .where(and(eq(debitNotes.id, dn.id), eq(debitNotes.version, dn.version)))
           .returning()
         if (!after) throw conflict('This debit note changed since you loaded it.')
-
         /* Collecting turns the receivable into cash; revenue was recognised
-         * when the note was posted. */
-        await postJournalEntry(tx, { ...principal, branchId: dn.branchId }, {
-          entryDate: paidOn,
-          ref: dn.code,
-          narration: `Payment received against debit note ${dn.code}`,
+         * when the note was posted. F1-07: an inbound `account_payments` row,
+         * in the tender's journal through its payment method line (before, it
+         * was numbered in the INV journal to the cash role whatever the
+         * tender); its receivable line is matched against the note's. */
+        /* F1-05: credits the receivable the note's own posting debited. */
+        const partner = await partnerFor(tx, { orgId: dn.orgId, customerId: dn.customerId })
+        const receivable = await documentReceivable(tx, dn.orgId, 'debit_note', dn.id)
+        const notePrincipal = { ...principal, branchId: dn.branchId }
+        const recorded = await recordAccountPayment(tx, notePrincipal, {
+          paymentType: 'inbound',
+          partnerType: 'customer',
+          partnerRowId: partner?.id ?? null,
+          linePartnerId: partner?.id ?? dn.customerId,
+          method: input.method,
+          amountHalalas: amount,
+          paymentDate: paidOn,
+          memo: input.note ?? null,
+          reference: input.reference ?? null,
+          counterpart: receivable,
+          posting: {
+            source: 'debit_note_payment',
+            sourceId: payment.id,
+            ref: dn.code,
+            narration: `Payment received against debit note ${dn.code}`,
+            name: `Payment ${dn.code}`,
+          },
           source: 'debit_note_payment',
           sourceId: payment.id,
-          lines: [
-            { accountCode: ACCOUNT.cash, debitHalalas: amount },
-            { accountCode: ACCOUNT.accountsReceivable, creditHalalas: amount },
-          ],
+        })
+        const noteEntryId = await postedEntryIdOf(tx, 'debit_note', dn.id)
+        if (noteEntryId) await matchLineAgainstEntries(tx, notePrincipal, recorded.counterpartLineId, [noteEntryId])
+        await syncPaymentState(tx, 'debit_note', dn.id, {
+          totalHalalas: after.totalHalalas,
+          paidHalalas: after.paidHalalas,
+          creditAppliedHalalas: after.creditAppliedHalalas,
         })
         await writeAudit(tx, {
           actor: principal,
@@ -567,7 +610,7 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
         })
         return {
           payment: { _id: payment.id, paidOn, method: payment.method, amountHalalas: amount },
-          debitNote: presentDebitNote(principal, after, await linesOf(tx, dn.id), await paymentsOf(tx, dn.id)),
+          debitNote: presentDebitNote(principal, after, await linesOf(tx, dn.id), await paymentsOf(tx, dn.id), await moveFactOf(tx, 'debit_note', dn.id)),
         }
       }),
     )
@@ -697,6 +740,14 @@ export function registerDebitReversalRoutes(app: FastifyInstance, deps: InvoiceR
           .returning()
         if (!cn) throw notFound('Credit note')
         const byId = new Map(lines.map((l) => [l.id, l]))
+        /* F1-06: the reversal's lines carry the tax and income account of the
+         * debit-note lines they reverse. */
+        const reversedTaxIds = await inheritedLineTaxIds(
+          tx,
+          principal,
+          [...requested.keys()].map((lineId) => (byId.get(lineId) as DebitNoteLineRecord).taxId),
+        )
+        const reversedTaxByLine = new Map([...requested.keys()].map((lineId, i) => [lineId, reversedTaxIds[i] as string]))
         const cnLines = await tx
           .insert(creditNoteLines)
           .values(
@@ -713,6 +764,8 @@ export function registerDebitReversalRoutes(app: FastifyInstance, deps: InvoiceR
                 kind: line.kind,
                 qty: milli / QTY_SCALE,
                 unitPriceHalalas: line.unitPriceHalalas,
+                taxId: reversedTaxByLine.get(lineId) as string,
+                incomeAccountId: line.incomeAccountId ?? null,
                 sort: index,
                 createdBy: principal.userId,
                 updatedBy: principal.userId,
@@ -749,7 +802,7 @@ export function registerDebitReversalRoutes(app: FastifyInstance, deps: InvoiceR
         .orderBy(creditNotes.createdAt)
       const rows = []
       for (const cn of notes) {
-        rows.push(presentCreditNote(principal, cn, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id)))
+        rows.push(presentCreditNote(principal, cn, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id), await moveFactOf(tx, 'credit_note', cn.id)))
       }
       return {
         debitNoteId: dn.id,
@@ -929,12 +982,14 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
           await submitAfterCommit(deps.zatca, request, issued.noteNow.orgId, issued.submissionId)
           return withTenant(deps.db, principal, async (tx) => {
             const cn = await loadCreditNote(tx, issued.noteNow.id)
-            return presentCreditNote(principal, cn, issued.cnLines, [])
+            return presentCreditNote(principal, cn, issued.cnLines, [], await moveFactOf(tx, 'credit_note', cn.id))
           })
         }
         deps.zatca.schedule(issued.noteNow.orgId, 0)
       }
-      return presentCreditNote(principal, issued.noteNow, issued.cnLines, [])
+      return withTenant(deps.db, principal, async (tx) =>
+        presentCreditNote(principal, issued.noteNow, issued.cnLines, [], await moveFactOf(tx, 'credit_note', issued.noteNow.id)),
+      )
     },
 
     async refund(request: FastifyRequest, reply: FastifyReply, principal: Principal) {
@@ -991,17 +1046,38 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
             .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
             .returning()
           if (!after) throw conflict('This credit note changed since you loaded it.')
-          await ensureCustomerRefundsAccount(tx, principal)
-          await postJournalEntry(tx, { ...principal, branchId: cn.branchId }, {
-            entryDate: paidOn,
-            ref: cn.code,
-            narration: `Refund against credit note ${cn.code} (${dn.code})`,
+          /* F1-07: an outbound `account_payments` row through the tender's
+           * payment method line; its Customer Refunds Payable line is matched
+           * against the note's refundable line. */
+          const refundPartner = await partnerFor(tx, { orgId: cn.orgId, customerId: cn.customerId })
+          const refundPrincipal = { ...principal, branchId: cn.branchId }
+          const refundPayment = await recordAccountPayment(tx, refundPrincipal, {
+            paymentType: 'outbound',
+            partnerType: 'customer',
+            partnerRowId: refundPartner?.id ?? null,
+            linePartnerId: refundPartner?.id ?? cn.customerId,
+            method: input.method,
+            amountHalalas: amount,
+            paymentDate: paidOn,
+            memo: input.note ?? null,
+            reference: input.reference ?? null,
+            counterpart: { role: 'customerRefunds' },
+            posting: {
+              source: 'credit_note_refund',
+              sourceId: refund.id,
+              ref: cn.code,
+              narration: `Refund against credit note ${cn.code} (${dn.code})`,
+              name: `Refund ${cn.code}`,
+            },
             source: 'credit_note_refund',
             sourceId: refund.id,
-            lines: [
-              { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, debitHalalas: amount },
-              { accountCode: ACCOUNT.cash, creditHalalas: amount },
-            ],
+          })
+          const noteEntryId = await postedEntryIdOf(tx, 'credit_note', cn.id)
+          if (noteEntryId) await matchLineAgainstEntries(tx, refundPrincipal, refundPayment.counterpartLineId, [noteEntryId])
+          await syncPaymentState(tx, 'credit_note', cn.id, {
+            totalHalalas: after.totalHalalas,
+            paidHalalas: after.refundedHalalas,
+            creditAppliedHalalas: after.appliedToReceivableHalalas,
           })
           await writeAudit(tx, {
             actor: principal,
@@ -1015,7 +1091,7 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
           })
           return {
             refund: presentRefund(refund),
-            creditNote: presentCreditNote(principal, after, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id)),
+            creditNote: presentCreditNote(principal, after, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id), await moveFactOf(tx, 'credit_note', cn.id)),
           }
         }),
       )

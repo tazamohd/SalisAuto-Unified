@@ -1,7 +1,8 @@
 /* Design: project/finance-flow/JobBilling.dc.html */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
 import { Input } from '@/components/ui/Input'
@@ -14,16 +15,25 @@ import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
+import { INVOICE_PAYABLE_STATUSES } from '@contract'
 import {
   invoiceFromEstimate,
   issueInvoice,
   newIdempotencyKey,
+  registerPayment,
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
 import { zatcaLabel } from '@/screens/finance/zatca-label'
-import { RecordPaymentModal, paymentBlockedReason, type PayableInvoice } from '@/screens/finance/RecordPaymentModal'
+import {
+  RecordPaymentModal,
+  paymentBlockedReason,
+  useIdempotentAttempt,
+  type PayableInvoice,
+} from '@/screens/finance/RecordPaymentModal'
 import type { PaymentMethod } from '@/screens/finance/api'
+import { toHalalas } from '@/screens/finance/money'
+import { useFinanceTerms } from '@/lib/finance-terms'
 
 /** The board's payment-journal list, as far as the contract holds it.
  *
@@ -39,8 +49,14 @@ const DESK_METHODS: readonly { value: PaymentMethod; label: string }[] = [
   { value: 'Bank transfer', label: 'Bank transfer' },
 ]
 
-/** Statuses an issued invoice can still take money in. */
-const PAYABLE = new Set(['unpaid', 'partial', 'overdue'])
+/** Statuses an issued invoice can still take money in (the contract's list,
+ *  the same one the Register Payment route applies). */
+const PAYABLE: ReadonlySet<string> = new Set(INVOICE_PAYABLE_STATUSES)
+
+/** How the desk settles (finance F1-09, H3): the whole balance now, part of
+ *  it now, or nothing now with the invoice left open on the customer's
+ *  account (F1-07 D1; the gate pass decides whether the car may leave). */
+type Settle = 'now' | 'partial' | 'account'
 
 /** Statuses that leave nothing to collect on an invoice. */
 const SETTLED = new Set(['paid', 'credited', 'cancelled'])
@@ -95,13 +111,20 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
  *     (`POST /invoices/:id/payments`, with its idempotency key). Paid in
  *     full and signed off, the card closes by itself (D-218).
  *
+ *  Finance F1-09 (H3) adds the settle choice: pay now, partial pay or on
+ *  account. With `accounting:c` the desk registers the payment through the
+ *  F1-07 Register Payment route (`POST /accounting/payments`), which matches
+ *  it against the invoice; a cashier without it keeps the counter dialog.
+ *
  *  While raising or issuing is outstanding, that button is the screen's one
  *  orange action (the board's «إصدار الفاتورة · Issue invoice»); the screen
  *  drops the hand-over to secondary for as long (`billingState().invoicing`).
  *
- *  The board's «ادفع الآن / على الحساب» switch is not drawn: putting a card on
- *  a fleet's account is an org rule the gate pass applies (D-221), not a
- *  choice the desk records per card, and no route takes it.
+ *  The board's «ادفع الآن / على الحساب» switch is drawn as the settle choice
+ *  above. «على الحساب» is offered only for an invoice already on a customer's
+ *  account: putting a card on a fleet's account is an org rule the gate pass
+ *  applies (D-221, F1-07 D1), not a choice the desk records per card, and no
+ *  route takes it.
  *
  *  Nothing here computes a total: every figure is the server's. */
 export function DeliveryBilling({
@@ -113,7 +136,7 @@ export function DeliveryBilling({
   estimates: readonly EstimateRow[]
   onChanged?: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -121,12 +144,32 @@ export function DeliveryBilling({
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [method, setMethod] = useState<PaymentMethod>('Mada')
+  /* Each open invoice is settled on its own: its choice and its partial
+   * amount are kept per invoice, keyed by the invoice's id. */
+  const [settleBy, setSettleBy] = useState<Readonly<Record<string, Settle>>>({})
+  const [partialBy, setPartialBy] = useState<Readonly<Record<string, string>>>({})
+  const { term } = useFinanceTerms()
+  const keyFor = useIdempotentAttempt()
+  /* Counts the payments registered here. It is part of the attempt's
+   * signature, so a retry after a failure reuses its key while a second,
+   * identical payment after a success gets a key of its own. */
+  const registered = useRef(0)
 
   const mayRaise = isLive && can('invoices', 'c') && can('estimates', 'v')
   const mayIssue = isLive && can('invoices', 'e')
   const mayPay = isLive && can('payments', 'c')
+  const mayRegister = isLive && can('accounting', 'c')
 
   const { toInvoice, payable } = billingState(invoices, estimates)
+  const refOf = (row: InvoiceRow) => row._id ?? row.id
+  const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
+  /* Partial pay goes through Register Payment, so it is offered only with
+   * `accounting:c`; on account only for an invoice already on an account. */
+  const settleChoices = (row: InvoiceRow): Settle[] => [
+    'now',
+    ...(mayRegister ? (['partial'] as const) : []),
+    ...(row.onAccount ? (['account'] as const) : []),
+  ]
 
   async function refresh() {
     await Promise.all([
@@ -180,6 +223,34 @@ export function DeliveryBilling({
     }
   }
 
+  /** Pay now or partial pay through Register Payment. */
+  async function register(row: InvoiceRow) {
+    const balance = row.balanceHalalas ?? 0
+    const settle = settleOf(row)
+    const amountHalalas = settle === 'partial' ? toHalalas(partialBy[refOf(row)] ?? '') : balance
+    if (!amountHalalas || amountHalalas <= 0 || amountHalalas > balance || (settle === 'partial' && amountHalalas === balance)) {
+      toast.show({ title: t('Enter an amount below the balance due.'), error: true })
+      return
+    }
+    const body = { paymentType: 'inbound' as const, invoiceIds: [refOf(row)], method, amountHalalas }
+    setBusy(true)
+    try {
+      await registerPayment(body, keyFor(`${registered.current}:${JSON.stringify(body)}`))
+      registered.current += 1
+      toast.show({ title: term('registerPayment'), description: row.id })
+      setPartialBy((prev) => ({ ...prev, [refOf(row)]: '' }))
+    } catch (cause) {
+      toast.show({
+        title: t('Could not save'),
+        description: writeFailureMessage(cause, t('The payment could not be recorded.')),
+        error: true,
+      })
+    } finally {
+      setBusy(false)
+      await refresh()
+    }
+  }
+
   async function issueDraft(row: InvoiceRow) {
     setBusy(true)
     try {
@@ -191,6 +262,14 @@ export function DeliveryBilling({
   }
 
   const nothing = invoices.length === 0 && toInvoice.length === 0
+  /* Finance F1-07 (D1): a corporate, insurer or fleet customer's invoices
+   * stay open on its account; within its credit limit it takes the car. The
+   * line names the account the invoice is on, not whether the pass was issued
+   * (the gate pass itself says that). */
+  const onAccount = invoices.find((row) => row.onAccount)
+  const onAccountName = onAccount
+    ? (rtl && onAccount.onAccountPartnerNameAr ? onAccount.onAccountPartnerNameAr : onAccount.onAccountPartnerName) ?? ''
+    : ''
 
   return (
     <div className="flex flex-col gap-4">
@@ -234,7 +313,7 @@ export function DeliveryBilling({
         </div>
       ) : null}
 
-      {payable.length > 0 && mayPay ? (
+      {payable.some((row) => settleOf(row) !== 'account') && mayPay ? (
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-2 p-0 text-sm font-semibold text-heading">{t('Payment journal')}</legend>
           {DESK_METHODS.map((option) => {
@@ -267,9 +346,13 @@ export function DeliveryBilling({
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {invoices.map((row) => {
             const blocked = paymentBlockedReason(row as PayableInvoice)
+            const ref = refOf(row)
+            const settle = settleOf(row)
+            const settles = payable.includes(row) && mayPay && !blocked
+            const choices = settleChoices(row)
             return (
               <li
-                key={row._id ?? row.id}
+                key={ref}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-inset px-3 py-2.5"
               >
                 <div className="flex min-w-0 flex-col gap-1">
@@ -294,13 +377,55 @@ export function DeliveryBilling({
                       {t('Issue invoice')}
                     </Button>
                   ) : null}
-                  {payable.includes(row) && mayPay && !blocked ? (
+                  {settles && settle !== 'account' && mayRegister ? (
+                    <Button size="sm" variant="secondary" onClick={() => void register(row)} disabled={busy}>
+                      <Icon name="CreditCard" size={14} />
+                      {settle === 'partial' ? term('partialPayment') : term('payNow')}
+                    </Button>
+                  ) : null}
+                  {settles && settle !== 'account' && !mayRegister ? (
                     <Button size="sm" variant="secondary" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
                       <Icon name="CreditCard" size={14} />
                       {t('Record payment')}
                     </Button>
                   ) : null}
                 </div>
+                {settles && choices.length > 1 ? (
+                  <fieldset className="m-0 flex w-full flex-col gap-2 border-0 p-0">
+                    <legend className="mb-1.5 p-0 text-sm font-semibold text-heading">
+                      {invoices.length > 1 ? `${t('Payment')} · ${row.id}` : t('Payment')}
+                    </legend>
+                    <ChipGroup
+                      label={invoices.length > 1 ? `${t('Payment')} · ${row.id}` : t('Payment')}
+                      className={choices.length === 3 ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}
+                    >
+                      {choices.map((value) => (
+                        <Chip
+                          key={value}
+                          label={term(value === 'now' ? 'payNow' : value === 'partial' ? 'partialPayment' : 'onAccount')}
+                          selected={settle === value}
+                          onToggle={() => setSettleBy((prev) => ({ ...prev, [ref]: value }))}
+                          className="min-h-11 rounded-lg text-sm font-semibold"
+                        />
+                      ))}
+                    </ChipGroup>
+                    {settle === 'partial' ? (
+                      <div className="flex flex-col gap-1">
+                        <label htmlFor={`delivery-partial-amount-${ref}`} className="text-sm font-semibold text-heading">
+                          {term('partialPayment')}
+                        </label>
+                        <Input
+                          id={`delivery-partial-amount-${ref}`}
+                          inputMode="decimal"
+                          value={partialBy[ref] ?? ''}
+                          onChange={(e) => setPartialBy((prev) => ({ ...prev, [ref]: e.target.value }))}
+                          inputSize="sm"
+                          dir="ltr"
+                        />
+                      </div>
+                    ) : null}
+                  </fieldset>
+                ) : null}
               </li>
             )
           })}
@@ -310,6 +435,15 @@ export function DeliveryBilling({
       {payable.length > 0 && mayPay ? (
         <p className="m-0 text-xs text-muted">
           {t('A partial payment is accepted; the balance is updated when it is recorded.')}
+        </p>
+      ) : null}
+
+      {onAccount ? (
+        <p className="m-0 flex items-center gap-1.5 text-sm text-body" role="status">
+          <Icon name="Building2" size={14} className="flex-shrink-0 text-salis-blue" />
+          <span>
+            {t('On account')}: <span className="font-semibold text-heading">{onAccountName}</span>
+          </span>
         </p>
       ) : null}
 

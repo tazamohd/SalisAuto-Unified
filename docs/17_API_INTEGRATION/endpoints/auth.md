@@ -25,7 +25,7 @@
 | PATCH | `/api/v1/auth/me` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/refresh` | — | public | — | — | 14 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/register` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/register` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | — | token | — | — | 3 | `server/src/auth/routes.ts` |

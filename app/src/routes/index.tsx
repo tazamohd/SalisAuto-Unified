@@ -669,6 +669,10 @@ const FLOOR_ROUTES = [
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */
   { name: 'GatePass', path: '/gate-pass' },
+  /* Finance F1-08, screen 09: no design or feature-map entry of its own. */
+  { name: 'Odoo-Import', path: '/accounting/configuration/import-odoo' },
+  /* Finance F1-09 (H6): the Configuration tab's landing page. */
+  { name: 'Accounting-Config', path: '/accounting/configuration' },
 ] as const
 
 // ── Workshop Flow · fleet & insurance ──
@@ -701,7 +705,6 @@ const FINANCE_ROUTES = [
   { name: 'Daily-Close', path: '/daily-close' },
   { name: 'Report-Export', path: '/report-export' },
   { name: 'Accounting-Dashboard', path: '/accounting' },
-  { name: 'Odoo-Import', path: '/odoo-import' },
 ] as const
 // ── end Workshop Flow · finance ──
 

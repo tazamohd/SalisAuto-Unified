@@ -12,9 +12,9 @@ Generated: 2026-11-12 from `project-control/mvp/lib/journeys.mjs`, validated aga
 | Steps | 33 |
 | Screens named by a step | 51 |
 | Endpoint calls named by a step | 105 |
-| Screens in the scope ledger | 461 |
-| Endpoints in the API registry | 1456 |
-| MVP screens not named by a step | 242 |
+| Screens in the scope ledger | 462 |
+| Endpoints in the API registry | 1511 |
+| MVP screens not named by a step | 243 |
 | FULL screens (in the product, not this MVP) | 140 |
 | REFERENCE screens | 28 |
 | Screens in an explicit exclusion | 78 |
@@ -221,12 +221,12 @@ A parts requirement becomes an RFQ, suppliers quote, the garage compares and ord
 
 ## MVP screens not named by a journey step
 
-The freeze keeps a capability whole, so the 242 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
+The freeze keeps a capability whole, so the 243 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
 
 | Capability | Supporting MVP screens | Count |
 |---|---|---:|
 | CAP-PLATFORM | D-AdvancedSettings, D-Backup, D-Branches, D-Dashboard, D-ForcePasswordChange, D-GlobalSearch, D-Integrations, D-NotificationCenter, D-OEMIntegrations, D-Organizations, D-PartsNetwork.Incoming, D-PartsNetwork.Members, D-PartsNetwork.Orders, D-PartsSupplyNetwork, D-Profile, D-RolesPermissions, D-Settings, D-Subscription, D-SuperAdmin, D-SystemIntegrations, D-Templates, D-UsersTeams, D-Notification-Settings, D-System-Status, F-001, F-002, F-003, F-040, F-065, F-071, F-073, F-074, F-087, F-138, F-181, F-190, F-191, F-219, F-221, F-222, F-224, F-225, F-226, F-228, F-229, F-233 | 46 |
-| CAP-ACCOUNTING | D-BankReconciliation, D-ChartOfAccounts, D-Expenses, D-FinancialReports, D-FinancialStatements, D-JournalEntries, D-TaxManagement, D-Claim-Settlement, D-ClaimDetail, D-ClaimSubmit, D-Accounting-Dashboard, D-Odoo-Import, F-146, F-148, F-149, F-150, F-151, F-154, F-155, F-156, F-157, F-158, F-159, F-160, F-161, F-162, F-163, F-164, F-165, F-167, F-168, F-169, F-170, F-171, F-183, F-184, F-185, F-238 | 38 |
+| CAP-ACCOUNTING | D-BankReconciliation, D-ChartOfAccounts, D-Expenses, D-FinancialReports, D-FinancialStatements, D-JournalEntries, D-TaxManagement, D-Odoo-Import, D-Accounting-Config, D-Claim-Settlement, D-ClaimDetail, D-ClaimSubmit, D-Accounting-Dashboard, F-146, F-148, F-149, F-150, F-151, F-154, F-155, F-156, F-157, F-158, F-159, F-160, F-161, F-162, F-163, F-164, F-165, F-167, F-168, F-169, F-170, F-171, F-183, F-184, F-185, F-238 | 39 |
 | CAP-WORKSHOP | D-DeclinedJobs, D-CannedJobs, D-HealthCheckReport, D-Smart-Damage-Assessment, D-Blocked-Work, D-Reception-Queue, D-BookAppointment, D-Floor-Board, D-GatePass, D-Quotes, D-Quote-New, F-013, F-014, F-015, F-016, F-017, F-018, F-021, F-022, F-032, F-033, F-035, F-037, F-038, F-042, F-043, F-044, F-045, F-049, F-057, F-058, F-090, F-091 | 33 |
 | CAP-PORTALS | D-CustomerPortal, D-ProcurementPortal, F-070, F-093, F-094, F-095, F-097, F-098, F-103, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-118, F-119, F-120, F-122, F-123, F-124, F-125, F-126, F-236, F-240 | 30 |
 | CAP-IDENTITY | D-AccountLocked, D-BiometricSetup, D-CookiePolicy, D-CreatePIN, D-Error404, D-ForgotPassword, D-InviteAcceptance, D-LanguageSelection, D-Login, D-LogoutConfirmation, D-Maintenance, D-Onboarding, D-OrganizationSelection, D-PrivacyPolicy, D-ProfileCompletion, D-RegionSelection, D-Register, D-ResetPassword, D-RoleSelection, D-SessionExpired, D-SocialLogin, D-Splash, D-SSOLogin, D-TermsConditions, D-TwoFactorVerification, D-Unauthorized, D-Welcome, D-WorkspaceSelection | 28 |

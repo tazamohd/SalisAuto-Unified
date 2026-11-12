@@ -49,6 +49,7 @@ import { AccountingIntegration } from '../accounting/AccountingIntegration'
 import { WarrantyManagement } from '../accounting/WarrantyManagement'
 import { ContractManagement } from '../accounting/ContractManagement'
 import { AccountingConfig } from '../accounting/AccountingConfig'
+/* ── finance F1-08: import from Odoo (screen 09) ── */
 import { OdooImport } from '../accounting/OdooImport'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { RefundManagement } from '../accounting/RefundManagement'
@@ -95,7 +96,7 @@ export const SCREENS: DomainScreens = {
   'Warranty-Management': WarrantyManagement,
   'Contract-Management': ContractManagement,
   'Accounting-Config': AccountingConfig,
-  // Finance flow (project/finance-flow/OdooImport.dc.html): chart-of-accounts dry run.
+  /* Finance F1-08, screen 09 — routed at /accounting/configuration/import-odoo. */
   'Odoo-Import': OdooImport,
   /* ── BLK-013 pack S: accounts payable & refunds ──
    * Refund-Management was rendered by the feature kit (definitions.ts id 053,

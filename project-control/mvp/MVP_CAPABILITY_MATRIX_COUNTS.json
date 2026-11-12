@@ -1,15 +1,15 @@
 {
-  "total": 461,
+  "total": 462,
   "counts": {
     "DONE": 158,
-    "NEEDS OWNERSHIP FIX": 234,
-    "MVP GAP": 10,
+    "NEEDS OWNERSHIP FIX": 233,
+    "MVP GAP": 12,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
   "scopeClasses": {
-    "MVP": 293,
+    "MVP": 294,
     "FULL": 140,
     "REFERENCE": 28
   },
@@ -19,9 +19,9 @@
       "capability": "CAP-ACCOUNTING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 39,
-      "dataBacked": 38,
-      "endpoints": 183
+      "screens": 40,
+      "dataBacked": 37,
+      "endpoints": 231
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -109,7 +109,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 24
+      "endpoints": 31
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -298,13 +298,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 461,
-      "attributed": 461,
+      "total": 462,
+      "attributed": 462,
       "ok": true
     },
     "endpoints": {
-      "total": 1456,
-      "attributed": 1456,
+      "total": 1511,
+      "attributed": 1511,
       "ok": true
     },
     "surfaces": [

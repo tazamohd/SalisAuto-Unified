@@ -500,6 +500,10 @@ export interface CreditNoteListRow extends EntityMeta {
   refundedHalalas: number
   refundBalanceHalalas: number
   issuedAt: string | null
+  /** The credit note's move and its payment state (finance F1-06); null on a draft. */
+  moveId?: string | null
+  paymentState?: string | null
+  residualHalalas?: number | null
   standing: {
     ceilingHalalas: number | null
     issueWithinCeiling: boolean

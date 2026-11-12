@@ -1966,9 +1966,16 @@ export const invoiceLines = pgTable(
     /** The canned job a line was copied from (CC-07). Null for a hand-typed
      *  line; commission rules keyed on a canned job read it. */
     cannedJobId: varchar('canned_job_id', { length: ULID_LENGTH }),
+    /** F1-06: this line's tax (`account_taxes`); NULL = the organization's
+     *  default sale tax. */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    /** F1-06: an income account overriding the role of the line's `kind`. */
+    incomeAccountId: varchar('income_account_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId),
+    /* Finance F1-06 (`drizzle/0152`): the lines that name a tax, for the delete rule. */
+    byTax: index('invoice_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byCannedJob: index('invoice_lines_canned_job_idx').on(t.orgId, t.cannedJobId),
     /* ADR-009 Tier 1 (`drizzle/0137`): an invoice's total is the sum of its
      *  lines; an orphan line is money in no document. */
@@ -1976,6 +1983,16 @@ export const invoiceLines = pgTable(
       name: 'invoice_lines_invoice_fk',
       columns: [t.orgId, t.invoiceId],
       foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
+    taxRef: foreignKey({
+      name: 'invoice_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    incomeAccountRef: foreignKey({
+      name: 'invoice_lines_income_account_fk',
+      columns: [t.orgId, t.incomeAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
     }).onDelete('restrict'),
   }),
 )
@@ -2151,9 +2168,15 @@ export const creditNoteLines = pgTable(
     qty: quantity('qty').notNull(),
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     sort: integer('sort').notNull().default(0),
+    /** F1-06: this line's tax (`account_taxes`); NULL = the organization's
+     *  default sale tax. */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    /** F1-06: an income account overriding the role of the line's `kind`. */
+    incomeAccountId: varchar('income_account_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byNote: index('credit_note_lines_note_idx').on(t.orgId, t.creditNoteId),
+    byTax: index('credit_note_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byInvoiceLine: index('credit_note_lines_invoice_line_idx').on(t.orgId, t.invoiceLineId),
     oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
       .on(t.creditNoteId, t.invoiceLineId)
@@ -2168,6 +2191,16 @@ export const creditNoteLines = pgTable(
       name: 'credit_note_lines_debit_note_line_fk',
       columns: [t.orgId, t.debitNoteLineId],
       foreignColumns: [debitNoteLines.orgId, debitNoteLines.id],
+    }).onDelete('restrict'),
+    taxRef: foreignKey({
+      name: 'credit_note_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    incomeAccountRef: foreignKey({
+      name: 'credit_note_lines_income_account_fk',
+      columns: [t.orgId, t.incomeAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
     }).onDelete('restrict'),
   }),
 )
@@ -2273,10 +2306,26 @@ export const debitNoteLines = pgTable(
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
+    /** F1-06: this line's tax (`account_taxes`); NULL = the organization's
+     *  default sale tax. */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    /** F1-06: an income account overriding the role of the line's `kind`. */
+    incomeAccountId: varchar('income_account_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId),
+    byTax: index('debit_note_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     orgAndId: uniqueIndex('debit_note_lines_org_id_id_idx').on(t.orgId, t.id),
+    taxRef: foreignKey({
+      name: 'debit_note_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    incomeAccountRef: foreignKey({
+      name: 'debit_note_lines_income_account_fk',
+      columns: [t.orgId, t.incomeAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -2804,6 +2853,250 @@ export const accountGroups = pgTable(
   }),
 )
 
+/* ── finance F1-03: journals, default accounts, sequences (`drizzle/0149`) ── */
+
+/** Odoo's `account.journal`. Every posting is made in one, and its entries are
+ *  numbered from the journal's own gapless sequence per year
+ *  (`journalSequences`). A cash journal is a branch's cash box and may carry
+ *  `branchId`; every other type is the organization's
+ *  (`account_journals_branch_only_cash` CHECK, SQL only). The account columns
+ *  are same-org references to the chart. */
+export const accountJournals = pgTable(
+  'account_journals',
+  {
+    ...tenant,
+    code: varchar('code', { length: 8 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** `sale` · `purchase` · `bank` · `cash` · `general` (CHECKed). */
+    type: varchar('type', { length: 16 }).notNull(),
+    defaultAccountId: varchar('default_account_id', { length: ULID_LENGTH }),
+    suspenseAccountId: varchar('suspense_account_id', { length: ULID_LENGTH }),
+    profitAccountId: varchar('profit_account_id', { length: ULID_LENGTH }),
+    lossAccountId: varchar('loss_account_id', { length: ULID_LENGTH }),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('account_journals_org_code_idx')
+      .on(t.orgId, t.code)
+      .where(sql`${t.deletedAt} is null`),
+    orgScopedId: uniqueIndex('account_journals_org_id_key').on(t.orgId, t.id),
+    byType: index('account_journals_org_type_branch_idx').on(t.orgId, t.type, t.branchId),
+    defaultAccount: foreignKey({
+      name: 'account_journals_default_account_fk',
+      columns: [t.orgId, t.defaultAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    suspenseAccount: foreignKey({
+      name: 'account_journals_suspense_account_fk',
+      columns: [t.orgId, t.suspenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    profitAccount: foreignKey({
+      name: 'account_journals_profit_account_fk',
+      columns: [t.orgId, t.profitAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    lossAccount: foreignKey({
+      name: 'account_journals_loss_account_fk',
+      columns: [t.orgId, t.lossAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The organization's default accounts, by the role the posting rules give
+ *  them (`ACCOUNT_ROLES` in the contract; `resolveAccounts` reads it). One row
+ *  per organization, org-level (`company_accounting_settings_org_level`
+ *  CHECK). A NULL role is unmapped and a posting that needs it is refused —
+ *  never posted to a literal code. `fiscalLockDate` is read from F2-07. */
+export const companyAccountingSettings = pgTable(
+  'company_accounting_settings',
+  {
+    ...tenant,
+    receivableIndividualAccountId: varchar('receivable_individual_account_id', { length: ULID_LENGTH }),
+    receivableCorporateAccountId: varchar('receivable_corporate_account_id', { length: ULID_LENGTH }),
+    payableAccountId: varchar('payable_account_id', { length: ULID_LENGTH }),
+    incomeLabourAccountId: varchar('income_labour_account_id', { length: ULID_LENGTH }),
+    incomePartsAccountId: varchar('income_parts_account_id', { length: ULID_LENGTH }),
+    expenseAccountId: varchar('expense_account_id', { length: ULID_LENGTH }),
+    discountAllowedAccountId: varchar('discount_allowed_account_id', { length: ULID_LENGTH }),
+    suspenseAccountId: varchar('suspense_account_id', { length: ULID_LENGTH }),
+    outstandingReceiptsAccountId: varchar('outstanding_receipts_account_id', { length: ULID_LENGTH }),
+    outstandingPaymentsAccountId: varchar('outstanding_payments_account_id', { length: ULID_LENGTH }),
+    cashDifferenceAccountId: varchar('cash_difference_account_id', { length: ULID_LENGTH }),
+    exchangeDifferenceAccountId: varchar('exchange_difference_account_id', { length: ULID_LENGTH }),
+    outputVatAccountId: varchar('output_vat_account_id', { length: ULID_LENGTH }),
+    inputVatAccountId: varchar('input_vat_account_id', { length: ULID_LENGTH }),
+    customerRefundsAccountId: varchar('customer_refunds_account_id', { length: ULID_LENGTH }),
+    goodsReceivedNotBilledAccountId: varchar('goods_received_not_billed_account_id', { length: ULID_LENGTH }),
+    inventoryAccountId: varchar('inventory_account_id', { length: ULID_LENGTH }),
+    insuranceClaimsReceivableAccountId: varchar('insurance_claims_receivable_account_id', { length: ULID_LENGTH }),
+    insuranceSettlementsHeldAccountId: varchar('insurance_settlements_held_account_id', { length: ULID_LENGTH }),
+    salariesPayableAccountId: varchar('salaries_payable_account_id', { length: ULID_LENGTH }),
+    payrollDeductionsAccountId: varchar('payroll_deductions_account_id', { length: ULID_LENGTH }),
+    salariesExpenseAccountId: varchar('salaries_expense_account_id', { length: ULID_LENGTH }),
+    cashAccountId: varchar('cash_account_id', { length: ULID_LENGTH }),
+    bankAccountId: varchar('bank_account_id', { length: ULID_LENGTH }),
+    madaClearingAccountId: varchar('mada_clearing_account_id', { length: ULID_LENGTH }),
+    fiscalLockDate: date('fiscal_lock_date'),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('company_accounting_settings_org_idx').on(t.orgId),
+    receivableIndividualAccount: foreignKey({
+      name: 'cas_receivable_individual_account_fk',
+      columns: [t.orgId, t.receivableIndividualAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    receivableCorporateAccount: foreignKey({
+      name: 'cas_receivable_corporate_account_fk',
+      columns: [t.orgId, t.receivableCorporateAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    payableAccount: foreignKey({
+      name: 'cas_payable_account_fk',
+      columns: [t.orgId, t.payableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    incomeLabourAccount: foreignKey({
+      name: 'cas_income_labour_account_fk',
+      columns: [t.orgId, t.incomeLabourAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    incomePartsAccount: foreignKey({
+      name: 'cas_income_parts_account_fk',
+      columns: [t.orgId, t.incomePartsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    expenseAccount: foreignKey({
+      name: 'cas_expense_account_fk',
+      columns: [t.orgId, t.expenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    discountAllowedAccount: foreignKey({
+      name: 'cas_discount_allowed_account_fk',
+      columns: [t.orgId, t.discountAllowedAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    suspenseAccount: foreignKey({
+      name: 'cas_suspense_account_fk',
+      columns: [t.orgId, t.suspenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    outstandingReceiptsAccount: foreignKey({
+      name: 'cas_outstanding_receipts_account_fk',
+      columns: [t.orgId, t.outstandingReceiptsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    outstandingPaymentsAccount: foreignKey({
+      name: 'cas_outstanding_payments_account_fk',
+      columns: [t.orgId, t.outstandingPaymentsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    cashDifferenceAccount: foreignKey({
+      name: 'cas_cash_difference_account_fk',
+      columns: [t.orgId, t.cashDifferenceAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    exchangeDifferenceAccount: foreignKey({
+      name: 'cas_exchange_difference_account_fk',
+      columns: [t.orgId, t.exchangeDifferenceAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    outputVatAccount: foreignKey({
+      name: 'cas_output_vat_account_fk',
+      columns: [t.orgId, t.outputVatAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    inputVatAccount: foreignKey({
+      name: 'cas_input_vat_account_fk',
+      columns: [t.orgId, t.inputVatAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    customerRefundsAccount: foreignKey({
+      name: 'cas_customer_refunds_account_fk',
+      columns: [t.orgId, t.customerRefundsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    goodsReceivedNotBilledAccount: foreignKey({
+      name: 'cas_goods_received_not_billed_account_fk',
+      columns: [t.orgId, t.goodsReceivedNotBilledAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    inventoryAccount: foreignKey({
+      name: 'cas_inventory_account_fk',
+      columns: [t.orgId, t.inventoryAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    insuranceClaimsReceivableAccount: foreignKey({
+      name: 'cas_insurance_claims_receivable_account_fk',
+      columns: [t.orgId, t.insuranceClaimsReceivableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    insuranceSettlementsHeldAccount: foreignKey({
+      name: 'cas_insurance_settlements_held_account_fk',
+      columns: [t.orgId, t.insuranceSettlementsHeldAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    salariesPayableAccount: foreignKey({
+      name: 'cas_salaries_payable_account_fk',
+      columns: [t.orgId, t.salariesPayableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    payrollDeductionsAccount: foreignKey({
+      name: 'cas_payroll_deductions_account_fk',
+      columns: [t.orgId, t.payrollDeductionsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    salariesExpenseAccount: foreignKey({
+      name: 'cas_salaries_expense_account_fk',
+      columns: [t.orgId, t.salariesExpenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    cashAccount: foreignKey({
+      name: 'cas_cash_account_fk',
+      columns: [t.orgId, t.cashAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    bankAccount: foreignKey({
+      name: 'cas_bank_account_fk',
+      columns: [t.orgId, t.bankAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    madaClearingAccount: foreignKey({
+      name: 'cas_mada_clearing_account_fk',
+      columns: [t.orgId, t.madaClearingAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The next number of a journal's entries in one year. Advanced only by
+ *  `nextJournalSequenceCode` inside the posting's transaction, so a rolled-back
+ *  posting returns its number. RLS is org-only, like `documentSequences`. */
+export const journalSequences = pgTable(
+  'journal_sequences',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    journalId: varchar('journal_id', { length: ULID_LENGTH }).notNull(),
+    year: integer('year').notNull(),
+    nextNumber: integer('next_number').notNull().default(1),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ name: 'journal_sequences_pk', columns: [t.orgId, t.journalId, t.year] }),
+    journal: foreignKey({
+      name: 'journal_sequences_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
+  }),
+)
+/* ── end F1-03 ── */
+
 /** The general-ledger entry header.
  *
  *  A posted entry is append-only in the database (OC-01, `drizzle/0106`):
@@ -2828,9 +3121,43 @@ export const journalEntries = pgTable(
      *  the business event, and make a double-post detectable. */
     source: varchar('source', { length: 32 }),
     sourceId: varchar('source_id', { length: ULID_LENGTH }),
+    /** The journal the entry was posted in (finance F1-03, `drizzle/0149`).
+     *  NULL for entries posted before journals existed: they keep their
+     *  `JE-YYYY-NNNN` code and are shown as "Legacy JE". */
+    journalId: varchar('journal_id', { length: ULID_LENGTH }),
+    /** Odoo `account.move.move_type` (finance F1-04, `drizzle/0150`): `entry`
+     *  for a plain journal entry, `out_invoice` / `out_refund` for sales
+     *  documents, `in_invoice` / `in_refund` for purchases. Written once by
+     *  `postJournalEntry`; history keeps the default `entry`. */
+    moveType: varchar('move_type', { length: 16 }).notNull().default('entry'),
+    /** The counterparty: a `partners` id from finance F1-05 on. Entries posted
+     *  under F1-04 hold the `customers` id (sales) or the `suppliers` id
+     *  (purchases) — 0106 forbids rewriting them — and readers resolve those
+     *  through `partners.customer_id` / `supplier_id`. No foreign key for that
+     *  reason. NULL where the posting has no stable counterparty. */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    /** Odoo's `state` (`draft` / `posted` / `cancel`), derived from `status` by
+     *  the `journal_entries_state_sync` trigger. NULL on rows older than 0150. */
+    state: varchar('state', { length: 8 }),
+    invoiceDate: date('invoice_date'),
+    invoiceDateDue: date('invoice_date_due'),
+    /** Set on the *reversal* entry, naming the entry it reverses; never on the original. */
+    reversedEntryId: varchar('reversed_entry_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    byPartner: index('journal_entries_org_partner_idx').on(t.orgId, t.partnerId),
+    reversed: foreignKey({
+      name: 'journal_entries_reversed_fk',
+      columns: [t.orgId, t.reversedEntryId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
+    byJournal: index('journal_entries_org_journal_date_idx').on(t.orgId, t.journalId, t.entryDate),
+    journal: foreignKey({
+      name: 'journal_entries_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
     bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
     /* ── a6-defects/DEF-009 ── */
     /** One posting per business event (DEF-009, drizzle/0048). The database
@@ -2875,10 +3202,27 @@ export const journalLines = pgTable(
     creditHalalas: money('credit_halalas').notNull().default(0),
     narration: text('narration'),
     sort: integer('sort').notNull().default(0),
+    /* ── finance F1-04 (`drizzle/0150`): Odoo `account.move.line`. Written at
+     *  insert by `postJournalEntry`, never updated; the mutable residual and
+     *  matching state is `journal_line_reconcile_state`. ── */
+    /** A `partners` id from F1-05 on; a customer / supplier id on lines
+     *  posted under F1-04 (see `journalEntries.partnerId`). */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    /** The line's label (data, not translated). */
+    name: varchar('name', { length: 200 }),
+    dateMaturity: date('date_maturity'),
+    /** The tax this line belongs to (`account_taxes`, finance F1-06). */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    taxBaseLineId: varchar('tax_base_line_id', { length: ULID_LENGTH }),
+    analyticDistribution: jsonb('analytic_distribution'),
+    partId: varchar('part_id', { length: ULID_LENGTH }),
+    lineQuantity: numeric('quantity', { precision: 14, scale: 3, mode: 'number' }),
   },
   (t) => ({
+    orgScopedId: uniqueIndex('journal_lines_org_id_key').on(t.orgId, t.id),
     byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
     byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
+    byTax: index('journal_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     /* ADR-009 Tier 1 (`drizzle/0137`): a ledger line outside its entry, or
      *  against no account, unbalances the books. */
     entry: foreignKey({
@@ -2890,6 +3234,191 @@ export const journalLines = pgTable(
       name: 'journal_lines_account_fk',
       columns: [t.orgId, t.accountId],
       foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    tax: foreignKey({
+      name: 'journal_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The mutable twin of a frozen invoice / refund entry (finance F1-04,
+ *  `drizzle/0150`): Odoo keeps `payment_state` and `amount_residual` on the
+ *  move; here they live beside it because a posted `journal_entries` row
+ *  refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every
+ *  entry whose `move_type` is not `entry`; F1-07's matching updates it. No
+ *  `tenant` spread: it has no id, soft-delete or version of its own. */
+export const journalEntryPaymentState = pgTable(
+  'journal_entry_payment_state',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    /** Copied from the entry so `r_branch` behaves as on `journal_entries`. */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }),
+    journalEntryId: varchar('journal_entry_id', { length: ULID_LENGTH }).primaryKey(),
+    paymentState: varchar('payment_state', { length: 12 }).notNull().default('not_paid'),
+    amountResidualHalalas: money('amount_residual_halalas').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byState: index('journal_entry_payment_state_org_state_idx').on(t.orgId, t.paymentState),
+    entry: foreignKey({
+      name: 'journal_entry_payment_state_entry_fk',
+      columns: [t.orgId, t.journalEntryId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The mutable twin of a frozen journal line on a reconcilable account
+ *  (finance F1-04, `drizzle/0150`): Odoo's `amount_residual` and
+ *  `matching_number`. Created by `postJournalEntry` with residual = debit −
+ *  credit; F1-07's matching engine is the only writer after that. */
+export const journalLineReconcileState = pgTable(
+  'journal_line_reconcile_state',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    branchId: varchar('branch_id', { length: ULID_LENGTH }),
+    journalLineId: varchar('journal_line_id', { length: ULID_LENGTH }).primaryKey(),
+    amountResidualHalalas: money('amount_residual_halalas').notNull(),
+    matchingNumber: varchar('matching_number', { length: 16 }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byMatching: index('journal_line_reconcile_state_org_matching_idx').on(t.orgId, t.matchingNumber),
+    line: foreignKey({
+      name: 'journal_line_reconcile_state_line_fk',
+      columns: [t.orgId, t.journalLineId],
+      foreignColumns: [journalLines.orgId, journalLines.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/* ── finance F1-05: partners and payment terms (`drizzle/0151`) ── */
+
+/** Odoo's `account.payment.term`. Org-level (`payment_terms_org_level` CHECK,
+ *  SQL only). `lines` is the contract's `paymentTermLines`: an array of
+ *  `{ valueType, valueHalalas?, percent?, days, endOfMonth }` with exactly one
+ *  balance line; `computeDueDate` reads it. */
+export const paymentTerms = pgTable(
+  'payment_terms',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    lines: jsonb('lines').notNull(),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    namePerOrg: uniqueIndex('payment_terms_org_name_idx')
+      .on(t.orgId, t.name)
+      .where(sql`${t.deletedAt} is null`),
+    orgScopedId: uniqueIndex('payment_terms_org_id_key').on(t.orgId, t.id),
+  }),
+)
+
+/** Odoo's `res.partner`: the one counterparty table. Org-level
+ *  (`partners_org_level` CHECK, SQL only). Every customer and supplier has
+ *  exactly one partner (`customerId` / `supplierId`), created and kept in step
+ *  by the `partners_sync_from_customer` / `_supplier` triggers; the partner
+ *  owns the accounting fields neither table has. Archived with `active`,
+ *  never deleted. */
+export const partners = pgTable(
+  'partners',
+  {
+    ...tenant,
+    /** `customer` · `vendor` · `both` (CHECKed). */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    isCompany: boolean('is_company').notNull().default(false),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    ref: varchar('ref', { length: 32 }),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    /* B2: identification — stored identifiers, validated by shape only. */
+    vatNumber: varchar('vat_number', { length: 15 }),
+    crNumber: varchar('cr_number', { length: 10 }),
+    email: varchar('email', { length: 254 }),
+    phone: varchar('phone', { length: 32 }),
+    website: varchar('website', { length: 254 }),
+    /** `ar` · `en` (CHECKed). */
+    lang: varchar('lang', { length: 2 }),
+    /* The Saudi National Address. */
+    buildingNumber: varchar('building_number', { length: 4 }),
+    street: varchar('street', { length: 200 }),
+    streetAr: varchar('street_ar', { length: 200 }),
+    district: varchar('district', { length: 200 }),
+    districtAr: varchar('district_ar', { length: 200 }),
+    city: varchar('city', { length: 200 }),
+    cityAr: varchar('city_ar', { length: 200 }),
+    postalCode: varchar('postal_code', { length: 5 }),
+    additionalNumber: varchar('additional_number', { length: 4 }),
+    unitNumber: varchar('unit_number', { length: 16 }),
+    shortAddress: varchar('short_address', { length: 8 }),
+    /* B3: customer accounting. */
+    /** `individual` · `corporate` · `insurer` · `fleet` (CHECKed): which
+     *  receivable role a new invoice posts to. */
+    customerKind: varchar('customer_kind', { length: 16 }).notNull().default('individual'),
+    receivableAccountId: varchar('receivable_account_id', { length: ULID_LENGTH }),
+    creditLimitHalalas: money('credit_limit_halalas'),
+    paymentTermId: varchar('payment_term_id', { length: ULID_LENGTH }),
+    /* B4: vendor accounting. */
+    payableAccountId: varchar('payable_account_id', { length: ULID_LENGTH }),
+    supplierPaymentTermId: varchar('supplier_payment_term_id', { length: ULID_LENGTH }),
+    bankName: varchar('bank_name', { length: 200 }),
+    iban: varchar('iban', { length: 24 }),
+    customerRank: integer('customer_rank').notNull().default(0),
+    supplierRank: integer('supplier_rank').notNull().default(0),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('partners_org_id_key').on(t.orgId, t.id),
+    customerPerOrg: uniqueIndex('partners_org_customer_idx')
+      .on(t.orgId, t.customerId)
+      .where(sql`${t.customerId} is not null`),
+    supplierPerOrg: uniqueIndex('partners_org_supplier_idx')
+      .on(t.orgId, t.supplierId)
+      .where(sql`${t.supplierId} is not null`),
+    refPerOrg: uniqueIndex('partners_org_ref_idx')
+      .on(t.orgId, t.ref)
+      .where(sql`${t.ref} is not null and ${t.deletedAt} is null`),
+    byKind: index('partners_org_kind_idx').on(t.orgId, t.kind),
+    byVat: index('partners_org_vat_idx').on(t.orgId, t.vatNumber),
+    customer: foreignKey({
+      name: 'partners_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    supplier: foreignKey({
+      name: 'partners_supplier_fk',
+      columns: [t.orgId, t.supplierId],
+      foreignColumns: [suppliers.orgId, suppliers.id],
+    }).onDelete('restrict'),
+    receivableAccount: foreignKey({
+      name: 'partners_receivable_account_fk',
+      columns: [t.orgId, t.receivableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    payableAccount: foreignKey({
+      name: 'partners_payable_account_fk',
+      columns: [t.orgId, t.payableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    paymentTerm: foreignKey({
+      name: 'partners_payment_term_fk',
+      columns: [t.orgId, t.paymentTermId],
+      foreignColumns: [paymentTerms.orgId, paymentTerms.id],
+    }).onDelete('restrict'),
+    supplierPaymentTerm: foreignKey({
+      name: 'partners_supplier_payment_term_fk',
+      columns: [t.orgId, t.supplierPaymentTermId],
+      foreignColumns: [paymentTerms.orgId, paymentTerms.id],
     }).onDelete('restrict'),
   }),
 )
@@ -8610,3 +9139,275 @@ export const dataSubjectRequests = pgTable(
 )
 
 /* ── end OC-03 ── */
+
+/** Odoo's `account.tax` (finance F1-06, `drizzle/0152`): org-level
+ *  (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for
+ *  a `percent` tax and halalas for a `fixed` one. `treatment` is the stored
+ *  e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived
+ *  with `active`; deletable only while no line names it. */
+export const accountTaxes = pgTable(
+  'account_taxes',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** `sale` · `purchase` · `none` (CHECKed). */
+    typeTaxUse: varchar('type_tax_use', { length: 16 }).notNull(),
+    /** `percent` · `fixed` (CHECKed). */
+    amountType: varchar('amount_type', { length: 16 }).notNull().default('percent'),
+    amountBps: bigint('amount_bps', { mode: 'number' }).notNull(),
+    treatment: varchar('treatment', { length: 16 }).notNull(),
+    accountId: varchar('account_id', { length: ULID_LENGTH }),
+    refundAccountId: varchar('refund_account_id', { length: ULID_LENGTH }),
+    priceInclude: boolean('price_include').notNull().default(false),
+    sequence: integer('sequence').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('account_taxes_org_code_idx')
+      .on(t.orgId, t.code)
+      .where(sql`${t.deletedAt} is null`),
+    byUse: index('account_taxes_org_use_idx').on(t.orgId, t.typeTaxUse),
+    orgScopedId: uniqueIndex('account_taxes_org_id_key').on(t.orgId, t.id),
+    account: foreignKey({
+      name: 'account_taxes_account_fk',
+      columns: [t.orgId, t.accountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    refundAccount: foreignKey({
+      name: 'account_taxes_refund_account_fk',
+      columns: [t.orgId, t.refundAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The boxes of the VAT return a tax reports into (Odoo's tax tags,
+ *  simplified). Org-level. Read-only through the API. */
+export const taxGrids = pgTable(
+  'tax_grids',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** `base` · `tax` (CHECKed). */
+    kind: varchar('kind', { length: 8 }).notNull(),
+    /** `-1` or `1` (CHECKed). */
+    sign: smallint('sign').notNull().default(1),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('tax_grids_org_code_idx')
+      .on(t.orgId, t.code)
+      .where(sql`${t.deletedAt} is null`),
+    orgScopedId: uniqueIndex('tax_grids_org_id_key').on(t.orgId, t.id),
+  }),
+)
+
+/** Which grid a tax reports into on an invoice or a refund, as a base or as
+ *  a tax amount (Odoo's repartition lines, simplified). Org-level. */
+export const accountTaxGrids = pgTable(
+  'account_tax_grids',
+  {
+    ...tenant,
+    taxId: varchar('tax_id', { length: ULID_LENGTH }).notNull(),
+    gridId: varchar('grid_id', { length: ULID_LENGTH }).notNull(),
+    /** `invoice` · `refund` (CHECKed). */
+    appliesTo: varchar('applies_to', { length: 8 }).notNull(),
+    /** `base` · `tax` (CHECKed). */
+    kind: varchar('kind', { length: 8 }).notNull(),
+  },
+  (t) => ({
+    unique: uniqueIndex('account_tax_grids_unique_idx').on(t.orgId, t.taxId, t.gridId, t.appliesTo, t.kind),
+    byGrid: index('account_tax_grids_grid_idx').on(t.orgId, t.gridId),
+    tax: foreignKey({
+      name: 'account_tax_grids_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    grid: foreignKey({
+      name: 'account_tax_grids_grid_fk',
+      columns: [t.orgId, t.gridId],
+      foreignColumns: [taxGrids.orgId, taxGrids.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/* ── finance F1-07: payments and matching (`drizzle/0153`) ── */
+
+/** Odoo's `account.payment.method.line`: how money of one method moves through
+ *  one journal in one direction. `paymentAccountId` NULL means the outstanding
+ *  account of the direction (`outstandingReceipts` / `outstandingPayments`);
+ *  the cash lines name the journal's own account. A line with a branch wins
+ *  over the organization's for the same journal, method and direction
+ *  (`r_branch` as on `journal_entries`). CHECKs on `payment_type` and
+ *  `method_code` are SQL only. */
+export const paymentMethodLines = pgTable(
+  'payment_method_lines',
+  {
+    ...tenant,
+    journalId: varchar('journal_id', { length: ULID_LENGTH }).notNull(),
+    /** The contract's `PAYMENT_METHOD_CODES` (CHECKed). */
+    methodCode: varchar('method_code', { length: 32 }).notNull(),
+    /** `inbound` · `outbound` (CHECKed). */
+    paymentType: varchar('payment_type', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    paymentAccountId: varchar('payment_account_id', { length: ULID_LENGTH }),
+    sequence: integer('sequence').notNull().default(10),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('payment_method_lines_org_id_key').on(t.orgId, t.id),
+    orgLevelUnique: uniqueIndex('payment_method_lines_org_level_unique_idx')
+      .on(t.orgId, t.journalId, t.methodCode, t.paymentType)
+      .where(sql`${t.deletedAt} is null and ${t.branchId} is null`),
+    branchUnique: uniqueIndex('payment_method_lines_branch_unique_idx')
+      .on(t.orgId, t.journalId, t.methodCode, t.paymentType, t.branchId)
+      .where(sql`${t.deletedAt} is null and ${t.branchId} is not null`),
+    byMethod: index('payment_method_lines_org_method_idx').on(t.orgId, t.methodCode, t.paymentType),
+    journal: foreignKey({
+      name: 'payment_method_lines_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
+    paymentAccount: foreignKey({
+      name: 'payment_method_lines_payment_account_fk',
+      columns: [t.orgId, t.paymentAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** Odoo's `account.payment`. Written by the Register Payment wizard and by
+ *  every counter route that moves money (`source` / `source_id` name the
+ *  legacy row it mirrors, convention only). `moveId` is its own entry;
+ *  `reversalMoveId` the entry that reversed it on cancel. The payment's money
+ *  never changes after it is written: a mistake is cancelled (reversed) and
+ *  registered again. CHECKs on the enums and `amount_halalas > 0` are SQL only. */
+export const accountPayments = pgTable(
+  'account_payments',
+  {
+    ...tenant,
+    /** `inbound` · `outbound` (CHECKed). */
+    paymentType: varchar('payment_type', { length: 16 }).notNull(),
+    /** `customer` · `supplier` (CHECKed). */
+    partnerType: varchar('partner_type', { length: 16 }).notNull(),
+    /** Nullable as in Odoo: a walk-in invoice has no customer, so no partner. */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    journalId: varchar('journal_id', { length: ULID_LENGTH }).notNull(),
+    paymentMethodLineId: varchar('payment_method_line_id', { length: ULID_LENGTH }),
+    amountHalalas: money('amount_halalas').notNull(),
+    paymentDate: date('payment_date').notNull(),
+    memo: text('memo'),
+    reference: varchar('reference', { length: 64 }),
+    /** `draft` · `in_process` · `paid` · `canceled` · `rejected` (CHECKed). */
+    state: varchar('state', { length: 16 }).notNull().default('in_process'),
+    moveId: varchar('move_id', { length: ULID_LENGTH }),
+    reversalMoveId: varchar('reversal_move_id', { length: ULID_LENGTH }),
+    source: varchar('source', { length: 32 }),
+    sourceId: varchar('source_id', { length: ULID_LENGTH }),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('account_payments_org_id_key').on(t.orgId, t.id),
+    byPartner: index('account_payments_org_partner_idx').on(t.orgId, t.partnerId),
+    byJournal: index('account_payments_org_journal_idx').on(t.orgId, t.journalId),
+    byState: index('account_payments_org_state_idx').on(t.orgId, t.state),
+    byDate: index('account_payments_org_date_idx').on(t.orgId, t.paymentDate),
+    byMove: index('account_payments_org_move_idx').on(t.orgId, t.moveId),
+    bySource: index('account_payments_org_source_idx').on(t.orgId, t.source, t.sourceId),
+    partner: foreignKey({
+      name: 'account_payments_partner_fk',
+      columns: [t.orgId, t.partnerId],
+      foreignColumns: [partners.orgId, partners.id],
+    }).onDelete('restrict'),
+    journal: foreignKey({
+      name: 'account_payments_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
+    methodLine: foreignKey({
+      name: 'account_payments_method_line_fk',
+      columns: [t.orgId, t.paymentMethodLineId],
+      foreignColumns: [paymentMethodLines.orgId, paymentMethodLines.id],
+    }).onDelete('restrict'),
+    move: foreignKey({
+      name: 'account_payments_move_fk',
+      columns: [t.orgId, t.moveId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+    reversalMove: foreignKey({
+      name: 'account_payments_reversal_move_fk',
+      columns: [t.orgId, t.reversalMoveId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** Odoo's `account.partial.reconcile`: `amountHalalas` of a debit line matched
+ *  against the same amount of a credit line. `fullReconcileNumber` is the
+ *  group's matching number once every line of it has nothing left open (Odoo's
+ *  `account.full.reconcile`). Written and deleted only by
+ *  `accounting/reconcile.ts`. CHECKs (`amount_halalas > 0`, two distinct
+ *  lines) are SQL only. */
+export const journalLinePartialReconciles = pgTable(
+  'journal_line_partial_reconciles',
+  {
+    ...tenant,
+    debitLineId: varchar('debit_line_id', { length: ULID_LENGTH }).notNull(),
+    creditLineId: varchar('credit_line_id', { length: ULID_LENGTH }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    fullReconcileNumber: varchar('full_reconcile_number', { length: 16 }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('journal_line_partial_reconciles_org_id_key').on(t.orgId, t.id),
+    byDebit: index('journal_line_partial_reconciles_debit_idx').on(t.orgId, t.debitLineId),
+    byCredit: index('journal_line_partial_reconciles_credit_idx').on(t.orgId, t.creditLineId),
+    byFull: index('journal_line_partial_reconciles_full_idx').on(t.orgId, t.fullReconcileNumber),
+    debitLine: foreignKey({
+      name: 'journal_line_partial_reconciles_debit_line_fk',
+      columns: [t.orgId, t.debitLineId],
+      foreignColumns: [journalLines.orgId, journalLines.id],
+    }).onDelete('restrict'),
+    creditLine: foreignKey({
+      name: 'journal_line_partial_reconciles_credit_line_fk',
+      columns: [t.orgId, t.creditLineId],
+      foreignColumns: [journalLines.orgId, journalLines.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/* ── finance F1-08: Odoo external ids (`drizzle/0154`) ── */
+
+/** Odoo's `ir.model.data` for the Odoo import: which record of ours an Odoo
+ *  export row (its `id` column) made, so a second run of the same file updates
+ *  rows and never duplicates them. Org-level (`odoo_external_ids_org_level`
+ *  CHECK, SQL only, as are the `model`, `salis_table` and model↔table CHECKs).
+ *  `salisId` is polymorphic — one of four tables, named by `salisTable` — so it
+ *  has no foreign key; the same id is also written to the record's own
+ *  `odoo_external_id` column. */
+export const odooExternalIds = pgTable(
+  'odoo_external_ids',
+  {
+    ...tenant,
+    /** The Odoo model: `account.account` · `account.group` · `res.partner` ·
+     *  `account.payment.term`. */
+    model: varchar('model', { length: 32 }).notNull(),
+    odooXmlId: varchar('odoo_xml_id', { length: 128 }).notNull(),
+    /** `chart_of_accounts` · `account_groups` · `partners` · `payment_terms`. */
+    salisTable: varchar('salis_table', { length: 32 }).notNull(),
+    salisId: varchar('salis_id', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    xmlIdPerOrg: uniqueIndex('odoo_external_ids_org_xml_idx')
+      .on(t.orgId, t.model, t.odooXmlId)
+      .where(sql`${t.deletedAt} is null`),
+    recordPerOrg: uniqueIndex('odoo_external_ids_org_record_idx')
+      .on(t.orgId, t.salisTable, t.salisId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)

@@ -10,38 +10,38 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-10-30 · 46 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 46 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/recommend/parts` | estimates:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/canned-jobs` | estimates:v | token | `cannedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/canned-jobs` | estimates:? | token | `cannedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/canned-jobs` | estimates:c | token | — | — | 4 | `server/src/routes/canned-jobs.ts` |
-| GET | `/api/v1/canned-jobs/:id` | estimates:v | token | `cannedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/canned-jobs/:id` | estimates:? | token | `cannedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/canned-jobs/:id` | estimates:e | token | — | — | 3 | `server/src/routes/canned-jobs.ts` |
 | GET | `/api/v1/canned-jobs/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/canned-jobs/:id/lines` | estimates:v | token | — | — | 4 | `server/src/routes/canned-jobs.ts` |
-| GET | `/api/v1/canned-jobs/export` | estimates:x | token | `cannedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs` | estimates:v | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/declined-jobs` | estimates:c | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/declined-jobs/:id` | estimates:d | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs/:id` | estimates:v | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/declined-jobs/:id` | estimates:e | token | `declinedJobs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/canned-jobs/export` | estimates:? | token | `cannedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/declined-jobs` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/declined-jobs` | estimates:? | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/declined-jobs/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/declined-jobs/bulk-delete` | estimates:d | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/declined-jobs/bulk-update` | estimates:e | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs/export` | estimates:x | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/declined-jobs/bulk-delete` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/declined-jobs/bulk-update` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/declined-jobs/export` | estimates:? | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/discount-codes` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/discount-codes/:id/redemptions` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/discount-codes/validate` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
-| GET | `/api/v1/estimate-videos` | estimates:v | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimate-videos/:id` | estimates:v | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimate-videos` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimate-videos/:id` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/estimate-videos/export` | estimates:x | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimate-videos/export` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/estimates` | estimates:c | token | — | — | 27 | `server/src/routes/estimates.ts` |
-| GET | `/api/v1/estimates/:id` | estimates:v | token | `estimates` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimates/:id` | estimates:? | token | `estimates` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 7 | `server/src/routes/estimates.ts` |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
@@ -55,7 +55,7 @@
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | token | — | — | 2 | `server/src/routes/approval-links.ts` |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
-| GET | `/api/v1/estimates/export` | estimates:x | token | `estimates` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimates/export` | estimates:? | token | `estimates` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | token | — | — | 3 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | token | — | — | 1 | `server/src/routes/declined-jobs-report.ts` |
 | GET | `/api/v1/video-estimates` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |

@@ -33,7 +33,7 @@ Open a request in BLOCKERS.json rather than editing directly. Agent 01 batches t
 | 05 | Backend & Data | foundation | — | `server/**`<br>`packages/contract/**`<br>`app/src/data/repository.ts`<br>`app/src/data/useCollection.ts` |
 | 06 | Auth & Security Foundation | foundation | 30 | `server/src/auth/**`<br>`app/src/providers/SessionProvider.tsx`<br>`app/src/routes/RequireAccess.tsx`<br>`app/src/screens/auth/**` |
 | 07 | Test Infrastructure | foundation | — | `app/vitest.config.ts`<br>`app/tests/**`<br>`app/scripts/smoke.mjs`<br>`app/scripts/check-no-fake.mjs` |
-| 08 | Workshop / Mini ERP | product | 41 | `app/src/screens/workshop/**`<br>`app/src/screens/domains/workshop.ts` |
+| 08 | Workshop / Mini ERP | product | 42 | `app/src/screens/workshop/**`<br>`app/src/screens/domains/workshop.ts` |
 | 09 | Customers / CRM | product | 17 | `app/src/screens/registry/**`<br>`app/src/screens/crm/**`<br>`app/src/screens/domains/crm.ts`<br>`app/src/components/shell/DetailPage.tsx` *(granted)* |
 | 10 | Parts / Inventory | product | 10 | `app/src/screens/feature/Inventory.tsx`<br>`app/src/screens/network/PartsNetwork.tsx`<br>`app/src/screens/domains/parts.ts` |
 | 11 | Procurement | product | 1 | `app/src/screens/network/Procurement.tsx`<br>`app/src/screens/domains/procurement.ts` |

@@ -11,18 +11,18 @@
     }
   },
   "totals": {
-    "screens": 461,
-    "endpoints": 1456,
+    "screens": 462,
+    "endpoints": 1511,
     "byDeliveryClass": {
       "DONE": 158,
-      "NEEDS OWNERSHIP FIX": 234,
-      "MVP GAP": 10,
+      "NEEDS OWNERSHIP FIX": 233,
+      "MVP GAP": 12,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 7,
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 293,
+      "MVP": 294,
       "FULL": 140,
       "REFERENCE": 28
     },
@@ -32,7 +32,7 @@
       "CAP-AI": 22,
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
-      "CAP-ACCOUNTING": 40,
+      "CAP-ACCOUNTING": 41,
       "CAP-REPORTING": 18,
       "CAP-CRM": 30,
       "CAP-CUSTOMERAPP": 11,
@@ -48,7 +48,7 @@
     },
     "bySurface": {
       "auth": 30,
-      "app": 335,
+      "app": 336,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -60,13 +60,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 461,
-      "attributed": 461,
+      "total": 462,
+      "attributed": 462,
       "ok": true
     },
     "endpoints": {
-      "total": 1456,
-      "attributed": 1456,
+      "total": 1511,
+      "attributed": 1511,
       "ok": true
     },
     "surfaces": [
@@ -4080,6 +4080,38 @@
       "journeys": []
     },
     {
+      "screenId": "D-Odoo-Import",
+      "capability": "CAP-ACCOUNTING",
+      "surface": "app",
+      "module": "accounting",
+      "route": "/accounting/configuration/import-odoo",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "DATA_BACKED",
+      "dataBacked": true,
+      "deliveryClassification": "NEEDS OWNERSHIP FIX",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Accounting-Config",
+      "capability": "CAP-ACCOUNTING",
+      "surface": "app",
+      "module": "accounting",
+      "route": "/accounting/configuration",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "IMPLEMENTED",
+      "dataBacked": false,
+      "deliveryClassification": "MVP GAP",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
       "screenId": "D-Claim-Settlement",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
@@ -4250,22 +4282,6 @@
       "repoStatus": "DATA_BACKED",
       "dataBacked": true,
       "deliveryClassification": "NEEDS OWNERSHIP FIX",
-      "scopeClass": "MVP",
-      "slice": "ALL",
-      "sliceScope": "MVP_REQUIRED",
-      "journeys": []
-    },
-    {
-      "screenId": "D-Odoo-Import",
-      "capability": "CAP-ACCOUNTING",
-      "surface": "app",
-      "module": "accounting",
-      "route": "/odoo-import",
-      "domain": "workshop",
-      "accountAbilityOwner": "08",
-      "repoStatus": "IMPLEMENTED",
-      "dataBacked": false,
-      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",
@@ -6343,9 +6359,9 @@
       "route": "/general-ledger",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
-      "repoStatus": "DATA_BACKED",
-      "dataBacked": true,
-      "deliveryClassification": "NEEDS OWNERSHIP FIX",
+      "repoStatus": "IMPLEMENTED",
+      "dataBacked": false,
+      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",
@@ -6359,9 +6375,9 @@
       "route": "/trial-balance",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
-      "repoStatus": "DATA_BACKED",
-      "dataBacked": true,
-      "deliveryClassification": "NEEDS OWNERSHIP FIX",
+      "repoStatus": "IMPLEMENTED",
+      "dataBacked": false,
+      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",

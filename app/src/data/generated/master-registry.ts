@@ -4691,6 +4691,46 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Odoo-Import",
+    "name": "Odoo-Import",
+    "title": "Odoo-Import",
+    "route": "/accounting/configuration/import-odoo",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "accounting",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Accounting-Config",
+    "name": "Accounting-Config",
+    "title": "Accounting-Config",
+    "route": "/accounting/configuration",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "accounting",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-Claim-Settlement",
     "name": "Claim-Settlement",
     "title": "Claim-Settlement",
@@ -4898,27 +4938,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
     "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-Odoo-Import",
-    "name": "Odoo-Import",
-    "title": "Odoo-Import",
-    "route": "/odoo-import",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "accounting",
-    "category": "PRODUCT",
-    "domain": "workshop",
-    "owner": "08",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7398,8 +7417,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "NO_BACKEND"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7417,8 +7438,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "NO_BACKEND"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

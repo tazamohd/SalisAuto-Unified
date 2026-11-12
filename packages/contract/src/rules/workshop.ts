@@ -355,6 +355,15 @@ export function checkGatePassRelease(args: {
   requiresPayment: boolean
   issuedInvoices: number
   unpaidInvoices: number
+  /** Finance F1-07 (decision D7): the customer's partner is a corporate,
+   *  insurer or fleet account, so its issued invoices may stay open on its
+   *  receivable and the car may leave on account. */
+  onAccountEligible?: boolean
+  /** The partner's open receivable is above its credit limit. */
+  creditLimitExceeded?: boolean
+  /** For the credit-limit message: the limit and what is open, in halalas. */
+  creditLimitHalalas?: number | null
+  openReceivableHalalas?: number
 }): BilingualRuleFailure | null {
   if (!args.requiresPayment) return null
   const fail = (en: string, ar: string): BilingualRuleFailure => ({
@@ -370,6 +379,14 @@ export function checkGatePassRelease(args: {
     )
   }
   if (args.unpaidInvoices > 0) {
+    if (args.onAccountEligible && args.creditLimitExceeded) {
+      const sar = (h: number | null | undefined) => (Math.max(0, h ?? 0) / 100).toFixed(2)
+      return fail(
+        `This account's open balance of SAR ${sar(args.openReceivableHalalas)} is above its credit limit of SAR ${sar(args.creditLimitHalalas)}. Record a payment before the vehicle is released on account.`,
+        `الرصيد المفتوح لهذا الحساب ${sar(args.openReceivableHalalas)} ريال يتجاوز حده الائتماني ${sar(args.creditLimitHalalas)} ريال. سجّل دفعة قبل تسليم المركبة على الحساب.`,
+      )
+    }
+    if (args.onAccountEligible) return null
     return fail(
       `${args.unpaidInvoices} invoice(s) on this job card are not paid in full. The gate pass is issued once they are.`,
       `${args.unpaidInvoices} فاتورة على بطاقة العمل هذه لم تُسدَّد بالكامل. يصدر تصريح الخروج بعد سدادها.`,

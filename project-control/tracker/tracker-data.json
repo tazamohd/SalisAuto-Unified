@@ -251,6 +251,24 @@
           "category": "PRODUCT"
         },
         {
+          "name": "Odoo-Import",
+          "route": "/accounting/configuration/import-odoo",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Accounting-Config",
+          "route": "/accounting/configuration",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Claim-Settlement",
           "route": "/claims/settlements",
           "status": "built",
@@ -346,15 +364,6 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Odoo-Import",
-          "route": "/odoo-import",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -4264,8 +4273,8 @@
     }
   ],
   "totals": {
-    "total": 461,
-    "built": 461,
+    "total": 462,
+    "built": 462,
     "designedMobile": 114
   }
 }

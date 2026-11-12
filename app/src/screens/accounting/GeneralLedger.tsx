@@ -1,116 +1,95 @@
-import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import type { GeneralLedgerLine } from '@contract'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
 import { Money, formatSar } from '@/components/ui/Money'
-import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
-import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import {
-  MobileCardHeader,
-  MobileCardRow,
-} from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { financeReports } from '@/data/repository'
+import { useFinanceTerms } from '@/lib/finance-terms'
 import { fromHalalas } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from './reporting'
 import { ReportGap, ServerTotalsNote } from './ReportControls'
-import { useTrialBalance } from './useFinanceReports'
+import { useGeneralLedger, useTrialBalanceByPeriod } from './useFinanceReports'
 
-/** General Ledger — every chart-of-accounts row with its debit/credit
- *  placement, read from `GET /accounting/reports/trial-balance` (F-028). That
- *  endpoint already computes this exact breakdown in SQL over the whole
- *  tenant scope, one row per account with the balance placed on its normal
- *  side; the client sums nothing.
+/** General Ledger (finance F1-09, F2), from `GET /accounting/reports/general-ledger`.
  *
- *  This used to be fifteen hand-written rows with a docstring that admitted
- *  "spec-only build, all amounts are mock data." There is no fixture
- *  fallback: a build with no API names the gap (`ReportGap`) rather than
- *  showing the mock again. */
+ *  One account's posted journal items in date order, with Odoo's running
+ *  balance: it starts on the account's balance before the period and, with no
+ *  end date, finishes on the account's own balance. The account, the period
+ *  and the drill from the Trial Balance travel in the URL
+ *  (`?accountId=&from=&to=`), so a trial-balance row opens straight here. The
+ *  server computes every figure, running balance included. */
 
-const ACCOUNT_TYPES = ['All', 'Assets', 'Liabilities', 'Equity', 'Revenue', 'Expense'] as const
-
-interface LedgerAccount {
-  code: string
-  name: string
-  type: string
-  debit: number
-  credit: number
-  balance: number
+export function ledgerHref(query: { accountId: string; from?: string | null; to?: string | null }): string {
+  const params = new URLSearchParams({ accountId: query.accountId })
+  if (query.from) params.set('from', query.from)
+  if (query.to) params.set('to', query.to)
+  return `/general-ledger?${params.toString()}`
 }
 
-const TYPE_PALETTE: Record<string, readonly [string, string]> = {
-  Assets: ['var(--tint-blue)', 'var(--salis-blue)'],
-  Liabilities: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  Equity: ['var(--tint-navy)', 'var(--salis-navy)'],
-  Revenue: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
-  Expense: ['var(--tint-neutral)', 'var(--text-muted)'],
+/** The from/to pair the two ledger reports share. */
+export function LedgerDateRange({
+  from,
+  to,
+  onFrom,
+  onTo,
+}: {
+  from: string
+  to: string
+  onFrom: (value: string) => void
+  onTo: (value: string) => void
+}) {
+  const { term } = useFinanceTerms()
+  return (
+    <>
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{term('from')}</span>
+        <Input type="date" value={from} max={to || undefined} onChange={(e) => onFrom(e.target.value)} aria-label={term('from')} inputSize="sm" />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{term('to')}</span>
+        <Input type="date" value={to} min={from || undefined} onChange={(e) => onTo(e.target.value)} aria-label={term('to')} inputSize="sm" />
+      </label>
+    </>
+  )
 }
 
 export function GeneralLedger() {
   const { t } = usePreferences()
-  const [typeFilter, setTypeFilter] = useState<string>('All')
-  const [query, setQuery] = useState('')
-  const trialBalance = useTrialBalance()
-
-  const accounts: readonly LedgerAccount[] = useMemo(
-    () =>
-      (trialBalance.data?.accounts ?? []).map((a) => ({
-        code: a.code,
-        name: a.name,
-        type: a.type,
-        debit: fromHalalas(a.debitHalalas),
-        credit: fromHalalas(a.creditHalalas),
-        balance: fromHalalas(a.debitHalalas - a.creditHalalas),
-      })),
-    [trialBalance.data],
-  )
-
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return accounts
-      .filter((a) => typeFilter === 'All' || a.type === typeFilter)
-      .filter(
-        (a) => !needle || a.code.toLowerCase().includes(needle) || a.name.toLowerCase().includes(needle),
-      )
-  }, [accounts, typeFilter, query])
-
-  const totals = trialBalance.data?.totals
-  const stats: Stat[] = [
-    { label: 'Total Accounts', value: accounts.length, caption: 'In the ledger', highlight: true },
-    { label: 'Total Debit', value: totals ? formatSar(fromHalalas(totals.debitHalalas)) : '—', caption: 'All accounts' },
-    { label: 'Total Credit', value: totals ? formatSar(fromHalalas(totals.creditHalalas)) : '—', caption: 'All accounts' },
-    {
-      label: 'Net Balance',
-      value: totals ? formatSar(fromHalalas(totals.differenceHalalas)) : '—',
-      caption: 'Debit minus credit',
-      tone: 'info',
-    },
-  ]
-
-  const columns: Column<LedgerAccount>[] = [
-    { header: 'Account Code', cell: (a) => a.code, code: true },
-    { header: 'Account Name', cell: (a) => t(a.name) },
-    {
-      header: 'Type',
-      cell: (a) => {
-        const [bg, fg] = TYPE_PALETTE[a.type] ?? TYPE_PALETTE.Expense
-        return <Badge background={bg} color={fg}>{t(a.type)}</Badge>
+  const { term } = useFinanceTerms()
+  const [params, setParams] = useSearchParams()
+  const accountId = params.get('accountId') ?? ''
+  const from = params.get('from') ?? ''
+  const to = params.get('to') ?? ''
+  const setParam = (key: 'accountId' | 'from' | 'to', value: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
       },
-    },
-    { header: 'Debit', cell: (a) => <Money sar={a.debit} />, className: 'text-end' },
-    { header: 'Credit', cell: (a) => <Money sar={a.credit} />, className: 'text-end' },
-    { header: 'Balance', cell: (a) => <Money sar={a.balance} className="font-semibold" />, className: 'text-end' },
-  ]
+      { replace: true },
+    )
+
+  /* The account picker lists the accounts the trial balance shows. */
+  const accounts = useTrialBalanceByPeriod({})
+  const ledger = useGeneralLedger({ accountId: accountId || undefined, from: from || undefined, to: to || undefined })
+  const data = ledger.data
+
+  const header = (
+    <FeatureHeader icon="BookOpen" title={t('General Ledger')} subtitle={t('Account listing with balances and date filters')} />
+  )
 
   if (financeReports === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <FeatureHeader
-          icon="BookOpen"
-          title={t('General Ledger')}
-          subtitle={t('Account listing with balances and date filters')}
-        />
+        {header}
         <ReportGap
           icon="BookOpen"
           title={t('General Ledger')}
@@ -123,69 +102,90 @@ export function GeneralLedger() {
     )
   }
 
-  if (trialBalance.isLoading) {
-    return <Loading label={t('Loading the ledger…')} />
-  }
-  if (trialBalance.isError || !trialBalance.data) {
-    return <ErrorState description={trialBalance.error?.message} onRetry={() => void trialBalance.refetch()} />
-  }
+  const stats: Stat[] = data
+    ? [
+        { label: term('initialBalance'), value: formatSar(fromHalalas(data.openingHalalas)), caption: data.account.code, highlight: true },
+        { label: term('debit'), value: formatSar(fromHalalas(data.debitHalalas)), caption: term('journalItems') },
+        { label: term('credit'), value: formatSar(fromHalalas(data.creditHalalas)), caption: term('journalItems') },
+        { label: term('endBalance'), value: formatSar(fromHalalas(data.closingHalalas)), caption: term('balance'), tone: 'info' },
+      ]
+    : []
+
+  const columns: Column<GeneralLedgerLine>[] = [
+    { header: term('date'), cell: (l) => l.date, code: true },
+    { header: term('journalEntry'), cell: (l) => l.entryCode, code: true },
+    { header: term('journal'), cell: (l) => l.journalCode ?? '—', code: true },
+    { header: term('label'), cell: (l) => l.label ?? l.ref ?? '—' },
+    { header: term('matching'), cell: (l) => l.matchingNumber ?? '—', code: true },
+    { header: term('debit'), cell: (l) => <Money sar={fromHalalas(l.debitHalalas)} />, className: 'text-end' },
+    { header: term('credit'), cell: (l) => <Money sar={fromHalalas(l.creditHalalas)} />, className: 'text-end' },
+    { header: term('balance'), cell: (l) => <Money sar={fromHalalas(l.balanceHalalas)} className="font-semibold" />, className: 'text-end' },
+  ]
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="BookOpen"
-        title={t('General Ledger')}
-        subtitle={t('Account listing with balances and date filters')}
-      />
-      <StatRow stats={stats} />
-      <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance" />
-
+      {header}
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('Code or name')}
-            aria-label={t('Search accounts')}
-            inputSize="sm"
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Account Type')}</span>
-          <Select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label={t('Filter by account type')}
-            size="md"
-          >
-            {ACCOUNT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type === 'All' ? t('All Types') : t(type)}
+          <span className="text-[11px] font-medium text-muted">{term('account')}</span>
+          <Select size="md" aria-label={term('account')} value={accountId} onChange={(e) => setParam('accountId', e.target.value)}>
+            <option value="">—</option>
+            {(accounts.data?.accounts ?? []).map((a) => (
+              <option key={a.accountId} value={a.accountId}>
+                {`${a.code} · ${a.name}`}
               </option>
             ))}
+            {accountId && data && !accounts.data?.accounts.some((a) => a.accountId === accountId) ? (
+              <option value={accountId}>{`${data.account.code} · ${data.account.name}`}</option>
+            ) : null}
           </Select>
         </label>
+        <LedgerDateRange from={from} to={to} onFrom={(v) => setParam('from', v)} onTo={(v) => setParam('to', v)} />
       </div>
+      <ServerTotalsNote endpoint="GET /accounting/reports/general-ledger" />
 
-      <DataTable
-        caption="General ledger entries"
-        columns={columns}
-        rows={filtered}
-        rowKey={(a) => a.code}
-        mobileCard={(a) => {
-          const [bg, fg] = TYPE_PALETTE[a.type] ?? TYPE_PALETTE.Expense
-          return (
-            <>
-              <MobileCardHeader title={a.code} code trailing={<Badge background={bg} color={fg}>{t(a.type)}</Badge>} />
-              <MobileCardRow>{t(a.name)}</MobileCardRow>
-              <MobileCardRow label={t('Balance')}><Money sar={a.balance} className="font-semibold text-heading" /></MobileCardRow>
-            </>
-          )
-        }}
-        empty={<EmptyState icon="BookOpen" title={t('No accounts match the filter')} />}
-      />
+      {!accountId ? (
+        <EmptyState icon="BookOpen" title={`${term('account')} · ${term('generalLedger')}`} />
+      ) : ledger.isLoading ? (
+        <Loading label={t('Loading the ledger…')} />
+      ) : ledger.isError || !data ? (
+        <ErrorState description={ledger.error?.message} onRetry={() => void ledger.refetch()} />
+      ) : (
+        <>
+          <StatRow stats={stats} />
+          {data.branchScoped && (
+            <p className="text-[12px] text-muted">{t('Figures are your branch’s journal items only; organization opening balances are not included.')}</p>
+          )}
+          {data.truncated && (
+            <div className="flex items-center gap-2 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-4 py-3 text-[13px] text-body">
+              <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange-ink" />
+              {`${data.lines.length} / ${data.lineCount} · ${term('journalItems')}`}
+            </div>
+          )}
+          <DataTable
+            caption="General ledger entries"
+            columns={columns}
+            rows={data.lines}
+            rowKey={(l) => l.lineId}
+            footer={
+              <div className="flex items-center justify-between border-t-2 border-border px-6 py-3 text-[13px] font-bold text-heading">
+                <span>{`${data.account.code} · ${term('endBalance')}`}</span>
+                <Money sar={fromHalalas(data.closingHalalas)} className="font-bold" />
+              </div>
+            }
+            mobileCard={(l) => (
+              <>
+                <MobileCardHeader title={l.entryCode} code trailing={<span dir="ltr">{l.date}</span>} />
+                <MobileCardRow>{l.label ?? l.ref ?? '—'}</MobileCardRow>
+                <MobileCardRow label={term('debit')}><Money sar={fromHalalas(l.debitHalalas)} /></MobileCardRow>
+                <MobileCardRow label={term('credit')}><Money sar={fromHalalas(l.creditHalalas)} /></MobileCardRow>
+                <MobileCardRow label={term('balance')}><Money sar={fromHalalas(l.balanceHalalas)} className="font-semibold text-heading" /></MobileCardRow>
+              </>
+            )}
+            empty={<EmptyState icon="BookOpen" title={`${term('journalItems')}: 0`} />}
+          />
+        </>
+      )}
     </div>
   )
 }

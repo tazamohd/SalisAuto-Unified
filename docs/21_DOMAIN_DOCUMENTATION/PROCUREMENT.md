@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
@@ -57,25 +57,25 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims` | procurement:v | generated | — | **0** |
-| GET | `/api/v1/part-warranty-claims/:id` | procurement:v | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims` | procurement:? | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims/:id` | procurement:? | generated | — | **0** |
 | GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | **0** |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims/export` | procurement:x | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | **0** |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 6 |
-| GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | generated | — | 5 |
+| GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 9 |
+| GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 5 |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 4 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 7 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 6 |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 7 |
-| GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | generated | — | 5 |
+| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 9 |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 10 |
+| GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | generated | — | 5 |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions` | procurement:v | generated | — | 4 |
+| GET | `/api/v1/procurement/requisitions` | procurement:? | generated | — | 4 |
 | POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 5 |
-| GET | `/api/v1/procurement/requisitions/:id` | procurement:v | generated | — | 6 |
+| GET | `/api/v1/procurement/requisitions/:id` | procurement:? | generated | — | 6 |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | 4 |
 | POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 3 |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | 1 |
@@ -83,16 +83,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 2 |
 | POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 5 |
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | 6 |
-| GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 4 |
-| POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 7 |
-| DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | generated | — | 2 |
-| GET | `/api/v1/procurement/suppliers/:id` | procurement:v | generated | — | 2 |
-| PATCH | `/api/v1/procurement/suppliers/:id` | procurement:e | generated | — | 3 |
+| GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 6 |
+| GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 4 |
+| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 11 |
+| DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
+| GET | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
+| PATCH | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 4 |
 | GET | `/api/v1/procurement/suppliers/:id/history` | procurement:v | explicit | — | 1 |
-| POST | `/api/v1/procurement/suppliers/bulk-delete` | procurement:d | generated | — | 2 |
-| POST | `/api/v1/procurement/suppliers/bulk-update` | procurement:e | generated | — | 2 |
-| GET | `/api/v1/procurement/suppliers/export` | procurement:x | generated | — | 2 |
+| POST | `/api/v1/procurement/suppliers/bulk-delete` | procurement:? | generated | — | 2 |
+| POST | `/api/v1/procurement/suppliers/bulk-update` | procurement:? | generated | — | 2 |
+| GET | `/api/v1/procurement/suppliers/export` | procurement:? | generated | — | 2 |
 | GET | `/api/v1/procurement/tasks` | procurement:v | explicit | — | 1 |
 
 ## Business rules
