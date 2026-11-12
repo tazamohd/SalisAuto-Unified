@@ -371,6 +371,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await customerPage.getByRole('textbox', { name: 'One-time code' }).fill(smsCode)
       await customerPage.getByRole('button', { name: 'Verify and sign' }).click()
       await expect(customerPage.getByText('Verified', { exact: true })).toBeVisible()
+      await customerPage.getByRole('radio', { name: /^Approve/ }).check()
       await customerPage.getByRole('button', { name: /^Approve/ }).click()
       await expect(customerPage.getByText('Estimate accepted')).toBeVisible()
 

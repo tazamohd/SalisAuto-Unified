@@ -12,11 +12,11 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 31 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 31 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -67,11 +67,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 27 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 37 |
-| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 8 |
-| GET | `/api/v1/customers/:id` | customers:? | generated | — | 14 |
-| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 8 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 31 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 41 |
+| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
+| GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
+| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:? | generated | — | 3 |
@@ -145,6 +145,7 @@ stateDiagram-v2
 | D-CustomerDetail | `/customer-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
 | D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
+| D-NewCustomer | `/customers/new` | app | yes | yes | yes | yes | verified | yes |
 | F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

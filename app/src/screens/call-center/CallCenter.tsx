@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/CallScreen.dc.html
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -6,7 +7,6 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { KpiCard } from '@/components/ui/KpiCard'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PlateTag } from '@/components/ui/PlateTag'
@@ -18,6 +18,9 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { cn } from '@/lib/cn'
+import { MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { useCollection, useCreate, usePagedCollection, useUpdate } from '@/data/useCollection'
 import {
   callCenterApi,
@@ -94,6 +97,20 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '')
  * What it still does not show, and says so in its subtitle: a live queue, an
  * active call, wait or handle time. Those are measured by a telephony system,
  * and none is integrated — a tile for them would be a number nobody measured.
+ *
+ * DESIGN. Built against CallScreen.dc.html ("Incoming call", G-17): the navy
+ * caller card leads, the call notes under it, quick actions and the desk's
+ * figures beside them. The caller card is the call the agent is on, not a
+ * ringing one: the board's ringing state, Answer / Decline / End call and the
+ * running timer need inbound telephony, which nothing in the tree provides
+ * (`docs/gov-access/telephony.md`), so they are absent rather than drawn
+ * inert. The board's "today's appointment" line is real — the linked
+ * customer's booking for today, read from `appointments` — and so is "Open
+ * profile". The board's outcome tags are the call's disposition and outcome
+ * selects, which are what `call_logs` records; the "Suggestion only" card has
+ * no source and is left out. On a phone the screen owns its chrome
+ * (`/call-center` is in `OWNS_MOBILE_CHROME`): a sub-header back to the inbox
+ * over one scroller.
  *
  * RBAC is the matrix as it stands: only the callcenter role holds
  * `callcenter:c`/`e`. Owner and manager view and export; advisor and front desk
@@ -574,123 +591,203 @@ export function CallCenter() {
     : undefined
   const lastJobStage = lastJob ? text((lastJob as { stage?: unknown }).stage) || lastJob.st : ''
 
+  /* The linked customer's booking for today, if any — the board's line under
+   * the caller's number. Read from the same `appointments` lookup the link
+   * selects use; a booking for another day is not "today's". */
+  const todaysBooking = customer
+    ? (appointments.data ?? []).find(
+        (row) => typeof row._id === 'string' && text(row.scheduledDate) === today && row.cust === customer.label,
+      )
+    : undefined
+
   const callerPanel = (
-    <Card tint={customer ? 'blue' : undefined} className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="PhoneIncoming" title="Incoming call" />
-      <div className="grid gap-3">
-        <p className="m-0 text-xs text-muted">
+    <section
+      aria-label={t('Incoming call')}
+      className="flex flex-col items-center gap-2.5 rounded-lg bg-salis-navy px-5 py-7 text-center text-white"
+    >
+      <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/70">
+        <Icon name="PhoneIncoming" size={14} />
+        {t('Incoming call')}
+      </span>
+      {customer ? (
+        <>
+          <span
+            aria-hidden
+            className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-[22px] font-bold text-white"
+          >
+            {initials(customer.label)}
+          </span>
+          <span className="text-xl font-bold">{customer.label}</span>
+        </>
+      ) : null}
+      {phoneQuery ? (
+        <span dir="ltr" className="font-mono text-lg font-semibold">
+          {phoneQuery}
+        </span>
+      ) : (
+        <p className="m-0 max-w-[420px] text-[13px] text-white/70">
           {t('No telephony is integrated, so the call is the one you are on: type the number and confirm the customer.')}
         </p>
-        {phoneQuery ? (
-          <span dir="ltr" className="self-start font-mono text-[26px] font-semibold leading-8 text-heading">
-            {phoneQuery}
-          </span>
-        ) : (
-          <p className="m-0 text-[13px] text-muted">{t('Enter the caller’s number to look for a matching customer.')}</p>
-        )}
+      )}
+      {customer ? (
+        <div className="flex w-full flex-col items-center gap-2 text-[13px] text-white/80">
+          {todaysBooking ? (
+            <span>
+              {t('Booked today')} <span dir="ltr" className="font-mono">{todaysBooking.time}</span> · {todaysBooking.veh}
+              {todaysBooking.svc ? ` · ${t(todaysBooking.svc)}` : ''}
+            </span>
+          ) : null}
+          {linkedVehicles.length > 0 ? (
+            <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">
+              {linkedVehicles.slice(0, 3).map((row) => (
+                <li key={row._id} className="flex items-center gap-2">
+                  <PlateTag plate={text(row.plate)} />
+                  <span>{text(row.make)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span>{vehicles.isLoading ? t('Loading…') : t('No vehicle')}</span>
+          )}
+          {lastJob ? (
+            <span className="flex flex-wrap items-center justify-center gap-2">
+              <span>{t('Last job card')}</span>
+              <MonoId id={lastJob.id} to={`/job-card-detail?id=${encodeURIComponent(lastJob.id)}`} />
+              {lastJobStage ? <StatusChip tone={toneOf(lastJobStage)}>{t(lastJob.st)}</StatusChip> : null}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  )
+
+  /* Quick actions as the artboard's aside card: real navigation only. */
+  const bookingLink = customer
+    ? `/book-appointment?${new URLSearchParams({ customerId: customer.id, customerName: customer.label }).toString()}`
+    : '/book-appointment'
+  const quickActions = (
+    <Card className={isMobile ? 'p-4' : 'p-5'}>
+      <SectionTitle icon="ListChecks" title="Quick Actions" />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Button variant="secondary" onClick={() => navigate(bookingLink)}>
+          <Icon name="CalendarPlus" size={15} />
+          {t('Book Appointment')}
+        </Button>
         {customer ? (
-          <div className="grid gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <span
-                aria-hidden
-                className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-base font-bold text-white"
-              >
-                {initials(customer.label)}
-              </span>
-              <span className="text-lg font-bold text-heading">{customer.label}</span>
-              <StatusChip tone="progress">{t('Matched')}</StatusChip>
-            </div>
-            <div className="grid gap-1">
-              <Bilingual en="Vehicle" size="sm" className="text-muted" />
-              {linkedVehicles.length === 0 ? (
-                <span className="text-[13px] text-muted">{vehicles.isLoading ? t('Loading…') : t('No vehicle')}</span>
-              ) : (
-                <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-                  {linkedVehicles.slice(0, 3).map((row) => (
-                    <li key={row._id} className="flex items-center gap-2">
-                      <PlateTag plate={text(row.plate)} />
-                      <span className="text-[13px] text-body">{text(row.make)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <div className="grid gap-1">
-              <Bilingual en="Last job card" size="sm" className="text-muted" />
-              {lastJob ? (
-                <span className="flex flex-wrap items-center gap-2">
-                  <MonoId id={lastJob.id} to={`/job-card-detail?id=${encodeURIComponent(lastJob.id)}`} />
-                  {lastJobStage ? <StatusChip tone={toneOf(lastJobStage)}>{t(lastJob.st)}</StatusChip> : null}
-                  <span className="text-[13px] text-muted">{lastJob.veh}</span>
-                </span>
-              ) : (
-                <span className="text-[13px] text-muted">{jobs.isLoading ? t('Loading…') : t('No job card')}</span>
-              )}
-            </div>
-          </div>
-        ) : null}
+          <Button variant="secondary" onClick={() => navigate(`/customer-detail?id=${encodeURIComponent(customer.id)}`)}>
+            <Icon name="User" size={15} />
+            {t('Open profile')}
+          </Button>
+        ) : (
+          <Button variant="secondary" onClick={() => navigate('/customers')}>
+            <Icon name="UserPlus" size={15} />
+            {t('New customer')}
+          </Button>
+        )}
+        <Button variant="secondary" onClick={() => navigate('/job-cards')}>
+          <Icon name="ClipboardPlus" size={15} />
+          {t('New Job Card')}
+        </Button>
+        <Button variant="ghost" onClick={() => navigate('/call-center/logs')}>
+          <Icon name="List" size={15} />
+          {t('View call logs')}
+        </Button>
       </div>
     </Card>
   )
 
-  /* Quick actions as the artboard's aside card: real navigation only. */
-  const quickActions = (
+  /* The desk's figures — server totals, never a count of rows held. The board
+   * draws none; they are the console's own and sit in the aside. */
+  const desk = (
     <Card className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="ListChecks" title="Quick Actions" />
-                  <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => navigate('/customers')}>
-              <Icon name="UserPlus" size={15} />
-              {t('New customer')}
-            </Button>
-            <Button variant="secondary" onClick={() => navigate('/appointment-calendar')}>
-              <Icon name="CalendarPlus" size={15} />
-              {t('Book Appointment')}
-            </Button>
-            <Button variant="secondary" onClick={() => navigate('/job-cards')}>
-              <Icon name="ClipboardPlus" size={15} />
-              {t('New Job Card')}
-            </Button>
-            <Button variant="ghost" onClick={() => navigate('/call-center/logs')}>
-              <Icon name="List" size={15} />
-              {t('View call logs')}
-            </Button>
+      <SectionTitle icon="Gauge" title="Your desk" />
+      <dl className="m-0 grid gap-2">
+        {kpis.map((kpi) => (
+          <div key={kpi.labelEn} className="flex items-center justify-between gap-3 text-[13px]">
+            <dt className="flex items-center gap-1.5 text-muted">
+              <Icon name={kpi.icon} size={14} />
+              {kpi.label}
+            </dt>
+            <dd dir="ltr" className={cn('m-0 font-mono text-base font-semibold', kpi.tone === 'attention' ? 'text-orange-ink' : 'text-heading')}>
+              {kpi.value}
+            </dd>
           </div>
+        ))}
+      </dl>
     </Card>
   )
+
+  const columns = (
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+        {callerPanel}
+        {logForm}
+      </div>
+      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+        {quickActions}
+        {desk}
+        {queue}
+      </div>
+    </div>
+  )
+
+  if (isMobile) {
+    return (
+      <MobileCallFrame subtitle={customer?.label}>
+        {callerPanel}
+        {logForm}
+        {quickActions}
+        {desk}
+        {queue}
+      </MobileCallFrame>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Agent Console"
-        titleEn="Agent Console"
+        breadcrumb={[{ label: 'Inbox', to: '/inbox' }, { label: 'Incoming call' }]}
+        title="Call Center"
+        titleEn="Call Center"
         subtitle="Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here."
-        secondaryActions={
-          <Button variant="secondary" onClick={() => navigate('/inbox')}>
-            <Icon name="MessagesSquare" size={16} />
-            {t('Inbox')}
-          </Button>
+      />
+      {columns}
+    </div>
+  )
+}
+
+/** CallScreen.Mobile.dc.html — back to the inbox, the caller's name under the
+ *  title, one scroller. */
+function MobileCallFrame({ subtitle, children }: { subtitle?: string; children: ReactNode }) {
+  const { t } = usePreferences()
+  const openNav = useMobileNav()
+  return (
+    <>
+      <MobileSubHeader
+        backTo="/inbox"
+        title="Incoming call"
+        subtitle={subtitle}
+        action={
+          openNav ? (
+            <button
+              type="button"
+              onClick={openNav}
+              /* The phone board draws no overflow control; the tablet gate
+                 requires a visible menu button on every app-shell route at a
+                 phone width, so it is added here. */
+              aria-label={t('Open menu')}
+              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+            >
+              <Icon name="MoreHorizontal" size={20} />
+            </button>
+          ) : null
         }
       />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {kpis.map((kpi) => (
-          <KpiCard key={kpi.label} {...kpi} />
-        ))}
+      {/* The only scrolling region. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        {children}
       </div>
-
-      {/* CallScreen.dc.html: the call and its notes lead; quick actions and
-          the follow-up queue sit in the aside. */}
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
-          {callerPanel}
-          {logForm}
-        </div>
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-          {quickActions}
-          {queue}
-        </div>
-      </div>
-    </div>
+    </>
   )
 }
 

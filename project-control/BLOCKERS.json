@@ -1,7 +1,15 @@
 {
-  "generatedAt": "2026-11-07",
-  "open": 3,
+  "generatedAt": "2026-11-12",
+  "open": 5,
   "blockers": [
+    {
+      "id": "BLK-004",
+      "severity": "CRITICAL",
+      "title": "5 rendered capabilities are mock-only",
+      "detail": "They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.",
+      "owner": "05",
+      "wave": "W2"
+    },
     {
       "id": "BLK-013",
       "severity": "HIGH",
@@ -38,6 +46,14 @@
       ]
     },
     {
+      "id": "BLK-012",
+      "severity": "HIGH",
+      "title": "3 rendering capabilities are visited but assert nothing",
+      "detail": "The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test.",
+      "owner": "07",
+      "wave": "W2"
+    },
+    {
       "id": "BLK-006",
       "severity": "HIGH",
       "title": "1 built screens owe their designed mobile layout",
@@ -48,8 +64,8 @@
     {
       "id": "BLK-010",
       "severity": "MEDIUM",
-      "title": "6 screen files are unreachable from any route",
-      "detail": "src/screens/dashboard/OperationalDashboard.tsx, src/screens/finance/bank-recon-parts.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx",
+      "title": "5 screen files are unreachable from any route",
+      "detail": "src/screens/dashboard/OperationalDashboard.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx",
       "owner": "02",
       "wave": "W0"
     }

@@ -12,11 +12,11 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 12 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -88,8 +88,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 16 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 54 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 17 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 55 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 24 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 8 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
@@ -205,6 +205,8 @@ stateDiagram-v2
 | D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
 | D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
+| D-FleetInvoice | `/fleet-invoice` | app | yes | yes | yes | yes | verified | yes |
+| D-Daily-Close | `/daily-close` | app | **mock** | yes | yes | yes | verified | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
@@ -212,7 +214,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 10 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 12 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

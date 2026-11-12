@@ -12,11 +12,11 @@
 
 # Domain — Public website and acquisition
 
-**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 40 screens, 2 API endpoints and 0 entities, gated by the `website` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 43 screens, 2 API endpoints and 0 entities, gated by the `website` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -91,10 +91,13 @@ _No lifecycle in the contract belongs to this domain._
 | D-PublicPortal.Support | `/public-portal/support` | public | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.TechnicianPortal | `/public-portal/technician-portal` | public | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.Workshop | `/public-portal/workshop` | public | **mock** | — | — | — | verified | yes |
+| D-EstimateApproval | `/estimate-approval` | public | yes | yes | yes | yes | verified | yes |
+| D-WaitingRoomBoard | `/waiting-room` | public | yes | yes | yes | yes | verified | yes |
+| D-SharedVehicleHistory | `/shared-vehicle-history` | public | **mock** | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **39 of 40 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **40 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **39 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

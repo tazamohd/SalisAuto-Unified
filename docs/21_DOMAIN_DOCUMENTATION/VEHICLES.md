@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -178,8 +178,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 17 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 24 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 20 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 27 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 2 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 5 |
@@ -294,6 +294,7 @@ stateDiagram-v2
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| D-FleetPlan | `/fleet-plan` | app | yes | yes | yes | yes | verified | yes |
 | F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
 | F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
 | F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
@@ -311,7 +312,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **5 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **5 of 19 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **64 of 135 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

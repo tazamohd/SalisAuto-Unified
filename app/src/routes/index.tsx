@@ -160,7 +160,7 @@ const APP_SCREENS: Record<string, ComponentType> = {
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
   Payments: lazyNamed(() => import('@/screens/finance/Payments'), 'Payments'),
   Inventory: lazyNamed(() => import('@/screens/feature/Inventory'), 'Inventory'),
-  Customers: lazyNamed(() => import('@/screens/registry/Registries'), 'Customers'),
+  Customers: lazyNamed(() => import('@/screens/registry/Customers'), 'Customers'),
   Vehicles: lazyNamed(() => import('@/screens/registry/Registries'), 'Vehicles'),
   Estimates: lazyNamed(() => import('@/screens/registry/Registries'), 'Estimates'),
   Technicians: lazyNamed(() => import('@/screens/registry/Registries'), 'Technicians'),
@@ -313,12 +313,16 @@ export const SCREEN_ENTRIES = composeScreens({
     'Blocked-Work',
     'Reception-Queue',
     'Floor-Board',
+    'BookAppointment',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
     'VehicleDetail',
     'CustomerFeedback',
     'FleetContract',
+    'FleetPlan',
+    'FleetInvoice',
+    'NewCustomer',
     'LeadDetail',
     'CRMCalendar',
     'Customers-List',
@@ -396,11 +400,14 @@ export const SCREEN_ENTRIES = composeScreens({
     'Quote-New',
     'Daily-Close',
     'Report-Export',
+    'Accounting-Dashboard',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',
     // ── Workshop Flow · fleet & insurance ──
     'Claim-Settlement',
+    'ClaimDetail',
+    'ClaimSubmit',
   ]),
   // ── MM-01: the driver master record ──
   drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
@@ -656,6 +663,8 @@ export const SCREEN_ENTRIES = composeScreens({
 const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
+  /* BookAppointment.dc.html: the booking form as a page of its own. */
+  { name: 'BookAppointment', path: '/book-appointment' },
   { name: 'Floor-Board', path: '/floor-board' },
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */
@@ -669,7 +678,21 @@ const FLOOR_ROUTES = [
 // ── Workshop Flow · fleet & insurance ──
 /** Staff screens with no design or feature-map entry of their own, routed like
  *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
-const FLEET_INSURANCE_ROUTES = [{ name: 'Claim-Settlement', path: '/claims/settlements' }] as const
+const FLEET_INSURANCE_ROUTES = [
+  { name: 'Claim-Settlement', path: '/claims/settlements' },
+  /* The claim's own page (`?id=`) and the new-claim form, carved out of the
+   * drawer and modal of `/insurance-claims` (PLAN.md §2, class B′). */
+  { name: 'ClaimDetail', path: '/claims/detail' },
+  { name: 'ClaimSubmit', path: '/claims/new' },
+  /* The fleet account's two pages (FleetPlan, FleetInvoice boards), both
+   * keyed by `?id=` like `/fleet-contract`. */
+  { name: 'FleetPlan', path: '/fleet-plan' },
+  { name: 'FleetInvoice', path: '/fleet-invoice' },
+  /* The new customer & vehicle page (NewCustomer board), carved out of the
+   * customer and vehicle modals `Customers` opens (PLAN.md §2, class B′). A
+   * `crm` screen like the two fleet pages above, routed the same way. */
+  { name: 'NewCustomer', path: '/customers/new' },
+] as const
 
 // ── Workshop Flow · finance ──
 /** Finance screens with no feature-map entry of their own, routed like
@@ -681,6 +704,7 @@ const FINANCE_ROUTES = [
   { name: 'Quote-New', path: '/quotes/new' },
   { name: 'Daily-Close', path: '/daily-close' },
   { name: 'Report-Export', path: '/report-export' },
+  { name: 'Accounting-Dashboard', path: '/accounting' },
 ] as const
 // ── end Workshop Flow · finance ──
 

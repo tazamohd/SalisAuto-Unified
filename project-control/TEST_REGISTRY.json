@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 745,
-    "cases": 7807,
+    "suites": 778,
+    "cases": 8048,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 21,
-      "E2E": 490,
-      "FINANCIAL_INTEGRITY": 469,
+      "E2E": 616,
+      "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5792,
+      "UNIT_OR_API": 5885,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -2013,6 +2013,83 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-APPOINTMENTSCALENDAR-SPEC-TS",
+      "file": "app/e2e/quadrants/AppointmentsCalendar.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "AppointmentsCalendar — desktop",
+        "AppointmentsCalendar — mobile"
+      ],
+      "cases": [
+        "AppointmentsCalendar — desktop",
+        "renders the board’s trail, toolbar, grid and panel",
+        "opens a booking in the panel when its block is pressed",
+        "fits 1280 with nothing spilling sideways",
+        "AppointmentsCalendar — mobile",
+        "owns its chrome: navy header, day strip, one scroller, action bar",
+        "draws the five-day strip and the booking action",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        },
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        },
+        {
+          "method": null,
+          "path": "/reception-queue",
+          "norm": "reception-queue"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-ARRIVALS-SPEC-TS",
+      "file": "app/e2e/quadrants/Arrivals.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Arrivals — desktop",
+        "Arrivals — mobile"
+      ],
+      "cases": [
+        "Arrivals — desktop",
+        "renders the board’s trail and title, and no invented arrivals",
+        "fits 1280 with nothing spilling sideways",
+        "Arrivals — mobile",
+        "owns its chrome: sub-header, one scroller",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/reception-queue",
+          "norm": "reception-queue"
+        },
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-BANKRECON-SPEC-TS",
       "file": "app/e2e/quadrants/BankRecon.spec.ts",
       "kind": "E2E",
@@ -2041,6 +2118,68 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-BOOKAPPOINTMENT-SPEC-TS",
+      "file": "app/e2e/quadrants/BookAppointment.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "BookAppointment — desktop",
+        "BookAppointment — mobile"
+      ],
+      "cases": [
+        "BookAppointment — desktop",
+        "renders the board’s trail, three sections and the summary",
+        "picks a time on the grid",
+        "fits 1280 with nothing spilling sideways",
+        "BookAppointment — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "keeps the confirm in the action bar, inside the form",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CALLSCREEN-SPEC-TS",
+      "file": "app/e2e/quadrants/CallScreen.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "CallScreen — desktop",
+        "CallScreen — mobile"
+      ],
+      "cases": [
+        "CallScreen — desktop",
+        "renders the board’s trail, the caller card and the call notes",
+        "fits 1280 with nothing spilling sideways",
+        "CallScreen — mobile",
+        "owns its chrome: sub-header, one scroller",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
+        }
+      ],
+      "touchesRoles": [
+        "callcenter"
       ]
     },
     {
@@ -2101,6 +2240,382 @@
           "method": null,
           "path": "/workshop-check-in",
           "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CLAIMDETAIL-SPEC-TS",
+      "file": "app/e2e/quadrants/ClaimDetail.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "ClaimDetail — desktop",
+        "ClaimDetail — phone"
+      ],
+      "cases": [
+        "ClaimDetail — desktop",
+        "renders the breadcrumb, the title and the not-connected panel",
+        "ClaimDetail — phone",
+        "owns its chrome: sub-header with back, a menu opener, one scroller"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/claims/detail",
+          "norm": "claims/detail"
+        },
+        {
+          "method": null,
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CLAIMS-SPEC-TS",
+      "file": "app/e2e/quadrants/Claims.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Claims — desktop",
+        "Claims — phone"
+      ],
+      "cases": [
+        "Claims — desktop",
+        "renders the breadcrumb, the title and the not-connected panel",
+        "Claims — phone",
+        "owns its chrome: sub-header with back, a menu opener, one scroller"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        },
+        {
+          "method": null,
+          "path": "/claims/settlements",
+          "norm": "claims/settlements"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CLAIMSETTLEMENT-SPEC-TS",
+      "file": "app/e2e/quadrants/ClaimSettlement.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "ClaimSettlement — desktop",
+        "ClaimSettlement — phone"
+      ],
+      "cases": [
+        "ClaimSettlement — desktop",
+        "renders the breadcrumb, the title and the not-connected panel",
+        "ClaimSettlement — phone",
+        "owns its chrome: sub-header with back, a menu opener, one scroller"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/claims/settlements",
+          "norm": "claims/settlements"
+        },
+        {
+          "method": null,
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CLAIMSUBMIT-SPEC-TS",
+      "file": "app/e2e/quadrants/ClaimSubmit.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "ClaimSubmit — desktop",
+        "ClaimSubmit — phone"
+      ],
+      "cases": [
+        "ClaimSubmit — desktop",
+        "renders the breadcrumb, the title and the not-connected panel",
+        "ClaimSubmit — phone",
+        "owns its chrome: sub-header with back, a menu opener, one scroller"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/claims/new",
+          "norm": "claims/new"
+        },
+        {
+          "method": null,
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERBOOKING-SPEC-TS",
+      "file": "app/e2e/quadrants/CustomerBooking.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "CustomerBooking — ${label}"
+      ],
+      "cases": [
+        "CustomerBooking — ${label}",
+        "vehicle, service, day and slot pickers, and the confirm"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERESTIMATE-SPEC-TS",
+      "file": "app/e2e/quadrants/CustomerEstimate.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "CustomerEstimate — phone",
+        "CustomerEstimate — wide viewport"
+      ],
+      "cases": [
+        "CustomerEstimate — phone",
+        "the board’s title bar: back to tracking and one heading",
+        "with no API, nothing is priced and nothing can be approved",
+        "CustomerEstimate — wide viewport",
+        "the phone column centres rather than stretching"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERHOME-SPEC-TS",
+      "file": "app/e2e/quadrants/CustomerHome.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "CustomerHome — phone",
+        "CustomerHome — wide viewport"
+      ],
+      "cases": [
+        "CustomerHome — phone",
+        "greeting, stage rail, three shortcuts and the four-tab bar",
+        "CustomerHome — wide viewport",
+        "the phone frame centres rather than stretching"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/home",
+          "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/garage",
+          "norm": "customer-app/garage"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERJOB-SPEC-TS",
+      "file": "app/e2e/quadrants/CustomerJob.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "CustomerJob — phone",
+        "CustomerJob — wide viewport"
+      ],
+      "cases": [
+        "CustomerJob — phone",
+        "title row with back, the car, the stage timeline",
+        "CustomerJob — wide viewport",
+        "the phone frame centres rather than stretching"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/home",
+          "norm": "customer-app/home"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERPAY-SPEC-TS",
+      "file": "app/e2e/quadrants/CustomerPay.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "CustomerPay — phone",
+        "CustomerPay — wide viewport"
+      ],
+      "cases": [
+        "CustomerPay — phone",
+        "title row with back, and Invoices is the current tab",
+        "CustomerPay — wide viewport",
+        "the phone frame centres rather than stretching"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/home",
+          "norm": "customer-app/home"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERPROFILE-SPEC-TS",
+      "file": "app/e2e/quadrants/CustomerProfile.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "CustomerProfile — desktop",
+        "CustomerProfile — mobile"
+      ],
+      "cases": [
+        "CustomerProfile — desktop",
+        "renders the board’s breadcrumb, identity, figures and tabs",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "CustomerProfile — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
+      "file": "app/e2e/quadrants/Customers.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Customers — desktop",
+        "Customers — mobile"
+      ],
+      "cases": [
+        "Customers — desktop",
+        "renders the board’s breadcrumb, figures, filter and table",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Customers — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
         }
       ],
       "touchesRoles": [
@@ -2205,6 +2720,109 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-FLEETACCOUNT-SPEC-TS",
+      "file": "app/e2e/quadrants/FleetAccount.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FleetAccount — desktop",
+        "FleetAccount — mobile"
+      ],
+      "cases": [
+        "FleetAccount — desktop",
+        "renders the board’s breadcrumb, title and sections",
+        "draws none of the board’s fixture figures",
+        "fits 1280 with nothing spilling sideways",
+        "FleetAccount — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-contract",
+          "norm": "fleet-contract"
+        },
+        {
+          "method": null,
+          "path": "/fleet-plan",
+          "norm": "fleet-plan"
+        },
+        {
+          "method": null,
+          "path": "/fleet-invoice",
+          "norm": "fleet-invoice"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-FLEETINVOICE-SPEC-TS",
+      "file": "app/e2e/quadrants/FleetInvoice.spec.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "browser",
+      "describes": [
+        "FleetInvoice — desktop",
+        "FleetInvoice — mobile"
+      ],
+      "cases": [
+        "FleetInvoice — desktop",
+        "renders the board’s breadcrumb, title and sections",
+        "draws none of the board’s fixture figures",
+        "fits 1280 with nothing spilling sideways",
+        "FleetInvoice — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-invoice",
+          "norm": "fleet-invoice"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-FLEETPLAN-SPEC-TS",
+      "file": "app/e2e/quadrants/FleetPlan.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FleetPlan — desktop",
+        "FleetPlan — mobile"
+      ],
+      "cases": [
+        "FleetPlan — desktop",
+        "renders the board’s breadcrumb, title and sections",
+        "draws none of the board’s fixture figures",
+        "fits 1280 with nothing spilling sideways",
+        "FleetPlan — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-plan",
+          "norm": "fleet-plan"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -2369,6 +2987,44 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
+      "file": "app/e2e/quadrants/NewCustomer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "NewCustomer — desktop",
+        "NewCustomer — mobile"
+      ],
+      "cases": [
+        "NewCustomer — desktop",
+        "renders the board’s trail, heading and two numbered sections",
+        "finds the customer who already has the mobile",
+        "decodes a VIN offline and shows what it read",
+        "fits 1280 with nothing spilling sideways",
+        "NewCustomer — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "keeps the save in view, below the scroller",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
       ]
     },
     {
@@ -2621,6 +3277,94 @@
           "method": null,
           "path": "/staff-directory",
           "norm": "staff-directory"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-VEHICLEPROFILE-SPEC-TS",
+      "file": "app/e2e/quadrants/VehicleProfile.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "VehicleProfile — desktop",
+        "VehicleProfile — mobile"
+      ],
+      "cases": [
+        "VehicleProfile — desktop",
+        "renders the board’s breadcrumb, identity card and the two columns",
+        "opens a history row to the link to its job card",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "VehicleProfile — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-VEHICLES-SPEC-TS",
+      "file": "app/e2e/quadrants/Vehicles.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Vehicles — desktop",
+        "Vehicles — mobile"
+      ],
+      "cases": [
+        "Vehicles — desktop",
+        "renders the board’s breadcrumb, title, figures, chips and table",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Vehicles — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
         }
       ],
       "touchesRoles": [
@@ -4003,6 +4747,75 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-BANK-RECON-MATCH-TEST-TSX",
+      "file": "app/tests/bank-recon-match.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "suggestionsFor",
+        "BankReconciliation — finance-flow desktop"
+      ],
+      "cases": [
+        "offers a receipt of exactly the same halalas for money in",
+        "offers nothing for money out, a matched line, or a receipt already taken",
+        "collects the receipts lines are already matched to",
+        "shows the counts, not a sum, and puts the rail on Match while a line is open",
+        "marks the open line suggested and pre-selects the same-amount receipt",
+        "sends no receipt when the reader chooses \"no receipt\"",
+        "shows a matched line as matched, with no reconcile action",
+        "keeps the workshop-flow phone composition below the breakpoint"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-CLAIM-DETAIL-TEST-TSX",
+      "file": "app/tests/claim-detail.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the claim page",
+        "the claim lifecycle",
+        "NS7 case-layer actions"
+      ],
+      "cases": [
+        "heads the page with the claim number, the holder and the insurer from its policy",
+        "opens by claim number as well as by id",
+        "says the claim was not found rather than showing another one",
+        "treats a missing id as not found, never as the first claim",
+        "shows the stored customer contribution, and derives no VAT split",
+        "shows the server’s case answers when the detail opens",
+        "approves a claim for an amount not exceeding the claimed figure",
+        "refuses an approved amount above the claim without calling the server",
+        "requires a reason to reject, then posts it",
+        "pays an approved claim",
+        "maps a segregation-of-duties refusal to the server’s own words",
+        "authorizes a repair on an approved claim with the ceiling in halalas",
+        "does not show the authorize form on a submitted claim",
+        "requests a supplement on an open claim with the amount in halalas",
+        "responds to a pending supplement as the insurer"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/claims/detail",
+          "norm": "claims/detail"
+        },
+        {
+          "method": null,
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-CLAIM-SETTLEMENT-TEST-TSX",
       "file": "app/tests/claim-settlement.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4024,6 +4837,49 @@
       "touchesRoles": [
         "accountant",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-CLAIM-SUBMIT-TEST-TSX",
+      "file": "app/tests/claim-submit.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "filing a claim",
+        "the Najm report number (G-09)",
+        "the insurer boundary"
+      ],
+      "cases": [
+        "shows an empty state, not a form, when no policy is on record",
+        "submits against a chosen policy with the claimed amount in halalas",
+        "links a recorded incident and carries its NS7 case fields into the submit",
+        "refuses a number that is not two letters and eight digits, and says why",
+        "sends a typed number as a Najm report reference, upper-cased, and calls nothing else",
+        "records the claim and says plainly that nothing was sent to the insurer",
+        "keeps the primary off until the form is complete, and names what is missing",
+        "refuses a role without the insurance create grant, naming the reason"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/claims/new",
+          "norm": "claims/new"
+        },
+        {
+          "method": null,
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        },
+        {
+          "method": null,
+          "path": "/claims/detail",
+          "norm": "claims/detail"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor"
       ]
     },
     {
@@ -4406,6 +5262,31 @@
       "touchesRoles": [
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PORT-TEST-TSX",
+      "file": "app/tests/component/appointments-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "calendar day maths",
+        "booking page slots",
+        "arrivals list order"
+      ],
+      "cases": [
+        "reads a bare scheduled date as that local day, not the UTC one",
+        "falls back to the grid day for a fixture row with no date",
+        "keys a booking by its id, or by customer and start when it has none",
+        "labels the time range from the start and the duration",
+        "offers the half-hour grid from 07:00 to 21:00",
+        "marks a slot taken when the booking asked for would overlap",
+        "leaves the slots either side free",
+        "writes a day as the contract’s local YYYY-MM-DD",
+        "puts a booked arrival at its booking time, a walk-in at its arrival, and an expected booking at its time"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-BACKUP-TEST-TSX",
@@ -4984,23 +5865,29 @@
         "VehicleDetail"
       ],
       "cases": [
-        "renders the profile, the stats and both related panels the design draws",
+        "renders the profile, the four figures, the tabs and the vehicles the board draws",
+        "lists real job cards and invoices as activity, never notes made from them",
+        "switches to the invoices and bookings tabs",
+        "says so when a tab has nothing in it",
         "falls back to a query by name, as the registry links do",
         "says so when the link names nobody",
         "offers a retry when the load fails",
-        "shows the phone design at 390 — three different stats, one panel",
+        "shows the phone design at 390 — its own header, figures, vehicles and the job-card bar",
         "redacts contact details for a technician rather than blanking them",
-        "deletes from the detail page after a confirmation that names the record",
+        "deletes from the profile after a confirmation that names the record",
         "opens the edit modal on the record",
         "translates its chrome and leaves the record own words alone",
         "leads with the make on desktop and carries the plate and VIN beneath",
-        "leads with the plate on a phone, and drops the estimates panel",
+        "opens a history row to the card’s approved work, its billed total and a link to the card",
+        "shows deferred work still open for this car, and nothing for another car or a closed one",
+        "draws no deferred-work card when nothing is deferred",
+        "shows the phone board at 390 — the make over plate and owner, the VIN card and the job-card bar",
         "accepts the plate as the reference, as the registry links do",
         "says so when the link names no vehicle",
         "shows an empty related panel with copy rather than a blank card",
         "gives an accountant a read-only vehicle"
       ],
-      "caseCount": 15,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -5009,8 +5896,33 @@
         },
         {
           "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
           "path": "/vehicle-detail",
           "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -5319,6 +6231,59 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-WORKSHOP-FLOW-TEST-TSX",
+      "file": "app/tests/component/customer-app-workshop-flow.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerHome",
+        "CustomerJob (service tracking)"
+      ],
+      "cases": [
+        "greets the customer, shows the stage rail with exactly one current step, and three real shortcuts",
+        "shows the approval card only when the server says an estimate is waiting, and opens the minted link",
+        "fixture build (no API): no approval card is drawn",
+        "pins \"Review and approve\" when this job has an estimate waiting",
+        "does not offer another job’s approval on this job"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/home",
+          "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/garage",
+          "norm": "customer-app/garage"
+        },
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-DEMO-TEST-TSX",
       "file": "app/tests/component/customer-approval-demo.test.tsx",
       "kind": "UNIT_OR_API",
@@ -5468,10 +6433,12 @@
         "ready for pickup: says plainly that the code waits for payment, and shows no code",
         "invoice: shows the total, paid and balance exactly as the server sent them",
         "pay online: shows the server refusal and does not pretend to take a payment",
+        "pay at the counter: says where to pay and asks the server for nothing",
+        "offers all four methods of the Pay board, and only the counter without the online refusal",
         "a settled invoice has no pay button",
         "fixture build (no API): renders nothing rather than a substitute"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -5481,6 +6448,53 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMERS-PORT-TEST-TSX",
+      "file": "app/tests/component/customers-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Customers — type filter and figures",
+        "Customers — row actions",
+        "Customers — Import",
+        "Customers — phone"
+      ],
+      "cases": [
+        "narrows by type on the server and counts each type from the server total",
+        "marks a figure capped by the server count ceiling as a lower bound",
+        "dials the stored number and opens the profile by id",
+        "drops Call where contact details are redacted for the role",
+        "owns its chrome: sub-header back to the dashboard, cards, and the new customer in the action bar"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/data-import-export",
+          "norm": "data-import-export"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "manager"
       ]
     },
     {
@@ -5587,6 +6601,7 @@
         "leaves rows out of the tab order when there is nothing to open",
         "never nests a real button inside a row carrying an interactive role",
         "replaces the table with the designed card list below 860px",
+        "keeps the footer when no row matches, as the desktop table does",
         "keeps the table when the screen gave no card design",
         "makes each card tappable when rows open something",
         "shows the same empty and loading states as the table",
@@ -5599,7 +6614,7 @@
         "shows the navy bar with the count once a row is ticked, and Clear empties it",
         "offers Clear filters on the designed empty row"
       ],
-      "caseCount": 21,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -5869,6 +6884,55 @@
       "touchesRoles": [
         "technician",
         "manager",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FLEET-ACCOUNT-PAGES-TEST-TSX",
+      "file": "app/tests/component/fleet-account-pages.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "monthWindow",
+        "FleetAccount (FleetContract)",
+        "FleetInvoice",
+        "FleetPlan"
+      ],
+      "cases": [
+        "turns a month into its first and last day, short months included",
+        "links its two pages by the fleet id",
+        "shows the server’s balance and cost per km for this fleet, read with its id",
+        "tells a role without the four grants why there is no spending, and never asks",
+        "reads the picked month for this fleet and shows the server’s totals, not a sum of its rows",
+        "offers no consolidated issue it cannot make",
+        "says so when nothing was invoiced in the month",
+        "shows a failure with a retry, not an empty month",
+        "refuses a role that cannot read the report without calling it",
+        "says which fleet is missing when the link names none",
+        "frames bulk maintenance under the fleet, with the way back to its account",
+        "ends on the confirmation only when every vehicle was booked",
+        "keeps the form and lists the refusal when one vehicle could not be booked"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-contract",
+          "norm": "fleet-contract"
+        },
+        {
+          "method": null,
+          "path": "/fleet-plan",
+          "norm": "fleet-plan"
+        },
+        {
+          "method": null,
+          "path": "/fleet-invoice",
+          "norm": "fleet-invoice"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
         "advisor"
       ]
     },
@@ -6365,12 +7429,13 @@
         "Capital reports an unbalanced balance sheet as unbalanced",
         "the Profit and Loss Account calls a loss a loss",
         "Partners’ Current Account says the chart has no per-partner accounts",
+        "Partners’ Current Account search narrows the lines, never the server totals",
         "Cash Flow states the method, reconciles, and invents no activity split",
         "shows each budget with its derived actual and variance, and the server totals",
         "offers the accountant Submit on a draft, and sends the transition to the server",
         "offers approval only to a role holding accounting:a"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -8024,6 +9089,71 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
+      "file": "app/tests/component/vehicles-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Vehicles board — live signals"
+      ],
+      "cases": [
+        "shows the due reminder as next service and tags the row",
+        "tags only the vehicle whose paper ends inside 30 days",
+        "fills the figures from the server’s counts, not the page"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VENDOR-BILL-VIEW-TEST-TSX",
+      "file": "app/tests/component/vendor-bill-view.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VendorBillView",
+        "railCurrent",
+        "SupplierForm"
+      ],
+      "cases": [
+        "draws the match from the order lines, marks the shortfall and allows Post within the received value",
+        "disables Post when the net exceeds the received value not yet billed",
+        "opens the post dialog from the form and posts through the API",
+        "says the order lines live on the server on the fixture build, inventing none",
+        "shows a not-found state for an unknown bill",
+        "puts posted and partially paid bills on Posted, and only a paid bill on Paid",
+        "marks Posted as the current step on a posted bill",
+        "opens from ?supplier= and saves an edit through the collection",
+        "is read-only for a role without procurement edit",
+        "keeps unsaved edits: the status action is disabled while the form is dirty"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/suppliers",
+          "norm": "suppliers"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-VIDEO-ESTIMATES-TEST-TSX",
       "file": "app/tests/component/video-estimates.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8633,25 +9763,44 @@
       "surface": "app",
       "describes": [
         "AppointmentCalendar",
+        "BookAppointment",
         "TechnicianSchedule"
       ],
       "cases": [
-        "renders the calendar with a day/week toggle",
+        "renders the schedule with its day/week and bay/technician toggles",
         "places real appointments on the grid",
-        "gates New Appointment on the create grant",
-        "opens a booking form and creates an appointment",
-        "refuses to book without a time, a service or a vehicle",
-        "opens a booking from the grid for editing, with Open Job Card held back off-line",
+        "groups the day by technician when asked",
+        "gates the booking link on the create grant",
+        "links Book to the booking page",
+        "shows a picked booking in the panel, and opens it for editing with Open Job Card held back off-line",
         "keeps a booking’s own time when it is not on the half-hour grid",
+        "books an appointment from the day strip and the time grid, and confirms it",
+        "refuses to book without a time, a service or a vehicle, and says what is missing",
+        "tells a role without the create grant that it cannot book",
         "lists technicians with a utilization bar",
         "groups a technician's appointments under them"
       ],
-      "caseCount": 9,
+      "caseCount": 12,
       "touches": [
+        {
+          "method": null,
+          "path": "/reception-queue",
+          "norm": "reception-queue"
+        },
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        },
         {
           "method": null,
           "path": "/appointments/:id/job-card",
           "norm": "appointments/*/job-card"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
         }
       ],
       "touchesRoles": [
@@ -8778,6 +9927,64 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
+      "file": "app/tests/finance-accounting-dashboard.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "AccountingMenu",
+        "AccountingDashboard",
+        "AccountingDashboard — bank card with nothing imported"
+      ],
+      "cases": [
+        "links each section to the screen that owns it and marks the active one",
+        "drops the sections the role cannot open, as the sidebar does",
+        "reads in Arabic, its accessible name included",
+        "shows one card per journal with the server figures",
+        "draws the month-close rail with the flow map stage names and no step marked done",
+        "keeps a failed journal to its own card",
+        "shows only the journals the role can open",
+        "says no statement lines are imported instead of showing zero to reconcile"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting",
+          "norm": "accounting"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/bank-reconciliation",
+          "norm": "bank-reconciliation"
+        },
+        {
+          "method": null,
+          "path": "/partners-current-account",
+          "norm": "partners-current-account"
+        },
+        {
+          "method": null,
+          "path": "/chart-of-accounts",
+          "norm": "chart-of-accounts"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-CONFIG-PERMISSIONS-TEST-TSX",
       "file": "app/tests/finance-config-permissions.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -8812,9 +10019,13 @@
         "closes with the count and the reason, under an Idempotency-Key",
         "offers no close action on a closed day",
         "is read-only for a role that cannot approve payments",
+        "puts the session rail at the stage the record is in",
+        "marks the close done on a closed day and says the deposit is not recorded",
+        "fills the counted cash from the denomination count",
+        "will not close on an invalid recount, even after a valid one filled the total",
         "says why when the day cannot be read, and retries"
       ],
-      "caseCount": 6,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "manager",
@@ -9637,10 +10848,16 @@
         "names the claims collection instead of inventing a claim",
         "names the policies collection on the Policies tab",
         "names the loan-contracts collection on the Loans tab",
-        "states its provenance — a feature-map spec without a pixel design"
+        "draws the Claims board chrome: breadcrumb, title and the settlements shortcut"
       ],
       "caseCount": 4,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/claims/settlements",
+          "norm": "claims/settlements"
+        }
+      ],
       "touchesRoles": [
         "accountant"
       ]
@@ -9652,35 +10869,30 @@
       "surface": "app",
       "describes": [
         "the claims list",
-        "the claim lifecycle",
-        "NS7 case-layer actions",
-        "filing a claim",
         "the role gate is UX, honestly surfaced",
         "NS7 incident and provider browse tabs"
       ],
       "cases": [
-        "lists the claim with its number, policy, vehicle and claimed amount",
-        "filters the list by status",
-        "shows the server’s case answers when the detail opens",
-        "approves a claim for an amount not exceeding the claimed figure",
-        "refuses an approved amount above the claim without calling the server",
-        "requires a reason to reject, then posts it",
-        "pays an approved claim",
-        "maps a segregation-of-duties refusal to the server’s own words",
-        "authorizes a repair on an approved claim with the ceiling in halalas",
-        "does not show the authorize form on a submitted claim",
-        "requests a supplement on an open claim with the amount in halalas",
-        "responds to a pending supplement as the insurer",
-        "submits against a chosen policy with the claimed amount in halalas",
-        "links a recorded incident and carries its NS7 case fields into the submit",
+        "lists the claim with its number, holder, insurer, vehicle and value",
+        "links each claim to its own page",
+        "counts the open claims and their value on the first tile",
+        "filters the list by stage from the stage rail",
+        "hides paid claims under Open and shows them under All",
+        "opens the new-claim screen for a role that may file",
         "disables filing for a role without the accounting create grant",
         "shows policies as read-only context in the Policies tab",
         "lists incidents with their number, type and fault on the Incidents tab",
         "records an incident through the collection seam with the typed fields",
         "lists providers with delivery mode separate from readiness"
       ],
-      "caseCount": 19,
-      "touches": [],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/claims/detail",
+          "norm": "claims/detail"
+        }
+      ],
       "touchesRoles": [
         "accountant",
         "advisor"
@@ -10161,6 +11373,43 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
+      "file": "app/tests/new-customer.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "mobile numbers",
+        "NewCustomer"
+      ],
+      "cases": [
+        "reads the national number however it was typed",
+        "stores a number in the spacing the registry uses",
+        "flags a customer who already has the mobile and adds the vehicle to them",
+        "creates the customer, then the vehicle owned by it",
+        "keeps the customer when the vehicle is refused, and retries the vehicle alone",
+        "decodes the VIN offline: the maker fills an empty make, no model is invented",
+        "refuses a VIN whose mandatory check digit is wrong",
+        "tells a role that cannot create customers instead of offering the form"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-PART-WARRANTY-HISTORY-TEST-TSX",
@@ -10699,13 +11948,15 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "EstimateApproval totals"
+        "EstimateApproval totals",
+        "EstimateApproval decision"
       ],
       "cases": [
         "shows the estimate’s own totals when every line is ticked, with no quote request",
-        "asks the server for the total of a partial selection and shows its answer"
+        "asks the server for the total of a partial selection and shows its answer",
+        "refuses to send until a decision, a signature and a verified code are all there"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -11143,7 +12394,7 @@
         "in Arabic"
       ],
       "cases": [
-        "AppointmentCalendar says nothing is booked and keeps the create button",
+        "AppointmentCalendar says nothing is booked and keeps the booking link",
         "AppointmentCalendar shows the grid, not the empty state, once there is a booking",
         "Calendar replaces \"click a day\" with the empty state",
         "WorkshopCalendar says there is nothing to schedule and drops the static bay board",
@@ -13343,6 +14594,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-USE-WHOLE-COLLECTION-TEST-TSX",
+      "file": "app/tests/use-whole-collection.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "useWholeCollection"
+      ],
+      "cases": [
+        "reads past the capped count until a page comes back short",
+        "stops on the first short page of a small collection",
+        "stops at maxPages so a runaway collection cannot hold the screen open"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-VEHICLE-DRIVER-DOCUMENTS-FIXTURE-TEST-TSX",
       "file": "app/tests/vehicle-driver-documents-fixture.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13500,11 +14768,12 @@
         "FloorBoard (live API)"
       ],
       "cases": [
+        "says the floor is empty instead of drawing six blank columns",
         "asks the server for each stage at the page-size ceiling, not page 1 of everything",
         "counts each column from the server total and says when it holds more than it shows",
         "opens the job card from a board card"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -29917,9 +31186,10 @@
         "a corporate customer’s invoice debits the corporate receivable and its payment credits the same account",
         "insurer and fleet customers post to the corporate receivable too; an individual stays on 1100",
         "honours the partner’s own receivable account on issue and payment",
-        "a vendor’s term sets the bill’s due date and its payable override is credited, then debited by the payment"
+        "a vendor’s term sets the bill’s due date and its payable override is credited, then debited by the payment",
+        "a receipt-accrued bill is paid against the payable the receipt credited, even after the override changed"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": "GET",
@@ -29985,12 +31255,33 @@
           "method": "POST",
           "path": "/accounting/supplier-bills/${billId}/payments",
           "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
         }
       ],
       "touchesRoles": [
         "accountant",
         "owner",
-        "advisor"
+        "advisor",
+        "procurement"
       ]
     },
     {

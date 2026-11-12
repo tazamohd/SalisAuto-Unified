@@ -98,7 +98,7 @@ test.describe('Key routes resolve without error', () => {
     { path: '/dashboard', expect: 'Dashboard' },
     { path: '/job-cards', expect: 'Job Cards' },
     { path: '/customers', expect: 'Customers' },
-    { path: '/vehicles', expect: 'All Vehicles' },
+    { path: '/vehicles', expect: 'Every vehicle registered with the workshop' },
     { path: '/estimates', expect: 'Estimates' },
     { path: '/technicians', expect: 'Technicians' },
     { path: '/appointments', expect: 'Appointments' },

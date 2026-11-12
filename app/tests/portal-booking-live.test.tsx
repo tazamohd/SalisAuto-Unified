@@ -73,7 +73,7 @@ describe('CustomerPortalBooking (live build)', () => {
     })
     await fillAndSubmit()
 
-    expect(await screen.findByText('Booking confirmed')).toBeInTheDocument()
+    expect(await screen.findByText('Booking request sent')).toBeInTheDocument()
     // The panel shows the server's row, not the form's guess.
     expect(screen.getByText('2026-08-12 · 8:00 AM')).toBeInTheDocument()
     expect(screen.getByText(VEHICLES[0].make)).toBeInTheDocument()
@@ -98,6 +98,6 @@ describe('CustomerPortalBooking (live build)', () => {
     await fillAndSubmit()
 
     expect(await screen.findByText('Bay 1 is already booked from 8:00 AM.')).toBeInTheDocument()
-    expect(screen.queryByText('Booking confirmed')).toBeNull()
+    expect(screen.queryByText('Booking request sent')).toBeNull()
   })
 })

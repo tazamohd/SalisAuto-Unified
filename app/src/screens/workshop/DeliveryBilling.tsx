@@ -1,16 +1,18 @@
+/* Design: project/finance-flow/JobBilling.dc.html */
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
 import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
-import { StatusBadge } from '@/components/ui/Badge'
-import { Chip, ChipGroup } from '@/components/ui/Chip'
+import { StatusChip, statusTone, type StatusTone } from '@/components/ui/StatusChip'
 import { useToast } from '@/components/ui/Toast'
+import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { queryKeys } from '@/data/useCollection'
+import { queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
@@ -21,6 +23,8 @@ import {
   registerPayment,
   writeFailureMessage,
 } from '@/screens/finance/api'
+import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
+import { zatcaLabel } from '@/screens/finance/zatca-label'
 import {
   RecordPaymentModal,
   paymentBlockedReason,
@@ -31,14 +35,19 @@ import type { PaymentMethod } from '@/screens/finance/api'
 import { toHalalas } from '@/screens/finance/money'
 import { useFinanceTerms } from '@/lib/finance-terms'
 
-/** The board's payment-method row, as far as the contract holds it.
+/** The board's payment-journal list, as far as the contract holds it.
  *
- *  `Delivery.dc.html` draws four: mada, Apple Pay, cash and bank transfer.
- *  Three are `paymentMethod` values; Apple Pay is not, so it is omitted rather
- *  than filed under a method it is not (recorded in WAVE-0). None of these
- *  takes money online: the desk records money already received at the
- *  terminal or the counter, and the online port (G-16) has no provider. */
-const DESK_METHODS: readonly PaymentMethod[] = ['Mada', 'Cash', 'Bank transfer']
+ *  `JobBilling.dc.html` draws four journals: mada and cards, the branch cash
+ *  box, a bank transfer, and a disabled BNPL row marked phase 2. The first
+ *  three are `paymentMethod` values; BNPL has no provider behind it, so it is
+ *  omitted rather than drawn as an option nobody can pick. None of these takes
+ *  money online: the desk records money already received at the terminal or
+ *  the counter, and the online port (G-16) has no provider. */
+const DESK_METHODS: readonly { value: PaymentMethod; label: string }[] = [
+  { value: 'Mada', label: 'Mada & cards' },
+  { value: 'Cash', label: 'Cash box' },
+  { value: 'Bank transfer', label: 'Bank transfer' },
+]
 
 /** Statuses an issued invoice can still take money in (the contract's list,
  *  the same one the Register Payment route applies). */
@@ -49,13 +58,46 @@ const PAYABLE: ReadonlySet<string> = new Set(INVOICE_PAYABLE_STATUSES)
  *  account (F1-07 D1; the gate pass decides whether the car may leave). */
 type Settle = 'now' | 'partial' | 'account'
 
+/** Statuses that leave nothing to collect on an invoice. */
+const SETTLED = new Set(['paid', 'credited', 'cancelled'])
+
 /** Today as the `YYYY-MM-DD` the due-date field holds. The advisor may change
  *  it; payment terms are the garage's call, so the field is shown, not hidden. */
 function today(): string {
   return new Date().toLocaleDateString('en-CA')
 }
 
-/** The money at the delivery desk (workshop flow, phase 6).
+/** What the delivery desk still has to do about money on this card, read from
+ *  the rows the server sent — the same split the panel below acts on, shared
+ *  so the screen can tell which of its actions is the next step. */
+export function billingState(invoices: readonly InvoiceRow[], estimates: readonly EstimateRow[]) {
+  const invoiced = new Set(invoices.map((row) => row.estimateId).filter(Boolean))
+  const toInvoice = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
+  const drafts = invoices.filter((row) => row.status === 'draft')
+  const payable = invoices.filter((row) => PAYABLE.has(row.status) && (row.balanceHalalas ?? 0) > 0)
+  const settled =
+    invoices.length > 0 && toInvoice.length === 0 && invoices.every((row) => SETTLED.has(row.status))
+  return {
+    toInvoice,
+    drafts,
+    payable,
+    settled,
+    /** Raising or issuing is the next step: the desk's orange action. */
+    invoicing: toInvoice.length > 0 || drafts.length > 0,
+  }
+}
+
+/** The collect-payment heading chip: what the customer still owes, in words. */
+export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusTone; label: string } | null {
+  if (invoices.length === 0) return null
+  if (invoices.every((row) => SETTLED.has(row.status))) return { tone: 'done', label: 'Paid' }
+  if (invoices.some((row) => row.status === 'partial')) return { tone: 'progress', label: 'Partially paid' }
+  if (invoices.some((row) => PAYABLE.has(row.status))) return { tone: 'attention', label: 'Not paid' }
+  return { tone: 'neutral', label: 'Not issued' }
+}
+
+/** The money at the delivery desk (workshop flow, phase 6) — the board's
+ *  «التحصيل · Collect payment» card.
  *
  *  Three steps, each the existing server route and each shown as it lands:
  *
@@ -73,6 +115,16 @@ function today(): string {
  *  account. With `accounting:c` the desk registers the payment through the
  *  F1-07 Register Payment route (`POST /accounting/payments`), which matches
  *  it against the invoice; a cashier without it keeps the counter dialog.
+ *
+ *  While raising or issuing is outstanding, that button is the screen's one
+ *  orange action (the board's «إصدار الفاتورة · Issue invoice»); the screen
+ *  drops the hand-over to secondary for as long (`billingState().invoicing`).
+ *
+ *  The board's «ادفع الآن / على الحساب» switch is drawn as the settle choice
+ *  above. «على الحساب» is offered only for an invoice already on a customer's
+ *  account: putting a card on a fleet's account is an org rule the gate pass
+ *  applies (D-221, F1-07 D1), not a choice the desk records per card, and no
+ *  route takes it.
  *
  *  Nothing here computes a total: every figure is the server's. */
 export function DeliveryBilling({
@@ -108,9 +160,7 @@ export function DeliveryBilling({
   const mayPay = isLive && can('payments', 'c')
   const mayRegister = isLive && can('accounting', 'c')
 
-  const invoiced = new Set(invoices.map((row) => row.estimateId).filter(Boolean))
-  const toInvoice = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
-  const payable = invoices.filter((row) => PAYABLE.has(row.status) && (row.balanceHalalas ?? 0) > 0)
+  const { toInvoice, payable } = billingState(invoices, estimates)
   const refOf = (row: InvoiceRow) => row._id ?? row.id
   const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
   /* Partial pay goes through Register Payment, so it is offered only with
@@ -222,7 +272,7 @@ export function DeliveryBilling({
     : ''
 
   return (
-    <div className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-3">
+    <div className="flex flex-col gap-4">
       {nothing ? (
         <p className="m-0 text-sm text-muted">
           {t('No approved estimate on this job card to invoice yet.')}
@@ -230,13 +280,14 @@ export function DeliveryBilling({
       ) : null}
 
       {toInvoice.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <p className="m-0 text-sm text-muted">
-            {t('Approved estimates not yet invoiced')}: <span dir="ltr">{toInvoice.map((row) => row.id).join(', ')}</span>
+            {t('Approved estimates not yet invoiced')}:{' '}
+            <span dir="ltr" className="font-mono">{toInvoice.map((row) => row.id).join(', ')}</span>
           </p>
           {mayRaise && mayIssue ? (
             <div className="flex flex-wrap items-end gap-2">
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 <label htmlFor="delivery-invoice-due" className="text-sm font-semibold text-heading">
                   {t('Due date')}
                 </label>
@@ -249,9 +300,7 @@ export function DeliveryBilling({
                   className="font-mono"
                 />
               </div>
-              {/* Secondary: the delivery screen's one orange action is the
-                * hand-over itself (MASTER §1.3). */}
-              <Button variant="secondary" onClick={() => void raise()} loading={busy}>
+              <Button onClick={() => void raise()} loading={busy}>
                 <Icon name="Receipt" size={16} />
                 {t('Raise invoice')}
               </Button>
@@ -265,97 +314,129 @@ export function DeliveryBilling({
       ) : null}
 
       {payable.some((row) => settleOf(row) !== 'account') && mayPay ? (
-        <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-          <legend className="mb-2.5 p-0 text-label font-semibold text-heading">{t('Payment method')}</legend>
-          <ChipGroup label={t('Payment method')} className="grid grid-cols-3 gap-2">
-            {DESK_METHODS.map((value) => (
-              <Chip
-                key={value}
-                label={t(value)}
-                selected={method === value}
-                onToggle={() => setMethod(value)}
-                className="min-h-14 rounded-lg text-copy font-semibold"
-              />
-            ))}
-          </ChipGroup>
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-2 p-0 text-sm font-semibold text-heading">{t('Payment journal')}</legend>
+          {DESK_METHODS.map((option) => {
+            const selected = method === option.value
+            return (
+              <label
+                key={option.value}
+                className={cn(
+                  'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-semibold text-heading',
+                  'focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-blue',
+                  selected ? 'border-salis-blue bg-blue-tint' : 'border-border bg-card hover:bg-row-hover',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="delivery-payment-journal"
+                  value={option.value}
+                  checked={selected}
+                  onChange={() => setMethod(option.value)}
+                  className="h-4 w-4 accent-salis-blue"
+                />
+                {t(option.label)}
+              </label>
+            )
+          })}
         </fieldset>
       ) : null}
 
-      {invoices.map((row) => {
-        const blocked = paymentBlockedReason(row as PayableInvoice)
-        const ref = refOf(row)
-        const settle = settleOf(row)
-        const settles = payable.includes(row) && mayPay && !blocked
-        const choices = settleChoices(row)
-        return (
-          <div key={ref} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <MonoId id={row.id} />
-                <StatusBadge value={row.status} label={t(row.status.replace(/_/g, ' '))} />
-              </div>
-              <div className="flex items-center gap-2">
-                {row.balanceHalalas != null && row.status !== 'draft' ? (
-                  <span className="text-sm text-muted">
-                    {t('Balance')} <Money sar={row.balanceHalalas / 100} />
+      {invoices.length > 0 ? (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {invoices.map((row) => {
+            const blocked = paymentBlockedReason(row as PayableInvoice)
+            const ref = refOf(row)
+            const settle = settleOf(row)
+            const settles = payable.includes(row) && mayPay && !blocked
+            const choices = settleChoices(row)
+            return (
+              <li
+                key={ref}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-inset px-3 py-2.5"
+              >
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="flex min-w-0 flex-wrap items-center gap-2">
+                    <MonoId id={row.id} />
+                    <StatusChip tone={statusTone(row.status)}>{t(row.status.replace(/_/g, ' '))}</StatusChip>
                   </span>
+                  {row.balanceHalalas != null && row.status !== 'draft' ? (
+                    <span className="text-sm text-muted">
+                      {t('Amount due')}{' '}
+                      <Money
+                        sar={fromHalalas(row.balanceHalalas)}
+                        className={row.balanceHalalas > 0 ? 'font-semibold text-orange-ink' : 'font-semibold text-heading'}
+                      />
+                    </span>
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-2">
+                  {row.status === 'draft' && mayIssue ? (
+                    <Button size="sm" onClick={() => void issueDraft(row)} disabled={busy}>
+                      <Icon name="Send" size={14} />
+                      {t('Issue invoice')}
+                    </Button>
+                  ) : null}
+                  {settles && settle !== 'account' && mayRegister ? (
+                    <Button size="sm" variant="secondary" onClick={() => void register(row)} disabled={busy}>
+                      <Icon name="CreditCard" size={14} />
+                      {settle === 'partial' ? term('partialPayment') : term('payNow')}
+                    </Button>
+                  ) : null}
+                  {settles && settle !== 'account' && !mayRegister ? (
+                    <Button size="sm" variant="secondary" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
+                      <Icon name="CreditCard" size={14} />
+                      {t('Record payment')}
+                    </Button>
+                  ) : null}
+                </div>
+                {settles && choices.length > 1 ? (
+                  <fieldset className="m-0 flex w-full flex-col gap-2 border-0 p-0">
+                    <legend className="mb-1.5 p-0 text-sm font-semibold text-heading">
+                      {invoices.length > 1 ? `${t('Payment')} · ${row.id}` : t('Payment')}
+                    </legend>
+                    <ChipGroup
+                      label={invoices.length > 1 ? `${t('Payment')} · ${row.id}` : t('Payment')}
+                      className={choices.length === 3 ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}
+                    >
+                      {choices.map((value) => (
+                        <Chip
+                          key={value}
+                          label={term(value === 'now' ? 'payNow' : value === 'partial' ? 'partialPayment' : 'onAccount')}
+                          selected={settle === value}
+                          onToggle={() => setSettleBy((prev) => ({ ...prev, [ref]: value }))}
+                          className="min-h-11 rounded-lg text-sm font-semibold"
+                        />
+                      ))}
+                    </ChipGroup>
+                    {settle === 'partial' ? (
+                      <div className="flex flex-col gap-1">
+                        <label htmlFor={`delivery-partial-amount-${ref}`} className="text-sm font-semibold text-heading">
+                          {term('partialPayment')}
+                        </label>
+                        <Input
+                          id={`delivery-partial-amount-${ref}`}
+                          inputMode="decimal"
+                          value={partialBy[ref] ?? ''}
+                          onChange={(e) => setPartialBy((prev) => ({ ...prev, [ref]: e.target.value }))}
+                          inputSize="sm"
+                          dir="ltr"
+                        />
+                      </div>
+                    ) : null}
+                  </fieldset>
                 ) : null}
-                {row.status === 'draft' && mayIssue ? (
-                  <Button size="sm" variant="secondary" onClick={() => void issueDraft(row)} disabled={busy}>
-                    {t('Issue invoice')}
-                  </Button>
-                ) : null}
-                {settles && settle !== 'account' && mayRegister ? (
-                  <Button size="sm" variant="secondary" onClick={() => void register(row)} disabled={busy}>
-                    <Icon name="CreditCard" size={16} />
-                    {settle === 'partial' ? term('partialPayment') : term('payNow')}
-                  </Button>
-                ) : null}
-                {settles && settle !== 'account' && !mayRegister ? (
-                  <Button size="sm" variant="secondary" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
-                    <Icon name="CreditCard" size={16} />
-                    {t('Record payment')}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-            {settles && choices.length > 1 ? (
-              <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-                <legend className="mb-2.5 p-0 text-label font-semibold text-heading">{t('Payment')}</legend>
-                <ChipGroup
-                  label={invoices.length > 1 ? `${t('Payment')} · ${row.id}` : t('Payment')}
-                  className={choices.length === 3 ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}
-                >
-                  {choices.map((value) => (
-                    <Chip
-                      key={value}
-                      label={term(value === 'now' ? 'payNow' : value === 'partial' ? 'partialPayment' : 'onAccount')}
-                      selected={settle === value}
-                      onToggle={() => setSettleBy((prev) => ({ ...prev, [ref]: value }))}
-                      className="min-h-14 rounded-lg text-copy font-semibold"
-                    />
-                  ))}
-                </ChipGroup>
-                {settle === 'partial' ? (
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor={`delivery-partial-amount-${ref}`} className="text-sm font-semibold text-heading">
-                      {term('partialPayment')}
-                    </label>
-                    <Input
-                      id={`delivery-partial-amount-${ref}`}
-                      inputMode="decimal"
-                      value={partialBy[ref] ?? ''}
-                      onChange={(e) => setPartialBy((prev) => ({ ...prev, [ref]: e.target.value }))}
-                      inputSize="sm"
-                      dir="ltr"
-                    />
-                  </div>
-                ) : null}
-              </fieldset>
-            ) : null}
-          </div>
-        )
-      })}
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+
+      {payable.length > 0 && mayPay ? (
+        <p className="m-0 text-xs text-muted">
+          {t('A partial payment is accepted; the balance is updated when it is recorded.')}
+        </p>
+      ) : null}
 
       {onAccount ? (
         <p className="m-0 flex items-center gap-1.5 text-sm text-body" role="status">
@@ -381,6 +462,137 @@ export function DeliveryBilling({
           }}
         />
       ) : null}
+    </div>
+  )
+}
+
+/** The invoice line as the delivery desk reads it: the API's line row, or the
+ *  fixture's, which carries `unit` in SAR and no `unitPriceHalalas`. */
+type InvoiceLine = RowOf<'invoiceLines'> & { unitPriceHalalas?: number }
+
+const KIND_LABEL: Record<string, string> = { labour: 'Labour', part: 'Parts', fee: 'Fee' }
+
+/** The board's «الفاتورة · Invoice preview» card body: the invoice's lines
+ *  with their type, and the server's totals. The line amount is a display
+ *  `qty × unit`; the subtotal, discount, VAT and total are the invoice's own
+ *  columns, never a sum made here. */
+export function InvoicePreview({
+  invoice,
+  lines,
+}: {
+  invoice: InvoiceRow & { zatcaStatus?: string | null }
+  lines: readonly InvoiceLine[]
+}) {
+  const { t, rtl } = usePreferences()
+  const money = invoiceMoney(invoice)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <MonoId id={invoice.id} />
+        <StatusChip tone={statusTone(invoice.status)}>{t(invoice.status.replace(/_/g, ' '))}</StatusChip>
+        <StatusChip tone={invoice.zatcaStatus === 'rejected' ? 'attention' : 'neutral'}>
+          {t(zatcaLabel(invoice.status, invoice.zatcaStatus))}
+        </StatusChip>
+      </div>
+
+      {lines.length === 0 ? (
+        <p className="m-0 text-sm text-muted">{t('This invoice carries no priced lines.')}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr>
+                <th scope="col" className="border-b border-border px-2.5 py-2 text-start text-xs font-semibold text-muted">
+                  {t('Item')}
+                </th>
+                <th scope="col" className="border-b border-border px-2.5 py-2 text-start text-xs font-semibold text-muted">
+                  {t('Type')}
+                </th>
+                <th scope="col" className="border-b border-border px-2.5 py-2 text-end text-xs font-semibold text-muted">
+                  {t('Qty')}
+                </th>
+                <th scope="col" className="border-b border-border px-2.5 py-2 text-end text-xs font-semibold text-muted">
+                  {t('Price')}
+                </th>
+                <th scope="col" className="border-b border-border px-2.5 py-2 text-end text-xs font-semibold text-muted">
+                  {t('Amount')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line, index) => (
+                <tr key={`${line.part || line.desc}-${index}`}>
+                  <td className="border-b border-border px-2.5 py-2.5 align-top text-body">
+                    <span className="block">{rtl && line.ar ? line.ar : line.desc}</span>
+                    {line.part ? (
+                      <span dir="ltr" className="block font-mono text-xs text-muted">
+                        {line.part}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="border-b border-border px-2.5 py-2.5 align-top">
+                    <StatusChip tone={line.kind === 'labour' ? 'progress' : 'neutral'}>
+                      {t(KIND_LABEL[line.kind] ?? 'Parts')}
+                    </StatusChip>
+                  </td>
+                  <td className="border-b border-border px-2.5 py-2.5 text-end align-top">
+                    <span dir="ltr" className="font-mono">{line.qty}</span>
+                  </td>
+                  <td className="border-b border-border px-2.5 py-2.5 text-end align-top">
+                    <Money sar={fromHalalas(lineUnitHalalas(line))} />
+                  </td>
+                  <td className="border-b border-border px-2.5 py-2.5 text-end align-top">
+                    <Money
+                      sar={fromHalalas(roundHalfUp(line.qty * lineUnitHalalas(line)))}
+                      className="font-semibold text-heading"
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <dl className="m-0 grid w-full max-w-[420px] grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 self-end text-sm">
+        {money.fromServer ? (
+          <>
+            <dt className="text-body">{t('Subtotal')}</dt>
+            <dd className="m-0 text-end"><Money sar={fromHalalas(money.subtotalHalalas)} /></dd>
+            {money.discountHalalas > 0 ? (
+              <>
+                <dt className="text-body">{t('Discount')}</dt>
+                <dd className="m-0 text-end"><Money sar={-fromHalalas(money.discountHalalas)} /></dd>
+              </>
+            ) : null}
+            <dt className="text-body">{t('VAT (15%)')}</dt>
+            <dd className="m-0 text-end"><Money sar={fromHalalas(money.taxHalalas)} /></dd>
+          </>
+        ) : null}
+        <dt className="border-0 border-t border-solid border-border pt-2 text-base font-bold text-heading">
+          {t('Total')}
+        </dt>
+        <dd className="m-0 border-0 border-t border-solid border-border pt-2 text-end">
+          <Money sar={fromHalalas(money.totalHalalas)} className="text-lg font-bold text-heading" />
+        </dd>
+      </dl>
+      {money.fromServer ? null : (
+        <p className="m-0 text-xs text-muted">
+          {t('The subtotal and VAT split is computed by the API. Set VITE_API_URL to see it.')}
+        </p>
+      )}
+
+      {/* What issuing does to the books — the posting `POST /invoices/:id/issue`
+       * makes (routes/invoices.ts, DF-001), stated as the server writes it. */}
+      <div className="rounded-lg bg-page px-3.5 py-3 text-[13px] leading-5 text-muted">
+        <p className="m-0 font-semibold text-heading">{t('What the ledger does')}</p>
+        <p className="m-0">
+          {t(
+            'On issue, the invoice is posted to the sales journal: receivables are debited with the total; revenue is credited with the net and VAT payable with the tax. A standard (B2B) invoice is posted once ZATCA clears it.'
+          )}
+        </p>
+      </div>
     </div>
   )
 }

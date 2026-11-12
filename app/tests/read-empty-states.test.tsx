@@ -80,18 +80,18 @@ beforeEach(() => {
 })
 
 describe('calendars on an empty appointments read', () => {
-  it('AppointmentCalendar says nothing is booked and keeps the create button', async () => {
+  it('AppointmentCalendar says nothing is booked and keeps the booking link', async () => {
     const { AppointmentCalendar } = await import('@/screens/workshop/AppointmentCalendar')
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
     expect(await screen.findByText('No appointments booked yet')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /New Appointment/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Book appointment/ })).toBeInTheDocument()
   })
 
   it('AppointmentCalendar shows the grid, not the empty state, once there is a booking', async () => {
     rows.appointments = [APPOINTMENTS[0] as unknown as Record<string, unknown>]
     const { AppointmentCalendar } = await import('@/screens/workshop/AppointmentCalendar')
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
-    await screen.findByRole('heading', { name: 'Calendar' })
+    await screen.findByRole('heading', { name: 'Appointment Schedule' })
     expect(screen.queryByText('No appointments booked yet')).toBeNull()
   })
 

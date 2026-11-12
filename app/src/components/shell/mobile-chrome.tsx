@@ -116,9 +116,57 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * invoice card, so the primary is the hand-off itself, and the nav opener
    * in the header is the same addition every stage board needed. */
   '/workshop-delivery',
+  /* AppointmentsCalendar.Mobile.dc.html — a root screen: `MobileTopHeader`
+   * (with the arrivals link) over the day strip and one scroller, "Book
+   * appointment" in the action bar. BookAppointment, Arrivals and
+   * CallScreen .Mobile.dc.html — `MobileSubHeader` over one scroller; the
+   * booking page's and the arrivals' action bars carry their one primary. No
+   * board draws an overflow control, so the menu opener is the tablet gate's. */
+  '/appointment-calendar',
+  '/book-appointment',
+  '/reception-queue',
+  '/call-center',
   /* ProfitLoss.Mobile.dc.html — Profit-Analysis; same shape, the action bar
    * carrying the export and print the desktop header offers. */
   '/profit-analysis',
+  /* Claims, ClaimDetail, ClaimSubmit and ClaimSettlement .Mobile.dc.html —
+   * the insurance-claims group, each `MobileSubHeader` over one scroller; the
+   * list's, the new claim's and the settlements' action bars carry their one
+   * primary. No board draws an overflow control, so the menu opener is the
+   * tablet gate's. */
+  '/insurance-claims',
+  '/claims/detail',
+  '/claims/new',
+  '/claims/settlements',
+  /* FleetAccount, FleetPlan and FleetInvoice .Mobile.dc.html — the fleet
+   * account and its two pages, each `MobileSubHeader` over one scroller; the
+   * account's and the plan's action bars carry their one primary. None of the
+   * boards draws an overflow control, so the menu opener is the tablet gate's. */
+  '/fleet-contract',
+  '/fleet-plan',
+  '/fleet-invoice',
+  /* CustomerProfile.Mobile.dc.html — the staff-side customer profile:
+   * `MobileSubHeader` (back, name, call) over one scroller over the action
+   * bar's «New job card». No overflow control is drawn, so the menu opener is
+   * the tablet gate's. */
+  '/customer-detail',
+  /* Customers.Mobile.dc.html — the staff customer list: `MobileSubHeader`
+   * (back, title, total) over one scroller over the action bar's new customer.
+   * No overflow control is drawn, so the menu opener is the tablet gate's. */
+  '/customers',
+  /* Vehicles.Mobile.dc.html — the staff vehicle register: `MobileSubHeader`
+   * (back, title, total) over one scroller over the action bar's new vehicle.
+   * No overflow control is drawn, so the menu opener is the tablet gate's. */
+  '/vehicles',
+  /* NewCustomer.Mobile.dc.html — `MobileSubHeader` over one scroller over the
+   * action bar's save. No overflow control is drawn, so the menu opener is the
+   * tablet gate's. */
+  '/customers/new',
+  /* VehicleProfile.Mobile.dc.html — one car's page: `MobileSubHeader` (back,
+   * make, plate and owner) over one scroller over the action bar's «New job
+   * card». No overflow control is drawn, so the menu opener is the tablet
+   * gate's. */
+  '/vehicle-detail',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {
