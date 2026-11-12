@@ -376,7 +376,10 @@ export function AccountsPayable() {
         }
         mobileCard={(b) => (
           <>
-            <MobileCardHeader title={b.code} trailing={<StatusPill status={b.status} />} />
+            <MobileCardHeader
+              leading={<MonoId id={b.code} to={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(b))}`} />}
+              trailing={<StatusPill status={b.status} />}
+            />
             <MobileCardRow label={t('Supplier')}>{b.supplier}</MobileCardRow>
             <MobileCardRow label={t('Due date')}>
               <span dir="ltr">{b.dueDate}</span>
