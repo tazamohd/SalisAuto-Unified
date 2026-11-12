@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 277,
-    "tenantScoped": 266,
-    "branchScoped": 259,
-    "softDelete": 257,
-    "versioned": 259,
-    "audited": 255,
-    "withMoneyColumns": 79,
-    "rlsEnabled": 270,
-    "columns": 5088
+    "entities": 280,
+    "tenantScoped": 269,
+    "branchScoped": 262,
+    "softDelete": 260,
+    "versioned": 262,
+    "audited": 258,
+    "withMoneyColumns": 81,
+    "rlsEnabled": 273,
+    "columns": 5134
   },
   "entities": [
     {
@@ -1514,6 +1514,9 @@
         "REL-PARTS-NETWORK-REQUESTS-BRANCH-ID",
         "REL-PARTS-NETWORK-QUOTATIONS-BRANCH-ID",
         "REL-PARTS-NETWORK-ORDERS-BRANCH-ID",
+        "REL-PARTS-NETWORK-REQUEST-LINES-BRANCH-ID",
+        "REL-PARTS-NETWORK-QUOTATION-LINES-BRANCH-ID",
+        "REL-PARTS-NETWORK-ORDER-LINES-BRANCH-ID",
         "REL-EMPLOYEES-BRANCH-ID",
         "REL-PAYROLL-RUNS-BRANCH-ID",
         "REL-PAYROLL-LINES-BRANCH-ID",
@@ -22104,6 +22107,7 @@
         "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PURCHASE-AGENT-QUOTATIONS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PART-REQUESTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
@@ -22131,6 +22135,7 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
@@ -38871,7 +38876,9 @@
       "relationshipsIn": [
         "REL-PARTS-NETWORK-QUOTATIONS-ORG-ID",
         "REL-PARTS-NETWORK-QUOTATIONS-REQUEST-ID",
-        "REL-PARTS-NETWORK-ORDERS-REQUEST-ID"
+        "REL-PARTS-NETWORK-ORDERS-REQUEST-ID",
+        "REL-PARTS-NETWORK-REQUEST-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-REQUEST-LINES-REQUEST-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -39115,6 +39122,21 @@
           "presentational": false
         },
         {
+          "property": "totalHalalas",
+          "column": "total_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
           "property": "leadTimeDays",
           "column": "lead_time_days",
           "type": "integer",
@@ -39290,7 +39312,8 @@
       "versioned": true,
       "audited": true,
       "moneyColumns": [
-        "unit_price_halalas"
+        "unit_price_halalas",
+        "total_halalas"
       ],
       "presentationalColumns": [],
       "missingUniversal": [],
@@ -39303,7 +39326,9 @@
       ],
       "relationshipsIn": [
         "REL-PARTS-NETWORK-ORDERS-ORG-ID",
-        "REL-PARTS-NETWORK-ORDERS-QUOTATION-ID"
+        "REL-PARTS-NETWORK-ORDERS-QUOTATION-ID",
+        "REL-PARTS-NETWORK-QUOTATION-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-QUOTATION-LINES-QUOTATION-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -39729,6 +39754,14 @@
             "direction",
             "status"
           ]
+        },
+        {
+          "name": "parts_network_orders_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -39811,13 +39844,1019 @@
         "REL-PARTS-NETWORK-ORDERS-REQUEST-ID",
         "REL-PARTS-NETWORK-ORDERS-QUOTATION-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-PARTS-NETWORK-ORDER-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-ORDER-LINES-ORDER-ID"
+      ],
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS"
       ]
+    },
+    {
+      "id": "ENT-PARTS-NETWORK-REQUEST-LINES",
+      "property": "partsNetworkRequestLines",
+      "table": "parts_network_request_lines",
+      "description": "The part lines of a network request (`drizzle/0155`). A request asks for 1..N parts; the request row's `partSku`, `partName`, `partNumber` are line 1's, and its `qty` is the sum across lines, kept by the writer so every reader of the header (the supplier portal, the procurement task lists) still reads a true summary. Lines change only while no quotation has arrived: after that they are what the quotations priced.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "requestId",
+          "column": "request_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lineNo",
+          "column": "line_no",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partSku",
+          "column": "part_sku",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partName",
+          "column": "part_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partNumber",
+          "column": "part_number",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "qty",
+          "column": "qty",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "notes",
+          "column": "notes",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "parts_network_request_lines_request_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "requestId",
+            "lineNo"
+          ]
+        },
+        {
+          "name": "parts_network_request_lines_request_line_no_idx",
+          "unique": true,
+          "columns": [
+            "requestId",
+            "lineNo"
+          ]
+        },
+        {
+          "name": "parts_network_request_lines_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "parts_network_request_lines_request_fk",
+          "columns": [
+            "orgId",
+            "requestId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "partsNetworkRequests",
+              "column": "orgId"
+            },
+            {
+              "table": "partsNetworkRequests",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "request_id"
+          ],
+          "referencesTable": "parts_network_requests",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-PARTS-NETWORK-REQUEST-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-REQUEST-LINES-BRANCH-ID",
+        "REL-PARTS-NETWORK-REQUEST-LINES-REQUEST-ID"
+      ],
+      "relationshipsIn": [
+        "REL-PARTS-NETWORK-QUOTATION-LINES-REQUEST-LINE-ID",
+        "REL-PARTS-NETWORK-ORDER-LINES-REQUEST-LINE-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-PARTS-NETWORK-QUOTATION-LINES",
+      "property": "partsNetworkQuotationLines",
+      "table": "parts_network_quotation_lines",
+      "description": "One request line as a quotation prices it (`drizzle/0155`). A quotation may leave out lines its member cannot supply, but prices at least one, and never the same line twice. There is no counter-offer: a price is the member's, entered once and editable only while the quote is pending.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "quotationId",
+          "column": "quotation_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "requestLineId",
+          "column": "request_line_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "unitPriceHalalas",
+          "column": "unit_price_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "qtyAvailable",
+          "column": "qty_available",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "parts_network_quotation_lines_quotation_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "quotationId"
+          ]
+        },
+        {
+          "name": "parts_network_quotation_lines_request_line_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "requestLineId"
+          ]
+        },
+        {
+          "name": "parts_network_quotation_lines_quotation_line_idx",
+          "unique": true,
+          "columns": [
+            "quotationId",
+            "requestLineId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "parts_network_quotation_lines_quotation_fk",
+          "columns": [
+            "orgId",
+            "quotationId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "partsNetworkQuotations",
+              "column": "orgId"
+            },
+            {
+              "table": "partsNetworkQuotations",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "quotation_id"
+          ],
+          "referencesTable": "parts_network_quotations",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "parts_network_quotation_lines_request_line_fk",
+          "columns": [
+            "orgId",
+            "requestLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "partsNetworkRequestLines",
+              "column": "orgId"
+            },
+            {
+              "table": "partsNetworkRequestLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "request_line_id"
+          ],
+          "referencesTable": "parts_network_request_lines",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "unit_price_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-PARTS-NETWORK-QUOTATION-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-QUOTATION-LINES-BRANCH-ID",
+        "REL-PARTS-NETWORK-QUOTATION-LINES-QUOTATION-ID",
+        "REL-PARTS-NETWORK-QUOTATION-LINES-REQUEST-LINE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-PARTS-NETWORK-ORDER-LINES",
+      "property": "partsNetworkOrderLines",
+      "table": "parts_network_order_lines",
+      "description": "What an order bought, line by line (`drizzle/0155`). Raised from the accepted quotation's lines by the accept route, or one line for an order agreed directly. `requestLineId` is null for that direct order, which answers no request. `totalHalalas` is `qty × unitPriceHalalas`, computed by the server.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orderId",
+          "column": "order_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "requestLineId",
+          "column": "request_line_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lineNo",
+          "column": "line_no",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partName",
+          "column": "part_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "qty",
+          "column": "qty",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "unitPriceHalalas",
+          "column": "unit_price_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "totalHalalas",
+          "column": "total_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "parts_network_order_lines_order_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "orderId",
+            "lineNo"
+          ]
+        },
+        {
+          "name": "parts_network_order_lines_request_line_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "requestLineId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "parts_network_order_lines_order_fk",
+          "columns": [
+            "orgId",
+            "orderId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "partsNetworkOrders",
+              "column": "orgId"
+            },
+            {
+              "table": "partsNetworkOrders",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "order_id"
+          ],
+          "referencesTable": "parts_network_orders",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "parts_network_order_lines_request_line_fk",
+          "columns": [
+            "orgId",
+            "requestLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "partsNetworkRequestLines",
+              "column": "orgId"
+            },
+            {
+              "table": "partsNetworkRequestLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "request_line_id"
+          ],
+          "referencesTable": "parts_network_request_lines",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "unit_price_halalas",
+        "total_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-PARTS-NETWORK-ORDER-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-ORDER-LINES-BRANCH-ID",
+        "REL-PARTS-NETWORK-ORDER-LINES-ORDER-ID",
+        "REL-PARTS-NETWORK-ORDER-LINES-REQUEST-LINE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-EMPLOYEES",

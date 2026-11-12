@@ -68,9 +68,29 @@ test.describe('PartsRequest — desktop', () => {
       const stock = page.getByTestId('parts-request-stock')
       await expect(stock).toBeVisible()
       // «Our SKU», by the field id the form derives from its name.
-      await page.locator('main form input[id$="-partSku"]').fill(FIXTURE_SKU)
+      await page.locator('main form input[id$="-partSku"]').first().fill(FIXTURE_SKU)
       // The chip carries the count in the mono face.
       await expect(stock.locator('span.font-mono').first()).toHaveText('18')
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('adds a part line with its own stock lookup, and removes it again', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const lines = page.getByTestId('parts-request-line')
+      await expect(lines).toHaveCount(1)
+      // The only line cannot be removed: a request names at least one part.
+      await expect(lines.first().locator('button')).toHaveCount(0)
+      await page.getByTestId('parts-request-add-line').click()
+      await expect(lines).toHaveCount(2)
+      const second = lines.nth(1)
+      await second.locator('input[id$="-partSku"]').fill(FIXTURE_SKU)
+      await expect(second.getByTestId('parts-request-stock').locator('span.font-mono').first()).toHaveText('18')
+      // Each line beside another carries its own remove control.
+      await second.locator('button').click()
+      await expect(lines).toHaveCount(1)
     } finally {
       await context.close()
     }

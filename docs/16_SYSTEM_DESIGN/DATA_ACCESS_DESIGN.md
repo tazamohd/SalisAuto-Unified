@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 257 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 260 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -134,7 +134,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | dashboardWidgets | `/dashboard-widgets` | dashboard | read-only | 1 | 2 | 1 |
 | partsNetworkMembers | `/parts-network/members` | network | yes | 4 | 7 | 2 |
 | partsNetworkRequests | `/parts-network/requests` | network | yes | 5 | 7 | 4 |
-| partsNetworkQuotations | `/parts-network/quotations` | network | yes | 2 | 6 | 4 |
+| partsNetworkQuotations | `/parts-network/quotations` | network | yes | 2 | 7 | 4 |
 | partsNetworkOrders | `/parts-network/orders` | network | yes | 4 | 7 | 4 |
 | employees | `/employees` | hr | yes | 4 | 5 | 2 |
 | payrollRuns | `/payroll/runs` | hr | yes | 2 | 4 | 2 |

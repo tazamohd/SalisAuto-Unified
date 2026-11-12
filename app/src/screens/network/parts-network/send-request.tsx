@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Field, Form, FormErrorSummary } from '@/components/ui/Form'
+import { Input } from '@/components/ui/Input'
 import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { PARTS_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
@@ -19,7 +20,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { availableOf } from '../../feature/inventory/part-row'
 import { partsFlowHrefs } from '../parts-flow'
-import { URGENCY_OPTIONS, memberOptions, useRequestForm } from './bits'
+import { PARTS_NETWORK_MAX_LINES } from '@contract'
+import { URGENCY_OPTIONS, blankRequestLine, memberOptions, useRequestForm, type RequestLineDraft } from './bits'
 
 /** Parts request (`PartsNetwork.SendRequest`, `/parts-network/send-request`)
  *  — the workshop-flow board `PartsRequest{,.Mobile}.dc.html`, stage one of
@@ -27,10 +29,13 @@ import { URGENCY_OPTIONS, memberOptions, useRequestForm } from './bits'
  *
  *  It writes one `partsNetworkRequests` row through `useRequestForm`, the same
  *  definition the rest of the network screens share, so what this page
- *  accepts is exactly what `partsNetworkRequestCreate` accepts.
+ *  accepts is exactly what `partsNetworkRequestCreate` accepts. The request
+ *  carries one or more part lines (migration 0155): «Add part» appends one,
+ *  each line but the last can be removed, and the server keeps the request
+ *  header as a summary of them.
  *
- *  WHAT IS REAL beyond the form: once «Our SKU» names a part, its stock here
- *  is looked up in this workshop's own `parts` collection (the server search
+ *  WHAT IS REAL beyond the form: once a line's «Our SKU» names a part, its
+ *  stock here is looked up in this workshop's own `parts` collection (the server search
  *  over name and SKU, narrowed to the exact SKU) and drawn as the board's
  *  availability chip, with the part's zone when it has one. A role without
  *  `inventory:v` is not shown stock at all rather than shown an error.
@@ -41,9 +46,8 @@ import { URGENCY_OPTIONS, memberOptions, useRequestForm } from './bits'
  *  confirm action instead of claiming a send, and the action reads «Confirm
  *  request» for the same reason.
  *
- *  Left out because nothing can serve them, recorded in WAVE-0: more than one
- *  part per request (a request row holds one part), the per-line source
- *  choice (reserve from stock, transfer from a branch, take from a purchase
+ *  Left out because nothing can serve them, recorded in WAVE-0: the per-line
+ *  source choice (reserve from stock, transfer from a branch, take from a purchase
  *  order), accepted brands, regions, the request code in the header (assigned
  *  by the server on save), and the «reserved to the job immediately» line.
  *
@@ -68,8 +72,11 @@ export function PartsNetworkSendRequest() {
   const mayReadStock = can('inventory', 'v')
 
   const { form } = useRequestForm({
-    onDone: (partName) => {
-      toast.show({ title: t('Parts request recorded'), description: partName })
+    onDone: (partName, lineCount) => {
+      toast.show({
+        title: t('Parts request recorded'),
+        description: lineCount > 1 ? `${partName} ${t('+%n more').replace('%n', String(lineCount - 1))}` : partName,
+      })
       navigate('/parts-network/requests')
     },
   })
@@ -96,21 +103,57 @@ export function PartsNetworkSendRequest() {
     </Button>
   )
 
+  const lines = form.values.lines
+  const setLines = (next: RequestLineDraft[]) => form.setValue('lines', next)
+  const patchLine = (index: number, change: Partial<RequestLineDraft>) =>
+    setLines(lines.map((line, i) => (i === index ? { ...line, ...change } : line)))
+  const atCeiling = lines.length >= PARTS_NETWORK_MAX_LINES
+
   const partCard = (
     <Card className="flex flex-col gap-4 rounded-xl p-5 sm:px-6">
       <FormErrorSummary />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-4 gap-y-1">
-        <Field name="partName" label="Part Name" required placeholder={t('Brake Pads (Front)')} size="lg" />
-        <Field name="partNumber" label="Part Number" placeholder="BP-FR-220" size="lg" />
-        <Field
-          name="partSku"
-          label="Our SKU"
-          hint={t('If we stock this part, its SKU in our own inventory.')}
-          size="lg"
-        />
-        <Field name="qty" label="Quantity" required size="lg" />
+      <p id={`${form.id}-sku-hint`} className="m-0 text-xs text-muted">
+        <span className="font-semibold">{t('Our SKU')}</span> · {t('If we stock this part, its SKU in our own inventory.')}
+      </p>
+      <ol className="m-0 flex list-none flex-col gap-4 p-0" aria-label={t('Part lines')}>
+        {lines.map((line, index) => (
+          <RequestLineEditor
+            key={line.key}
+            formId={form.id}
+            line={line}
+            index={index}
+            removable={lines.length > 1}
+            disabled={form.pending}
+            mayReadStock={mayReadStock}
+            onChange={(change) => patchLine(index, change)}
+            onRemove={() => setLines(lines.filter((_, i) => i !== index))}
+          />
+        ))}
+      </ol>
+      {form.errors.lines && form.submitted ? (
+        <p role="alert" className="m-0 flex items-center gap-2 text-[13px] text-salis-orange-ink">
+          <Icon name="AlertTriangle" size={15} className="flex-shrink-0" />
+          {t(form.errors.lines)}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={form.pending || atCeiling}
+          data-testid="parts-request-add-line"
+          onClick={() => setLines([...lines, blankRequestLine(Math.max(0, ...lines.map((l) => l.key)) + 1)])}
+        >
+          <Icon name="Plus" size={13} />
+          {t('Add part')}
+        </Button>
+        {atCeiling ? (
+          <span className="text-xs text-muted">
+            {t('A request holds at most %n part lines.').replace('%n', String(PARTS_NETWORK_MAX_LINES))}
+          </span>
+        ) : null}
       </div>
-      {mayReadStock ? <StockHere sku={String(form.values.partSku ?? '')} /> : null}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-4 gap-y-1 border-t border-border pt-4">
         <Field name="vehicleInfo" label="Vehicle" placeholder={t('Toyota Camry 2022')} size="lg" />
         <Field name="jobCode" label="Job Card" placeholder="A3F8B2C1" size="lg" />
@@ -244,6 +287,122 @@ export function PartsNetworkSendRequest() {
         </div>
       )}
     </div>
+  )
+}
+
+/** One part line: its name, number, our SKU and quantity, with the stock
+ *  lookup for that SKU. Input ids end in the field name (`…-partSku`), as a
+ *  `Field`'s do. */
+function RequestLineEditor({
+  formId,
+  line,
+  index,
+  removable,
+  disabled,
+  mayReadStock,
+  onChange,
+  onRemove,
+}: {
+  formId: string
+  line: RequestLineDraft
+  index: number
+  removable: boolean
+  disabled: boolean
+  mayReadStock: boolean
+  onChange: (change: Partial<RequestLineDraft>) => void
+  onRemove: () => void
+}) {
+  const { t } = usePreferences()
+  const idOf = (name: keyof RequestLineDraft) => `${formId}-line${line.key}-${name}`
+  const lineLabel = `${t('Part line')} ${index + 1}`
+  return (
+    <li
+      className="flex flex-col gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0"
+      aria-label={lineLabel}
+      data-testid="parts-request-line"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-semibold text-heading">{lineLabel}</span>
+        {removable ? (
+          <button
+            type="button"
+            onClick={onRemove}
+            disabled={disabled}
+            aria-label={`${t('Remove')}: ${line.partName.trim() || lineLabel}`}
+            className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors hover:text-salis-orange focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+          >
+            <Icon name="Trash2" size={16} />
+          </button>
+        ) : null}
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-4 gap-y-3">
+        <LineInput label="Part Name" required>
+          <Input
+            id={idOf('partName')}
+            value={line.partName}
+            onChange={(e) => onChange({ partName: e.target.value })}
+            placeholder={t('Brake Pads (Front)')}
+            disabled={disabled}
+            aria-required
+            size="lg"
+          />
+        </LineInput>
+        <LineInput label="Part Number">
+          <Input
+            id={idOf('partNumber')}
+            value={line.partNumber}
+            onChange={(e) => onChange({ partNumber: e.target.value })}
+            placeholder="BP-FR-220"
+            dir="ltr"
+            disabled={disabled}
+            size="lg"
+          />
+        </LineInput>
+        <LineInput label="Our SKU">
+          <Input
+            id={idOf('partSku')}
+            value={line.partSku}
+            onChange={(e) => onChange({ partSku: e.target.value })}
+            aria-describedby={`${formId}-sku-hint`}
+            dir="ltr"
+            disabled={disabled}
+            size="lg"
+          />
+        </LineInput>
+        <LineInput label="Quantity" required>
+          <Input
+            id={idOf('qty')}
+            value={line.qty}
+            onChange={(e) => onChange({ qty: e.target.value })}
+            inputMode="numeric"
+            dir="ltr"
+            disabled={disabled}
+            aria-required
+            size="lg"
+          />
+        </LineInput>
+      </div>
+      {mayReadStock ? <StockHere sku={line.partSku} /> : null}
+    </li>
+  )
+}
+
+/** A line control with its visible label — the label wraps the input, so the
+ *  two are associated without a second id. */
+function LineInput({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
+  const { t } = usePreferences()
+  return (
+    <label className="flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-heading">
+      <span>
+        {t(label)}
+        {required ? (
+          <span aria-hidden className="ms-0.5 text-salis-orange-ink">
+            *
+          </span>
+        ) : null}
+      </span>
+      {children}
+    </label>
   )
 }
 

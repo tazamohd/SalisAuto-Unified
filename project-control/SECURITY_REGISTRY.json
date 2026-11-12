@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -204,9 +204,12 @@
       "parts_availability",
       "parts_marketplace",
       "parts_network_members",
+      "parts_network_order_lines",
       "parts_network_orders",
+      "parts_network_quotation_lines",
       "parts_network_quotations",
       "parts_network_quotes",
+      "parts_network_request_lines",
       "parts_network_requests",
       "payment_method_lines",
       "payment_terms",
@@ -508,9 +511,12 @@
       "parts_availability",
       "parts_marketplace",
       "parts_network_members",
+      "parts_network_order_lines",
       "parts_network_orders",
+      "parts_network_quotation_lines",
       "parts_network_quotations",
       "parts_network_quotes",
+      "parts_network_request_lines",
       "parts_network_requests",
       "payment_method_lines",
       "payment_terms",
@@ -9328,6 +9334,114 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0154_odoo_external_ids.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "parts_network_request_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "parts_network_request_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "parts_network_request_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "parts_network_request_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR (request_id IN (SELECT id FROM parts_network_requests))",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "parts_network_quotation_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "parts_network_quotation_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "parts_network_quotation_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "parts_network_quotation_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR (quotation_id IN (SELECT id FROM parts_network_quotations))",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "parts_network_order_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "parts_network_order_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "parts_network_order_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "parts_network_order_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR (order_id IN (SELECT id FROM parts_network_orders))",
+        "purpose": null,
+        "file": "server/drizzle/0155_parts_network_lines.sql"
       }
     ],
     "triggers": [
@@ -11281,6 +11395,24 @@
         "table": "odoo_external_ids",
         "function": "bump_version",
         "file": "server/drizzle/0154_odoo_external_ids.sql"
+      },
+      {
+        "name": "parts_network_request_lines_bump_version",
+        "table": "parts_network_request_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "parts_network_quotation_lines_bump_version",
+        "table": "parts_network_quotation_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0155_parts_network_lines.sql"
+      },
+      {
+        "name": "parts_network_order_lines_bump_version",
+        "table": "parts_network_order_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0155_parts_network_lines.sql"
       }
     ],
     "contextFunctions": [
@@ -11290,9 +11422,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 266,
-      "rlsEnabled": 302,
-      "forced": 302,
+      "tenantScopedTables": 269,
+      "rlsEnabled": 305,
+      "forced": 305,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11451,7 +11583,8 @@
       "server/drizzle/0151_partners_payment_terms.sql",
       "server/drizzle/0152_taxes.sql",
       "server/drizzle/0153_payments_and_matching.sql",
-      "server/drizzle/0154_odoo_external_ids.sql"
+      "server/drizzle/0154_odoo_external_ids.sql",
+      "server/drizzle/0155_parts_network_lines.sql"
     ]
   },
   "authenticationSurface": [

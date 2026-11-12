@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 783,
-    "cases": 8094,
+    "suites": 785,
+    "cases": 8149,
     "byKind": {
       "INVENTORY_INTEGRITY": 320,
       "ACCESSIBILITY": 21,
-      "E2E": 633,
+      "E2E": 634,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5895,
+      "UNIT_OR_API": 5949,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3118,6 +3118,7 @@
         "PartsRequest — desktop",
         "renders the trail, heading, the parts-flow stepper and two sections",
         "shows the workshop's own stock for a SKU it carries",
+        "adds a part line with its own stock lookup, and removes it again",
         "fits 1280 with nothing spilling sideways",
         "PartsRequest — mobile",
         "owns its chrome: sub-header, stage bar, one scroller, action bar",
@@ -3125,7 +3126,7 @@
         "fits the phone with nothing spilling sideways",
         "mirrors and themes itself from the seeded session"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -5288,8 +5289,13 @@
         "AppShell — mobile"
       ],
       "cases": [
-        "draws the three design groups with each link in both languages",
+        "draws the option B groups with one-line links in the reading language",
         "leads with the Arabic name in an Arabic session",
+        "starts Settings collapsed and toggles a group from its heading",
+        "filters the menu by a link name or a page folded into it",
+        "draws the folded-in pages as tabs and keeps the owning link lit",
+        "draws no tab strip on a record below a tab",
+        "opens the approvals inbox from the header",
         "marks the current route with aria-current and the blue fill",
         "leaves out links the role cannot open",
         "has one orange primary in the header, and it opens check-in",
@@ -5297,11 +5303,13 @@
         "swaps the sidebar for the app bar and the four-tab bar",
         "opens the nav drawer from «المزيد»",
         "titles a nav screen in the app bar and gives a deeper one a back button",
+        "carries the approvals inbox in the drawer, for a role that may open it",
+        "leaves approvals out of the drawer for a role that may not open it",
         "publishes the tab bar height so the Toast stacks above it",
         "lets a screen action bar take the bottom edge, then hands it back",
         "returns to the sidebar when the viewport widens"
       ],
-      "caseCount": 12,
+      "caseCount": 19,
       "touches": [
         {
           "method": null,
@@ -5315,8 +5323,33 @@
         },
         {
           "method": null,
+          "path": "/users-teams",
+          "norm": "users-teams"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
+        {
+          "method": null,
+          "path": "/receipts",
+          "norm": "receipts"
+        },
+        {
+          "method": null,
           "path": "/job-cards/JC-1042",
           "norm": "job-cards/*"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
         },
         {
           "method": null,
@@ -7617,9 +7650,10 @@
       ],
       "cases": [
         "draws the sub-header, the cards and the order total in the action bar",
-        "flags a quote that cannot cover the requested quantity"
+        "flags a quote that cannot cover the requested quantity",
+        "lists every request line on the phone card, tagging short and unquoted lines"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -7648,7 +7682,8 @@
         "PartsNetworkIncoming (fixture build)",
         "PartsNetworkQuotations (fixture build)",
         "PartsNetworkOrders (fixture build)",
-        "PartsNetworkDashboard and PartsSupplyNetwork (fixture build)"
+        "PartsNetworkDashboard and PartsSupplyNetwork (fixture build)",
+        "Parts network part lines (fixture build)"
       ],
       "cases": [
         "lists the member directory and adds a member through the real write path",
@@ -7676,9 +7711,18 @@
         "walks an order from placed to shipped to received",
         "hides every lifecycle action from a role without network edit",
         "counts real rows on the dashboard rather than rendering fixed figures",
-        "separates the fulfilment and shipment tabs by direction and status"
+        "separates the fulfilment and shipment tabs by direction and status",
+        "adds, edits and removes part lines, keeps at least one, and sends them all",
+        "refuses a part line with no name and says so",
+        "looks up this workshop's stock for each line's own SKU",
+        "shows a multi-line request with its extra line count in My Requests",
+        "prices a quotation line by line, totals it by the rule and tags short and unquoted lines",
+        "offers a price and an availability input for every request line on the quotation form",
+        "lists every part of a multi-line order with its own quantity on Orders",
+        "lists every part of a multi-line order in the supply network fulfilment tab",
+        "keeps a one-line order as its part and quantity"
       ],
-      "caseCount": 26,
+      "caseCount": 35,
       "touches": [
         {
           "method": null,
@@ -7876,13 +7920,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "PurchaseAgentQuotations (fixture build)"
+        "PurchaseAgentQuotations (fixture build)",
+        "a quotation pricing some lines of a several-line request"
       ],
       "cases": [
         "lists a real quotation linked to its real request",
-        "filters by search term"
+        "filters by search term",
+        "PurchaseAgentQuotations names the one later line it prices, and summarises several",
+        "PartsMarketplace names the one later line an offer prices",
+        "names a quote that prices every line by its first part and the rest"
       ],
-      "caseCount": 2,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "procurement"
@@ -11679,6 +11727,7 @@
         "keeps Accept disabled and says why without the live server",
         "shows a load error with Retry when the quotations fail",
         "bestQuotation prefers covering the quantity, then price, then lead time",
+        "bestQuotation ranks a quote that prices every line above a cheaper one that leaves a line out",
         "reads the fixture part by SKU with its stock figures",
         "lists movements newest first with the balance each one left",
         "opens the stock ledger dialog from Adjust stock",
@@ -11688,7 +11737,7 @@
         "shows a load error with Retry when the movements fail",
         "suppliersFromLines keeps the most recent price per supplier"
       ],
-      "caseCount": 24,
+      "caseCount": 25,
       "touches": [
         {
           "method": null,
@@ -13761,16 +13810,37 @@
         "design nav"
       ],
       "cases": [
-        "draws the canvas: three groups, six · seven · seven links",
-        "points every link at a registered screen on its own route",
+        "draws option B: ten groups, twenty-seven links",
+        "points every link and tab at a registered screen on its own route",
+        "opens each item on its first tab, and no route belongs to two items",
         "names every link in both languages with a registered icon",
         "lists each stand-in route against the item that uses it",
         "drops links a role cannot open and the groups they empty, as navFor does",
+        "keeps an item whose own page is denied when one of its tabs is allowed",
+        "never takes away a destination a role may open",
+        "drops tabs a role cannot open",
         "drops links whose feature the tenant switched off",
-        "resolves a nested path to the nav item that owns it"
+        "resolves a nested path to the nav item that owns it",
+        "finds the tab a path is on and tells nav roots from records",
+        "matches a menu search against names and folded-in tabs"
       ],
-      "caseCount": 7,
+      "caseCount": 13,
       "touches": [
+        {
+          "method": null,
+          "path": "/floor-board",
+          "norm": "floor-board"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
         {
           "method": null,
           "path": "/job-cards",
@@ -13790,12 +13860,28 @@
           "method": null,
           "path": "/nowhere",
           "norm": "nowhere"
+        },
+        {
+          "method": null,
+          "path": "/call-center/logs",
+          "norm": "call-center/logs"
+        },
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
         }
       ],
       "touchesRoles": [
+        "parts",
         "owner",
         "technician",
-        "customer"
+        "customer",
+        "manager",
+        "advisor",
+        "accountant",
+        "callcenter",
+        "frontdesk"
       ]
     },
     {
@@ -14218,6 +14304,22 @@
         "is refused rather than clamped, which is why an over-large page reads as empty"
       ],
       "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-PARTS-NETWORK-SHAPE-PARITY-TEST-TS",
+      "file": "app/tests/unit/parts-network-shape-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "parts network demo shaping — contract parity"
+      ],
+      "cases": [
+        "summarises a request header as the contract does",
+        "prices a one-line request's line from the single-price form, as the server does"
+      ],
+      "caseCount": 2,
       "touches": [],
       "touchesRoles": []
     },
@@ -30997,6 +31099,126 @@
         "procurement",
         "parts",
         "owner",
+        "technician",
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
+      "file": "server/tests/parts-network-lines.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a request of several part lines",
+        "a quotation pricing part lines",
+        "accepting a quotation of several lines",
+        "order lines",
+        "the tenant boundary, per line",
+        "the 0155 backfill"
+      ],
+      "cases": [
+        "is written with its lines, and its header is their summary",
+        "still takes the single-part form, as one line",
+        "refuses a request naming no part, and lines sent with the single-part fields",
+        "replaces its lines while no quotation has arrived, and re-summarises the header",
+        "edits a one-line request through the single-part fields, keeping the line",
+        "refuses the single-part fields on a request of several lines",
+        "freezes its lines once a quotation has arrived",
+        "is audited with its lines, on create, update and bulk update",
+        "is refused to a technician, who holds nothing on the network",
+        "prices some lines, and totals min(requested, available) × price over them",
+        "ignores a posted total",
+        "refuses a line that is not the request's, a line priced twice, and a single price on several lines",
+        "reprices its lines while pending, and not once accepted",
+        "orders each priced line at min(requested, available), and the order total is the quote total",
+        "orders the lines and quantities named",
+        "refuses a line quantity above its availability, and nothing moves",
+        "refuses a line the quotation does not price, and a single quantity on several lines",
+        "refuses a quotation with nothing available on any line",
+        "takes no money in the body",
+        "is refused to parts, which may quote and request but not commit the order",
+        "gives a direct order one line, and reprices it with the order",
+        "refuses a quantity edit on an order of several lines, and a status move keeps its total",
+        "a neighbour reads no lines, and cannot price a line of this tenant’s request",
+        "lets the linked supplier price a broadcast request’s lines and read them back",
+        "gives each header-only request, quotation and order the one line its header describes"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests/:id",
+          "norm": "parts-network/requests/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/parts-network/requests/:id",
+          "norm": "parts-network/requests/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests/bulk-update",
+          "norm": "parts-network/requests/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/quotations/:id",
+          "norm": "parts-network/quotations/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/parts-network/quotations/:id",
+          "norm": "parts-network/quotations/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations/:id/accept",
+          "norm": "parts-network/quotations/*/accept"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/orders/:id",
+          "norm": "parts-network/orders/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/deliveries",
+          "norm": "procurement/deliveries"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/parts-network/orders/:id",
+          "norm": "parts-network/orders/*"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "parts",
         "technician",
         "supplier"
       ]

@@ -92,10 +92,15 @@ export function PurchaseAgentDelivery() {
     { header: t('Total'), cell: (o) => <Halalas value={o.totalHalalas} /> },
   ]
 
+  const networkPartLabel = (o: DeliveryNetworkOrder) =>
+    o.lineCount > 1 ? `${o.partName} ${t('+%n more').replace('%n', String(o.lineCount - 1))}` : o.partName
+
   const networkColumns: Column<DeliveryNetworkOrder>[] = [
     { header: t('Order'), cell: (o) => o.code, code: true },
     { header: t('Member'), cell: (o) => o.memberName },
-    { header: t('Part'), cell: (o) => o.partName },
+    /* The report carries the order header only: line 1's part, with «+N more»
+     * for the rest, and the quantity summed across every line. */
+    { header: t('Part'), cell: (o) => networkPartLabel(o) },
     { header: t('Quantity'), cell: (o) => o.qty },
     { header: t('Status'), cell: (o) => <NetworkBadge dictionary="orderStatus" value={o.status} /> },
     { header: t('Tracking reference'), cell: (o) => (o.trackingRef ? <span dir="ltr" className="font-mono">{o.trackingRef}</span> : <span className="text-muted">—</span>) },
@@ -162,7 +167,7 @@ export function PurchaseAgentDelivery() {
                 mobileCard={(o) => (
                   <>
                     <MobileCardHeader title={o.code} code trailing={<NetworkBadge dictionary="orderStatus" value={o.status} />} />
-                    <MobileCardRow label={t('Part')}>{o.partName}</MobileCardRow>
+                    <MobileCardRow label={t('Part')}>{networkPartLabel(o)}</MobileCardRow>
                     <MobileCardRow label={t('Tracking reference')}>{o.trackingRef ?? '—'}</MobileCardRow>
                   </>
                 )}

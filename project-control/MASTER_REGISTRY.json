@@ -22207,7 +22207,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22217,7 +22217,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

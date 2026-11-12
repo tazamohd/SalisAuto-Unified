@@ -444,16 +444,21 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         } as never)
         .returning()) as unknown as Record<string, unknown>[]
       if (!row) throw notFound(def.entity)
+      await writer.afterWrite?.({ tx, principal, newId }, row, parsed, null)
+      /* Augmented before the snapshot: the child rows `afterWrite` just wrote
+       * (a parts-network request's `lines`) are part of what was created, and
+       * `before` on a later update — from `findOne` — carries them too. */
+      const shown = await augmentOne(tx, def, row)
 
       await writeAudit(tx, {
         actor: principal,
         action: 'create',
         entity: def.entity,
         entityId: String(row.id),
-        after: row,
+        after: shown,
         ...metaOf(request),
       })
-      return presentRow(def, principal, await augmentOne(tx, def, row))
+      return presentRow(def, principal, shown)
     })
 
     reply.code(201)
@@ -478,6 +483,10 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         currentVersion: Number(before.version),
         values: { ...columns, updatedBy: principal.userId },
       })
+      await writer.afterWrite?.({ tx, principal }, after, parsed, before)
+      /* The same shape as `before` (from `findOne`), so the audit diff is of
+       * like with like, child lines included. */
+      const shown = await augmentOne(tx, def, after)
 
       await writeAudit(tx, {
         actor: principal,
@@ -485,10 +494,10 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         entity: def.entity,
         entityId: String(after.id),
         before,
-        after,
+        after: shown,
         ...metaOf(request),
       })
-      return presentRow(def, principal, await augmentOne(tx, def, after))
+      return presentRow(def, principal, shown)
     })
   })
 
@@ -512,22 +521,24 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
           currentVersion: Number(before.version),
           values: { ...columns, updatedBy: principal.userId },
         })
+        await writer.afterWrite?.({ tx, principal }, after, parsed, before)
+        /* The read-only fields `augment` adds (finance F1-05: a customer's
+         * partner id; a parts-network request's `lines`), so the audit
+         * snapshot matches `before` and a bulk update answers with the shape
+         * `GET` returns, as the single-row update does. */
+        const shown = await augmentOne(tx, def, after)
         await writeAudit(tx, {
           actor: principal,
           action: 'bulk_update',
           entity: def.entity,
           entityId: String(after.id),
           before,
-          after,
+          after: shown,
           ...metaOf(request),
         })
-        rows.push(after)
+        rows.push(shown)
       }
-      /* The read-only fields `augment` adds (finance F1-05: a customer's
-       * partner id), so a bulk update answers with the shape `GET` returns,
-       * as the single-row update does. */
-      const augmented = def.augment ? await def.augment(tx, rows as Record<string, unknown>[]) : rows
-      return { rows: augmented.map((row) => presentRow(def, principal, row as Record<string, unknown>)) }
+      return { rows: rows.map((row) => presentRow(def, principal, row)) }
     })
   })
 

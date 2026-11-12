@@ -7,7 +7,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
-import { NetworkBadge, type NetworkRequest, type Quotation } from '@/screens/network/parts-network/bits'
+import { NetworkBadge, quotedPartsLabel, type NetworkRequest, type Quotation } from '@/screens/network/parts-network/bits'
 import { rowId } from '../../registry/writes'
 
 /** Quotations (BLK-013). Previously an honest GAP state (BLK-004 bucket C),
@@ -60,10 +60,14 @@ export function PurchaseAgentQuotations() {
 
   const columns: Column<Quotation>[] = [
     { header: t('Quotation'), cell: (q) => <span dir="ltr">{q.code}</span> },
-    { header: t('Request'), cell: (q) => requestByRef.get(q.requestId)?.partName ?? t('Unknown request') },
+    /* Named from the lines the quote prices, not the request header's line 1. */
+    { header: t('Request'), cell: (q) => quotedPartsLabel(q, requestByRef.get(q.requestId), t) ?? t('Unknown request') },
     { header: t('Member'), cell: (q) => q.memberName },
-    { header: t('Unit Price'), cell: (q) => <span dir="ltr">{q.unitPrice}</span> },
-    { header: t('Available'), cell: (q) => q.qtyAvailable },
+    /* A quote over several part lines has a price and an availability per
+     * line, so the single figures read «By line»; the total is the quote's. */
+    { header: t('Unit Price'), cell: (q) => (q.lines.length > 1 ? t('By line') : <span dir="ltr">{q.unitPrice}</span>) },
+    { header: t('Available'), cell: (q) => (q.lines.length > 1 ? t('By line') : q.qtyAvailable) },
+    { header: t('Total'), cell: (q) => <span dir="ltr">{q.total}</span> },
     { header: t('Lead Time'), cell: (q) => (q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`) },
     { header: t('Condition'), cell: (q) => <NetworkBadge dictionary="condition" value={q.condition} /> },
     { header: t('Status'), cell: (q) => <NetworkBadge dictionary="quotationStatus" value={q.status} /> },
@@ -110,9 +114,10 @@ export function PurchaseAgentQuotations() {
           mobileCard={(q) => (
             <>
               <MobileCardHeader title={q.code} code trailing={<NetworkBadge dictionary="quotationStatus" value={q.status} />} />
-              <MobileCardRow label={t('Request')}>{requestByRef.get(q.requestId)?.partName ?? t('Unknown request')}</MobileCardRow>
+              <MobileCardRow label={t('Request')}>{quotedPartsLabel(q, requestByRef.get(q.requestId), t) ?? t('Unknown request')}</MobileCardRow>
               <MobileCardRow label={t('Member')}>{q.memberName}</MobileCardRow>
-              <MobileCardRow label={t('Unit Price')}>{q.unitPrice}</MobileCardRow>
+              <MobileCardRow label={t('Unit Price')}>{q.lines.length > 1 ? t('By line') : q.unitPrice}</MobileCardRow>
+              <MobileCardRow label={t('Total')}>{q.total}</MobileCardRow>
             </>
           )}
         />

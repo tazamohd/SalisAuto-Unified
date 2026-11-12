@@ -2523,6 +2523,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -33644,8 +33645,10 @@
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
@@ -33694,8 +33697,10 @@
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -40779,6 +40784,7 @@
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -40834,6 +40840,7 @@
         "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -40935,6 +40942,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
@@ -40985,6 +40993,7 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41165,6 +41174,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
@@ -41192,6 +41202,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41246,6 +41257,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41273,6 +41285,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41301,6 +41314,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41348,6 +41362,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41368,6 +41383,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41396,6 +41412,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41417,6 +41434,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41447,6 +41465,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "parts-network.AcceptQuotationBody",
         "parts-network.acceptQuotationBody"
       ],
       "capability": "CAP-PLATFORM",
@@ -41454,6 +41473,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
@@ -41513,6 +41533,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41559,6 +41580,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41606,6 +41628,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41626,6 +41649,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41681,6 +41705,7 @@
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
@@ -41747,6 +41772,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41849,6 +41875,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41901,6 +41928,7 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -42033,6 +42061,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
@@ -42083,6 +42112,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -42126,6 +42156,8 @@
       "tests": [
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
       ]
     },
@@ -45224,6 +45256,7 @@
       "contracts": [],
       "capability": "CAP-PROCUREMENT",
       "tests": [
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -48381,6 +48414,7 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
@@ -48421,6 +48455,7 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",

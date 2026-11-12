@@ -20,7 +20,7 @@
 | GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | token | `partWarrantyClaims` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/procurement/deliveries` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
+| GET | `/api/v1/procurement/deliveries` | procurement:v | token | — | — | 2 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | token | `purchaseOrders` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 9 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | token | `purchaseOrders` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

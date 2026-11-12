@@ -10,6 +10,7 @@ import { usePagedCollection } from '@/data/useCollection'
 import {
   MemberRating,
   NetworkBadge,
+  quotedPartsLabel,
   type Member,
   type NetworkRequest,
   type Quotation,
@@ -75,10 +76,15 @@ export function PartsMarketplace() {
   ]
 
   const offerColumns: Column<Quotation>[] = [
-    { header: t('Part'), cell: (q) => requestById.get(q.requestId)?.partName ?? <span className="text-muted">{t('Unknown request')}</span> },
+    /* The part the quote prices, named from its own line: a quote pricing only
+     * line 2 of a request is labelled with line 2's part, not the header's. */
+    { header: t('Part'), cell: (q) => quotedPartsLabel(q, requestById.get(q.requestId), t) ?? <span className="text-muted">{t('Unknown request')}</span> },
     { header: t('Member'), cell: (q) => q.memberName },
-    { header: t('Unit Price'), cell: (q) => <Halalas value={q.unitPriceHalalas} /> },
-    { header: t('Available'), cell: (q) => q.qtyAvailable },
+    /* Several part lines: a price and an availability per line, so the
+     * single figures read «By line» and the total is the quote's. */
+    { header: t('Unit Price'), cell: (q) => (q.lines.length > 1 ? t('By line') : <Halalas value={q.unitPriceHalalas} />) },
+    { header: t('Available'), cell: (q) => (q.lines.length > 1 ? t('By line') : q.qtyAvailable) },
+    { header: t('Total'), cell: (q) => <Halalas value={q.totalHalalas} /> },
     { header: t('Lead Time'), cell: (q) => (q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`) },
     { header: t('Condition'), cell: (q) => <NetworkBadge dictionary="condition" value={q.condition} /> },
   ]
@@ -127,9 +133,9 @@ export function PartsMarketplace() {
           empty={<EmptyState icon="Tag" title={t('No pending offers')} description={t('Offers appear when a member quotes on one of your requests.')} />}
           mobileCard={(q) => (
             <>
-              <MobileCardHeader title={requestById.get(q.requestId)?.partName ?? q.code} trailing={<Halalas value={q.unitPriceHalalas} />} />
+              <MobileCardHeader title={quotedPartsLabel(q, requestById.get(q.requestId), t) ?? q.code} trailing={<Halalas value={q.totalHalalas} />} />
               <MobileCardRow label={t('Member')}>{q.memberName}</MobileCardRow>
-              <MobileCardRow label={t('Available')}>{q.qtyAvailable}</MobileCardRow>
+              <MobileCardRow label={t('Available')}>{q.lines.length > 1 ? t('By line') : q.qtyAvailable}</MobileCardRow>
             </>
           )}
         />

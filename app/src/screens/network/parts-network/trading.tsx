@@ -10,7 +10,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { RepositoryError, useCollection, useUpdate } from '@/data/useCollection'
 import { rowId } from '../../registry/writes'
-import { NetworkBadge, type NetworkOrder } from './bits'
+import { NetworkBadge, OrderParts, OrderQty, orderPartsLabel, type NetworkOrder } from './bits'
 
 /* Quotations moved to `./quotations.tsx` with its port to the PartsQuotes
  * board; re-exported so the `PartsNetwork` barrel is unchanged. */
@@ -70,8 +70,9 @@ export function PartsNetworkOrders() {
   const columns: Column<NetworkOrder>[] = [
     { header: 'Order', cell: (o) => <span dir="ltr">{o.code}</span> },
     { header: 'Member', cell: (o) => o.memberName },
-    { header: 'Part', cell: (o) => o.partName },
-    { header: 'Qty', cell: (o) => o.qty },
+    /* An order of several lines lists each with its own quantity. */
+    { header: 'Part', cell: (o) => <OrderParts order={o} /> },
+    { header: 'Qty', cell: (o) => <OrderQty order={o} /> },
     { header: 'Total', cell: (o) => <span dir="ltr">{o.total}</span> },
     {
       header: 'Direction',
@@ -165,7 +166,7 @@ export function PartsNetworkOrders() {
         mobileCard={(o) => (
           <>
             <MobileCardHeader
-              title={o.partName}
+              title={orderPartsLabel(o, t)}
               trailing={<NetworkBadge dictionary="orderStatus" value={o.status} />}
             />
             <MobileCardRow label={t('Member')}>{o.memberName}</MobileCardRow>

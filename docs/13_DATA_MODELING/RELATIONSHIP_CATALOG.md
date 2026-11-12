@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
 ## The one thing to read first
 
-Of 827 relationships in the model, **393 are backed by a database foreign key** and **434 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 838 relationships in the model, **401 are backed by a database foreign key** and **437 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -373,6 +373,17 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-PARTS-NETWORK-ORDERS-BRANCH-ID | `parts_network_orders` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-PARTS-NETWORK-ORDERS-REQUEST-ID | `parts_network_orders` | `request_id` | `parts_network_requests` | many-to-one | optional | DECLARED (FK) | no |
 | REL-PARTS-NETWORK-ORDERS-QUOTATION-ID | `parts_network_orders` | `quotation_id` | `parts_network_quotations` | many-to-one | optional | DECLARED (FK) | no |
+| REL-PARTS-NETWORK-REQUEST-LINES-ORG-ID | `parts_network_request_lines` | `org_id` | `parts_network_requests` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-REQUEST-LINES-BRANCH-ID | `parts_network_request_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-NETWORK-REQUEST-LINES-REQUEST-ID | `parts_network_request_lines` | `request_id` | `parts_network_requests` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-QUOTATION-LINES-ORG-ID | `parts_network_quotation_lines` | `org_id` | `parts_network_quotations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-QUOTATION-LINES-BRANCH-ID | `parts_network_quotation_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-NETWORK-QUOTATION-LINES-QUOTATION-ID | `parts_network_quotation_lines` | `quotation_id` | `parts_network_quotations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-QUOTATION-LINES-REQUEST-LINE-ID | `parts_network_quotation_lines` | `request_line_id` | `parts_network_request_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-ORDER-LINES-ORG-ID | `parts_network_order_lines` | `org_id` | `parts_network_orders` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-ORDER-LINES-BRANCH-ID | `parts_network_order_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-NETWORK-ORDER-LINES-ORDER-ID | `parts_network_order_lines` | `order_id` | `parts_network_orders` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-ORDER-LINES-REQUEST-LINE-ID | `parts_network_order_lines` | `request_line_id` | `parts_network_request_lines` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-EMPLOYEES-ORG-ID | `employees` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-EMPLOYEES-BRANCH-ID | `employees` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-EMPLOYEES-DEPARTMENT-ID | `employees` | `department_id` | `departments` | many-to-one | optional | **INFERRED** | no |
