@@ -24,6 +24,8 @@ import type {
   CrTenantRow,
   CrTicketRow,
 } from './rows-control-room'
+// Control Room · staff group
+import type { CrHelp, CrHelpArticleRow, CrSecurity, CrTeam } from './rows-control-room'
 
 export interface CrDemoData {
   staff: CrStaffRow[]
@@ -38,6 +40,12 @@ export interface CrDemoData {
   /** The home queue, in the order the design lists it: `kind:id` of the
    *  record each line is about. */
   queue: readonly string[]
+  // Control Room · staff group
+  /** The team, security and help-centre boards; people are named from `staff`. */
+  team: Omit<CrTeam, 'staff'>
+  security: Omit<CrSecurity, 'staff'>
+  help: Omit<CrHelp, 'staff'>
+  // end Control Room · staff group
 }
 
 const MINUTE = 60_000
@@ -201,6 +209,10 @@ export function seedControlRoom(now: Date = new Date()): CrDemoData {
     ownerId: 'st-omar',
   }
 
+  // Control Room · staff group
+  const staffGroup = seedStaffGroup(now)
+  staff.push(...staffGroup.staff)
+
   return {
     staff,
     tenants,
@@ -221,5 +233,163 @@ export function seedControlRoom(now: Date = new Date()): CrDemoData {
       'request:req-26-0405',
       'churn:at-risk',
     ],
+    // Control Room · staff group
+    team: staffGroup.team,
+    security: staffGroup.security,
+    help: staffGroup.help,
   }
 }
+
+/* ── Control Room · staff group ────────────────────────────────────────────
+ * CRStaff.*, CRSecurity.*, CRHelp.*: the SALIS team and its rota, the
+ * security alerts and policies, and the help centre. The design's own lines —
+ * Reem's seven tickets, the Reem ⇄ Lama swap, the sign-in from an unusual
+ * country at Al-Najm, the 3,400-customer export at Al-Rayyan, the e-invoicing
+ * article whose screenshots are old — with the rest of the team and the help
+ * centre filled out so each filter card counts the rows it opens. */
+
+function seedStaffGroup(now: Date): {
+  staff: CrStaffRow[]
+  team: CrDemoData['team']
+  security: CrDemoData['security']
+  help: CrDemoData['help']
+} {
+  const at = (offsetMs: number) => new Date(now.getTime() + offsetMs).toISOString()
+  const todayAt = (hours: number, minutes: number) => {
+    const d = new Date(now)
+    d.setHours(hours, minutes, 0, 0)
+    return d.toISOString()
+  }
+  /* The rota day starts at 8 am. Before that it is still yesterday's rota,
+   * so the slot covering this moment is always one of the three. */
+  const rotaStart = new Date(now)
+  if (rotaStart.getHours() < 8) rotaStart.setDate(rotaStart.getDate() - 1)
+  rotaStart.setHours(8, 0, 0, 0)
+  const rota = (hours: number) => new Date(rotaStart.getTime() + hours * 60 * MINUTE).toISOString()
+  const nextWeekday = (weekday: number) => {
+    const d = new Date(now)
+    d.setHours(0, 0, 0, 0)
+    d.setDate(d.getDate() + (((weekday - d.getDay() + 7) % 7) || 7))
+    return d.toISOString()
+  }
+  /* The owner-2FA rule the design dates «من 1 ديسمبر»: the next 1 December. */
+  const firstOfDecember = new Date(now.getFullYear(), 11, 1)
+  if (firstOfDecember.getTime() <= now.getTime()) firstOfDecember.setFullYear(now.getFullYear() + 1)
+  /* Last night's 3 am backup — yesterday's, while it is not 3 am yet. */
+  const backup = new Date(now)
+  if (backup.getHours() < 3) backup.setDate(backup.getDate() - 1)
+  backup.setHours(3, 0, 0, 0)
+
+  const staff: CrStaffRow[] = [
+    { id: 'st-lama', name: 'Lama Al-Subaie', nameAr: 'لمى السبيعي', role: 'review', onCall: false },
+    { id: 'st-sultan', name: 'Sultan Al-Mutairi', nameAr: 'سلطان المطيري', role: 'support', onCall: false },
+    { id: 'st-hind', name: 'Hind Al-Ghamdi', nameAr: 'هند الغامدي', role: 'engineering', onCall: false },
+    { id: 'st-khalid', name: 'Khalid Al-Malki', nameAr: 'خالد المالكي', role: 'admin', onCall: false },
+  ]
+
+  const team: CrDemoData['team'] = {
+    members: [
+      { staffId: 'st-reem', role: 'support', presence: 'online', openWork: { kind: 'tickets', count: 7 }, incidentLead: false, onCallFrom: null },
+      { staffId: 'st-faisal', role: 'engineering', presence: 'on_call', openWork: null, incidentLead: true, onCallFrom: null },
+      { staffId: 'st-noura', role: 'billing', presence: 'online', openWork: { kind: 'refunds', count: 4 }, incidentLead: false, onCallFrom: null },
+      { staffId: 'st-omar', role: 'success', presence: 'later', openWork: null, incidentLead: false, onCallFrom: rota(10) },
+      { staffId: 'st-lama', role: 'review', presence: 'online', openWork: { kind: 'requests', count: 5 }, incidentLead: false, onCallFrom: null },
+      { staffId: 'st-sultan', role: 'support', presence: 'online', openWork: { kind: 'tickets', count: 3 }, incidentLead: false, onCallFrom: null },
+      { staffId: 'st-hind', role: 'engineering', presence: 'online', openWork: null, incidentLead: false, onCallFrom: null },
+      { staffId: 'st-khalid', role: 'admin', presence: 'offline', openWork: null, incidentLead: false, onCallFrom: null },
+    ],
+    invites: [],
+    shifts: [
+      { id: 'shift-day', startsAt: rota(0), endsAt: rota(10), staffId: 'st-faisal' },
+      { id: 'shift-evening', startsAt: rota(10), endsAt: rota(18), staffId: 'st-omar' },
+      { id: 'shift-night', startsAt: rota(18), endsAt: rota(24), staffId: null },
+    ],
+    swaps: [{ id: 'swap-reem-lama', fromId: 'st-reem', toId: 'st-lama', day: nextWeekday(6), status: 'pending' }],
+    roles: [
+      { role: 'support', scopes: ['tickets', 'support_access_with_consent', 'no_billing'], refundLimitHalalas: null },
+      { role: 'billing', scopes: ['invoices', 'refunds'], refundLimitHalalas: 100_000 },
+      { role: 'engineering', scopes: ['health', 'incidents', 'deploys'], refundLimitHalalas: null },
+      { role: 'review', scopes: ['subscriptions', 'customizations'], refundLimitHalalas: null },
+      { role: 'admin', scopes: ['everything', 'second_approval'], refundLimitHalalas: null },
+    ],
+    audit: [
+      { id: 'aud-4', at: todayAt(10, 20), actorId: 'st-noura', kind: 'refund', amountHalalas: 99_000, awaitingSecondApproval: true },
+      { id: 'aud-3', at: todayAt(10, 14), actorId: 'st-reem', kind: 'support_access', tenantName: 'Al-Fahd Auto Workshop', tenantNameAr: 'ورشة الفهد', minutes: 30, consentBy: 'ماجد' },
+      { id: 'aud-2', at: todayAt(10, 2), actorId: 'st-faisal', kind: 'retry_policy', everyMinutes: 5 },
+      { id: 'aud-1', at: todayAt(9, 5), actorId: 'st-lama', kind: 'approval', tenantName: 'Al-Rayyan Workshop', tenantNameAr: 'ورشة الريان', trial: true },
+    ],
+    policies: [
+      { key: 'refund_two_approvals', on: true, locked: false, thresholdHalalas: 100_000 },
+      { key: 'support_access_consent', on: true, locked: false, thresholdHalalas: null },
+      { key: 'audit_everything', on: true, locked: true, thresholdHalalas: null },
+    ],
+    today: { firstReplyMinutes: 6, satisfaction: 4.8 },
+    companyDomain: 'salis.app',
+  }
+
+  const security: CrDemoData['security'] = {
+    alerts: [
+      { id: 'sec-country', kind: 'unusual_country', level: 'high', tenantId: 't-alnajm', tenantName: 'Al-Najm Workshop', tenantNameAr: 'ورشة النجم', subject: 'owner', staffId: null, at: at(-20 * MINUTE), count: 12, minutes: null, outsideHours: false, resolution: null },
+      { id: 'sec-export', kind: 'bulk_export', level: 'review', tenantId: 't-alrayyan', tenantName: 'Al-Rayyan Workshop', tenantNameAr: 'ورشة الريان', subject: 'manager', staffId: null, at: at(-95 * MINUTE), count: 3_400, minutes: null, outsideHours: true, resolution: null },
+      { id: 'sec-failed-itqan', kind: 'failed_logins', level: 'locked', tenantId: 't-alitqan', tenantName: 'Al-Itqan Group', tenantNameAr: 'مجموعة الإتقان', subject: 'user', staffId: null, at: at(-40 * MINUTE), count: 8, minutes: 15, outsideHours: false, resolution: null },
+      { id: 'sec-failed-diqqa', kind: 'failed_logins', level: 'locked', tenantId: 't-aldiqqa', tenantName: 'Al-Diqqa Auto Centre', tenantNameAr: 'مركز الدقة', subject: 'user', staffId: null, at: at(-130 * MINUTE), count: 9, minutes: 15, outsideHours: false, resolution: null },
+      { id: 'sec-key', kind: 'stale_api_key', level: 'cleanup', tenantId: 't-alfahd', tenantName: 'Al-Fahd Auto Workshop', tenantNameAr: 'ورشة الفهد', subject: 'owner', staffId: null, at: at(-3 * 60 * MINUTE), count: 90, minutes: null, outsideHours: false, resolution: null },
+      { id: 'sec-support', kind: 'support_access', level: 'normal', tenantId: 't-alfahd', tenantName: 'Al-Fahd Auto Workshop', tenantNameAr: 'ورشة الفهد', subject: 'staff', staffId: 'st-reem', at: at(-50 * MINUTE), count: null, minutes: 30, outsideHours: false, resolution: null },
+    ],
+    policies: [
+      { key: 'lockout', on: true, value: 8, minutes: 15, effectiveFrom: null },
+      { key: 'owner_mfa', on: false, value: 0, minutes: null, effectiveFrom: firstOfDecember.toISOString() },
+      { key: 'export_alert', on: true, value: 1_000, minutes: null, effectiveFrom: null },
+      { key: 'session_timeout', on: true, value: 12, minutes: null, effectiveFrom: null },
+    ],
+    ownersWithoutMfa: 41,
+    mfaInviteSentAt: null,
+    lastChecks: { penTestAt: null, backupAt: backup.toISOString(), restoreTested: true, certificatesExpireAt: at(21 * DAY) },
+  }
+
+  const article = (
+    row: Pick<CrHelpArticleRow, 'id' | 'title' | 'titleEn' | 'section' | 'status' | 'body'> & Partial<CrHelpArticleRow>,
+  ): CrHelpArticleRow => ({
+    readsThisWeek: 0,
+    ticketsAvoided: 0,
+    helpfulPct: null,
+    videoSeconds: null,
+    staleReason: null,
+    assigneeId: null,
+    fromGapId: null,
+    englishPending: false,
+    createdAt: at(-30 * DAY),
+    ...row,
+  })
+
+  const help: CrDemoData['help'] = {
+    articles: [
+      article({ id: 'kb-stamp', title: 'كيف أضيف الختم والتوقيع للفاتورة؟', titleEn: 'How do I add the stamp and signature to an invoice?', section: 'identity', status: 'published', body: 'من الإعدادات ← هوية الورشة ارفع صورة الختم والتوقيع، ثم فعّلهما في قالب الفاتورة.', readsThisWeek: 412, ticketsAvoided: 38, helpfulPct: 94, createdAt: at(-120 * DAY) }),
+      article({ id: 'kb-esign', title: 'إرسال عرض السعر للتوقيع الإلكتروني', titleEn: 'Sending a quote for e-signature', section: 'quotes', status: 'draft', body: 'من شاشة عرض السعر اختر «إرسال للتوقيع»، فيصل العميل رابط يوقّع منه على جواله.', videoSeconds: 90, assigneeId: 'st-lama', createdAt: at(-2 * DAY) }),
+      article({ id: 'kb-zatca-2', title: 'ربط الفوترة الإلكترونية (المرحلة الثانية)', titleEn: 'Connecting e-invoicing (phase two)', section: 'zatca', status: 'outdated', body: 'خطوات تسجيل الورشة وربط أجهزة الفوترة في المرحلة الثانية.', readsThisWeek: 260, ticketsAvoided: 22, helpfulPct: 71, staleReason: 'portal_screenshots', createdAt: at(-200 * DAY) }),
+      article({ id: 'kb-credit-note', title: 'إصدار إشعار دائن', titleEn: 'Issuing a credit note', section: 'invoicing', status: 'published', body: 'لا تُحذف الفاتورة المرسلة. افتح الفاتورة واختر «إشعار دائن» بالمبلغ المراد عكسه.', readsThisWeek: 301, ticketsAvoided: 27, helpfulPct: 92, createdAt: at(-150 * DAY) }),
+      article({ id: 'kb-labour-parts', title: 'فصل العمالة عن قطع الغيار في الفاتورة', titleEn: 'Showing labour and parts separately on an invoice', section: 'invoicing', status: 'published', body: 'في قالب الفاتورة فعّل «تجميع البنود حسب النوع».', readsThisWeek: 198, ticketsAvoided: 15, helpfulPct: 86, createdAt: at(-90 * DAY) }),
+      article({ id: 'kb-excel', title: 'استيراد العملاء من Excel', titleEn: 'Importing customers from Excel', section: 'data', status: 'published', body: 'نزّل النموذج من شاشة العملاء ← استيراد، واملأه ثم ارفعه.', readsThisWeek: 188, ticketsAvoided: 12, helpfulPct: 89, createdAt: at(-110 * DAY) }),
+      article({ id: 'kb-job-from-booking', title: 'فتح بطاقة عمل من الحجز', titleEn: 'Opening a job card from a booking', section: 'cards', status: 'published', body: 'عند وصول العميل افتح الحجز واختر «استلام السيارة» لتُنشأ البطاقة.', readsThisWeek: 244, ticketsAvoided: 19, helpfulPct: 90, createdAt: at(-140 * DAY) }),
+      article({ id: 'kb-quote-to-card', title: 'تحويل عرض السعر إلى بطاقة عمل', titleEn: 'Turning a quote into a job card', section: 'quotes', status: 'published', body: 'بعد موافقة العميل اختر «تحويل لبطاقة عمل» من شاشة عرض السعر.', readsThisWeek: 133, ticketsAvoided: 9, helpfulPct: 91, createdAt: at(-80 * DAY) }),
+      article({ id: 'kb-logo', title: 'إضافة الشعار لقوالب الفاتورة', titleEn: 'Adding your logo to invoice templates', section: 'identity', status: 'published', body: 'ارفع الشعار من هوية الورشة، ويظهر في كل القوالب تلقائياً.', readsThisWeek: 156, ticketsAvoided: 11, helpfulPct: 88, createdAt: at(-100 * DAY) }),
+      article({ id: 'kb-closing-report', title: 'قراءة تقرير الإغلاق اليومي', titleEn: 'Reading the daily closing report', section: 'data', status: 'outdated', body: 'يجمع التقرير مقبوضات اليوم حسب طريقة الدفع ويقارنها بالصندوق.', readsThisWeek: 97, ticketsAvoided: 6, helpfulPct: 74, staleReason: 'screens_changed', createdAt: at(-170 * DAY) }),
+      article({ id: 'kb-assign-tech', title: 'تعيين فني لبطاقة العمل', titleEn: 'Assigning a technician to a job card', section: 'cards', status: 'outdated', body: 'من البطاقة اختر «الفني» ثم الاسم من قائمة الفنيين المتاحين.', readsThisWeek: 121, ticketsAvoided: 8, helpfulPct: 77, staleReason: 'screens_changed', createdAt: at(-160 * DAY) }),
+      article({ id: 'kb-reminder', title: 'إرسال تذكير الموعد عبر واتساب', titleEn: null, section: 'cards', status: 'draft', body: 'يُرسل التذكير قبل الموعد بيوم من قالب «تذكير الموعد» المعتمد.', assigneeId: 'st-lama', englishPending: true, createdAt: at(-DAY) }),
+    ],
+    gaps: [
+      { id: 'gap-cancel-sent', section: 'invoicing', question: 'كيف ألغي فاتورة بعد إرسالها للهيئة؟', askedThisMonth: 14, lastReply: 'لا تُحذف الفاتورة المرسلة. أصدر إشعاراً دائناً من شاشة الفاتورة بالمبلغ كاملاً، ثم أصدر فاتورة جديدة صحيحة.', draftArticleId: null },
+      { id: 'gap-instalments', section: 'invoicing', question: 'هل أستطيع تقسيط الفاتورة للعميل؟', askedThisMonth: 9, lastReply: 'نعم، سجّل كل دفعة على الفاتورة نفسها من «تسجيل دفعة»، ويبقى الرصيد ظاهراً حتى تكتمل.', draftArticleId: null },
+      { id: 'gap-vat-number', section: 'invoicing', question: 'كيف أغيّر الرقم الضريبي الظاهر في الفاتورة؟', askedThisMonth: 7, lastReply: 'الرقم الضريبي من بيانات المنشأة في الإعدادات، ويظهر في الفواتير الجديدة فقط بعد تغييره.', draftArticleId: null },
+      { id: 'gap-a5', section: 'identity', question: 'كيف أطبع الفاتورة بحجم A5؟', askedThisMonth: 6, lastReply: 'من قوالب الطباعة اختر مقاس A5 للقالب، ثم اطبع من شاشة الفاتورة.', draftArticleId: null },
+      { id: 'gap-parts-discount', section: 'quotes', question: 'هل يمكن خصم قطع الغيار فقط دون العمالة؟', askedThisMonth: 5, lastReply: 'نعم، ضع الخصم على بنود القطع نفسها بدلاً من خصم الفاتورة كاملة.', draftArticleId: null },
+      { id: 'gap-transfer-car', section: 'data', question: 'كيف أنقل سيارة من عميل لعميل آخر؟', askedThisMonth: 4, lastReply: 'افتح ملف السيارة واختر «تغيير المالك»، ويبقى سجل الصيانة السابق مع السيارة.', draftArticleId: null },
+      { id: 'gap-customer-app', section: 'invoicing', question: 'لماذا لا تظهر الفاتورة في تطبيق العميل؟', askedThisMonth: 4, lastReply: 'تظهر الفاتورة للعميل بعد إصدارها نهائياً، وبشرط أن يكون رقم جواله في ملفه هو رقم دخوله للتطبيق.', draftArticleId: null },
+    ],
+    settings: { suggest_before_ticket: true, bilingual: true, enterprise_only: false },
+    impact: { ticketsAvoidedThisMonth: 312, readerSatisfactionPct: 91 },
+  }
+
+  return { staff, team, security, help }
+}
+/* ── end Control Room · staff group ── */

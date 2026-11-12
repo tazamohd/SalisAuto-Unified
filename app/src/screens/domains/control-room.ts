@@ -15,7 +15,17 @@
 import type { DomainScreens } from '../registry'
 import { ControlRoomShell } from '../control-room/ControlRoomShell'
 import { CRHome } from '../control-room/CRHome'
+// Control Room · staff group
+import { CRHelp } from '../control-room/CRHelp'
+import { CRMore } from '../control-room/CRMore'
+import { CRSecurity } from '../control-room/CRSecurity'
+import { CRStaff } from '../control-room/CRStaff'
 
 export const SCREENS: DomainScreens = {
   'Control-Room': { component: CRHome, shell: ControlRoomShell },
+  // Control Room · staff group
+  'Control-Room-Staff': { component: CRStaff, shell: ControlRoomShell },
+  'Control-Room-Security': { component: CRSecurity, shell: ControlRoomShell },
+  'Control-Room-Help': { component: CRHelp, shell: ControlRoomShell },
+  'Control-Room-More': { component: CRMore, shell: ControlRoomShell },
 }

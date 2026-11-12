@@ -11,6 +11,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { controlRoomApi, type CrActor } from '@/data/repository/apis-control-room'
 import type { CrTicketDraft } from '@/data/repository/rows-control-room'
 import { RepositoryError } from '@/data/repository'
+// Control Room · staff group
+import type {
+  CrHelpArticleDraft,
+  CrHelpSettingKey,
+  CrSecurityPolicyKey,
+  CrTeamInviteDraft,
+  CrTeamPolicyKey,
+} from '@/data/repository/rows-control-room'
 
 export const CR_QUERY_ROOT = ['control-room'] as const
 
@@ -59,3 +67,58 @@ export function useControlRoomActions() {
   })
   return { decide, approveRequests, createTicket }
 }
+
+/* ── Control Room · staff group ── team · security · help ── */
+
+export const crStaffGroupKeys = {
+  team: [...CR_QUERY_ROOT, 'team'] as const,
+  security: [...CR_QUERY_ROOT, 'security'] as const,
+  help: [...CR_QUERY_ROOT, 'help'] as const,
+}
+
+const notServedRetry = (count: number, error: unknown) => !isNotServed(error) && count < 2
+
+export function useControlRoomTeam() {
+  return useQuery({ queryKey: crStaffGroupKeys.team, queryFn: () => controlRoomApi.team(), retry: notServedRetry })
+}
+
+export function useControlRoomSecurity() {
+  return useQuery({ queryKey: crStaffGroupKeys.security, queryFn: () => controlRoomApi.security(), retry: notServedRetry })
+}
+
+export function useControlRoomHelp() {
+  return useQuery({ queryKey: crStaffGroupKeys.help, queryFn: () => controlRoomApi.help(), retry: notServedRetry })
+}
+
+/** The team, security and help-centre writes. Each refreshes the area and
+ *  hands back an `undo` that refreshes it again, as `useControlRoomActions`. */
+export function useStaffGroupActions() {
+  const client = useQueryClient()
+  const refresh = () => client.invalidateQueries({ queryKey: CR_QUERY_ROOT })
+  const withRefresh = async <T extends { undo: () => Promise<void> }>(result: T): Promise<T> => {
+    await refresh()
+    return { ...result, undo: async () => { await result.undo(); await refresh() } }
+  }
+  const api = controlRoomApi
+  return {
+    invite: useMutation({ mutationFn: async (draft: CrTeamInviteDraft) => withRefresh(await api.inviteTeamMember(draft)) }),
+    approveSwap: useMutation({ mutationFn: async (id: string) => withRefresh(await api.approveShiftSwap(id)) }),
+    setTeamPolicy: useMutation({
+      mutationFn: async ({ key, on }: { key: CrTeamPolicyKey; on: boolean }) => withRefresh(await api.setTeamPolicy(key, on)),
+    }),
+    resolveAlert: useMutation({ mutationFn: async (id: string) => withRefresh(await api.resolveSecurityAlert(id)) }),
+    sendMfa: useMutation({ mutationFn: async () => withRefresh(await api.sendMfaActivation()) }),
+    setSecurityPolicy: useMutation({
+      mutationFn: async ({ key, on }: { key: CrSecurityPolicyKey; on: boolean }) => withRefresh(await api.setSecurityPolicy(key, on)),
+    }),
+    createArticle: useMutation({ mutationFn: async (draft: CrHelpArticleDraft) => withRefresh(await api.createHelpArticle(draft)) }),
+    publishArticle: useMutation({ mutationFn: async (id: string) => withRefresh(await api.publishHelpArticle(id)) }),
+    assignUpdate: useMutation({ mutationFn: async (id: string) => withRefresh(await api.assignHelpUpdate(id)) }),
+    draftFromGap: useMutation({ mutationFn: async (id: string) => withRefresh(await api.draftFromGap(id)) }),
+    draftAllGaps: useMutation({ mutationFn: async () => withRefresh(await api.draftAllGaps()) }),
+    setHelpSetting: useMutation({
+      mutationFn: async ({ key, on }: { key: CrHelpSettingKey; on: boolean }) => withRefresh(await api.setHelpSetting(key, on)),
+    }),
+  }
+}
+/* ── end Control Room · staff group ── */
