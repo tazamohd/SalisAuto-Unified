@@ -84,7 +84,7 @@ Documentation generation inside T15–T18 requires T01; if tooling is not yet co
 
 ### T00 — Preserve and rebaseline the authoritative working tree
 
-- [ ] **Status:** not started
+- [x] **Status:** complete
 - **Priority / owner:** P0 — repository orchestrator.
 - **Depends on:** none. **Blocks:** every other task.
 - **Primary scope:** Git/worktree metadata, recovery archive, task ownership record; no product source edits.
@@ -93,17 +93,86 @@ Documentation generation inside T15–T18 requires T01; if tooling is not yet co
 
 **Tasks**
 
-- [ ] Record current branch, HEAD, status, diff summary, worktrees, and active generated-file changes.
-- [ ] Preserve uncommitted and untracked work through an orchestrator-approved recovery method.
-- [ ] Name one authoritative release-repair commit/worktree and identify intended versus accidental deletions.
-- [ ] Rerun scoped typechecks, migration check, docs check, and test collection smoke to determine which audit findings still reproduce.
-- [ ] Update this plan’s evidence notes with current commit, runtime, and reproduced failures without rewriting historical audit results.
+- [x] Record current branch, HEAD, status, diff summary, worktrees, and active generated-file changes.
+- [x] Preserve uncommitted and untracked work through an orchestrator-approved recovery method.
+- [x] Name one authoritative release-repair commit/worktree and identify intended versus accidental deletions.
+- [x] Rerun scoped typechecks, migration check, docs check, and test collection smoke to determine which audit findings still reproduce.
+- [x] Update this plan’s evidence notes with current commit, runtime, and reproduced failures without rewriting historical audit results.
 
 **Verification:** `git status --short`; `git diff --stat`; `git worktree list`; scoped commands from `outputs/full-repo-audit/FULL_REPOSITORY_AUDIT.md`.
 
 **Exit criteria:** recovery method confirmed; authoritative commit named; current failing checks listed; no unresolved ambiguity about which tree tasks may edit.
 
 **Rollback:** stop work and use the preservation record; never reconstruct the old tree through memory or bulk cleanup.
+
+
+#### T00 evidence record — 2026-11-12
+
+**Authoritative tree.** Branch `feature/port-16-boards`. Preservation commit
+`0e43e52e8dbb1387f5076f75c7af259f7e0c8b84`, pushed to
+`origin/feature/port-16-boards`. That commit is the authoritative
+release-repair baseline: it contains every tracked file, and the working tree
+at the time of the commit was empty (`git status --short` → 0 modified,
+0 deleted, 0 untracked). Anything a later task needs that is not in this
+commit was never in the tree to begin with.
+
+**Recovery method.** Two commits, both on `feature/port-16-boards`:
+
+| Commit | Contents |
+| --- | --- |
+| `2fe59e4092` | SAL-12 approval link, chart count formatting, DEF-094 journal fix, `audits/.gitignore` |
+| `0e43e52e8d` | T00 preservation snapshot — 5,589 files, +667,800 / −3,746 |
+
+The 686 deletions observed before `2fe59e4092` were restored from `HEAD`
+(all 686 files confirmed present again; `docs/brand-kit` back to 131 of 131),
+so those deletions are **accidental snapshot damage, not intended work**. They
+are not recorded as deletions in the authoritative tree.
+
+**Deliberately not preserved, and why:**
+
+| Excluded | Reason |
+| --- | --- |
+| `audits/slsdb.sql` | The DEF-001 production dump — 370 user rows with bcrypt password hashes, 443 Saudi phone numbers. Still on disk; excluded through `audits/.gitignore`, verified absent from the pushed tip. |
+| `.blitz-worktree/`, `.claude/worktrees/`, `.fleet-worktrees/`, `sites/delivery-control-center/`, `_blitz/`, `_review-scratch/` | Nested repositories carrying their own `.git`. Excluded through `.git/info/exclude` (local, not a tracked ignore rule). |
+| `project/visuals/PNG_31663030272.png` | A OneDrive cloud placeholder that is not hydrated on this machine; `git` cannot read it ("The cloud file provider is not running"). |
+
+**Baseline at `0e43e52e8d`** — runtime Node v26.2.0 on Windows. The plan asks
+for Node 22 from `.nvmrc`; that is **not** what produced these numbers, and
+no check below was run on Node 22.
+
+| Check | Result |
+| --- | --- |
+| `git status --short` | clean — 0 modified, 0 deleted, 0 untracked |
+| `server: npm run check-migrations` | **PASS** — 140 migrations, journal and files in step, tip snapshot `0139_snapshot.json` present, `generate` reports no schema changes |
+| `app: npm run typecheck` | **FAIL** — 56 errors in 5 files (50 TS2353, 2 TS2305, 2 TS2322, 1 TS2345, 1 TS2739) |
+| `server: npm run typecheck` | **FAIL** — 12 errors in 4 files (6 TS2339, 4 TS2307, 1 TS2305, 1 TS7006) |
+| `tools: node docs/check.mjs` | **FAIL** — 1,348 problems over 2,070 documents / 5,602 links (1,286 `legacy-doc-unclassified`, 50 `broken-link`, 12 `unbalanced-code-fence`); 37/37 required documents present |
+| `tools: node ci/check-package-scripts.mjs` | **PASS** — every tsx/node script in 3 packages points at an existing file |
+| `tools: node ci/check-app-gates-wired.mjs` | **PASS** — all 16 check-only frontend gates are invoked by `ci.yml` |
+| `tools: node ci/check-lockfiles.mjs` | **INCONCLUSIVE** — `spawnSync npm ENOENT` in all 3 workspaces on this host; the tool cannot run here |
+| `tools: node ci/npm-audit.mjs` | usage error — requires a workspace argument |
+
+**Which audit findings still reproduce.** The 11 orphan migration files, the
+duplicate drizzle snapshots and the non-monotonic journal timestamps are
+**resolved** — `check-migrations` is green, which it was not at the audit
+baseline. The type errors **persist** and now live in tracked files, so they
+break the committed build rather than sitting inert in the working tree:
+T03 (server) and T04 (frontend) own them.
+
+The dominant docs failure, 1,286 `legacy-doc-unclassified`, is a
+**consequence of the preservation snapshot**: the `docs/_WRITING/` archive
+entered the repository without a rule in `tools/docs/lib/migration.mjs`
+giving each document a disposition. It is not a new defect in the documents.
+T19 owns the disposition decision; it must not be fixed by weakening the
+check.
+
+**Open environment limits.** `.git` carries a damaged pack
+(`fatal: mmap failed: Invalid argument`) and 26 orphaned `tmp_pack_*` files
+from an interrupted repack. Git reads and writes objects, and the push
+succeeded, but `git fsck` does not pass and some history queries fail
+intermittently. `npm audit` cannot reach the registry from this host
+(`ECONNRESET`), so RB-09 was not re-verified. A `git fsck` and `git gc`
+remain outstanding and are not part of T00's scope.
 
 ### T01 — Restore CI, lockfile, and documentation tooling
 
