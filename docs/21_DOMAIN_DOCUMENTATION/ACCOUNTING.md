@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 183 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 40 screens, 183 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -135,8 +135,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/insurance-claim-supplements/:id` | insurance:v | generated | — | 1 |
 | GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v | explicit | — | **0** |
 | GET | `/api/v1/insurance-claim-supplements/export` | insurance:x | generated | — | 1 |
-| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 4 |
-| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 8 |
+| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 10 |
+| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 14 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | generated | — | 3 |
 | POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 4 |
 | POST | `/api/v1/insurance-claims/:id/authorize` | insurance:a | explicit | — | 2 |
@@ -382,6 +382,11 @@ stateDiagram-v2
 | D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | yes | verified | yes |
 | D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | verified | yes |
 | D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
+| D-Claim-Settlement | `/claims/settlements` | app | yes | yes | yes | yes | verified | yes |
+| D-ClaimDetail | `/claims/detail` | app | yes | yes | yes | yes | verified | yes |
+| D-ClaimSubmit | `/claims/new` | app | yes | yes | yes | yes | verified | yes |
+| D-Accounting-Dashboard | `/accounting` | app | yes | yes | yes | yes | verified | yes |
+| D-Odoo-Import | `/odoo-import` | app | **mock** | — | yes | yes | verified | yes |
 | F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
 | F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
 | F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
@@ -413,7 +418,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 40 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **32 of 183 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

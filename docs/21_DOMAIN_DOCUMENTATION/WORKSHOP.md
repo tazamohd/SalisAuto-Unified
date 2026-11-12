@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 44 screens, 281 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 281 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -585,6 +585,13 @@ stateDiagram-v2
 | D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | yes | verified | yes |
+| D-Blocked-Work | `/blocked-work` | app | yes | yes | yes | yes | verified | yes |
+| D-Reception-Queue | `/reception-queue` | app | yes | yes | yes | yes | verified | yes |
+| D-BookAppointment | `/book-appointment` | app | yes | yes | yes | yes | verified | yes |
+| D-Floor-Board | `/floor-board` | app | yes | yes | yes | yes | verified | yes |
+| D-GatePass | `/gate-pass` | app | yes | yes | yes | yes | verified | yes |
+| D-Quotes | `/quotes` | app | yes | yes | yes | yes | verified | yes |
+| D-Quote-New | `/quotes/new` | app | yes | yes | yes | yes | verified | yes |
 | F-013 | `/appointment-reminders` | app | yes | yes | yes | yes | verified | yes |
 | F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
 | F-015 | `/workshop-calendar` | app | yes | yes | yes | yes | verified | yes |
@@ -612,7 +619,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 44 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **33 of 281 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

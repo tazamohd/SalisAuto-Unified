@@ -3,28 +3,28 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 463,
-    "product": 404,
+    "capabilities": 460,
+    "product": 401,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 463,
+    "rendered": 460,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 5,
     "noBackend": 0,
-    "dataBacked": 329,
-    "e2eCovered": 463,
-    "contentAsserted": 441,
-    "renderedWithoutAssertion": 22,
-    "hasLoadingState": 334,
-    "hasErrorState": 329,
-    "hasEmptyState": 334,
+    "dataBacked": 326,
+    "e2eCovered": 460,
+    "contentAsserted": 457,
+    "renderedWithoutAssertion": 3,
+    "hasLoadingState": 331,
+    "hasErrorState": 326,
+    "hasEmptyState": 333,
     "hasSuccessState": 89,
-    "axeSwept": 439,
+    "axeSwept": 460,
     "successStateOwed": 0,
     "tabletVerified": 460,
-    "arabicVerified": 461,
+    "arabicVerified": 460,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -32,12 +32,12 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 71,
-    "crudRead": 234,
+    "crudRead": 232,
     "crudUpdate": 69,
     "crudDelete": 45,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 5,
-    "productionReady": 26
+    "productionReady": 27
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [
@@ -16341,7 +16341,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "job-holds/:id/release",
@@ -16365,9 +16365,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
@@ -16375,9 +16375,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Reception-Queue",
@@ -16418,7 +16416,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "reception/queue",
@@ -16441,9 +16439,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
@@ -16451,9 +16449,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-BookAppointment",
@@ -16494,7 +16490,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "DONE",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "serviceBays",
@@ -16517,19 +16513,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Floor-Board",
@@ -16570,10 +16564,10 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "DONE",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "technicians",
@@ -16596,9 +16590,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
@@ -16606,9 +16600,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-GatePass",
@@ -16652,7 +16644,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "gatePasses"
@@ -16676,7 +16668,7 @@
       },
       "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
@@ -16722,7 +16714,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "insurance/claims/summary",
@@ -16745,9 +16737,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -16755,9 +16747,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ClaimDetail",
@@ -16795,7 +16785,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "insuranceClaims",
@@ -16818,9 +16808,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -16828,9 +16818,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ClaimSubmit",
@@ -16868,7 +16856,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "insuranceIncidents",
@@ -16891,9 +16879,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -16901,9 +16889,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-FleetPlan",
@@ -16946,7 +16932,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "DONE",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "customers",
@@ -16970,9 +16956,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -16980,9 +16966,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-FleetInvoice",
@@ -17023,7 +17007,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "fleets"
@@ -17045,9 +17029,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17055,9 +17039,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Quotes",
@@ -17100,7 +17082,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "estimates"
@@ -17124,7 +17106,7 @@
       },
       "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
@@ -17171,11 +17153,11 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "DONE",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "estimates"
@@ -17197,9 +17179,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17207,9 +17189,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Daily-Close",
@@ -17249,7 +17229,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": false,
       "dataSource": [],
       "crud": {
@@ -17269,9 +17249,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
@@ -17280,7 +17260,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
         "MOCK_ONLY"
       ]
     },
@@ -17325,7 +17304,7 @@
       "emptyState": "MISSING",
       "errorState": "MISSING",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": false,
       "dataSource": [],
       "crud": {
@@ -17345,9 +17324,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17356,7 +17335,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
         "MOCK_ONLY"
       ]
     },
@@ -17393,10 +17371,10 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "accounting/payables/summary",
@@ -17421,9 +17399,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17431,9 +17409,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Odoo-Import",
@@ -17471,7 +17447,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": false,
       "dataSource": [],
       "crud": {
@@ -17491,9 +17467,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17502,7 +17478,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
         "MOCK_ONLY"
       ]
     },
@@ -17541,7 +17516,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": false,
       "dataSource": [],
       "crud": {
@@ -17561,9 +17536,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17572,7 +17547,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
         "MOCK_ONLY"
       ]
     },
@@ -17611,7 +17585,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": false,
       "dataSource": [],
       "crud": {
@@ -17631,9 +17605,9 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17642,243 +17616,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
         "MOCK_ONLY"
-      ]
-    },
-    {
-      "screenId": "D-Part-Detail",
-      "name": "Part-Detail",
-      "title": "Part-Detail",
-      "route": "/parts/:id",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "inventory",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:v",
-        "technician:v",
-        "parts:vcedax",
-        "accountant:vx",
-        "procurement:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "workshop",
-      "owner": "08",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
-      "desktop": "DONE",
-      "tablet": "MISSING",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "PARTIAL",
-      "rtl": "PARTIAL",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "N/A",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "partWarranties",
-        "parts",
-        "purchaseOrders",
-        "requisitions"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": false,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "TABLET_MISSING",
-        "ARABIC_MISSING",
-        "NO_CONTENT_ASSERTION"
-      ]
-    },
-    {
-      "screenId": "D-Parts-Quotes",
-      "name": "Parts-Quotes",
-      "title": "Parts-Quotes",
-      "route": "/parts-quotes/:requestId",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "network",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedx",
-        "parts:vced",
-        "procurement:vcedax",
-        "supplier:vce",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "workshop",
-      "owner": "08",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
-      "desktop": "DONE",
-      "tablet": "MISSING",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "PARTIAL",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "N/A",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "partsNetworkQuotations",
-        "partsNetworkRequests"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": false,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "TABLET_MISSING",
-        "NO_CONTENT_ASSERTION"
-      ]
-    },
-    {
-      "screenId": "D-Goods-Receipt",
-      "name": "Goods-Receipt",
-      "title": "Goods-Receipt",
-      "route": "/goods-receipt/:poId",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "procurement",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcax",
-        "parts:vc",
-        "accountant:vax",
-        "procurement:vcedax",
-        "supplier:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "workshop",
-      "owner": "08",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
-      "desktop": "DONE",
-      "tablet": "MISSING",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "PARTIAL",
-      "rtl": "PARTIAL",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "N/A",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "purchaseOrders",
-        "requisitions"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": false,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "TABLET_MISSING",
-        "ARABIC_MISSING",
-        "NO_CONTENT_ASSERTION"
       ]
     },
     {
@@ -17888,7 +17626,7 @@
       "route": "/estimate-approval",
       "surface": "public",
       "shell": "none",
-      "module": null,
+      "module": "ungated",
       "permissions": [],
       "category": "PRODUCT",
       "domain": "portals",
@@ -17896,7 +17634,7 @@
       "source": [
         "design"
       ],
-      "designSource": null,
+      "designSource": "project/workshop-flow/CustomerEstimate.dc.html",
       "designMobileSource": null,
       "featureMapSource": null,
       "mobileType": "B-responsive",
@@ -17911,7 +17649,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "public/estimates/:id/quote",
@@ -17938,7 +17676,7 @@
       },
       "e2eContent": false,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -17957,7 +17695,7 @@
       "route": "/waiting-room",
       "surface": "public",
       "shell": "none",
-      "module": null,
+      "module": "ungated",
       "permissions": [],
       "category": "PRODUCT",
       "domain": "portals",
@@ -17980,7 +17718,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "public/waiting-room/:id"
@@ -18004,7 +17742,7 @@
       },
       "e2eContent": false,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
@@ -18023,7 +17761,7 @@
       "route": "/shared-vehicle-history",
       "surface": "public",
       "shell": "none",
-      "module": null,
+      "module": "ungated",
       "permissions": [],
       "category": "PRODUCT",
       "domain": "portals",
@@ -18046,7 +17784,7 @@
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
-      "accessibility": "MISSING",
+      "accessibility": "DONE",
       "dataBacked": false,
       "dataSource": [],
       "crud": {
@@ -18068,7 +17806,7 @@
       },
       "e2eContent": false,
       "visualTests": false,
-      "accessibilityTests": false,
+      "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,

@@ -4608,9 +4608,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -4629,9 +4627,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Arrivals.dc.html",
     "designMobileSource": "project/workshop-flow/Arrivals.Mobile.dc.html",
@@ -4649,10 +4645,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/BookAppointment.dc.html",
     "designMobileSource": "project/workshop-flow/BookAppointment.Mobile.dc.html",
@@ -4671,9 +4665,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -4711,9 +4703,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ClaimSettlement.dc.html",
     "designMobileSource": "project/workshop-flow/ClaimSettlement.Mobile.dc.html",
@@ -4732,9 +4722,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ClaimDetail.dc.html",
     "designMobileSource": "project/workshop-flow/ClaimDetail.Mobile.dc.html",
@@ -4753,9 +4741,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ClaimSubmit.dc.html",
     "designMobileSource": "project/workshop-flow/ClaimSubmit.Mobile.dc.html",
@@ -4774,9 +4760,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/FleetPlan.dc.html",
     "designMobileSource": "project/workshop-flow/FleetPlan.Mobile.dc.html",
@@ -4795,9 +4779,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/FleetInvoice.dc.html",
     "designMobileSource": "project/workshop-flow/FleetInvoice.Mobile.dc.html",
@@ -4835,9 +4817,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -4857,7 +4837,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
       "MOCK_ONLY"
     ],
     "inNav": true,
@@ -4879,7 +4858,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
       "MOCK_ONLY"
     ],
     "inNav": false,
@@ -4900,9 +4878,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -4922,7 +4898,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
       "MOCK_ONLY"
     ],
     "inNav": false,
@@ -4944,7 +4919,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
       "MOCK_ONLY"
     ],
     "inNav": false,
@@ -4966,76 +4940,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
       "MOCK_ONLY"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-Part-Detail",
-    "name": "Part-Detail",
-    "title": "Part-Detail",
-    "route": "/parts/:id",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "inventory",
-    "category": "PRODUCT",
-    "domain": "workshop",
-    "owner": "08",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_CONTENT_ASSERTION"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-Parts-Quotes",
-    "name": "Parts-Quotes",
-    "title": "Parts-Quotes",
-    "route": "/parts-quotes/:requestId",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "network",
-    "category": "PRODUCT",
-    "domain": "workshop",
-    "owner": "08",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "NO_CONTENT_ASSERTION"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-Goods-Receipt",
-    "name": "Goods-Receipt",
-    "title": "Goods-Receipt",
-    "route": "/goods-receipt/:poId",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "procurement",
-    "category": "PRODUCT",
-    "domain": "workshop",
-    "owner": "08",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_CONTENT_ASSERTION"
     ],
     "inNav": false,
     "designSource": null,
@@ -5049,7 +4954,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/estimate-approval",
     "surface": "public",
     "shell": "none",
-    "module": null,
+    "module": "ungated",
     "category": "PRODUCT",
     "domain": "portals",
     "owner": "16",
@@ -5059,7 +4964,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "NO_CONTENT_ASSERTION"
     ],
     "inNav": false,
-    "designSource": null,
+    "designSource": "project/workshop-flow/CustomerEstimate.dc.html",
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -5070,7 +4975,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/waiting-room",
     "surface": "public",
     "shell": "none",
-    "module": null,
+    "module": "ungated",
     "category": "PRODUCT",
     "domain": "portals",
     "owner": "16",
@@ -5091,7 +4996,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/shared-vehicle-history",
     "surface": "public",
     "shell": "none",
-    "module": null,
+    "module": "ungated",
     "category": "PRODUCT",
     "domain": "portals",
     "owner": "16",

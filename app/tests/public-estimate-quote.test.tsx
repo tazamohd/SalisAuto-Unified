@@ -91,7 +91,7 @@ describe('EstimateApproval decision', () => {
     // Approving names the server's total on the send action, and the next
     // thing owed is the signature.
     await userEvent.click(screen.getByRole('radio', { name: /^Approve/ }))
-    const approve = screen.getByRole('button', { name: /^Approve · SAR 690\.00/ })
+    const approve = screen.getByRole('button', { name: /^Approve · 690\.00 SAR/ })
     expect(approve).toBeDisabled()
     expect(screen.getByText('Sign above to send your decision')).toBeInTheDocument()
 

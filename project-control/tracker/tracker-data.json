@@ -366,33 +366,6 @@
           "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
-        },
-        {
-          "name": "Part-Detail",
-          "route": "/parts/:id",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Parts-Quotes",
-          "route": "/parts-quotes/:requestId",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Goods-Receipt",
-          "route": "/goods-receipt/:poId",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
         }
       ]
     },
@@ -4282,8 +4255,8 @@
     }
   ],
   "totals": {
-    "total": 463,
-    "built": 463,
+    "total": 460,
+    "built": 460,
     "designedMobile": 114
   }
 }

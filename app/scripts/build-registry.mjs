@@ -314,6 +314,12 @@ const ROUTE_LITERALS = (() => {
  *  builds them the way it builds every other screen. `built` is true by
  *  construction: a route that renders a component is not a placeholder. */
 const ROUTED_ONLY = ROUTE_LITERALS.filter((r) => r.kind !== 'view')
+  /* A route with a `:param` (`/parts/:id`, `/goods-receipt/:poId`) is left
+   * out for now: the axe inventory, tablet and Arabic sweeps walk registry
+   * routes literally and skip any with a `:`, so such an entry could never be
+   * verified and would sit in the UX ratchet as a permanent gap. Registering
+   * them waits on those sweeps learning a sample value per parameter. */
+  .filter((r) => !r.route.includes(':'))
   .filter((r) => !SCREENS.some((s) => s.name === r.name || s.route === r.route))
   .filter((r) => !SPEC_SCREENS.some((s) => s.name === r.name || s.route === r.route))
   .map((r) => ({
@@ -1019,7 +1025,14 @@ const dataBackedScreens = (() => {
       const crud = crudFrom(calls, body)
       if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi) crud.read = true
       if (usesProfileApi) crud.update = true
-      direct.set(name, { body, keys: [...keys].sort(), crud })
+      /* Every seam call a write and nothing else reached (no report hook, no
+       * bespoke accessor): a form like QuoteNew, which POSTs and reads
+       * nothing, so it has no loading, empty or error state of a read. */
+      const seamKeys = new Set(calls.map((c) => c[2]))
+      const writeOnly = calls.length > 0 &&
+        calls.every((c) => /^(Create|Update|Delete|Bulk)$/.test(c[1])) &&
+        keys.size === seamKeys.size && !crud.read
+      direct.set(name, { body, keys: [...keys].sort(), crud, writeOnly })
     }
     /* A screen that renders a sibling from the same file rather than fetching
      * for itself — the three Campaigns wrappers are exactly this — is backed by
@@ -1061,12 +1074,14 @@ const dataBackedScreens = (() => {
           && !PROFILE_API_CALL.test(src)
           && !STAFF_API_CALL.test(src)
           && !/data\/repository['"]/.test(src)) continue
-        for (const [name, { keys, crud }] of scan(src)) {
+        for (const [name, { keys, crud, writeOnly }] of scan(src)) {
           if (!keys.length) continue
           const prev = map.get(name)
           map.set(name, {
             keys: [...new Set([...(prev?.keys ?? []), ...keys])].sort(),
             crud: mergeCrud(prev?.crud, crud),
+            /* Write-only only if every definition of the name is. */
+            writeOnly: Boolean(writeOnly) && (prev ? Boolean(prev.writeOnly) : true),
           })
         }
       } catch (_) { /* skip unreadable */ }
@@ -1158,6 +1173,7 @@ const loadStateOf = (name, built, which) => {
   if (!built) return 'MISSING'
   const keys = dataBackedScreens.get(name)?.keys ?? []
   if (keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
+  if (dataBackedScreens.get(name)?.writeOnly) return 'N/A'
   if (which === 'empty' && keys.length && keys.every((k) => NEVER_EMPTY_SOURCES.has(k))) return 'N/A'
   return stateImplemented.get(name)?.[which] ? 'DONE' : 'MISSING'
 }
@@ -1474,6 +1490,9 @@ const AXE_SWEPT_ROUTES = (() => {
     if (/from ['"][^'"]*master-registry['"]/.test(src) && /for \(const \w+ of REGISTRY\)/.test(src)) {
       for (const s of SCREENS) routes.add(s.route)
       for (const s of SPEC_SCREENS) routes.add(s.route)
+      /* The routed-only entries are in the generated registry too, so the
+       * inventory's loop over REGISTRY walks them like any other. */
+      for (const s of ROUTED_ONLY) routes.add(s.route)
     }
   }
   return routes
@@ -1994,9 +2013,15 @@ for (const s of SPEC_SCREENS) {
  *  routes only: a developer tool, not user-facing text. */
 const REGISTERED_ROUTES = new Set(entries.map((e) => e.route))
 const REGISTERED_NAMES = new Set(entries.map((e) => e.name))
-const UNREGISTERED_ROUTES = ROUTE_LITERALS.filter((r) =>
+/* `:param` routes are held out of ROUTED_ONLY until the sweeps can visit
+ * them (see there); they are listed on every run so they stay visible. */
+const PARAM_ROUTES_HELD = ROUTE_LITERALS.filter((r) => r.kind !== 'view' && r.route.includes(':'))
+const UNREGISTERED_ROUTES = ROUTE_LITERALS.filter((r) => !PARAM_ROUTES_HELD.includes(r)).filter((r) =>
   r.kind === 'view' ? !REGISTERED_NAMES.has(r.name) : !REGISTERED_ROUTES.has(r.route)
 )
+if (PARAM_ROUTES_HELD.length) {
+  console.log(`  held out until the sweeps take a sample id: ${PARAM_ROUTES_HELD.map((r) => r.route).join(', ')}`)
+}
 if (UNREGISTERED_ROUTES.length) {
   console.error('routes in src/routes/index.tsx with no MASTER_REGISTRY entry:')
   for (const r of UNREGISTERED_ROUTES) console.error(`  ${r.route}  (${r.name}, ${r.kind})`)

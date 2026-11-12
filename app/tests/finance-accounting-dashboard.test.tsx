@@ -190,3 +190,14 @@ describe('AccountingDashboard', () => {
     expect(screen.queryByRole('region', { name: 'Bank' })).toBeNull()
   })
 })
+
+describe('AccountingDashboard — bank card with nothing imported', () => {
+  it('says no statement lines are imported instead of showing zero to reconcile', async () => {
+    api.totals = { ...api.totals, bankStatements: 0, 'bankStatements?matched=false': 0 }
+    renderWithProviders(<AccountingDashboard />, { role: 'accountant', route: '/accounting' })
+
+    const bank = screen.getByRole('region', { name: 'Bank' })
+    expect(await within(bank).findByText('No bank statements yet')).toBeInTheDocument()
+    expect(within(bank).queryByText('To reconcile')).toBeNull()
+  })
+})
