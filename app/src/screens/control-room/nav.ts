@@ -137,6 +137,11 @@ export const CONTROL_ROOM_ROUTED: ReadonlySet<CrKey> = new Set<CrKey>([
   'tenant',
   'billing',
   'partners',
+  // Control Room · health group
+  'health',
+  'incident',
+  'releases',
+  'analytics',
 ])
 
 const BY_KEY = new Map(CR_DESTINATIONS.map((d) => [d.key, d]))

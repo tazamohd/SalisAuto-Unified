@@ -34,6 +34,11 @@ import { CRBilling } from '../control-room/CRBilling'
 import { CRPartners } from '../control-room/CRPartners'
 import { CRTenant } from '../control-room/CRTenant'
 import { CRTenants } from '../control-room/CRTenants'
+// Control Room · health group
+import { CRAnalytics } from '../control-room/CRAnalytics'
+import { CRHealth } from '../control-room/CRHealth'
+import { CRIncident } from '../control-room/CRIncident'
+import { CRReleases } from '../control-room/CRReleases'
 
 export const SCREENS: DomainScreens = {
   'Control-Room': { component: CRHome, shell: ControlRoomShell },
@@ -56,4 +61,9 @@ export const SCREENS: DomainScreens = {
   'Control-Room-Tenant': { component: CRTenant, shell: ControlRoomShell },
   'Control-Room-Billing': { component: CRBilling, shell: ControlRoomShell },
   'Control-Room-Partners': { component: CRPartners, shell: ControlRoomShell },
+  // Control Room · health group
+  'Control-Room-Health': { component: CRHealth, shell: ControlRoomShell },
+  'Control-Room-Incident': { component: CRIncident, shell: ControlRoomShell },
+  'Control-Room-Analytics': { component: CRAnalytics, shell: ControlRoomShell },
+  'Control-Room-Releases': { component: CRReleases, shell: ControlRoomShell },
 }

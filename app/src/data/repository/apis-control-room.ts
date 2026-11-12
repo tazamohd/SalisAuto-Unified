@@ -42,6 +42,23 @@ import type {
   CrReviewDecisionDraft,
   CrSignupReviewView,
 } from './rows-control-room'
+// Control Room · health group
+import type {
+  CrAnalytics,
+  CrFunnelStep,
+  CrHealth,
+  CrHealthActed,
+  CrIncidentDetail,
+  CrIncidentTarget,
+  CrIncidentUpdateDraft,
+  CrIncidentUpdateSent,
+  CrReleaseCreated,
+  CrReleaseDraft,
+  CrReleaseRuleKey,
+  CrReleases,
+  CrReleaseTarget,
+} from './rows-control-room'
+import { demoHealthGroup, liveHealthGroup } from './apis-control-room-health'
 import { RepositoryError } from './types'
 // Control Room · staff group
 import type {
@@ -83,6 +100,23 @@ export interface ControlRoomApi {
   createTicket(draft: CrTicketDraft): Promise<CrTicketCreated>
   /** The tenant directory. Live: `GET /platform/organizations`. */
   tenants(query?: { q?: string }): Promise<CrTenantRow[]>
+  // Control Room · health group
+  /** «صحة المنصة»: every health line, the platform's load, who is on call. */
+  health(): Promise<CrHealth>
+  /** Take the one action a health line offers. */
+  actOnHealthCheck(checkId: string, actor: CrActor): Promise<CrHealthActed>
+  /** One incident with its timeline, affected tenants, updates and review.
+   *  `id` is the incident's id or its code. */
+  incident(id: string): Promise<CrIncidentDetail>
+  actOnIncident(incidentId: string, target: CrIncidentTarget, actor: CrActor): Promise<CrUndoable>
+  sendIncidentUpdate(incidentId: string, draft: CrIncidentUpdateDraft): Promise<CrIncidentUpdateSent>
+  analytics(): Promise<CrAnalytics>
+  /** Send the help message to the workshops stopped before `step`. */
+  nudgeFunnelStep(step: CrFunnelStep): Promise<CrUndoable>
+  releases(): Promise<CrReleases>
+  actOnRelease(target: CrReleaseTarget, actor: CrActor): Promise<CrUndoable>
+  setReleaseRule(rule: CrReleaseRuleKey, on: boolean): Promise<CrUndoable>
+  createRelease(draft: CrReleaseDraft, actor: CrActor): Promise<CrReleaseCreated>
   // ── Control Room · requests group ──
   /** «الطلبات»: open requests by tab, with their counts. */
   requests(): Promise<CrRequestsBoard>
@@ -158,6 +192,8 @@ export function createLiveControlRoomApi(baseUrl: string): ControlRoomApi {
     // Control Room · tenants group
     ...createLiveTenantsGroup(platform),
     ...liveTicketsGroup(), // Control Room · tickets group
+    // Control Room · health group
+    ...liveHealthGroup(),
     // ── Control Room · requests group ──
     async requests() {
       throw NOT_SERVED('the requests queue')
@@ -418,6 +454,8 @@ export function createDemoControlRoomApi(seed: () => CrDemoData = () => seedCont
     ...demoTicketsGroup(store), // Control Room · tickets group
     // Control Room · requests group
     ...createDemoRequestsGroup(store),
+    // Control Room · health group
+    ...demoHealthGroup(() => store().data),
   }
 }
 
