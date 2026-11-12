@@ -166,6 +166,16 @@ afterEach(() => {
 })
 
 describe('filing a claim', () => {
+  it('shows an empty state, not a form, when no policy is on record', async () => {
+    rows.insurancePolicies = []
+    renderScreen(ClaimSubmit, { role: 'accountant', route: '/claims/new' })
+
+    expect(await screen.findByText('No insurance policies yet')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to insurance claims' })).toHaveAttribute('href', '/insurance-claims')
+    expect(screen.queryByLabelText('Policy')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'File claim' })).toBeNull()
+  })
+
   it('submits against a chosen policy with the claimed amount in halalas', async () => {
     renderScreen(ClaimSubmit, { role: 'accountant', route: '/claims/new' })
 

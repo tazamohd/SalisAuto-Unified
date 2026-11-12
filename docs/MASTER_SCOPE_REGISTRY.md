@@ -8,38 +8,38 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 439 |
-| product | 380 |
+| capabilities | 463 |
+| product | 404 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 439 |
+| rendered | 463 |
 | placeholder | 0 |
 | designed mobile owed | 1 |
 | untested | 0 |
-| mock only | 0 |
+| mock only | 8 |
 | no backend | 0 |
-| data backed | 311 |
-| e2e covered | 439 |
-| content asserted | 439 |
-| rendered without assertion | 0 |
-| has loading state | 313 |
-| has error state | 307 |
-| has empty state | 314 |
-| has success state | 85 |
+| data backed | 325 |
+| e2e covered | 463 |
+| content asserted | 441 |
+| rendered without assertion | 22 |
+| has loading state | 333 |
+| has error state | 328 |
+| has empty state | 333 |
+| has success state | 89 |
 | axe swept | 439 |
 | success state owed | 0 |
-| tablet verified | 439 |
-| arabic verified | 439 |
+| tablet verified | 460 |
+| arabic verified | 461 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 67 |
-| crud read | 222 |
-| crud update | 67 |
-| crud delete | 43 |
+| crud create | 71 |
+| crud read | 234 |
+| crud update | 69 |
+| crud delete | 45 |
 | unregistered designs | 0 |
 | orphan screen files | 5 |
 | production ready | 26 |
@@ -49,14 +49,14 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 316 | 316 | 0 | 1 | 316 |
+| app | 337 | 337 | 0 | 1 | 337 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
 | reference | 28 | 28 | 0 | 0 | 28 |
 | kiosk | 1 | 1 | 0 | 0 | 1 |
 | native | 2 | 2 | 0 | 0 | 2 |
-| public | 40 | 40 | 0 | 0 | 40 |
+| public | 43 | 43 | 0 | 0 | 43 |
 
 ## By domain
 
@@ -65,9 +65,9 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Auth & onboarding | 06 | G3 | `████████████████████` 100% | 30 | 30 |
 | Administration | 25 | G9 | `████████████████████` 100% | 26 | 26 |
 | AI & automation | 15 | G9 | `████████████████████` 100% | 11 | 11 |
-| Workshop & Mini ERP | 08 | G5 | `████████████████████` 100% | 22 | 22 |
+| Workshop & Mini ERP | 08 | G5 | `████████████████████` 100% | 43 | 43 |
 | Accounting & reporting | 12 | G7 | `████████████████████` 100% | 23 | 23 |
-| Portals, call centre & kiosk | 16 | G10 | `████████████████████` 100% | 14 | 14 |
+| Portals, call centre & kiosk | 16 | G10 | `████████████████████` 100% | 17 | 17 |
 | Customers, vehicles & CRM | 09 | G4/G8 | `████████████████████` 100% | 17 | 17 |
 | Customer mobile app | 16 | G10 | `████████████████████` 100% | 11 | 11 |
 | Shared UI & reference | 04 | G2 | `████████████████████` 100% | 28 | 28 |
@@ -81,11 +81,11 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Module | Capabilities | Rendering |
 |---|---|---|
-| accounting | 34 | 34 |
+| accounting | 36 | 36 |
 | admin | 10 | 10 |
 | ai | 16 | 16 |
 | aiadmin | 6 | 6 |
-| appointments | 5 | 5 |
+| appointments | 7 | 7 |
 | approvals | 1 | 1 |
 | audit | 1 | 1 |
 | callcenter | 4 | 4 |
@@ -93,27 +93,27 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crm | 26 | 26 |
 | customers | 4 | 4 |
 | dashboard | 12 | 12 |
-| estimates | 10 | 10 |
+| estimates | 12 | 12 |
 | execreports | 11 | 11 |
 | hr | 13 | 13 |
-| insurance | 1 | 1 |
-| inventory | 11 | 11 |
-| invoices | 7 | 7 |
-| jobcards | 29 | 29 |
+| insurance | 4 | 4 |
+| inventory | 12 | 12 |
+| invoices | 8 | 8 |
+| jobcards | 32 | 32 |
 | kiosk | 1 | 1 |
-| network | 13 | 13 |
-| payments | 3 | 3 |
+| network | 14 | 14 |
+| payments | 4 | 4 |
 | portalcustomer | 35 | 35 |
 | portalprocure | 2 | 2 |
 | portalsupplier | 3 | 3 |
 | portaltech | 10 | 10 |
-| procurement | 15 | 15 |
+| procurement | 16 | 16 |
 | quality | 2 | 2 |
-| reports | 6 | 6 |
+| reports | 7 | 7 |
 | safety | 1 | 1 |
-| settings | 13 | 13 |
+| settings | 15 | 15 |
 | superadmin | 5 | 5 |
 | technicians | 6 | 6 |
 | timeclock | 3 | 3 |
 | ungated | 99 | 99 |
-| vehicles | 18 | 18 |
+| vehicles | 19 | 19 |

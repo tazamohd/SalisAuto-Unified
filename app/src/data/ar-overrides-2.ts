@@ -3496,4 +3496,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Booked today": "محجوز اليوم",
   "Open profile": "فتح الملف",
   "Your desk": "مكتبك",
+  /* ClaimSubmit's empty state */
+  "No insurance policies yet": "لا توجد وثائق تأمين بعد",
+  "A claim is filed against a policy. Add the policy on the Policies tab of Insurance claims, then come back to file.": "تُقدَّم المطالبة على وثيقة تأمين. أضف الوثيقة من تبويب الوثائق في مطالبات التأمين، ثم عد لتقديم المطالبة.",
+  "Back to insurance claims": "العودة إلى مطالبات التأمين",
 }

@@ -2588,7 +2588,6 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "No payroll runs to show": "لا توجد دورات رواتب للعرض",
   "No payroll runs yet": "لا دورات رواتب بعد",
   "No pilots running yet": "لا برامج تجريبية قيد التشغيل بعد",
-  "No policies are loaded to file against.": "لا وثائق محمّلة لتقديم مطالبة عليها.",
   "No preferences found": "لم يُعثر على تفضيلات",
   "No pricing rules configured": "لم تُهيَّأ قواعد تسعير",
   "No pricing, no history": "لا أسعار، ولا سجل",

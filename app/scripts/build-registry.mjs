@@ -271,6 +271,60 @@ const IMPL = {
   procurementPortal: screensIn(routesSrc, 'PROCUREMENT_PORTAL_SCREENS'),
   domains: domainScreens(),
 }
+/** Routed screens that neither `screens.ts` nor `spec-screens.ts` lists.
+ *
+ *  Those two generated tables are where an entry comes from, so a screen routed
+ *  by hand in `routes/index.tsx` was invisible here and to every gate that reads
+ *  the registry (`check-design-coverage` first). Two shapes exist:
+ *
+ *    FLOOR_ROUTES = [{ name, path }]            staff screens behind RequireAccess
+ *    <Route path="/x" element={<Comp />} />     public, ungated: a token link or
+ *                                               a lobby display, no session
+ *
+ *  A `<Route>` that only redirects is not a screen, and one that wraps another
+ *  screen's `RequireAccess` (the print views) is a view of that screen, so it
+ *  is covered by that screen's entry; the assertion below checks it exists. */
+const ROUTE_LITERALS = (() => {
+  /* Every `const X_ROUTES = [{ name, path }, …] as const` table, not only
+   * FLOOR_ROUTES: the finance, fleet & insurance, settings & HR and parts-flow
+   * tables are the same shape, routed the same way behind RequireAccess. A
+   * table of bare path strings (INBOX_ROUTES, the RETIRED_* redirects) has no
+   * `name:` and matches nothing. */
+  const floor = []
+  for (const table of routesSrc.matchAll(/const [A-Z_]+_ROUTES = \[/g)) {
+    const block = routesSrc.slice(table.index, routesSrc.indexOf('] as const', table.index))
+    for (const m of block.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'\s*\}/g)) {
+      floor.push({ name: m[1], route: m[2], kind: 'floor' })
+    }
+  }
+  const direct = []
+  const tags = [...routesSrc.matchAll(/<Route\s+path="(\/[^"]*)"/g)]
+  tags.forEach((m, i) => {
+    const chunk = routesSrc.slice(m.index, tags[i + 1]?.index ?? routesSrc.length)
+    const route = m[1]
+    if (route === '/' || /<Navigate\b/.test(chunk.slice(0, chunk.indexOf('/>') + 2))) return
+    const view = /<RequireAccess\s+screen="([^"]+)"/.exec(chunk.slice(0, 300))
+    if (view) return direct.push({ name: view[1], route, kind: 'view' })
+    const comp = /element=\{\s*<([A-Z][\w]*)/.exec(chunk)
+    if (comp) direct.push({ name: comp[1], route, kind: 'public' })
+  })
+  return [...floor, ...direct]
+})()
+/** The routed-only screens, shaped like a `screens.ts` row so the loop below
+ *  builds them the way it builds every other screen. `built` is true by
+ *  construction: a route that renders a component is not a placeholder. */
+const ROUTED_ONLY = ROUTE_LITERALS.filter((r) => r.kind !== 'view')
+  .filter((r) => !SCREENS.some((s) => s.name === r.name || s.route === r.route))
+  .filter((r) => !SPEC_SCREENS.some((s) => s.name === r.name || s.route === r.route))
+  .map((r) => ({
+    name: r.name,
+    route: r.route,
+    routedOnly: r.kind,
+    purpose: r.kind === 'public'
+      ? 'Routed with no session: reached from a link or a display, ungated by design.'
+      : 'Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.',
+    hasMobile: false,
+  }))
 const KIT_ROUTES = new Set([...featureDefsSrc.matchAll(/route: '([^']+)'/g)].map((m) => m[1]))
 /** Route coverage moved into the smoke runner itself: it reads this registry and
  *  checks every entry, so grepping it for route literals now matches nothing.
@@ -330,6 +384,11 @@ const CANVAS_NAME = new Map([
   ['WorkshopCheckIn', 'CheckIn'],
   ['WorkshopInspection', 'Inspection'],
   ['WorkshopEstimate', 'Estimate'],
+  // Workshop flow · appointments. BookAppointment needs no pair: the screen
+  // takes the canvas name.
+  ['AppointmentCalendar', 'AppointmentsCalendar'],
+  ['CallCenter', 'CallScreen'],
+  ['Reception-Queue', 'Arrivals'],
   // Settled by reading boards against screens, PLAN.md §2 class C resolved.
   // Inert until the screen is in PORTED.json: `isPorted` is the only reader.
   ['ApprovalInbox', 'Approvals'],
@@ -1657,6 +1716,13 @@ const classify = (name) => {
   }
 }
 
+/** Surface for a routed-only screen. A public one is a customer- or
+ *  lobby-facing page with no chrome; a floor one is a workshop staff screen. */
+const routedOnlyClass = (kind) =>
+  kind === 'public'
+    ? { surface: 'public', shell: 'none', domain: 'portals', owner: '16' }
+    : { surface: 'app', shell: 'AppShell', domain: 'workshop', owner: '08' }
+
 const DOMAIN_LABEL = {
   workshop: 'Workshop & Mini ERP', crm: 'Customers, vehicles & CRM', parts: 'Parts & inventory',
   procurement: 'Procurement', accounting: 'Accounting & reporting', hr: 'HR & payroll',
@@ -1767,12 +1833,15 @@ const NOT_STARTED = { desktop: 'MISSING', tablet: 'MISSING', mobile: 'MISSING', 
 
 const entries = []
 
-for (const s of SCREENS) {
-  const { surface, shell: intendedShell, domain, owner } = classify(s.name)
+for (const s of [...SCREENS, ...ROUTED_ONLY]) {
+  const { surface, shell: intendedShell, domain, owner } = s.routedOnly
+    ? routedOnlyClass(s.routedOnly)
+    : classify(s.name)
   /* What the router does, falling back to the surface's intention only for a
    * screen the route table never names — a spec screen with no route yet. */
   const shell = ROUTED_SHELLS.get(s.name) ?? intendedShell
   const built =
+    Boolean(s.routedOnly) ||
     IMPL.public.has(s.name) ||
     IMPL.app.has(s.name) ||
     IMPL.customerApp.has(s.name) ||
@@ -1908,6 +1977,23 @@ for (const s of SPEC_SCREENS) {
     evidence: [],
     flags: [],
   })
+}
+
+/** Every route `routes/index.tsx` names must have a registry entry — its own,
+ *  or, for a print view, that of the screen it is a view of. Without this a
+ *  screen routed outside the generated tables is not in the registry, and
+ *  `check-design-coverage` cannot see it. Runs inside `npm run registry`, so
+ *  `npm run gates` fails the same way a missing entry would. Prints names and
+ *  routes only: a developer tool, not user-facing text. */
+const REGISTERED_ROUTES = new Set(entries.map((e) => e.route))
+const REGISTERED_NAMES = new Set(entries.map((e) => e.name))
+const UNREGISTERED_ROUTES = ROUTE_LITERALS.filter((r) =>
+  r.kind === 'view' ? !REGISTERED_NAMES.has(r.name) : !REGISTERED_ROUTES.has(r.route)
+)
+if (UNREGISTERED_ROUTES.length) {
+  console.error('routes in src/routes/index.tsx with no MASTER_REGISTRY entry:')
+  for (const r of UNREGISTERED_ROUTES) console.error(`  ${r.route}  (${r.name}, ${r.kind})`)
+  process.exitCode = 1
 }
 
 // ── computed flags ───────────────────────────────────────────────────────────

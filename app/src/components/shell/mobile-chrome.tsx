@@ -116,6 +116,16 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * invoice card, so the primary is the hand-off itself, and the nav opener
    * in the header is the same addition every stage board needed. */
   '/workshop-delivery',
+  /* AppointmentsCalendar.Mobile.dc.html — a root screen: `MobileTopHeader`
+   * (with the arrivals link) over the day strip and one scroller, "Book
+   * appointment" in the action bar. BookAppointment, Arrivals and
+   * CallScreen .Mobile.dc.html — `MobileSubHeader` over one scroller; the
+   * booking page's and the arrivals' action bars carry their one primary. No
+   * board draws an overflow control, so the menu opener is the tablet gate's. */
+  '/appointment-calendar',
+  '/book-appointment',
+  '/reception-queue',
+  '/call-center',
   /* ProfitLoss.Mobile.dc.html — Profit-Analysis; same shape, the action bar
    * carrying the export and print the desktop header offers. */
   '/profit-analysis',

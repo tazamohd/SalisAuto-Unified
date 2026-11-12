@@ -122,5 +122,5 @@ export const SCREENS: DomainScreens = {
   // The stage board of every car on the floor, routed the same way.
   'Floor-Board': FloorBoard,
   // BookAppointment.dc.html — the booking form as a page, routed in FLOOR_ROUTES.
-  'Book-Appointment': BookAppointment,
+  BookAppointment,
 }

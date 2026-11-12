@@ -313,7 +313,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Blocked-Work',
     'Reception-Queue',
     'Floor-Board',
-    'Book-Appointment',
+    'BookAppointment',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
@@ -663,7 +663,7 @@ const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
   /* BookAppointment.dc.html: the booking form as a page of its own. */
-  { name: 'Book-Appointment', path: '/book-appointment' },
+  { name: 'BookAppointment', path: '/book-appointment' },
   { name: 'Floor-Board', path: '/floor-board' },
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */

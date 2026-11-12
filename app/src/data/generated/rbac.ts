@@ -1384,7 +1384,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Notification-Settings": "settings",
   "System-Status": "settings",
   "Reception-Queue": "appointments",
-  "Book-Appointment": "appointments",
+  "BookAppointment": "appointments",
   "Computer-Vision-QC": "jobcards",
   "Vehicle-Checklist": "jobcards",
   "Digital-Vehicle-Walkaround": "jobcards",

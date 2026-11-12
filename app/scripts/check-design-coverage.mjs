@@ -199,6 +199,11 @@ const REGISTRY_ALIAS = new Map([
   ['CheckIn', 'WorkshopCheckIn'],
   ['Inspection', 'WorkshopInspection'],
   ['Estimate', 'WorkshopEstimate'],
+  // Workshop flow · appointments. BookAppointment needs none: the screen takes
+  // the canvas name.
+  ['AppointmentsCalendar', 'AppointmentCalendar'],
+  ['CallScreen', 'CallCenter'],
+  ['Arrivals', 'Reception-Queue'],
   // Settled by reading boards against screens, PLAN.md §2 class C resolved.
   ['Approvals', 'ApprovalInbox'],
   ['FleetAccount', 'FleetContract'],

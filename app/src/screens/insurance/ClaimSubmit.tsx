@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money, parseSar } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
-import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { MobileActionBar } from '@/components/shell/MobileShell'
@@ -180,6 +180,23 @@ export function ClaimSubmit() {
     content = <ErrorState description={policies.error?.message} onRetry={() => void policies.refetch()} />
   } else if (filed) {
     content = <Filed claim={filed} />
+  } else if (policyRows.length === 0) {
+    /* A claim is filed against a policy, so with none on record there is
+     * nothing to fill in: say so instead of drawing a form that cannot submit. */
+    content = (
+      <Card className="p-6">
+        <EmptyState
+          icon="ShieldAlert"
+          title={t('No insurance policies yet')}
+          description={t('A claim is filed against a policy. Add the policy on the Policies tab of Insurance claims, then come back to file.')}
+          action={
+            <Link to="/insurance-claims" className={LINK_BUTTON}>
+              {t('Back to insurance claims')}
+            </Link>
+          }
+        />
+      </Card>
+    )
   } else {
     content = (
       <div className="flex flex-col gap-4">
@@ -240,9 +257,6 @@ export function ClaimSubmit() {
                 </option>
               ))}
             </Select>
-            {policyRows.length === 0 ? (
-              <span className="text-xs text-muted">{t('No policies are loaded to file against.')}</span>
-            ) : null}
           </Field>
           <Field id="claim-najm" label="Najm report no.">
             <Input
@@ -347,7 +361,7 @@ export function ClaimSubmit() {
   }
 
   const actionBar =
-    isMobile && isLive && !filed && !policies.isLoading && !policies.isError ? (
+    isMobile && isLive && !filed && !policies.isLoading && !policies.isError && policyRows.length > 0 ? (
       <MobileActionBar
         primary={
           <div className="flex flex-col gap-1.5">
