@@ -247,7 +247,7 @@ describe('drawing a document', () => {
     const withBody = await call('POST', '/branded-documents/preview', owner, { kind: 'invoice', locale: 'en', record: issued.id, templateId })
     expect(withBody.statusCode, withBody.body).toBe(200)
     const html = (withBody.json() as { html: string }).html
-    expect(html).toContain('Dear Brand Test Customer, your total is SAR')
+    expect(html).toMatch(/Dear Brand Test Customer, your total is [\d,.]+ SAR/)
     expect(html).not.toContain('{{')
     expect(lockedSections(html)).toEqual(lockedSections(plain.html))
 

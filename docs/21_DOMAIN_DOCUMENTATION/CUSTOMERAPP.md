@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 18 API endpoints and 0 entities, gated by the `customerapp` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 21 API endpoints and 0 entities, gated by the `customerapp` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -36,10 +36,11 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| PATCH | `/api/v1/customer-app/catalogue/canned-jobs/:id` | module:e | explicit | — | 1 |
-| PATCH | `/api/v1/customer-app/catalogue/parts/:id` | module:e | explicit | — | 1 |
+| PATCH | `/api/v1/customer-app/catalogue/canned-jobs/:id` | (dynamic: module):e | explicit | — | 1 |
+| PATCH | `/api/v1/customer-app/catalogue/parts/:id` | (dynamic: module):e | explicit | — | 1 |
 | GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 3 |
 | POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/invoices/:id/pay-online` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | explicit | — | 1 |
@@ -54,6 +55,8 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 2 |
 | POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | explicit | — | 1 |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/work` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/work/:id/approval-link` | portalcustomer:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -61,7 +64,27 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-_No lifecycle in the contract belongs to this domain._
+### `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS` (pdpl)
+
+**Declared transition table** — 6 states, 9 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  received --> verifying
+  received --> refused
+  received --> withdrawn
+  verifying --> in_progress
+  verifying --> refused
+  verifying --> withdrawn
+  in_progress --> completed
+  in_progress --> refused
+  in_progress --> withdrawn
+```
+
+### `paymentTokenStatus` (payment-token)
+
+**State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -82,6 +105,7 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **1 of 11 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
@@ -89,7 +113,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/customer-notification-preferences.ts`, `server/src/routes/pdpl.ts` |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/customer-work.ts`, `server/src/routes/customer-notification-preferences.ts`, `server/src/routes/pdpl.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

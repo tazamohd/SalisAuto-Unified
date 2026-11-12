@@ -179,6 +179,12 @@ export interface AccessPolicyResult {
    *  the same answer and an administrator deciding whether to change something
    *  should know which one they are looking at. */
   configured: boolean
+  /** The models this release lets a tenant choose (`ACTIVE_ACCESS_MODELS` in
+   *  the contract — role-based access only, as of 2026-11-07). `policy` is
+   *  always one of them: a stored row naming another is reported as the
+   *  shipped default, the same way the server reads it for every request.
+   *  The panel offers the others disabled, and says why. */
+  activeAccessModels: AccessModel[]
 }
 
 export interface UserAccessGrant {

@@ -37,7 +37,7 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
 
   if (thisMonth.isLoading) return { value: '…', footer: null }
   if (thisMonth.error || !thisMonth.data) {
-    return { value: '—', footer: <span className="text-xs text-danger">{t('Could not load revenue')}</span> }
+    return { value: '—', footer: <span className="text-xs text-orange-ink">{t('Could not load revenue')}</span> }
   }
 
   const value = formatSar(fromHalalas(thisMonth.data.invoicedHalalas))
@@ -50,7 +50,7 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
       <div className="mt-1 flex flex-wrap items-center gap-2">
         {change !== null ? (
           <span
-            className={`inline-flex items-center gap-0.5 text-xs font-semibold ${change >= 0 ? 'text-salis-blue' : 'text-danger'}`}
+            className={`inline-flex items-center gap-0.5 text-xs font-semibold ${change >= 0 ? 'text-salis-blue' : 'text-orange-ink'}`}
           >
             <Icon name={change >= 0 ? 'ArrowUpRight' : 'ArrowDownRight'} size={14} />
             {Math.abs(change).toFixed(1)}%

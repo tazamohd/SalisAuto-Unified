@@ -14,13 +14,13 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 130 collections once. `server/src/routes/collections.ts` generates 698 endpoints from those descriptions — list, export, detail, and for the 64 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 137 collections once. `server/src/routes/collections.ts` generates 750 endpoints from those descriptions — list, export, detail, and for the 71 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,13 +49,15 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 241 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 257 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
 | Collection | Path | Module | Writable | Search | Sortable | Filterable |
 | --- | --- | --- | --- | --- | --- | --- |
 | fuelLogs | `/fuel-logs` | vehicles | read-only | 3 | 5 | 3 |
+| paymentMethodLines | `/accounting/payment-method-lines` | accounting | yes | 3 | 3 | 5 |
+| accountPayments | `/accounting/payments` | accounting | read-only | 2 | 3 | 6 |
 | serviceBays | `/service-bays` | jobcards | yes | 3 | 4 | 2 |
 | workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 4 |
 | checklistTemplates | `/checklist-templates` | jobcards | yes | 2 | 2 | 1 |
@@ -71,7 +73,6 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | odometerReadings | `/odometer-readings` | vehicles | read-only | 1 | 3 | 4 |
 | partWarranties | `/part-warranties` | jobcards | read-only | 5 | 4 | 5 |
 | partWarrantyClaims | `/part-warranty-claims` | procurement | read-only | 3 | 3 | 4 |
-| fuelLogs | `/fuel-logs` | vehicles | read-only | 3 | 3 | 2 |
 | branches | `/branches` | dashboard | yes | 2 | 3 | 2 |
 | customers | `/customers` | customers | yes | 3 | 5 | 2 |
 | vehicles | `/vehicles` | vehicles | yes | 4 | 5 | 2 |
@@ -79,7 +80,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | drivers | `/drivers` | vehicles | yes | 4 | 4 | 2 |
 | fleets | `/fleets` | customers | yes | 2 | 5 | 2 |
 | services | `/services` | jobcards | read-only | 1 | 2 | 0 |
-| jobs | `/jobs` | jobcards | yes | 3 | 5 | 5 |
+| jobs | `/jobs` | jobcards | yes | 3 | 5 | 6 |
 | appointments | `/appointments` | appointments | yes | 5 | 5 | 4 |
 | appointmentSeries | `/appointment-series` | appointments | read-only | 5 | 4 | 4 |
 | estimates | `/estimates` | estimates | read-only | 3 | 5 | 2 |
@@ -103,8 +104,14 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | segments | `/crm/segments` | crm | read-only | 2 | 3 | 0 |
 | crmTasks | `/crm/tasks` | crm | yes | 2 | 5 | 3 |
 | feedback | `/customer-feedback` | crm | yes | 2 | 2 | 3 |
-| chartOfAccounts | `/accounting/coa` | accounting | read-only | 2 | 3 | 2 |
+| chartOfAccounts | `/accounting/coa` | accounting | yes | 3 | 3 | 5 |
+| accountGroups | `/accounting/account-groups` | accounting | yes | 3 | 2 | 1 |
+| accountJournals | `/accounting/journals` | accounting | yes | 3 | 3 | 3 |
 | journalEntries | `/accounting/journal-entries` | accounting | read-only | 3 | 4 | 1 |
+| paymentTerms | `/accounting/payment-terms` | accounting | yes | 2 | 2 | 1 |
+| accountTaxes | `/accounting/taxes` | accounting | yes | 3 | 4 | 3 |
+| taxGrids | `/accounting/tax-grids` | accounting | read-only | 3 | 3 | 1 |
+| partners | `/partners` | customers | yes | 7 | 4 | 6 |
 | expenses | `/accounting/expenses` | accounting | read-only | 3 | 4 | 2 |
 | bankStatements | `/bank-statements` | accounting | read-only | 2 | 3 | 2 |
 | savedReports | `/saved-reports` | accounting | yes | 2 | 2 | 1 |
@@ -176,7 +183,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | salesPlaybookEntries | `/sales-playbook` | crm | yes | 2 | 4 | 3 |
 | emergingTechnologies | `/emerging-technologies` | ai | read-only | 2 | 2 | 2 |
 | nextGenTechnologies | `/next-gen-technologies` | ai | read-only | 2 | 2 | 2 |
-| qualityControl | `/quality-control` | jobcards | read-only | 2 | 2 | 1 |
+| qualityControl | `/quality-control` | jobcards | read-only | 2 | 2 | 2 |
 | workflowBuilder | `/workflow-builder` | aiadmin | yes | 1 | 2 | 2 |
 | callLogs | `/call-logs` | callcenter | yes | 7 | 8 | 9 |
 | supplierBills | `/accounting/supplier-bills` | accounting | read-only | 3 | 7 | 3 |

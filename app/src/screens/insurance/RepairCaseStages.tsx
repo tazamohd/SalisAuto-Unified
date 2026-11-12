@@ -76,21 +76,21 @@ function IntakeCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
     <ActionCard title={STAGE_EN.intake}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Policy no.')}</span>
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Policy no.')}</span>
           <Input value={policyNo} onChange={(e) => setPolicyNo(e.target.value)} dir="ltr" aria-label={t('Policy no.')} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Claim ref.')}</span>
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Claim ref.')}</span>
           <Input value={claimRef} onChange={(e) => setClaimRef(e.target.value)} dir="ltr" aria-label={t('Claim ref.')} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
             {t('Accident report no.')}
           </span>
           <Input value={najmRef} onChange={(e) => setNajmRef(e.target.value)} dir="ltr" aria-label={t('Accident report no.')} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Loss date')}</span>
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Loss date')}</span>
           <Input type="date" value={lossDate} onChange={(e) => setLossDate(e.target.value)} aria-label={t('Loss date')} />
         </label>
       </div>
@@ -202,7 +202,7 @@ function VerifyCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
   const check = (ok: boolean, okLabel: string, badLabel: string) => (
     <span
       className={
-        'rounded-full px-2 py-0.5 text-[11px] font-semibold ' +
+        'rounded-full px-2 py-0.5 text-xs font-semibold ' +
         (ok ? 'bg-tint-blue text-salis-blue' : 'bg-tint-orange text-salis-orange-ink')
       }
     >
@@ -317,7 +317,7 @@ function VerifyCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
         </li>
       </ul>
       <div>
-        <h4 className="m-0 text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Consent')}</h4>
+        <h4 className="m-0 text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Consent')}</h4>
         <ul className="m-0 mt-1 flex list-none flex-col divide-y divide-border p-0">
           {consentRow('share', 'Share claim data, photos and the estimate with the insurer for this claim', row.consentShareAt)}
           {consentRow('use', 'Use vehicle and contact data to process this repair only (PDPL)', row.consentUseAt)}
@@ -390,7 +390,7 @@ function PhotoGrid({
   const row = ws.case
   return (
     <div>
-      <h4 className="m-0 text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <h4 className="m-0 text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {phase === 'damage' ? t('Damage photos') : t('After-repair photos')} ({photos.length}/{minimum})
       </h4>
       <div className="mt-1.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -403,7 +403,7 @@ function PhotoGrid({
           />
         ))}
         {mayEdit ? (
-          <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-[11px] text-muted">
+          <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-xs text-muted">
             <Icon name="Upload" size={16} />
             {t('Add photo')}
             <input
@@ -489,7 +489,7 @@ function EvidenceCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: (
 
       <div>
         <div className="flex items-center justify-between">
-          <h4 className="m-0 text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          <h4 className="m-0 text-xs font-semibold uppercase tracking-[.04em] text-muted">
             {t('Estimate')} · {t('rev')} {row.estimateRev}
           </h4>
           <Button
@@ -595,13 +595,13 @@ function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
             {t('Approved amount (SAR, excl. VAT)')}
           </span>
           <Input value={amount} onChange={(e) => setAmount(e.target.value)} dir="ltr" inputMode="decimal" aria-label={t('Approved amount (SAR, excl. VAT)')} />
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Reason / note')}</span>
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Reason / note')}</span>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Required for rejection or amendment')} aria-label={t('Reason / note')} />
         </label>
       </div>
@@ -664,7 +664,7 @@ function RepairStageCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged
       </div>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
             {t('Supplement note (hidden damage)')}
           </span>
           <Input value={supplementNote} onChange={(e) => setSupplementNote(e.target.value)} aria-label={t('Supplement note (hidden damage)')} />
@@ -713,7 +713,7 @@ function CompletionCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
       <PhotoGrid ws={ws} phase="after" minimum={2} onChanged={onChanged} mayEdit={may} busy={busy} run={run} />
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
             {t('Parts invoice reference')}
           </span>
           <Input value={partsRef} onChange={(e) => setPartsRef(e.target.value)} dir="ltr" aria-label={t('Parts invoice reference')} />
@@ -781,7 +781,7 @@ function InvoiceStatusLine({ label, summary }: { label: string; summary: RepairC
           </span>
           <span
             className={
-              'rounded-full px-2 py-0.5 text-[11px] font-semibold ' +
+              'rounded-full px-2 py-0.5 text-xs font-semibold ' +
               (summary.zatcaStatus === 'cleared' || summary.zatcaStatus === 'reported'
                 ? 'bg-tint-blue text-salis-blue'
                 : 'bg-tint-orange text-salis-orange-ink')
@@ -828,7 +828,7 @@ function SettlementCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
       {mayEdit ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+            <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
               {t('Link insurer tax invoice')}
             </span>
             <Select value={insurerInvoiceId} onChange={(e) => setInsurerInvoiceId(e.target.value)} aria-label={t('Link insurer tax invoice')}>
@@ -837,7 +837,7 @@ function SettlementCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
             </Select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+            <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
               {t('Link deductible invoice')}
             </span>
             <Select value={customerInvoiceId} onChange={(e) => setCustomerInvoiceId(e.target.value)} aria-label={t('Link deductible invoice')}>
@@ -870,7 +870,7 @@ function SettlementCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
         <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
           <span className="text-[12.5px] text-body">{t('Insurer payment')}</span>
           {row.insurerPaidAt ? (
-            <span className="rounded-full bg-tint-blue px-2 py-0.5 text-[11px] font-semibold text-salis-blue">
+            <span className="rounded-full bg-tint-blue px-2 py-0.5 text-xs font-semibold text-salis-blue">
               {t('Recorded')}
             </span>
           ) : (
@@ -882,7 +882,7 @@ function SettlementCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
         <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
           <span className="text-[12.5px] text-body">{t('Deductible payment')}</span>
           {row.deductiblePaidAt ? (
-            <span className="rounded-full bg-tint-blue px-2 py-0.5 text-[11px] font-semibold text-salis-blue">
+            <span className="rounded-full bg-tint-blue px-2 py-0.5 text-xs font-semibold text-salis-blue">
               {t('Recorded')}
             </span>
           ) : (

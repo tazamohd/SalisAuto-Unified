@@ -10,6 +10,7 @@ import { useCollection } from '@/data/useCollection'
 import { formatDate } from '@/lib/format'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
+import { CustomerWorkCards } from '@/screens/customer-app/CustomerWorkCards'
 import { isDone } from '../portal-data'
 
 const STEPS = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] as const
@@ -23,7 +24,14 @@ const STEPS = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] a
  * stage rail via `railIndexFor`, the same way `TechnicianMobile.tsx` derives
  * its own progress percentage. There is no per-job technician-name field on
  * this collection, so that is dropped rather than invented. The finish estimate is real since CC-08: the job-timer routes keep
- * `etaAt` / `etaPaused` on the job card. */
+ * `etaAt` / `etaPaused` on the job card.
+ *
+ * Below the progress rail sit the same cards the customer app shows on My
+ * Orders — Approval needed, Ready for pickup (the gate-pass code) and the
+ * invoice balance — by rendering `CustomerWorkCards` itself. They read
+ * `GET /customer-app/work`, so every figure and the code are the server's, not
+ * re-derived here, and they show even when no job is "active" any more (a
+ * delivered car waiting on its pickup code). */
 export function ClientPortalLiveTracking() {
   const { t, language } = usePreferences()
   const isMobile = useIsMobile()
@@ -46,15 +54,28 @@ export function ClientPortalLiveTracking() {
   }
 
   if (isLoading) return <Loading label={t('Loading your service...')} />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  /* The work cards read `GET /customer-app/work`, not this collection, so a
+   * failed jobs request must not take them down with it: the card a customer
+   * most needs here is the pickup code, and it is still being served. The
+   * jobs error keeps its own place above them. */
+  if (isError) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        <PageHeader icon="Radio" title={t('Live Tracking')} titleEn="Live Tracking" subtitle={t('Real-time service progress')} />
+        <ErrorState description={error?.message} onRetry={() => void refetch()} />
+        <CustomerWorkCards />
+      </div>
+    )
+  }
 
   if (active.length === 0) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+        <PageHeader icon="Radio" title={t('Live Tracking')} titleEn="Live Tracking" subtitle={t('Real-time service progress')} />
         <Card className="p-5">
           <EmptyState icon="Car" title={t('No active service')} description={t('When your vehicle is in the workshop, its progress appears here.')} />
         </Card>
+        <CustomerWorkCards />
       </div>
     )
   }
@@ -90,18 +111,19 @@ export function ClientPortalLiveTracking() {
             </MobileCard>
           )
         })}
+        <CustomerWorkCards />
       </div>
     )
   }
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+      <PageHeader icon="Radio" title={t('Live Tracking')} titleEn="Live Tracking" subtitle={t('Real-time service progress')} />
 
       {active.map((job) => {
         const reached = railIndexFor(job.stage)
         return (
-          <Card key={job.id} className="rounded-2xl p-6 shadow-sm">
+          <Card key={job.id} className="p-6">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="flex rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden><Icon name="Car" size={18} /></span>
@@ -144,6 +166,7 @@ export function ClientPortalLiveTracking() {
           </Card>
         )
       })}
+      <CustomerWorkCards />
     </div>
   )
 }

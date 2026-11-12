@@ -74,6 +74,25 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  (SEED_COHERENCE_EXTRAS). */
   feedback: [],
   chartOfAccounts: T.ACCOUNTS_COA,
+  /** Finance F1-01: no design fixture; groups are created by the accountant. */
+  accountGroups: [],
+  /** Finance F1-03: no design fixture; the seed opens the template journals
+   *  (SEED_COHERENCE_EXTRAS). */
+  accountJournals: [],
+  /** Finance F1-05: no design fixture; the seed opens the template's payment
+   *  terms, and every customer and supplier gets its partner from the sync
+   *  triggers (SEED_COHERENCE_EXTRAS). */
+  paymentTerms: [],
+  /** Finance F1-06: no design fixture; the seed opens the template's taxes and
+   *  VAT-return grids (SEED_COHERENCE_EXTRAS). */
+  accountTaxes: [],
+  taxGrids: [],
+  partners: [],
+  /** Finance F1-07: no design fixture; the seed opens the template's payment
+   *  method lines (SEED_COHERENCE_EXTRAS). Payments start empty: each one is
+   *  born from the Register Payment wizard or a counter route. */
+  paymentMethodLines: [],
+  accountPayments: [],
   journalEntries: T.JOURNAL_ENTRIES,
   expenses: T.EXPENSES_DATA,
   /** No design fixture for either — both report-source tables are new (F-028).
@@ -418,10 +437,19 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * born from the bespoke create route, never the seed. Exercised end to
        * end in tests/canned-jobs.test.ts. */
       if (def.key === 'cannedJobs') continue
+      /* Same reasoning: accountGroups (finance F1-01) starts genuinely empty;
+       * every group is created by an accountant. Exercised end to end in
+       * tests/coa-odoo-model.test.ts. */
+      if (def.key === 'accountGroups') continue
       /* Same reasoning: dashboardWidgets starts genuinely empty, and every
        * row is born from the bespoke upsert route, never the seed.
        * Exercised end to end in tests/dashboard-widgets.test.ts. */
       if (def.key === 'dashboardWidgets') continue
+      /* Same reasoning: accountPayments (finance F1-07) starts genuinely
+       * empty; every payment is born from the Register Payment wizard or a
+       * counter route, never the seed. `_id`/`_version` are exercised on real
+       * rows in tests/account-payments.test.ts. */
+      if (def.key === 'accountPayments') continue
       /* supportTickets starts empty for a weaker reason than the five above,
        * and the difference is worth stating: they are empty because a bespoke
        * route is the only thing that fills them, whereas nothing fills this one

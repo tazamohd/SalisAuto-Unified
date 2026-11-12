@@ -154,7 +154,7 @@ export function InvoiceRowActions({
   const pending = busy === invoice.id
 
   if (!allowed.pay && !allowed.issue && !allowed.cancel) {
-    return <span className="text-[11px] text-muted">{t('No actions')}</span>
+    return <span className="text-xs text-muted">{t('No actions')}</span>
   }
 
   return (

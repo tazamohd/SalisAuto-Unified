@@ -16,6 +16,8 @@ const finance = vi.hoisted(() => ({
   summary: null as Record<string, unknown> | null,
   tax: null as Record<string, unknown> | null,
   tb: null as Record<string, unknown> | null,
+  tbp: null as Record<string, unknown> | null,
+  gl: null as Record<string, unknown> | null,
 }))
 const rows = vi.hoisted(() => ({
   invoices: [] as Record<string, unknown>[],
@@ -47,6 +49,8 @@ vi.mock('@/screens/accounting/useFinanceReports', () => ({
   useInvoicesSummary: () => ({ data: finance.summary, isLoading: false, error: null, refetch: () => undefined }),
   useTaxReturn: () => ({ data: finance.tax, isLoading: false, error: null, refetch: () => undefined }),
   useTrialBalance: () => ({ data: finance.tb, isLoading: false, error: null, refetch: () => undefined }),
+  useTrialBalanceByPeriod: () => ({ data: finance.tbp, isLoading: false, error: null, refetch: () => undefined }),
+  useGeneralLedger: () => ({ data: finance.gl, isLoading: false, error: null, refetch: () => undefined }),
 }))
 
 vi.mock('@/data/useCollection', async () => {
@@ -78,7 +82,7 @@ function serverInvoice(over: Record<string, unknown> = {}) {
     _id: '01JX0000000000000000000001',
     id: 'INV-2026-0142',
     cust: 'Ahmed Al-Rashid',
-    amount: 'SAR 1,840',
+    amount: '1,840 SAR',
     due: 'Jul 28, 2026',
     status: 'unpaid',
     subtotalHalalas: 160_000,
@@ -154,12 +158,14 @@ beforeEach(() => {
   finance.summary = null
   finance.tax = null
   finance.tb = null
+  finance.tbp = null
+  finance.gl = null
   rows.invoices = [serverInvoice()]
   rows.expenses = []
   rows.chartOfAccounts = [
-    { _id: 'A1', code: '1000', name: 'Cash', type: 'Assets', balance: 'SAR 500,000', children: 0 },
-    { _id: 'A2', code: '2000', name: 'Payables', type: 'Liabilities', balance: 'SAR 200,000', children: 0 },
-    { _id: 'A3', code: '3000', name: 'Capital', type: 'Equity', balance: 'SAR 100,000', children: 0 },
+    { _id: 'A1', code: '1000', name: 'Cash', type: 'Assets', balance: '500,000 SAR', children: 0 },
+    { _id: 'A2', code: '2000', name: 'Payables', type: 'Liabilities', balance: '200,000 SAR', children: 0 },
+    { _id: 'A3', code: '3000', name: 'Capital', type: 'Equity', balance: '100,000 SAR', children: 0 },
   ]
   rows.receipts = []
   rows.journalEntries = []
@@ -190,9 +196,9 @@ describe('SalesReports — invoicesSummary', () => {
     renderScreen(SalesReports, { role: 'accountant' })
     expect(screen.queryByText(GAP_HEADING)).not.toBeInTheDocument()
     expect(screen.getByText(LIVE_HEADING)).toBeInTheDocument()
-    expect(screen.getByText('SAR 5,000.00')).toBeInTheDocument() // invoiced
-    expect(screen.getByText('SAR 3,000.00')).toBeInTheDocument() // paid
-    expect(screen.getByText('SAR 750.00')).toBeInTheDocument() // output VAT
+    expect(screen.getByText('5,000.00 SAR')).toBeInTheDocument() // invoiced
+    expect(screen.getByText('3,000.00 SAR')).toBeInTheDocument() // paid
+    expect(screen.getByText('750.00 SAR')).toBeInTheDocument() // output VAT
   })
 })
 
@@ -212,7 +218,7 @@ describe('TaxManagement — taxReturn', () => {
     const { TaxManagement } = await import('@/screens/finance/TaxManagement')
     renderScreen(TaxManagement, { role: 'accountant' })
     expect(screen.queryByText(GAP_HEADING)).not.toBeInTheDocument()
-    expect(screen.getByText('SAR 750.00')).toBeInTheDocument() // output VAT figure
+    expect(screen.getByText('750.00 SAR')).toBeInTheDocument() // output VAT figure
     expect(screen.getByText('Not modelled')).toBeInTheDocument()
     expect(screen.getByText(/no net payable is shown/)).toBeInTheDocument()
   })
@@ -264,7 +270,7 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
     // Regression pin for the page-25 truncation bug: `useLedgerTotals()`
     // sums only the page of `chartOfAccounts` `useCollection` fetched, and
     // the default fixture in `beforeEach` carries no Revenue or Expense
-    // accounts at all — a client sum would show SAR 0.00 for both. The fix
+    // accounts at all — a client sum would show 0.00 SAR for both. The fix
     // reads `useTrialBalance()` instead, so the real trial-balance figures
     // show through no matter what page of chartOfAccounts happens to be
     // cached.
@@ -272,9 +278,9 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
     finance.tb = TRIAL_BALANCE
     const { FinancialReports } = await import('@/screens/accounting/Reports')
     renderScreen(FinancialReports, { role: 'accountant' })
-    expect(screen.getAllByText('SAR 1,200,000.00').length).toBeGreaterThan(0) // revenue
-    expect(screen.getAllByText('SAR 800,000.00').length).toBeGreaterThan(0) // expense
-    expect(screen.getAllByText('SAR 400,000.00').length).toBeGreaterThan(0) // net profit
+    expect(screen.getAllByText('1,200,000.00 SAR').length).toBeGreaterThan(0) // revenue
+    expect(screen.getAllByText('800,000.00 SAR').length).toBeGreaterThan(0) // expense
+    expect(screen.getAllByText('400,000.00 SAR').length).toBeGreaterThan(0) // net profit
   })
 
   it('live: gaps the per-category expense chart instead of a paginated sum', async () => {
@@ -284,7 +290,7 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
     // mode must say so rather than chart an undercount that looks complete.
     flags.live = true
     finance.tb = TRIAL_BALANCE
-    rows.expenses = [{ category: 'Rent', amount: 'SAR 5,000' }]
+    rows.expenses = [{ category: 'Rent', amount: '5,000 SAR' }]
     const { FinancialReports } = await import('@/screens/accounting/Reports')
     renderScreen(FinancialReports, { role: 'accountant' })
     expect(screen.getByText(/GET \/expenses\/summary/)).toBeInTheDocument()
@@ -303,30 +309,68 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
 
 const TRIAL_BALANCE_WITH_ACCOUNTS = { ...TRIAL_BALANCE, accounts: TRIAL_BALANCE_ACCOUNTS }
 
-describe('GeneralLedger — trialBalance accounts', () => {
-  it('fixture: names the gap, invents no account rows', async () => {
+/* Finance F1-09 (F2): the Trial Balance and General Ledger read their own
+ * endpoints, `trial-balance-by-period` and `general-ledger`. Figures below are
+ * one account with a carried-in balance and two posted items, signed debit
+ * minus credit as the server sends them. */
+const TB_PERIOD = {
+  from: '2026-01-01',
+  to: null,
+  groupLevel: 0,
+  branchScoped: false,
+  accounts: [
+    { accountId: 'acc-cash', code: '1001', name: 'Cash in Hand', nameAr: null, accountType: 'asset_cash', groupId: null, initialHalalas: 50_000, debitHalalas: 30_000, creditHalalas: 10_000, endHalalas: 70_000 },
+    { accountId: 'acc-rev', code: '4001', name: 'Service Revenue', nameAr: null, accountType: 'income', groupId: null, initialHalalas: -50_000, debitHalalas: 0, creditHalalas: 20_000, endHalalas: -70_000 },
+  ],
+  groups: [],
+  totals: { initialHalalas: 0, debitHalalas: 30_000, creditHalalas: 30_000, endHalalas: 0 },
+  balanced: true,
+}
+
+const GENERAL_LEDGER = {
+  account: { accountId: 'acc-cash', code: '1001', name: 'Cash in Hand', nameAr: null, accountType: 'asset_cash' },
+  from: '2026-01-01',
+  to: null,
+  openingHalalas: 50_000,
+  debitHalalas: 30_000,
+  creditHalalas: 10_000,
+  closingHalalas: 70_000,
+  accountBalanceHalalas: 70_000,
+  branchScoped: false,
+  lineCount: 2,
+  truncated: false,
+  lines: [
+    { lineId: 'l1', entryId: 'e1', entryCode: 'JE-0001', date: '2026-02-01', journalCode: 'CSH', moveType: 'entry', ref: null, label: 'Counter sale', partnerId: null, matchingNumber: null, debitHalalas: 30_000, creditHalalas: 0, balanceHalalas: 80_000 },
+    { lineId: 'l2', entryId: 'e2', entryCode: 'JE-0002', date: '2026-02-03', journalCode: 'CSH', moveType: 'entry', ref: null, label: 'Bank deposit', partnerId: null, matchingNumber: null, debitHalalas: 0, creditHalalas: 10_000, balanceHalalas: 70_000 },
+  ],
+}
+
+describe('GeneralLedger — one account’s journal items', () => {
+  it('fixture: names the gap, invents no lines', async () => {
     const { GeneralLedger } = await import('@/screens/accounting/GeneralLedger')
     renderScreen(GeneralLedger, { role: 'accountant' })
     expect(screen.getByText('Connect the API')).toBeInTheDocument()
-    expect(screen.getByText(/accounting\/reports\/trial-balance/)).toBeInTheDocument()
-    expect(screen.queryByText('Cash in Hand')).not.toBeInTheDocument()
+    expect(screen.queryByText('Counter sale')).not.toBeInTheDocument()
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
 
-  it('live: renders the real chart-of-accounts rows with debit/credit placement', async () => {
+  it('live: lists the items with the server running balance, ending on the closing balance', async () => {
     flags.live = true
-    finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
+    finance.tbp = TB_PERIOD
+    finance.gl = GENERAL_LEDGER
     const { GeneralLedger } = await import('@/screens/accounting/GeneralLedger')
-    renderScreen(GeneralLedger, { role: 'accountant' })
+    renderScreen(GeneralLedger, { role: 'accountant', route: '/general-ledger?accountId=acc-cash' })
     expect(screen.queryByText('Connect the API')).not.toBeInTheDocument()
-    expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
-    expect(screen.getByText('Service Revenue')).toBeInTheDocument()
-    // Server totals, not a client re-sum of the account rows shown.
-    expect(screen.getAllByText('SAR 2,683,500.00').length).toBeGreaterThan(0) // total debit
+    expect(screen.getByText(/accounting\/reports\/general-ledger/)).toBeInTheDocument()
+    expect(screen.getByText('Counter sale')).toBeInTheDocument()
+    expect(screen.getByText('Bank deposit')).toBeInTheDocument()
+    // Running balance after the first item, and the closing balance it ends on.
+    expect(screen.getAllByText('800.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('700.00 SAR').length).toBeGreaterThan(0)
   })
 })
 
-describe('TrialBalance — trialBalance accounts', () => {
+describe('TrialBalance — by period', () => {
   it('fixture: names the gap, invents no account rows', async () => {
     const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
     renderScreen(TrialBalance, { role: 'accountant' })
@@ -335,12 +379,24 @@ describe('TrialBalance — trialBalance accounts', () => {
     expect(screen.queryByText('Owner Equity')).not.toBeInTheDocument()
   })
 
-  it('live: renders the server debit/credit columns and the honest imbalance', async () => {
+  it('live: renders initial, period and end balances from the server', async () => {
     flags.live = true
-    finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
+    finance.tbp = TB_PERIOD
     const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
     renderScreen(TrialBalance, { role: 'accountant' })
-    expect(screen.getByText('Salaries and Wages')).toBeInTheDocument()
+    expect(screen.getByText(/accounting\/reports\/trial-balance-by-period/)).toBeInTheDocument()
+    expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
+    expect(screen.getAllByText('500.00 SAR').length).toBeGreaterThan(0) // initial
+    expect(
+      screen.queryByText('The trial balance does not balance — total debits do not equal total credits.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('live: says so when the period does not balance', async () => {
+    flags.live = true
+    finance.tbp = { ...TB_PERIOD, balanced: false }
+    const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
+    renderScreen(TrialBalance, { role: 'accountant' })
     expect(
       screen.getByText('The trial balance does not balance — total debits do not equal total credits.'),
     ).toBeInTheDocument()
@@ -442,8 +498,8 @@ describe('IncomeStatement — trialBalance accounts', () => {
     renderScreen(IncomeStatement, { role: 'accountant' })
     expect(screen.getByText('Service Revenue')).toBeInTheDocument()
     expect(screen.getByText('Salaries and Wages')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 1,200,000.00').length).toBeGreaterThan(0) // total revenue
-    expect(screen.getAllByText('SAR 400,000.00').length).toBeGreaterThan(0) // net income
+    expect(screen.getAllByText('1,200,000.00 SAR').length).toBeGreaterThan(0) // total revenue
+    expect(screen.getAllByText('400,000.00 SAR').length).toBeGreaterThan(0) // net income
   })
 })
 
@@ -495,7 +551,7 @@ describe('BankReconciliation — bankStatements + match', () => {
         description: 'MADA settlement',
         reference: 'REF-8842',
         account: 'Main',
-        amount: 'SAR 1,840',
+        amount: '1,840 SAR',
         amountHalalas: 184_000,
         direction: 'credit',
         matched: false,

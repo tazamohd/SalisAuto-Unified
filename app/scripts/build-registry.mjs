@@ -271,6 +271,66 @@ const IMPL = {
   procurementPortal: screensIn(routesSrc, 'PROCUREMENT_PORTAL_SCREENS'),
   domains: domainScreens(),
 }
+/** Routed screens that neither `screens.ts` nor `spec-screens.ts` lists.
+ *
+ *  Those two generated tables are where an entry comes from, so a screen routed
+ *  by hand in `routes/index.tsx` was invisible here and to every gate that reads
+ *  the registry (`check-design-coverage` first). Two shapes exist:
+ *
+ *    FLOOR_ROUTES = [{ name, path }]            staff screens behind RequireAccess
+ *    <Route path="/x" element={<Comp />} />     public, ungated: a token link or
+ *                                               a lobby display, no session
+ *
+ *  A `<Route>` that only redirects is not a screen, and one that wraps another
+ *  screen's `RequireAccess` (the print views) is a view of that screen, so it
+ *  is covered by that screen's entry; the assertion below checks it exists. */
+const ROUTE_LITERALS = (() => {
+  /* Every `const X_ROUTES = [{ name, path }, …] as const` table, not only
+   * FLOOR_ROUTES: the finance, fleet & insurance, settings & HR and parts-flow
+   * tables are the same shape, routed the same way behind RequireAccess. A
+   * table of bare path strings (INBOX_ROUTES, the RETIRED_* redirects) has no
+   * `name:` and matches nothing. */
+  const floor = []
+  for (const table of routesSrc.matchAll(/const [A-Z_]+_ROUTES = \[/g)) {
+    const block = routesSrc.slice(table.index, routesSrc.indexOf('] as const', table.index))
+    for (const m of block.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'\s*\}/g)) {
+      floor.push({ name: m[1], route: m[2], kind: 'floor' })
+    }
+  }
+  const direct = []
+  const tags = [...routesSrc.matchAll(/<Route\s+path="(\/[^"]*)"/g)]
+  tags.forEach((m, i) => {
+    const chunk = routesSrc.slice(m.index, tags[i + 1]?.index ?? routesSrc.length)
+    const route = m[1]
+    if (route === '/' || /<Navigate\b/.test(chunk.slice(0, chunk.indexOf('/>') + 2))) return
+    const view = /<RequireAccess\s+screen="([^"]+)"/.exec(chunk.slice(0, 300))
+    if (view) return direct.push({ name: view[1], route, kind: 'view' })
+    const comp = /element=\{\s*<([A-Z][\w]*)/.exec(chunk)
+    if (comp) direct.push({ name: comp[1], route, kind: 'public' })
+  })
+  return [...floor, ...direct]
+})()
+/** The routed-only screens, shaped like a `screens.ts` row so the loop below
+ *  builds them the way it builds every other screen. `built` is true by
+ *  construction: a route that renders a component is not a placeholder. */
+const ROUTED_ONLY = ROUTE_LITERALS.filter((r) => r.kind !== 'view')
+  /* A route with a `:param` (`/parts/:id`, `/goods-receipt/:poId`) is left
+   * out for now: the axe inventory, tablet and Arabic sweeps walk registry
+   * routes literally and skip any with a `:`, so such an entry could never be
+   * verified and would sit in the UX ratchet as a permanent gap. Registering
+   * them waits on those sweeps learning a sample value per parameter. */
+  .filter((r) => !r.route.includes(':'))
+  .filter((r) => !SCREENS.some((s) => s.name === r.name || s.route === r.route))
+  .filter((r) => !SPEC_SCREENS.some((s) => s.name === r.name || s.route === r.route))
+  .map((r) => ({
+    name: r.name,
+    route: r.route,
+    routedOnly: r.kind,
+    purpose: r.kind === 'public'
+      ? 'Routed with no session: reached from a link or a display, ungated by design.'
+      : 'Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.',
+    hasMobile: false,
+  }))
 const KIT_ROUTES = new Set([...featureDefsSrc.matchAll(/route: '([^']+)'/g)].map((m) => m[1]))
 /** Route coverage moved into the smoke runner itself: it reads this registry and
  *  checks every entry, so grepping it for route literals now matches nothing.
@@ -292,6 +352,95 @@ const designFiles = fs.existsSync(PROJECT)
   : []
 const designDesktop = new Set(designFiles.filter((f) => !f.includes('.Mobile.')).map((f) => f.replace('.dc.html', '')))
 const designMobile = new Set(designFiles.filter((f) => f.includes('.Mobile.')).map((f) => f.replace('.Mobile.dc.html', '')))
+
+/** Screens built against the workshop-flow artboards rather than the older
+ *  flat bundle in `project/`.
+ *
+ *  Read from a list rather than from what is on disk, and that is the whole
+ *  point: `project/workshop-flow/` already holds all 291 boards, so "a new
+ *  board exists" is true for every screen and would mark the entire port
+ *  finished on day one. Being on this list means somebody built the screen
+ *  against that board. `check-design-coverage.mjs` reads the registry rather
+ *  than this file and still demands the RBAC module, the four states and the
+ *  four-quadrant sweep, so listing a screen early cannot make it pass. */
+const WORKSHOP_FLOW = path.join(PROJECT, 'workshop-flow')
+const PORTED_FILE = path.join(REPO, 'project-control/design-port/PORTED.json')
+const ported = new Set(
+  fs.existsSync(PORTED_FILE)
+    ? (JSON.parse(fs.readFileSync(PORTED_FILE, 'utf8')).screens ?? [])
+    : []
+)
+
+/** The canvas's name for a screen the registry calls something else. The
+ *  Dashboard's desktop boards are `Main{,.Dark}.dc.html` while its phone
+ *  boards are `Dashboard.Mobile{,.Dark}.dc.html`.
+ *
+ *  The workshop flow's stage screens are the other case: drawn as `CheckIn`,
+ *  `Inspection`, `Estimate`, `QualityCheck` and `Delivery`, registered as
+ *  `WorkshopCheckIn` and friends. Entries are added as the port reaches each
+ *  screen — `check-design-coverage.mjs` carries the same pairing in its own
+ *  `REGISTRY_ALIAS`, pointing the other way, because that script asks "which
+ *  registry entry is this board's?" and this one asks "which board is this
+ *  entry's?".
+ *
+ *  Deliberately explicit rather than a `Workshop` prefix rule: `KioskCheckIn`
+ *  is also a check-in screen and is not this one. */
+const CANVAS_NAME = new Map([
+  ['Dashboard', 'Main'],
+  ['WorkshopCheckIn', 'CheckIn'],
+  ['WorkshopInspection', 'Inspection'],
+  ['WorkshopEstimate', 'Estimate'],
+  // Workshop flow · appointments. BookAppointment needs no pair: the screen
+  // takes the canvas name.
+  ['AppointmentCalendar', 'AppointmentsCalendar'],
+  ['CallCenter', 'CallScreen'],
+  ['Reception-Queue', 'Arrivals'],
+  // Settled by reading boards against screens, PLAN.md §2 class C resolved.
+  // Inert until the screen is in PORTED.json: `isPorted` is the only reader.
+  ['ApprovalInbox', 'Approvals'],
+  ['FleetContract', 'FleetAccount'],
+  ['Accounts-Receivable', 'Receivables'],
+  ['Service-Bay-Dashboard', 'TechBoard'],
+  ['CustomerApp.ServiceTracking', 'CustomerJob'],
+  ['CustomerApp.Home', 'CustomerHome'],
+  ['CustomerApp.Orders', 'CustomerPay'],
+  ['CustomerPortal.Booking', 'CustomerBooking'],
+  ['EstimateApproval', 'CustomerEstimate'],
+  ['PartsNetwork.Quotations', 'PartsQuotes'],
+  ['SalesReports', 'RevenueReport'],
+  ['Staff-Scheduling', 'ShiftRoster'],
+  ['Accounts-Payable', 'SupplierBills'],
+  ['Templates', 'SettingsTemplates'],
+  ['WorkshopQC', 'QualityCheck'],
+  ['ZATCA-Settings', 'SettingsZatca'],
+  ['Settings', 'SettingsHome'],
+  ['Leave-Requests', 'LeaveRequests'],
+  ['Staff-Directory', 'Staff'],
+  ['BankReconciliation', 'BankRecon'],
+  ['Customer-Reviews-Ratings', 'Reviews'],
+  ['Payroll-Management', 'PayrollPrep'],
+  ['WorkshopDelivery', 'Delivery'],
+  ['Profit-Analysis', 'ProfitLoss'],
+  ['Insurance-Claims', 'Claims'],
+  ['Claim-Settlement', 'ClaimSettlement'],
+  // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
+  ['CustomerDetail', 'CustomerProfile'],
+  ['VehicleDetail', 'VehicleProfile'],
+])
+
+const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
+
+/** That screen's workshop-flow board, trying both stems, or null if the file
+ *  is not there. Checked against the filesystem so a rename in the canvas
+ *  surfaces as a missing source rather than a path that resolves to nothing. */
+function flowBoard(name, suffix) {
+  for (const stem of [name, CANVAS_NAME.get(name)]) {
+    if (!stem) continue
+    const file = `${stem}${suffix}.dc.html`
+    if (fs.existsSync(path.join(WORKSHOP_FLOW, file))) return `project/workshop-flow/${file}`
+  }
+  return null
+}
 
 /** `[registryName, componentName]` for every screen the app declares.
  *
@@ -724,7 +873,11 @@ const BESPOKE_APIS = (() => {
      * continuation line inside one is indented further. Anchoring on that keeps
      * `reportUrl(` on its own line from reading as a method of its own and
      * taking the endpoint with it. */
-    const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)\(/g)]
+    /* Both method shapes the factories use: shorthand (`list() {`) and an
+     * arrow property (`queue: () => request(…)`, as `createWorkshopFloorApi`
+     * writes every one of its methods). Reading only the first left that
+     * accessor's screens with no data source at all. */
+    const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
     const byMethod = new Map()
     methods.forEach((m, i) => {
       const segment = body.slice(m.index, i + 1 < methods.length ? methods[i + 1].index : body.length)
@@ -874,7 +1027,14 @@ const dataBackedScreens = (() => {
       const crud = crudFrom(calls, body)
       if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi) crud.read = true
       if (usesProfileApi) crud.update = true
-      direct.set(name, { body, keys: [...keys].sort(), crud })
+      /* Every seam call a write and nothing else reached (no report hook, no
+       * bespoke accessor): a form like QuoteNew, which POSTs and reads
+       * nothing, so it has no loading, empty or error state of a read. */
+      const seamKeys = new Set(calls.map((c) => c[2]))
+      const writeOnly = calls.length > 0 &&
+        calls.every((c) => /^(Create|Update|Delete|Bulk)$/.test(c[1])) &&
+        keys.size === seamKeys.size && !crud.read
+      direct.set(name, { body, keys: [...keys].sort(), crud, writeOnly })
     }
     /* A screen that renders a sibling from the same file rather than fetching
      * for itself — the three Campaigns wrappers are exactly this — is backed by
@@ -916,12 +1076,14 @@ const dataBackedScreens = (() => {
           && !PROFILE_API_CALL.test(src)
           && !STAFF_API_CALL.test(src)
           && !/data\/repository['"]/.test(src)) continue
-        for (const [name, { keys, crud }] of scan(src)) {
+        for (const [name, { keys, crud, writeOnly }] of scan(src)) {
           if (!keys.length) continue
           const prev = map.get(name)
           map.set(name, {
             keys: [...new Set([...(prev?.keys ?? []), ...keys])].sort(),
             crud: mergeCrud(prev?.crud, crud),
+            /* Write-only only if every definition of the name is. */
+            writeOnly: Boolean(writeOnly) && (prev ? Boolean(prev.writeOnly) : true),
           })
         }
       } catch (_) { /* skip unreadable */ }
@@ -1013,6 +1175,7 @@ const loadStateOf = (name, built, which) => {
   if (!built) return 'MISSING'
   const keys = dataBackedScreens.get(name)?.keys ?? []
   if (keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
+  if (dataBackedScreens.get(name)?.writeOnly) return 'N/A'
   if (which === 'empty' && keys.length && keys.every((k) => NEVER_EMPTY_SOURCES.has(k))) return 'N/A'
   return stateImplemented.get(name)?.[which] ? 'DONE' : 'MISSING'
 }
@@ -1329,6 +1492,9 @@ const AXE_SWEPT_ROUTES = (() => {
     if (/from ['"][^'"]*master-registry['"]/.test(src) && /for \(const \w+ of REGISTRY\)/.test(src)) {
       for (const s of SCREENS) routes.add(s.route)
       for (const s of SPEC_SCREENS) routes.add(s.route)
+      /* The routed-only entries are in the generated registry too, so the
+       * inventory's loop over REGISTRY walks them like any other. */
+      for (const s of ROUTED_ONLY) routes.add(s.route)
     }
   }
   return routes
@@ -1578,6 +1744,13 @@ const classify = (name) => {
   }
 }
 
+/** Surface for a routed-only screen. A public one is a customer- or
+ *  lobby-facing page with no chrome; a floor one is a workshop staff screen. */
+const routedOnlyClass = (kind) =>
+  kind === 'public'
+    ? { surface: 'public', shell: 'none', domain: 'portals', owner: '16' }
+    : { surface: 'app', shell: 'AppShell', domain: 'workshop', owner: '08' }
+
 const DOMAIN_LABEL = {
   workshop: 'Workshop & Mini ERP', crm: 'Customers, vehicles & CRM', parts: 'Parts & inventory',
   procurement: 'Procurement', accounting: 'Accounting & reporting', hr: 'HR & payroll',
@@ -1688,12 +1861,15 @@ const NOT_STARTED = { desktop: 'MISSING', tablet: 'MISSING', mobile: 'MISSING', 
 
 const entries = []
 
-for (const s of SCREENS) {
-  const { surface, shell: intendedShell, domain, owner } = classify(s.name)
+for (const s of [...SCREENS, ...ROUTED_ONLY]) {
+  const { surface, shell: intendedShell, domain, owner } = s.routedOnly
+    ? routedOnlyClass(s.routedOnly)
+    : classify(s.name)
   /* What the router does, falling back to the surface's intention only for a
    * screen the route table never names — a spec screen with no route yet. */
   const shell = ROUTED_SHELLS.get(s.name) ?? intendedShell
   const built =
+    Boolean(s.routedOnly) ||
     IMPL.public.has(s.name) ||
     IMPL.app.has(s.name) ||
     IMPL.customerApp.has(s.name) ||
@@ -1718,8 +1894,16 @@ for (const s of SCREENS) {
     domain,
     owner,
     source: ['design'],
-    designSource: designDesktop.has(s.name) ? `project/${s.name}.dc.html` : null,
-    designMobileSource: hasMobileDesign ? `project/${s.name}.Mobile.dc.html` : null,
+    designSource: isPorted(s.name)
+      ? flowBoard(s.name, '')
+      : designDesktop.has(s.name)
+        ? `project/${s.name}.dc.html`
+        : null,
+    designMobileSource: isPorted(s.name)
+      ? flowBoard(s.name, '.Mobile')
+      : hasMobileDesign
+        ? `project/${s.name}.Mobile.dc.html`
+        : null,
     featureMapSource: null,
     mobileType: hasMobileDesign ? 'A-designed' : surface === 'native' ? 'native-frame' : 'B-responsive',
     purpose: s.purpose,
@@ -1782,8 +1966,15 @@ for (const s of SPEC_SCREENS) {
     domain: 'featuremap',
     owner: DOMAIN_AGENT.featuremap,
     source: ['feature-map'],
-    designSource: null,
-    designMobileSource: null,
+    /* A feature-map screen ported onto a workshop-flow board (PORTED.json,
+     * via CANVAS_NAME) points at that board, as the design loop above does. */
+    /* A feature-map screen the port has claimed in PORTED.json points at its
+     * workshop-flow board like a design screen does; otherwise it has none. */
+    /* A feature-map screen the port has since built against a workshop-flow
+     * board (Customer-Reviews-Ratings is Reviews) gets that board here too;
+     * for every other one `isPorted` is false and this stays null. */
+    designSource: isPorted(s.name) ? flowBoard(s.name, '') : null,
+    designMobileSource: isPorted(s.name) ? flowBoard(s.name, '.Mobile') : null,
     featureMapSource: s.screenshot ? `project/${s.screenshot}` : null,
     mobileType: 'B-responsive',
     purpose: s.purpose,
@@ -1814,6 +2005,29 @@ for (const s of SPEC_SCREENS) {
     evidence: [],
     flags: [],
   })
+}
+
+/** Every route `routes/index.tsx` names must have a registry entry — its own,
+ *  or, for a print view, that of the screen it is a view of. Without this a
+ *  screen routed outside the generated tables is not in the registry, and
+ *  `check-design-coverage` cannot see it. Runs inside `npm run registry`, so
+ *  `npm run gates` fails the same way a missing entry would. Prints names and
+ *  routes only: a developer tool, not user-facing text. */
+const REGISTERED_ROUTES = new Set(entries.map((e) => e.route))
+const REGISTERED_NAMES = new Set(entries.map((e) => e.name))
+/* `:param` routes are held out of ROUTED_ONLY until the sweeps can visit
+ * them (see there); they are listed on every run so they stay visible. */
+const PARAM_ROUTES_HELD = ROUTE_LITERALS.filter((r) => r.kind !== 'view' && r.route.includes(':'))
+const UNREGISTERED_ROUTES = ROUTE_LITERALS.filter((r) => !PARAM_ROUTES_HELD.includes(r)).filter((r) =>
+  r.kind === 'view' ? !REGISTERED_NAMES.has(r.name) : !REGISTERED_ROUTES.has(r.route)
+)
+if (PARAM_ROUTES_HELD.length) {
+  console.log(`  held out until the sweeps take a sample id: ${PARAM_ROUTES_HELD.map((r) => r.route).join(', ')}`)
+}
+if (UNREGISTERED_ROUTES.length) {
+  console.error('routes in src/routes/index.tsx with no MASTER_REGISTRY entry:')
+  for (const r of UNREGISTERED_ROUTES) console.error(`  ${r.route}  (${r.name}, ${r.kind})`)
+  process.exitCode = 1
 }
 
 // ── computed flags ───────────────────────────────────────────────────────────

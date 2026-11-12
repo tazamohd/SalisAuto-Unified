@@ -337,7 +337,7 @@ describe('§A10 · ledger', () => {
 
 describe('§A10 · reports', () => {
   it('F-008 fixed · the seeded chart of accounts balances', () => {
-    // Was: assets fell short of liabilities plus equity by SAR 257,050, a
+    // Was: assets fell short of liabilities plus equity by 257,050 SAR, a
     // typo-grade Owner's Equity fixture value in project/gms-data.js. Fixed
     // at the source and re-ported; this pins the identity so a future edit
     // to the seed that breaks it again fails here.
@@ -388,9 +388,9 @@ describe('§A10 · the seeded chain', () => {
      * by whichever side the screen happens to read.
      *
      * `server/scripts/seed.ts` sets the invoice total from the design's display
-     * string ("SAR 1,840") and derives the subtotal by dividing by 1.15, but
-     * seeds the five design line items separately. They total SAR 1,450 net, so
-     * the header claims SAR 150 of net revenue that no line accounts for.
+     * string ("1,840 SAR") and derives the subtotal by dividing by 1.15, but
+     * seeds the five design line items separately. They total 1,450 SAR net, so
+     * the header claims 150 SAR of net revenue that no line accounts for.
      * `InvoiceDetail` says so on screen instead of choosing one of them. */
     const invoice = INVOICES.find((row) => row.id === 'INV-2026-0142')
     expect(invoice).toBeDefined()

@@ -1,4 +1,14 @@
 import type { RepairCaseRow } from './rows-repair-cases'
+import type {
+  AccountGroupRow,
+  AccountPaymentRow,
+  AccountRow,
+  AccountJournalRow,
+  AccountTaxRow,
+  PartnerRow,
+  PaymentMethodLineRow,
+  PaymentTermRow,
+} from './rows-accounts'
 import * as T from '../generated/tables'
 import type {
   CalibrationEquipmentRow,
@@ -122,9 +132,16 @@ function matchesSearch(row: unknown, term: string): boolean {
 
 function matchesFilter(row: unknown, filter: Record<string, string | number | boolean>): boolean {
   if (!row || typeof row !== 'object') return false
-  return Object.entries(filter).every(
-    ([field, value]) => String((row as Record<string, unknown>)[field]) === String(value),
-  )
+  const record = row as Record<string, unknown>
+  return Object.entries(filter).every(([field, value]) => {
+    /* `filter[id]=a,b` names exactly those rows, by ULID or business code —
+     * what the server does with the ULID alone. */
+    if (field === 'id') {
+      const wanted = String(value).split(',')
+      return wanted.includes(String(record._id)) || wanted.includes(String(record.id))
+    }
+    return String(record[field]) === String(value)
+  })
 }
 
 function compare(a: unknown, b: unknown): number {
@@ -462,7 +479,19 @@ export const mockRepository: Repository = {
    * the prototype. An empty read-only collection is the honest mock; the live
    * API serves the seeded feedback rows. */
   feedback: fixture<FeedbackRow>([]),
-  chartOfAccounts: fixture(T.ACCOUNTS_COA),
+  chartOfAccounts: fixture<AccountRow>(T.ACCOUNTS_COA),
+  /* Finance F1-01: no design fixture — groups are created by the accountant. */
+  accountGroups: fixture<AccountGroupRow>([]),
+  /* finance F1-05: no design fixture for either. */
+  paymentTerms: fixture<PaymentTermRow>([]),
+  /* finance F1-09: no design fixture; journals come from the server. */
+  accountJournals: fixture<AccountJournalRow>([]),
+  /* finance F1-06: no design fixture; the organization's taxes come from the server. */
+  accountTaxes: fixture<AccountTaxRow>([]),
+  partners: fixture<PartnerRow>([]),
+  /* finance F1-07: no design fixture; method lines and payments come from the server. */
+  paymentMethodLines: fixture<PaymentMethodLineRow>([]),
+  accountPayments: fixture<AccountPaymentRow>([]),
   journalEntries: fixture(T.JOURNAL_ENTRIES),
   expenses: fixture(T.EXPENSES_DATA),
   /* No design fixture for either report-source table (F-028). An empty

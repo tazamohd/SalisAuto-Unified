@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Approvals (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Dashboard.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">الموافقات<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">{{ left }} بانتظار قرارك</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">بانتظار قرارك <span style="font-size: 12px; font-weight: 400; color: #5B6878">Waiting on you · {{ left }}</span></h2>
+          <div role="group" aria-label="تصفية · Filter" style="display: flex; gap: 8px; overflow-x: auto"><sc-for list="{{ filters }}" as="t" hint-placeholder-count="4"><button type="button" aria-pressed="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div><sc-for list="{{ items }}" as="a" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid #DCE3EC">
+            <span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px"><span style="{{ a.chip }}">{{ a.kind }}</span><span style="font-size: 14px; font-weight: 600">{{ a.title }}</span></span><span style="font-size: 12px; color: #5B6878">{{ a.ref }}</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ a.amt }}</span></span>
+            <span style="font-size: 12px; color: #A84A0C; font-weight: 600">سبب الموافقة: {{ a.rule }}</span>
+            <sc-if value="{{ a.hasNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px">“{{ a.note }}”</span></sc-if>
+            <sc-if value="{{ a.open }}" hint-placeholder-val="{{ true }}"><span style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" onClick="{{ a.ok }}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0A5ED7; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">موافقة · Approve</button><input value="{{ a.why }}" onInput="{{ a.onWhy }}" aria-label="سبب الرفض · Reason" placeholder="سبب الرفض (إلزامي)" style="flex: 1 1 160px; min-width: 0; height: 40px; box-sizing: border-box; padding: 0 10px; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; color: #16202E"><button type="button" onClick="{{ a.no }}" aria-disabled="{{ a.noDis }}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 13px; font-weight: 600">رفض</button></span></sc-if>
+            <sc-if value="{{ a.decided }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 600; color: #0A4FB8">{{ a.decLine }}</span></sc-if>
+          </div></sc-for>
+          <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px; text-align: center; color: #0A4FB8; font-weight: 600">✓ لا شيء بانتظارك · All clear</p></sc-if>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">قواعد الموافقة <span style="font-size: 12px; font-weight: 400; color: #5B6878">Approval rules</span></h2>
+          <span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>خصم أعلى من</span><span style="font-weight: 600">5% → مدير الفرع</span></span><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>أمر شراء أعلى من</span><span style="font-weight: 600">10,000 → المالك</span></span><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>تسوية مخزون</span><span style="font-weight: 600">أي فرق → مدير الفرع</span></span><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>استرداد بعد الإغلاق</span><span style="font-weight: 600">دائماً → المالك</span></span><a href="SettingsRoles.Mobile.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 8px 0">تعديل القواعد · Edit rules</a>
+        </section><section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #E3EEFD; border: 1px solid #C4D9F8; border-radius: 12px"><span style="font-size: 12px; font-weight: 600; color: #0A4FB8">اقتراح فقط · Suggestion only</span><span style="font-size: 14px">3 من آخر 4 طلبات خصم من خالد كانت لعملاء تأخرت سياراتهم. معالجة التأخير تقلل طلبات الخصم.</span></section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dec: {}, why: {}, f: 'all' }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #E3EEFD; color: #0A4FB8', warn: 'background: #FFF0E4; color: #A84A0C', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #E8EEF6; color: #16202E', mute: 'background: #E8EEF6; color: #5B6878' }[k] || 'background: #E8EEF6; color: #16202E');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #FFFFFF' : 'border: 2px solid #5B6878');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; border: 2px solid #5B6878');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #DCE3EC');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const A = [['a1', 'disc', 'خصم 8% · هند القرني', 'JC-26-04190 · راف 4 · خالد العمري', '112.00', 'الحد المسموح للمستشار 5%', 'عميلة غاضبة من التأخير'], ['a2', 'po', 'أمر شراء إطارات', 'PO-26-00114 · مركز الإطارات الحديث', '12,600.00', 'أكثر من 10,000', '16 إطاراً لأسطول النخبة'], ['a3', 'stock', 'تسوية مخزون −2', 'فلتر زيت تويوتا OF-90915 · الجرد الأسبوعي', '90.00', 'فرق جرد', 'لم يُعثر عليها'], ['a4', 'refund', 'استرداد نقدي', 'INV-26-02201 · سعد العنزي', '240.00', 'استرداد بعد الإغلاق', 'خدمة لم تُنفذ'], ['a5', 'credit', 'رفع حد ائتمان', 'أسطول الشرق · من 30,000 إلى 45,000', '15,000.00', 'تغيير شروط العقد', 'زيادة 8 مركبات'], ['a6', 'leave', 'إجازة سنوية', 'يوسف الغامدي · 4 أيام', '—', 'يؤثر على تغطية الأحد', '']];
+    const K = { disc: 'خصم', po: 'مشتريات', stock: 'مخزون', refund: 'استرداد', credit: 'ائتمان', leave: 'إجازة' };
+    const items = A.filter(a => st.f === 'all' || (st.f === 'money' && ['disc', 'po', 'refund', 'credit'].includes(a[1])) || (st.f === 'ops' && ['stock', 'leave'].includes(a[1]))).map(([k, kind, title, ref, amt, rule, note]) => { const d = st.dec[k], w = st.why[k] || '';
+      return { kind: K[kind], chip: chipS('grey'), title, ref, amt, rule, note, hasNote: !!note, open: !d, decided: !!d, decLine: d === 'ok' ? '✓ تمت الموافقة · أُبلغ الطالب' : '✗ رُفض: ' + w,
+        ok: () => this.setState(s => ({ dec: { ...s.dec, [k]: 'ok' } })), why: w, onWhy: (e) => this.setState(s => ({ why: { ...s.why, [k]: e.target.value } })), noDis: w.trim().length > 2 ? 'false' : 'true',
+        no: () => { if (w.trim().length > 2) this.setState(s => ({ dec: { ...s.dec, [k]: 'no' } })); } }; });
+    const left = A.filter(a => !st.dec[a[0]]).length;
+    return { items, left: String(left), filters: mkPills([['all', 'الكل'], ['money', 'مالية'], ['ops', 'تشغيلية']], st.f, 'f'), empty: items.length === 0, allDone: left === 0, notifHref: 'NotificationSettings' + sfx };
+  }
+}
+</script>
+</body>
+</html>

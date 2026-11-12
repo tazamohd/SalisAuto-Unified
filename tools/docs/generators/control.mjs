@@ -66,6 +66,13 @@ function titleOf(doc) {
   return h1 ? h1.slice(2).replace(/`/g, '').trim() : doc.path.split('/').pop()
 }
 
+/** A path as a Markdown link target. Spaces and parentheses are
+ *  percent-encoded: an unencoded `)` ends the link early, which is how
+ *  `00_theme_overview (2).md` in the imported writing corpus broke the ledger. */
+function linkPath(path) {
+  return path.replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29')
+}
+
 function walk(dir, out = []) {
   let entries
   try {
@@ -74,6 +81,8 @@ function walk(dir, out = []) {
     return out
   }
   for (const name of entries) {
+    // Dot-directories hold editor state (an Obsidian vault's .obsidian/), not documents.
+    if (name.startsWith('.')) continue
     const abs = join(dir, name)
     if (statSync(abs).isDirectory()) walk(abs, out)
     else out.push(abs)
@@ -102,14 +111,18 @@ export function inventory() {
       }
       const generated = content.includes('GENERATED FILE — DO NOT EDIT BY HAND')
       const section = path.includes('/') ? path.split('/')[0] : '(root)'
+      // Archived by place (99_ARCHIVE/) or by disposition: a document whose
+      // migration rule is ARCHIVE is historical while it waits to be moved,
+      // and must not count as current documentation in the meantime.
+      const archived = section === '99_ARCHIVE' || classify(path)?.action === 'ARCHIVE'
       return {
         path,
         abs,
         section,
         bytes: content.length,
         lines: content.split('\n').length,
-        type: generated ? 'GENERATED' : section === '99_ARCHIVE' ? 'HISTORICAL' : 'NORMATIVE_OR_AUTHORED',
-        archived: section === '99_ARCHIVE',
+        type: generated ? 'GENERATED' : archived ? 'HISTORICAL' : 'NORMATIVE_OR_AUTHORED',
+        archived,
         // A document with almost nothing in it is a placeholder, whatever its
         // title says. Counting those as "written" is how a set reports 300
         // documents and delivers 40.
@@ -250,7 +263,7 @@ export function generateControl(model, requirements, trace) {
           ledger
             .filter((l) => folderOf(l.doc.path) === f)
             .map((l) => [
-              `[\`${l.doc.path}\`](../${l.doc.path})`,
+              `[\`${l.doc.path}\`](../${linkPath(l.doc.path)})`,
               titleOf(l.doc),
               l.rule ? `\`${l.rule.action}\`${l.rule.done ? ' (done)' : ''}` : '**UNCLASSIFIED**',
               l.rule ? `\`${l.rule.target}\`` : '—',
@@ -319,7 +332,7 @@ export function generateControl(model, requirements, trace) {
           ? table(
               ['Document', 'Title', 'Disposition'],
               legacyFor.map((l) => [
-                `[\`docs/${l.doc.path}\`](../${l.doc.path})`,
+                `[\`docs/${l.doc.path}\`](../${linkPath(l.doc.path)})`,
                 titleOf(l.doc),
                 `\`${l.rule.action}\`${l.rule.done ? ' (done)' : ''}${l.rule.target.includes('/') ? ` → [\`${l.rule.target.split('/').slice(1).join('/')}\`](${l.rule.target.split('/').slice(1).join('/')})` : ''}`,
               ]),

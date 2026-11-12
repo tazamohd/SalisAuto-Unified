@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 100,
-    "withDeclaredTransitions": 59,
-    "stateSetOnly": 41
+    "machines": 104,
+    "withDeclaredTransitions": 60,
+    "stateSetOnly": 44
   },
   "machines": [
     {
@@ -774,18 +774,26 @@
       "id": "SM-ESTIMATE-ESTIMATE_STATUS_TRANSITIONS",
       "entity": "estimate",
       "name": "ESTIMATE_STATUS_TRANSITIONS",
-      "statement": "The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. **A decision may only be made on a quote that was put forward (SAL-11).** `draft → approved` used to be legal here, and the approvals inbox listed every estimate that was not yet approved or rejected — so a draft that had never been sent to the customer was offered an Approve button, and the API accepted it. It is not legal now: a draft is not a quote yet (the customer has been asked to agree to nothing), so it must be sent first. The approvals queue already read the world this way — it selects `sent` estimates — and the contract now agrees with it. A rejection is the customer saying no, so it may also be recorded on an **expired** estimate: the quote lapsed, and the decline is still the outcome. An expired estimate is never approved directly — it is past the validity the customer was quoted. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.",
+      "statement": "The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined, but never approved directly: it is past the validity the customer was quoted. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.",
       "states": [
         "draft",
         "sent",
-        "expired",
         "approved",
-        "rejected"
+        "rejected",
+        "expired"
       ],
       "transitions": [
         {
           "from": "draft",
           "to": "sent"
+        },
+        {
+          "from": "draft",
+          "to": "approved"
+        },
+        {
+          "from": "draft",
+          "to": "rejected"
         },
         {
           "from": "draft",
@@ -1517,6 +1525,10 @@
           "to": "qc"
         },
         {
+          "from": "repair",
+          "to": "estimate"
+        },
+        {
           "from": "qc",
           "to": "delivery"
         },
@@ -1698,6 +1710,66 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/organization.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PARTWARRANTY-PART_WARRANTY_CLAIM_TRANSITIONS",
+      "entity": "partWarranty",
+      "name": "PART_WARRANTY_CLAIM_TRANSITIONS",
+      "statement": "The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.",
+      "states": [
+        "draft",
+        "submitted",
+        "cancelled",
+        "accepted",
+        "rejected",
+        "settled"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "submitted"
+        },
+        {
+          "from": "draft",
+          "to": "cancelled"
+        },
+        {
+          "from": "submitted",
+          "to": "accepted"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "submitted",
+          "to": "cancelled"
+        },
+        {
+          "from": "accepted",
+          "to": "settled"
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "settled",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "rejected",
+        "settled"
+      ],
+      "evidence": "packages/contract/src/entities/partWarranty.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -1888,66 +1960,6 @@
         "cancelled"
       ],
       "evidence": "packages/contract/src/entities/parts-network.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-PARTWARRANTY-PART_WARRANTY_CLAIM_TRANSITIONS",
-      "entity": "partWarranty",
-      "name": "PART_WARRANTY_CLAIM_TRANSITIONS",
-      "statement": "The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.",
-      "states": [
-        "draft",
-        "submitted",
-        "cancelled",
-        "accepted",
-        "rejected",
-        "settled"
-      ],
-      "transitions": [
-        {
-          "from": "draft",
-          "to": "submitted"
-        },
-        {
-          "from": "draft",
-          "to": "cancelled"
-        },
-        {
-          "from": "submitted",
-          "to": "accepted"
-        },
-        {
-          "from": "submitted",
-          "to": "rejected"
-        },
-        {
-          "from": "submitted",
-          "to": "cancelled"
-        },
-        {
-          "from": "accepted",
-          "to": "settled"
-        },
-        {
-          "from": "rejected",
-          "to": null
-        },
-        {
-          "from": "settled",
-          "to": null
-        },
-        {
-          "from": "cancelled",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "cancelled",
-        "rejected",
-        "settled"
-      ],
-      "evidence": "packages/contract/src/entities/partWarranty.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -2314,6 +2326,64 @@
         "closed"
       ],
       "evidence": "packages/contract/src/entities/repair-case.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-SERVICE-REMINDER-SERVICE_REMINDER_STATUS_TRANSITIONS",
+      "entity": "service-reminder",
+      "name": "SERVICE_REMINDER_STATUS_TRANSITIONS",
+      "statement": "The only status changes the route accepts. `pending` and `due` are the system's to set (the sweep and the odometer capture own them); staff act from `due` onwards — sending it, closing it out, or dismissing it. A `dismissed` or `done` reminder is finished and takes no further status.",
+      "states": [
+        "pending",
+        "due",
+        "dismissed",
+        "sent",
+        "done"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "due"
+        },
+        {
+          "from": "pending",
+          "to": "dismissed"
+        },
+        {
+          "from": "due",
+          "to": "sent"
+        },
+        {
+          "from": "due",
+          "to": "done"
+        },
+        {
+          "from": "due",
+          "to": "dismissed"
+        },
+        {
+          "from": "sent",
+          "to": "done"
+        },
+        {
+          "from": "sent",
+          "to": "dismissed"
+        },
+        {
+          "from": "dismissed",
+          "to": null
+        },
+        {
+          "from": "done",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "dismissed",
+        "done"
+      ],
+      "evidence": "packages/contract/src/entities/service-reminder.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -2955,6 +3025,22 @@
       "evidence": "packages/contract/src/entities/crm-loyalty.ts"
     },
     {
+      "id": "SM-DAILY-CLOSE-dailyCloseStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "daily-close",
+      "name": "dailyCloseStatus",
+      "statement": null,
+      "states": [
+        "open",
+        "closed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/daily-close.ts"
+    },
+    {
       "id": "SM-DOCUMENT-TEMPLATE-templateStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "document-template",
@@ -3554,6 +3640,42 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/workshop-tool.ts"
+    },
+    {
+      "id": "SM-ZATCA-ADMIN-zatcaUnitStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "zatca-admin",
+      "name": "zatcaUnitStatus",
+      "statement": "The EGS unit's onboarding progress, in order; `revoked` retires it.",
+      "states": [
+        "csr_generated",
+        "compliance_issued",
+        "compliance_checked",
+        "active",
+        "revoked"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/zatca-admin.ts"
+    },
+    {
+      "id": "SM-ZATCA-ADMIN-zatcaSubmissionStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "zatca-admin",
+      "name": "zatcaSubmissionStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "done",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/zatca-admin.ts"
     }
   ]
 }

@@ -96,7 +96,7 @@ export function LedgerTab({
   )
 }
 
-const TYPE_LABEL: Record<string, string> = {
+export const TYPE_LABEL: Record<string, string> = {
   in: 'Received',
   out: 'Consumed',
   transfer: 'Transferred',

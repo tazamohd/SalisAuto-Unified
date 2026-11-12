@@ -45,6 +45,18 @@ export * from './dashboard-widget'
 export * from './subscription'
 export * from './org-decisions'
 export * from './budget'
+/* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
+export * from './account'
+export * from './finance-template'
+export * from './move'
+export * from './partner'
+export * from './payment-term'
+export * from './tax'
+export * from './payment-method-line'
+export * from './account-payment'
+export * from './partial-reconcile'
+/* -- finance F1-09: trial balance by period and the General Ledger -- */
+export * from './ledger-report'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'
@@ -54,8 +66,10 @@ export * from './ai'
 // ── BLK-013 wave 2 · pack AH1 ──
 export * from './csv'
 export * from './data-import'
+export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'
+export * from './customer-work'
 // ── MM-08 · customer notification preferences and marketing consent ──
 export * from './customer-notification-preferences'
 // ── BLK-013 wave 2 · pack AG ──
@@ -68,6 +82,7 @@ export * from './vehicle-health'
 export * from './document-expiry'
 export * from './maintenance-schedule'
 export * from './fuel-log'
+export * from './service-reminder'
 export * from './estimate-video'
 export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -174,10 +189,23 @@ export * from './workflow'
 export * from './opening-balance'
 /* -- end MVP-27 -- */
 
-/* -- V5-SEG: saved customer segments -- */
-export * from './customer-segment'
-/* -- end V5-SEG -- */
-
 /* -- MVP-26 · C050: observability posture and the alert catalogue -- */
 export * from './observability'
 /* -- end MVP-26 -- */
+
+/* ── Brief 4: shareable vehicle service history ── */
+export * from './vehicle-history-share'
+/* -- end shareable vehicle service history -- */
+/* -- V5-SEG: saved customer segments -- */
+export * from './customer-segment'
+/* -- end V5-SEG -- */
+/* -- 2030-XBS: stock per branch and the cross-branch view -- */
+export * from './branch-stock'
+/* -- end 2030-XBS -- */
+// ── Workshop Flow · settings & HR ──
+export * from './system-status'
+// ── Workshop Flow · finance ──
+export * from './daily-close'
+/* -- Design port T10: ZATCA administration, read side -- */
+export * from './zatca-admin'
+/* -- end ZATCA administration -- */

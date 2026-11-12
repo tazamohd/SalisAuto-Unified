@@ -20,7 +20,7 @@ const FIRST = JOBS[0]
  *  tests and every default `npm run build` actually produce. */
 const STAGES = [
   { name: 'Check-In', Screen: WorkshopCheckIn, action: /Complete Check-In/ },
-  { name: 'Inspection', Screen: WorkshopInspection, action: /Submit Inspection/ },
+  { name: 'Inspection', Screen: WorkshopInspection, action: /Build estimate/ },
   { name: 'Estimate', Screen: WorkshopEstimate, action: /Approve Estimate/ },
 ] as const
 
@@ -33,12 +33,22 @@ describe.each(STAGES)('$name', ({ Screen, action }) => {
   })
 
   it('will not claim a stage change it cannot persist', async () => {
-    renderWithProviders(<Screen />, { route: '/x', role: 'owner' })
+    renderWithProviders(<Screen />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
     // The notice appears once the job card resolves — the screen's own body is
     // readable throughout rather than blanked behind a spinner.
     expect(
       await screen.findByText(/does not hold edit on job cards, or no API is configured/)
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: action })).toBeDisabled()
+  })
+
+  it('opened with no job card, shows the first one but will not save against it', async () => {
+    renderWithProviders(<Screen />, { route: '/x', role: 'owner' })
+    // The first card is still shown for reference…
+    expect(await screen.findByText(new RegExp(FIRST.id))).toBeInTheDocument()
+    // …but the screen says no card was chosen and points to the floor board.
+    expect(await screen.findByText('No job card chosen')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open the floor board' })).toHaveAttribute('href', '/floor-board')
     expect(screen.getByRole('button', { name: action })).toBeDisabled()
   })
 })

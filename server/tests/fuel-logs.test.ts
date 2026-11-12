@@ -96,6 +96,32 @@ async function reconcile(opts: { role?: RoleId } = {}): Promise<Reconciliation> 
   return res.json() as Reconciliation
 }
 
+interface ListedRow {
+  _id: string
+  vehicleId: string
+  vehicleLabel: string
+  litres: number
+  priceHalalasPerLitre: number
+  totalHalalas: number
+  totalFormatted: string
+  odometerKm: number | null
+  station: string
+  filledAt: string | null
+}
+
+/** `GET /fuel-logs` — the list the Fuel Log screen reads through the generic
+ *  collection router. Returns the raw response so a test can assert the route
+ *  is registered at all (a missing collection is a 404, not an empty list). */
+async function listFuels(opts: { role?: RoleId } = {}): Promise<{ statusCode: number; body: string }> {
+  const bearer = await harness.token(opts.role ?? 'owner')
+  const res = await harness.app.inject({
+    method: 'GET',
+    url: '/api/v1/fuel-logs',
+    headers: { authorization: `Bearer ${bearer}` },
+  })
+  return { statusCode: res.statusCode, body: res.body }
+}
+
 interface FuelRow {
   vehicle_label: string
   litres: string
@@ -359,6 +385,39 @@ describe('reconciliation', () => {
   it('reads only the caller\'s own fills', async () => {
     const report = await reconcile({ role: 'manager' })
     expect(report.fills).toBeGreaterThan(0)
+  })
+})
+
+describe('the list', () => {
+  it('serves GET /fuel-logs through the generic router, with the derived total', async () => {
+    await clearFuels()
+    const imported = await importCsv(SAMPLE_CSV, { dryRun: false })
+    expect(imported.statusCode, imported.body).toBe(200)
+
+    const { statusCode, body } = await listFuels()
+    /* The collection must be registered: an unregistered one answers 404 here,
+     * which is the loose end this suite now pins. */
+    expect(statusCode, body).toBe(200)
+    const result = JSON.parse(body) as { rows: ListedRow[]; page: unknown }
+    expect(result.rows).toHaveLength(3)
+    /* The one derived value is present and formatted, and the quoted station
+     * name survived the round trip. */
+    const camry = result.rows.find((row) => row.station === 'Aldrees, Riyadh')
+    expect(camry, 'the quoted-station fill is listed').toBeTruthy()
+    expect(camry!.totalHalalas).toBe(9753)
+    expect(camry!.totalFormatted).toContain('97.53')
+    /* The default sort is newest fill first (filledAt desc). */
+    const dates = result.rows.map((row) => row.filledAt)
+    expect(dates).toEqual([...dates].sort((a, b) => String(b).localeCompare(String(a))))
+  })
+
+  it('needs vehicles:v to read the list, and refuses a role without it', async () => {
+    /* A technician holds vehicles:v and reads the list; a parts clerk holds no
+     * vehicles grant at all and is refused. */
+    const allowed = await listFuels({ role: 'technician' })
+    expect(allowed.statusCode, allowed.body).toBe(200)
+    const refused = await listFuels({ role: 'parts' })
+    expect(refused.statusCode, refused.body).toBe(403)
   })
 })
 

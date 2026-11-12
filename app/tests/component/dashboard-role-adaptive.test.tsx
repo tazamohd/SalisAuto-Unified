@@ -11,19 +11,26 @@ import { renderScreen } from '../helpers/render'
  *  pins that each role now gets its own, real-data-backed content, and that
  *  the roles with no financial-module grant never see a revenue figure. */
 describe('Dashboard — role-adaptive', () => {
-  it('owner sees the full operational-and-financial overview', async () => {
+  it('owner sees the workshop board — Main.dc.html — and every count from a server aggregate', async () => {
     renderScreen(Dashboard, { role: 'owner' })
-    expect(await screen.findByText('Total Revenue')).toBeInTheDocument()
-    expect(screen.getByText('Active Jobs')).toBeInTheDocument()
-    expect(screen.getByText('Customers')).toBeInTheDocument()
+    expect(await screen.findByText('Open job cards')).toBeInTheDocument()
+    expect(screen.getByText('Awaiting customer approval')).toBeInTheDocument()
+    expect(screen.getByText('Ready for delivery')).toBeInTheDocument()
+    expect(screen.getByText('Today’s revenue (incl. VAT)')).toBeInTheDocument()
+    expect(screen.getByText('Workshop pipeline')).toBeInTheDocument()
+    // No API in this build: the counts are server aggregates, so the board
+    // says so once instead of counting the fixture page.
+    expect(
+      screen.getByText('The workshop’s counts, revenue and bays are computed by the server, and this build has no API.'),
+    ).toBeInTheDocument()
   })
 
-  it('superadmin and test fall back to the same operational overview as owner', async () => {
+  it('superadmin and test fall back to the same board as owner', async () => {
     renderScreen(Dashboard, { role: 'superadmin' })
-    expect(await screen.findByText('Total Revenue')).toBeInTheDocument()
+    expect(await screen.findByText('Workshop pipeline')).toBeInTheDocument()
 
     renderScreen(Dashboard, { role: 'test' })
-    expect(await screen.findByText('Total Revenue')).toBeInTheDocument()
+    expect((await screen.findAllByText('Workshop pipeline')).length).toBeGreaterThan(0)
   })
 
   it('manager sees branch operations, not the revenue KPI', async () => {

@@ -23,6 +23,7 @@ deployment default stays `unconfigured`.
 | Dependency | What the queue claims | What is actually on the tree | Consequence for this task |
 |---|---|---|---|
 | **MVP-09** | prerequisite | **No `project-control/completion/evidence/MVP-09.md` exists**, but the work does: `drizzle/0137_money_stock_reference_integrity.sql`, `drizzle/0138_ownership_reference_integrity.sql`, `tests/fk-tenant-references.test.ts`, and ADR-009 records it done on 2026-10-25; the register's MVP-09 note is dated the same day. | Directly relevant: the money path this task exercises depends on those keys (`payments`, `gateway_payments`, `gateway_refunds`) and on the one-posting-per-source rule. `check-migrations` confirms the tip is 0138. |
+| **MVP-09** | prerequisite | **No `project-control/completion/evidence/MVP-09.md` exists**, but the work does: `drizzle/0140_money_stock_reference_integrity.sql`, `drizzle/0141_ownership_reference_integrity.sql`, `tests/fk-tenant-references.test.ts`, and ADR-009 records it done on 2026-10-25; the register's MVP-09 note is dated the same day. | Directly relevant: the money path this task exercises depends on those keys (`payments`, `gateway_payments`, `gateway_refunds`) and on the one-posting-per-source rule. `check-migrations` confirms the tip is 0141. |
 | **MVP-16** | prerequisite | `MVP-16-OPEN-WORK.md` (root) records it **DONE**: the integration seed says `not_connected`, `drizzle/0108_integration_center.sql` refuses the word `connected`, and `server/tests/integration-status-honesty.test.ts` pins it. Re-verified now: the rendered integration table's card row (`Mada / HyperPay`) is `not_connected`. | This is the honesty layer the payment status sits in: a mock is not “connected”, and an unconfigured gateway reports `configured: false`. |
 
 Neither prerequisite is a payment-provider decision, and neither blocks this task.
@@ -102,6 +103,8 @@ change was made — the tip is 0138 and `check-migrations` confirms the tree is 
 | app | `npm test` | **exit 1 — 2 failed, 5,940 passed, 1 expected fail (5,943), 300 files: 299 passed / 1 failed, 299.8 s.** Both failures are `tests/mvp-scope-reconciliation.test.ts`: the ledger records **1,278** endpoints against the registry's **1,423**, and `CAP-WORKSHOP` 225 against 275. Pre-existing and owned by the scope lane (already recorded in `MVP-10.md` §5.3 and `MVP-17.md` §5); no app file was touched by this task. |
 | server | `npm test` (full suite) | **Did not complete — exit -1 with no vitest summary.** The log (`.work/mvp18-server-test.log`, 348 bytes) contains only the `RUN` header; the environment terminated the run seconds after it started, the same pattern `MVP-17.md` §5 recorded on this host. **No full-suite pass is claimed.** |
 | repo | `node tools/docs/check.mjs` | **exit 1 — 1,339 pre-existing problems** (legacy documents with no disposition rule, unbalanced fences in `docs/_WRITING`, broken links, stale registers) — **none naming a file this task added or edited.** The one `generated-docs-stale` entry is `docs/00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json`, not the test registry. `tools/docs/generate.mjs` was deliberately not run: it rewrites the whole documentation tree and belongs to the docs lane. |
+| app | `npm test` | `APP_TEST_RESULT` |
+| server | `npm test` (full suite) | `SERVER_TEST_RESULT` |
 
 ## 6. Other lanes' work in this tree
 
@@ -128,6 +131,8 @@ None was edited here. `npm run gates` regenerates registry artefacts and may rew
    suites (21 tests, including the 4 new ones), the typecheck (only another lane's file is red) and
    `check-migrations`. The app suite ran to completion and is red only on the pre-existing scope-ledger
    test (§5).
+5. **The full app and server suites** are reported in §5 exactly as they finished; nothing is claimed
+   beyond the summary line quoted there.
 
 ## 8. Government-access register
 

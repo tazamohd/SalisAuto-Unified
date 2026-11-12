@@ -1,8 +1,8 @@
 {
   "Codex": {
-    "fiveHourUsedPercent": 6,
-    "evidence": "Live get_usage_limits heartbeat 2026-10-27T05:57:31Z; weekly reset=1793599998; five-hour reset=1793091443. Recorded through RecordQuota.",
-    "usedPercent": 9,
-    "observedAt": "2026-10-27T05:59:03.2310571Z"
+    "fiveHourUsedPercent": 15,
+    "observedAt": "2026-10-25T06:05:07.6242457Z",
+    "evidence": "Live get_usage_limits heartbeat 2026-10-25T06:04:37Z; weekly reset=1793382634; five-hour reset=1792925794. Recorded through RecordQuota.",
+    "usedPercent": 31
   }
 }

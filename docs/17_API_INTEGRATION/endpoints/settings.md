@@ -10,12 +10,11 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12 · 33 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 33 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | token | — | — | 1 | `server/src/routes/loyalty.ts` |
-| GET | `/api/v1/diagnostics/observability` | settings:v | token | — | — | 1 | `server/src/routes/observability.ts` |
 | POST | `/api/v1/discount-codes` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/integration-center` | settings:v | token | — | — | 1 | `server/src/routes/integration-center.ts` |
@@ -26,17 +25,17 @@
 | POST | `/api/v1/integration-center/:key/health-check` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| GET | `/api/v1/integrations` | settings:v | token | `integrations` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/integrations/:id` | settings:v | token | `integrations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations` | settings:? | token | `integrations` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations/:id` | settings:? | token | `integrations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id/history` | settings:v | token | — | — | 2 | `server/src/routes/history.ts` |
-| GET | `/api/v1/integrations/export` | settings:x | token | `integrations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations/export` | settings:? | token | `integrations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/integrations/oem-subscriptions` | settings:c | token | — | — | 3 | `server/src/routes/oem-subscriptions.ts` |
 | PATCH | `/api/v1/integrations/oem-subscriptions/:id` | settings:e | token | — | — | 2 | `server/src/routes/oem-subscriptions.ts` |
 | GET | `/api/v1/integrations/oem-subscriptions/summary` | settings:v | token | — | — | 1 | `server/src/routes/oem-subscriptions.ts` |
-| GET | `/api/v1/integrations/oem-tools` | settings:v | token | `oemTools` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/integrations/oem-tools/:id` | settings:v | token | `oemTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations/oem-tools` | settings:? | token | `oemTools` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations/oem-tools/:id` | settings:? | token | `oemTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| GET | `/api/v1/integrations/oem-tools/export` | settings:x | token | `oemTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations/oem-tools/export` | settings:? | token | `oemTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PUT | `/api/v1/job-timer/settings` | settings:e | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | GET | `/api/v1/org-decisions` | settings:v | token | — | — | 2 | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings` | settings:v | token | — | — | 3 | `server/src/routes/org-settings.ts` |
@@ -46,6 +45,7 @@
 | PUT | `/api/v1/part-warranty-settings` | settings:e | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/subscription` | settings:v | token | — | — | 2 | `server/src/routes/subscription.ts` |
 | POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 2 | `server/src/routes/subscription.ts` |
+| GET | `/api/v1/system/status` | settings:v | token | — | — | 1 | `server/src/routes/system-status.ts` |
 | PUT | `/api/v1/time-clock/policy` | settings:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 
 ## Query contract for generated collection routes

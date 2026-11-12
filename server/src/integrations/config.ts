@@ -323,20 +323,24 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     throw new Error(`Invalid integration environment: ${detail}`)
   }
   const value = parsed.data
-  /* Production sends a token in the link, so the origin has to be one a
-   * customer's phone can open over https. A wrong value here is not a
-   * degraded feature: it mails a dead or plaintext credential link and then
-   * looks like a working deployment. Boot is the only cheap place to notice.
-   * Outside production the shape check above is the whole rule, because
-   * `http://localhost:5173` is how this is developed. */
-  if (source.NODE_ENV === 'production' && value.APP_PUBLIC_URL.trim().length > 0) {
-    const problem =
-      publicHostProblem(value.APP_PUBLIC_URL) ?? publicBaseUrlProblem(value.APP_PUBLIC_URL, { requireHttps: true })
-    if (problem) {
-      throw new Error(
-        `Invalid deployment email configuration: APP_PUBLIC_URL ${problem}. ` +
-          'Password-reset and invite links are built from it and mailed to customers.',
-      )
+  /* The public origin is the base an emailed link is built from, so it must be
+   * an absolute URL with no query or fragment of its own. The structural rules
+   * hold everywhere; https and a reachable host are production's. */
+  const publicUrl = value.APP_PUBLIC_URL
+  if (publicUrl) {
+    const baseProblem = publicBaseUrlProblem(publicUrl)
+    if (baseProblem) {
+      throw new Error(`APP_PUBLIC_URL ${baseProblem}. It is the base a customer link is built from.`)
+    }
+    if (source.NODE_ENV === 'production') {
+      const hostProblem = publicHostProblem(publicUrl)
+      if (hostProblem) {
+        throw new Error(`APP_PUBLIC_URL ${hostProblem}. A production link must reach a customer, not this machine.`)
+      }
+      const schemeProblem = publicBaseUrlProblem(publicUrl, { requireHttps: true })
+      if (schemeProblem) {
+        throw new Error(`APP_PUBLIC_URL ${schemeProblem}.`)
+      }
     }
   }
   const zatcaMissing: string[] = []

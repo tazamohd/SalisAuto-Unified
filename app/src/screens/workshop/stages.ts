@@ -243,3 +243,44 @@ export function jobStatusCounts(
     count: counts.get(entry.id) ?? 0,
   }))
 }
+
+/** Where the work of each stage is done: the screen that holds that stage's
+ *  form and its forward (and, where the machine allows one, backward) move.
+ *
+ *  The job card links here rather than moving the stage itself, so every move
+ *  still goes through the stage screen's own checks and `useJobStage`. Repair
+ *  has no screen of its own on the staff side: the hand-over to quality control
+ *  lives on the QC screen, which is where the estimate already sends the card.
+ *  Invoiced and closed have no stage screen. */
+export const STAGE_SCREEN: Readonly<Record<JobStage, { route: string; action: string } | null>> = {
+  checkin: { route: '/workshop-check-in', action: 'Continue check-in' },
+  inspection: { route: '/workshop-inspection', action: 'Continue inspection' },
+  estimate: { route: '/workshop-estimate', action: 'Open the estimate' },
+  repair: { route: '/workshop-qc', action: 'Hand over to quality check' },
+  qc: { route: '/workshop-qc', action: 'Open quality check' },
+  delivery: { route: '/workshop-signature', action: 'Start the handover' },
+  invoiced: null,
+  closed: null,
+}
+
+/** The stage screen for a card, with the card's id on the link. A row with no
+ *  stage reads as check-in, as it does on the rail. */
+export function stageScreenFor(job: { id: string; stage?: string }): { href: string; action: string } | null {
+  const stage: JobStage = isJobStage(job.stage) ? job.stage : 'checkin'
+  const screen = STAGE_SCREEN[stage]
+  return screen ? { href: `${screen.route}?id=${encodeURIComponent(job.id)}`, action: screen.action } : null
+}
+
+/** The audit verbs a job card's trail carries, as people say them. An action
+ *  not listed shows as the server names it.
+ *
+ *  Here rather than in one screen because two screens render the same trail —
+ *  `JobDetail`'s activity list and `JobCardDetail`'s activity timeline — and
+ *  the same audit row must not read as two different events depending on which
+ *  one you opened. */
+export const AUDIT_ACTION: Readonly<Record<string, string>> = {
+  create: 'Job card opened',
+  update: 'Job card edited',
+  transition: 'Stage changed',
+  assign: 'Technician assigned',
+}

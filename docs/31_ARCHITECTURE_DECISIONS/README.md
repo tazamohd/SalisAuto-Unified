@@ -9,7 +9,7 @@
 
 # Architecture decisions
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 ADRs for the decisions the code actually reflects.
 
@@ -26,6 +26,29 @@ ADRs for the decisions the code actually reflects.
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/ADR/0001-shared-contract-package.md`](../ADR/0001-shared-contract-package.md) | ADR-0001: One package defines every shape | `KEEP` |
+| [`docs/ADR/0002-money-as-integer-halalas.md`](../ADR/0002-money-as-integer-halalas.md) | ADR-0002: Money is an integer count of halalas | `KEEP` |
+| [`docs/ADR/0003-ulid-identifiers.md`](../ADR/0003-ulid-identifiers.md) | ADR-0003: ULIDs, not serial integers, as primary keys | `KEEP` |
+| [`docs/ADR/0004-rls-tenant-isolation.md`](../ADR/0004-rls-tenant-isolation.md) | ADR-0004: Tenant isolation lives in the database, not in query code | `KEEP` |
+| [`docs/ADR/0005-restrictive-rls-policies.md`](../ADR/0005-restrictive-rls-policies.md) | ADR-0005: Narrowing RLS policies are RESTRICTIVE, not PERMISSIVE | `KEEP` |
+| [`docs/ADR/0006-not-found-for-cross-tenant.md`](../ADR/0006-not-found-for-cross-tenant.md) | ADR-0006: A cross-tenant read is 404, never 403 | `KEEP` |
+| [`docs/ADR/0007-statement-level-audit-immutability.md`](../ADR/0007-statement-level-audit-immutability.md) | ADR-0007: Audit immutability is enforced by statement-level triggers | `KEEP` |
+| [`docs/ADR/0008-two-token-authentication.md`](../ADR/0008-two-token-authentication.md) | ADR-0008: Short bearer access token, database-backed refresh session | `KEEP` |
+| [`docs/ADR/0009-optimistic-concurrency.md`](../ADR/0009-optimistic-concurrency.md) | ADR-0009: Optimistic concurrency via a claimed row version | `KEEP` |
+| [`docs/ADR/0010-idempotency-keys.md`](../ADR/0010-idempotency-keys.md) | ADR-0010: A reused idempotency key with a different body is refused, not replayed | `KEEP` |
+| [`docs/ADR/0011-unconfigured-integrations-refuse.md`](../ADR/0011-unconfigured-integrations-refuse.md) | ADR-0011: An unconfigured integration refuses; it never simulates | `KEEP` |
+| [`docs/ADR/0012-fail-fast-configuration.md`](../ADR/0012-fail-fast-configuration.md) | ADR-0012: Configuration is validated once at boot, and no secret has a default | `KEEP` |
+| [`docs/ADR/0013-json-logs-with-redaction.md`](../ADR/0013-json-logs-with-redaction.md) | ADR-0013: JSON logs in every environment, redacted at the serialiser | `KEEP` |
+| [`docs/ADR/0014-liveness-and-readiness-are-separate.md`](../ADR/0014-liveness-and-readiness-are-separate.md) | ADR-0014: Liveness and readiness are separate endpoints | `KEEP` |
+| [`docs/ADR/0015-ratcheting-static-gates.md`](../ADR/0015-ratcheting-static-gates.md) | ADR-0015: Static gates ratchet against a baseline instead of demanding zero | `KEEP` |
+| [`docs/ADR/0016-arabic-from-the-same-markup.md`](../ADR/0016-arabic-from-the-same-markup.md) | ADR-0016: Arabic renders from the same markup, and the English literal is the key | `KEEP` |
+| [`docs/ADR/0017-job-card-status-and-stage.md`](../ADR/0017-job-card-status-and-stage.md) | ADR-0017: A job card carries both a status and a stage | `KEEP` |
+| [`docs/ADR/0018-generated-security-headers.md`](../ADR/0018-generated-security-headers.md) | ADR-0018: One security header set, replicated into every host config | `KEEP` |
+| [`docs/ADR/0019-repository-seam.md`](../ADR/0019-repository-seam.md) | ADR-0019: Screens reach data only through a repository seam | `KEEP` |
+| [`docs/ADR/0020-soft-deletes.md`](../ADR/0020-soft-deletes.md) | ADR-0020: Records are soft-deleted, never physically removed | `KEEP` |
+| [`docs/ADR/0021-blue-and-orange-only-palette.md`](../ADR/0021-blue-and-orange-only-palette.md) | ADR-0021: The palette permits blue and orange, and a hue-band check enforces it | `KEEP` |
+| [`docs/ADR/0022-shared-tenant-columns.md`](../ADR/0022-shared-tenant-columns.md) | ADR-0022: One shared column set on every tenant-owned table | `KEEP` |
+| [`docs/ADR/README.md`](../ADR/README.md) | Architecture Decision Records | `KEEP` |
 | [`docs/system/adr/adr-001-react-spa.md`](../system/adr/adr-001-react-spa.md) | SALIS AUTO — ADR-001: React 18 Single-Page Application over Next.js/SSR | `KEEP` |
 | [`docs/system/adr/adr-002-pglite-dev-mode.md`](../system/adr/adr-002-pglite-dev-mode.md) | SALIS AUTO — ADR-002: PGlite for Local Development Mode | `KEEP` |
 | [`docs/system/adr/adr-003-repository-seam.md`](../system/adr/adr-003-repository-seam.md) | SALIS AUTO — ADR-003: Repository Seam Pattern for Data Access | `KEEP` |

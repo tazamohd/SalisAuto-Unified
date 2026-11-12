@@ -51,7 +51,7 @@ The routes (`server/src/routes/payments.ts`): `POST /invoices/:id/checkout` (:32
 `POST /gateway-payments/:id/confirm` (:426), `GET /invoices/:id/gateway-payments` (:451),
 `POST /credit-notes/:id/card-refund` (:490), `GET /gateway-payments/:id/refunds` (:704),
 `POST /webhooks/payments/moyasar` (:759). Every one is behind `requirePermission(...)`; the three
-money-moving routes (checkout :332, confirm :429, card refund :496) additionally refuse an impersonated session (`assertNotImpersonating`).
+money-moving routes (checkout :332, confirm :429, card refund :496) additionally refuse an impersonated session (`assertNotImpersonating`). The `main` line of this sentence counts four money-moving routes refusing an impersonated session; the three-route and four-route counts are both kept here and are not reconciled.
 
 The invariants the code already keeps, and where:
 

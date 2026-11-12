@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Icon } from '@/components/ui/Icon'
@@ -11,7 +12,11 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MonoId } from '@/components/ui/MonoId'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { Drawer } from '@/components/ui/Drawer'
+import { PartnerAccountingCard } from '@/screens/registry/PartnerAccountingCard'
+import { SupplierFormView } from './SupplierForm'
 
 /** The workshop's own supplier directory (BLK-004): read through the
  *  repository seam from `suppliers` — `GET /procurement/suppliers`, the same
@@ -21,9 +26,17 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *
  *  A supplier row is a code, a name, a contact and an active flag; there is
  *  no rating, category or order-count column behind it anywhere in the
- *  schema, so this screen no longer claims one. */
+ *  schema, so this screen no longer claims one.
+ *
+ *  Selecting a supplier opens its Accounting card (finance F1-05) in a side
+ *  drawer: the supplier's partner — VAT and CR numbers, National Address,
+ *  payable account, payment term, bank and IBAN. */
 
 type Supplier = RowOf<'suppliers'>
+
+/* Design: project/finance-flow/PartnerForm.dc.html — a row's code opens the
+ * partner form (`?supplier=<code>`, see `SupplierForm.tsx`). */
+const LIST_ROUTE = '/suppliers'
 
 function statusColor(status: string) {
   if (status === 'inactive') return { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' }
@@ -34,6 +47,9 @@ export function SuppliersList() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState<Supplier | null>(null)
+  const [params] = useSearchParams()
+  const supplierRef = params.get('supplier')
   const { data: suppliers = [], isLoading, isError, error, refetch } = useCollection('suppliers')
 
   const filtered = useMemo(() => {
@@ -55,15 +71,34 @@ export function SuppliersList() {
   ]
 
   const columns: Column<Supplier>[] = [
-    { header: 'Code', cell: (s) => s.code, code: true },
+    { header: 'Code', cell: (s) => <MonoId id={s.code} to={`${LIST_ROUTE}?supplier=${encodeURIComponent(s.code)}`} /> },
     { header: 'Name', cell: (s) => <span className="font-medium text-heading">{s.name}</span> },
     { header: 'Contact', cell: (s) => s.contact ?? '—' },
     { header: 'Phone', cell: (s) => <span className="font-mono text-xs text-muted" dir="ltr">{s.contactPhone ?? '—'}</span> },
     { header: 'Status', cell: (s) => <Badge {...statusColor(s.status)}>{t(s.status === 'active' ? 'Active' : 'Inactive')}</Badge> },
   ]
 
+  if (supplierRef) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <SupplierFormView supplierRef={supplierRef} listHref={LIST_ROUTE} />
+      </div>
+    )
+  }
+
   if (isLoading) return <Loading label={t('Loading suppliers...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+
+  const accountingDrawer = (
+    <Drawer
+      open={selected !== null}
+      onClose={() => setSelected(null)}
+      title={selected ? `${t('Accounting')} · ${selected.name}` : t('Accounting')}
+      width="w-full sm:w-[560px]"
+    >
+      {selected ? <PartnerAccountingCard partnerId={selected.partnerId} side="supplier" /> : null}
+    </Drawer>
+  )
 
   const table = (
     <DataTable
@@ -71,6 +106,7 @@ export function SuppliersList() {
       columns={columns}
       rows={filtered}
       rowKey={(s) => s.id}
+      onRowClick={(s) => setSelected(s)}
       empty={<p className="py-8 text-center text-sm text-muted">{t('No suppliers found')}</p>}
       mobileCard={(s) => (
         <>
@@ -80,7 +116,7 @@ export function SuppliersList() {
                 <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="Building2" size={14} /></span>
                 <div>
                   <p className="text-[13px] font-semibold text-heading">{s.name}</p>
-                  <p className="text-xs text-muted" dir="ltr">{s.code}</p>
+                  <MonoId id={s.code} to={`${LIST_ROUTE}?supplier=${encodeURIComponent(s.code)}`} className="text-xs" />
                 </div>
               </div>
             }
@@ -100,7 +136,7 @@ export function SuppliersList() {
         <Input inputSize="sm" placeholder={t('Search suppliers...')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
+            <Card key={k.label} className="p-3">
               <div className="flex items-center gap-2">
                 <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
                 <span className="text-[11px] font-medium text-muted">{k.label}</span>
@@ -110,6 +146,7 @@ export function SuppliersList() {
           ))}
         </div>
         {table}
+        {accountingDrawer}
       </div>
     )
   }
@@ -128,6 +165,7 @@ export function SuppliersList() {
       </div>
 
       {table}
+      {accountingDrawer}
     </div>
   )
 }

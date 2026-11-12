@@ -142,7 +142,7 @@ describe('ApprovalInbox — live queue (approvals.list)', () => {
       customerName,
       vehicleLabel: 'Toyota Camry',
       amountHalalas,
-      amount: `SAR ${(amountHalalas / 100).toLocaleString()}`,
+      amount: `${(amountHalalas / 100).toLocaleString()} SAR`,
       submittedBy: 'Layla',
       status: 'sent',
       submittedAt: '2026-08-01',
@@ -189,7 +189,7 @@ describe('EstimateDetail — live VAT split and audit trail', () => {
         id: 'EST-9001',
         cust: 'Ahmed Al-Rashid',
         veh: 'Toyota Camry 2022',
-        amount: 'SAR 1,437.50',
+        amount: '1,437.50 SAR',
         status: 'approved',
         subtotalHalalas: 125_000,
         taxHalalas: 18_750,
@@ -209,8 +209,8 @@ describe('EstimateDetail — live VAT split and audit trail', () => {
     expect(screen.getByText('VAT')).toBeInTheDocument()
     expect(screen.getByText('Grand total')).toBeInTheDocument()
     // Every figure is a server value, formatted not summed.
-    expect(screen.getByText(/SAR\s*1,250\.00/)).toBeInTheDocument()
-    expect(screen.getByText(/SAR\s*187\.50/)).toBeInTheDocument()
+    expect(screen.getByText(/1,250\.00\s*SAR/)).toBeInTheDocument()
+    expect(screen.getByText(/187\.50\s*SAR/)).toBeInTheDocument()
   })
 
   it('names who raised versus who approved, and flags a SOD conflict', async () => {
@@ -255,7 +255,7 @@ describe('EstimateDetail — live VAT split and audit trail', () => {
 
   it('keeps the honest note when the estimate carries no VAT split (gap within live)', async () => {
     wire.estimateRows = [
-      { _id: 'id-x', id: 'EST-9009', cust: 'Test', veh: 'Kia', amount: 'SAR 500', status: 'sent' },
+      { _id: 'id-x', id: 'EST-9009', cust: 'Test', veh: 'Kia', amount: '500 SAR', status: 'sent' },
     ]
     wire.historyEstimate = () => Promise.resolve({ entityId: 'EST-9009', entries: [], sodConflicts: [] })
     renderWithProviders(<EstimateDetail />, { role: 'owner', route: '/estimate-detail?id=EST-9009' })
@@ -507,7 +507,7 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
             id: 'EST-9010',
             cust: 'Fatima Al-Zahrani',
             veh: 'Lexus ES 350',
-            amount: 'SAR 1,437.50',
+            amount: '1,437.50 SAR',
             status: 'sent',
             subtotalHalalas: 125_000,
             taxHalalas: 18_750,
@@ -522,7 +522,7 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     })
     expect(await screen.findByText('Fatima Al-Zahrani · Lexus ES 350')).toBeInTheDocument()
     expect(screen.getByText('Total due')).toBeInTheDocument()
-    expect(screen.getByText(/SAR\s*1,437\.50/)).toBeInTheDocument()
+    expect(screen.getByText(/1,437\.50\s*SAR/)).toBeInTheDocument()
     // No trace of the "no estimate attached" legacy copy.
     expect(screen.queryByText(/This link has no estimate attached/)).toBeNull()
   })
@@ -534,7 +534,7 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
         id: 'EST-9011',
         cust: 'Test Customer',
         veh: 'Kia Sportage',
-        amount: 'SAR 500.00',
+        amount: '500.00 SAR',
         status: 'approved',
         validUntil: null,
       })
@@ -553,7 +553,7 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
         id: 'EST-9012',
         cust: 'Test Customer',
         veh: 'Kia Sportage',
-        amount: 'SAR 500.00',
+        amount: '500.00 SAR',
         status: 'sent',
         validUntil: '2020-01-01T00:00:00.000Z',
       })
@@ -613,7 +613,7 @@ describe('PurchaseAgentPayments — live purchase orders (purchaseOrders.list)',
     expect(await screen.findByText('PO-9001')).toBeInTheDocument()
     expect(screen.getByText('Al-Futtaim Auto Parts')).toBeInTheDocument()
     // Appears twice: the "Total on Open Orders" KPI and PO-9001's own row.
-    expect(screen.getAllByText(/SAR\s*4,800\.00/).length).toBe(2)
+    expect(screen.getAllByText(/4,800\.00\s*SAR/).length).toBe(2)
     // The honest gap note still names what this order-level total is not.
     expect(screen.getByText('Supplier payment tracking is not connected')).toBeInTheDocument()
   })
@@ -626,11 +626,11 @@ describe('PurchaseAgentPayments — live purchase orders (purchaseOrders.list)',
     ]
     renderWithProviders(<PurchaseAgentPayments />, { role: 'procurement' })
     await screen.findByText('PO-3')
-    // PO-1 (draft) and PO-2 (closed) are excluded, so only PO-3's SAR 500
+    // PO-1 (draft) and PO-2 (closed) are excluded, so only PO-3's 500 SAR
     // counts toward "Total on Open Orders" — the KPI and PO-3's own row both
-    // read SAR 500.00, and nothing else in the table does.
-    expect(screen.getAllByText('SAR 500.00').length).toBe(2)
-    expect(screen.queryByText('SAR 1,000.00')).toBeNull()
-    expect(screen.queryByText('SAR 2,000.00')).toBeNull()
+    // read 500.00 SAR, and nothing else in the table does.
+    expect(screen.getAllByText('500.00 SAR').length).toBe(2)
+    expect(screen.queryByText('1,000.00 SAR')).toBeNull()
+    expect(screen.queryByText('2,000.00 SAR')).toBeNull()
   })
 })

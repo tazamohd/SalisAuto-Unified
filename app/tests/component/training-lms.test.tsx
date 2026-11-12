@@ -69,9 +69,7 @@ function remove(ids: readonly string[]): void {
  *  a bare `getByText('5')` would also match any table cell that happens to read
  *  5. */
 async function kpi(label: string): Promise<HTMLElement> {
-  const card = (await screen.findByText(label)).closest('div.rounded-xl')
-  if (!(card instanceof HTMLElement)) throw new Error(`expected a KPI card for ${label}`)
-  return card
+  return screen.findByRole('group', { name: label })
 }
 
 async function rowFor(text: string): Promise<HTMLElement> {

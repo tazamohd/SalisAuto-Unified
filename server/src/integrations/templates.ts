@@ -111,7 +111,7 @@ export function formatSar(halalas: number, locale: Locale): string {
   const abs = Math.abs(halalas)
   const whole = Math.floor(abs / 100).toLocaleString('en-US')
   const figure = `${negative ? '-' : ''}${whole}.${String(abs % 100).padStart(2, '0')}`
-  return locale === 'ar' ? `${figure} ر.س` : `SAR ${figure}`
+  return locale === 'ar' ? `${figure} ر.س` : `${figure} SAR`
 }
 
 function layout(locale: Locale, title: string, bodyHtml: string): string {

@@ -20,7 +20,7 @@ import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { withAuthPlane } from '../src/auth/context'
-import { resetDatabase, SEED } from './harness'
+import { presetOrgDecisions, resetDatabase, SEED } from './harness'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -101,6 +101,11 @@ interface PassRow {
 
 beforeAll(async () => {
   env = await resetDatabase()
+  /* This suite's subject is issuing and spending the pass (MM-09), not
+   * payment: its cards owe nothing because they have no invoice. The rule
+   * that the pass waits for payment (D-221) is proven in
+   * gate-pass-payment.test.ts. */
+  await presetOrgDecisions(env, { 'workshop.gatePassRequiresPayment': false })
   handle = createDb(env.DATABASE_URL, 5)
   admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 2)
   app = await buildApp({ db: handle.db, env })

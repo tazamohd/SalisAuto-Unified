@@ -27,14 +27,19 @@ export function Chip({
       aria-checked={selected}
       onClick={onToggle}
       className={cn(
-        'cursor-pointer rounded-full border px-3 py-1.5 font-action text-xs font-medium',
-        'transition-all duration-150',
+        // Filter chip (MASTER §5): raised surface with a line border, 36px,
+        // one line. Selected is the blue fill with white text — on dark too,
+        // where a navy selection would vanish into the surface.
+        'inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-3.5',
+        'font-ui text-[14px] font-semibold leading-5',
+        'transition-[color,background-color,border-color] duration-200',
         // A chip is a real radio/checkbox reached by keyboard; without this the
-        // selection ring is the only cue and it never moves as you Tab through.
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+        // selection fill is the only cue and it never moves as you Tab through.
+        'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+        'dark:focus-visible:outline-salis-bright',
         selected
-          ? 'border-salis-blue bg-salis-blue/[.08] text-salis-blue'
-          : 'border-border bg-inset text-muted hover:border-border-strong',
+          ? 'border-salis-blue bg-salis-blue text-white'
+          : 'border-border bg-card text-body hover:border-salis-blue',
         className
       )}
     >
@@ -59,7 +64,7 @@ export function ChipGroup({
     <div
       role={multi ? 'group' : 'radiogroup'}
       aria-label={label}
-      className={cn('flex flex-wrap items-center gap-1.5', className)}
+      className={cn('flex flex-wrap items-center gap-2', className)}
     >
       {children}
     </div>

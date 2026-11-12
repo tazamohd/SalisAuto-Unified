@@ -76,7 +76,7 @@ export function FileField({
           invalid
             ? 'border-salis-orange'
             : over
-              ? 'border-salis-blue bg-salis-blue/[.04]'
+              ? 'border-salis-blue bg-blue-tint'
               : 'border-border bg-inset'
         )}
       >

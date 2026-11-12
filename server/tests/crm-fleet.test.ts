@@ -39,7 +39,7 @@ describe('F-027: CRM collections are writable with the generic guarantees', () =
     })
     expect(created.statusCode, created.body).toBe(201)
     const row = created.json() as { _id: string; _version: number; value: string }
-    expect(row.value).toBe('SAR 50,000')
+    expect(row.value).toBe('50,000 SAR')
 
     /* Optimistic concurrency: the right version edits, a stale one is a 409. */
     const ok = await harness.app.inject({
@@ -134,7 +134,7 @@ describe('F-027: lead → opportunity conversion', () => {
     expect(convert.statusCode, convert.body).toBe(201)
     const opp = convert.json() as { _id: string; name: string; owner: string; value: string }
     expect(opp.name).toBe('Convertible Co')
-    expect(opp.value).toBe('SAR 120,000')
+    expect(opp.value).toBe('120,000 SAR')
     expect(opp.owner).toBe('Branch Manager')
 
     const state = await harness.handle.db.transaction(async (tx) => {

@@ -63,8 +63,8 @@ describe('LoyaltyProgram', () => {
     expect(await screen.findByText('4,321')).toBeInTheDocument()
     expect(screen.getByText('77,700')).toBeInTheDocument()
     expect(screen.getByText('12,300')).toBeInTheDocument()
-    /* SAR 2.50 per point, rendered from the stored 250 halalas. */
-    expect(screen.getByText('SAR 2.50')).toBeInTheDocument()
+    /* 2.50 SAR per point, rendered from the stored 250 halalas. */
+    expect(screen.getByText('2.50 SAR')).toBeInTheDocument()
   })
 
   it('live: names expiry as untracked rather than showing an "expiring soon" zero', async () => {

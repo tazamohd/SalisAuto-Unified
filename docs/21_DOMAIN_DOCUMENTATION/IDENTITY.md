@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 
@@ -43,10 +43,10 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/login` | — | explicit | — | 19 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 10 |
-| PATCH | `/api/v1/auth/me` | — | explicit | — | 6 |
+| PATCH | `/api/v1/auth/me` | — | explicit | — | 5 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/refresh` | — | explicit | — | 14 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 3 |
@@ -87,7 +87,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | verified | yes |
 | D-OTPVerification | `/otpverification` | auth | **mock** | — | — | — | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-ProfileCompletion | `/profile-completion` | auth | **mock** | — | — | — | verified | yes |
+| D-ProfileCompletion | `/profile-completion` | auth | yes | yes | yes | yes | verified | yes |
 | D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | verified | yes |
 | D-Register | `/register` | auth | **mock** | — | — | — | verified | yes |
 | D-ResetPassword | `/reset-password` | auth | **mock** | — | — | — | verified | yes |
@@ -104,9 +104,9 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **28 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **27 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **28 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **27 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

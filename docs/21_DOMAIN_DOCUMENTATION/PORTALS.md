@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 40 screens, 15 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 40 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -53,6 +53,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/messages` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/profile` | portalcustomer:v | explicit | — | 1 |
 | PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | explicit | — | 1 |
@@ -60,6 +61,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/summary` | portalcustomer:v | explicit | — | 3 |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/supplier/overview` | portalsupplier:v | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/documentation` | portaltech:v | explicit | — | 1 |
 | GET | `/api/v1/portal/technician/parts` | portaltech:v | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/software` | portaltech:v | explicit | — | 1 |

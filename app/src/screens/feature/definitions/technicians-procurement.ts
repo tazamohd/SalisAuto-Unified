@@ -57,7 +57,7 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Avg Efficiency', value: '0%', caption: 'Labour vs estimated', highlight: true },
       { label: 'Comebacks', value: 0, caption: 'Rework jobs', tone: 'warning' },
-      { label: 'Revenue per Tech', value: 'SAR 0.00', caption: 'This month', tone: 'info' },
+      { label: 'Revenue per Tech', value: '0.00 SAR', caption: 'This month', tone: 'info' },
       { label: 'Utilisation', value: '0%', caption: 'Billable hours' },
     ],
     sections: [
@@ -100,7 +100,7 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Active Rules', value: 0, caption: 'Pricing rules', highlight: true },
       { label: 'Adjustments Today', value: 0, caption: 'Prices changed', tone: 'info' },
-      { label: 'Revenue Impact', value: 'SAR 0.00', caption: 'Additional revenue' },
+      { label: 'Revenue Impact', value: '0.00 SAR', caption: 'Additional revenue' },
       { label: 'Override Rate', value: '0%', caption: 'Manual overrides', tone: 'warning' },
     ],
     sections: [
@@ -160,7 +160,7 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     icon: 'Brain',
     stats: [
       { label: 'Optimised Items', value: 0, caption: 'Parts & services', highlight: true },
-      { label: 'Revenue Uplift', value: 'SAR 0.00', caption: 'Estimated gain', tone: 'info' },
+      { label: 'Revenue Uplift', value: '0.00 SAR', caption: 'Estimated gain', tone: 'info' },
       { label: 'Below Market', value: 0, caption: 'Underpriced items', tone: 'warning' },
       { label: 'Model Confidence', value: '0%', caption: 'Average' },
     ],
@@ -225,7 +225,7 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
       { label: 'Pending Orders', value: 0, caption: 'Awaiting action', highlight: true },
       { label: 'Low Stock Items', value: 0, caption: 'Needs attention', tone: 'warning' },
       { label: 'Active Suppliers', value: 0, caption: 'In network', tone: 'info' },
-      { label: 'Total Order Value', value: 'SAR 0.00', caption: 'This month' },
+      { label: 'Total Order Value', value: '0.00 SAR', caption: 'This month' },
     ],
     sections: [
       {
@@ -292,10 +292,10 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     subtitle: 'Track supplier payments and outstanding balances',
     icon: 'Banknote',
     stats: [
-      { label: 'Due This Month', value: 'SAR 0.00', caption: 'Payable', highlight: true },
-      { label: 'Overdue', value: 'SAR 0.00', caption: 'Past terms', tone: 'warning' },
-      { label: 'Paid This Month', value: 'SAR 0.00', caption: 'Settled', tone: 'info' },
-      { label: 'Credit Available', value: 'SAR 0.00', caption: 'Supplier credit' },
+      { label: 'Due This Month', value: '0.00 SAR', caption: 'Payable', highlight: true },
+      { label: 'Overdue', value: '0.00 SAR', caption: 'Past terms', tone: 'warning' },
+      { label: 'Paid This Month', value: '0.00 SAR', caption: 'Settled', tone: 'info' },
+      { label: 'Credit Available', value: '0.00 SAR', caption: 'Supplier credit' },
     ],
     sections: [
       {
@@ -337,7 +337,7 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
       { label: 'Total Orders', value: 0, caption: 'All time', highlight: true },
       { label: 'Open', value: 0, caption: 'In progress', tone: 'info' },
       { label: 'Pending Approval', value: 0, caption: 'Awaiting sign-off', tone: 'warning' },
-      { label: 'This Month', value: 'SAR 0.00', caption: 'Order value' },
+      { label: 'This Month', value: '0.00 SAR', caption: 'Order value' },
     ],
     sections: [
       {
@@ -380,7 +380,7 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
       { label: 'Tracked SKUs', value: 0, caption: 'Parts monitored', highlight: true },
       { label: 'Low Stock', value: 0, caption: 'Below threshold', tone: 'warning' },
       { label: 'On Order', value: 0, caption: 'Inbound', tone: 'info' },
-      { label: 'Stock Value', value: 'SAR 0.00', caption: 'Total on hand' },
+      { label: 'Stock Value', value: '0.00 SAR', caption: 'Total on hand' },
     ],
     sections: [
       {
@@ -399,7 +399,7 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     icon: 'ArrowLeftRight',
     stats: [
       { label: 'Comparisons', value: 0, caption: 'Parts compared', highlight: true },
-      { label: 'Potential Savings', value: 'SAR 0.00', caption: 'If switched', tone: 'info' },
+      { label: 'Potential Savings', value: '0.00 SAR', caption: 'If switched', tone: 'info' },
       { label: 'Price Drops', value: 0, caption: 'Since last check' },
       { label: 'Suppliers Covered', value: 0, caption: 'With pricing data' },
     ],
@@ -440,10 +440,10 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     subtitle: 'Procurement analytics and spending reports',
     icon: 'BarChart3',
     stats: [
-      { label: 'Total Spend', value: 'SAR 0.00', caption: 'This month', highlight: true },
+      { label: 'Total Spend', value: '0.00 SAR', caption: 'This month', highlight: true },
       { label: 'Orders', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Avg Order Value', value: 'SAR 0.00', caption: 'Per order' },
-      { label: 'Savings Achieved', value: 'SAR 0.00', caption: 'Vs list price' },
+      { label: 'Avg Order Value', value: '0.00 SAR', caption: 'Per order' },
+      { label: 'Savings Achieved', value: '0.00 SAR', caption: 'Vs list price' },
     ],
     sections: [
       {
@@ -652,26 +652,6 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     ],
   },
   {
-    id: '102',
-    route: '/technician-mobile',
-    title: 'Technician Mobile',
-    subtitle: 'Mobile-optimised view for workshop floor technicians',
-    icon: 'Smartphone',
-    stats: [
-      { label: "Today's Jobs", value: 0, caption: 'Assigned', highlight: true },
-      { label: 'In Progress', value: 0, caption: 'Working on', tone: 'info' },
-      { label: 'Completed', value: 0, caption: 'Today' },
-      { label: 'Pending Parts', value: 0, caption: 'Waiting', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'My Jobs',
-        columns: ['Vehicle', 'Service', 'Bay', 'Priority', 'Status'],
-        empty: { icon: 'Wrench', title: 'No jobs assigned' },
-      },
-    ],
-  },
-  {
     id: '103',
     route: '/technician-app-home',
     title: 'Technician App Home',
@@ -688,27 +668,6 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
         title: 'Quick Access',
         columns: ['Action', 'Details', 'Status'],
         empty: { icon: 'Home', title: 'No pending actions' },
-      },
-    ],
-  },
-  {
-    id: '104',
-    route: '/technician-app-jobs',
-    title: 'Technician App Jobs',
-    subtitle: 'Job list with quick status updates from mobile',
-    icon: 'Clipboard',
-    stats: [
-      { label: 'My Jobs', value: 0, caption: 'Total assigned', highlight: true },
-      { label: 'Due Today', value: 0, caption: 'Complete by end of day', tone: 'warning' },
-      { label: 'On Hold', value: 0, caption: 'Blocked', tone: 'warning' },
-      { label: 'Avg Time', value: '0h', caption: 'Per job' },
-    ],
-    sections: [
-      {
-        title: 'Job List',
-        searchable: true,
-        columns: ['Vehicle', 'Service', 'Priority', 'Due', 'Status'],
-        empty: { icon: 'Clipboard', title: 'No jobs in your queue' },
       },
     ],
   },

@@ -10,6 +10,17 @@ import type {
 } from '../compliance-types'
 import type { Collection } from './types'
 import type { RepairCaseRow } from './rows-repair-cases'
+import type {
+  AccountGroupRow,
+  AccountJournalRow,
+  AccountPaymentRow,
+  AccountRow,
+  AccountTaxRow,
+  JournalEntryRow,
+  PartnerRow,
+  PaymentMethodLineRow,
+  PaymentTermRow,
+} from './rows-accounts'
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
@@ -178,8 +189,19 @@ export interface Repository {
   segments: Collection<WithMeta<(typeof T.SEGMENTS)[number]>>
   crmTasks: Collection<WithMeta<(typeof T.CRM_TASKS)[number]>>
   feedback: Collection<FeedbackRow>
-  chartOfAccounts: Collection<WithMeta<(typeof T.ACCOUNTS_COA)[number]>>
-  journalEntries: Collection<WithMeta<(typeof T.JOURNAL_ENTRIES)[number]>>
+  chartOfAccounts: Collection<AccountRow>
+  accountGroups: Collection<AccountGroupRow>
+  journalEntries: Collection<JournalEntryRow>
+  /* finance F1-03, read on Configuration since F1-09 */
+  accountJournals: Collection<AccountJournalRow>
+  /* finance F1-05 */
+  paymentTerms: Collection<PaymentTermRow>
+  /* finance F1-06 */
+  accountTaxes: Collection<AccountTaxRow>
+  partners: Collection<PartnerRow>
+  /* finance F1-07 */
+  paymentMethodLines: Collection<PaymentMethodLineRow>
+  accountPayments: Collection<AccountPaymentRow>
   expenses: Collection<WithMeta<(typeof T.EXPENSES_DATA)[number]>>
   bankStatements: Collection<BankStatementRow>
   savedReports: Collection<SavedReportRow>
@@ -329,7 +351,17 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   crmTasks: 'crm/tasks',
   feedback: 'customer-feedback',
   chartOfAccounts: 'accounting/coa',
+  accountGroups: 'accounting/account-groups',
   journalEntries: 'accounting/journal-entries',
+  accountJournals: 'accounting/journals',
+  /* finance F1-05 */
+  paymentTerms: 'accounting/payment-terms',
+  /* finance F1-06 */
+  accountTaxes: 'accounting/taxes',
+  partners: 'partners',
+  /* finance F1-07 */
+  paymentMethodLines: 'accounting/payment-method-lines',
+  accountPayments: 'accounting/payments',
   expenses: 'accounting/expenses',
   bankStatements: 'bank-statements',
   savedReports: 'saved-reports',

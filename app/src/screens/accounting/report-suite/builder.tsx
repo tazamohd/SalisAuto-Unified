@@ -14,6 +14,7 @@ import { Select } from '@/components/ui/Select'
 import { isLive, type CollectionKey } from '@/data/repository'
 import { DateRangeFilter, ExportPrintActions, ServerScopeNote } from '../ReportControls'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
+import { moneyText } from '@/components/ui/Money'
 
 /* ═══════════════════════════════════════ CustomReports — builder ═════════ */
 
@@ -188,7 +189,7 @@ export function CustomReports() {
         <MobilePageHeader icon="Table" title={t('Custom Reports')} />
         <Section title={t('Report definition')} subtitle={t('Pick a source, the columns, and a range')}>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-muted">{t('Data source')}</span>
+            <span className="text-xs font-medium text-muted">{t('Data source')}</span>
             <Select value={sourceKey} onChange={(event) => chooseSource(event.target.value as CollectionKey)}>
               {SOURCES.map((s) => <option key={s.key} value={s.key}>{t(s.label)}</option>)}
             </Select>
@@ -208,7 +209,7 @@ export function CustomReports() {
                 <MobileCardHeader title={String(row[source.fields[0]?.key] ?? '')} />
                 {activeFields.slice(1, 4).map((field) => (
                   <MobileCardRow key={field.key} label={t(field.label)}>
-                    {t(String(row[field.key] ?? ''))}
+                    {renderCell(row[field.key], t, field.code)}
                   </MobileCardRow>
                 ))}
               </>
@@ -233,7 +234,7 @@ export function CustomReports() {
       <Section title={t('Report definition')} subtitle={t('Pick a source, the columns, and a range')}>
         <div className="flex flex-wrap items-end gap-4">
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-muted">{t('Data source')}</span>
+            <span className="text-xs font-medium text-muted">{t('Data source')}</span>
             <Select
               value={sourceKey}
               onChange={(event) => chooseSource(event.target.value as CollectionKey)}
@@ -249,7 +250,7 @@ export function CustomReports() {
             </Select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+            <span className="text-xs font-medium text-muted">{t('Search')}</span>
             <Input
               type="search"
               value={query}
@@ -263,7 +264,7 @@ export function CustomReports() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-medium text-muted">{t('Columns')}</span>
+          <span className="text-xs font-medium text-muted">{t('Columns')}</span>
           <div className="flex flex-wrap gap-2">
             {source.fields.map((field) => {
               const on = selected[field.key]
@@ -287,7 +288,7 @@ export function CustomReports() {
             })}
           </div>
           {activeFields.length === 0 ? (
-            <p className="text-[11px] text-salis-orange-ink">{t('Choose at least one column to preview.')}</p>
+            <p className="text-xs text-salis-orange-ink">{t('Choose at least one column to preview.')}</p>
           ) : null}
         </div>
       </Section>
@@ -330,7 +331,7 @@ export function CustomReports() {
           />
         )}
         {!isLive ? (
-          <p className="flex items-start gap-1.5 text-[11px] text-muted">
+          <p className="flex items-start gap-1.5 text-xs text-muted">
             <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
             {t(
               'Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now.',
@@ -389,7 +390,7 @@ function SavedReportsPanel({
     <Section title={t('Saved reports')} subtitle={t('Persist this definition and reuse it later')}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Report name')}</span>
+          <span className="text-xs font-medium text-muted">{t('Report name')}</span>
           <Input
             type="text"
             value={name}
@@ -421,7 +422,7 @@ function SavedReportsPanel({
               >
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-heading">{row.name}</p>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     <span dir="ltr" className="font-mono">
                       {row.source || '—'}
                     </span>
@@ -465,16 +466,17 @@ function SavedReportsPanel({
   )
 }
 
-/** A builder cell. A money value the server already formatted (`"SAR 1,840"`)
+/** A builder cell. A money value the server already formatted (`"1,840 SAR"`,
+ *  or the fixtures' older `"SAR 1,840"`, shown in the suffix form either way)
  *  is pinned LTR and monospaced like every amount in the app; a Latin
  *  identifier the same; everything else is text a reader should read in their
  *  language — a status such as "unpaid", or a date — so it goes through `t()`. */
 function renderCell(value: unknown, t: (source: string) => string, code?: boolean) {
   const text = value == null || value === '' ? '—' : String(value)
-  if (/^SAR\s/.test(text)) {
+  if (/^SAR\s|\sSAR$/.test(text)) {
     return (
       <span dir="ltr" className="font-mono">
-        {text}
+        {moneyText(text)}
       </span>
     )
   }

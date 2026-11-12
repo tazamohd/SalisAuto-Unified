@@ -1,13 +1,18 @@
+// Design: project/workshop-flow/CustomerHome.dc.html (Home) · CustomerJob.dc.html (Service tracking)
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
-  AppHeroCard,
   AppListRow,
+  AppActionBar,
   AppSection,
 } from '@/components/shell/CustomerAppShell'
 import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
-import { Badge } from '@/components/ui/Badge'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { Card } from '@/components/ui/Card'
+import { MonoId } from '@/components/ui/MonoId'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
@@ -21,6 +26,12 @@ import { useCollection } from '@/data/useCollection'
 import { fromHalalas } from '@/screens/finance/money'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone, isInProgress } from '@/screens/portals/portal-data'
+import { localIsoDate } from '@/screens/call-center/call-log'
+import { cn } from '@/lib/cn'
+import { formatDualDate, formatTime } from '@/lib/format'
+import type { CustomerWorkCard } from '@/data/repository'
+import { AppScreenTitle, failureText } from './bits'
+import { ApprovalPrompt, cardAwaitingApproval, useCustomerWork, useOpenApproval } from './work'
 
 /** The eleven customer-app screens. They render inside `CustomerAppShell`,
  *  which supplies the 430px frame, header and bottom tab bar. */
@@ -47,100 +58,249 @@ import { isDone, isInProgress } from '@/screens/portals/portal-data'
  *  action on an otherwise data-backed screen, so it must not reclassify it. */
 function AppNote({ children }: { children: ReactNode }) {
   return (
-    <p className="m-0 rounded-[14px] border border-border bg-inset px-3.5 py-3 text-[12.5px] leading-relaxed text-muted">
+    <p className="m-0 rounded-xl border border-border bg-inset px-3.5 py-3 text-xs leading-relaxed text-muted">
       {children}
     </p>
   )
 }
 
+/** The booking the home card calls "next": still live (not completed,
+ *  cancelled or a no-show), not in the past, and the earliest by date then start
+ *  time. The collection's default order is start time of day, so a sort is
+ *  needed before the first row means anything. A fixture row without a
+ *  `scheduledDate` cannot be placed in time, so it follows every dated one. */
+export function nextAppointment<T extends { status: string; scheduledDate?: string | null; startMinute?: number }>(
+  rows: readonly T[],
+  today: string = localIsoDate()
+): T | undefined {
+  const live = rows.filter(
+    (row) => !TERMINAL_APPOINTMENT.has(row.status) && (row.scheduledDate == null || row.scheduledDate >= today)
+  )
+  return [...live].sort((a, b) => {
+    if (a.scheduledDate == null || b.scheduledDate == null) {
+      return a.scheduledDate == null ? (b.scheduledDate == null ? 0 : 1) : -1
+    }
+    return a.scheduledDate.localeCompare(b.scheduledDate) || (a.startMinute ?? 0) - (b.startMinute ?? 0)
+  })[0]
+}
+
+const TERMINAL_APPOINTMENT: ReadonlySet<string> = new Set(['completed', 'cancelled', 'no-show'])
+
 // ── Home ────────────────────────────────────────────────────────────────────
+/** `CustomerHome{,.Dark}.dc.html` — the customer's first screen.
+ *
+ *  Top to bottom, as the board draws it: the greeting with today in both
+ *  calendars, the car in the workshop with its stage rail, the orange
+ *  approval card when the server says an estimate waits on this customer,
+ *  three shortcuts, the vehicles list, and the next booking.
+ *
+ *  Where the board and the data part ways, the data wins:
+ *  - **Ready-by time** is the job card's own `etaAt` (CC-08), shown only while
+ *    it is set and not paused. Nothing is estimated here.
+ *  - **The third shortcut** is the garage, not the board's "workshop chat":
+ *    there is no customer-to-workshop chat channel (G-18), and a tile that
+ *    opens nothing is a control over a capability the system lacks. The
+ *    garage lost its tab to the board's Invoices tab, so this keeps it one
+ *    tap from home.
+ *  - **The maintenance suggestion** card is left out: nothing predicts a
+ *    customer's next service. The next booking, which is real, takes its
+ *    place at the foot of the screen. */
+
 export function CustomerAppHome() {
-  const { t } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const { userName } = useSession()
   const navigate = useNavigate()
-  const { data: vehicles = [], isLoading, isError, error, refetch } = useCollection('vehicles')
+  const vehicles = useCollection('vehicles')
+  const jobs = useCollection('jobs')
+  const appointments = useCollection('appointments')
+  const work = useCustomerWork()
 
-  if (isLoading) return <Loading label="Loading..." />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  if (vehicles.isLoading || jobs.isLoading || appointments.isLoading) return <Loading label="Loading..." />
+  const failed = vehicles.isError ? vehicles : jobs.isError ? jobs : appointments.isError ? appointments : null
+  if (failed) {
+    return (
+      <ErrorState
+        description={failed.error?.message}
+        onRetry={() => {
+          void vehicles.refetch()
+          void jobs.refetch()
+          void appointments.refetch()
+        }}
+      />
+    )
+  }
 
-  const inService = vehicles.find((v) => v.status === 'service')
+  const vehicleRows = vehicles.data ?? []
+  const jobRows = (jobs.data ?? []) as readonly JobRow[]
+  /* Row scope is the server's: the jobs a customer session gets back are
+   * already theirs. */
+  const activeJob = jobRows.find(isInProgress) ?? jobRows.find((row) => !isDone(row))
+  const serviced = vehicleRows.find((v) => v.status === 'service') ?? vehicleRows[0]
+  const next = nextAppointment(appointments.data ?? [])
+  const waiting = cardAwaitingApproval(work.data?.cards)
+  const today = formatDualDate(new Date())
+  const reached = activeJob ? railIndexFor(activeJob.stage) : -1
+  const eta = activeJob && !activeJob.etaPaused && activeJob.etaAt ? formatTime(activeJob.etaAt, language) : null
 
   return (
     <>
-      <div className="flex items-center gap-2.5">
-        <Avatar name={userName} size={40} />
+      <div className="flex items-center gap-3">
+        <Avatar name={userName} size={44} />
         <div className="min-w-0">
-          <p className="text-xs text-muted">{t('Welcome back,')}</p>
-          <p className="truncate text-sm font-bold text-heading">{userName}</p>
+          <Bilingual en="Welcome back" className="block" size="sm" />
+          <h1 className="m-0 truncate font-display text-[22px] font-bold text-heading">{userName}</h1>
+          {today ? (
+            <p className="m-0 truncate text-xs text-muted">
+              {today.hijri} · <span dir="ltr">{today.gregorian}</span>
+            </p>
+          ) : null}
         </div>
       </div>
 
-      {inService ? (
-        <AppHeroCard icon="Wrench" label={t('Active Service')} value={t(inService.make)}>
-          <p className="mt-1 text-xs opacity-90" dir="ltr">
-            {inService.plate}
-          </p>
+      {activeJob ? (
+        <section aria-labelledby="home-active" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h2 id="home-active" className="m-0 text-[15px] font-bold text-heading">
+                {t('Active Service')}
+              </h2>
+              <MonoId id={activeJob.id} className="text-xs font-normal text-muted" />
+            </div>
+            <StatusChip tone="progress">{t('In Service')}</StatusChip>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[10px] bg-inset text-heading">
+              <Icon name="Car" size={22} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="m-0 truncate text-[15px] font-semibold text-heading">{t(activeJob.veh)}</p>
+              {/* A job card carries the vehicle's label, not its plate, so the plate
+                * shows only when the customer's car in service is that one. */}
+              {serviced && serviced.make === activeJob.veh ? <PlateTag plate={serviced.plate} /> : null}
+            </div>
+            {eta ? (
+              <div className="flex-shrink-0 text-end">
+                <p className="m-0 text-[11px] text-muted">{t('Expected ready')}</p>
+                <p className="m-0 text-[15px] font-bold text-heading" dir="ltr">
+                  {eta}
+                </p>
+              </div>
+            ) : null}
+          </div>
+          <ol aria-label={t('Service stages')} className="m-0 grid list-none grid-cols-6 gap-1 p-0">
+            {WORKSHOP_STAGES.map((stage, index) => (
+              <li key={stage} className="flex min-w-0 flex-col items-center gap-1 text-center">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-1.5 w-full rounded-full',
+                    index < reached ? 'bg-salis-blue' : index === reached ? 'bg-salis-orange' : 'bg-border'
+                  )}
+                />
+                <span
+                  aria-current={index === reached ? 'step' : undefined}
+                  className={cn('truncate text-[11px] leading-tight', index <= reached ? 'font-semibold text-heading' : 'text-muted')}
+                >
+                  {t(stage)}
+                </span>
+              </li>
+            ))}
+          </ol>
           <button
             type="button"
             onClick={() => navigate('/customer-app/service-tracking')}
-            className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-none bg-white/20 py-2 font-action text-xs font-semibold text-white focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+            aria-label={t('Track service')}
+            className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
           >
-            {t('Track Service')}
-            <Icon name="ArrowRight" size={13} />
+            <Bilingual en="Track service" inline />
+            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} />
           </button>
-        </AppHeroCard>
+        </section>
       ) : null}
 
-      <div className="grid grid-cols-4 gap-2">
-        {[
-          { icon: 'CalendarPlus', label: 'Book', to: '/customer-app/appointments' },
-          { icon: 'ShoppingBag', label: 'Shop', to: '/customer-app/marketplace' },
-          { icon: 'Wallet', label: 'Wallet', to: '/customer-app/wallet' },
-          { icon: 'Shield', label: 'Insure', to: '/customer-app/insurance' },
-        ].map((action) => (
-          <button
-            key={action.label}
-            type="button"
-            onClick={() => navigate(action.to)}
-            className="flex cursor-pointer flex-col items-center gap-1.5 rounded-[14px] border border-border bg-card p-3 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            <span className="flex rounded-[10px] bg-salis-blue/[.08] p-2 text-salis-blue">
-              <Icon name={action.icon} size={16} />
-            </span>
-            <span className="text-[10px] font-semibold text-body">{t(action.label)}</span>
-          </button>
-        ))}
-      </div>
+      {waiting ? <ApprovalPrompt card={waiting} /> : null}
 
-      <AppSection
-        title={t('My Vehicles')}
-        action={
-          <button
-            type="button"
-            onClick={() => navigate('/customer-app/garage')}
-            className="cursor-pointer border-none bg-transparent font-action text-xs font-semibold text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            {t('View All')}
-          </button>
-        }
-      />
-      {vehicles.slice(0, 3).map((vehicle) => (
-        <AppListRow
-          key={vehicle.plate}
-          icon="Car"
-          title={t(vehicle.make)}
-          subtitle={vehicle.plate}
-          onClick={() => navigate('/customer-app/garage')}
-          trailing={
-            vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-                {t('In Service')}
-              </Badge>
-            ) : null
-          }
-        />
-      ))}
+      <nav aria-label={t('Shortcuts')} className="grid grid-cols-3 gap-2.5">
+        <HomeTile icon="CalendarPlus" label="Book Service" to="/customer-portal/booking" />
+        <HomeTile icon="Receipt" label="Invoices" to="/customer-app/orders" />
+        <HomeTile icon="Car" label="My Garage" to="/customer-app/garage" />
+      </nav>
+
+      <section aria-labelledby="home-vehicles" className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="home-vehicles" className="m-0 text-[15px] font-bold text-heading">
+            {t('My Vehicles')}
+          </h2>
+          {vehicleRows.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => navigate('/customer-app/garage')}
+              className="min-h-[44px] cursor-pointer border-none bg-transparent px-2 font-action text-xs font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+            >
+              {t('View All')}
+            </button>
+          ) : null}
+        </div>
+        {vehicleRows.length === 0 ? (
+          <EmptyState
+            icon="Car"
+            title={t('No vehicles yet')}
+            description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
+          />
+        ) : (
+          <ul className="m-0 flex list-none flex-col p-0">
+            {vehicleRows.slice(0, 3).map((v) => (
+              <li key={v.plate} className="flex min-h-[60px] items-center justify-between gap-2 border-t border-border first:border-t-0">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-heading">{t(v.make)}</span>
+                  <span className="block truncate text-xs text-muted">
+                    <span dir="ltr">{v.plate}</span>
+                    {v.mileage ? (
+                      <>
+                        {' · '}
+                        <span dir="ltr">{v.mileage}</span>
+                      </>
+                    ) : null}
+                  </span>
+                </span>
+                {v.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="home-next" className="flex flex-col gap-1 rounded-xl border border-blue-tint-border bg-blue-tint p-4">
+        <h2 id="home-next" className="m-0 text-xs font-semibold text-blue-ink">
+          {t('Next appointment')}
+        </h2>
+        {next ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="m-0 truncate text-sm text-heading">{t(next.svc)}</p>
+              <p className="m-0 truncate text-xs text-muted">{`${t(next.time)} · ${t(next.veh)}`}</p>
+            </div>
+            <StatusChip tone={toneOf(next.status)}>{t(next.status[0].toUpperCase() + next.status.slice(1))}</StatusChip>
+          </div>
+        ) : (
+          <p className="m-0 text-sm text-heading">{t('No upcoming appointment')}</p>
+        )}
+      </section>
     </>
+  )
+}
+
+/** One of the board's three shortcut tiles: 84px, an icon over a label. */
+function HomeTile({ icon, label, to }: { icon: string; label: string; to: string }) {
+  const { t } = usePreferences()
+  return (
+    <Link
+      to={to}
+      className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-2 text-center text-[13px] font-semibold text-heading no-underline hover:bg-row-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+    >
+      <Icon name={icon} size={22} className="text-salis-blue" />
+      {t(label)}
+    </Link>
   )
 }
 
@@ -154,35 +314,37 @@ export function CustomerAppGarage() {
 
   return (
     <>
-      <AppSection title={t('My Garage')} />
+      <Bilingual en="My Garage" as="h2" className="block" />
+      {vehicles.length === 0 ? (
+        <EmptyState
+          icon="Car"
+          title={t('No vehicles yet')}
+          description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
+        />
+      ) : null}
       {vehicles.map((vehicle) => (
-        <div
-          key={vehicle.plate}
-          className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5"
-        >
+        <Card key={vehicle.plate} dense className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-blue/[.08] text-salis-blue">
-              <Icon name="Car" size={18} />
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
+              <Icon name="Car" size={20} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-heading">{t(vehicle.make)}</p>
-              <p className="font-mono text-[11px] text-muted" dir="ltr">
-                {vehicle.plate}
+              <p className="m-0 truncate text-sm font-semibold text-heading">{t(vehicle.make)}</p>
+              <p className="m-0 mt-1">
+                <PlateTag plate={vehicle.plate} />
               </p>
             </div>
-            {vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-                {t('In Service')}
-              </Badge>
-            ) : null}
+            {vehicle.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : null}
           </div>
-          <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
-            <span dir="ltr">{vehicle.mileage}</span>
+          <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
+            <span dir="ltr" className="font-mono">
+              {vehicle.mileage}
+            </span>
             <span>
               {t('Last Service')}: {t(vehicle.last)}
             </span>
           </div>
-        </div>
+        </Card>
       ))}
       {/* No "Add Vehicle" button. `vehicles` grants `customer` `v` and nothing
         * else — view, no create — so a customer cannot register a vehicle, and
@@ -209,6 +371,13 @@ export function CustomerAppAppointments() {
   return (
     <>
       <AppSection title={t('My Bookings')} />
+      {appointments.length === 0 ? (
+        <EmptyState
+          icon="Calendar"
+          title={t('No upcoming appointment')}
+          description={t('Book a service and it appears here.')}
+        />
+      ) : null}
       {appointments.slice(0, 4).map((appointment, index) => (
         <AppListRow
           key={`${appointment.plate}-${index}`}
@@ -216,33 +385,23 @@ export function CustomerAppAppointments() {
           title={t(appointment.svc)}
           subtitle={`${t(appointment.time)} · ${t(appointment.veh)}`}
           trailing={
-            <Badge
-              background={
-                appointment.status === 'confirmed' ? 'var(--tint-blue)' : 'var(--tint-bright)'
-              }
-              color={appointment.status === 'confirmed' ? 'var(--salis-blue)' : 'var(--salis-blue-bright)'}
-            >
+            <StatusChip tone={toneOf(appointment.status)}>
               {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
-            </Badge>
+            </StatusChip>
           }
         />
       ))}
-      {/* Goes to the form that actually books. This button used to navigate to
-        * `/customer-app/appointments` — the route it is already on — so it was a
-        * no-op: the customer-app surface offered a "Book Service" button and no
-        * way to book. `portals/CustomerPortalBooking.tsx` is the one screen that
-        * writes an appointment (real `vehicles` and `services`, taken slots
-        * derived from real `appointments` on the chosen day, a real
-        * `POST /appointments`), so this points there rather than growing a second
-        * appointment-writer with its own idea of which bays are free. */}
-      <Button
-        size="lg"
-        className="w-full"
-        onClick={() => navigate('/customer-portal/booking')}
-      >
-        <Icon name="CalendarPlus" size={16} />
-        {t('Book Service')}
-      </Button>
+      {/* Goes to the form that actually books: `portals/CustomerPortalBooking.tsx`
+        * is the one screen that writes an appointment (real `vehicles` and
+        * `services`, taken slots derived from real `appointments`, a real
+        * `POST /appointments`), so this points there rather than growing a
+        * second appointment-writer with its own idea of which bays are free. */}
+      <AppActionBar>
+        <Button variant="primary" size="lg" className="flex-1" onClick={() => navigate('/customer-portal/booking')}>
+          <Icon name="CalendarPlus" size={18} />
+          {t('Book Service')}
+        </Button>
+      </AppActionBar>
     </>
   )
 }
@@ -263,13 +422,27 @@ function timelineFor(stage: string | undefined): TimelineStep[] {
   }))
 }
 
+/** `CustomerJob{,.Dark}.dc.html` — one job, tracked from the customer side.
+ *
+ *  The board's title row with the job card number, the car with its
+ *  ready-by time, the stage timeline, and the orange "review the added item"
+ *  action pinned at the foot when an estimate is waiting on the customer.
+ *
+ *  Left out, because no field holds them: per-stage times and notes, the
+ *  inspection photos on a step, and the service-advisor card with call and
+ *  chat. A job card carries an advisor id at most — no name or phone a
+ *  customer may see — and there is no customer chat channel (G-18). */
 export function CustomerAppServiceTracking() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
+  const work = useCustomerWork()
   const rows = jobs as readonly JobRow[]
   /* Row scope is the server's, same as every other customer-app screen: the
    * jobs a customer session gets back are already theirs. */
   const active = rows.find(isInProgress) ?? rows.find((row) => !isDone(row))
+  /* The approval belongs to this job, not to any job: matched on the card's
+   * code, which is the job card number the jobs collection shows as `id`. */
+  const waiting = cardAwaitingApproval(work.data?.cards.filter((card) => card.code === active?.id))
 
   if (isLoading) return <Loading label="Loading..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
@@ -277,7 +450,7 @@ export function CustomerAppServiceTracking() {
   if (!active) {
     return (
       <>
-        <AppSection title={t('Service Tracking')} />
+        <AppScreenTitle back="/customer-app/home" title={t('Service Tracking')} />
         <EmptyState
           icon="Radio"
           title={t('No active service')}
@@ -289,29 +462,67 @@ export function CustomerAppServiceTracking() {
 
   const steps = timelineFor(active.stage)
   const done = steps.filter((step) => step.done).length
+  const eta = !active.etaPaused && active.etaAt ? formatTime(active.etaAt, language) : null
 
   return (
     <>
-      <AppHeroCard icon="Radio" label={t('Active Service')} value={t(active.veh)}>
-        <p className="mt-1 text-xs opacity-90" dir="ltr">
-          {active.id}
-        </p>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/25">
-          <div
-            className="h-full rounded-full bg-white"
-            style={{ width: `${(done / steps.length) * 100}%` }}
-          />
-        </div>
-        <p className="mt-1.5 text-[11px] opacity-90">
-          {done} / {steps.length} {t('stages complete')}
-        </p>
-      </AppHeroCard>
+      <AppScreenTitle back="/customer-app/home" title={t('Service Tracking')} caption={<MonoId id={active.id} className="text-xs font-normal text-muted" />} />
 
-      <AppSection title={t('Progress')} />
-      <div className="rounded-[14px] border border-border bg-card p-4">
+      <section aria-labelledby="tracking-car" className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+        <div className="min-w-0">
+          <p className="m-0 text-xs text-muted">{t('Active Service')}</p>
+          <h2 id="tracking-car" className="m-0 truncate text-[15px] font-bold text-heading">
+            {t(active.veh)}
+          </h2>
+          <p className="m-0 mt-0.5 text-xs text-muted">
+            <span dir="ltr" className="font-mono">
+              {done} / {steps.length}
+            </span>{' '}
+            {t('stages complete')}
+          </p>
+        </div>
+        {eta ? (
+          <div className="flex-shrink-0 text-end">
+            <p className="m-0 text-[11px] text-muted">{t('Expected ready')}</p>
+            <p className="m-0 text-lg font-bold text-heading" dir="ltr">
+              {eta}
+            </p>
+          </div>
+        ) : active.etaPaused ? (
+          <StatusChip tone="neutral">{t('Paused')}</StatusChip>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="tracking-progress" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+        <h2 id="tracking-progress" className="m-0 text-[15px] font-bold text-heading">
+          {t('Progress')}
+        </h2>
         <Timeline steps={steps} />
-      </div>
+      </section>
+
+      {waiting ? <ReviewItemBar card={waiting} /> : null}
     </>
+  )
+}
+
+/** The board's pinned orange "Review item": opens the approval page through a
+ *  freshly minted link, the same request the Orders work card makes. */
+function ReviewItemBar({ card }: { card: CustomerWorkCard }) {
+  const { t } = usePreferences()
+  const open = useOpenApproval(card)
+  return (
+    <AppActionBar>
+      <div className="flex flex-1 flex-col gap-1.5">
+        <Button variant="primary" size="lg" className="w-full" onClick={() => open.mutate()} loading={open.isPending} disabled={open.isPending}>
+          {t('Review and approve')}
+        </Button>
+        {open.isError ? (
+          <p role="alert" className="m-0 text-xs text-orange-ink">
+            {failureText(open.error, t) ?? t('The approval page could not be opened.')}
+          </p>
+        ) : null}
+      </div>
+    </AppActionBar>
   )
 }
 
@@ -356,21 +567,18 @@ export function CustomerAppLoans() {
         contracts.map((contract) => (
           <div
             key={contract._id ?? contract.contractNumber}
-            className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5"
+            className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[13px] font-semibold text-heading" dir="ltr">
                 {contract.contractNumber}
               </span>
-              <Badge
-                background={contract.status === 'active' ? 'var(--tint-blue)' : 'var(--tint-bright)'}
-                color={contract.status === 'active' ? 'var(--salis-blue)' : 'var(--salis-blue-bright)'}
-              >
+              <StatusChip tone={toneOf(contract.status)}>
                 {t(contract.status[0].toUpperCase() + contract.status.slice(1))}
-              </Badge>
+              </StatusChip>
             </div>
             <p className="text-[13px] text-body">{t('Monthly instalment')}</p>
-            <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
+            <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
               <span>{contract.start}</span>
               <Money sar={fromHalalas(contract.monthlyInstalmentHalalas)} className="font-semibold text-heading" />
             </div>
@@ -411,8 +619,7 @@ export function CustomerAppProfile() {
       <AppListRow icon="Banknote" title={t('Loans')} onClick={() => navigate('/customer-app/loans')} />
       <AppListRow
         icon="LogOut"
-        iconTint="rgba(249,115,22,.08)"
-        iconColor="var(--salis-orange)"
+        tone="orange"
         title={t('Logout')}
         onClick={() => {
           signOut()

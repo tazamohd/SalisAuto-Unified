@@ -47,6 +47,7 @@ const ADVISOR_A = '01JPUSHADVISORA0000000001X'
 const ADVISOR_B = '01JPUSHADVISORB0000000001X'
 const OWNER = '01JPUSHOWNER0000000000001X'
 const CUSTOMER = '01JPUSHCUSTOMER0000000001X'
+const CUSTOMER_ROW = '01JPUSHCUSTROW00000000001X'
 const OTHER_ORG = '01JPUSHOTHERORG0000000001X'
 const SYSTEM = '01JPUSHSYSTEM000000000001X'
 
@@ -110,11 +111,19 @@ beforeAll(async () => {
                 'Push C', '+966500000901')
         on conflict do nothing`)
       const base = { status: 'active', branchId: SEED.mainBranchId }
+      /* The customer the portal user is. `users_customer_fk` (0142) is a
+       * composite, tenant-scoped reference, so a `users` row claiming a
+       * `customer_id` that is not in the same organization is refused — which
+       * is the point of the key: the `r_self` policy narrows on this column. */
+      await tx.execute(sql`
+        insert into customers (id, org_id, name, phone)
+        values (${CUSTOMER_ROW}, ${SEED.orgId}, 'Push C', '+966500000931')
+        on conflict (id) do nothing`)
       await tx.insert(users).values([
         { ...base, id: ADVISOR_A, orgId: SEED.orgId, email: 'push-a@test.sa', name: 'Push A', role: 'advisor' },
         { ...base, id: ADVISOR_B, orgId: SEED.orgId, email: 'push-b@test.sa', name: 'Push B', role: 'advisor' },
         { ...base, id: OWNER, orgId: SEED.orgId, email: 'push-owner@test.sa', name: 'Push Owner', role: 'owner' },
-        { ...base, id: CUSTOMER, orgId: SEED.orgId, email: 'push-c@test.sa', name: 'Push C', role: 'customer', customerId: '01JPUSHCUSTROW00000000001X' },
+        { ...base, id: CUSTOMER, orgId: SEED.orgId, email: 'push-c@test.sa', name: 'Push C', role: 'customer', customerId: CUSTOMER_ROW },
         { ...base, id: OTHER_ORG, orgId: SEED.otherOrgId, branchId: SEED.otherBranchId, email: 'push-o@test.sa', name: 'Push O', role: 'advisor' },
       ] as never)
     })

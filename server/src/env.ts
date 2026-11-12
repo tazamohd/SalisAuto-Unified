@@ -174,6 +174,24 @@ const schema = z.object({
     })
     .default('http://localhost:5173/estimate-approval'),
 
+  /** Where vehicle-history share links point — the page a buyer lands on.
+   *  Same contract as `APPROVAL_LINK_URL_BASE`: the create route appends
+   *  `?token=…`. Defaults to the dev-time public route,
+   *  `/shared-vehicle-history` (app `screens/public/SharedVehicleHistory`).
+   *  Not `/vehicle-history`: that is the staff timeline behind sign-in, and a
+   *  buyer sent there only ever sees the login screen. */
+  VEHICLE_HISTORY_URL_BASE: z
+    .string()
+    .url()
+    .default('http://localhost:5173/shared-vehicle-history'),
+
+  /** Tight per-IP ceiling on the unauthenticated history-read route. The token
+   *  in the URL is the only credential, so the route's budget must not be the
+   *  authenticated API's: a forwarded link that keeps being opened is one
+   *  thing, a probed endpoint is another, and this is what makes the latter
+   *  expensive. */
+  PUBLIC_HISTORY_RATE_LIMIT: z.coerce.number().int().min(1).default(30),
+
   // ── OC-02 · field-level encryption ──
   /** Master keys for the sealed identifier columns
    *  (`security/encrypted-fields.ts`), as `<version>:<key>` pairs:
@@ -276,6 +294,54 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
    * and never echo key material. */
   if (value.FIELD_ENCRYPTION_KEYS.trim()) {
     parseKeyring(value.FIELD_ENCRYPTION_KEYS, String(value.FIELD_ENCRYPTION_KEY_VERSION))
+  }
+  /* The approval link carries a single-use token in its query string, so its
+   * base must be an absolute URL a customer can reach and must not carry a
+   * query or a fragment of its own — the route appends `?token=…` to it. The
+   * structural rules hold in every environment; the public-host and https
+   * rules are production's, because a development machine is `http://localhost`. */
+  const approvalBase = value.APPROVAL_LINK_URL_BASE
+  const baseProblem = publicBaseUrlProblem(approvalBase)
+  if (baseProblem) {
+    throw new Error(
+      `APPROVAL_LINK_URL_BASE ${baseProblem}. It is the base a reset or invite link is built from, ` +
+        'and a token in that link is a credential.',
+    )
+  }
+  if (value.NODE_ENV === 'production') {
+    const hostProblem = publicHostProblem(approvalBase)
+    if (hostProblem) {
+      throw new Error(
+        `APPROVAL_LINK_URL_BASE ${hostProblem}. A production link must reach a customer, not this machine.`,
+      )
+    }
+    const schemeProblem = publicBaseUrlProblem(approvalBase, { requireHttps: true })
+    if (schemeProblem) {
+      throw new Error(`APPROVAL_LINK_URL_BASE ${schemeProblem}.`)
+    }
+  }
+  /* The vehicle-history share link carries a single-use token in its query
+   * string just as the approval link does, so the same rules hold: structural
+   * in every environment, public host and https in production. */
+  const historyBase = value.VEHICLE_HISTORY_URL_BASE
+  const historyBaseProblem = publicBaseUrlProblem(historyBase)
+  if (historyBaseProblem) {
+    throw new Error(
+      `VEHICLE_HISTORY_URL_BASE ${historyBaseProblem}. It is the base a vehicle-history share link is built from, ` +
+        'and a token in that link is a credential.',
+    )
+  }
+  if (value.NODE_ENV === 'production') {
+    const historyHostProblem = publicHostProblem(historyBase)
+    if (historyHostProblem) {
+      throw new Error(
+        `VEHICLE_HISTORY_URL_BASE ${historyHostProblem}. A production share link must reach a buyer, not this machine.`,
+      )
+    }
+    const historySchemeProblem = publicBaseUrlProblem(historyBase, { requireHttps: true })
+    if (historySchemeProblem) {
+      throw new Error(`VEHICLE_HISTORY_URL_BASE ${historySchemeProblem}.`)
+    }
   }
   return {
     ...value,

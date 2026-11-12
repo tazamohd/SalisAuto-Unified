@@ -335,7 +335,12 @@ guardedEmit('rbac.ts', rbacBody, rbacRegressions)
  *  Declared ahead of the `parseScreenMap()` call below — as a `const` after
  *  it, the call died in the temporal dead zone and the script could not run
  *  at all (S2-5 found it; broken since the Batch 8 commit). */
-const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
+const RETIRED_SCREENS = new Set([
+  'AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor',
+  // Folded into Technician-Portal-My-Jobs; /technician-mobile and
+  // /technician-app-jobs redirect there.
+  'Technician-Mobile', 'Technician-App-Jobs',
+])
 
 // The design's hrefs are `.dc.html` filenames. Rewrite them to router paths via
 // the screen registry parsed from SCREEN_MAP.md below.
@@ -435,9 +440,24 @@ if (missing.length) throw new Error(`gms-data.js is missing: ${missing.join(', '
 // Emitted without `as const`: literal-typed rows would make every mock value
 // part of the type, so `job.svc` would be `"maintenance" | "repair" | ...`
 // instead of `string` — a shape the real API could never satisfy.
+/** The design bundle writes money as `SAR 1,840`; the product displays
+ *  `1,840 SAR` (MASTER §9), and the server's seed-fidelity tests compare its
+ *  presented rows with these fixtures byte for byte. So the fixtures carry the
+ *  display form: a leading `SAR ` on an amount (optionally `K`/`M`-abbreviated)
+ *  moves behind it, anywhere inside the string, and nothing else is touched. */
+const MONEY_PREFIX = /\bSAR (-?\d[\d,]*(?:\.\d+)?[KM]?)\b/g
+const displayMoney = (value) =>
+  typeof value === 'string'
+    ? value.replace(MONEY_PREFIX, '$1 SAR')
+    : Array.isArray(value)
+      ? value.map(displayMoney)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, displayMoney(v)]))
+        : value
+
 guardedEmit(
   'tables.ts',
-  TABLES.map((t) => `export const ${t} = ${lit(D[t])}\n`).join('\n'),
+  TABLES.map((t) => `export const ${t} = ${lit(displayMoney(D[t]))}\n`).join('\n'),
   tablesRegressions
 )
 
@@ -531,7 +551,18 @@ async function emitIconRegistry() {
   walk(srcDir)
 
   // Icons this rebuild introduces that no prototype referenced.
-  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight']) definite.add(extra)
+  //
+  // `ChevronUp` is here for a different reason from the others: the walk above
+  // harvests `name="Foo"` and `icon: 'Foo'`, so a name written as a JSX
+  // expression — `name={expanded ? 'ChevronUp' : 'ChevronDown'}`, which is how
+  // every collapse control writes it — is invisible to it. `ChevronDown` came
+  // in from elsewhere and `ChevronUp` did not, so the expanded state of the
+  // inspection screen's notes control drew nothing at all. `Icon` warns in dev
+  // and renders null in production, which is why nobody saw it.
+  // `icon-registry.test.ts` now reads the expression form too and is what will
+  // catch the next one; the fix, as here, is to name it in this list.
+  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight', 'ChevronUp'])
+    definite.add(extra)
 
   /** name as referenced -> lucide export that actually exists. */
   const resolved = new Map()

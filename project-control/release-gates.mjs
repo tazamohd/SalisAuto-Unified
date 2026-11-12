@@ -206,13 +206,29 @@ const GATES_DB = {
 let provisionNote = null
 /** Set once a container is ours to remove; the signal handlers call it. */
 let activeTeardown = () => {}
-/** The suite's wall-clock cap. The suite has ~2,900 tests and takes ~22 minutes
- *  on a 4-core host, so 45 is the default (a spawn killed by the timeout reports
- *  every suite-backed gate UNCHECKABLE, which is honest but decides nothing);
- *  the suite resets the schema once per file (~190 files) and a shared or
- *  small machine needs far longer, so a self-provisioned run allows 90.
- *  RELEASE_GATES_SUITE_TIMEOUT_MIN overrides either. */
-let suiteTimeoutMs = (Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) || 45) * 60 * 1000
+/** The suite's wall-clock cap. A spawn killed by it reports every suite-backed
+ *  gate UNCHECKABLE — honest, but it decides nothing, and the CI step that
+ *  reads `ran: false` then fails the job without naming a single test. So the
+ *  cap has to outlive the suite it guards, or it becomes the thing that breaks
+ *  the build.
+ *
+ *  45 was sized for "~2,900 tests, ~22 minutes, ~190 files". The suite has
+ *  outgrown that: `server/tests` holds 294 spec files, and it resets the schema
+ *  once per file with `fileParallelism: false`, so the cost is per-file and
+ *  strictly serial. Measured on a 4-core host — the same shape as the
+ *  `ubuntu-latest` runner the server job uses, and the shape 45 was itself
+ *  chosen on — the run passed 45 minutes and was killed mid-suite. The last
+ *  committed record before it is 200 files / 3,100 tests / 1,116 s, which puts
+ *  the per-file cost near 5.6 s on top of ~1.85 s of fork startup.
+ *
+ *  A full green run on that host then measured **82 minutes** (4,917 s for
+ *  294 files, 4,861 tests). So the cap is 120: a cap is only useful if the
+ *  margin survives an ordinary bad day on a shared runner, and 90 against a
+ *  measured 82 is 9% — one slow file away from reporting UNCHECKABLE and
+ *  failing the job without naming a test, which is the whole failure this
+ *  number exists to prevent. 120 is ~45% over the measurement.
+ *  RELEASE_GATES_SUITE_TIMEOUT_MIN overrides it. */
+let suiteTimeoutMs = (Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) || 120) * 60 * 1000
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
 function docker(args, options = {}) {
@@ -1736,7 +1752,6 @@ async function run() {
   }
   const database = await provisionDatabase()
   provisionNote = database.note
-  if (database.provisioned && !process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) suiteTimeoutMs = 90 * 60 * 1000
   try {
     return await main(database)
   } finally {

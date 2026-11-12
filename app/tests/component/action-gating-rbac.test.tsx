@@ -210,6 +210,14 @@ describe('WorkshopInspection — action-level RBAC', () => {
     expect(screen.getAllByRole('radio', { name: 'Pass' }).length).toBeGreaterThan(0)
   })
 
+  it('technician (jobcards:ve) gets the OK verdict controls under the checklist heading', async () => {
+    const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
+    renderWithProviders(<WorkshopInspection />, { role: 'technician' })
+
+    await screen.findByRole('heading', { name: 'Multi-point inspection' })
+    expect(screen.getAllByRole('radio', { name: 'OK' }).length).toBeGreaterThan(0)
+  })
+
   it('accountant (jobcards:vx, no edit) sees the checklist with no verdict controls and no submit', async () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, { role: 'accountant' })
@@ -218,5 +226,15 @@ describe('WorkshopInspection — action-level RBAC', () => {
     expect(screen.getByText(/Engine & Transmission/)).toBeInTheDocument()
     expect(screen.queryAllByRole('radio', { name: 'Pass' })).toHaveLength(0)
     expect(screen.queryByRole('button', { name: /Submit Inspection/ })).toBeNull()
+  })
+
+  it('accountant (jobcards:vx, no edit) sees the checklist with no OK controls and no Build estimate', async () => {
+    const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
+    renderWithProviders(<WorkshopInspection />, { role: 'accountant' })
+
+    await screen.findByRole('heading', { name: 'Multi-point inspection' })
+    expect(screen.getByText('Engine & Transmission')).toBeInTheDocument()
+    expect(screen.queryAllByRole('radio', { name: 'OK' })).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: /Build estimate/ })).toBeNull()
   })
 })

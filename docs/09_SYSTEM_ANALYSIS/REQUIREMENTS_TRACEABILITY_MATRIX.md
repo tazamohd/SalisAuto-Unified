@@ -26,23 +26,23 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 276 | 12 | 46 | 0 | 101 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 46 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 132 | 11 | 18 | 0 | 40 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 65 | 9 | 11 | 7 | 32 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 19 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 69 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 22 | 173 | 5 | 35 | 0 | 42 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 40 |
-| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 114 | 7 | 30 | 0 | 37 |
-| OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
-| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 18 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 15 | 14 | 40 | 0 | 8 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 51 | 0 | 110 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 31 | 9 | 5 | 0 | 56 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 19 | 0 | 47 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 22 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 60 | 9 | 12 | 0 | 84 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 231 | 5 | 41 | 0 | 61 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 42 |
+| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 33 |
+| OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 1 |
+| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 16 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 40 | 0 | 9 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 16 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 243 | 14 | 54 | 0 | 101 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 30 |
-| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 40 | 0 | 4 |
-| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 18 | 0 | 11 | 0 | 6 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 247 | 14 | 56 | 0 | 104 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 31 |
+| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 4 |
+| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 21 | 0 | 11 | 0 | 7 |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 28 | 0 | **0** |
 
 ## Reverse: from an artefact back to why it exists
@@ -70,33 +70,54 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (172 of 1429)
+### Endpoints with no linked test (192 of 1511)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/v1/accounting/opening-balances` | accounting:v |
-| POST | `/api/v1/accounting/opening-balances` | accounting:c |
+| PATCH | `/api/v1/accounting/account-groups/:id` | accounting:? |
+| GET | `/api/v1/accounting/account-groups/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:? |
+| POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:? |
+| GET | `/api/v1/accounting/journals/:id` | accounting:? |
+| GET | `/api/v1/accounting/journals/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/journals/bulk-update` | accounting:? |
+| GET | `/api/v1/accounting/journals/export` | accounting:? |
+| GET | `/api/v1/accounting/payment-method-lines/:id` | accounting:? |
+| GET | `/api/v1/accounting/payment-method-lines/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/payment-method-lines/bulk-delete` | accounting:? |
+| POST | `/api/v1/accounting/payment-method-lines/bulk-update` | accounting:? |
+| GET | `/api/v1/accounting/payment-method-lines/export` | accounting:? |
+| GET | `/api/v1/accounting/payment-terms/:id` | accounting:? |
+| GET | `/api/v1/accounting/payment-terms/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/payment-terms/bulk-delete` | accounting:? |
+| POST | `/api/v1/accounting/payment-terms/bulk-update` | accounting:? |
+| GET | `/api/v1/accounting/payment-terms/export` | accounting:? |
+| GET | `/api/v1/accounting/payments/:id/history` | accounting:v |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
+| GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v |
+| GET | `/api/v1/accounting/taxes/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/taxes/bulk-delete` | accounting:? |
+| POST | `/api/v1/accounting/taxes/bulk-update` | accounting:? |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v |
 | POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e |
-| GET | `/api/v1/appointment-series/:id` | appointments:v |
+| GET | `/api/v1/appointment-series/:id` | appointments:? |
 | GET | `/api/v1/appointment-series/:id/history` | appointments:v |
-| GET | `/api/v1/appointment-series/export` | appointments:x |
+| GET | `/api/v1/appointment-series/export` | appointments:? |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v |
-| GET | `/api/v1/checklist-templates` | jobcards:v |
-| DELETE | `/api/v1/checklist-templates/:id` | jobcards:d |
-| GET | `/api/v1/checklist-templates/:id` | jobcards:v |
-| PATCH | `/api/v1/checklist-templates/:id` | jobcards:e |
+| GET | `/api/v1/checklist-templates` | jobcards:? |
+| DELETE | `/api/v1/checklist-templates/:id` | jobcards:? |
+| GET | `/api/v1/checklist-templates/:id` | jobcards:? |
+| PATCH | `/api/v1/checklist-templates/:id` | jobcards:? |
 | GET | `/api/v1/checklist-templates/:id/history` | jobcards:v |
-| POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:d |
-| POST | `/api/v1/checklist-templates/bulk-update` | jobcards:e |
-| GET | `/api/v1/checklist-templates/export` | jobcards:x |
+| POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:? |
+| POST | `/api/v1/checklist-templates/bulk-update` | jobcards:? |
+| GET | `/api/v1/checklist-templates/export` | jobcards:? |
 | GET | `/api/v1/commissions/rules` | hr:v |
 | POST | `/api/v1/commissions/rules` | hr:c |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e |
@@ -108,38 +129,17 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e |
 | GET | `/api/v1/document-templates/:id/history` | admin:v |
 | GET | `/api/v1/documents/:id/history` | admin:v |
-| DELETE | `/api/v1/drivers/:id` | vehicles:d |
+| DELETE | `/api/v1/drivers/:id` | vehicles:? |
 | GET | `/api/v1/drivers/:id/history` | vehicles:v |
-| POST | `/api/v1/drivers/bulk-delete` | vehicles:d |
-| POST | `/api/v1/drivers/bulk-update` | vehicles:e |
+| POST | `/api/v1/drivers/bulk-delete` | vehicles:? |
+| POST | `/api/v1/drivers/bulk-update` | vehicles:? |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v |
 | GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v |
-| GET | `/api/v1/franchise/units/:id/history` | admin:v |
-| GET | `/api/v1/fuel-logs` | vehicles:v |
-| GET | `/api/v1/fuel-logs` | vehicles:v |
-| GET | `/api/v1/fuel-logs/:id/history` | vehicles:v |
-| GET | `/api/v1/fuel-logs/:id/history` | vehicles:v |
-| GET | `/api/v1/fuel-logs/export` | vehicles:x |
-| GET | `/api/v1/fuel-logs/export` | vehicles:x |
-| POST | `/api/v1/fuel-logs/import` | vehicles:c |
-| GET | `/api/v1/gate-passes/:id/history` | jobcards:v |
-| GET | `/api/v1/insurance-case-events/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-incident-parties/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-incidents/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-providers/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-repair-authorizations/:id/history` | insurance:v |
-| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c |
-| GET | `/api/v1/job-timer/reasons` | timeclock:v |
-| GET | `/api/v1/job-timer/settings` | timeclock:v |
-| GET | `/api/v1/loaner-agreements` | vehicles:v |
-| GET | `/api/v1/loaner-agreements/:id` | vehicles:v |
-| GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v |
 
-_…and 112 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 132 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
-### Rule guards with no test naming them (6 of 28)
+### Rule guards with no test naming them (8 of 30)
 
 | Rule | Statement | Enforced in |
 | --- | --- | --- |
@@ -149,3 +149,5 @@ _…and 112 more. The full list is in `project-control/API_REGISTRY.json` — ev
 | BR-INVENTORY-checkReceipt | Receiving quantity ≤ ordered quantity; over-receipt needs approval. | `packages/contract/src/rules/inventory.ts` |
 | BR-PROMOTIONS-checkDiscountCode | Whether `code` may be applied to a document worth `subtotalHalalas` at `nowIso`, and if not, why — in the order a person would say it. Dates and status first (the code is not running), then the money floor, then the two caps. The failure names `code` because that is the field the request body carries; the caller renames nothing. A caller that wants a different field (a form with `promoCode`) rewrites it once, where it knows the name. | `packages/contract/src/rules/promotions.ts` |
 | BR-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | `packages/contract/src/rules/workshop.ts` |
+| BR-WORKSHOP-checkGatePassRelease | Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one. | `packages/contract/src/rules/workshop.ts` |
+| BR-WORKSHOP-checkStageGates | The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing. | `packages/contract/src/rules/workshop.ts` |

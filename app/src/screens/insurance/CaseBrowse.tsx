@@ -178,7 +178,7 @@ export function IncidentsPanel() {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="inc-occurred"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('Occurred at')}
               </label>
@@ -195,7 +195,7 @@ export function IncidentsPanel() {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="inc-type"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('Incident type')}
               </label>
@@ -217,7 +217,7 @@ export function IncidentsPanel() {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="inc-fault"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('Fault')}
               </label>
@@ -239,7 +239,7 @@ export function IncidentsPanel() {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="inc-source"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('Report source')}
               </label>
@@ -261,7 +261,7 @@ export function IncidentsPanel() {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="inc-city"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('City')}
               </label>
@@ -276,7 +276,7 @@ export function IncidentsPanel() {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="inc-location"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('Location')}
               </label>
@@ -291,7 +291,7 @@ export function IncidentsPanel() {
             <div className="flex flex-col gap-1 sm:col-span-2">
               <label
                 htmlFor="inc-ref"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('Report reference (optional)')}
               </label>
@@ -308,7 +308,7 @@ export function IncidentsPanel() {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="inc-desc"
-              className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+              className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
             >
               {t('Description')}
             </label>
@@ -353,14 +353,14 @@ export function IncidentsPanel() {
               <span className="font-mono text-[13px] font-bold text-heading" dir="ltr">
                 {r.incidentNumber}
               </span>
-              <span className="text-[11px] text-muted" dir="ltr">
+              <span className="text-xs text-muted" dir="ltr">
                 {r.occurredAt.slice(0, 10)}
               </span>
             </div>
             <span className="text-[12px] font-semibold text-heading">
               {t(insuranceEn(r.incidentType))}
             </span>
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               {t(insuranceEn(r.faultStatus))}
               {r.city ? ` · ${r.city}` : ''}
             </span>
@@ -417,7 +417,7 @@ export function ProvidersPanel() {
       header: 'Official URL',
       cell: (r) =>
         r.officialUrl ? (
-          <span className="font-mono text-[11px] text-muted" dir="ltr">
+          <span className="font-mono text-xs text-muted" dir="ltr">
             {r.officialUrl}
           </span>
         ) : (
@@ -464,14 +464,14 @@ export function ProvidersPanel() {
               <StatusPill value={r.readiness} />
             </div>
             <span className="text-[13px] font-semibold text-heading">{r.name}</span>
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               {t(insuranceEn(r.category))} ·{' '}
               <span className="font-mono" dir="ltr">
                 {r.deliveryMode}
               </span>
             </span>
             {r.activationBlocker ? (
-              <span className="text-[11px] text-salis-orange">{r.activationBlocker}</span>
+              <span className="text-xs text-salis-orange">{r.activationBlocker}</span>
             ) : null}
           </div>
         )}

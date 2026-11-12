@@ -3526,21 +3526,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "bank_statements_receipt_fk": {
-          "name": "bank_statements_receipt_fk",
-          "tableFrom": "bank_statements",
-          "tableTo": "receipts",
-          "columnsFrom": [
-            "org_id",
-            "matched_receipt_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5577,21 +5562,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "canned_job_lines_canned_job_fk": {
-          "name": "canned_job_lines_canned_job_fk",
-          "tableFrom": "canned_job_lines",
-          "tableTo": "canned_jobs",
-          "columnsFrom": [
-            "org_id",
-            "canned_job_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5775,27 +5745,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "canned_jobs_org_id_key": {
-          "name": "canned_jobs_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -5931,27 +5880,6 @@
             },
             {
               "expression": "code",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "chart_of_accounts_org_id_key": {
-          "name": "chart_of_accounts_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -9664,27 +9592,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "customers_org_id_key": {
-          "name": "customers_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -9696,21 +9603,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "customers_fleet_fk": {
-          "name": "customers_fleet_fk",
-          "tableFrom": "customers",
-          "tableTo": "fleets",
-          "columnsFrom": [
-            "org_id",
-            "fleet_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -11245,21 +11137,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "declined_jobs_estimate_fk": {
-          "name": "declined_jobs_estimate_fk",
-          "tableFrom": "declined_jobs",
-          "tableTo": "estimates",
-          "columnsFrom": [
-            "org_id",
-            "estimate_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -14820,21 +14697,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "estimate_lines_estimate_fk": {
-          "name": "estimate_lines_estimate_fk",
-          "tableFrom": "estimate_lines",
-          "tableTo": "estimates",
-          "columnsFrom": [
-            "org_id",
-            "estimate_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -15217,27 +15079,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "estimates_org_id_key": {
-          "name": "estimates_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -16726,27 +16567,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "fleets_org_id_key": {
-          "name": "fleets_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -19589,21 +19409,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "insurance_claims_policy_fk": {
-          "name": "insurance_claims_policy_fk",
-          "tableFrom": "insurance_claims",
-          "tableTo": "insurance_policies",
-          "columnsFrom": [
-            "org_id",
-            "policy_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -20188,27 +19993,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "insurance_policies_org_id_key": {
-          "name": "insurance_policies_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -21185,6 +20969,12 @@
           "type": "varchar(26)",
           "primaryKey": false,
           "notNull": false
+        },
+        "stock_branch_id": {
+          "name": "stock_branch_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -21224,16 +21014,14 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "inventory_movements_part_fk": {
-          "name": "inventory_movements_part_fk",
+        "inventory_movements_stock_branch_id_branches_id_fk": {
+          "name": "inventory_movements_stock_branch_id_branches_id_fk",
           "tableFrom": "inventory_movements",
-          "tableTo": "parts",
+          "tableTo": "branches",
           "columnsFrom": [
-            "org_id",
-            "part_id"
+            "stock_branch_id"
           ],
           "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -21416,21 +21204,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "invoice_lines_invoice_fk": {
-          "name": "invoice_lines_invoice_fk",
-          "tableFrom": "invoice_lines",
-          "tableTo": "invoices",
-          "columnsFrom": [
-            "org_id",
-            "invoice_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -21964,27 +21737,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "invoices_org_id_key": {
-          "name": "invoices_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -21996,21 +21748,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "invoices_estimate_fk": {
-          "name": "invoices_estimate_fk",
-          "tableFrom": "invoices",
-          "tableTo": "estimates",
-          "columnsFrom": [
-            "org_id",
-            "estimate_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -22644,36 +22381,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "job_cards_customer_fk": {
-          "name": "job_cards_customer_fk",
-          "tableFrom": "job_cards",
-          "tableTo": "customers",
-          "columnsFrom": [
-            "org_id",
-            "customer_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "job_cards_vehicle_fk": {
-          "name": "job_cards_vehicle_fk",
-          "tableFrom": "job_cards",
-          "tableTo": "vehicles",
-          "columnsFrom": [
-            "org_id",
-            "vehicle_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -24348,43 +24055,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "journal_entries_org_id_key": {
-          "name": "journal_entries_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "journal_entries_opening_balance_uniq": {
-          "name": "journal_entries_opening_balance_uniq",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"journal_entries\".\"source\" = 'opening_balance' and \"journal_entries\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -24568,36 +24238,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "journal_lines_entry_fk": {
-          "name": "journal_lines_entry_fk",
-          "tableFrom": "journal_lines",
-          "tableTo": "journal_entries",
-          "columnsFrom": [
-            "org_id",
-            "journal_entry_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "journal_lines_account_fk": {
-          "name": "journal_lines_account_fk",
-          "tableFrom": "journal_lines",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "account_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -25090,36 +24730,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "leave_requests_employee_fk": {
-          "name": "leave_requests_employee_fk",
-          "tableFrom": "leave_requests",
-          "tableTo": "employees",
-          "columnsFrom": [
-            "org_id",
-            "employee_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "leave_requests_approver_fk": {
-          "name": "leave_requests_approver_fk",
-          "tableFrom": "leave_requests",
-          "tableTo": "users",
-          "columnsFrom": [
-            "org_id",
-            "approver_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -25293,27 +24903,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "loan_contracts_org_id_key": {
-          "name": "loan_contracts_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -25491,21 +25080,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "loan_repayments_contract_fk": {
-          "name": "loan_repayments_contract_fk",
-          "tableFrom": "loan_repayments",
-          "tableTo": "loan_contracts",
-          "columnsFrom": [
-            "org_id",
-            "loan_contract_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -29800,6 +29374,122 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.part_branch_stock": {
+      "name": "part_branch_stock",
+      "schema": "",
+      "columns": {
+        "org_id": {
+          "name": "org_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "part_id": {
+          "name": "part_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "branch_id": {
+          "name": "branch_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "on_hand": {
+          "name": "on_hand",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "part_branch_stock_branch_idx": {
+          "name": "part_branch_stock_branch_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "branch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "part_branch_stock_org_id_organizations_id_fk": {
+          "name": "part_branch_stock_org_id_organizations_id_fk",
+          "tableFrom": "part_branch_stock",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "part_branch_stock_part_id_parts_id_fk": {
+          "name": "part_branch_stock_part_id_parts_id_fk",
+          "tableFrom": "part_branch_stock",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "part_branch_stock_branch_id_branches_id_fk": {
+          "name": "part_branch_stock_branch_id_branches_id_fk",
+          "tableFrom": "part_branch_stock",
+          "tableTo": "branches",
+          "columnsFrom": [
+            "branch_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "part_branch_stock_pk": {
+          "name": "part_branch_stock_pk",
+          "columns": [
+            "org_id",
+            "part_id",
+            "branch_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.part_warranty_claims": {
       "name": "part_warranty_claims",
       "schema": "",
@@ -30237,27 +29927,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "parts_org_id_key": {
-          "name": "parts_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -30481,19 +30150,17 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "parts_network_members_supplier_fk": {
-          "name": "parts_network_members_supplier_fk",
+        "parts_network_members_supplier_id_suppliers_id_fk": {
+          "name": "parts_network_members_supplier_id_suppliers_id_fk",
           "tableFrom": "parts_network_members",
           "tableTo": "suppliers",
           "columnsFrom": [
-            "org_id",
             "supplier_id"
           ],
           "columnsTo": [
-            "org_id",
             "id"
           ],
-          "onDelete": "restrict",
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -30741,36 +30408,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "parts_network_orders_quotation_fk": {
-          "name": "parts_network_orders_quotation_fk",
-          "tableFrom": "parts_network_orders",
-          "tableTo": "parts_network_quotations",
-          "columnsFrom": [
-            "org_id",
-            "quotation_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "parts_network_orders_request_fk": {
-          "name": "parts_network_orders_request_fk",
-          "tableFrom": "parts_network_orders",
-          "tableTo": "parts_network_requests",
-          "columnsFrom": [
-            "org_id",
-            "request_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -30971,27 +30608,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "parts_network_quotations_org_id_key": {
-          "name": "parts_network_quotations_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -31003,21 +30619,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "parts_network_quotations_request_fk": {
-          "name": "parts_network_quotations_request_fk",
-          "tableFrom": "parts_network_quotations",
-          "tableTo": "parts_network_requests",
-          "columnsFrom": [
-            "org_id",
-            "request_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -31256,27 +30857,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "parts_network_requests_org_id_key": {
-          "name": "parts_network_requests_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -31638,21 +31218,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "payments_invoice_fk": {
-          "name": "payments_invoice_fk",
-          "tableFrom": "payments",
-          "tableTo": "invoices",
-          "columnsFrom": [
-            "org_id",
-            "invoice_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -31801,36 +31366,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "payroll_lines_run_fk": {
-          "name": "payroll_lines_run_fk",
-          "tableFrom": "payroll_lines",
-          "tableTo": "payroll_runs",
-          "columnsFrom": [
-            "org_id",
-            "payroll_run_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "payroll_lines_employee_fk": {
-          "name": "payroll_lines_employee_fk",
-          "tableFrom": "payroll_lines",
-          "tableTo": "employees",
-          "columnsFrom": [
-            "org_id",
-            "employee_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -32003,27 +31538,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payroll_runs_org_id_key": {
-          "name": "payroll_runs_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -33237,21 +32751,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "purchase_order_lines_po_fk": {
-          "name": "purchase_order_lines_po_fk",
-          "tableFrom": "purchase_order_lines",
-          "tableTo": "purchase_orders",
-          "columnsFrom": [
-            "org_id",
-            "purchase_order_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -33461,27 +32960,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "purchase_orders_org_id_key": {
-          "name": "purchase_orders_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -34127,27 +33605,6 @@
             },
             {
               "expression": "code",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "receipts_org_id_key": {
-          "name": "receipts_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -36198,21 +35655,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "requisition_lines_requisition_fk": {
-          "name": "requisition_lines_requisition_fk",
-          "tableFrom": "requisition_lines",
-          "tableTo": "requisitions",
-          "columnsFrom": [
-            "org_id",
-            "requisition_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -36397,27 +35839,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "requisitions_org_id_key": {
-          "name": "requisitions_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -38239,6 +37660,201 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.service_reminders": {
+      "name": "service_reminders",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(26)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "branch_id": {
+          "name": "branch_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "service_type": {
+          "name": "service_type",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "due_km": {
+          "name": "due_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_from": {
+          "name": "created_from",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'manual'"
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "service_reminders_vehicle_idx": {
+          "name": "service_reminders_vehicle_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_reminders_status_idx": {
+          "name": "service_reminders_status_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "due_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "service_reminders_org_id_organizations_id_fk": {
+          "name": "service_reminders_org_id_organizations_id_fk",
+          "tableFrom": "service_reminders",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.services": {
       "name": "services",
       "schema": "",
@@ -39751,27 +39367,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "suppliers_org_id_key": {
-          "name": "suppliers_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -40263,21 +39858,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "technicians_user_fk": {
-          "name": "technicians_user_fk",
-          "tableFrom": "technicians",
-          "tableTo": "users",
-          "columnsFrom": [
-            "org_id",
-            "user_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -41103,21 +40683,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "timesheets_employee_fk": {
-          "name": "timesheets_employee_fk",
-          "tableFrom": "timesheets",
-          "tableTo": "employees",
-          "columnsFrom": [
-            "org_id",
-            "employee_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -43297,21 +42862,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "user_sessions_user_fk": {
-          "name": "user_sessions_user_fk",
-          "tableFrom": "user_sessions",
-          "tableTo": "users",
-          "columnsFrom": [
-            "org_id",
-            "user_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -43573,21 +43123,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "users_customer_fk": {
-          "name": "users_customer_fk",
-          "tableFrom": "users",
-          "tableTo": "customers",
-          "columnsFrom": [
-            "org_id",
-            "customer_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -44233,6 +43768,247 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.vehicle_history_shares": {
+      "name": "vehicle_history_shares",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(26)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "branch_id": {
+          "name": "branch_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "include_prices": {
+          "name": "include_prices",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "include_garage_identity": {
+          "name": "include_garage_identity",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revoked_reason": {
+          "name": "revoked_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_count": {
+          "name": "access_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "last_accessed_at": {
+          "name": "last_accessed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "vehicle_history_shares_token_idx": {
+          "name": "vehicle_history_shares_token_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "token_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"vehicle_history_shares\".\"deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "vehicle_history_shares_hash_idx": {
+          "name": "vehicle_history_shares_hash_idx",
+          "columns": [
+            {
+              "expression": "token_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "vehicle_history_shares_vehicle_idx": {
+          "name": "vehicle_history_shares_vehicle_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "vehicle_history_shares_live_idx": {
+          "name": "vehicle_history_shares_live_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"vehicle_history_shares\".\"revoked_at\" is null and \"vehicle_history_shares\".\"deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "vehicle_history_shares_org_id_organizations_id_fk": {
+          "name": "vehicle_history_shares_org_id_organizations_id_fk",
+          "tableFrom": "vehicle_history_shares",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "vehicle_history_shares_vehicle_id_vehicles_id_fk": {
+          "name": "vehicle_history_shares_vehicle_id_vehicles_id_fk",
+          "tableFrom": "vehicle_history_shares",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "vehicle_id"
           ],
           "columnsTo": [
             "id"
@@ -45097,27 +44873,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "vehicles_org_id_key": {
-          "name": "vehicles_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -45129,21 +44884,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "vehicles_customer_fk": {
-          "name": "vehicles_customer_fk",
-          "tableFrom": "vehicles",
-          "tableTo": "customers",
-          "columnsFrom": [
-            "org_id",
-            "customer_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -47966,6 +47706,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "3964839f-22ae-4505-8bb5-d6591e8834bf",
-  "prevId": "cd2216e5-15e2-4df3-8ca4-28c66f82e1cb"
+  "id": "f247b1d9-5845-4715-a734-5d60b836c493",
+  "prevId": "9ca2c30a-60f6-407d-96d4-fa6d46dd4c77"
 }

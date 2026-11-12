@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-11-12 · 2099 documents, 282 in the numbered architecture
+**Sources as of:** 2026-11-12 · 2074 documents, 266 in the numbered architecture
 
 ## Start here
 
@@ -22,7 +22,7 @@ An executive or an agent should be able to understand the state of this project 
 | [Business capability map](../07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md) | What the product does, by capability |
 | [Master architecture](../14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md) | How it is built, current versus target |
 | [Requirements traceability](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Objective → capability → API → test, and where the chain breaks |
-| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 1429-endpoint surface and its cross-cutting contract |
+| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 1511-endpoint surface and its cross-cutting contract |
 | [RBAC matrix](../19_SECURITY/RBAC_MATRIX.md) | Who may do what, and the six-letter grant alphabet |
 | [Production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) | What still blocks a release |
 
@@ -31,7 +31,7 @@ An executive or an agent should be able to understand the state of this project 
 | Section | Purpose | Documents |
 | --- | --- | --- |
 | `00_DOCUMENT_CONTROL/` | The index, the registry, the standards and the traceability model. Start here. | 13 |
-| `01_EXECUTIVE_STRATEGY/` | Why SALIS AUTO exists, what it is for, and what success is. | 4 |
+| `01_EXECUTIVE_STRATEGY/` | Why SALIS AUTO exists, what it is for, and what success is. | 2 |
 | `02_MARKET_BUSINESS_RESEARCH/` | Market, segments, personas and competitors — with claims marked by evidence level. | 1 |
 | `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 4 |
 | `04_PROJECT_MANAGEMENT/` | The live control centre: dashboard, plan, risks, blockers, decisions. | 5 |
@@ -47,9 +47,9 @@ An executive or an agent should be able to understand the state of this project 
 | `14_SOLUTION_ARCHITECTURE/` | Master architecture, principles, constraints, risks — current versus target. | 3 |
 | `15_C4_ARCHITECTURE_DIAGRAMS/` | Context, container and component views, and dynamic views. | 2 |
 | `16_SYSTEM_DESIGN/` | High- and low-level design of each cross-cutting mechanism. | 5 |
-| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 51 |
+| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 45 |
 | `18_DATABASE/` | Physical model, migrations, RLS, backup, retention. | 2 |
-| `19_SECURITY/` | Authentication, authorization, isolation, audit, threat model. | 7 |
+| `19_SECURITY/` | Authentication, authorization, isolation, audit, threat model. | 8 |
 | `20_UI_UX_EXPERIENCE/` | Information architecture, screen registry, states, accessibility, Arabic and RTL. | 2 |
 | `21_DOMAIN_DOCUMENTATION/` | One document per business domain, to a single standard. | 21 |
 | `22_PORTALS_CHANNELS/` | Customer, technician, supplier, procurement, kiosk, call centre, website, mobile. | 2 |
@@ -59,8 +59,8 @@ An executive or an agent should be able to understand the state of this project 
 | `26_LEGAL_COMPLIANCE/` | ZATCA, VAT, privacy, retention — system requirements, not legal advice. | 2 |
 | `27_TESTING_VALIDATION/` | Strategy, catalogue, coverage and the requirement-to-test trace. | 29 |
 | `28_ITIL_SERVICE_MANAGEMENT/` | Service catalogue, SLAs, incident, problem, change, release. | 3 |
-| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 11 |
-| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 29 |
+| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 10 |
+| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 21 |
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 5 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
 | `33_MASTER_DIAGRAM_LIBRARY/` | Every diagram, in version-controlled source form. | 16 |
@@ -68,27 +68,27 @@ An executive or an agent should be able to understand the state of this project 
 
 ## Documents outside the numbered architecture
 
-1817 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
+1808 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
 
 | Folder | Documents |
 | --- | --- |
 | `docs/_WRITING/` | 1227 |
 | `docs/project-management/` | 148 |
-| `docs/(root)/` | 58 |
 | `docs/marketing/` | 46 |
 | `docs/mermaid/` | 46 |
+| `docs/(root)/` | 45 |
 | `docs/system/` | 37 |
-| `docs/knowledge-base/` | 34 |
+| `docs/gov-access/` | 34 |
 | `docs/enablement/` | 33 |
-| `docs/gov-access/` | 31 |
+| `docs/knowledge-base/` | 32 |
 | `docs/ADR/` | 23 |
 | `docs/requirements/` | 19 |
 | `docs/unification/` | 16 |
 | `docs/training/` | 14 |
 | `docs/user-documentation/` | 14 |
+| `docs/finance/` | 13 |
 | `docs/management/` | 13 |
 | `docs/salis/` | 13 |
-| `docs/.obsidian/` | 11 |
 | `docs/legal/` | 7 |
 | `docs/departments/` | 6 |
 | `docs/developer/` | 6 |
@@ -97,6 +97,7 @@ An executive or an agent should be able to understand the state of this project 
 | `docs/orchestration/` | 3 |
 | `docs/brand-kit/` | 2 |
 | `docs/architecture/` | 1 |
+| `docs/messaging/` | 1 |
 | `docs/research/` | 1 |
 
 ## Machine-readable registries
@@ -105,13 +106,13 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 
 | Registry | Holds | Generated from |
 | --- | --- | --- |
-| `project-control/ENTITY_REGISTRY.json` | 257 tables with every column | `server/src/db/schema.ts` |
-| `project-control/RELATIONSHIP_REGISTRY.json` | 727 relationships, declared versus inferred | `server/src/db/schema.ts` |
-| `project-control/API_REGISTRY.json` | 1429 endpoints with guards and scopes | the route files |
+| `project-control/ENTITY_REGISTRY.json` | 277 tables with every column | `server/src/db/schema.ts` |
+| `project-control/RELATIONSHIP_REGISTRY.json` | 827 relationships, declared versus inferred | `server/src/db/schema.ts` |
+| `project-control/API_REGISTRY.json` | 1511 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 570 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
-| `project-control/BUSINESS_RULES.json` | 119 rules, each naming its function | `packages/contract/src/rules/*.ts` |
-| `project-control/STATE_MACHINE_REGISTRY.json` | 100 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 704 suites, 7520 cases | the spec files |
+| `project-control/BUSINESS_RULES.json` | 128 rules, each naming its function | `packages/contract/src/rules/*.ts` |
+| `project-control/STATE_MACHINE_REGISTRY.json` | 104 lifecycles | `packages/contract/src/entities/*.ts` |
+| `project-control/TEST_REGISTRY.json` | 778 suites, 8048 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
-| `project-control/MASTER_REGISTRY.json` | 441 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |
+| `project-control/MASTER_REGISTRY.json` | 462 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

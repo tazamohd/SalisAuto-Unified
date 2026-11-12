@@ -27,6 +27,30 @@ export const NAV: readonly NavGroup[] = [
         "route": "/job-cards"
       },
       {
+        "label": "Floor Board",
+        "key": "floor-board",
+        "screen": "Floor-Board",
+        "route": "/floor-board"
+      },
+      {
+        "label": "Reception Queue",
+        "key": "reception-queue",
+        "screen": "Reception-Queue",
+        "route": "/reception-queue"
+      },
+      {
+        "label": "Blocked Work",
+        "key": "blocked-work",
+        "screen": "Blocked-Work",
+        "route": "/blocked-work"
+      },
+      {
+        "label": "Gate Pass",
+        "key": "gate-pass",
+        "screen": "GatePass",
+        "route": "/gate-pass"
+      },
+      {
         "label": "Appointments",
         "key": "appointments",
         "screen": "Appointments",
@@ -157,6 +181,18 @@ export const NAV: readonly NavGroup[] = [
         "key": "payments",
         "screen": "Payments",
         "route": "/payments"
+      },
+      {
+        "label": "Daily close",
+        "key": "daily-close",
+        "screen": "Daily-Close",
+        "route": "/daily-close"
+      },
+      {
+        "label": "Quotations",
+        "key": "quotes",
+        "screen": "Quotes",
+        "route": "/quotes"
       },
       {
         "label": "Reports",
@@ -321,52 +357,130 @@ export const NAV: readonly NavGroup[] = [
     "icon": "Calculator",
     "items": [
       {
-        "label": "Chart of Accounts",
-        "key": "chart-of-accounts",
-        "screen": "ChartOfAccounts",
-        "route": "/chart-of-accounts"
+        "label": "Accounts Receivable",
+        "key": "accounts-receivable",
+        "screen": "Accounts-Receivable",
+        "route": "/accounts-receivable",
+        "section": "tabCustomers"
+      },
+      {
+        "label": "Refund Management",
+        "key": "refund-management",
+        "screen": "Refund-Management",
+        "route": "/refund-management",
+        "section": "tabCustomers"
+      },
+      {
+        "label": "Accounts Payable",
+        "key": "accounts-payable",
+        "screen": "Accounts-Payable",
+        "route": "/accounts-payable",
+        "section": "tabVendors"
       },
       {
         "label": "Journal Entries",
         "key": "journal-entries",
         "screen": "JournalEntries",
-        "route": "/journal-entries"
+        "route": "/journal-entries",
+        "section": "tabAccounting"
+      },
+      {
+        "label": "Budget Management",
+        "key": "budget-management",
+        "screen": "Budget-Management",
+        "route": "/budget-management",
+        "section": "tabAccounting"
+      },
+      {
+        "label": "Cost Centers",
+        "key": "cost-centers",
+        "screen": "Cost-Centers",
+        "route": "/cost-centers",
+        "section": "tabAccounting"
       },
       {
         "label": "Expenses",
         "key": "expenses",
         "screen": "Expenses",
-        "route": "/expenses"
-      },
-      {
-        "label": "Tax Management",
-        "key": "tax-management",
-        "screen": "TaxManagement",
-        "route": "/tax-management"
+        "route": "/expenses",
+        "section": "tabAccounting"
       },
       {
         "label": "Bank Reconciliation",
         "key": "bank-reconciliation",
         "screen": "BankReconciliation",
-        "route": "/bank-reconciliation"
+        "route": "/bank-reconciliation",
+        "section": "tabReview"
       },
       {
         "label": "Receipts",
         "key": "receipts",
         "screen": "Receipts",
-        "route": "/receipts"
+        "route": "/receipts",
+        "section": "tabReview"
+      },
+      {
+        "label": "Trial Balance",
+        "key": "trial-balance",
+        "screen": "Trial-Balance",
+        "route": "/trial-balance",
+        "section": "tabReporting"
+      },
+      {
+        "label": "General Ledger",
+        "key": "general-ledger",
+        "screen": "General-Ledger",
+        "route": "/general-ledger",
+        "section": "tabReporting"
       },
       {
         "label": "Financial Statements",
         "key": "financial-statements",
         "screen": "FinancialStatements",
-        "route": "/financial-statements"
+        "route": "/financial-statements",
+        "section": "tabReporting"
       },
       {
         "label": "Financial Reports",
         "key": "financial-reports",
         "screen": "FinancialReports",
-        "route": "/financial-reports"
+        "route": "/financial-reports",
+        "section": "tabReporting"
+      },
+      {
+        "label": "Tax Management",
+        "key": "tax-management",
+        "screen": "TaxManagement",
+        "route": "/tax-management",
+        "section": "tabReporting"
+      },
+      {
+        "label": "Partners Current Account",
+        "key": "partners-current-account",
+        "screen": "Partners-Current-Account",
+        "route": "/partners-current-account",
+        "section": "tabReporting"
+      },
+      {
+        "label": "Accounting Settings",
+        "key": "accounting-config",
+        "screen": "Accounting-Config",
+        "route": "/accounting/configuration",
+        "section": "tabConfiguration"
+      },
+      {
+        "label": "Chart of Accounts",
+        "key": "chart-of-accounts",
+        "screen": "ChartOfAccounts",
+        "route": "/chart-of-accounts",
+        "section": "tabConfiguration"
+      },
+      {
+        "label": "Import from Odoo",
+        "key": "odoo-import",
+        "screen": "Odoo-Import",
+        "route": "/accounting/configuration/import-odoo",
+        "section": "tabConfiguration"
       }
     ]
   },
@@ -619,6 +733,12 @@ export const NAV: readonly NavGroup[] = [
         "key": "call-center",
         "screen": "CallCenter",
         "route": "/call-center"
+      },
+      {
+        "label": "Inbox",
+        "key": "inbox",
+        "screen": "Inbox",
+        "route": "/inbox"
       },
       {
         "label": "Call Logs",

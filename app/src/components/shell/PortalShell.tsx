@@ -217,18 +217,17 @@ const SURFACES: readonly PortalConfig[] = [
   },
   {
     /* The technician's phone surface, separate from the portal above: five
-     *  destinations sized for a thumb, not a desk. `Technician-Mobile` is the
-     *  same audience's job list and is claimed here so it keeps the app's
-     *  chrome rather than falling through to `UNREGISTERED`. */
+     *  destinations sized for a thumb, not a desk. Its Jobs tab opens the
+     *  technician's one job list, `/technician-portal-my-jobs`, which the
+     *  portal surface above claims; `/technician-app-jobs` and
+     *  `/technician-mobile` redirect there. */
     base: '/technician-app-home',
     title: 'Technician App',
     icon: 'Smartphone',
     routes: [
-      '/technician-app-jobs',
       '/technician-app-clock',
       '/technician-app-lookup',
       '/technician-app-profile',
-      '/technician-mobile',
     ],
     nav: [
       {
@@ -239,10 +238,10 @@ const SURFACES: readonly PortalConfig[] = [
         end: true,
       },
       {
-        to: '/technician-app-jobs',
+        to: '/technician-portal-my-jobs',
         icon: 'ClipboardList',
         label: 'Jobs',
-        screen: 'Technician-App-Jobs',
+        screen: 'Technician-Portal-My-Jobs',
       },
       {
         to: '/technician-app-clock',
@@ -389,14 +388,14 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
       >
         {t('Skip to main content')}
       </a>
-      <header className="sticky top-0 z-20 border-b border-border bg-sidebar pt-safe-top">
-        <div className="mx-auto flex w-full max-w-[960px] items-center gap-1 px-4 py-3 sm:gap-2.5">
+      <header className="sticky top-0 z-20 border-b border-border bg-card pt-safe-top">
+        <div className="mx-auto flex w-full max-w-[1240px] items-center gap-1 px-4 py-3 sm:gap-2.5">
           <NavLink
             to={config.base || '/'}
             end
             className="flex min-w-0 items-center gap-2.5 no-underline hover:no-underline"
           >
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-gradient text-white">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-blue text-white">
               <Icon name={config.icon} size={16} />
             </span>
             <span className="flex min-w-0 flex-col">
@@ -430,7 +429,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
                     cn(
                       'flex items-center gap-1.5 rounded-md px-3 py-1.5 font-action text-[13px] font-medium no-underline transition-colors hover:no-underline',
                       isActive
-                        ? 'bg-salis-gradient-r text-white shadow'
+                        ? 'bg-salis-blue text-white'
                         : 'text-heading hover:bg-salis-blue/[.08]'
                     )
                   }
@@ -509,7 +508,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           <nav
             aria-label={t(config.title)}
             data-shell-nav="rail"
-            className="hidden w-[232px] flex-shrink-0 flex-col gap-0.5 border-e border-border bg-sidebar p-3 desktop:flex"
+            className="hidden w-[232px] flex-shrink-0 flex-col gap-0.5 border-e border-border bg-card p-3 desktop:flex"
           >
             {nav.map((item) => (
               <NavLink
@@ -520,7 +519,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
                   cn(
                     'flex items-center gap-2.5 rounded-md px-3 py-2 font-action text-[13px] font-medium no-underline transition-colors hover:no-underline',
                     isActive
-                      ? 'bg-salis-gradient-r text-white shadow'
+                      ? 'bg-salis-blue text-white'
                       : 'text-heading hover:bg-salis-blue/[.08]'
                   )
                 }
@@ -538,9 +537,9 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           id="main-content"
           tabIndex={-1}
           className={cn(
-            'w-full flex-1 p-4 outline-none md:p-6',
-            railed ? 'min-w-0' : 'mx-auto max-w-[960px]',
-            tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-6'
+            'w-full flex-1 p-4 outline-none desktop:px-10 desktop:pb-12 desktop:pt-8',
+            railed ? 'min-w-0' : 'mx-auto max-w-[1240px]',
+            tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-12'
           )}
         >
           {children}
@@ -555,7 +554,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           aria-label={t(config.title)}
           data-shell-nav="tabs"
           data-hide-on-keyboard
-          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end desktop:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-card pb-safe-bottom ps-safe-start pe-safe-end desktop:hidden"
         >
           {tabs.map((item) => (
             <NavLink
@@ -566,12 +565,12 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
               className={({ isActive }) =>
                 cn(
                   'flex flex-1 flex-col items-center gap-1 py-2.5 no-underline transition-colors hover:no-underline',
-                  isActive ? 'text-salis-blue' : 'text-muted'
+                  isActive ? 'text-link' : 'text-muted'
                 )
               }
             >
               <Icon name={item.icon} size={19} />
-              <span className="font-action text-[10px] font-semibold">{t(item.label)}</span>
+              <span className="font-action text-xs font-semibold">{t(item.label)}</span>
             </NavLink>
           ))}
         </nav>

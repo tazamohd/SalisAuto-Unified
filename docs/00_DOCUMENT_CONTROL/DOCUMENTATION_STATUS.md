@@ -14,29 +14,29 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2099 |
-| In the numbered architecture | 282 |
-| In the pre-existing folders (classified, not yet migrated) | 1817 |
-| Machine-generated from source | 148 |
-| Authored | 1930 |
-| Substantive (> 1.2 kB) | 1952 |
-| Thin — placeholder or stub | 147 |
+| Documents in `docs/` | 2074 |
+| In the numbered architecture | 266 |
+| In the pre-existing folders (classified, not yet migrated) | 1808 |
+| Machine-generated from source | 143 |
+| Authored | 662 |
+| Substantive (> 1.2 kB) | 1942 |
+| Thin — placeholder or stub | 132 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 257 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 727 relationships |
-| API reference | the route files | 1429 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 277 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 827 relationships |
+| API reference | the route files | 1511 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 570 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 119 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 100 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 880 policies |
-| Test catalogue | the spec files | 704 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 441 screens |
-| Capability map, requirements, traceability | all of the above | 360 requirements |
+| Business rules | `packages/contract/src/rules/*.ts` | 128 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 104 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 968 policies |
+| Test catalogue | the spec files | 778 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 462 screens |
+| Capability map, requirements, traceability | all of the above | 382 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

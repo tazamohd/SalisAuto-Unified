@@ -129,6 +129,28 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'timesheets_employee_fk', references: 'FOREIGN KEY (org_id, employee_id) REFERENCES employees(org_id, id) ON DELETE RESTRICT' },
   { conname: 'leave_requests_employee_fk', references: 'FOREIGN KEY (org_id, employee_id) REFERENCES employees(org_id, id) ON DELETE RESTRICT' },
   { conname: 'leave_requests_approver_fk', references: 'FOREIGN KEY (org_id, approver_id) REFERENCES users(org_id, id) ON DELETE RESTRICT' },
+  // ── Finance F1-06: taxes (0152) ──
+  { conname: 'account_taxes_account_fk', references: 'FOREIGN KEY (org_id, account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_taxes_refund_account_fk', references: 'FOREIGN KEY (org_id, refund_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_tax_grids_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_tax_grids_grid_fk', references: 'FOREIGN KEY (org_id, grid_id) REFERENCES tax_grids(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'journal_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'invoice_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'invoice_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_note_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  // ── Finance F1-07: payments and matching (0153) ──
+  { conname: 'payment_method_lines_journal_fk', references: 'FOREIGN KEY (org_id, journal_id) REFERENCES account_journals(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'payment_method_lines_payment_account_fk', references: 'FOREIGN KEY (org_id, payment_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_payments_partner_fk', references: 'FOREIGN KEY (org_id, partner_id) REFERENCES partners(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_payments_journal_fk', references: 'FOREIGN KEY (org_id, journal_id) REFERENCES account_journals(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_payments_method_line_fk', references: 'FOREIGN KEY (org_id, payment_method_line_id) REFERENCES payment_method_lines(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_payments_move_fk', references: 'FOREIGN KEY (org_id, move_id) REFERENCES journal_entries(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_payments_reversal_move_fk', references: 'FOREIGN KEY (org_id, reversal_move_id) REFERENCES journal_entries(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'journal_line_partial_reconciles_debit_line_fk', references: 'FOREIGN KEY (org_id, debit_line_id) REFERENCES journal_lines(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'journal_line_partial_reconciles_credit_line_fk', references: 'FOREIGN KEY (org_id, credit_line_id) REFERENCES journal_lines(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_note_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'debit_note_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'debit_note_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
 ]
 
 /** The references ADR-009 leaves convention-only **on purpose** — a key on
@@ -142,6 +164,7 @@ const CONVENTION_ONLY: ReadonlyArray<{ table: string; column: string }> = [
   { table: 'job_cards', column: 'appointment_id' },
   { table: 'leads', column: 'converted_opportunity_id' },
   { table: 'invoices', column: 'branch_id' },
+  { table: 'odoo_external_ids', column: 'salis_id' },
 ]
 
 describe('the ADR-009 constraint inventory', () => {

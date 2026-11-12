@@ -9,6 +9,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection } from '@/data/useCollection'
+import { moneyText } from '@/components/ui/Money'
 
 type Category = 'all' | 'customers' | 'vehicles' | 'jobs' | 'invoices' | 'parts'
 
@@ -84,7 +85,7 @@ export function GlobalSearch() {
       out.push({ id: `j-${j.id}`, group: 'Job Cards', groupKey: 'jobs', icon: 'ClipboardList', title: j.id, subtitle: `${j.cust} · ${j.veh}`, badge: t((j.st ?? '').replace(/_/g, ' ')), badgeBg: 'var(--tint-bright)', badgeColor: 'var(--salis-bright-ink)' })
     }
     for (const i of invoices.data ?? []) {
-      out.push({ id: `i-${i.id}`, group: 'Invoices', groupKey: 'invoices', icon: 'Receipt', title: i.id, subtitle: `${i.cust} · ${i.amount}`, badge: t(i.status), badgeBg: 'var(--tint-orange)', badgeColor: 'var(--salis-orange-ink)' })
+      out.push({ id: `i-${i.id}`, group: 'Invoices', groupKey: 'invoices', icon: 'Receipt', title: i.id, subtitle: `${i.cust} · ${moneyText(i.amount)}`, badge: t(i.status), badgeBg: 'var(--tint-orange)', badgeColor: 'var(--salis-orange-ink)' })
     }
     for (const p of parts.data ?? []) {
       out.push({ id: `p-${p.sku}`, group: 'Parts', groupKey: 'parts', icon: 'Package', title: p.name, subtitle: `${p.sku} · ${t('Stock')} ${p.stock}` })

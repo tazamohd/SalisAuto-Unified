@@ -70,7 +70,7 @@ describe('WorkshopDelivery (fixture build)', () => {
   })
 
   it('will not claim a delivery it cannot persist', async () => {
-    renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
+    renderWithProviders(<WorkshopDelivery />, { role: 'advisor', route: '/x?id=A3F8B2C1' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
     expect(
       await screen.findByText(/does not hold edit on job cards, or no API is configured/)

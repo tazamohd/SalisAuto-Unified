@@ -9,7 +9,7 @@
 
 # Document control
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 The index, the registry, the standards and the traceability model. Start here.
 
@@ -42,6 +42,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/AI_PROJECT_HANDOFF.md`](../AI_PROJECT_HANDOFF.md) | SALIS AUTO AI Project Handoff | `KEEP` |
 | [`docs/DOCS_INDEX.md`](../DOCS_INDEX.md) | Engineering Documentation Index | `MERGE` → [`DOCS_INDEX.md`](DOCS_INDEX.md) |
+| [`docs/DOCUMENTATION_MIGRATION_MANIFEST.md`](../DOCUMENTATION_MIGRATION_MANIFEST.md) | SALIS AUTO — Documentation Migration Manifest | `KEEP` |
 | [`docs/MASTER_GAP_REPORT.md`](../MASTER_GAP_REPORT.md) | SALIS AUTO — Master Gap Report | `UPDATE` → [`DOCUMENTATION_GAP_REPORT.md`](DOCUMENTATION_GAP_REPORT.md) |
 
 Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.

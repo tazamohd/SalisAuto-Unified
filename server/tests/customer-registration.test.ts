@@ -21,7 +21,7 @@ import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, organizations, otpChallenges, userSessions, users } from '../src/db/schema'
+import { customers, organizations, otpChallenges, partners, userSessions, users } from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 
@@ -77,18 +77,28 @@ beforeEach(async () => {
   /* Each test registers from scratch; the previous one's rows would otherwise
    * make the email look taken. */
   await withAuthPlane(handle.db, async (tx) => {
-    /* Children first. `user_sessions.user_id` is a composite, tenant-scoped
-     * foreign key since 0138 (ON DELETE RESTRICT), so a purge unwinds in
-     * referential order — which is the point of the key: a session cannot
-     * outlive the account it authorises. Nothing in `src/` hard-deletes a
-     * user (business data is soft-deleted); this is fixture cleanup. */
-    await tx.delete(userSessions).where(
-      inArray(
-        userSessions.userId,
-        tx.select({ id: users.id }).from(users).where(eq(users.email, EMAIL)),
-      ),
-    )
+    /* The sessions first. Verifying signs the new account in, so by the second
+     * test there is a `user_sessions` row pointing at the user this deletes,
+     * and `user_sessions_user_fk` (0142) is ON DELETE RESTRICT — deliberately:
+     * its migration calls a session for no user "a refresh token with no
+     * subject". The account goes, so its sessions go with it; the key is left
+     * strict. */
+    const accounts = (await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, EMAIL))) as { id: string }[]
+    for (const account of accounts) {
+      await tx.delete(userSessions).where(eq(userSessions.userId, account.id))
+    }
     await tx.delete(users).where(eq(users.email, EMAIL))
+    /* Each customer's partner first (finance F1-05): `partners_customer_fk`
+     * is ON DELETE RESTRICT for the same reason — a partner is never left
+     * pointing at no customer — so the mirror goes with the row it mirrors. */
+    const registered = tx
+      .select({ id: customers.id })
+      .from(customers)
+      .where(inArray(customers.phone, [PHONE, PHONE_AGAIN]))
+    await tx.delete(partners).where(inArray(partners.customerId, registered))
     await tx.delete(customers).where(eq(customers.phone, PHONE))
     await tx.delete(customers).where(eq(customers.phone, PHONE_AGAIN))
   })

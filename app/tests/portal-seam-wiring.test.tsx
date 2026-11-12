@@ -98,7 +98,7 @@ describe('ClientPortalInvoices reads invoices', () => {
     renderScreen(ClientPortalInvoices, { role: 'customer' })
 
     expect(await screen.findByText(INVOICE.id)).toBeInTheDocument()
-    expect(screen.getAllByText(/SAR 1,840\.00/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/1,840\.00 SAR/).length).toBeGreaterThan(0)
     expect(screen.getByText(INVOICE.due)).toBeInTheDocument()
   })
 
@@ -169,7 +169,7 @@ describe('PortalInvoices reads invoices', () => {
 
     expect(await screen.findByText(INVOICE.id)).toBeInTheDocument()
     expect(screen.getAllByText(INVOICE.cust).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/SAR 1,840\.00/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/1,840\.00 SAR/).length).toBeGreaterThan(0)
   })
 
   it('GAP: no browser-summed money, and no balance guessed from a fixture row', async () => {
@@ -216,7 +216,7 @@ describe('CustomerAppPayments reads invoices', () => {
     renderScreen(CustomerAppPayments, { role: 'customer' })
 
     expect(await screen.findByText(INVOICE.id)).toBeInTheDocument()
-    expect(screen.getAllByText(/SAR 1,840\.00/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/1,840\.00 SAR/).length).toBeGreaterThan(0)
   })
 
   it('GAP: drops the invented transaction history and card numbers', async () => {

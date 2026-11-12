@@ -9,7 +9,7 @@
 
 # Security
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
 Authentication, authorization, isolation, audit, threat model.
 
@@ -21,6 +21,7 @@ Authentication, authorization, isolation, audit, threat model.
 | [`PENTEST_SCOPE.md`](PENTEST_SCOPE.md) | Penetration test scope | authored |
 | [`PERMISSIONS_POLICY.md`](PERMISSIONS_POLICY.md) | Permissions-Policy — what the delivered app is allowed to ask for | authored |
 | [`RBAC_MATRIX.md`](RBAC_MATRIX.md) | RBAC matrix | generated |
+| [`REGISTRATION_LEVELS_AND_ACCESS_MODEL_2026-11-07.md`](REGISTRATION_LEVELS_AND_ACCESS_MODEL_2026-11-07.md) | Registration by user kind, and the access model in force | authored |
 | [`SECURITY_ARCHITECTURE.md`](SECURITY_ARCHITECTURE.md) | Security architecture | authored |
 | [`TENANT_ISOLATION.md`](TENANT_ISOLATION.md) | Tenant and branch isolation | generated |
 
@@ -38,6 +39,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/knowledge-base/reference/rbac-matrix.md`](../knowledge-base/reference/rbac-matrix.md) | RBAC Matrix | `REGENERATE` (done) → [`RBAC_MATRIX.md`](RBAC_MATRIX.md) |
 | [`docs/MASTER_RBAC_MATRIX.md`](../MASTER_RBAC_MATRIX.md) | SALIS AUTO — RBAC Matrix (live) | `REGENERATE` → [`RBAC_MATRIX.md`](RBAC_MATRIX.md) |
+| [`docs/SECURITY.md`](../SECURITY.md) | Security | `KEEP` |
 | [`docs/system/security/authentication-guide.md`](../system/security/authentication-guide.md) | Authentication Guide | `MOVE` |
 | [`docs/system/security/authorization-matrix.md`](../system/security/authorization-matrix.md) | Authorization Matrix | `MOVE` |
 | [`docs/system/security/data-protection.md`](../system/security/data-protection.md) | Data Protection | `MOVE` |

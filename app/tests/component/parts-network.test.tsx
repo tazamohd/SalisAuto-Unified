@@ -344,7 +344,7 @@ describe('PartsNetworkQuotations (fixture build)', () => {
       requestId: request._id,
       memberName: 'Rejectable Vendor',
       unitPriceHalalas: 12000,
-      unitPrice: 'SAR 120',
+      unitPrice: '120 SAR',
       qtyAvailable: 8,
       condition: 'oem',
     })
@@ -354,7 +354,7 @@ describe('PartsNetworkQuotations (fixture build)', () => {
     const row = rowOf(await screen.findByText('Rejectable Vendor').then((el) => el.textContent ?? ''))
     /* The request the quote answers is resolved and shown, not just its id. */
     expect(within(row).getByText('Contested Brake Disc')).toBeInTheDocument()
-    expect(within(row).getByText('SAR 120')).toBeInTheDocument()
+    expect(within(row).getByText('120 SAR')).toBeInTheDocument()
     expect(within(row).getByText('OEM')).toBeInTheDocument()
     expect(within(row).getByText('Pending')).toBeInTheDocument()
 
@@ -405,14 +405,14 @@ describe('PartsNetworkOrders (fixture build)', () => {
       qty: 20,
       unitPriceHalalas: 13500,
       totalHalalas: 270000,
-      total: 'SAR 2,700',
+      total: '2,700 SAR',
     })
     const user = userEvent.setup()
     renderWithProviders(<PartsNetworkOrders />, { role: 'procurement' })
 
     const row = rowOf(await screen.findByText('Trackable Spark Plugs').then((el) => el.textContent ?? ''))
     expect(within(row).getByText('Placed')).toBeInTheDocument()
-    expect(within(row).getByText('SAR 2,700')).toBeInTheDocument()
+    expect(within(row).getByText('2,700 SAR')).toBeInTheDocument()
     expect(within(row).getByText('We buy')).toBeInTheDocument()
 
     await user.click(within(row).getByRole('button', { name: /Mark Shipped/ }))

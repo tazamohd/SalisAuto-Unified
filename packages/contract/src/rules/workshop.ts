@@ -1,5 +1,6 @@
 /** Workshop and appointment rules (`MASTER_BUSINESS_RULES.md` §Workshop). */
 import type { JobAssignmentAction, JobAssignmentStatus, JobStage } from '../entities/jobCard'
+import type { RoleId } from '../rbac'
 import type { RuleFailure } from './money'
 import { isTransitionAllowed } from './transitions'
 
@@ -212,4 +213,209 @@ export function checkCheckInPolicy(
     }
   }
   return null
+}
+
+/* ── Workshop flow, phase 2: the stage gates ── */
+
+/** Which gates a garage holds. Each is a `workshop.gate*` org decision that
+ *  reads as **on** when unset (D-214..D-218). */
+export interface StageGatePolicy {
+  findingsReviewed: boolean
+  customerApproval: boolean
+  workDone: boolean
+  invoiceIssued: boolean
+  paidAndSignedOff: boolean
+  qcRecorded: boolean
+}
+
+/** The org-decision key behind each gate, for the server's one reader. */
+export const STAGE_GATE_DECISIONS = {
+  findingsReviewed: 'workshop.gateFindingsReviewed',
+  customerApproval: 'workshop.gateCustomerApproval',
+  workDone: 'workshop.gateWorkDone',
+  invoiceIssued: 'workshop.gateInvoiceIssued',
+  paidAndSignedOff: 'workshop.gatePaidAndSignedOff',
+  qcRecorded: 'workshop.gateQcRecorded',
+} as const satisfies Record<keyof StageGatePolicy, string>
+
+/** What the gates judge, counted by the server from the job card's own records.
+ *  Only the facts the edge needs are read; the rest stay at their neutral value. */
+export interface StageGateFacts {
+  /** Findings sent for a supervisor check and not yet decided. */
+  findingsAwaitingCheck: number
+  /** An estimate on this card that the shop approved and the customer signed. */
+  approvedAndSigned: boolean
+  /** Estimates on this card still open (draft or sent) — a supplementary
+   *  estimate for work found mid-repair holds repair until it is decided. */
+  openEstimates: number
+  /** Live lines of the card's approved estimates not yet marked done. */
+  linesNotDone: number
+  /** Job timers on this card still running or paused. */
+  liveTimers: number
+  /** Holds on this card not yet released. */
+  openHolds: number
+  /** Invoices for this card that were issued and not cancelled, rejected or credited. */
+  issuedInvoices: number
+  /** Of those, how many are not paid in full. */
+  unpaidInvoices: number
+  /** The delivery sign-off exists. */
+  signedOff: boolean
+  /** The latest QC attempt recorded for the card, or null when none is. */
+  latestQc: 'pass' | 'return' | null
+}
+
+/** The business gate on one stage edge, after `checkStageTransition` has said
+ *  the edge exists. Pure, so the route and the automatic moves share it and it
+ *  is tested without a database. A gate the garage switched off never fails.
+ *  The `field` names the gate, so a screen can say which step is missing. */
+export function checkStageGates(
+  from: JobStage,
+  to: JobStage,
+  policy: StageGatePolicy,
+  facts: StageGateFacts,
+): RuleFailure | null {
+  const fail = (field: keyof StageGatePolicy, message: string): RuleFailure => ({
+    code: 'rule_violated',
+    message,
+    field,
+  })
+  if (from === 'inspection' && to === 'estimate' && policy.findingsReviewed && facts.findingsAwaitingCheck > 0) {
+    return fail(
+      'findingsReviewed',
+      `${facts.findingsAwaitingCheck} finding(s) are still waiting on a supervisor check. Decide them before the estimate.`,
+    )
+  }
+  if (from === 'estimate' && to === 'repair' && policy.customerApproval) {
+    if (!facts.approvedAndSigned) {
+      return fail(
+        'customerApproval',
+        'Repair starts once the shop has approved the estimate and the customer has signed it.',
+      )
+    }
+    if (facts.openEstimates > 0) {
+      return fail(
+        'customerApproval',
+        'An estimate on this job card is still open. Repair resumes once it is approved and signed, or rejected.',
+      )
+    }
+  }
+  if (from === 'repair' && to === 'qc' && policy.workDone) {
+    if (facts.liveTimers > 0) {
+      return fail('workDone', 'A job timer is still running or paused on this job card. Stop it before quality check.')
+    }
+    if (facts.openHolds > 0) {
+      return fail('workDone', 'This job card has an open hold. Release it before quality check.')
+    }
+    if (facts.linesNotDone > 0) {
+      return fail('workDone', `${facts.linesNotDone} approved line(s) are not marked done yet.`)
+    }
+  }
+  if (from === 'qc' && policy.qcRecorded) {
+    if (to === 'delivery' && facts.latestQc !== 'pass') {
+      return fail('qcRecorded', 'Record the quality check as passed, every item on the checklist, before delivery.')
+    }
+    if (to === 'repair' && facts.latestQc !== 'return') {
+      return fail('qcRecorded', 'Record why the car goes back to repair before sending it.')
+    }
+  }
+  if (from === 'delivery' && to === 'invoiced' && policy.invoiceIssued && facts.issuedInvoices === 0) {
+    return fail('invoiceIssued', 'Issue the invoice for this job card before marking it invoiced.')
+  }
+  if (from === 'invoiced' && to === 'closed' && policy.paidAndSignedOff) {
+    if (facts.issuedInvoices === 0 || facts.unpaidInvoices > 0) {
+      return fail('paidAndSignedOff', 'The job card closes once its invoice is paid in full.')
+    }
+    if (!facts.signedOff) {
+      return fail('paidAndSignedOff', 'The job card closes once the delivery is signed off.')
+    }
+  }
+  return null
+}
+
+/* ── Workshop flow, phase 6: the gate pass waits for the money ── */
+
+/** The org-decision key behind the gate-pass rule (D-221). Unset reads as on. */
+export const GATE_PASS_PAYMENT_DECISION = 'workshop.gatePassRequiresPayment' as const
+
+/** A refusal the customer-facing desk shows as it stands, so it carries both
+ *  languages rather than leaving the Arabic to a client dictionary. */
+export interface BilingualRuleFailure extends RuleFailure {
+  messages: { en: string; ar: string }
+}
+
+/** Whether a gate pass may be issued for a card, given its invoices.
+ *
+ *  `requiresPayment` is the garage's D-221 answer. On, the car leaves only
+ *  once the card has an issued invoice and none of its issued invoices is
+ *  still unpaid — the same counting the invoiced → closed gate uses. Off, the
+ *  pass is released on account (a fleet or an insurer settles later), and
+ *  this rule never refuses. The stage rule (`delivery` or later) is the
+ *  route's own and runs before this one. */
+export function checkGatePassRelease(args: {
+  requiresPayment: boolean
+  issuedInvoices: number
+  unpaidInvoices: number
+  /** Finance F1-07 (decision D7): the customer's partner is a corporate,
+   *  insurer or fleet account, so its issued invoices may stay open on its
+   *  receivable and the car may leave on account. */
+  onAccountEligible?: boolean
+  /** The partner's open receivable is above its credit limit. */
+  creditLimitExceeded?: boolean
+  /** For the credit-limit message: the limit and what is open, in halalas. */
+  creditLimitHalalas?: number | null
+  openReceivableHalalas?: number
+}): BilingualRuleFailure | null {
+  if (!args.requiresPayment) return null
+  const fail = (en: string, ar: string): BilingualRuleFailure => ({
+    code: 'rule_violated',
+    message: en,
+    field: 'gatePassRequiresPayment',
+    messages: { en, ar },
+  })
+  if (args.issuedInvoices === 0) {
+    return fail(
+      'Issue the invoice for this job card and record its payment before the gate pass.',
+      'أصدر فاتورة بطاقة العمل هذه وسجّل سدادها قبل إصدار تصريح الخروج.',
+    )
+  }
+  if (args.unpaidInvoices > 0) {
+    if (args.onAccountEligible && args.creditLimitExceeded) {
+      const sar = (h: number | null | undefined) => (Math.max(0, h ?? 0) / 100).toFixed(2)
+      return fail(
+        `This account's open balance of SAR ${sar(args.openReceivableHalalas)} is above its credit limit of SAR ${sar(args.creditLimitHalalas)}. Record a payment before the vehicle is released on account.`,
+        `الرصيد المفتوح لهذا الحساب ${sar(args.openReceivableHalalas)} ريال يتجاوز حده الائتماني ${sar(args.creditLimitHalalas)} ريال. سجّل دفعة قبل تسليم المركبة على الحساب.`,
+      )
+    }
+    if (args.onAccountEligible) return null
+    return fail(
+      `${args.unpaidInvoices} invoice(s) on this job card are not paid in full. The gate pass is issued once they are.`,
+      `${args.unpaidInvoices} فاتورة على بطاقة العمل هذه لم تُسدَّد بالكامل. يصدر تصريح الخروج بعد سدادها.`,
+    )
+  }
+  return null
+}
+
+/** Neutral facts: every count zero, nothing approved or signed. */
+export const NO_STAGE_GATE_FACTS: StageGateFacts = {
+  findingsAwaitingCheck: 0,
+  approvedAndSigned: false,
+  openEstimates: 0,
+  linesNotDone: 0,
+  liveTimers: 0,
+  openHolds: 0,
+  issuedInvoices: 0,
+  unpaidInvoices: 0,
+  signedOff: false,
+  latestQc: null,
+}
+
+/** Who may close a job card by hand (the owner's decision, 30 Oct 2026):
+ *  advisors and managers, and the owner. The QC inspector also holds
+ *  `jobcards:a` — passing QC needs it — so the grant alone would let QC close
+ *  a card; this list is the narrower rule for the close itself. The automatic
+ *  close runs as the system and is not a person's act. */
+export const JOB_CLOSE_ROLES: readonly RoleId[] = ['owner', 'manager', 'advisor']
+
+export function mayCloseJobByHand(role: RoleId): boolean {
+  return JOB_CLOSE_ROLES.includes(role)
 }

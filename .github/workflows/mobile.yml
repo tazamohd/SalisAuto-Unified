@@ -71,6 +71,11 @@ jobs:
         run: node scripts/mobile-version.mjs
 
       - name: Build the web app
+        # The packaged app ships the fixture demo — there is no API origin in
+        # the bundle — so the build declares that rather than leaving it to
+        # be inferred (scripts/check-api-config.mjs).
+        env:
+          SALIS_BUILD_KIND: demo
         run: npm run build
 
       - name: Sync into the Android project
@@ -160,6 +165,10 @@ jobs:
         run: node scripts/mobile-version.mjs
 
       - name: Build the web app
+        # Same declaration as the Android build: the packaged app ships the
+        # fixture demo, and says so.
+        env:
+          SALIS_BUILD_KIND: demo
         run: npm run build
 
       - name: Sync into the iOS project

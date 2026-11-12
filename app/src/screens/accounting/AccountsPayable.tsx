@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/Input'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
@@ -31,6 +33,12 @@ import {
   type SupplierBillStatus,
 } from '@/data/repository'
 import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './payables-api'
+import { AccountingMenu } from './AccountingMenu'
+import { VendorBillView } from './VendorBillView'
+
+/* Design: project/finance-flow/VendorBill.dc.html — the bill form opened from
+ * a row (`?bill=<id>`, see `VendorBillView`); the list keeps its own layout
+ * under the Accounting menu. */
 
 /** Accounts Payable (BLK-013, Batch 4 pack S).
  *
@@ -85,6 +93,7 @@ const BUCKET_LABEL: Record<ApAgingBucketKey, string> = {
 const PAYMENT_METHODS = ['Bank transfer', 'Cash', 'Cheque', 'Mada', 'Visa', 'Mastercard'] as const
 
 const PAGE_SIZE = 25
+const LIST_ROUTE = '/accounts-payable'
 const SUMMARY_KEY = ['payables-summary'] as const
 
 /** Days past due → bucket, with the boundaries of the contract's
@@ -151,6 +160,8 @@ export function AccountsPayable() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<StatusFilter>('')
   const [dialog, setDialog] = useState<Dialog | null>(null)
+  const [params] = useSearchParams()
+  const billRef = params.get('bill')
 
   const query = {
     page,
@@ -231,7 +242,7 @@ export function AccountsPayable() {
   }
 
   const columns: Column<SupplierBillRow>[] = [
-    { header: 'Bill', cell: (b) => b.code, code: true },
+    { header: 'Bill', cell: (b) => <MonoId id={b.code} to={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(b))}`} /> },
     { header: 'Supplier', cell: (b) => b.supplier },
     { header: 'Supplier bill no.', cell: (b) => b.supplierBillNumber, code: true },
     { header: 'Bill date', cell: (b) => <span dir="ltr">{b.billDate}</span> },
@@ -249,9 +260,40 @@ export function AccountsPayable() {
     <PageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
   )
 
+  const dialogs = (
+    <>
+      {dialog?.kind === 'create' ? <NewBillDialog onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === 'post' ? <PostDialog bill={dialog.bill} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === 'pay' ? (
+        <PayDialog bill={dialog.bill} ceiling={ceiling} onClose={() => setDialog(null)} />
+      ) : null}
+      {dialog?.kind === 'void' ? <VoidDialog bill={dialog.bill} onClose={() => setDialog(null)} /> : null}
+    </>
+  )
+
+  if (billRef) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <AccountingMenu active="vendors" />
+        <VendorBillView
+          billRef={billRef}
+          summary={summary.data}
+          listHref={LIST_ROUTE}
+          actions={{
+            onPost: (bill) => setDialog({ kind: 'post', bill }),
+            onPay: (bill) => setDialog({ kind: 'pay', bill }),
+            onVoid: (bill) => setDialog({ kind: 'void', bill }),
+          }}
+        />
+        {dialogs}
+      </div>
+    )
+  }
+
   if (bills.isError) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <AccountingMenu active="vendors" />
         {header}
         <ErrorState description={bills.error?.message} onRetry={() => void bills.refetch()} />
       </div>
@@ -262,6 +304,7 @@ export function AccountsPayable() {
 
   return (
     <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      <AccountingMenu active="vendors" />
       {header}
 
       {!isLive ? (
@@ -339,7 +382,10 @@ export function AccountsPayable() {
         }
         mobileCard={(b) => (
           <>
-            <MobileCardHeader title={b.code} trailing={<StatusPill status={b.status} />} />
+            <MobileCardHeader
+              leading={<MonoId id={b.code} to={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(b))}`} />}
+              trailing={<StatusPill status={b.status} />}
+            />
             <MobileCardRow label={t('Supplier')}>{b.supplier}</MobileCardRow>
             <MobileCardRow label={t('Due date')}>
               <span dir="ltr">{b.dueDate}</span>
@@ -352,12 +398,7 @@ export function AccountsPayable() {
         )}
       />
 
-      {dialog?.kind === 'create' ? <NewBillDialog onClose={() => setDialog(null)} /> : null}
-      {dialog?.kind === 'post' ? <PostDialog bill={dialog.bill} onClose={() => setDialog(null)} /> : null}
-      {dialog?.kind === 'pay' ? (
-        <PayDialog bill={dialog.bill} ceiling={ceiling} onClose={() => setDialog(null)} />
-      ) : null}
-      {dialog?.kind === 'void' ? <VoidDialog bill={dialog.bill} onClose={() => setDialog(null)} /> : null}
+      {dialogs}
     </div>
   )
 }

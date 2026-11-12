@@ -10,11 +10,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { eq, sql } from 'drizzle-orm'
 import { payrollLineNetHalalas, sumPayrollLines } from '@salis/contract/rules'
+import { withAuthPlane } from '../src/auth/context'
 import { employees, leaveRequests, payrollLines } from '../src/db/schema'
 import { collectionByKey } from '../src/registry'
 import { presentRow } from '../src/routes/collections'
 import type { Principal } from '../src/db/tenant'
-import { SEED, startHarness, type Harness } from './harness'
+import { insertUser, principalId, SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
@@ -28,6 +29,13 @@ const json = (token: string, body?: unknown) => ({
 
 beforeAll(async () => {
   harness = await startHarness()
+  /* The principal who decides a leave request. `leave_requests_approver_fk`
+   * (0142) references `users(org_id, id)`, and the route records the decider
+   * as `principal.userId` — correctly, since in production that principal
+   * signed in. In a suite the subject exists only in the JWT, so the row has
+   * to be made here or the approval is refused with "That reference does not
+   * exist." */
+  await withAuthPlane(harness.handle.db, (tx) => insertUser(tx, { id: principalId('hr'), role: 'hr', name: 'HR Tester' }))
 }, 120_000)
 
 afterAll(async () => {

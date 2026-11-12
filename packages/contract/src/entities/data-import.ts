@@ -13,7 +13,7 @@
  *
  *  **The columns are the create schema's field names**, not the export's. The
  *  export (`GET /{collection}/export`) serves the *presented* row — formatted
- *  labels such as `"SAR 1,840"` and derived counts such as `vehicles` — which is
+ *  labels such as `"1,840 SAR"` and derived counts such as `vehicles` — which is
  *  what a person reading a spreadsheet wants and exactly what an importer must
  *  never trust back. So a file exported and re-imported unchanged is refused
  *  with "unknown column", which is the honest answer: the server owns those
@@ -25,10 +25,16 @@
  */
 import { z } from 'zod'
 import { customerCreate } from './customer'
+import { ODOO_ACCOUNT_COLUMNS, ODOO_PARTNER_COLUMNS, odooAccountRow, odooPartnerRowSchema } from './odoo-import'
 import { partCreate } from './part'
 import { vehicleCreate } from './vehicle'
 
-export const importEntity = z.enum(['customers', 'vehicles', 'parts'])
+/** The entities the generic importer writes through the generic router's own
+ *  writer, and the two Odoo imports (finance F1-08), which read Odoo's own
+ *  export headers and have a bespoke judge (`server/src/odoo-import/`). */
+export const GENERIC_IMPORT_ENTITIES = ['customers', 'vehicles', 'parts'] as const
+export type GenericImportEntity = (typeof GENERIC_IMPORT_ENTITIES)[number]
+export const importEntity = z.enum([...GENERIC_IMPORT_ENTITIES, 'odoo-accounts', 'odoo-partners'])
 export type ImportEntity = z.infer<typeof importEntity>
 
 /** How one CSV cell becomes a value. `text` is passed through; `int` and `bool`
@@ -56,7 +62,7 @@ export interface ImportSpec {
    *  helpers are shared; the route is not. */
   entity: ImportEntity | string
   /** The RBAC module whose `c` grant creating one such record already needs. */
-  module: 'customers' | 'vehicles' | 'inventory'
+  module: 'customers' | 'vehicles' | 'inventory' | 'accounting'
   columns: readonly ImportColumn[]
   /** The contract schema a row must pass — the same one `POST /{collection}`
    *  validates against, so an import can never accept what a single create would
@@ -105,6 +111,22 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
       { name: 'openingStock', kind: 'int' },
     ],
     schema: partCreate.strict(),
+  },
+  /* Finance F1-08. The columns are Odoo's own export headers, matched case-
+   * and whitespace-insensitively (`checkOdooHeaders`); the schema is the typed
+   * row the Odoo reader produces, and `module` is the grant a dry run needs
+   * (a real run needs `admin:c` on top, as every import does). */
+  'odoo-accounts': {
+    entity: 'odoo-accounts',
+    module: 'accounting',
+    columns: ODOO_ACCOUNT_COLUMNS.map((c) => ({ name: c.name, kind: 'text' as const })),
+    schema: odooAccountRow,
+  },
+  'odoo-partners': {
+    entity: 'odoo-partners',
+    module: 'accounting',
+    columns: ODOO_PARTNER_COLUMNS.map((c) => ({ name: c.name, kind: 'text' as const })),
+    schema: odooPartnerRowSchema,
   },
 }
 

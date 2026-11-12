@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Modal } from '@/components/ui/Modal'
@@ -18,7 +20,7 @@ import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow } from '@/data/repository'
 import type { RowOf } from '@/data/useCollection'
 import { actionFailureMessage } from './api'
-import { Avatar, ConnectApi, Pay, ProvenanceNote, StatCard, StatusPill } from './bits'
+import { Avatar, ConnectApi, Pay, StatCard, StatusPill } from './bits'
 
 /** The staff directory / HR management workspace.
  *
@@ -87,33 +89,29 @@ export function StaffDirectory() {
   ]
 
   return (
-    <div className="flex max-w-[1240px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-            <Icon name="Users" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Staff Directory')}</h1>
-            <p className="mt-1 text-sm text-muted">{t('Employees, departments and status')}</p>
-          </div>
-        </div>
-        <Button
-          onClick={() => setCreating(true)}
-          disabled={!canCreate || !isLive}
-          title={
-            !isLive
-              ? t('Connect a live API to add an employee')
-              : canCreate
-                ? undefined
-                : t('Your role cannot add employees')
-          }
-        >
-          <Icon name="Plus" size={16} />
-          {t('Add employee')}
-        </Button>
-      </div>
-      <ProvenanceNote />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader
+        secondaryActions={<><Link to="/leave-requests" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Leave Requests')}</Link><Link to="/payroll-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Payroll Management')}</Link></>}
+        title="Staff Directory"
+        titleEn="Staff Directory"
+        subtitle="Employees, departments and status"
+        primaryAction={
+          <Button
+            onClick={() => setCreating(true)}
+            disabled={!canCreate || !isLive}
+            title={
+              !isLive
+                ? t('Connect a live API to add an employee')
+                : canCreate
+                  ? undefined
+                  : t('Your role cannot add employees')
+            }
+          >
+            <Icon name="Plus" size={16} />
+            {t('Add employee')}
+          </Button>
+        }
+      />
 
       {!isLive ? (
         <ConnectApi

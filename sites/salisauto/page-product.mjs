@@ -113,7 +113,7 @@ export const features = fieldHero({
   shipsP: ['The full grid is below; these are the lines people ask about first.', 'الشبكة الكاملة أدناه؛ وهذه السطور هي ما يسأل عنه الناس أولاً.'],
   ships: [
     ['live', 'Built', 'مبني', 'Workshop, registry, finance and accounting: job cards, bays, vehicles, customers, invoicing, payments, journals and bank reconciliation.', 'الورشة والسجل والمالية والمحاسبة: بطاقات العمل، والخلجان، والمركبات، والعملاء، والفوترة، والمدفوعات، والقيود، والتسوية البنكية.'],
-    ['live', 'Built', 'مبني', 'Parts and inventory, reports and analytics, administration with fourteen roles over thirty-eight modules, and the four portals.', 'القطع والمخزون، والتقارير والتحليلات، والإدارة بأربعة عشر دوراً على ثمان وثلاثين وحدة، والبوابات الأربع.'],
+    ['live', 'Built', 'مبني', 'Parts and inventory, reports and analytics, administration with fourteen roles over thirty-eight modules, and the four portals.', 'القطع والمخزون، والتقارير والتحليلات، والإدارة بأربعة عشر دوراً على ثماني وثلاثين وحدة، والبوابات الأربع.'],
     ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'CRM campaigns over SMS, email and WhatsApp, and the SMS one-time code, each need their provider connected at deployment.', 'حملات إدارة العملاء عبر الرسائل والبريد وواتساب، ورمز التحقق برسالة، كلها تحتاج مزوّدها مربوطاً عند النشر.'],
     ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'The AI platform — assistant, knowledge base, agents and smart scheduling — connects to an AI API at deployment. Until it is connected the assistant says so.', 'منصة الذكاء الاصطناعي — المساعد وقاعدة المعرفة والوكلاء والجدولة الذكية — تتصل بواجهة برمجية عند النشر. وحتى تُربط يقول المساعد ذلك.'],
     ['plan', 'Preview', 'معاينة', 'Inviting a user from Users and Teams is a preview: roles and approval ceilings are set per role and are fixed.', 'دعوة مستخدم من المستخدمين والفرق معاينة: الأدوار وسقوف الاعتماد تُحدَّد لكل دور وهي ثابتة.'],
@@ -433,7 +433,7 @@ export const security = fieldHero({
   crumb: ['Security and data', 'الأمان والبيانات'], eyebrow: ['Security and data', 'الأمان والبيانات'],
   h1: ['Your workshop’s data is <span class="o">isolated, not just filtered.</span>', 'بيانات ورشتك <span class="o">معزولة، لا مُرشَّحة فقط.</span>'],
   lede: ['Isolation at the database level, fourteen roles over thirty-eight modules, an audit row for every change written in the same transaction, and a retention policy that outlives the invoice.',
-         'عزل على مستوى قاعدة البيانات، وأربعة عشر دوراً على ثمان وثلاثين وحدة، وسطر تدقيق لكل تغيير يُكتب في المعاملة نفسها، وسياسة حفظ تتجاوز عمر الفاتورة.'],
+         'عزل على مستوى قاعدة البيانات، وأربعة عشر دوراً على ثماني وثلاثين وحدة، وسطر تدقيق لكل تغيير يُكتب في المعاملة نفسها، وسياسة حفظ تتجاوز عمر الفاتورة.'],
   mock: mockAudit,
   status: ['<b>What this page is.</b> A plain description of the controls in the product, not a certification claim. Ask for anything here in writing before you sign.', '<b>ما هذه الصفحة.</b> وصف صريح للضوابط الموجودة في المنتج، لا ادعاء شهادة. اطلب أياً مما هنا كتابةً قبل التوقيع.'],
 }) + body({
@@ -446,7 +446,7 @@ export const security = fieldHero({
   shipsP: ['Where something needs configuring at deployment, the line says so.', 'وحيث يحتاج شيء إلى إعداد عند النشر، يذكر السطر ذلك.'],
   ships: [
     ['live', 'Built', 'مبني', 'Tenant isolation at the database level: a workshop’s rows are not reachable from another workshop’s session.', 'عزل كل مستأجر على مستوى قاعدة البيانات: صفوف الورشة غير قابلة للوصول من جلسة ورشة أخرى.'],
-    ['live', 'Built', 'مبني', 'Fourteen roles across thirty-eight permission modules, by module and by action, with approval ceilings fixed per role.', 'أربعة عشر دوراً عبر ثمان وثلاثين وحدة صلاحيات، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور.'],
+    ['live', 'Built', 'مبني', 'Fourteen roles across thirty-eight permission modules, by module and by action, with approval ceilings fixed per role.', 'أربعة عشر دوراً عبر ثماني وثلاثين وحدة صلاحيات، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور.'],
     ['live', 'Built', 'مبني', 'One audit row per change: actor, value before, value after and the request id, written in the same transaction as the change.', 'سطر تدقيق واحد لكل تغيير: الفاعل، والقيمة قبل، والقيمة بعد، ورقم الطلب، يُكتب في المعاملة نفسها مع التغيير.'],
     ['live', 'Built', 'مبني', 'Password policy and session control, including expiry and revoking a device.', 'سياسة كلمات المرور والتحكم في الجلسات، بما فيه الانتهاء وإلغاء جهاز.'],
     ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'The SMS one-time code, used at sign-in and for estimate approval, needs an SMS provider connected at deployment.', 'رمز التحقق برسالة نصية، المستخدم عند تسجيل الدخول ولاعتماد عروض الأسعار، يحتاج مزوّد رسائل مربوطاً عند النشر.'],
@@ -486,7 +486,7 @@ export const security = fieldHero({
   ${head2('iso-h', 'Three layers', 'ثلاث طبقات', 'Isolation, permission, and the record of what happened.', 'العزل، والصلاحية، وسجل ما حدث.', 'Each layer holds on its own. A failure in one is not a way through the next.', 'كل طبقة تصمد وحدها. والخلل في واحدة ليس منفذاً إلى التالية.')}
   <div class="iso">
     ${core('<div class="bar" aria-hidden="true"></div><span class="t">01</span><b>' + t('Isolation', 'العزل') + '</b><p>' + t('A workshop’s rows are separated at the database level, not filtered in the application. Another workshop’s session cannot reach them.', 'صفوف الورشة مفصولة على مستوى قاعدة البيانات، لا مرشَّحة في التطبيق. ولا تستطيع جلسة ورشة أخرى الوصول إليها.') + '</p>')}
-    ${core('<div class="bar" aria-hidden="true"></div><span class="t">02</span><b>' + t('Permission', 'الصلاحية') + '</b><p>' + t('Fourteen roles over thirty-eight modules, by module and by action, with approval ceilings fixed for each role rather than set per person.', 'أربعة عشر دوراً على ثمان وثلاثين وحدة، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور لا تُضبط لكل شخص.') + '</p>')}
+    ${core('<div class="bar" aria-hidden="true"></div><span class="t">02</span><b>' + t('Permission', 'الصلاحية') + '</b><p>' + t('Fourteen roles over thirty-eight modules, by module and by action, with approval ceilings fixed for each role rather than set per person.', 'أربعة عشر دوراً على ثماني وثلاثين وحدة، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور لا تُضبط لكل شخص.') + '</p>')}
     ${core('<div class="bar o" aria-hidden="true"></div><span class="t">03</span><b>' + t('The record', 'السجل') + '</b><p>' + t('One audit row per change, with actor, before, after and request id, written in the transaction that made the change.', 'سطر تدقيق واحد لكل تغيير، بالفاعل والقيمة قبل وبعد ورقم الطلب، يُكتب في المعاملة التي أحدثت التغيير.') + '</p>')}
   </div>
 </section>

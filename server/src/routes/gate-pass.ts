@@ -27,16 +27,22 @@ import { randomBytes } from 'node:crypto'
 import { and, eq, gt, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { GATE_PASS_VALIDITY_HOURS, gatePassScanBody } from '@salis/contract'
+import { GATE_PASS_VALIDITY_HOURS, gatePassScanBody, type CustomerGatePassResponse } from '@salis/contract'
+import { GATE_PASS_PAYMENT_DECISION, checkGatePassRelease } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { gatePasses } from '../db/schema'
-import { withTenant } from '../db/tenant'
-import { badRequest, conflict, notFound } from '../http/errors'
+import { systemPrincipal, withTenant } from '../db/tenant'
+import { ApiError, badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { findOne } from '../query'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { readOrgDecision } from './org-decisions'
+import { CUSTOMER, requirePersona } from './portal'
+import { jobInvoiceSettlement } from './stage-gates'
+import { onAccountStanding } from '../accounting/on-account'
+import { latestGatePass, presentCustomerPass } from '../services/customer-gate-pass'
 
 /** Crockford base32 minus the letters a shop floor misreads as numbers
  *  (`I`/`L` for `1`, `O` for `0`) — the code is read off a phone screen at a
@@ -97,6 +103,38 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
         throw conflict(
           `This job card is at the "${stage}" stage. A gate pass can be issued once the vehicle is ready for collection.`,
         )
+      }
+
+      /* Phase 6 (D-221): the car leaves once the money is in. On unless the
+       * garage switched it off to release on account. Checked before the
+       * idempotent re-read below, so a pass issued while the rule was off is
+       * not handed out again once it is back on and the card owes money. */
+      const requiresPayment = (await readOrgDecision(tx, principal.orgId, GATE_PASS_PAYMENT_DECISION)) ?? true
+      const settlement = requiresPayment ? await jobInvoiceSettlement(tx, jobCardId) : { issuedInvoices: 0, unpaidInvoices: 0 }
+      /* Finance F1-07 (D1): a corporate, insurer or fleet customer within its
+       * credit limit takes the car on account while its invoices are open.
+       * The limit is the organization's, so what is open is summed across
+       * every branch (a read-only, org-wide transaction); the caller's own
+       * transaction still decides which job card and invoices it may see. */
+      const standing =
+        requiresPayment && settlement.unpaidInvoices > 0
+          ? await withTenant(deps.db, systemPrincipal(principal.orgId, principal.userId), (ledgerTx) =>
+              onAccountStanding(tx, principal.orgId, typeof job.customerId === 'string' ? job.customerId : null, {
+                jobCardId,
+                ledgerTx,
+              }),
+            )
+          : null
+      const release = checkGatePassRelease({
+        requiresPayment,
+        ...settlement,
+        onAccountEligible: standing?.eligible ?? false,
+        creditLimitExceeded: standing?.exceeded ?? false,
+        creditLimitHalalas: standing?.creditLimitHalalas ?? null,
+        openReceivableHalalas: standing?.openReceivableHalalas ?? 0,
+      })
+      if (release) {
+        throw new ApiError('rule_violated', release.message, { field: release.field, messages: release.messages })
       }
 
       const now = new Date()
@@ -217,5 +255,26 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     reply.code(200)
     return presentRow(passesDef(), principal, scanned)
+  })
+
+  /** `GET /portal/customer/job-cards/:id/gate-pass` — the customer's own pass
+   *  (`customerGatePassResponse`), for the portal and the customer app.
+   *
+   *  No predicate here names the customer: `job_cards.r_self` decides which
+   *  cards are theirs and `gate_passes.r_self` narrows the pass to those, so a
+   *  card of somebody else's is a 404, the same as one that does not exist.
+   *  The latest pass is returned, spent or not; `pass: null` until one is
+   *  issued. Staff are refused by the persona gate — they read passes through
+   *  the `gatePasses` collection. */
+  app.get('/portal/customer/job-cards/:id/gate-pass', async (request): Promise<CustomerGatePassResponse> => {
+    const principal = principalOf(request)
+    requirePersona(principal, CUSTOMER, 'v')
+    const { id: jobCardIdParam } = request.params as { id: string }
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const job = await findOne(tx, jobsDef(), jobCardIdParam)
+      const row = await latestGatePass(tx, String(job.id))
+      return { pass: row ? presentCustomerPass(row) : null }
+    })
   })
 }

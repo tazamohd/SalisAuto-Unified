@@ -628,3 +628,110 @@ describe('the correction path still works', () => {
     expect(Number(after!.c)).toBe(Number(before.c))
   })
 })
+
+describe('a payment is canceled by a mirror entry (finance F1-07)', () => {
+  /** `POST /accounting/payments/:id/cancel` undoes the matches on the mutable
+   *  twins and posts a reversal; the payment's own posted entry keeps every
+   *  line, amount and account it had, and still refuses an UPDATE. */
+  it('cancels a Register Payment without touching its posted entry', async () => {
+    const accountant = await harness.token('accountant')
+    const created = await post(
+      '/invoices',
+      accountant,
+      { customerName: 'Immutability Payment Customer', dueDate: '2026-12-31', lines: [{ description: 'Oil', kind: 'part', qty: 1, unitPriceHalalas: 10_000 }] },
+      `inv-${id()}`,
+    )
+    expect(created.statusCode, created.body).toBe(201)
+    const invoiceId = (created.json() as { _id: string })._id
+    expect((await post(`/invoices/${invoiceId}/issue`, accountant, {})).statusCode).toBe(200)
+    const paid = await post('/accounting/payments', accountant, { paymentType: 'inbound', invoiceIds: [invoiceId], method: 'Cash' }, `pay-${id()}`)
+    expect(paid.statusCode, paid.body).toBe(201)
+    const { _id: paymentId, moveId } = paid.json() as { _id: string; moveId: string }
+
+    const snapshot = () =>
+      rows<{ id: string; account_id: string; debit_halalas: string; credit_halalas: string; deleted_at: unknown }>(
+        sql`select id, account_id, debit_halalas, credit_halalas, deleted_at from journal_lines where journal_entry_id = ${moveId} order by sort`,
+      )
+    const header = () => rows<{ status: string; state: string; version: number }>(sql`select status, state, version from journal_entries where id = ${moveId}`)
+    const linesBefore = await snapshot()
+    const headerBefore = await header()
+
+    const canceled = await post(`/accounting/payments/${paymentId}/cancel`, accountant, {}, `cancel-${id()}`)
+    expect(canceled.statusCode, canceled.body).toBe(200)
+
+    expect(await snapshot()).toEqual(linesBefore)
+    expect(await header()).toEqual(headerBefore)
+    const [reversal] = await rows<{ id: string; reversed_entry_id: string }>(
+      sql`select id, reversed_entry_id from journal_entries where source = 'account_payment_cancel' and source_id = ${paymentId}`,
+    )
+    expect(reversal!.reversed_entry_id).toBe(moveId)
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_lines set debit_halalas = 0 where journal_entry_id = ${moveId}`)))?.code).toBe('42501')
+  })
+})
+
+/* ═══════════════════════════ the twin tables are the mutable half (F1-04) ═══ */
+
+describe('the mutable twins of a posted entry and its lines (drizzle/0150)', () => {
+  /** The payment-state twin of an entry and the reconcile-state twin of one of
+   *  its lines, written on the platform plane. */
+  async function withTwins(): Promise<Entry> {
+    const posted = await entryAt('posted')
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`
+        insert into journal_entry_payment_state (org_id, journal_entry_id, amount_residual_halalas)
+        values (${org()}, ${posted.entry}, 100)`)
+      await tx.execute(sql`
+        insert into journal_line_reconcile_state (org_id, journal_line_id, amount_residual_halalas)
+        values (${org()}, ${posted.debitLine}, 100)`)
+    })
+    return posted
+  }
+
+  it('can be updated — payment state, residual, matching number — while the entry and its lines still refuse', async () => {
+    const { entry, debitLine } = await withTwins()
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`
+        update journal_entry_payment_state
+           set payment_state = 'partial', amount_residual_halalas = 40
+         where journal_entry_id = ${entry}`)
+      await tx.execute(sql`
+        update journal_line_reconcile_state
+           set amount_residual_halalas = 0, matching_number = 'A1'
+         where journal_line_id = ${debitLine}`)
+    })
+    const [payment] = await rows<{ payment_state: string; amount_residual_halalas: string }>(
+      sql`select payment_state, amount_residual_halalas from journal_entry_payment_state where journal_entry_id = ${entry}`,
+    )
+    expect(payment).toEqual({ payment_state: 'partial', amount_residual_halalas: '40' })
+    const [item] = await rows<{ amount_residual_halalas: string; matching_number: string }>(
+      sql`select amount_residual_halalas, matching_number from journal_line_reconcile_state where journal_line_id = ${debitLine}`,
+    )
+    expect(item).toEqual({ amount_residual_halalas: '0', matching_number: 'A1' })
+
+    // The frozen rows are exactly as strict as before.
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_entries set ref = 'x' where id = ${entry}`)))?.code).toBe('42501')
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_lines set debit_halalas = 1 where id = ${debitLine}`)))?.code).toBe('42501')
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_lines set partner_id = 'X' where id = ${debitLine}`)))?.code).toBe('42501')
+    expect((await refusedBy((tx) => tx.execute(sql`delete from journal_lines where id = ${debitLine}`)))?.code).toBe('42501')
+  })
+
+  it('a posted entry’s state cannot be flipped by an UPDATE', async () => {
+    const { entry } = await entryAt('posted')
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_entries set state = 'cancel' where id = ${entry}`)))?.code).toBe('42501')
+    const [row] = await rows<{ state: string }>(sql`select state from journal_entries where id = ${entry}`)
+    expect(row!.state).toBe('posted')
+  })
+
+  it('keep a payment state inside the five Odoo words', async () => {
+    const { entry } = await withTwins()
+    let code: string | undefined
+    try {
+      await withAuthPlane(harness.handle.db, async (tx) => {
+        await tx.execute(sql`update journal_entry_payment_state set payment_state = 'settled' where journal_entry_id = ${entry}`)
+      })
+    } catch (error) {
+      code = pgError(error).code
+    }
+    expect(code).toBe('23514')
+  })
+})

@@ -5,7 +5,6 @@ import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
-import { PendingScreen } from '@/screens/PendingScreen'
 import {
   composeScreens,
   entryOf,
@@ -43,6 +42,12 @@ function lazyNamed(
 ): ComponentType {
   return lazy(async () => ({ default: (await load())[name] as ComponentType }))
 }
+
+/** Lazy on purpose: `FeatureScreenRoute` already imports it dynamically, and a
+ *  second static import here pinned it into the entry chunk and defeated that. */
+const PendingScreen = lazy(() =>
+  import('@/screens/PendingScreen').then((m) => ({ default: m.PendingScreen }))
+)
 
 type BarrelModule = { SCREENS: DomainScreens }
 
@@ -98,6 +103,13 @@ const WaitingRoomBoard = lazyNamed(
   () => import('@/screens/public/WaitingRoomBoard'),
   'WaitingRoomBoard'
 )
+/** The shared vehicle-history page a buyer opens from an owner's link. Same
+ *  footing as the approval page: no shell, no role check, the token in the
+ *  query string is the only credential. */
+const SharedVehicleHistory = lazyNamed(
+  () => import('@/screens/public/SharedVehicleHistory'),
+  'SharedVehicleHistory'
+)
 
 /** Screens that render without the app shell and without a role check —
  *  the auth chain and the terminal-state pages. */
@@ -148,7 +160,7 @@ const APP_SCREENS: Record<string, ComponentType> = {
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
   Payments: lazyNamed(() => import('@/screens/finance/Payments'), 'Payments'),
   Inventory: lazyNamed(() => import('@/screens/feature/Inventory'), 'Inventory'),
-  Customers: lazyNamed(() => import('@/screens/registry/Registries'), 'Customers'),
+  Customers: lazyNamed(() => import('@/screens/registry/Customers'), 'Customers'),
   Vehicles: lazyNamed(() => import('@/screens/registry/Registries'), 'Vehicles'),
   Estimates: lazyNamed(() => import('@/screens/registry/Registries'), 'Estimates'),
   Technicians: lazyNamed(() => import('@/screens/registry/Registries'), 'Technicians'),
@@ -253,6 +265,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Welcome-Page',
   ]),
   workshop: lazyBarrel(() => import('@/screens/domains/workshop'), [
+    'Vehicle-Cost-Report',
     'JobCardDetail',
     'ApprovalInbox',
     'DeclinedJobs',
@@ -300,12 +313,17 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── CC-10 · workshop floor (routed below, in FLOOR_ROUTES) ──
     'Blocked-Work',
     'Reception-Queue',
+    'Floor-Board',
+    'BookAppointment',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
     'VehicleDetail',
     'CustomerFeedback',
     'FleetContract',
+    'FleetPlan',
+    'FleetInvoice',
+    'NewCustomer',
     'LeadDetail',
     'CRMCalendar',
     'Customers-List',
@@ -331,8 +349,15 @@ export const SCREEN_ENTRIES = composeScreens({
     'Parts-Network-Dashboard',
     'Parts-Network-My-Requests',
     'Parts-Network-Incoming-Requests',
+    // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
+    'Part-Detail',
+    'Parts-Quotes',
   ]),
-  procurement: lazyBarrel(() => import('@/screens/domains/procurement'), ['PurchaseOrder']),
+  procurement: lazyBarrel(() => import('@/screens/domains/procurement'), [
+    'PurchaseOrder',
+    // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
+    'Goods-Receipt',
+  ]),
   accounting: lazyBarrel(() => import('@/screens/domains/accounting'), [
     'InvoicePreview',
     'TaxManagement',
@@ -367,13 +392,26 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    'Odoo-Import',
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
     /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
     'Supplier-Bill-Detail',
+    // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
+    'Quotes',
+    'Quote-New',
+    'Daily-Close',
+    'Report-Export',
+    'Accounting-Dashboard',
   ]),
-  insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
+  insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
+    'Insurance-Claims',
+    // ── Workshop Flow · fleet & insurance ──
+    'Claim-Settlement',
+    'ClaimDetail',
+    'ClaimSubmit',
+  ]),
   // ── MM-01: the driver master record ──
   drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
     'Drivers-List',
@@ -406,8 +444,15 @@ export const SCREEN_ENTRIES = composeScreens({
     'Smart-Parts-Recommender',
     'Smart-Inventory-Forecasting',
   ]),
-  'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
+  'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), [
+    'CallCenter',
+    'CallCenter.Logs',
+    // ── Workshop Flow · inbox & reviews ── (routed below, in INBOX_ROUTES)
+    'Inbox',
+  ]),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [
+    // ── Workshop Flow · settings & HR ──
+    'System-Status',
     'AdvancedSettings',
     'AutomationRules',
     'Backup',
@@ -469,7 +514,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
       'Technician-Portal-Attendance', 'Technician-Portal-Guides', 'Technician-Portal-Software',
-      'Technician-Mobile', 'Technician-App-Home', 'Technician-App-Jobs',
+      'Technician-App-Home',
       'Technician-App-Clock', 'Technician-App-Lookup', 'Technician-App-Profile',
       'Purchase-Agent-Dashboard', 'Purchase-Agent-Tasks', 'Purchase-Agent-Quotations',
       'Purchase-Agent-Payments', 'Purchase-Agent-Delivery', 'Purchase-Agent-Orders',
@@ -564,6 +609,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'User-Profile',
     'Financial-Settings',
     'Role-Management',
+    // ── Workshop Flow · settings & HR ──
+    'Notification-Settings',
   ]),
   marketing: lazyBarrel(() => import('@/screens/domains/marketing'), [
     'Marketing-Hub',
@@ -628,11 +675,86 @@ const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
   { name: 'Supplier-Bill-Detail', path: '/supplier-bill-detail' },
+  /* BookAppointment.dc.html: the booking form as a page of its own. */
+  { name: 'BookAppointment', path: '/book-appointment' },
+  { name: 'Floor-Board', path: '/floor-board' },
+  /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
+   * the gate-pass routes but never given a path until now. */
+  { name: 'GatePass', path: '/gate-pass' },
+  /* Finance F1-08, screen 09: no design or feature-map entry of its own. */
+  { name: 'Odoo-Import', path: '/accounting/configuration/import-odoo' },
+  /* Finance F1-09 (H6): the Configuration tab's landing page. */
+  { name: 'Accounting-Config', path: '/accounting/configuration' },
 ] as const
+
+// ── Workshop Flow · fleet & insurance ──
+/** Staff screens with no design or feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
+const FLEET_INSURANCE_ROUTES = [
+  { name: 'Claim-Settlement', path: '/claims/settlements' },
+  /* The claim's own page (`?id=`) and the new-claim form, carved out of the
+   * drawer and modal of `/insurance-claims` (PLAN.md §2, class B′). */
+  { name: 'ClaimDetail', path: '/claims/detail' },
+  { name: 'ClaimSubmit', path: '/claims/new' },
+  /* The fleet account's two pages (FleetPlan, FleetInvoice boards), both
+   * keyed by `?id=` like `/fleet-contract`. */
+  { name: 'FleetPlan', path: '/fleet-plan' },
+  { name: 'FleetInvoice', path: '/fleet-invoice' },
+  /* The new customer & vehicle page (NewCustomer board), carved out of the
+   * customer and vehicle modals `Customers` opens (PLAN.md §2, class B′). A
+   * `crm` screen like the two fleet pages above, routed the same way. */
+  { name: 'NewCustomer', path: '/customers/new' },
+] as const
+
+// ── Workshop Flow · finance ──
+/** Finance screens with no feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen (`screens/domains/accounting.ts`) behind
+ *  `RequireAccess`. `/quotes/new` is a static segment, so it never matches as
+ *  a quote id. */
+const FINANCE_ROUTES = [
+  { name: 'Quotes', path: '/quotes' },
+  { name: 'Quote-New', path: '/quotes/new' },
+  { name: 'Daily-Close', path: '/daily-close' },
+  { name: 'Report-Export', path: '/report-export' },
+  { name: 'Accounting-Dashboard', path: '/accounting' },
+] as const
+// ── end Workshop Flow · finance ──
+
+// ── Workshop Flow · settings & HR ──
+/** Staff screens with no design or feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
+const SETTINGS_HR_ROUTES = [
+  { name: 'Notification-Settings', path: '/notification-settings' },
+  { name: 'System-Status', path: '/system-status' },
+] as const
+
+// ── Workshop Flow · inbox & reviews ──
+/** The Inbox (Inbox.dc.html): `/inbox` is the conversation list and
+ *  `/inbox/<channel>:<id>` one conversation, so on a phone the thread is a
+ *  screen of its own and the app bar's back arrow returns to the list. Both
+ *  paths are the one `Inbox` screen behind `RequireAccess`. */
+const INBOX_ROUTES = ['/inbox', '/inbox/:conversation'] as const
+// ── end Workshop Flow · inbox & reviews ──
+
+// ── Workshop Flow · parts ──
+/** The parts flow's record screens (PartDetail, PartsQuotes, GoodsReceipt
+ *  .dc.html): each opens one part, one parts request or one purchase order by
+ *  its path parameter, so none fits the flat `SCREENS` table. Each is a domain
+ *  screen behind `RequireAccess`, like FLOOR_ROUTES. */
+const PARTS_FLOW_ROUTES = [
+  { name: 'Part-Detail', path: '/parts/:id' },
+  { name: 'Parts-Quotes', path: '/parts-quotes/:requestId' },
+  { name: 'Goods-Receipt', path: '/goods-receipt/:poId' },
+] as const
+// ── end Workshop Flow · parts ──
 
 /** The one assistant surface, and the retired routes that redirect to it. */
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
+
+/** The technician's one job list, and the two retired lists that redirect to it. */
+const TECHNICIAN_JOBS_ROUTE = '/technician-portal-my-jobs'
+const RETIRED_TECHNICIAN_JOB_ROUTES = ['/technician-app-jobs', '/technician-mobile'] as const
 
 export function AppRoutes() {
   return (
@@ -748,10 +870,76 @@ export function AppRoutes() {
           )
         })}
 
+        {/* ── Workshop Flow · parts ── */}
+        {PARTS_FLOW_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · finance ── */}
+        {FINANCE_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · settings & HR ── */}
+        {SETTINGS_HR_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · fleet & insurance ── */}
+        {FLEET_INSURANCE_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · inbox & reviews ── */}
+        {INBOX_ROUTES.map((path) => {
+          const InboxScreen = SCREEN_ENTRIES.Inbox?.component
+          return (
+            <Route
+              key={path}
+              path={path}
+              element={<RequireAccess screen="Inbox">{InboxScreen ? <InboxScreen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
         {/* The waiting-room board (CC-10). Ungated for the same reason as the
             approval page: a lobby screen has no session. The display token is
             the credential, and an unknown or revoked one renders "not active". */}
         <Route path="/waiting-room" element={<WaitingRoomBoard />} />
+
+        {/* The shared vehicle-history link target (Brief 4). Ungated like the
+            two above: a buyer opening an owner's link has no session. It has
+            its own path because `/vehicle-history` is the staff timeline, and
+            sending a buyer there would only ever show them the login screen. */}
+        <Route path="/shared-vehicle-history" element={<SharedVehicleHistory />} />
 
         {/* Routes the design references but SCREEN_MAP doesn't list. */}
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />
@@ -761,6 +949,11 @@ export function AppRoutes() {
             surface. Their old URLs still land somewhere real. */}
         {RETIRED_AI_ROUTES.map((path) => (
           <Route key={path} path={path} element={<Navigate to={ASSISTANT_ROUTE} replace />} />
+        ))}
+        {/* Three technician job lists folded into My Jobs; old links and
+            installed-app shortcuts still land on the real one. */}
+        {RETIRED_TECHNICIAN_JOB_ROUTES.map((path) => (
+          <Route key={path} path={path} element={<Navigate to={TECHNICIAN_JOBS_ROUTE} replace />} />
         ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>

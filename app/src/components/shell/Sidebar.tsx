@@ -1,224 +1,219 @@
-import { useState } from 'react'
+import { useMemo } from 'react'
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/cn'
-import { Avatar } from '@/components/ui/Avatar'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
-import { useBiLabel } from '@/components/ui/BiLabel'
-import { useCollection } from '@/data/useCollection'
+import { activeDemoAccount } from '@/data/demo-accounts'
+import { designNavFor, type DesignNavGroup, type DesignNavItem } from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { BrandWordmark } from './BrandLogo'
 
-/** Role-filtered, grouped, collapsible sidebar, drawn as the Workshop Flow
- *  canvas draws `Sidebar.dc.html`.
- *
- *  Navy in **both** themes: the canvas ships one sidebar artboard, not a light
- *  and a dark one, so the surface and its ink come from `--salis-navy` and the
- *  `--on-navy-*` trio rather than from `--surface-sidebar`, which follows the
- *  theme and is no longer read here.
- *
- *  Groups a role can't see are gone, not disabled — the user chose "hide it
- *  entirely" during design review. Every group starts expanded.
- *
- *  Three places this deliberately departs from the artboard, because the
- *  artboard is one role's mock-up and the component has to serve every role,
- *  with only the data the app can actually back:
- *
- *  - **The three groups and twenty items are not hard-coded.** They come from
- *    `useSession().nav`, which is already filtered by role, grant and feature
- *    flag. Hard-coding the canvas's list would show a technician the finance
- *    and HR sections, which is the one thing the design review ruled out.
- *  - **The count badges are not drawn.** The artboard pins 27 on Job cards and
- *    6 on Approvals; `NavItem` carries no count, and there is no count source
- *    to read one from. Inventing the numbers is what `check-no-fake` exists to
- *    stop, so the badge is left out until a real count exists to put in it.
- *  - **The branch switcher is a badge**, for the reason `BranchBadge` gives.
- *
- *  The language toggle and logout are kept though the artboard omits them —
- *  an artboard that cannot sign out is a drawing, not a shell. */
-export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { t, rtl } = usePreferences()
-  const { nav } = useSession()
-  const [collapsed, setCollapsed] = useState<readonly string[]>([])
-  const navName = useBiLabel('Main navigation')
+/** The design nav, filtered to what this session may open. */
+export function useDesignNav(): DesignNavGroup[] {
+  const { canScreen, featureOff } = useSession()
+  return useMemo(() => designNavFor(canScreen, featureOff), [canScreen, featureOff])
+}
 
-  const toggleGroup = (label: string) =>
-    setCollapsed((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]
-    )
+/** Focus ring on navy: 3px blue-bright, 2px offset (MASTER §7). */
+const FOCUS_ON_NAVY =
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
+
+/** Secondary text on navy. `muted` is tuned for white and raised surfaces and
+ *  drops under 4.5:1 on navy, so the sidebar's sub-lines are white at 70%. */
+const SUB_ON_NAVY = 'text-white/70'
+
+/** Navy sidebar, 264px (Sidebar.dc.html, MASTER §5).
+ *
+ *  Wordmark, branch, three groups of 48px links with the Arabic name over the
+ *  English, and the signed-in user at the foot. Links a role cannot open are
+ *  absent rather than disabled — the design-review decision `navFor` already
+ *  encoded, applied here through `designNavFor`. Navy in both themes. */
+export function Sidebar({
+  onNavigate,
+  inDrawer = false,
+}: {
+  onNavigate?: () => void
+  /** In the mobile drawer the header bar has no theme control, so the
+   *  footer row carries it. */
+  inDrawer?: boolean
+}) {
+  const { t } = usePreferences()
+  const groups = useDesignNav()
 
   return (
     <aside
       data-shell-nav="sidebar"
-      className="flex h-full w-sidebar flex-shrink-0 flex-col gap-6 bg-salis-navy px-4 py-6 text-on-navy"
+      className="flex h-full w-sidebar flex-shrink-0 flex-col bg-sidebar font-ui text-white"
     >
-      <Wordmark onNavigate={onNavigate} />
-      <BranchBadge />
-
-      <nav aria-label={navName.both} className="flex flex-1 flex-col gap-6 overflow-y-auto">
-        {nav.map((group) => {
-          const open = !collapsed.includes(group.label)
-          return (
-            <div key={group.label} className="flex flex-col gap-1">
-              <button
-                type="button"
-                onClick={() => toggleGroup(group.label)}
-                aria-expanded={open}
-                className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-3 pb-1.5 text-start text-xs font-semibold text-on-navy-muted transition-colors duration-200 hover:text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <GroupHeading label={group.label} />
-                <Icon
-                  name={open ? 'ChevronDown' : rtl ? 'ChevronLeft' : 'ChevronRight'}
-                  size={14}
-                  className="flex-shrink-0"
-                />
-              </button>
-              {open ? (
-                <div className="flex flex-col gap-1">
-                  {group.items.map((item) => (
-                    <NavLink
-                      key={item.label}
-                      to={item.route ?? '#'}
-                      onClick={onNavigate}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex min-h-12 items-center gap-3 rounded-md px-3 py-1.5 no-underline',
-                          'transition-colors duration-200',
-                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright',
-                          isActive
-                            ? 'bg-salis-blue text-on-navy'
-                            : 'text-on-navy-idle hover:bg-navy-raised hover:text-on-navy'
-                        )
-                      }
-                    >
-                      <Icon name={group.icon} size={20} className="flex-shrink-0" />
-                      <ItemLabel label={item.label} />
-                    </NavLink>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          )
-        })}
+      <nav aria-label={t('Main navigation')} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-6">
+        <Wordmark onNavigate={onNavigate} />
+        <BranchSwitcher onNavigate={onNavigate} />
+        {groups.map((group) => (
+          <div key={group.key} className="flex flex-col gap-1">
+            <Bilingual
+              inline
+              en={group.en}
+              ar={group.ar}
+              className="px-3 pb-1.5 text-xs font-semibold text-white/70"
+              subClassName="font-semibold text-white/70"
+            />
+            {group.items.map((item) => (
+              <SidebarLink key={item.key} item={item} onNavigate={onNavigate} />
+            ))}
+          </div>
+        ))}
       </nav>
-
-      <div className="flex flex-col gap-1">
-        <LanguageToggle />
-        {/* Logout routes through the confirmation screen — the prototypes
-            linked straight to Login and orphaned LogoutConfirmation. */}
-        <NavLink
-          to="/logout-confirmation"
-          onClick={onNavigate}
-          className="flex min-h-11 items-center gap-3 rounded-md px-3 py-1.5 text-sm font-semibold text-on-navy-idle no-underline transition-colors duration-200 hover:bg-navy-raised hover:text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-        >
-          <Icon name="LogOut" size={20} className="flex-shrink-0" />
-          <span>{t('Logout')}</span>
-        </NavLink>
-      </div>
-
-      <UserFooter />
+      <SidebarFooter onNavigate={onNavigate} withThemeToggle={inDrawer} />
     </aside>
   )
 }
 
-/** The wordmark, set the way the artboard sets it: Montserrat, "AUTO" in the
- *  bright blue, and the Arabic reading of the name beneath it. Pinned LTR —
- *  "SALIS AUTO" is a name, not prose, and reverses in an RTL paragraph. */
 function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <NavLink
-      to="/"
+      to="/dashboard"
       onClick={onNavigate}
-      className="flex flex-col gap-0.5 px-2 text-on-navy no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+      className={cn('flex rounded-md px-2 text-white no-underline', FOCUS_ON_NAVY)}
     >
-      <span dir="ltr" className="font-display text-[22px] font-bold tracking-[.04em]">
-        SALIS <span className="text-salis-bright">AUTO</span>
-      </span>
-      <span lang="ar" className="text-[13px] text-on-navy-muted">
-        سلس أوتو
-      </span>
+      <BrandWordmark arabic />
     </NavLink>
   )
 }
 
-/** Which branch this session is scoped to.
+/** The branch the session works in.
  *
- *  The artboard draws this as a switcher with a chevron. There is no
- *  branch-switch action on the session — `SessionUser.branchId` is set by the
- *  server and nothing in the app changes it — so it is drawn as the badge it
- *  actually is. A chevron on a control that cannot open anything is a worse
- *  lie than a missing chevron. Renders nothing at all when the branch cannot
- *  be resolved, rather than a placeholder row. */
-function BranchBadge() {
-  const { user } = useSession()
-  const { rtl } = usePreferences()
-  const { data: branches } = useCollection('branches', undefined, {
-    enabled: Boolean(user?.branchId),
-  })
-  const branch = branches?.find((b) => b._id === user?.branchId)
-  if (!branch) return null
-
-  const primary = rtl ? branch.nameAr : branch.name
-  const secondary = rtl ? branch.name : branch.nameAr
-  return (
-    <div className="flex min-h-[52px] flex-col justify-center gap-0.5 rounded-md border border-navy-line bg-navy-raised px-3 py-2">
-      <span className="text-sm font-semibold text-on-navy">{primary}</span>
-      <span aria-hidden="true" lang={rtl ? 'en' : 'ar'} className="text-xs text-on-navy-muted">
-        {branch.city} · {secondary}
+ *  The session carries a `branchId` but no branch name, and there is no
+ *  branch switch on the API yet, so this cannot pretend to switch. It names
+ *  the organisation where the demo account recorded one, and opens the
+ *  Branches screen for a role that may see it; for any other role it is a
+ *  label, not a control that goes nowhere. */
+function BranchSwitcher({ onNavigate }: { onNavigate?: () => void }) {
+  const { canScreen, live } = useSession()
+  const organisation = live ? undefined : activeDemoAccount()?.organizationName?.trim() || undefined
+  const body = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
+        {organisation ? (
+          <>
+            <span className="truncate text-sm font-semibold">{organisation}</span>
+            <Bilingual inline en="Branches" ar="الفروع" className="truncate text-xs" subClassName={SUB_ON_NAVY} />
+          </>
+        ) : (
+          <Bilingual en="Branches" ar="الفروع" subClassName={SUB_ON_NAVY} />
+        )}
       </span>
-    </div>
+      <Icon name="ChevronDown" size={16} />
+    </>
+  )
+  const frame = 'flex min-h-[52px] items-center gap-3 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-start text-white'
+  if (!canScreen('Branches')) return <div className={frame}>{body}</div>
+  return (
+    <NavLink
+      to="/branches"
+      onClick={onNavigate}
+      className={cn(frame, 'no-underline transition-colors duration-200 hover:bg-sidebar-hover motion-reduce:transition-none', FOCUS_ON_NAVY)}
+    >
+      {body}
+    </NavLink>
   )
 }
 
-/** Who is signed in, at the foot of the rail as the artboard puts it. */
-function UserFooter() {
-  const { userName, roleLabel } = useSession()
+function SidebarLink({ item, onNavigate }: { item: DesignNavItem; onNavigate?: () => void }) {
   return (
-    <div className="flex items-center gap-3 border-t border-navy-line pt-3">
-      <Avatar name={userName} size={40} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-semibold text-on-navy">{userName}</span>
-        <span className="truncate text-xs text-on-navy-muted">{roleLabel}</span>
+    <NavLink
+      to={item.route}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        cn(
+          'flex min-h-12 items-center gap-3 rounded-md px-3 py-1.5 no-underline',
+          'transition-colors duration-200 motion-reduce:transition-none',
+          FOCUS_ON_NAVY,
+          isActive ? 'bg-salis-blue text-white' : 'text-white/85 hover:bg-sidebar-hover hover:text-white'
+        )
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <Icon name={item.icon} size={20} className="flex-shrink-0" />
+          <Bilingual
+            en={item.en}
+            ar={item.ar}
+            className="flex-1"
+            subClassName={isActive ? 'text-white/85' : 'text-white/70'}
+          />
+          {item.count ? <CountBadge useCount={item.count} /> : null}
+        </>
+      )}
+    </NavLink>
+  )
+}
+
+/** Rendered as its own component so `useCount` is a hook with a stable call
+ *  site, whatever the role filter did to the list around it. */
+function CountBadge({ useCount }: { useCount: () => number | undefined }) {
+  const count = useCount()
+  if (!count) return null
+  return (
+    <span
+      dir="ltr"
+      className="inline-flex h-[22px] min-w-6 flex-shrink-0 items-center justify-center rounded-full bg-salis-orange px-1.5 font-mono text-xs font-semibold text-on-orange"
+    >
+      {count}
+    </span>
+  )
+}
+
+function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: () => void; withThemeToggle: boolean }) {
+  const { t, rtl, toggleLanguage, theme, toggleTheme } = usePreferences()
+  const { userName, roleMeta } = useSession()
+  const row = cn(
+    'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-2 text-[13px] font-semibold text-white/85 no-underline',
+    'transition-colors duration-200 hover:bg-sidebar-hover hover:text-white motion-reduce:transition-none',
+    FOCUS_ON_NAVY
+  )
+  return (
+    <div className="flex flex-col gap-2 border-t border-white/15 p-3">
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={toggleLanguage} lang={rtl ? 'en' : 'ar'} className={cn(row, 'cursor-pointer border-none bg-transparent')}>
+          <Icon name="Globe" size={16} />
+          <span>{rtl ? 'English' : 'عربي'}</span>
+        </button>
+        {withThemeToggle ? (
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={t('Toggle theme')}
+            className={cn(row, 'flex-none cursor-pointer border-none bg-transparent px-3')}
+          >
+            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
+          </button>
+        ) : null}
+        {/* Logout routes through the confirmation screen — the prototypes
+            linked straight to Login and orphaned LogoutConfirmation. */}
+        <NavLink to="/logout-confirmation" onClick={onNavigate} className={row}>
+          <Icon name="LogOut" size={16} />
+          <span>{t('Logout')}</span>
+        </NavLink>
+      </div>
+      <div className="flex items-center gap-3 px-1 py-1">
+        <span
+          aria-hidden
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-sm font-semibold text-white"
+        >
+          {initials(userName)}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-semibold">{userName}</span>
+          <Bilingual inline en={roleMeta.label} ar={roleMeta.ar} className="truncate text-xs text-white/70" subClassName="text-white/70" />
+        </span>
       </div>
     </div>
   )
 }
 
-/** A nav item's label in both languages.
- *
- *  `BiLabel` cannot be used here: its sub-label is `text-muted`, a grey picked
- *  to sit on a light card, and on the navy rail it falls to about 2:1. These
- *  spans carry the same structure — session language leading, the other
- *  beneath it, `aria-hidden` so a reader does not voice every item twice —
- *  with the rail's own ink. */
-function ItemLabel({ label }: { label: string }) {
-  const { primary, secondary, otherLang } = useBiLabel(label)
-  return (
-    <span className="flex min-w-0 flex-1 flex-col leading-tight">
-      <span className="truncate text-sm font-semibold">{primary}</span>
-      <span aria-hidden="true" lang={otherLang} className="truncate text-[11px] opacity-80">
-        {secondary}
-      </span>
-    </span>
-  )
-}
-
-/** A group heading, in both languages on one line — the artboard sets these as
- *  "التشغيل · Operations". */
-function GroupHeading({ label }: { label: string }) {
-  const { both } = useBiLabel(label)
-  return <span className="flex-1 truncate">{both}</span>
-}
-
-function LanguageToggle() {
-  const { rtl, toggleLanguage } = usePreferences()
-  return (
-    <button
-      type="button"
-      onClick={toggleLanguage}
-      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-none bg-transparent px-3 py-1.5 text-sm font-semibold text-on-navy-idle transition-colors duration-200 hover:bg-navy-raised hover:text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-    >
-      <Icon name="Globe" size={20} className="flex-shrink-0" />
-      <span>{rtl ? 'English' : 'عربي'}</span>
-    </button>
-  )
+/** First letters of the first two words: «خالد العمري» → «خع». */
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?'
 }

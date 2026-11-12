@@ -123,7 +123,7 @@ describe('QualityControl', () => {
     const { QualityControl } = await import('@/screens/workshop-ops/QualityControl')
     const first = renderWithProviders(<QualityControl />, { role: 'qc' })
     await screen.findByText('Recent Checks')
-    expect(first.container.querySelector('tbody .animate-pulse')).not.toBeNull()
+    expect(first.container.querySelector('tbody .animate-skeleton')).not.toBeNull()
     expect(screen.queryByText('No quality checks recorded yet')).not.toBeInTheDocument()
     first.unmount()
 

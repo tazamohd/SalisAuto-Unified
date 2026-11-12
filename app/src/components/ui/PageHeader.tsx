@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Icon } from '@/components/ui/Icon'
-import { Breadcrumbs, type BreadcrumbItem } from '@/components/ui/Breadcrumbs'
-import { usePreferences } from '@/providers/PreferencesProvider'
 import { cn } from '@/lib/cn'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { BreadcrumbNav, type Crumb } from './BreadcrumbNav'
+import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs'
+import { Icon } from './Icon'
 
 export interface PageHeaderMeta {
   icon?: string
@@ -13,40 +14,81 @@ export interface PageHeaderMeta {
 }
 
 export interface PageHeaderProps {
-  icon?: string
+  /** Page title. Translated here; already-translated text passes through. */
   title: string
+  /** The English line under an Arabic title (master §3: every Arabic heading
+   *  carries its English). Raw English, not a key. Not repeated in an English
+   *  session, where it would echo the title. */
+  titleEn?: string
+  /** Context after the English line: «27 open, 142 this month». A string is
+   *  translated; a node is rendered as given. */
   subtitle?: ReactNode
-  /** Legacy boolean retained for existing screens; new code uses `variant`. */
-  compact?: boolean
-  variant?: 'default' | 'compact' | 'quiet'
-  eyebrow?: string
-  actions?: ReactNode
+  /** Trail above the title. The last crumb is the current page. */
+  breadcrumb?: readonly Crumb[]
+  /** The route trail from `useBreadcrumbs` (group › screen), shown from `sm`
+   *  up. Used by the stage frames; `breadcrumb` is the plain label trail. */
   breadcrumbs?: readonly BreadcrumbItem[]
+  /** A phone-only link back to the parent list. */
   back?: { to: string; label: string }
+  /** Small eyebrow line above the title. */
+  eyebrow?: string
+  /** The page's one orange action (master §1.3). A single slot by design: a
+   *  second primary has nowhere to go. */
+  primaryAction?: ReactNode
+  /** Secondary/ghost actions, rendered before the primary. */
+  secondaryActions?: ReactNode
+  /** Free-form actions slot, rendered after the secondary and primary slots.
+   *  Kept for screens that compose their own action row. */
+  actions?: ReactNode
+  /** Labelled facts under the subtitle (job card, plate, status). */
   meta?: readonly PageHeaderMeta[]
-  /** Toolbar content, rendered below the title/action row. */
+  /** The meta slot at the header's end — the dual-calendar date pill, a live
+   *  badge. */
   children?: ReactNode
+  /** Toolbar content, rendered below the title/action row. */
+  toolbar?: ReactNode
+  /** Phone-size title (24/32) at every width, for headers inside a panel. */
+  compact?: boolean
+  /** `compact` as a name, and `quiet` for a header that is only a title. */
+  variant?: 'default' | 'compact' | 'quiet'
+  /** Legacy: the gradient icon tile is gone (master §13: no gradients, no
+   *  shadows). Still accepted so the existing call sites compile; it
+   *  renders nothing. */
+  icon?: string
+  className?: string
 }
 
+/** The page header from the Workshop Flow screens: breadcrumb, then an h1 in
+ *  Montserrat 34/40/700 (24/32 on a phone) with its English sub-line in 15px
+ *  muted, and the meta slot and actions at the end, wrapping under the title
+ *  when there is no room. */
 export function PageHeader({
-  icon,
   title,
+  titleEn,
   subtitle,
-  compact = false,
-  variant = 'default',
-  eyebrow,
-  actions,
+  breadcrumb,
   breadcrumbs,
   back,
+  eyebrow,
+  primaryAction,
+  secondaryActions,
+  actions,
   meta,
   children,
+  toolbar,
+  compact,
+  variant = 'default',
+  className,
 }: PageHeaderProps) {
   const { t, rtl } = usePreferences()
-  const isCompact = compact || variant === 'compact'
-  const quiet = variant === 'quiet'
+  const english = rtl && titleEn ? titleEn : undefined
+  const context = typeof subtitle === 'string' ? t(subtitle) : subtitle
+  const small = compact || variant === 'compact' || variant === 'quiet'
+  const hasEnd = Boolean(children || secondaryActions || primaryAction || actions)
 
   return (
-    <header data-testid="page-header" className="flex min-w-0 flex-col gap-4">
+    <header data-testid="page-header" className={cn('flex min-w-0 flex-col gap-4', className)}>
+      {breadcrumb?.length ? <BreadcrumbNav items={breadcrumb} /> : null}
       {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} className="hidden sm:block" /> : null}
       {back ? (
         <Link
@@ -57,47 +99,33 @@ export function PageHeader({
           {t(back.label)}
         </Link>
       ) : null}
-      <div className="flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
-        {icon && !quiet ? (
-          <div className="relative flex-shrink-0" aria-hidden>
-            <div
-              className={cn(
-                'absolute inset-0 bg-salis-blue opacity-30',
-                isCompact ? 'rounded-xl blur-lg' : 'rounded-2xl blur-xl',
-              )}
-            />
-            <div
-              className={cn(
-                'relative flex bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]',
-                isCompact ? 'rounded-xl' : 'rounded-2xl',
-              )}
-            >
-              <Icon name={icon} size={isCompact ? 20 : 28} />
-            </div>
-          </div>
-        ) : null}
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
           {eyebrow ? (
-            <p className="mb-1 font-action text-[11px] font-semibold uppercase tracking-[.08em] text-salis-blue">
+            <p className="m-0 font-action text-[11px] font-semibold uppercase tracking-[.08em] text-salis-blue">
               {t(eyebrow)}
             </p>
           ) : null}
           <h1
             data-testid="page-header-title"
             className={cn(
-              'font-display font-black text-heading',
-              isCompact || quiet ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[30px]',
+              'm-0 font-display font-bold text-heading',
+              small
+                ? 'text-2xl leading-8'
+                : 'text-2xl leading-8 desktop:text-[34px] desktop:leading-[40px]',
             )}
           >
             {t(title)}
           </h1>
-          {subtitle ? (
-            <div className={cn('mt-0.5 text-muted', isCompact ? 'text-sm' : 'text-[13px]')}>
-              {typeof subtitle === 'string' ? t(subtitle) : subtitle}
-            </div>
+          {english || context ? (
+            <p className="m-0 text-[15px] leading-6 text-muted">
+              {english ? <span lang="en">{english}</span> : null}
+              {english && context ? ' · ' : null}
+              {context}
+            </p>
           ) : null}
           {meta?.length ? (
-            <dl className="m-0 mt-3 flex flex-wrap gap-x-5 gap-y-2">
+            <dl className="m-0 mt-2 flex flex-wrap gap-x-5 gap-y-2">
               {meta.map((item, index) => (
                 <div key={`${item.label}-${index}`} className="flex items-center gap-1.5 text-xs">
                   {item.icon ? <Icon name={item.icon} size={13} className="text-muted" /> : null}
@@ -110,13 +138,16 @@ export function PageHeader({
             </dl>
           ) : null}
         </div>
-        {actions ? (
-          <div data-testid="page-header-actions" className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+        {hasEnd ? (
+          <div data-testid="page-header-actions" className="flex flex-wrap items-center gap-2">
+            {children}
+            {secondaryActions}
+            {primaryAction}
             {actions}
           </div>
         ) : null}
       </div>
-      {children}
+      {toolbar}
     </header>
   )
 }

@@ -13,7 +13,7 @@ describe('EstimateDetail', () => {
     expect(await screen.findByRole('heading', { name: 'EST-0231' })).toBeInTheDocument()
     expect(screen.getAllByText(/Ahmed Al-Rashid/).length).toBeGreaterThan(0)
     // The total is the server figure, formatted not computed.
-    expect(screen.getAllByText(/SAR\s*1,250/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/1,250(\.\d\d)?\s*SAR/).length).toBeGreaterThan(0)
   })
 
   it('offers approval to a role with estimates:a and the ceiling', async () => {

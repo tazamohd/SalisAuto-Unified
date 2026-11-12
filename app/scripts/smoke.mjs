@@ -140,24 +140,24 @@ const EXPECTED_TEXT = {
   '/account-locked': "AccountLocked",
   '/advanced-settings': "AdvancedSettings",
   '/aianalytics': "AIAnalytics",
-  '/aiassistant': "AIAssistant",
-  '/appointment-calendar': "AppointmentCalendar",
+  '/aiassistant': "This screen needs the live API",
+  '/appointment-calendar': "Calendar",
   '/approval-inbox': "ApprovalInbox",
   '/audit-log': "AuditLog",
   '/automation-rules': "AutomationRules",
   '/backup': "Backup",
   '/bank-reconciliation': "BankReconciliation",
   '/branches': "Branches",
-  '/call-center': "CallCenter",
+  '/call-center': "Agent Console",
   '/call-center/logs': "CallCenter · Logs",
   '/cookie-policy': "CookiePolicy",
   '/crmcalendar': "CRMCalendar",
   '/customer-app/appointments': "CustomerApp · Appointments",
   '/customer-app/insurance': "CustomerApp · Insurance",
   '/customer-app/loans': "CustomerApp · Loans",
-  '/customer-approval': "CustomerApproval",
+  '/customer-approval': "What we found",
   '/customer-detail': "CustomerDetail",
-  '/customer-feedback': "CustomerFeedback",
+  '/customer-feedback': "Service Feedback",
   '/customer-portal': "CustomerPortal",
   '/customer-portal/booking': "CustomerPortal · Booking",
   '/custom-reports': "CustomReports",
@@ -195,7 +195,6 @@ const EXPECTED_TEXT = {
   '/support-chat': "SupportChat",
   '/task-inbox': "TaskInbox",
   '/technician-management': "TechnicianManagement",
-  '/technician-mobile': "TechnicianMobile",
   '/technician-portal': "TechnicianPortal",
   '/technician-schedule': "TechnicianSchedule",
   '/video-consultations': "VideoConsultations",
@@ -224,7 +223,7 @@ const EXPECTED_TEXT = {
   '/workshop-tasks': "WorkshopTasks",
   '/ai-assistant': "AI Assistant",
   '/ai-analytics': "AI Analytics",
-  '/ai-automation': "AI Automation",
+  '/ai-automation': "Automation Rules",
   '/ai-scheduling': "AI Scheduling",
   '/air-quality-monitoring': "Air Quality Monitoring",
   '/analytics': "Analytics",
@@ -268,7 +267,7 @@ const EXPECTED_TEXT = {
   '/customer-analytics': "Customer Analytics",
   '/customer-communication': "Customer Communication",
   '/customer-database': "Customer Database",
-  '/customer-feedback': "Customer Feedback",
+  '/customer-feedback': "Service Feedback",
   '/customer-lifetime-value': "Customer Lifetime Value",
   '/customer-loyalty': "Customer Loyalty",
   '/customer-portal/orders': "Customer Portal · Orders",
@@ -1302,7 +1301,7 @@ const EXPECTED_TEXT = {
   '/native/android': "Native · Android",
   '/native/i-os': "Native · iOS",
   '/notification-center': "NotificationCenter",
-  '/obddiagnostics': "OBDDiagnostics",
+  '/obddiagnostics': "OBD-II Live Diagnostics",
   '/oemintegrations': "OEMIntegrations",
   '/organizations': "Organizations",
   '/organization-selection': "OrganizationSelection",
@@ -1349,7 +1348,7 @@ const EXPECTED_TEXT = {
   '/social-login': "SocialLogin",
   '/ssologin': "SSOLogin",
   '/supplier-portal/orders': "SupplierPortal · Orders",
-  '/system-integrations': "SystemIntegrations",
+  '/system-integrations': "Integration Center",
   '/technician-kb': "TechnicianKB",
   '/technician-portal/job-detail': "TechnicianPortal · JobDetail",
   '/templates': "Templates",
@@ -1422,7 +1421,6 @@ const EXPECTED_TEXT = {
   '/technician-leaderboards': "Technician Leaderboards",
   '/technician-performance': "Technician Performance",
   '/technician-app-home': "Technician App Home",
-  '/technician-app-jobs': "Technician App Jobs",
   '/technician-app-clock': "Technician App Clock",
   '/technician-app-lookup': "Technician App Lookup",
   '/technician-app-profile': "Technician App Profile",
@@ -1522,6 +1520,24 @@ const EXPECTED_TEXT = {
   '/brand-identity': "Brand Identity",
   '/privacy-requests': "Privacy Requests",
   '/client-portal-privacy-requests': "Client Portal Privacy Requests",
+  '/blocked-work': "Blocked-Work",
+  '/reception-queue': "Reception-Queue",
+  '/book-appointment': "BookAppointment",
+  '/floor-board': "Floor-Board",
+  '/claims/settlements': "Claim-Settlement",
+  '/claims/detail': "ClaimDetail",
+  '/claims/new': "ClaimSubmit",
+  '/fleet-plan': "FleetPlan",
+  '/fleet-invoice': "FleetInvoice",
+  '/customers/new': "NewCustomer",
+  '/quotes/new': "Quote-New",
+  '/daily-close': "Daily-Close",
+  '/report-export': "Report-Export",
+  '/accounting': "Accounting-Dashboard",
+  '/accounting/configuration/import-odoo': "Odoo-Import",
+  '/notification-settings': "Notification-Settings",
+  '/system-status': "System-Status",
+  '/accounting/configuration': "Accounting-Config",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1529,6 +1545,25 @@ const EXPECTED_TEXT = {
 // registry uses PascalCase component names (e.g., "CustomerDetail") but the
 // actual screens render human-readable headings (e.g., "Customers").
 Object.assign(EXPECTED_TEXT, {
+  // Routed staff screens the registry now lists: each renders its own
+  // heading, not the registry name the generated entry above asserts.
+  '/blocked-work': 'Blocked Work',
+  '/reception-queue': "Today's arrivals",
+  '/book-appointment': 'Book an appointment',
+  '/floor-board': 'Floor Board',
+  '/claims/settlements': 'Insurer settlements',
+  '/claims/detail': 'Insurance claim',
+  '/claims/new': 'New claim',
+  '/fleet-plan': 'Bulk maintenance',
+  '/fleet-invoice': 'Monthly statement',
+  '/customers/new': 'New customer',
+  '/quotes/new': 'Quick quote',
+  '/daily-close': 'Branch cash box',
+  '/report-export': 'Export reports',
+  '/accounting': 'Accounting dashboard',
+  '/odoo-import': 'from Odoo',
+  '/notification-settings': 'Notification settings',
+  '/system-status': 'System status',
   // CC-01: both screens render their own heading, so the generated
   // screen-name assertion above has to be shadowed here like the rest.
   '/technician-portal-job-timer': 'Job Timer',
@@ -1833,7 +1868,9 @@ const recordExternalFailure = (url, error) => {
      * assertion: a route that is genuinely broken is still blank after the
      * reload and still fails here. */
     await isRendered().catch(async () => {
-      await page.reload({ waitUntil: 'domcontentloaded' })
+      /* A reload that the page itself aborts (a client-side redirect landing
+       * at the same instant) is not a blank route: re-check instead of dying. */
+      await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {})
       await isRendered().catch(() => problems.push('page rendered blank'))
     })
 
@@ -1878,7 +1915,7 @@ const recordExternalFailure = (url, error) => {
       const main = document.querySelector('main')
       return {
         route: location.pathname,
-        aside: document.querySelectorAll('aside').length,
+        aside: document.querySelectorAll('[data-shell-nav="sidebar"]').length,
         main: document.querySelectorAll('main').length,
         nav: document.querySelectorAll('nav').length,
         mainWidth: Math.round(main ? main.getBoundingClientRect().width : 0),
@@ -1930,6 +1967,8 @@ const recordExternalFailure = (url, error) => {
       problems.push('PLACEHOLDER flag disagrees with the capability status')
     }
 
+    /* Expected text must be on the page itself: the Workshop Flow sidebar no
+     * longer lists every screen, so a route's own heading is what proves it. */
     const expected = EXPECTED_TEXT[entry.route]
     if (expected && !rendered.pending && !rendered.text.includes(expected)) {
       // Feature-map screens render the same generic content for every route —
@@ -2019,16 +2058,18 @@ const recordExternalFailure = (url, error) => {
 
 // A technician must not see Accounting; an owner must.
 {
+  /* The Workshop Flow sidebar has three groups and no ACCOUNTING heading; the
+   * role-gated item every owner sees and no technician does is Invoices. */
   for (const [role, group, shouldSee] of [
-    ['technician', 'ACCOUNTING', false],
-    ['owner', 'ACCOUNTING', true],
+    ['technician', 'INVOICES', false],
+    ['owner', 'INVOICES', true],
   ]) {
     const context = await newContext(browser)
     await context.addInitScript((r) => window.localStorage.setItem('salis-role', r), role)
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle' })
-    const nav = await page.locator('aside').innerText()
+    const nav = await page.locator('[data-shell-nav="sidebar"]').innerText()
     const sees = nav.toUpperCase().includes(group)
     if (sees !== shouldSee) {
       failures.push({
@@ -2073,12 +2114,12 @@ const recordExternalFailure = (url, error) => {
   const page = await context.newPage()
   await page.goto(BASE + '/invoice-create', { waitUntil: 'networkidle' })
   const before = await page.locator('body').innerText()
-  if (!before.includes('SAR 2,116.00')) {
-    failures.push({ route: 'invoice totals', problems: ['initial total was not SAR 2,116.00'] })
+  if (!before.includes('2,116.00 SAR')) {
+    failures.push({ route: 'invoice totals', problems: ['initial total was not 2,116.00 SAR'] })
   } else {
     await page.getByRole('button', { name: /Remove/ }).first().click()
     const after = await page.locator('body').innerText()
-    if (after.includes('SAR 2,116.00')) {
+    if (after.includes('2,116.00 SAR')) {
       failures.push({ route: 'invoice totals', problems: ['total did not change after removing a line'] })
     } else {
       console.log('  ok  invoice total recomputes when a line is removed')
@@ -2176,7 +2217,7 @@ const recordExternalFailure = (url, error) => {
   const revenueRow = ledger.split('\n').findIndex((l) => l.includes('Revenue'))
   await page.goto(BASE + '/financial-reports', { waitUntil: 'networkidle' })
   const report = await page.locator('body').innerText()
-  if (revenueRow < 0 || !/SAR [\d,]+\.\d\d/.test(report)) {
+  if (revenueRow < 0 || !/[\d,]+\.\d\d SAR/.test(report)) {
     failures.push({ route: 'report totals', problems: ['no formatted SAR figure on the report'] })
   } else {
     console.log('  ok  financial report renders ledger-derived SAR totals')
@@ -2193,7 +2234,7 @@ const recordExternalFailure = (url, error) => {
   await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/executive-reports', { waitUntil: 'networkidle' })
-  const ownerSees = /SAR [\d,]+\.\d\d/.test(await page.locator('body').innerText())
+  const ownerSees = /[\d,]+\.\d\d SAR/.test(await page.locator('body').innerText())
   await context.close()
 
   const ctx2 = await newContext(browser)
@@ -2224,8 +2265,8 @@ const recordExternalFailure = (url, error) => {
   await page.goto(BASE + '/opportunities', { waitUntil: 'networkidle' })
   const nums = (await page.locator('body').innerText())
     .split('\n')
-    .filter((l) => /SAR [\d,]+\.\d\d/.test(l))
-    .map((l) => Number((l.match(/SAR ([\d,]+\.\d\d)/) || [])[1]?.replace(/,/g, '')))
+    .filter((l) => /[\d,]+\.\d\d SAR/.test(l))
+    .map((l) => Number((l.match(/([\d,]+\.\d\d) SAR/) || [])[1]?.replace(/,/g, '')))
     .filter((n) => Number.isFinite(n))
   const gross = Math.max(...nums)
   if (!(nums.length > 1 && gross > 0)) {
@@ -2245,7 +2286,7 @@ const recordExternalFailure = (url, error) => {
   const page = await context.newPage()
   await page.goto(BASE + '/customer-app/home', { waitUntil: 'networkidle' })
   const problems = []
-  if (await page.locator('aside').count()) problems.push('operational sidebar rendered')
+  if (await page.locator('[data-shell-nav="sidebar"]').count()) problems.push('operational sidebar rendered')
   const tabs = await page.getByRole('navigation').count()
   if (!tabs) problems.push('bottom tab bar missing')
   const width = await page.evaluate(() => {
@@ -2283,6 +2324,43 @@ const recordExternalFailure = (url, error) => {
   await context.close()
 }
 
+// The shared vehicle-history link (Brief 4) must open with no session, on a
+// phone. It is not a registry capability — like /estimate-approval and
+// /waiting-room it is routed outside the gate by hand — so the generated pass
+// above never visits it. A session gate here would send a buyer to /login, and
+// that is the failure this check exists to catch. Whatever the build's API
+// setting, the page must land on itself and render one of its own states.
+{
+  const context = await newContext(browser, { viewport: { width: 390, height: 844 } })
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(BASE + '/shared-vehicle-history?token=smoke-0123456789abcdef', { waitUntil: 'networkidle' })
+  const problems = []
+  const landed = new URL(page.url()).pathname
+  if (landed !== '/shared-vehicle-history') problems.push(`landed on ${landed} — a buyer with no session must stay on the page`)
+  const states = [
+    'Shared vehicle history is not available here',
+    'This history link is not available',
+    'Could not reach the server',
+    'Could not load the vehicle history',
+    'Too many requests',
+    'Vehicle service history',
+  ]
+  const text = await page.locator('body').innerText()
+  if (!states.some((state) => text.includes(state))) problems.push('none of the page’s own states rendered')
+  if (text.includes('Sign In')) problems.push('rendered the sign-in screen')
+  const overflows = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+  )
+  if (overflows) problems.push('page scrolls horizontally at 390px')
+  problems.push(...errors.map((message) => `page error: ${message}`))
+  if (problems.length) failures.push({ route: 'public:/shared-vehicle-history', problems })
+  else console.log('  ok  shared vehicle history opens with no session at 390px')
+  await context.close()
+}
+
 // Tablet sweep — covers BLK-008. The plan says 768 / 820 / 834 / 1024 in both
 // orientations; portrait is the strict one (taller viewport, narrower), landscape
 // just checks that nothing breaks when you flip. We probe a representative
@@ -2312,7 +2390,7 @@ for (const t of TABLET_TARGETS) {
   const problems = []
   const metrics = await page.evaluate(() => {
     const main = document.querySelector('main')
-    const aside = document.querySelector('aside')
+    const aside = document.querySelector('[data-shell-nav="sidebar"]')
     return {
       asideWidth: aside ? Math.round(aside.getBoundingClientRect().width) : 0,
       docScroll: document.documentElement.scrollWidth,

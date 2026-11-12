@@ -47,7 +47,8 @@ function addStock(part: {
 }
 
 async function rowFor(name: string): Promise<HTMLElement> {
-  const cell = await screen.findByText(name)
+  /* Scoped to the table: the success toast repeats the zone name for 5 s. */
+  const cell = await within(await screen.findByRole('table')).findByText(name)
   const row = cell.closest('tr')
   if (!row) throw new Error(`expected a table row for ${name}`)
   return row

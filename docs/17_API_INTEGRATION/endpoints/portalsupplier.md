@@ -10,19 +10,14 @@
 
 # API — portalsupplier
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 4 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 1 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/portal/suppliers` | portalsupplier:v | token | `suppliers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/portal/suppliers/:id` | portalsupplier:v | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/portal/suppliers/:id/history` | portalsupplier:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/portal/suppliers/export` | portalsupplier:x | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/portal/supplier/overview` | portalsupplier:v | token | — | — | 2 | `server/src/routes/portal.ts` |
 
 ## Query contract for generated collection routes
 
-| Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
-| --- | --- | --- | --- | --- | --- | --- |
-| vendorSupplierPortal | `/portal/suppliers` | `code`, `name`, `nameAr`, `contactName` | `code`, `name`, `status`, `createdAt` | `status` | createdAt asc | read-only |
+_No generated collection routes in this domain._
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

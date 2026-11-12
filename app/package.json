@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-production-delivery.mjs && tsc -b && vite build && node scripts/build-sw.mjs",
+    "build": "node scripts/check-production-delivery.mjs && node scripts/check-api-config.mjs && tsc -b && vite build && node scripts/build-sw.mjs",
     "check-production-delivery": "node scripts/check-production-delivery.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -21,8 +21,9 @@
     "evidence:journeys": "node scripts/journey-evidence.mjs",
     "gen:headers": "node scripts/gen-headers.mjs",
     "check-headers": "node scripts/gen-headers.mjs --check",
+    "check-api-config": "node scripts/check-api-config.mjs",
     "check-permissions": "node scripts/check-permissions-policy.mjs",
-    "gates": "npm run registry && npm run expand-assertions && npm run check-no-fake && npm run check-tokens && npm run check-ux && npm run check-i18n && npm run check-a11y && npm run check-headers && npm run check-permissions && npm run check-icons && npm run check-native && npm run check-store",
+    "gates": "npm run registry && npm run expand-assertions && npm run check-no-fake && npm run check-tokens && npm run check-ux && npm run check-i18n && npm run check-a11y && npm run check-headers && npm run check-permissions && npm run check-icons && npm run check-native && npm run check-store && npm run check-design-coverage",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -43,6 +44,7 @@
     "cap:ios": "cap open ios",
     "store:screenshots": "playwright test -c playwright.store.config.ts",
     "check-store": "node scripts/check-store-metadata.mjs",
+    "check-design-coverage": "node scripts/check-design-coverage.mjs",
     "check-ux": "node scripts/check-ux-ratchet.mjs"
   },
   "dependencies": {

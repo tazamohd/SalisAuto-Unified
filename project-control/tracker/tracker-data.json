@@ -21,7 +21,7 @@
           "route": "/appointments",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -30,7 +30,7 @@
           "route": "/approval-inbox",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -202,6 +202,186 @@
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Blocked-Work",
+          "route": "/blocked-work",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Reception-Queue",
+          "route": "/reception-queue",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "BookAppointment",
+          "route": "/book-appointment",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Floor-Board",
+          "route": "/floor-board",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "GatePass",
+          "route": "/gate-pass",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Odoo-Import",
+          "route": "/accounting/configuration/import-odoo",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Accounting-Config",
+          "route": "/accounting/configuration",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Claim-Settlement",
+          "route": "/claims/settlements",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "ClaimDetail",
+          "route": "/claims/detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "ClaimSubmit",
+          "route": "/claims/new",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "FleetPlan",
+          "route": "/fleet-plan",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "FleetInvoice",
+          "route": "/fleet-invoice",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "NewCustomer",
+          "route": "/customers/new",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Quotes",
+          "route": "/quotes",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Quote-New",
+          "route": "/quotes/new",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Daily-Close",
+          "route": "/daily-close",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Report-Export",
+          "route": "/report-export",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Accounting-Dashboard",
+          "route": "/accounting",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Notification-Settings",
+          "route": "/notification-settings",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "System-Status",
+          "route": "/system-status",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -1468,6 +1648,33 @@
         {
           "name": "TechnicianPortal · JobDetail",
           "route": "/technician-portal/job-detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "EstimateApproval",
+          "route": "/estimate-approval",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "WaitingRoomBoard",
+          "route": "/waiting-room",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "SharedVehicleHistory",
+          "route": "/shared-vehicle-history",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -3001,26 +3208,8 @@
           "category": "PRODUCT"
         },
         {
-          "name": "Technician Mobile",
-          "route": "/technician-mobile",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
           "name": "Technician App Home",
           "route": "/technician-app-home",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Technician App Jobs",
-          "route": "/technician-app-jobs",
           "status": "kit",
           "mobile": "responsive",
           "mobileDone": false,
@@ -4084,8 +4273,8 @@
     }
   ],
   "totals": {
-    "total": 441,
-    "built": 441,
+    "total": 462,
+    "built": 462,
     "designedMobile": 114
   }
 }

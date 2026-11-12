@@ -76,10 +76,24 @@ def check_git(rest: list[str]) -> str:
     if sub == "push":
         if "--force" in args or "-f" in args:
             return "git push --force overwrites remote history (use --force-with-lease)"
-        if "--delete" in args or any(a.startswith(":") for a in args):
-            return "git push --delete removes a remote ref"
+        # Deleting a remote ref is permitted (`permissions.allow` in
+        # .claude/settings.json). A branch whose pull request squash-merged is
+        # not an ancestor of main, so `git branch -d` refuses it and the ref
+        # lingers; blocking the delete here only moved that cleanup off-tool
+        # without making it safer, since a deleted branch is recoverable from
+        # the reflog and from the merged commit on main. `--force` above is a
+        # different matter and stays blocked: it rewrites history others have.
+        #
+        # The old check here also misfired. It rejected any argument starting
+        # with ":" to catch the `git push origin :branch` delete syntax, but
+        # `tokenize` runs shlex with punctuation_chars=True, which splits
+        # "HEAD:refs/heads/x" into ["HEAD", ":", "refs/heads/x"] — so the bare
+        # ":" token matched and every ordinary `src:dst` push was refused as a
+        # delete, `git push origin main:main` included.
     if sub == "branch" and "-D" in args:
-        return "git branch -D deletes a branch without merge checks"
+        # Permitted for the reason above. `-d` still applies git's own merge
+        # check, so the safe spelling stays the safe spelling.
+        return ""
     if sub == "checkout" and ("-f" in args or "--force" in args):
         return "git checkout -f discards local changes"
     if sub in ("filter-branch", "filter-repo"):

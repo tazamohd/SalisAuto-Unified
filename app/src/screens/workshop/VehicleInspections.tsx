@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { useQuery } from '@tanstack/react-query'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
@@ -8,8 +9,11 @@ import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { Pagination } from '@/components/ui/Pagination'
+import { MAX_PAGE_SIZE, useCollection, usePagedCollection, type Query, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
+import { isLive } from '@/data/repository'
+import { getInspectionFindingsSummary } from './inspection-api'
 import { FindingReviewModal, ReviewStageBadge } from './FindingReviewModal'
 
 /** Vehicle Inspections (BLK-013). Previously an honest GAP state (BLK-004
@@ -41,43 +45,107 @@ const SEVERITY_LABEL: Record<Finding['severity'], string> = {
 /* Brand permits blue and orange only (`check-tokens.mjs`) — the same ladder
  * `DeclinedJobs.tsx` and `WorkshopInspection.tsx` use for this exact
  * severity enum. */
-const SEVERITY_TONE: Record<Finding['severity'], { bg: string; fg: string }> = {
-  ok: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  monitor: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  attention: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)' },
-  urgent: { bg: 'rgba(249,115,22,.22)', fg: 'var(--salis-orange-hover)' },
-  unsafe: { bg: 'var(--warning)', fg: 'var(--warning-fg)' },
+/** Severity → the design's four status tones (MASTER §2): sound is finished
+ *  blue, monitor is in progress, and every rung of "needs repair" is
+ *  attention. The rungs are told apart by the word on the chip, never by a
+ *  third hue the palette does not have. */
+const SEVERITY_TONE: Record<Finding['severity'], StatusTone> = {
+  ok: 'done',
+  monitor: 'progress',
+  attention: 'attention',
+  urgent: 'attention',
+  unsafe: 'attention',
+}
+
+const PAGE_SIZE = 25
+
+function countQuery(filter?: Record<string, string>): Query {
+  return { page: 1, pageSize: 1, ...(filter ? { filter } : {}) }
 }
 
 export function VehicleInspections() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: findings = [], isLoading, isError, error, refetch } = useCollection('inspectionFindings')
-  const { data: jobs = [] } = useCollection('jobs')
+  const [page, setPage] = useState(1)
+  const {
+    data: paged,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = usePagedCollection(
+    'inspectionFindings',
+    { sort: 'createdAt:desc', page, pageSize: PAGE_SIZE },
+    { keepPrevious: true },
+  )
+  const findings = useMemo(() => paged?.rows ?? [], [paged])
   const [reviewing, setReviewing] = useState<Finding | null>(null)
+
+  /* Label exactly the jobs the visible page refers to. A read of `jobs` is
+   * itself paged (25, oldest first), so a finding on a newer job would
+   * otherwise be labelled with the card's internal id. */
+  const jobIds = useMemo(() => [...new Set(findings.map((f) => f.jobCardId).filter(Boolean))], [findings])
+  const { data: jobs = [] } = useCollection(
+    'jobs',
+    { filter: { id: jobIds.join(',') }, pageSize: MAX_PAGE_SIZE },
+    { enabled: jobIds.length > 0, keepPrevious: true },
+  )
 
   const vehicleByJobId = useMemo(() => {
     const map = new Map<string, string>()
     for (const j of jobs as readonly JobRow[]) {
-      const id = j._id ?? j.id
-      if (id) map.set(id, j.veh)
+      if (j._id) map.set(j._id, j.veh)
+      if (j.id) map.set(j.id, j.veh)
     }
     return map
   }, [jobs])
 
-  const failCount = useMemo(() => findings.filter((f) => f.severity !== 'ok').length, [findings])
-  const unsafeCount = useMemo(() => findings.filter((f) => f.severity === 'unsafe').length, [findings])
-  const awaitingCount = useMemo(
-    () => findings.filter((f) => f.reviewStatus === 'check_requested' || f.reviewStatus === 'supervisor_approved').length,
-    [findings],
-  )
-  const vehicleCount = useMemo(
-    () => new Set(findings.map((f) => f.jobCardId).filter(Boolean)).size,
-    [findings],
-  )
+  /* The tiles count the whole log, not the page on screen. A paged read caps
+   * its `total` at `COUNT_CEILING` and flags it as a lower bound, so two of
+   * them subtracted can say "0 failed" on a log with thousands: 5,100 ok of
+   * 5,200 reads as 5,000 − 5,000. Live, the counts come from the server's own
+   * aggregates; the fixture build has no server and no such ceiling, so the
+   * paged envelope is exact there. */
+  const pagedTotal = usePagedCollection('inspectionFindings', countQuery(), { enabled: !isLive }).data?.page.total ?? 0
+  const pagedOk =
+    usePagedCollection('inspectionFindings', countQuery({ severity: 'ok' }), { enabled: !isLive }).data?.page.total ?? 0
+  const pagedUnsafe =
+    usePagedCollection('inspectionFindings', countQuery({ severity: 'unsafe' }), { enabled: !isLive }).data?.page
+      .total ?? 0
+  const pagedRequested =
+    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'check_requested' }), { enabled: !isLive }).data
+      ?.page.total ?? 0
+  const pagedApproved =
+    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'supervisor_approved' }), { enabled: !isLive })
+      .data?.page.total ?? 0
+
+  /* Vehicles inspected is a DISTINCT count over the whole log, which a row
+   * count cannot give. Live, the server answers it; the fixture build has no
+   * server, so it reads every fixture finding (the fixture sends all rows when
+   * no `pageSize` is asked) and counts the distinct vehicles of their jobs. */
+  const summary = useQuery({
+    queryKey: ['inspectionFindings', 'summary'],
+    queryFn: getInspectionFindingsSummary,
+    enabled: isLive,
+  })
+  const fixtureFindings = useCollection('inspectionFindings', {}, { enabled: !isLive }).data
+  const fixtureJobs = useCollection('jobs', {}, { enabled: !isLive }).data
+  const fixtureVehicleCount = useMemo(() => {
+    const vehicleOfJob = new Map<string, string>()
+    for (const j of (fixtureJobs ?? []) as readonly JobRow[]) {
+      if (j._id) vehicleOfJob.set(j._id, j.veh)
+      if (j.id) vehicleOfJob.set(j.id, j.veh)
+    }
+    return new Set((fixtureFindings ?? []).map((f) => vehicleOfJob.get(f.jobCardId) ?? f.jobCardId)).size
+  }, [fixtureFindings, fixtureJobs])
+  const vehicleCount = isLive ? (summary.data?.vehicles ?? 0) : fixtureVehicleCount
+  const total = isLive ? (summary.data?.total ?? 0) : pagedTotal
+  const failCount = isLive ? (summary.data?.failed ?? 0) : Math.max(0, pagedTotal - pagedOk)
+  const unsafeCount = isLive ? (summary.data?.unsafe ?? 0) : pagedUnsafe
+  const awaitingCount = isLive ? (summary.data?.awaitingReview ?? 0) : pagedRequested + pagedApproved
 
   const kpis = [
-    { label: t('Total Findings'), value: String(findings.length), icon: 'ClipboardCheck' },
+    { label: t('Total Findings'), value: String(total), icon: 'ClipboardCheck' },
     { label: t('Vehicles Inspected'), value: String(vehicleCount), icon: 'Car' },
     { label: t('Failed'), value: String(failCount), icon: 'AlertTriangle' },
     { label: t('Unsafe'), value: String(unsafeCount), icon: 'ShieldAlert' },
@@ -103,15 +171,16 @@ export function VehicleInspections() {
     {
       header: t('Severity'),
       cell: (f) => (
-        <Badge background={SEVERITY_TONE[f.severity].bg} color={SEVERITY_TONE[f.severity].fg}>
+        <StatusChip tone={SEVERITY_TONE[f.severity]}>
           {t(SEVERITY_LABEL[f.severity])}
-        </Badge>
+        </StatusChip>
       ),
     },
     { header: t('Review'), cell: (f) => <ReviewStageBadge stage={f.reviewStatus} /> },
   ]
 
   const table = (
+    <>
     <DataTable
       caption="Vehicle inspection findings"
       columns={columns}
@@ -125,9 +194,9 @@ export function VehicleInspections() {
           <MobileCardHeader
             title={vehicleByJobId.get(f.jobCardId) ?? f.jobCardId}
             trailing={
-              <Badge background={SEVERITY_TONE[f.severity].bg} color={SEVERITY_TONE[f.severity].fg}>
+              <StatusChip tone={SEVERITY_TONE[f.severity]}>
                 {t(SEVERITY_LABEL[f.severity])}
-              </Badge>
+              </StatusChip>
             }
           />
           <MobileCardRow label={t('Category')}>{t(f.category)}</MobileCardRow>
@@ -138,6 +207,16 @@ export function VehicleInspections() {
         </>
       )}
     />
+    {paged && paged.page.total > PAGE_SIZE ? (
+      <Pagination
+        page={page}
+        pageSize={PAGE_SIZE}
+        total={paged.page.total}
+        totalIsLowerBound={paged.page.totalIsLowerBound}
+        onPageChange={setPage}
+      />
+    ) : null}
+    </>
   )
 
   const review = reviewing ? <FindingReviewModal finding={reviewing} onClose={() => setReviewing(null)} /> : null

@@ -9,6 +9,7 @@
 import { sql } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 import postgres from 'postgres'
+import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { ROLE_META, type RoleId } from '@salis/contract'
 import { buildApp, type AppDeps } from '../src/app'
@@ -28,6 +29,16 @@ function swapDatabase(url: string, database: string): string {
   parsed.pathname = `/${database}`
   return parsed.toString()
 }
+
+/** The subject `token(role)` signs when a suite does not name one.
+ *
+ *  Exported because it is also an id a fixture may have to create a `users`
+ *  row for: a route that records *who decided* writes `principal.userId` into
+ *  a column with a tenant-scoped reference to `users` (`leave_requests`'s
+ *  approver, since 0142). In production that principal signed in and always
+ *  has a row; in a suite it exists only in the JWT unless the fixture makes
+ *  one. One definition here so the formula is not copied into the suites. */
+export const principalId = (role: RoleId): string => `01JUSER${role.toUpperCase().padEnd(18, 'X').slice(0, 18)}`
 
 export interface Harness {
   app: FastifyInstance
@@ -171,7 +182,7 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
         scope: 'platform',
       })
         .setProtectedHeader({ alg: 'HS256' })
-        .setSubject(overrides.sub ?? `01JUSER${role.toUpperCase().padEnd(18, 'X').slice(0, 18)}`)
+        .setSubject(overrides.sub ?? principalId(role))
         .setIssuer(env.JWT_ISSUER)
         .setAudience(env.JWT_AUDIENCE)
         .setIssuedAt()
@@ -189,4 +200,61 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
 export function ceilingHalalas(role: RoleId): number | null {
   const sar = ROLE_META[role].limitSar
   return sar === null ? null : sar * 100
+}
+
+/** The `users` row behind a principal a fixture mints a token for.
+ *
+ *  `harness.token()` signs a JWT for any subject — the auth plane does not
+ *  require the subject to exist as a row, which is why fixtures used to invent
+ *  a ULID for a technician's `user_id` and move on. The database does require
+ *  it: `0142_ownership_reference_integrity` added `technicians_user_fk` as a
+ *  composite, tenant-scoped reference, so a `technicians` row whose
+ *  `(org_id, user_id)` names no `users` row is refused — correctly, because
+ *  the `own` / `assigned` data scope keys off that column and a dangling value
+ *  there narrows the wrong principal. Create the principal's row with this
+ *  before the row that points at it.
+ *
+ *  The email is derived from the id, which is unique, so repeated calls cannot
+ *  collide on `users_org_email_idx` and no fixture email can end up in two
+ *  organizations. `on conflict do nothing` keeps it safe to call for a
+ *  principal a suite has already created. */
+export async function insertUser(
+  tx: Tx,
+  user: { id: string; orgId?: string; branchId?: string; role?: RoleId; name?: string },
+): Promise<string> {
+  await tx.execute(sql`
+    insert into users (id, org_id, branch_id, email, name, role)
+    values (
+      ${user.id},
+      ${user.orgId ?? SEED.orgId},
+      ${user.branchId ?? SEED.mainBranchId},
+      ${`${user.id.toLowerCase()}@fixture.test`},
+      ${user.name ?? 'Fixture Principal'},
+      ${user.role ?? 'technician'}
+    )
+    on conflict (id) do nothing
+  `)
+  return user.id
+}
+
+/** Sets org decisions for the seeded organization straight after a reset, as
+ *  the database owner, so a suite can describe the garage it tests.
+ *
+ *  Used by suites whose subject is *not* a workshop stage gate but which walk a
+ *  job card across a gated edge — QC independence, the audit trail, the reports.
+ *  Each switches off only the gate it does not set up (D-214..D-218, on when
+ *  unset), and the gates themselves are proven in `stage-gates.test.ts`. */
+export async function presetOrgDecisions(env: Env, values: Readonly<Record<string, unknown>>): Promise<void> {
+  const admin = postgres(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, { max: 1, onnotice: () => {} })
+  try {
+    for (const [key, value] of Object.entries(values)) {
+      await admin`
+        insert into org_decisions (id, org_id, key, value)
+        values (${ulid()}, ${SEED.orgId}, ${key}, ${admin.json(value as never)})
+        on conflict (org_id, key) do update set value = excluded.value
+      `
+    }
+  } finally {
+    await admin.end({ timeout: 5 })
+  }
 }

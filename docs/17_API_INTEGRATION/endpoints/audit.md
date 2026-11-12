@@ -10,7 +10,7 @@
 
 # API — audit
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12 · 2 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 2 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

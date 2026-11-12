@@ -117,7 +117,7 @@ export const estimateRow = appRow({
   id: z.string(),
   cust: z.string(),
   veh: z.string(),
-  /** `"SAR 1,250"` — formatted from `totalHalalas` at the boundary. */
+  /** `"1,250 SAR"` — formatted from `totalHalalas` at the boundary. */
   amount: z.string(),
   status: estimateStatus,
   /** The VAT breakdown (F-029). `subtotal + tax - discount = total`, all summed

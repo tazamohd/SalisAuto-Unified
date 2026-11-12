@@ -102,6 +102,7 @@ Names only. Values live in the deployment's secret store, never in a file in thi
 | `CORS_ORIGINS` | `https://salisauto.app` (plus `https://www.salisauto.app` if it serves) | No. Empty means CORS is refused, which shows up as a browser failure in smoke check S-08 |
 | `TRUST_PROXY` | The reverse proxy's addresses or CIDRs. A hop count is refused | **Yes**, on format |
 | `APPROVAL_LINK_URL_BASE` | `https://salisauto.app/estimate-approval` | No. The default is `http://localhost:5173/...`, so customers would get broken approval links |
+| `VEHICLE_HISTORY_URL_BASE` | `https://salisauto.app/shared-vehicle-history` | **Yes.** The public page `/shared-vehicle-history` on the app's domain; boot refuses the localhost default or a non-https URL in production |
 | `APP_PUBLIC_URL` | `https://salisauto.app` | No. Needed for the links in invite and reset emails |
 | `MEDIA_STORAGE_DIR`, `DOCUMENT_STORAGE_DIR` | A persistent volume, unless `STORAGE_DRIVER=s3` | No |
 | `DEPLOY_BACKUP_DIR` | A directory on a volume with room for at least two full dumps, mode `0700` | It warns when the directory is group- or world-readable |

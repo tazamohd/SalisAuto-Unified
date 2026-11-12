@@ -121,7 +121,7 @@ describe('Profile — live', () => {
     fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'a-brand-new-long-password' } })
     fireEvent.click(screen.getByText('Save Changes'))
 
-    expect(await screen.findByText('That current password is incorrect.')).toBeInTheDocument()
+    expect((await screen.findAllByText('That current password is incorrect.')).length).toBeGreaterThan(0)
     // Still signed in — a refused change is not treated as one that happened.
     expect(window.localStorage.getItem(REFRESH_KEY)).not.toBeNull()
   })

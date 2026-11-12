@@ -41,8 +41,11 @@ export interface ZodForm<TValues extends Record<string, unknown>> {
   /** A `Field` calls this on mount, so a refused submit only moves focus to a
    *  name that actually rendered one — never to a zod issue path with no
    *  matching control on screen. Returns the unregister function for the
-   *  effect's cleanup. */
-  registerField: (name: string) => () => void
+   *  effect's cleanup. `label` is the field's English label, kept so the
+   *  error summary can name the field it links to. */
+  registerField: (name: string, label?: string) => () => void
+  /** The label a rendered `Field` registered for `name`, if any. */
+  labelFor: (name: string) => string | undefined
 }
 
 /** Two values count as the same when they are the same scalar, or arrays with
@@ -100,13 +103,15 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
   // issue path that names something off-screen (a schema key with no matching
   // control, a nested/array path a form of flat fields never expected) can be
   // told apart from a real, displayed one.
-  const registeredFields = useRef<Set<string>>(new Set())
-  const registerField = useCallback((name: string) => {
-    registeredFields.current.add(name)
+  // Name → English label of every Field on screen ('' when it gave none).
+  const registeredFields = useRef<Map<string, string>>(new Map())
+  const registerField = useCallback((name: string, label = '') => {
+    registeredFields.current.set(name, label)
     return () => {
       registeredFields.current.delete(name)
     }
   }, [])
+  const labelFor = useCallback((name: string) => registeredFields.current.get(name) || undefined, [])
 
   const dirtyFields = useMemo(() => {
     const out: Record<string, boolean> = {}
@@ -221,6 +226,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
     submit,
     reset,
     registerField,
+    labelFor,
   }
 }
 

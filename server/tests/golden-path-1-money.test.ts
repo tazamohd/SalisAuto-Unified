@@ -19,7 +19,7 @@ import { and, eq } from 'drizzle-orm'
 import { createDb, type DbHandle } from '../src/db/client'
 import { customers, estimates, invoices, jobCards, payments, receipts, vehicles } from '../src/db/schema'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
-import { startHarness, SEED, type Harness } from './harness'
+import { startHarness, SEED, type Harness, presetOrgDecisions } from './harness'
 
 let harness: Harness
 let probe: DbHandle
@@ -40,6 +40,12 @@ function send(method: 'GET' | 'POST', url: string, token: string, body?: unknown
 
 beforeAll(async () => {
   harness = await startHarness()
+  /* This suite's subject is the money path, not customer approval; it walks cards from
+   * estimate to repair without a signed estimate (gate D-215, proven in
+   * stage-gates.test.ts). */
+  /* Nor is recording a QC attempt: cards leave quality check here without
+   * one (gate D-219, proven in stage-gates.test.ts). */
+  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false, 'workshop.gateQcRecorded': false })
   probe = createDb(harness.env.DATABASE_URL, 1)
 }, 120_000)
 
@@ -183,7 +189,9 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect((await send('GET', `/customers/${customerId}`, owner)).statusCode).toBe(200)
     expect((await send('GET', `/customers/${customerId}`, owner)).json()).toMatchObject({ name: customerName })
     expect((await send('GET', `/vehicles/${vehicleId}`, owner)).json()).toMatchObject({ plate })
-    expect((await send('GET', `/jobs/${jobId}`, owner)).json()).toMatchObject({ id: jobCode, stage: 'delivery' })
+    // Issuing the invoice moved the card on from delivery by itself; paid in
+    // full but with no delivery sign-off, it is not closed (D-217, D-218).
+    expect((await send('GET', `/jobs/${jobId}`, owner)).json()).toMatchObject({ id: jobCode, stage: 'invoiced' })
     expect((await send('GET', `/estimates/${estimateId}`, owner)).json()).toMatchObject({
       id: estimateCode,
       totalHalalas: 115000,
@@ -214,7 +222,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     const [dbJob] = await withTenant(probe.db, ownOrg, (tx) =>
       tx.select().from(jobCards).where(eq(jobCards.id, jobId)),
     )
-    expect(dbJob).toMatchObject({ code: jobCode, customerId, stage: 'delivery' })
+    expect(dbJob).toMatchObject({ code: jobCode, customerId, stage: 'invoiced' })
 
     const [dbEstimate] = await withTenant(probe.db, ownOrg, (tx) =>
       tx.select().from(estimates).where(eq(estimates.id, estimateId)),

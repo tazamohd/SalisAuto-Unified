@@ -1,6 +1,7 @@
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { Chip, ChipGroup } from './Chip'
 
 type TabVariant = 'underline' | 'pill'
 
@@ -80,7 +81,7 @@ export function TabList({ children, className, label }: TabListProps) {
       tabIndex={-1}
       className={cn(
         variant === 'pill'
-          ? 'flex gap-1 overflow-x-auto rounded-lg bg-surface p-1.5 shadow-sm ring-1 ring-border'
+          ? 'flex gap-2 overflow-x-auto'
           : 'flex gap-1 overflow-x-auto border-b border-border',
         className,
       )}
@@ -133,19 +134,23 @@ export function Tab({ id, children, className, disabled }: TabProps) {
       disabled={disabled}
       onClick={() => setActiveTab(id)}
       className={cn(
+        'focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-salis-blue',
         variant === 'pill'
           ? cn(
-              'flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded px-4 py-2.5',
-              'font-action text-[13px] font-semibold transition-all duration-150',
+              // The Workshop Flow status-filter pill: navy when selected, blue
+              // on dark where navy vanishes (master §2, dark conversions).
+              'inline-flex h-11 flex-shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-pill border px-4',
+              'text-sm font-semibold transition-colors duration-200',
               selected
-                ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]'
-                : 'bg-transparent text-muted hover:bg-salis-blue/[.06] hover:text-salis-blue',
+                ? 'border-salis-navy bg-salis-navy text-white dark:border-salis-blue dark:bg-salis-blue'
+                : 'border-border bg-card text-heading hover:bg-row-hover',
             )
           : cn(
-              '-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors',
+              // Underline: 44px, active in link blue over a 2px blue rule.
+              '-mb-px inline-flex h-11 flex-shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition-colors duration-200',
               selected
-                ? 'border-salis-blue text-salis-blue'
-                : 'border-transparent text-muted hover:border-border hover:text-heading',
+                ? 'border-salis-blue text-link'
+                : 'border-transparent text-muted hover:border-border-strong hover:text-heading',
             ),
         disabled && 'cursor-not-allowed opacity-50',
         className,
@@ -177,5 +182,47 @@ export function TabPanel({ id, children, className }: TabPanelProps) {
     >
       {children}
     </div>
+  )
+}
+
+export interface FilterChipOption {
+  id: string
+  /** English source string, translated here. */
+  label: string
+  /** Records behind the chip, shown after the label. */
+  count?: number
+}
+
+/** The horizontally scrolling single-choice chip row a list screen filters by
+ *  (master §10: "Filter chips scroll horizontally"). A radio group of `Chip`s
+ *  on one line that scrolls inside itself instead of wrapping, so a phone
+ *  toolbar keeps its height. */
+export function FilterChips({
+  options,
+  value,
+  onChange,
+  label,
+  className,
+}: {
+  options: readonly FilterChipOption[]
+  value: string
+  onChange: (id: string) => void
+  /** English source string naming the group, translated here. */
+  label: string
+  className?: string
+}) {
+  const { t } = usePreferences()
+  return (
+    <ChipGroup label={t(label)} className={cn('flex-nowrap overflow-x-auto pb-1', className)}>
+      {options.map((option) => (
+        <Chip
+          key={option.id}
+          label={option.count === undefined ? t(option.label) : `${t(option.label)} ${option.count}`}
+          selected={option.id === value}
+          onToggle={() => onChange(option.id)}
+          className="flex-shrink-0 whitespace-nowrap"
+        />
+      ))}
+    </ChipGroup>
   )
 }

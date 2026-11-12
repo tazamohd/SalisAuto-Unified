@@ -121,11 +121,13 @@ const EN_SKIP = new Set([
 
 /** Arabic number words. Both genders are listed: the site uses the feminine
  *  form with a feminine noun ("سبع وثلاثين وحدة") and the masculine in a
- *  nominative phrase ("سبعة وثلاثون وحدة"). */
+ *  nominative phrase ("سبعة وثلاثون وحدة"). Eight has three forms, because
+ *  the accusative one is what a feminine noun takes ("ثماني وثلاثين وحدة") —
+ *  without it the parser read that phrase as thirty. */
 const AR_UNITS = {
   'اثنان': 2, 'اثنين': 2, 'اثنتان': 2, 'اثنتين': 2, 'ثلاثة': 3, 'ثلاث': 3,
   'أربعة': 4, 'اربع': 4, 'أربع': 4, 'خمسة': 5, 'خمس': 5, 'ستة': 6, 'ست': 6,
-  'سبعة': 7, 'سبع': 7, 'ثمانية': 8, 'ثمان': 8, 'ثمانية': 8, 'تسعة': 9, 'تسع': 9,
+  'سبعة': 7, 'سبع': 7, 'ثمانية': 8, 'ثمان': 8, 'ثماني': 8, 'تسعة': 9, 'تسع': 9,
 };
 const AR_TENS = {
   'عشر': 10, 'عشرة': 10, 'عشرون': 20, 'عشرين': 20, 'ثلاثون': 30, 'ثلاثين': 30,
@@ -178,13 +180,38 @@ function arabicNumberBefore(src, index) {
   let units = null;
   let tens = null;
   for (let i = tokens.length - 1; i >= 0; i--) {
-    const word = bareArabic(tokens[i]);
+    const raw = tokens[i];
+    // The counted noun carries the article: "الوحدات السبع والثلاثين" splits
+    // into the article and the noun, and the article is not the end of the
+    // number phrase.
+    if (raw === 'ال') continue;
+    const word = bareArabic(raw);
     if (AR_UNITS[word] !== undefined) { units = AR_UNITS[word]; continue; }
     if (AR_TENS[word] !== undefined) { tens = AR_TENS[word]; continue; }
     break;
   }
   if (units === null && tens === null) return null;
   return { value: tens === null ? units : tens + units };
+}
+
+/** The number the Arabic words immediately after `index` spell, or null.
+ *
+ *  Arabic puts the number after the noun in the construct form the site uses
+ *  on the pricing page — "عبر الوحدات السبع والثلاثين" — and before it in the
+ *  ordinary form — "سبع وثلاثين وحدة". Both have to be read. */
+function arabicNumberAfter(src, index) {
+  const tokens = src.slice(index, index + 50).match(/[؀-ۿ]+/g) || [];
+  const found = [];
+  for (const raw of tokens) {
+    if (raw === 'ال') continue;
+    const word = bareArabic(raw);
+    if (AR_UNITS[word] !== undefined) { found.push(AR_UNITS[word]); continue; }
+    if (AR_TENS[word] !== undefined) { found.push(AR_TENS[word]); continue; }
+    break;
+  }
+  if (found.length === 0) return null;
+  if (found.length === 1) return { value: found[0] };
+  return { value: found[1] + found[0] };
 }
 
 /** Arabic-Indic digits, ٠١٢٣٤٥٦٧٨٩ → 0123456789. */
@@ -222,11 +249,39 @@ const isTotal = (n) => n >= 20;
 
 const registryPath = resolve(ROOT, '../../project-control/PERMISSION_REGISTRY.json');
 let MODULES = null;
+let MATRIX = null;
+let MODULE_NAMES = [];
 try {
   const registry = JSON.parse(readFileSync(registryPath, 'utf8'));
   MODULES = registry.totals.modules;
+  MATRIX = registry.matrix;
+  MODULE_NAMES = registry.modules;
 } catch (err) {
   problems.push(`cannot read ${relative(ROOT, registryPath).replace(/\\/g, '/')} - ${err.message}`);
+}
+
+/** How many modules a role can reach, from the registry's matrix. */
+function reachOf(role) {
+  if (!MATRIX) return null;
+  return MODULE_NAMES.filter((m) => (MATRIX[m]?.[role] || '') !== '').length;
+}
+
+/** The role a phrase is about, taken from the nearest role name before it. */
+const ROLE_NAMES = [
+  { key: 'superadmin', re: /super\s*admin/gi },
+  { key: 'owner', re: /\bowner\b/gi },
+  { key: 'manager', re: /\bmanager\b/gi },
+];
+function roleBefore(text, index) {
+  const window = text.slice(Math.max(0, index - 260), index);
+  let best = null;
+  for (const role of ROLE_NAMES) {
+    const hits = [...window.matchAll(role.re)];
+    if (!hits.length) continue;
+    const last = hits[hits.length - 1];
+    if (!best || last.index > best.at) best = { key: role.key, at: last.index };
+  }
+  return best ? best.key : null;
 }
 
 if (MODULES !== null) {
@@ -242,7 +297,7 @@ if (MODULES !== null) {
       }
     }
     for (const m of text.matchAll(/وحدة|وحدات/g)) {
-      const n = arabicNumberBefore(text, m.index);
+      const n = arabicNumberBefore(text, m.index) || arabicNumberAfter(text, m.index + m[0].length);
       if (!n || !isTotal(n.value)) continue;
       if (!PERMISSION_CONTEXT_AR.test(text.slice(Math.max(0, m.index - 140), m.index + 40))) continue;
       if (n.value !== MODULES) {
@@ -255,6 +310,22 @@ if (MODULES !== null) {
       if (!PERMISSION_CONTEXT_AR.test(text.slice(Math.max(0, m.index - 140), m.index + 40))) continue;
       if (n !== MODULES) {
         fail(file, `publishes ${n} permission modules in Arabic numerals; the registry says ${MODULES}`);
+      }
+    }
+    // "the owner role has access to 37 of the 38 RBAC modules" is two claims:
+    // the total, and how much of it one role can reach. The registry's matrix
+    // answers the second one, so both are checked here.
+    for (const m of text.matchAll(/(\d+)\s+of the\s+(\d+)\s+(?:RBAC\s+)?modules/gi)) {
+      const total = parseInt(m[2], 10);
+      const reached = parseInt(m[1], 10);
+      if (total !== MODULES) {
+        fail(file, `publishes ${reached} of ${total} permission modules; the registry has ${MODULES}`);
+      }
+      const role = roleBefore(text, m.index);
+      if (!role) continue;
+      const reach = reachOf(role);
+      if (reach !== null && reached !== reach) {
+        fail(file, `says the ${role} role reaches ${reached} modules; the registry's matrix gives ${reach}`);
       }
     }
   }

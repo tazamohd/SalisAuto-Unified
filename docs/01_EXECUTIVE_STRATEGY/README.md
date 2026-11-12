@@ -9,7 +9,7 @@
 
 # Executive and strategy
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 Why SALIS AUTO exists, what it is for, and what success is.
 
@@ -18,8 +18,6 @@ Why SALIS AUTO exists, what it is for, and what success is.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`EXECUTIVE_SUMMARY.md`](EXECUTIVE_SUMMARY.md) | Executive summary | authored |
-| [`SALIS_ADJACENT_SUBPROJECTS.md`](SALIS_ADJACENT_SUBPROJECTS.md) | SALIS AUTO — Adjacent Sub-Projects Register | authored |
-| [`SALIS_GOV_INSTITUTIONAL_ACCOUNTS.md`](SALIS_GOV_INSTITUTIONAL_ACCOUNTS.md) | SALIS AUTO — Government & Institutional Accounts Register | authored |
 
 ## Pre-existing material destined for this section
 

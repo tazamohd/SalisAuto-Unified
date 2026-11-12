@@ -1,26 +1,31 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { BackLink } from '@/components/ui/BackLink'
+import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { StatusBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { StageProgressBar } from '@/components/ui/StageProgressBar'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { Money } from '@/components/ui/Money'
-import { DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
+import { useModal } from '@/components/ui/Modal'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
+import { WORKSHOP_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useDelete, useEntity, useRecord, type RowOf } from '@/data/useCollection'
-import { RepositoryError } from '@/data/repository'
+import { MAX_PAGE_SIZE, useCollection, useDelete, useEntity, useRecord, type RowOf } from '@/data/useCollection'
+import { history, RepositoryError, type EntityHistory, type InspectionMediaRow } from '@/data/repository'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
-import { railIndexFor, type JobRow } from './stages'
+import { railIndexFor, railLabelFor, type JobRow } from './stages'
 
 /** A single job card: stage timeline, assigned technician, parts and costs.
  *
@@ -37,7 +42,7 @@ import { railIndexFor, type JobRow } from './stages'
  *  lines, and the totals are the ones the server computed.
  */
 export function JobDetail() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { fieldHidden, can } = useSession()
   const isMobile = useIsMobile()
   const { confirm } = useModal()
@@ -60,6 +65,29 @@ export function JobDetail() {
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
+
+  /* What used to be two constant lists — the same three file names and the
+   * same two comments on every job card — now read the card's own records:
+   * the photos and videos recorded at check-in and inspection, and the
+   * audit trail of who moved the card and why. The trail is a server
+   * computation, so a build with no API says so rather than inventing one. */
+  const jobRef = job?._id ?? job?.id ?? ''
+  const media = useCollection(
+    'inspectionMedia',
+    { filter: { jobCardId: jobRef }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(jobRef) },
+  )
+  const trail = useQuery<EntityHistory, RepositoryError>({
+    queryKey: ['job-history', jobRef],
+    queryFn: () => history!.job(jobRef),
+    enabled: Boolean(jobRef) && Boolean(history),
+    retry: false,
+  })
+
+  useMobileAppBar({
+    title: job?.id,
+    caption: job ? `${railIndexFor(job.stage) + 1} ${t('of')} 6` : undefined,
+  })
 
   if (jobs.isLoading) {
     return <Loading label="Loading job card..." />
@@ -98,28 +126,21 @@ export function JobDetail() {
     : undefined
   const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
 
-  const demoAttachments: AttachmentFile[] = [
-    { id: 'att-1', name: 'checkin_form.pdf', size: '0.8 MB', type: 'PDF' },
-    { id: 'att-2', name: 'inspection_report.pdf', size: '2.1 MB', type: 'PDF' },
-    { id: 'att-3', name: 'damage_photo.jpg', size: '3.5 MB', type: 'Image' },
-  ]
+  const evidence: AttachmentFile[] = ((media.data ?? []) as readonly InspectionMediaRow[]).map((row, index) => ({
+    id: row._id ?? `${row.url}-${index}`,
+    name: `${t(row.kind === 'video' ? 'Video' : 'Photo')} · ${t(row.stage === 'after' ? 'After' : 'Before')}`,
+    size: `${Math.max(1, Math.round(row.sizeBytes / 1024))} KB`,
+    type: row.kind === 'video' ? 'Document' : 'Image',
+  }))
 
-  const demoComments: Comment[] = [
-    {
-      id: 'cmt-1',
-      author: technician?.name ?? t('Technician'),
-      role: t('Technician'),
-      text: t('Inspection completed. Waiting for parts.'),
-      time: '10:30 AM',
-    },
-    {
-      id: 'cmt-2',
-      author: job.cust,
-      role: t('Customer'),
-      text: t('Please proceed with the repair.'),
-      time: '11:15 AM',
-    },
-  ]
+  const activity: Comment[] = (trail.data?.entries ?? []).map((entry) => ({
+    id: entry.id,
+    author: entry.actorRole ? t(entry.actorRole) : t('System'),
+    text: entry.reason
+      ? `${t(AUDIT_ACTION[entry.action] ?? entry.action)} — ${entry.reason}`
+      : t(AUDIT_ACTION[entry.action] ?? entry.action),
+    time: entry.at ? formatDate(entry.at, language, DATE_TIME) : '—',
+  }))
 
   async function deleteJob() {
     if (!job) return
@@ -146,66 +167,91 @@ export function JobDetail() {
     navigate('/job-cards')
   }
 
-  return (
-    <div className="flex max-w-[1100px] animate-fade-up motion-reduce:animate-none flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
+  const printButton = (
+    <Button
+      size={isMobile ? 'lg' : 'md'}
+      className={isMobile ? 'flex-1' : undefined}
+      onClick={() => window.open(`/job-card-print?id=${encodeURIComponent(job.id)}`, '_blank')}
+    >
+      <Icon name="Printer" size={18} />
+      {t('Print Job Card')}
+    </Button>
+  )
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className={isMobile ? 'font-display text-xl font-black text-heading' : 'font-display text-[26px] font-black text-heading'} dir="ltr">
+  return (
+    <div className="flex flex-col gap-6">
+      {isMobile ? (
+        <StageProgressBar current={railIndexFor(job.stage) + 1} className="-mx-4 -mt-4 border-b border-border bg-card" />
+      ) : (
+        <BreadcrumbNav
+          items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Job Cards', to: '/job-cards' }, { label: job.id }]}
+        />
+      )}
+
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1
+            className="m-0 text-start font-mono text-2xl font-semibold leading-8 text-heading desktop:text-[34px] desktop:leading-[40px]"
+            dir="ltr"
+          >
             {job.id}
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="m-0 text-[15px] leading-6 text-muted">
             {job.cust} · {job.veh}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>
           <Link
             to={`/job-card-detail?id=${encodeURIComponent(job.id)}`}
-            className="inline-flex h-9 items-center gap-2 rounded border border-border bg-card px-3.5 font-action text-[13px] text-heading no-underline hover:no-underline"
+            className="inline-flex h-11 items-center gap-2 rounded border border-border bg-card px-4 text-sm font-semibold text-heading no-underline transition-colors duration-200 hover:bg-row-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
           >
-            <Icon name="ClipboardList" size={15} />
+            <Icon name="ClipboardList" size={18} />
             {t('Job Card')}
           </Link>
           {can('jobcards', 'e') ? (
-            <Button variant="subtle" size="md" onClick={() => setEditing(true)}>
-              <Icon name="Pencil" size={15} />
+            <Button variant="secondary" size="md" onClick={() => setEditing(true)}>
+              <Icon name="Pencil" size={18} />
               {t('Edit')}
             </Button>
           ) : null}
           {can('jobcards', 'd') ? (
+            /* The trigger is a plain secondary: the destructive fill belongs
+               to the confirm dialog it opens (master §5). */
             <Button
+              variant="secondary"
               size="md"
-              className={DESTRUCTIVE_BUTTON}
+              className="text-orange-ink"
               onClick={() => void deleteJob()}
               disabled={remove.isPending}
             >
-              <Icon name="Trash2" size={15} />
+              <Icon name="Trash2" size={18} />
               {t(remove.isPending ? 'Saving...' : 'Delete')}
             </Button>
           ) : null}
-          <Button
-            size="md"
-            onClick={() => window.open(`/job-card-print?id=${encodeURIComponent(job.id)}`, '_blank')}
-          >
-            <Icon name="Printer" size={15} />
-            {t('Print Job Card')}
-          </Button>
+          {isMobile ? null : printButton}
         </div>
       </div>
 
+      {isMobile ? (
+        <BottomActionBar>{printButton}</BottomActionBar>
+      ) : (
+        <Card padded>
+          <WorkflowStepper current={railLabelFor(job.stage)} />
+        </Card>
+      )}
+
       <JobCardForm open={editing} onClose={() => setEditing(false)} job={job} />
 
-      <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]'}>
-        <Card className="p-6">
-          <h2 className="mb-5 text-[17px] font-bold text-heading">{t('Timeline')}</h2>
+      <div className="flex flex-wrap items-start gap-6">
+        <Card padded className="min-w-0 flex-[999_1_560px]">
+          <h2 className="m-0 mb-5 font-display text-xl font-bold leading-7 text-heading">{t('Timeline')}</h2>
           <Timeline steps={timelineFor(job.stage)} />
         </Card>
 
-        <div className="flex flex-col gap-4">
-          <Card className="p-5">
-            <h2 className="mb-3 text-[15px] font-bold text-heading">{t('Assigned Technician')}</h2>
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4" aria-label={t('Job Card')}>
+          <Card padded>
+            <h2 className="m-0 mb-3 text-base font-bold text-heading">{t('Assigned Technician')}</h2>
             {technician ? (
               <div className="flex items-center gap-2.5">
                 <Avatar name={technician.name} size={36} />
@@ -216,8 +262,8 @@ export function JobDetail() {
             )}
           </Card>
 
-          <Card className="p-5">
-            <h2 className="mb-3 text-[15px] font-bold text-heading">{t('Parts Used')}</h2>
+          <Card padded>
+            <h2 className="m-0 mb-3 text-base font-bold text-heading">{t('Parts Used')}</h2>
             {lines.isLoading ? (
               <Loading inline label="Loading parts..." />
             ) : parts.length === 0 ? (
@@ -245,7 +291,7 @@ export function JobDetail() {
           </Card>
 
           {hideCosts ? null : (
-            <Card className="flex flex-col gap-2 p-5">
+            <Card padded className="flex flex-col gap-2">
               {invoice ? (
                 <>
                   {/* Server-computed. Splitting the subtotal into labour and
@@ -255,7 +301,7 @@ export function JobDetail() {
                   <CostRow label={t('VAT (15%)')} halalas={invoice.taxHalalas} />
                   <div className="flex justify-between border-t border-border pt-2 text-base font-bold text-heading">
                     <span>{t('Total Cost')}</span>
-                    <Money sar={(invoice.totalHalalas ?? 0) / 100} className="font-bold" />
+                    <Money sar={(invoice.totalHalalas ?? 0) / 100} className="font-semibold" />
                   </div>
                 </>
               ) : (
@@ -268,18 +314,51 @@ export function JobDetail() {
             </Card>
           )}
 
-          <Comments items={demoComments} title={t('Technician Notes')} />
+          {history === null ? (
+            <Card padded>
+              <EmptyState
+                icon="MessageSquare"
+                title={t('Activity')}
+                description={t('Who moved this job card and why is read from the live API; this build has none.')}
+              />
+            </Card>
+          ) : activity.length > 0 ? (
+            <Comments items={activity} title={t('Activity')} />
+          ) : (
+            <Card padded>
+              <EmptyState icon="MessageSquare" title={t('Activity')} description={t('No recorded activity on this job card yet.')} />
+            </Card>
+          )}
 
-          <Attachments files={demoAttachments} title={t('Documents')} />
-        </div>
+          {evidence.length > 0 ? (
+            <Attachments files={evidence} title={t('Inspection evidence')} />
+          ) : (
+            <Card padded>
+              <EmptyState
+                icon="Image"
+                title={t('Inspection evidence')}
+                description={t('No photos or videos were recorded at check-in or inspection.')}
+              />
+            </Card>
+          )}
+        </aside>
       </div>
     </div>
   )
 }
 
+/** The audit verbs a job card's trail carries, as people say them. An action
+ *  not listed shows as the server names it. */
+const AUDIT_ACTION: Readonly<Record<string, string>> = {
+  create: 'Job card opened',
+  update: 'Job card edited',
+  transition: 'Stage changed',
+  assign: 'Technician assigned',
+}
+
 function CostRow({ label, halalas }: { label: string; halalas?: number }) {
   return (
-    <div className="flex justify-between text-[13px] text-muted">
+    <div className="flex justify-between text-sm text-muted">
       <span>{label}</span>
       <Money sar={(halalas ?? 0) / 100} className="text-muted" />
     </div>

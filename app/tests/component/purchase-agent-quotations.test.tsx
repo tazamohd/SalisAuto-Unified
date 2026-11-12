@@ -69,7 +69,7 @@ describe('PurchaseAgentQuotations (fixture build)', () => {
     const request = await seedRequest({ partName: 'Timing Belt Kit' })
     const requestId = (request as { id?: string; _id?: string }).id ?? (request as { _id?: string })._id
     if (!requestId) throw new Error('expected the seeded request to carry an id')
-    await seedQuotation({ memberName: 'Al-Rashid Auto Parts', requestId, unitPrice: 'SAR 210' })
+    await seedQuotation({ memberName: 'Al-Rashid Auto Parts', requestId, unitPrice: '210 SAR' })
 
     renderWithProviders(<PurchaseAgentQuotations />, { role: 'procurement' })
 
@@ -77,7 +77,7 @@ describe('PurchaseAgentQuotations (fixture build)', () => {
       expect(screen.getByText('Al-Rashid Auto Parts')).toBeInTheDocument()
     })
     expect(screen.getByText('Timing Belt Kit')).toBeInTheDocument()
-    expect(screen.getByText('SAR 210')).toBeInTheDocument()
+    expect(screen.getByText('210 SAR')).toBeInTheDocument()
   })
 
   it('filters by search term', async () => {

@@ -51,6 +51,15 @@ function pgError(error: unknown): { code?: string; constraint_name?: string; mes
   return (error ?? {}) as { code?: string; constraint_name?: string; message?: string }
 }
 
+/** A fixture write that is expected to succeed, on the same plane as the
+ *  statements under test. Used for the parents the tenant-scoped reference
+ *  keys of 0137 / 0141 require. */
+async function insert(statement: ReturnType<typeof sql>): Promise<void> {
+  await withAuthPlane(handle.db, async (tx) => {
+    await tx.execute(statement)
+  })
+}
+
 async function rejectedBy(statement: ReturnType<typeof sql>): Promise<string | null> {
   try {
     await withAuthPlane(handle.db, async (tx) => {

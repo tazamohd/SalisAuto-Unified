@@ -9,7 +9,7 @@
 
 # Release and certification
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 Release plan, readiness, known limitations, certification against evidence.
 
@@ -20,26 +20,18 @@ Release plan, readiness, known limitations, certification against evidence.
 | [`CERTIFICATION_REPORT_2026-10-01.md`](CERTIFICATION_REPORT_2026-10-01.md) | Certification report — 2026-10-01 | authored |
 | [`CERTIFICATION_REPORT_2026-10-03.md`](CERTIFICATION_REPORT_2026-10-03.md) | Certification report — 2026-10-03 (RS6) | authored |
 | [`CERTIFICATION_REPORT_2026-10-05.md`](CERTIFICATION_REPORT_2026-10-05.md) | Certification report — 2026-10-05 (Batch 12, RC4) | authored |
-| [`CUTOVER_EXECUTION_PACK.md`](CUTOVER_EXECUTION_PACK.md) | Production cutover and hyper-care execution pack | authored |
 | [`DOCUMENTATION_CERTIFICATION.md`](DOCUMENTATION_CERTIFICATION.md) | Documentation certification | generated |
 | [`evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json`](evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json) | RELEASE_GATES.pre-sprint0.json | authored |
 | [`evidence/2026-10-02/SPRINT0_BASELINE.md`](evidence/2026-10-02/SPRINT0_BASELINE.md) | Sprint 0 — RBAC Activation Baseline (2026-10-02) | authored |
 | [`evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md`](evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md) | Final validation verdict — commit 9e4945898 (2026-10-03) | authored |
 | [`evidence/2026-10-03/RELEASE_GATES.97c952142.json`](evidence/2026-10-03/RELEASE_GATES.97c952142.json) | RELEASE_GATES.97c952142.json | authored |
 | [`evidence/2026-10-03/RELEASE_GATES.9e4945898.json`](evidence/2026-10-03/RELEASE_GATES.9e4945898.json) | RELEASE_GATES.9e4945898.json | authored |
-| [`evidence/2026-10-05/LOAD_TEST.c20.json`](evidence/2026-10-05/LOAD_TEST.c20.json) | LOAD_TEST.c20.json | authored |
 | [`evidence/2026-10-05/LOAD_TEST.scaled.c1.after-0078.json`](evidence/2026-10-05/LOAD_TEST.scaled.c1.after-0078.json) | LOAD_TEST.scaled.c1.after-0078.json | authored |
 | [`evidence/2026-10-05/LOAD_TEST.scaled.c1.json`](evidence/2026-10-05/LOAD_TEST.scaled.c1.json) | LOAD_TEST.scaled.c1.json | authored |
 | [`evidence/2026-10-05/LOAD_TEST.seed-volume.c20.json`](evidence/2026-10-05/LOAD_TEST.seed-volume.c20.json) | LOAD_TEST.seed-volume.c20.json | authored |
 | [`evidence/2026-10-05/RELEASE_GATES.80d8917c3.json`](evidence/2026-10-05/RELEASE_GATES.80d8917c3.json) | RELEASE_GATES.80d8917c3.json | authored |
-| [`evidence/2026-10-27/LOAD_TEST.c1.json`](evidence/2026-10-27/LOAD_TEST.c1.json) | LOAD_TEST.c1.json | authored |
-| [`evidence/2026-10-27/LOAD_TEST.c20.flat-500ms-budget.run1.json`](evidence/2026-10-27/LOAD_TEST.c20.flat-500ms-budget.run1.json) | LOAD_TEST.c20.flat-500ms-budget.run1.json | authored |
-| [`evidence/2026-10-27/LOAD_TEST.c20.flat-500ms-budget.run2.json`](evidence/2026-10-27/LOAD_TEST.c20.flat-500ms-budget.run2.json) | LOAD_TEST.c20.flat-500ms-budget.run2.json | authored |
-| [`evidence/2026-10-27/LOAD_TEST.c20.proposed-slo.json`](evidence/2026-10-27/LOAD_TEST.c20.proposed-slo.json) | LOAD_TEST.c20.proposed-slo.json | authored |
-| [`evidence/2026-10-27/LOAD_TEST.c25.json`](evidence/2026-10-27/LOAD_TEST.c25.json) | LOAD_TEST.c25.json | authored |
 | [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) | Known limitations | generated |
 | [`NS8_ENDPOINT_TRACEABILITY_AUDIT.md`](NS8_ENDPOINT_TRACEABILITY_AUDIT.md) | NS8 Endpoint Traceability And Lifecycle Controls — Audit | authored |
-| [`PILOT_SLO_PROPOSAL.md`](PILOT_SLO_PROPOSAL.md) | Pilot SLOs — proposed for owner ratification | authored |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Production readiness | generated |
 | [`RBAC_ACTIVATION_EVIDENCE.md`](RBAC_ACTIVATION_EVIDENCE.md) | RBAC Activation — Evidence Ledger | authored |
 | [`RELEASE_GATES.md`](RELEASE_GATES.md) | Release gates | generated |

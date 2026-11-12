@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 119,
-    "guards": 25,
+    "rules": 128,
+    "guards": 27,
     "calculations": 3,
-    "constants": 16
+    "constants": 17
   },
   "rules": [
     {
@@ -143,6 +143,28 @@
       "evidence": "packages/contract/src/rules/commissions.ts"
     },
     {
+      "id": "BR-DOCUMENT-LINES-allocateLineAmounts",
+      "name": "allocateLineAmounts",
+      "domain": "document-lines",
+      "kind": "HELPER",
+      "statement": "Each line's gross amount in halalas (before the header discount), summing exactly to the subtotal `computeInvoiceTotals` reports for the same lines. `subtotalHalalas`, when given, is the figure the document stored; the last line absorbs any difference (a credit note's subtotal is the difference of two cumulative roundings over the invoice's lines, so it can sit a halala from the rounding of its own lines). For an invoice there is none.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/document-lines.ts",
+      "evidence": "packages/contract/src/rules/document-lines.ts"
+    },
+    {
+      "id": "BR-DOCUMENT-LINES-allocateProportionally",
+      "name": "allocateProportionally",
+      "domain": "document-lines",
+      "kind": "HELPER",
+      "statement": "Splits `total` over `weights` in proportion so the parts add up to `total` exactly: each part is the half-up rounding of the cumulative share minus what was given before, as `allocateLineAmounts` does, so no part can go negative however many weights there are. Used to spread a header's tax over the distinct taxes its lines name. All-zero weights put everything on the first part.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/document-lines.ts",
+      "evidence": "packages/contract/src/rules/document-lines.ts"
+    },
+    {
       "id": "BR-FLEET-canUseContract",
       "name": "canUseContract",
       "domain": "fleet",
@@ -269,24 +291,15 @@
       "evidence": "packages/contract/src/rules/inventory.ts"
     },
     {
-      "id": "BR-INVENTORY-STOCK_ACCOUNT",
-      "name": "STOCK_ACCOUNT",
-      "domain": "inventory",
-      "kind": "CONSTANT",
-      "statement": "The accounts a stock movement posts to, by the code the seeded chart uses. Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so the posting lands on accounts an organization already has rather than on ones it has to be given first. `5000` is the chart's \"Cost of Services\" and is the only cost-of-sales account the chart carries: parts consumed on a job are cost of sales, and a chart without a second cost account has one home for it.",
-      "section": "§Inventory",
-      "value": "{",
-      "enforcedIn": "packages/contract/src/rules/inventory.ts",
-      "evidence": "packages/contract/src/rules/inventory.ts"
-    },
-    {
-      "id": "BR-INVENTORY-stockMovementPosting",
-      "name": "stockMovementPosting",
+      "id": "BR-INVENTORY-shelfDraw",
+      "name": "shelfDraw",
       "domain": "inventory",
       "kind": "HELPER",
-      "statement": "What a stock movement does to the chart of accounts. A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds has to move an asset and something else by the same amount. Without this rule the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing, which is the failure this function exists to remove. Returns null when the movement posts nothing: - A transfer. The stock leaves one branch and arrives at another inside the same organization, so the organization's inventory does not change and an entry would only move value between two of its own rows. - A movement whose value is unknown. An unknown cost is not a zero cost: a zero-valued entry would leave the books looking right and the stock wrong, and the caller is told why instead.",
+      "statement": "How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137). A branch draws first on its own shelf and then on the stock not yet allocated to any branch — the stock a part created organization-wide, or held before 0137 on a part with no home branch, still has. It never draws on another branch's shelf: that stock has to be transferred first, which is the whole reason the split exists. A backorderable part may go past zero, and the shortfall lands in the unallocated remainder, never on a shelf. `branchHeld` is null when the movement names no branch at all, so only the unallocated remainder is in play.",
       "section": "§Inventory",
-      "messages": [],
+      "messages": [
+        "Only ${usable} can be taken from here; the rest is on other branches’ shelves. Transfer it here first."
+      ],
       "enforcedIn": "packages/contract/src/rules/inventory.ts",
       "evidence": "packages/contract/src/rules/inventory.ts"
     },
@@ -467,6 +480,39 @@
       "evidence": "packages/contract/src/rules/loans.ts"
     },
     {
+      "id": "BR-MATCHING-compareOpenLines",
+      "name": "compareOpenLines",
+      "domain": "matching",
+      "kind": "HELPER",
+      "statement": "The order Odoo matches open items in: oldest due date first, then the line's position, then its id so the order is total.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/matching.ts",
+      "evidence": "packages/contract/src/rules/matching.ts"
+    },
+    {
+      "id": "BR-MATCHING-paymentStateFromResiduals",
+      "name": "paymentStateFromResiduals",
+      "domain": "matching",
+      "kind": "HELPER",
+      "statement": "A document's `payment_state` from what is left open on its receivable or payable lines, in Odoo's meaning: - nothing matched yet → `not_paid` (a zero-total document owes nothing and is `paid`); - something still open → `partial`; - nothing open, but some of it was matched against a payment whose money still waits on an outstanding account (not yet on the bank statement) → `in_payment`; - nothing open otherwise → `paid`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/matching.ts",
+      "evidence": "packages/contract/src/rules/matching.ts"
+    },
+    {
+      "id": "BR-MATCHING-planMatching",
+      "name": "planMatching",
+      "domain": "matching",
+      "kind": "HELPER",
+      "statement": "Spreads `amountHalalas` over `openLines` oldest first: each line takes what it still owes until the amount runs out. Lines with nothing open are skipped. A zero amount plans nothing.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/matching.ts",
+      "evidence": "packages/contract/src/rules/matching.ts"
+    },
+    {
       "id": "BR-MONEY-applyCreditToInvoice",
       "name": "applyCreditToInvoice",
       "domain": "money",
@@ -517,7 +563,7 @@
         "A cancelled invoice cannot take a payment.",
         "A fully credited invoice cannot take a payment.",
         "An invoice must be issued before it can take a payment.",
-        "This invoice is already paid in full."
+        "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
@@ -1348,6 +1394,19 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-checkGatePassRelease",
+      "name": "checkGatePassRelease",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one.",
+      "section": "§Workshop",
+      "messages": [
+        "the limit and what is open, in halalas. */"
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkInvoiceable",
       "name": "checkInvoiceable",
       "domain": "workshop",
@@ -1356,6 +1415,19 @@
       "section": "§Workshop",
       "messages": [
         "A job must reach delivery before it can be invoiced."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-checkStageGates",
+      "name": "checkStageGates",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing.",
+      "section": "§Workshop",
+      "messages": [
+        "string): RuleFailure => ({"
       ],
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
@@ -1375,6 +1447,17 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-GATE_PASS_PAYMENT_DECISION",
+      "name": "GATE_PASS_PAYMENT_DECISION",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "The org-decision key behind the gate-pass rule (D-221). Unset reads as on.",
+      "section": "§Workshop",
+      "value": "'workshop.gatePassRequiresPayment' as const",
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-LATE_ARRIVAL_GRACE_MINUTES",
       "name": "LATE_ARRIVAL_GRACE_MINUTES",
       "domain": "workshop",
@@ -1386,6 +1469,17 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-mayCloseJobByHand",
+      "name": "mayCloseJobByHand",
+      "domain": "workshop",
+      "kind": "HELPER",
+      "statement": null,
+      "section": "§Workshop",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-overlaps",
       "name": "overlaps",
       "domain": "workshop",
@@ -1393,6 +1487,17 @@
       "statement": "An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide.",
       "section": "§Workshop",
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-STAGE_GATE_DECISIONS",
+      "name": "STAGE_GATE_DECISIONS",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "The org-decision key behind each gate, for the server's one reader.",
+      "section": "§Workshop",
+      "value": "{",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     }

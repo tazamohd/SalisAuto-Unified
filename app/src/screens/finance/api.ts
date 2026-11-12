@@ -54,6 +54,10 @@ export interface InvoiceLineInput {
   /** **Net** unit price in halalas. VAT is never sent by the client. */
   unitPriceHalalas: number
   partSku?: string
+  /** An `account_taxes` id (finance F1-06); omitted means the default sale tax. */
+  taxId?: string
+  /** An income account overriding the line kind's default (needs `accounting:v`). */
+  incomeAccountId?: string
 }
 
 export interface InvoiceCreateInput {
@@ -261,6 +265,47 @@ export async function issueInvoice(ref: string): Promise<InvoiceResult> {
   return body as InvoiceResult
 }
 
+/** Raises a draft invoice from an approved estimate
+ *  (`POST /estimates/:id/invoice`).
+ *
+ *  The server copies the estimate's lines, customer, vehicle and job card, and
+ *  refuses unless the estimate is approved, the card has reached delivery, the
+ *  estimate is not already invoiced and its lines still come to the approved
+ *  total. The client sends only what the server cannot know: the due date.
+ *  The key makes a double-click one invoice, not two. */
+export async function invoiceFromEstimate(
+  estimateRef: string,
+  input: { dueDate: string },
+  idempotencyKey: string
+): Promise<InvoiceResult & { code?: string }> {
+  requireLive('raise invoices')
+  const url = `${API_URL.replace(/\/$/, '')}/estimates/${encodeURIComponent(estimateRef)}/invoice`
+  const headers = new Headers({
+    accept: 'application/json',
+    'content-type': 'application/json',
+    'idempotency-key': idempotencyKey,
+  })
+  const token = readAccessToken()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(input),
+      credentials: 'include',
+    })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+
+  const text = await response.text()
+  const body: unknown = text ? JSON.parse(text) : null
+  if (!response.ok) throw errorFrom(body, response.status)
+  return body as InvoiceResult & { code?: string }
+}
+
 /** Records a payment against an invoice, and the receipt behind it.
  *
  *  The server holds the rules — `amount ≤ balance`, no payment on a cancelled
@@ -283,6 +328,31 @@ export async function recordPayment(
     payment: envelope.payment ?? {},
     invoice: envelope.invoice ?? null,
   }
+}
+
+/** The Register Payment wizard's body (finance F1-07, `registerPaymentBody`). */
+export interface RegisterPaymentInput {
+  paymentType: 'inbound' | 'outbound'
+  partnerId?: string
+  invoiceIds?: readonly string[]
+  method?: PaymentMethod
+  amountHalalas?: number
+  paymentDate?: string
+  memo?: string
+  reference?: string
+}
+
+/** Registers a payment in Accounting (`POST /accounting/payments`): against
+ *  the chosen invoices, or on account when none is chosen. The server picks
+ *  the journal from the method, matches the payment oldest due first and
+ *  leaves any excess open on the partner. Money moves, so the key is
+ *  required; one attempt, one key. */
+export async function registerPayment(input: RegisterPaymentInput, idempotencyKey: string): Promise<unknown> {
+  requireLive('register payments')
+  return repository.accountPayments.create(
+    asRowPatch<Parameters<typeof repository.accountPayments.create>[0]>(input),
+    { idempotencyKey }
+  )
 }
 
 /** Raises a receipt for the balance of an invoice.

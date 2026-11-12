@@ -20,7 +20,8 @@ describe('JobCardDetail — desktop', () => {
     renderWithProviders(<JobCardDetail />, { route: `/job-card-detail?id=${second.id}` })
 
     expect(await screen.findByRole('heading', { level: 1, name: second.id })).toBeInTheDocument()
-    expect(screen.getByText(second.cust)).toBeInTheDocument()
+    // Named twice by design: in the header line and in the customer panel.
+    expect(screen.getAllByText(second.cust).length).toBeGreaterThan(0)
     expect(screen.queryByRole('heading', { level: 1, name: FIRST.id })).not.toBeInTheDocument()
   })
 
@@ -39,7 +40,7 @@ describe('JobCardDetail — desktop', () => {
   it('says the job card is not invoiced instead of showing a total it never got', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
     expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
-    // The design's SAR 1,546.75 was a constant. Nothing may render it from air.
+    // The design's 1,546.75 SAR was a constant. Nothing may render it from air.
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 
@@ -78,7 +79,7 @@ describe('JobCardDetail — Arabic', () => {
 })
 
 describe('JobCardDetail — mobile at 390', () => {
-  it('replaces the desktop rail with the scrolling stage strip', async () => {
+  it('replaces the desktop rail with the six-segment stage bar', async () => {
     setViewportWidth(390)
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
@@ -86,9 +87,12 @@ describe('JobCardDetail — mobile at 390', () => {
     // The mobile composition drops the desktop's Print control and the
     // 26px header for a 17px bar — it is a different layout, not a narrower one.
     await waitFor(() => expect(screen.queryByRole('button', { name: /Print/ })).toBeNull())
-    const strip = document.querySelector('ol.overflow-x-auto')
-    expect(strip).not.toBeNull()
-    expect(strip?.querySelectorAll('li')).toHaveLength(6)
+    // The phone's rail is the six-segment progress bar under the app bar
+    // (MASTER §10), one fact — "n of 6" — instead of six labelled steps.
+    const bar = screen.getByRole('progressbar', { name: 'Job stage' })
+    expect(bar).toHaveAttribute('aria-valuemax', '6')
+    expect(bar.querySelectorAll('[data-state]')).toHaveLength(6)
+    expect(bar).toHaveAttribute('aria-valuenow', '1')
   })
 
   it('gives the customer’s phone a tel: link a thumb can use', async () => {

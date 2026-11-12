@@ -32,6 +32,8 @@ import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
+import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
+import { calendarDay } from '../src/routes/maintenance-schedules'
 import { ERASABLE_DATA_CLASSES } from '@salis/contract'
 import { eraserFor, registerDefaultErasers } from '../src/retention/registry'
 import { verifyChain } from '../src/zatca/chain'
@@ -449,7 +451,11 @@ describe('no legal deadline is invented', () => {
       select received_at, due_on, response_days_applied
         from data_subject_requests where id = ${raised.body._id}`)
     expect(row.response_days_applied).toBe(30)
-    const expected = new Date(new Date(row.received_at).getTime())
+    /* The period is added in the tenant's own time zone (`dueOnFrom`), which
+     * is the point of that code: adding it in UTC is a day out for anything
+     * received after 21:00 UTC, when Riyadh is already tomorrow. */
+    const receivedDay = calendarDay(DEFAULT_ORG_TIMEZONE, new Date(row.received_at as string))
+    const expected = new Date(`${receivedDay}T00:00:00Z`)
     expected.setUTCDate(expected.getUTCDate() + 30)
     expect(String(row.due_on).slice(0, 10)).toBe(expected.toISOString().slice(0, 10))
 

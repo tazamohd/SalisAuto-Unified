@@ -1,12 +1,16 @@
+// Design: project/workshop-flow/CallScreen.dc.html
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { KpiCard } from '@/components/ui/KpiCard'
+import { MonoId } from '@/components/ui/MonoId'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -14,6 +18,9 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { cn } from '@/lib/cn'
+import { MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { useCollection, useCreate, usePagedCollection, useUpdate } from '@/data/useCollection'
 import {
   callCenterApi,
@@ -91,6 +98,20 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '')
  * active call, wait or handle time. Those are measured by a telephony system,
  * and none is integrated — a tile for them would be a number nobody measured.
  *
+ * DESIGN. Built against CallScreen.dc.html ("Incoming call", G-17): the navy
+ * caller card leads, the call notes under it, quick actions and the desk's
+ * figures beside them. The caller card is the call the agent is on, not a
+ * ringing one: the board's ringing state, Answer / Decline / End call and the
+ * running timer need inbound telephony, which nothing in the tree provides
+ * (`docs/gov-access/telephony.md`), so they are absent rather than drawn
+ * inert. The board's "today's appointment" line is real — the linked
+ * customer's booking for today, read from `appointments` — and so is "Open
+ * profile". The board's outcome tags are the call's disposition and outcome
+ * selects, which are what `call_logs` records; the "Suggestion only" card has
+ * no source and is left out. On a phone the screen owns its chrome
+ * (`/call-center` is in `OWNS_MOBILE_CHROME`): a sub-header back to the inbox
+ * over one scroller.
+ *
  * RBAC is the matrix as it stands: only the callcenter role holds
  * `callcenter:c`/`e`. Owner and manager view and export; advisor and front desk
  * view. The form says which, rather than failing on submit. In a demo build
@@ -151,7 +172,11 @@ export function CallCenter() {
   const customerName = customer?.label ?? ''
   const vehicles = useCollection('vehicles', { filter: { customerId }, pageSize: 50 }, { enabled: canRecord && !!customerId })
   const appointments = useCollection('appointments', { q: customerName, pageSize: 20 }, { enabled: canRecord && !!customerName })
-  const jobs = useCollection('jobs', { q: customerName, pageSize: 20 }, { enabled: canRecord && !!customerName })
+  const jobs = useCollection(
+    'jobs',
+    { q: customerName, pageSize: 20, sort: 'createdAt:desc' },
+    { enabled: canRecord && !!customerName },
+  )
 
   const matchOptions = linkOptions(matches.data, (r) => text(r.name))
   const vehicleOptions = linkOptions(vehicles.data, (r) => `${text(r.make)} · ${text(r.plate)}`)
@@ -262,24 +287,22 @@ export function CallCenter() {
   const kpis = [
     {
       label: t('Open follow-ups'),
+      labelEn: 'Open follow-ups',
       value: openFollowUps.data ? String(openFollowUps.data.page.total) : dash,
       icon: 'CalendarClock',
-      bg: 'var(--tint-orange)',
-      fg: 'var(--salis-orange)',
+      tone: 'attention' as const,
     },
     {
       label: t('Due today / overdue'),
+      labelEn: 'Due today / overdue',
       value: followUps.data ? `${followUps.data.dueToday} / ${followUps.data.overdue}` : dash,
       icon: 'Clock',
-      bg: 'var(--tint-blue)',
-      fg: 'var(--salis-blue)',
     },
     {
       label: t('My logged calls'),
+      labelEn: 'My logged calls',
       value: user && myCalls.data ? String(myCalls.data.page.total) : dash,
       icon: 'PhoneCall',
-      bg: 'var(--tint-blue)',
-      fg: 'var(--salis-blue)',
     },
   ]
 
@@ -292,10 +315,10 @@ export function CallCenter() {
 
   const logForm = (
     <Card className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="PhoneCall" title={t('Log a call')} />
+      <SectionTitle icon="PhoneCall" title="Log a call" />
       {formNote ? (
-        <p className="mb-3 flex items-center gap-1.5 rounded-lg bg-tint-blue px-3 py-2 text-xs text-salis-blue">
-          <Icon name="Info" size={13} className="flex-shrink-0" />
+        <p className="mb-3 flex items-center gap-1.5 rounded-lg border border-blue-tint-border bg-blue-tint px-3 py-2 text-[13px] text-blue-ink">
+          <Icon name="Info" size={14} className="flex-shrink-0" />
           {formNote}
         </p>
       ) : null}
@@ -305,8 +328,9 @@ export function CallCenter() {
             <Button
               key={value}
               size="sm"
-              variant={direction === value ? 'primary' : 'outline'}
+              variant="secondary"
               aria-pressed={direction === value}
+              className={direction === value ? 'border-salis-blue bg-blue-tint text-blue-ink hover:bg-blue-tint' : undefined}
               onClick={() => setDirection(value)}
             >
               <Icon name={value === 'inbound' ? 'PhoneIncoming' : 'PhoneOutgoing'} size={14} />
@@ -376,9 +400,7 @@ export function CallCenter() {
           <FieldLabel>{t('Customer')}</FieldLabel>
           {customer ? (
             <div className="flex flex-wrap items-center gap-2">
-              <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                {customer.label}
-              </Badge>
+              <StatusChip tone="progress">{customer.label}</StatusChip>
               <Button size="sm" variant="ghost" onClick={() => linkCustomer(null)}>
                 {t('Unlink')}
               </Button>
@@ -490,8 +512,8 @@ export function CallCenter() {
         </div>
 
         <div>
-          <Button onClick={submit} disabled={!canRecord || create.isPending}>
-            {create.isPending ? <Loading inline label={t('Saving…')} /> : t('Log call')}
+          <Button variant="primary" onClick={submit} disabled={!canRecord} loading={create.isPending}>
+            {t('Log call')}
           </Button>
         </div>
       </fieldset>
@@ -530,7 +552,7 @@ export function CallCenter() {
     queueBody = (
       <div className="grid gap-2">
         {data.truncated ? (
-          <p className="rounded-lg bg-tint-orange px-3 py-2 text-xs text-salis-orange-ink">
+          <p className="rounded-lg border border-orange-tint-border bg-orange-tint px-3 py-2 text-xs text-orange-ink">
             {t('The oldest follow-ups are listed first and more are due than fit here. The counts above include them all.')}
           </p>
         ) : null}
@@ -553,28 +575,120 @@ export function CallCenter() {
 
   const queue = (
     <Card className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="CalendarClock" title={t('Today’s follow-ups')} />
+      <SectionTitle icon="CalendarClock" title="Today’s follow-ups" />
       {queueBody}
     </Card>
   )
 
+  /* ---- the caller panel (CallScreen.dc.html): who is on the line ----
+   * No telephony is integrated, so there is no ringing call to show. The
+   * panel is the call the agent is handling: the number they typed, the
+   * customer they confirmed, that customer's cars and latest job card, and
+   * the quick actions. Nothing here is matched without the agent's Link. */
+  const linkedVehicles = (vehicles.data ?? []).filter((row) => typeof row._id === 'string')
+  const lastJob = customer
+    ? (jobs.data ?? []).find((row) => typeof row._id === 'string' && row.cust === customer.label)
+    : undefined
+  const lastJobStage = lastJob ? text((lastJob as { stage?: unknown }).stage) || lastJob.st : ''
+
+  /* The linked customer's booking for today, if any — the board's line under
+   * the caller's number. Read from the same `appointments` lookup the link
+   * selects use; a booking for another day is not "today's". */
+  const todaysBooking = customer
+    ? (appointments.data ?? []).find(
+        (row) => typeof row._id === 'string' && text(row.scheduledDate) === today && row.cust === customer.label,
+      )
+    : undefined
+
+  const callerPanel = (
+    <section
+      aria-label={t('Incoming call')}
+      className="flex flex-col items-center gap-2.5 rounded-lg bg-salis-navy px-5 py-7 text-center text-white"
+    >
+      <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/70">
+        <Icon name="PhoneIncoming" size={14} />
+        {t('Incoming call')}
+      </span>
+      {customer ? (
+        <>
+          <span
+            aria-hidden
+            className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-[22px] font-bold text-white"
+          >
+            {initials(customer.label)}
+          </span>
+          <span className="text-xl font-bold">{customer.label}</span>
+        </>
+      ) : null}
+      {phoneQuery ? (
+        <span dir="ltr" className="font-mono text-lg font-semibold">
+          {phoneQuery}
+        </span>
+      ) : (
+        <p className="m-0 max-w-[420px] text-[13px] text-white/70">
+          {t('No telephony is integrated, so the call is the one you are on: type the number and confirm the customer.')}
+        </p>
+      )}
+      {customer ? (
+        <div className="flex w-full flex-col items-center gap-2 text-[13px] text-white/80">
+          {todaysBooking ? (
+            <span>
+              {t('Booked today')} <span dir="ltr" className="font-mono">{todaysBooking.time}</span> · {todaysBooking.veh}
+              {todaysBooking.svc ? ` · ${t(todaysBooking.svc)}` : ''}
+            </span>
+          ) : null}
+          {linkedVehicles.length > 0 ? (
+            <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">
+              {linkedVehicles.slice(0, 3).map((row) => (
+                <li key={row._id} className="flex items-center gap-2">
+                  <PlateTag plate={text(row.plate)} />
+                  <span>{text(row.make)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span>{vehicles.isLoading ? t('Loading…') : t('No vehicle')}</span>
+          )}
+          {lastJob ? (
+            <span className="flex flex-wrap items-center justify-center gap-2">
+              <span>{t('Last job card')}</span>
+              <MonoId id={lastJob.id} to={`/job-card-detail?id=${encodeURIComponent(lastJob.id)}`} />
+              {lastJobStage ? <StatusChip tone={toneOf(lastJobStage)}>{t(lastJob.st)}</StatusChip> : null}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  )
+
+  /* Quick actions as the artboard's aside card: real navigation only. */
+  const bookingLink = customer
+    ? `/book-appointment?${new URLSearchParams({ customerId: customer.id, customerName: customer.label }).toString()}`
+    : '/book-appointment'
   const quickActions = (
     <Card className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="ListChecks" title={t('Quick Actions')} />
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => navigate('/customers')}>
-          <Icon name="UserPlus" size={15} />
-          {t('New customer')}
-        </Button>
-        <Button variant="outline" onClick={() => navigate('/appointment-calendar')}>
+      <SectionTitle icon="ListChecks" title="Quick Actions" />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Button variant="secondary" onClick={() => navigate(bookingLink)}>
           <Icon name="CalendarPlus" size={15} />
           {t('Book Appointment')}
         </Button>
-        <Button variant="outline" onClick={() => navigate('/job-cards')}>
+        {customer ? (
+          <Button variant="secondary" onClick={() => navigate(`/customer-detail?id=${encodeURIComponent(customer.id)}`)}>
+            <Icon name="User" size={15} />
+            {t('Open profile')}
+          </Button>
+        ) : (
+          <Button variant="secondary" onClick={() => navigate('/customers')}>
+            <Icon name="UserPlus" size={15} />
+            {t('New customer')}
+          </Button>
+        )}
+        <Button variant="secondary" onClick={() => navigate('/job-cards')}>
           <Icon name="ClipboardPlus" size={15} />
           {t('New Job Card')}
         </Button>
-        <Button variant="outline" onClick={() => navigate('/call-center/logs')}>
+        <Button variant="ghost" onClick={() => navigate('/call-center/logs')}>
           <Icon name="List" size={15} />
           {t('View call logs')}
         </Button>
@@ -582,53 +696,118 @@ export function CallCenter() {
     </Card>
   )
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-5 motion-reduce:animate-none">
-      {/* Page header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_16px_22px_-6px_rgba(10,94,215,.25)]">
-            <Icon name="Headphones" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Agent Console')}</h1>
-            <p className="mt-0.5 max-w-[640px] text-sm text-muted">
-              {t(
-                'Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here.',
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+  /* The desk's figures — server totals, never a count of rows held. The board
+   * draws none; they are the console's own and sit in the aside. */
+  const desk = (
+    <Card className={isMobile ? 'p-4' : 'p-5'}>
+      <SectionTitle icon="Gauge" title="Your desk" />
+      <dl className="m-0 grid gap-2">
         {kpis.map((kpi) => (
-          <KpiCard key={kpi.label} {...kpi} />
+          <div key={kpi.labelEn} className="flex items-center justify-between gap-3 text-[13px]">
+            <dt className="flex items-center gap-1.5 text-muted">
+              <Icon name={kpi.icon} size={14} />
+              {kpi.label}
+            </dt>
+            <dd dir="ltr" className={cn('m-0 font-mono text-base font-semibold', kpi.tone === 'attention' ? 'text-orange-ink' : 'text-heading')}>
+              {kpi.value}
+            </dd>
+          </div>
         ))}
-      </div>
+      </dl>
+    </Card>
+  )
 
-      <div
-        className={
-          isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-5'
-        }
-      >
+  const columns = (
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+        {callerPanel}
         {logForm}
-        <div className="flex flex-col gap-5">
-          {queue}
-          {quickActions}
-        </div>
+      </div>
+      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+        {quickActions}
+        {desk}
+        {queue}
       </div>
     </div>
   )
+
+  if (isMobile) {
+    return (
+      <MobileCallFrame subtitle={customer?.label}>
+        {callerPanel}
+        {logForm}
+        {quickActions}
+        {desk}
+        {queue}
+      </MobileCallFrame>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        breadcrumb={[{ label: 'Inbox', to: '/inbox' }, { label: 'Incoming call' }]}
+        title="Call Center"
+        titleEn="Call Center"
+        subtitle="Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here."
+      />
+      {columns}
+    </div>
+  )
+}
+
+/** CallScreen.Mobile.dc.html — back to the inbox, the caller's name under the
+ *  title, one scroller. */
+function MobileCallFrame({ subtitle, children }: { subtitle?: string; children: ReactNode }) {
+  const { t } = usePreferences()
+  const openNav = useMobileNav()
+  return (
+    <>
+      <MobileSubHeader
+        backTo="/inbox"
+        title="Incoming call"
+        subtitle={subtitle}
+        action={
+          openNav ? (
+            <button
+              type="button"
+              onClick={openNav}
+              /* The phone board draws no overflow control; the tablet gate
+                 requires a visible menu button on every app-shell route at a
+                 phone width, so it is added here. */
+              aria-label={t('Open menu')}
+              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+            >
+              <Icon name="MoreHorizontal" size={20} />
+            </button>
+          ) : null
+        }
+      />
+      {/* The only scrolling region. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        {children}
+      </div>
+    </>
+  )
+}
+
+/** Up to two initials for the caller's avatar (CallScreen.dc.html). */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
 }
 
 function SectionTitle({ icon, title }: { icon: string; title: string }) {
   return (
     <div className="mb-3 flex items-center gap-2">
-      <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
-        <Icon name={icon} size={15} />
+      <span className="flex rounded-md bg-blue-tint p-1.5 text-blue-ink" aria-hidden>
+        <Icon name={icon} size={16} />
       </span>
-      <h2 className="text-sm font-bold text-heading">{title}</h2>
+      <Bilingual en={title} as="h2" inline className="m-0 font-display text-base font-bold text-heading" />
     </div>
   )
 }
@@ -696,7 +875,7 @@ function FollowUpItem({
   const overdue = row.followUpDue !== null && row.followUpDue < today
 
   return (
-    <li className="rounded-xl border border-border p-3">
+    <li className="rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span dir="ltr" translate="no" className="font-mono text-xs text-muted">
@@ -706,9 +885,7 @@ function FollowUpItem({
         </div>
         <div className="flex items-center gap-1.5">
           {overdue ? (
-            <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)" strong>
-              {t('Overdue')}
-            </Badge>
+            <StatusChip tone="attention">{t('Overdue')}</StatusChip>
           ) : null}
           <span dir="ltr" className="font-mono text-xs text-body">
             {row.followUpDue}
@@ -724,7 +901,7 @@ function FollowUpItem({
       {row.notes ? <p className="mt-1 text-xs text-body">{row.notes}</p> : null}
       {canEdit ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={onResolve} disabled={busy} aria-label={`${t('Mark resolved')}: ${row.code}`}>
+          <Button size="sm" variant="secondary" onClick={onResolve} disabled={busy} aria-label={`${t('Mark resolved')}: ${row.code}`}>
             <Icon name="CheckCircle" size={13} />
             {t('Mark resolved')}
           </Button>

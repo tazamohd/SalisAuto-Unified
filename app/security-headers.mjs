@@ -42,6 +42,19 @@
  *                        VITE_API_URL, the only variable the app itself
  *                        reads, so the policy can never name an origin the
  *                        app does not use.
+ *                        Cross-origin API origins named in
+ *                        `app/api-config.mjs` (`API_CSP_ORIGINS`) are added too;
+ *                        the build refuses a build whose `VITE_API_URL` and that
+ *                        list disagree (`scripts/check-api-config.mjs`).
+ *    connect-src         'self', plus the cross-origin API origins
+ *                        `app/api-config.mjs` names (`API_CSP_ORIGINS`).
+ *                        Empty for every same-origin deployment, which is
+ *                        the default and the recommendation. A cross-origin
+ *                        API names its exact https origin in that list and
+ *                        runs `npm run gen:headers`; the build refuses a
+ *                        build whose `VITE_API_URL` and that list disagree,
+ *                        so the policy and the bundle always name the same
+ *                        API.
  *    frame-ancestors     'none' — nothing here is ever meant to be framed, and
  *                        this is the directive that enforces it. X-Frame-Options
  *                        is kept alongside for browsers that predate CSP3.
@@ -98,6 +111,11 @@ export function connectSources(apiUrl) {
  */
 const CONFIGURED_API_URL = process.env.VITE_API_URL ?? ''
 
+import { API_CSP_ORIGINS } from './api-config.mjs'
+
+/** `'self'`, the VITE_API_URL origin, and any API_CSP_ORIGINS — de-duplicated. */
+const CONNECT_SRC = [...new Set([...connectSources(CONFIGURED_API_URL), ...API_CSP_ORIGINS])]
+
 /** @type {Record<string, string>} */
 export const SECURITY_HEADERS = {
   'Content-Security-Policy': [
@@ -125,7 +143,13 @@ export const SECURITY_HEADERS = {
     // host here in the same change.
     "img-src 'self' data: https://*.tile.openstreetmap.org",
     "font-src 'self'",
-    `connect-src ${connectSources(CONFIGURED_API_URL).join(' ')}`,
+    // 'self', the origin derived from VITE_API_URL (`connectSources`), and the
+    // cross-origin API origins `app/api-config.mjs` names (`API_CSP_ORIGINS`,
+    // empty for every same-origin deployment). `npm run gen:headers`
+    // propagates it to nginx.conf and vercel.json; the build gate
+    // (`scripts/check-api-config.mjs`) refuses a build whose `VITE_API_URL` and
+    // that list disagree.
+    `connect-src ${CONNECT_SRC.join(' ')}`,
     "manifest-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

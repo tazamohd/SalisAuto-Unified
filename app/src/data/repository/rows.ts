@@ -1,5 +1,6 @@
 import * as T from '../generated/tables'
 import type { EntityMeta } from './types'
+import type { InvoiceAccountingFacts } from './rows-accounts'
 
 /* One slice of `../repository.ts`, the module every importer uses. Row shapes
  * for the core collections. */
@@ -767,6 +768,8 @@ export interface SupplierRow extends EntityMeta {
   contactPhone: string | null
   contactEmail: string | null
   status: 'active' | 'inactive'
+  /** The supplier's partner (finance F1-05). */
+  partnerId?: string | null
 }
 
 /** A requisition, as `GET /procurement/requisitions` presents it (F-022). No
@@ -884,6 +887,8 @@ export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
   email?: string | null
   type?: 'individual' | 'fleet'
   totalSpentHalalas?: number
+  /** The customer's partner (finance F1-05). */
+  partnerId?: string | null
 }
 
 /** `costHalalas` is redacted (null) for a role the margin field rule hides it
@@ -961,7 +966,7 @@ export type InvoiceRow = WithMeta<(typeof T.INVOICES)[number]> & {
   balanceHalalas?: number
   jobCardId?: string | null
   estimateId?: string | null
-}
+} & InvoiceAccountingFacts
 
 /** The VAT breakdown and approval chain `GET /estimates` serves beside the
  *  design's `amount` string (F-029, F-020). */

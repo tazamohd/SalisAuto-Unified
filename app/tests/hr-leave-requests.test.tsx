@@ -86,20 +86,22 @@ describe('the live leave list', () => {
 describe('the decision, gated on hr:a', () => {
   it('approves a submitted request', async () => {
     renderScreen(LeaveRequests, { role: 'hr' })
-    fireEvent.click(screen.getByRole('button', { name: 'Review' }))
+    // The board's decision sits on the card: one tap, no sheet.
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
-    await waitFor(() => expect(approve).toHaveBeenCalledWith('01LV0001', undefined))
+    await waitFor(() => expect(approve).toHaveBeenCalledWith('01LV0001'))
   })
 
   it('requires a reason to reject, then posts it', async () => {
     renderScreen(LeaveRequests, { role: 'hr' })
-    fireEvent.click(screen.getByRole('button', { name: 'Review' }))
+    // Reject on the card opens the sheet, because a rejection must say why.
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+    const dialog = screen.getByRole('dialog')
 
-    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('Reason'), {
+    expect(within(dialog).getByRole('button', { name: 'Reject' })).toBeDisabled()
+    fireEvent.change(within(dialog).getByLabelText('Reason'), {
       target: { value: 'Insufficient annual balance.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Reject' }))
     await waitFor(() =>
       expect(reject).toHaveBeenCalledWith('01LV0001', 'Insufficient annual balance.'),
     )
@@ -108,6 +110,7 @@ describe('the decision, gated on hr:a', () => {
   it('hides the decision from a role without the approve grant', () => {
     // `manager` holds `hr:vx` — view and export, no approve.
     renderScreen(LeaveRequests, { role: 'manager' })
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()

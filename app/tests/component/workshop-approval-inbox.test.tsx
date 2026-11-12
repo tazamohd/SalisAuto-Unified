@@ -64,7 +64,8 @@ describe('ApprovalInbox', () => {
     renderWithProviders(<ApprovalInbox />, { role: 'owner' })
     const heading = await screen.findByRole('heading', { name: 'Approval Inbox' })
     expect(heading).toBeInTheDocument()
-    // Stats strip is always present.
-    expect(within(document.body).getByText('Awaiting me')).toBeInTheDocument()
+    // Stats strip is always present. The header now stands while the queue
+    // loads, so the stats are awaited rather than read with the heading.
+    expect(await within(document.body).findByText('Awaiting me')).toBeInTheDocument()
   })
 })

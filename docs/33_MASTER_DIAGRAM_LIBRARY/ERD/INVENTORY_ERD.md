@@ -8,7 +8,7 @@
 
 # INVENTORY ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 2 tables
 
 ### INVENTORY
 
@@ -37,6 +37,7 @@ erDiagram
     text reason
     varchar to_branch_id FK
     varchar transfer_id FK
+    varchar stock_branch_id FK
   }
   parts ||--o{ inventory_movements : "org_id"
   parts ||--o{ inventory_movements : "part_id"

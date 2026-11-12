@@ -19,6 +19,10 @@ import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
+import { registerJobWorkLineRoutes } from './routes/job-work-lines'
+import { registerQcResultRoutes } from './routes/qc-results'
+import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
+import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
 import { registerAuditLogRoutes } from './routes/audit-log'
 import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
@@ -31,10 +35,13 @@ import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
+import { registerLedgerReportRoutes } from './routes/ledger-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
 /* -- MVP-27: opening balances for a pilot tenant -- */
 import { registerOpeningBalanceRoutes } from './routes/opening-balances'
 /* -- end MVP-27 -- */
+import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
+import { registerAccountingPaymentRoutes } from './routes/accounting-payments'
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
@@ -178,6 +185,8 @@ import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
 import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+// ── Workshop Flow · finance ──
+import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
 import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
@@ -198,6 +207,7 @@ import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerCustomerWorkRoutes } from './routes/customer-work'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
 /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
 import { registerPdplRoutes } from './routes/pdpl'
@@ -205,6 +215,8 @@ import { registerPdplRoutes } from './routes/pdpl'
 import { registerBackupDrillRoutes } from './routes/backup-drills'
 /* MVP-26 · C050: the observability posture read. */
 import { registerObservabilityRoutes } from './routes/observability'
+// ── Workshop Flow · settings & HR ──
+import { registerSystemStatusRoutes } from './routes/system-status'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
 import { registerLoyaltyRoutes } from './routes/loyalty'
@@ -212,6 +224,7 @@ import { registerReferralRoutes } from './routes/referrals'
 import { registerPromotionRoutes } from './routes/promotions'
 import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerServiceReminderRoutes } from './routes/service-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
 import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
@@ -270,8 +283,13 @@ const PUBLIC_PATHS = new Set([
  *  validates the token and answers 404 for one it cannot find.
  *
  *  The waiting-room board (CC-10) is the same arrangement: a display token,
- *  hashed in `waiting_room_displays`, revocable, 404 when unknown or revoked. */
-const PUBLIC_PREFIXES = ['/api/v1/public/estimates/', '/api/v1/public/waiting-room/']
+ *  hashed in `waiting_room_displays`, revocable, 404 when unknown or revoked.
+ *
+ *  The shared vehicle service history (Brief 4) is the same again: a 256-bit
+ *  share token, hashed in `vehicle_history_shares`, revocable and expiring,
+ *  resolved by the route under its own lookup principal. Without it here the
+ *  page every share link opens answered 401 to the customer it was sent to. */
+const PUBLIC_PREFIXES = ['/api/v1/public/estimates/', '/api/v1/public/waiting-room/', '/api/v1/public/vehicle-history/']
 
 const API_PREFIX = '/api/v1'
 
@@ -1061,10 +1079,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
+      registerLedgerReportRoutes(api, { db: deps.db })
       registerFinanceStatementRoutes(api, { db: deps.db })
       /* -- MVP-27: open a pilot's books (base chart + one opening entry) -- */
       registerOpeningBalanceRoutes(api, { db: deps.db })
       /* -- end MVP-27 -- */
+      registerAccountingSettingsRoutes(api, { db: deps.db })
+      registerAccountingPaymentRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
@@ -1084,8 +1105,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalLinkRoutes(api, {
         db: deps.db,
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
+        messaging: messagingTransport,
       })
+      /* ── Brief 4: shareable vehicle service history ── */
+      registerVehicleHistoryShareRoutes(api, {
+        db: deps.db,
+        historyUrlBase: deps.env.VEHICLE_HISTORY_URL_BASE,
+      })
+      registerPublicVehicleHistoryRoutes(api, { db: deps.db, env: deps.env })
+      /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
+      registerJobWorkLineRoutes(api, { db: deps.db })
+      registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
 
@@ -1119,6 +1150,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         ],
       })
       registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      // ── Workshop Flow · finance ──
+      registerDailyCloseRoutes(api, { db: deps.db })
       const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
       registerMessagingRoutes(api, messagingDeps)
       /* Webhooks in their own encapsulated scope: the raw-body parser they
@@ -1170,10 +1203,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         tokeniser: deps.paymentTokeniser ?? paymentTokeniserFor(integrationConfig),
         config: integrationConfig,
       })
+      registerCustomerWorkRoutes(api, { db: deps.db })
       registerBackupDrillRoutes(api, { db: deps.db })
       /* MVP-26: process-state read; no db dependency on purpose (see the
        * route header). */
       registerObservabilityRoutes(api, observabilityDeps)
+      // ── Workshop Flow · settings & HR ──
+      registerSystemStatusRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
       /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
@@ -1184,6 +1220,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPromotionRoutes(api, { db: deps.db })
       registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
       registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      /* ── km-based service reminders (Brief 3) ── */
+      registerServiceReminderRoutes(api, {
+        db: deps.db,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        notifier,
+      })
       /* ── MM-10: recurring appointments ── */
       registerAppointmentSeriesRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })

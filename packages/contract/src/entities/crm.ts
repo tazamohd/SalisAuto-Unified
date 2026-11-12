@@ -4,7 +4,7 @@
  *  (`"Qualified"`, `"negotiation"`) whose casing and vocabulary differ between
  *  leads and opportunities, so `stage` is a bounded string rather than an enum:
  *  an enum here would reject a value the seed itself loads from the fixtures.
- *  Money is halalas; a client never sends a formatted `"SAR 45,000"`.
+ *  Money is halalas; a client never sends a formatted `"45,000 SAR"`.
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty } from '../primitives'

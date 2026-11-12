@@ -1,29 +1,81 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { pushBackHandler } from '@/lib/back-stack'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { CHECK_IN_ROUTE, designNavItemFor } from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from '@/components/ui/Icon'
+import { ACTION_BAR_CLEARANCE, ACTION_BAR_HEIGHT, publishBottomBarHeight } from './BottomActionBar'
+import { BottomTabBar, TAB_BAR_CLEARANCE, TAB_BAR_HEIGHT } from './BottomTabBar'
+import { MobileChromeProvider, useMobileChrome } from './MobileAppBar'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { MobileHeader } from './MobileShell'
+import { OfflineBanner } from '@/components/ui/OfflineBanner'
 
-/** The one shell for every operational screen.
+const DRAWER_ID = 'app-nav-drawer'
+
+/** The one shell for every operational screen (MASTER §4).
  *
  *  In the design this markup was copy-pasted into all 191 desktop files; the
  *  handoff explicitly asks for a single `AppShell` to replace them (README §5).
- *  Below 860px the sidebar becomes an overlay drawer, which is what the
- *  `.Mobile.dc.html` variants did. */
+ *
+ *  Desktop: the navy 264px sidebar on the start side, the raised header bar,
+ *  and the page in a 1240px column padded 32 × 40 × 48. Below 860px: the navy
+ *  app bar, the page with 16px gutters, and the bottom tab bar — or, while a
+ *  screen mounts a `BottomActionBar`, that bar in its place. The sidebar
+ *  becomes a drawer that «المزيد» and the app bar's menu button both open. */
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t } = usePreferences()
+  return (
+    <MobileChromeProvider>
+      <AppShellFrame>{children}</AppShellFrame>
+    </MobileChromeProvider>
+  )
+}
+
+function AppShellFrame({ children }: { children: ReactNode }) {
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
+  const chrome = useMobileChrome()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
 
   // A drawer left open across a navigation would cover the screen you just
   // asked for.
   useEffect(() => setDrawerOpen(false), [pathname])
+
+  /* The app bar's title: what the screen set, else the nav label for the
+   * route. The dashboard keeps the wordmark, as the mobile design does. A
+   * route that is not itself a nav or tab destination is a level down, so it
+   * gets a back button. */
+  const navItem = designNavItemFor(pathname)
+  const atRoot = navItem?.route === pathname || pathname === CHECK_IN_ROUTE
+  const rootTitle =
+    pathname === CHECK_IN_ROUTE
+      ? t('New check-in')
+      : navItem && pathname !== '/dashboard'
+        ? rtl ? navItem.ar : navItem.en
+        : undefined
+  const goBack = useCallback(() => {
+    /* React Router numbers its history entries; at the first one there is no
+     * in-app page to return to, so back means the section's list. */
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
+    if (idx > 0) navigate(-1)
+    else navigate(navItem?.route ?? '/dashboard')
+  }, [navigate, navItem?.route])
+
+  const actionBar = (chrome?.actionBars ?? 0) > 0
+  const bottomClearance = actionBar ? ACTION_BAR_CLEARANCE : TAB_BAR_CLEARANCE
+
+  /* One owner for `--bottom-bar-h`: the shell knows which bar holds the
+   * bottom edge — the tab bar, or a screen's action bar in its place — so the
+   * Toast stacks above whichever it is. Desktop has neither. */
+  useEffect(() => {
+    if (!isMobile) return
+    return publishBottomBarHeight(actionBar ? ACTION_BAR_HEIGHT : TAB_BAR_HEIGHT)
+  }, [isMobile, actionBar])
 
   const drawerRef = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
@@ -75,10 +127,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [drawerOpen, handleDrawerKey])
 
   return (
-    <div data-shell="app" className="flex h-viewport overflow-hidden bg-page font-ui">
+    <div data-shell="app" className="flex h-viewport overflow-hidden bg-page font-ui text-body">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
+        className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-md bg-salis-blue px-5 py-2.5 text-sm font-semibold text-white focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-salis-bright"
       >
         {t('Skip to main content')}
       </a>
@@ -89,21 +141,23 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               aria-label={t('Close navigation')}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-40 cursor-default border-none bg-black/50"
+              className="fixed inset-0 z-40 cursor-default border-none bg-salis-navy/60"
             />
           ) : null}
           <div
             ref={drawerRef}
+            id={DRAWER_ID}
             className={cn(
               /* The drawer spans the full height and sits against the start
                  edge, so it is the element the notch and the home indicator
                  land on. Padding it — rather than the <aside> inside — keeps
-                 the sidebar's own scroll region intact. */
-              'fixed inset-y-0 z-50 bg-sidebar pb-safe-bottom ps-safe-start pt-safe-top transition-transform duration-300 ease-salis start-0',
-              drawerOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'
+                 the sidebar's own scroll region intact. A transform, not a
+                 layout property, so it is not a layout animation. */
+              'fixed inset-y-0 z-50 bg-sidebar pb-safe-bottom ps-safe-start pt-safe-top transition-transform duration-200 ease-salis motion-reduce:transition-none start-0',
+              drawerOpen ? 'translate-x-0' : 'invisible ltr:-translate-x-full rtl:translate-x-full'
             )}
           >
-            <Sidebar onNavigate={() => setDrawerOpen(false)} />
+            <Sidebar inDrawer onNavigate={() => setDrawerOpen(false)} />
           </div>
         </>
       ) : (
@@ -111,9 +165,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* The mobile designs use their own 56px header composition, not a
-            narrowed Topbar — no search box, user chip instead. */}
-        {isMobile ? <MobileHeader onOpenNav={() => setDrawerOpen(true)} /> : <Topbar />}
+        {isMobile ? (
+          <MobileHeader
+            onOpenNav={() => setDrawerOpen(true)}
+            navOpen={drawerOpen}
+            navControls={DRAWER_ID}
+            title={chrome?.bar?.title ?? rootTitle}
+            caption={chrome?.bar?.caption}
+            onBack={atRoot ? undefined : goBack}
+          />
+        ) : (
+          <Topbar />
+        )}
         {/* Focusable so the skip link's target takes focus in every browser,
          * and in the tab order (0, not -1) because it is the page's scroll
          * container: on a screen with nothing focusable inside it — a read-only
@@ -122,39 +185,39 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main-content"
           tabIndex={0}
-          className="relative flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue"
+          className="relative flex-1 overflow-auto focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-salis-blue"
         >
-          <PageBackdrop />
+          <OfflineBanner className="mx-4 mt-3" />
           <div
             className={cn(
-              'relative z-[1] flex animate-fade-up motion-reduce:animate-none flex-col',
-              /* The last row of a scrolled page would otherwise end underneath
-                 the home indicator, and in landscape underneath the notch. */
+              'flex w-full flex-col',
               isMobile
-                ? 'gap-5 pt-4 pb-[calc(1rem+var(--safe-bottom))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
-                : 'gap-8 p-6'
+                ? 'gap-3 pt-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
+                : 'max-w-[1240px] gap-6 px-10 pt-8 pb-12'
             )}
+            /* The last row of a scrolled page would otherwise end under the
+               fixed bottom bar and the home indicator. */
+            style={isMobile ? { paddingBottom: `calc(${bottomClearance} + 1rem)` } : undefined}
           >
             {children}
           </div>
         </main>
       </div>
+      {isMobile && !actionBar ? (
+        <BottomTabBar
+          onOpenMore={() => setDrawerOpen(true)}
+          moreExpanded={drawerOpen}
+          moreControls={DRAWER_ID}
+        />
+      ) : null}
     </div>
   )
 }
 
-/** The two faint brand orbs behind every page body. */
-function PageBackdrop() {
-  return (
-    <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
-      <div className="absolute end-0 top-0 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(10,94,215,.05),transparent_70%)] blur-[64px]" />
-      <div className="absolute bottom-0 start-0 h-[400px] w-[400px] rounded-full bg-[radial-gradient(circle,rgba(11,179,255,.05),transparent_70%)] blur-[64px]" />
-    </div>
-  )
-}
-
-/** Page title block: gradient icon tile, gradient-filled heading, subtitle and
- *  right-aligned actions. Shared by the dashboards and list screens. */
+/** Page title block: an icon tile, the 34/40 title (24/32 on mobile), a
+ *  subtitle and the actions on the end side (MASTER §3, §4). Flat: blue-tint
+ *  tile, heading ink — no gradient, glow or shadow. Shared by the dashboards
+ *  and list screens. */
 export function PageHeader({
   icon,
   title,
@@ -168,19 +231,16 @@ export function PageHeader({
 }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-wrap items-center justify-between gap-6">
-      <div className="flex items-center gap-3">
-        <div className="relative">
-          <div className="absolute inset-0 rounded-xl bg-salis-blue opacity-30 blur-lg" aria-hidden />
-          <div className="relative flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-            <Icon name={icon} size={32} />
-          </div>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex flex-shrink-0 rounded-lg bg-blue-tint p-3 text-blue-ink">
+          <Icon name={icon} size={28} />
         </div>
-        <div>
-          <h1 className="bg-salis-gradient-r bg-clip-text font-display text-5xl font-black leading-[1.1] text-transparent">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-display text-2xl font-bold leading-8 text-heading desktop:text-[34px] desktop:leading-10">
             {t(title)}
           </h1>
-          {subtitle ? <p className="font-light text-muted">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p> : null}
+          {subtitle ? <p className="text-[15px] text-muted">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p> : null}
         </div>
       </div>
       {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}

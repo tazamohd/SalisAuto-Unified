@@ -9,7 +9,7 @@
 
 # Business operations
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 Operating model, SOPs, support and escalation.
 
@@ -81,11 +81,9 @@ _No document has been written in this section yet. Until one is, the material li
 | [`docs/knowledge-base/reference/api-cookbook.md`](../knowledge-base/reference/api-cookbook.md) | API Cookbook | `KEEP` |
 | [`docs/knowledge-base/reference/changelog-template.md`](../knowledge-base/reference/changelog-template.md) | Changelog Template | `KEEP` |
 | [`docs/knowledge-base/reference/configuration-reference.md`](../knowledge-base/reference/configuration-reference.md) | Configuration Reference | `KEEP` |
-| [`docs/knowledge-base/reference/data-dictionary.md`](../knowledge-base/reference/data-dictionary.md) | Data Dictionary | `KEEP` |
 | [`docs/knowledge-base/reference/faq.md`](../knowledge-base/reference/faq.md) | Frequently Asked Questions | `KEEP` |
 | [`docs/knowledge-base/reference/glossary.md`](../knowledge-base/reference/glossary.md) | Glossary | `KEEP` |
 | [`docs/knowledge-base/reference/keyboard-shortcuts.md`](../knowledge-base/reference/keyboard-shortcuts.md) | Keyboard Shortcuts & Interactions | `KEEP` |
-| [`docs/knowledge-base/reference/screen-catalog.md`](../knowledge-base/reference/screen-catalog.md) | Screen Catalog | `KEEP` |
 | [`docs/knowledge-base/troubleshooting/common-issues.md`](../knowledge-base/troubleshooting/common-issues.md) | Common Issues & Solutions | `KEEP` |
 | [`docs/knowledge-base/troubleshooting/error-codes.md`](../knowledge-base/troubleshooting/error-codes.md) | API Error Code Reference | `KEEP` |
 | [`docs/knowledge-base/troubleshooting/integration-issues.md`](../knowledge-base/troubleshooting/integration-issues.md) | Integration Issues | `KEEP` |

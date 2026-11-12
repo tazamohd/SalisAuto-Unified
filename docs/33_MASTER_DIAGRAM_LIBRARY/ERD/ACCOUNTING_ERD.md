@@ -8,7 +8,7 @@
 
 # ACCOUNTING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 5 tables
 
 ### ACCOUNTING
 
@@ -22,6 +22,13 @@ erDiagram
     bigint balance_halalas
     integer children_count
     varchar parent_id FK
+    varchar name_ar
+    varchar account_type
+    boolean reconcile
+    varchar currency
+    boolean deprecated
+    text note
+    varchar odoo_external_id FK
   }
   journal_entries {
     varchar id PK
@@ -34,6 +41,10 @@ erDiagram
     varchar status
     varchar source
     varchar source_id FK
+    varchar journal_id FK
+    varchar move_type
+    varchar partner_id FK
+    varchar state
   }
   expenses {
     varchar id PK

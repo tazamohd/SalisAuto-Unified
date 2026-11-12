@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
@@ -62,6 +63,25 @@ export function StageNotice({ stage }: { stage: JobStageValue }) {
               {t('Dismiss')}
             </button>
           )}
+        </div>
+      </Card>
+    )
+  }
+
+  if (!stage.chosen) {
+    return (
+      <Card role="status" className="flex flex-wrap items-start gap-3 border-salis-orange/40 p-4">
+        <span className="flex flex-shrink-0 rounded bg-salis-orange/[.12] p-2 text-salis-orange-ink">
+          <Icon name="ClipboardList" size={18} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-action text-sm font-semibold text-heading">{t('No job card chosen')}</p>
+          <p className="mt-0.5 text-[13px] text-muted">
+            {t('This shows the first job card for reference. Open a card from the floor board to work on it.')}
+          </p>
+          <Link to="/floor-board" className="mt-1.5 inline-block font-action text-[13px] font-medium text-salis-blue">
+            {t('Open the floor board')}
+          </Link>
         </div>
       </Card>
     )

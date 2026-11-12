@@ -34,6 +34,12 @@
  *  (`admin:v`) may check a file but only the owner commits it. No cell of the
  *  matrix moves.
  *
+ *  **Odoo files (finance F1-08).** `odoo-accounts` and `odoo-partners` are the
+ *  same route with a bespoke judge (`odoo-import/`): Odoo's own headers, rows
+ *  matched to what an earlier run made through `odoo_external_ids`, so a second
+ *  run updates and never duplicates. A dry run needs `accounting:c` or
+ *  `admin:c`; a real run needs `admin:c` (no role holds both letters).
+ *
  *  **Limits.** 1,000 rows and 1,000,000 characters per file
  *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
  */
@@ -49,9 +55,10 @@ import {
   checkImportHeaders,
   importEntity,
   importRequest,
+  isOdooImportEntity,
   parseCsv,
   validateImportRow,
-  type ImportEntity,
+  type GenericImportEntity,
   type ImportResult,
   type ImportRowError,
 } from '@salis/contract'
@@ -61,8 +68,10 @@ import { customers, parts, vehicles } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { importOdooAccounts } from '../odoo-import/accounts'
+import { importOdooPartners } from '../odoo-import/partners'
 import { collectionByKey } from '../registry'
-import { requirePermission } from '../security/permissions'
+import { granted, requirePermission } from '../security/permissions'
 import { WRITERS } from '../writers'
 
 export interface DataImportDeps {
@@ -70,7 +79,7 @@ export interface DataImportDeps {
 }
 
 /** The columns a record must be unique on, per entity, and where to look. */
-const UNIQUE_KEYS: Record<ImportEntity, { field: string; column: PgColumn; table: PgTable }[]> = {
+const UNIQUE_KEYS: Record<GenericImportEntity, { field: string; column: PgColumn; table: PgTable }[]> = {
   customers: [{ field: 'phone', column: customers.phone, table: customers }],
   vehicles: [
     { field: 'plate', column: vehicles.plate, table: vehicles },
@@ -86,7 +95,7 @@ interface ValidRow {
 
 async function judge(
   tx: Tx,
-  entity: ImportEntity,
+  entity: GenericImportEntity,
   csv: string,
 ): Promise<{ result: Omit<ImportResult, 'dryRun' | 'created'>; valid: ValidRow[] }> {
   const spec = IMPORT_SPECS[entity]
@@ -164,13 +173,52 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
     const spec = IMPORT_SPECS[entity]
     const dryRun = String((request.query as { dryRun?: string }).dryRun ?? 'false') === 'true'
 
-    requirePermission(principal, spec.module, 'c')
-    if (!dryRun) requirePermission(principal, 'admin', 'c')
+    if (isOdooImportEntity(entity)) {
+      /* Odoo files (finance F1-08). The accountant holds `accounting:c` but not
+       * `admin:c`; the owner the reverse. So the check is the accountant's, or
+       * the owner's, and committing is the owner's alone: no role holds both
+       * letters, and requiring both would make a real run impossible. */
+      if (!dryRun) requirePermission(principal, 'admin', 'c')
+      else if (granted(spec.module, 'c', principal.role, principal.permissionMatrix)) requirePermission(principal, spec.module, 'c')
+      else requirePermission(principal, 'admin', 'c')
+    } else {
+      requirePermission(principal, spec.module, 'c')
+      if (!dryRun) requirePermission(principal, 'admin', 'c')
+    }
 
     const body = importRequest.safeParse(request.body ?? {})
     if (!body.success) {
       const issue = body.error.issues[0]
       throw badRequest(issue?.message ?? 'Invalid import.', issue?.path.join('.'))
+    }
+
+    /* Finance F1-08: Odoo's own export files, judged by a bespoke importer
+     * (`odoo-import/`) that matches rows to what an earlier run made, so a
+     * second run updates and never duplicates. Same switch, same grants, same
+     * all-or-nothing real run. */
+    if (isOdooImportEntity(entity)) {
+      return withTenant(deps.db, principal, async (tx) => {
+        const run = entity === 'odoo-accounts' ? importOdooAccounts : importOdooPartners
+        const result = await run(tx, principal, metaOf(request), body.data.csv, dryRun)
+        if (!dryRun && result.errors.length > 0) {
+          throw new ApiError(
+            'validation_failed',
+            `${result.errors.length} problem(s) in ${result.rows} row(s); nothing was imported. Run a dry run to see each one.`,
+          )
+        }
+        if (!dryRun) {
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'import',
+            entity: entity === 'odoo-accounts' ? 'account' : 'partner',
+            entityId: null,
+            after: { entity, rows: result.rows, created: result.created, groupsCreated: result.groupsCreated, updated: result.updated, unchanged: result.unchanged, skipped: result.skipped, archived: result.archived },
+            source: 'import',
+            ...metaOf(request),
+          })
+        }
+        return result
+      })
     }
 
     const def = collectionByKey(entity)

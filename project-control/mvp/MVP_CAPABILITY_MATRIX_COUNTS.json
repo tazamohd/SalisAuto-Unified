@@ -1,27 +1,27 @@
 {
-  "total": 441,
+  "total": 464,
   "counts": {
-    "DONE": 157,
-    "NEEDS OWNERSHIP FIX": 220,
-    "MVP GAP": 5,
+    "DONE": 158,
+    "NEEDS OWNERSHIP FIX": 235,
+    "MVP GAP": 12,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
   "scopeClasses": {
-    "MVP": 277,
-    "FULL": 136,
+    "MVP": 296,
+    "FULL": 140,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-10-27",
+  "generatedAt": "2026-11-12",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 34,
-      "dataBacked": 34,
-      "endpoints": 171
+      "screens": 40,
+      "dataBacked": 37,
+      "endpoints": 231
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -59,9 +59,9 @@
       "capability": "CAP-BILLING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 9,
-      "dataBacked": 9,
-      "endpoints": 58
+      "screens": 11,
+      "dataBacked": 10,
+      "endpoints": 60
     },
     {
       "capability": "CAP-BILLING",
@@ -77,7 +77,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 114
+      "endpoints": 111
     },
     {
       "capability": "CAP-CRM",
@@ -101,15 +101,15 @@
       "scope": "MVP_REQUIRED",
       "screens": 7,
       "dataBacked": 6,
-      "endpoints": 12
+      "endpoints": 15
     },
     {
       "capability": "CAP-CUSTOMERS",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 4,
-      "dataBacked": 4,
-      "endpoints": 24
+      "screens": 5,
+      "dataBacked": 5,
+      "endpoints": 31
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -164,7 +164,7 @@
       "slice": "AUTH",
       "scope": "MVP_REQUIRED",
       "screens": 30,
-      "dataBacked": 2,
+      "dataBacked": 3,
       "endpoints": 23
     },
     {
@@ -173,15 +173,15 @@
       "scope": "MVP_REQUIRED",
       "screens": 11,
       "dataBacked": 11,
-      "endpoints": 65
+      "endpoints": 66
     },
     {
       "capability": "CAP-PLATFORM",
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
-      "screens": 48,
+      "screens": 50,
       "dataBacked": 46,
-      "endpoints": 243
+      "endpoints": 247
     },
     {
       "capability": "CAP-PLATFORM",
@@ -205,7 +205,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 38,
       "dataBacked": 38,
-      "endpoints": 15
+      "endpoints": 17
     },
     {
       "capability": "CAP-PORTALS",
@@ -227,7 +227,7 @@
       "capability": "CAP-REPORTING",
       "slice": "ALL",
       "scope": "NOT_FROZEN",
-      "screens": 17,
+      "screens": 18,
       "dataBacked": 17,
       "endpoints": 5
     },
@@ -235,9 +235,9 @@
       "capability": "CAP-VEHICLES",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 13,
-      "dataBacked": 13,
-      "endpoints": 132
+      "screens": 14,
+      "dataBacked": 14,
+      "endpoints": 135
     },
     {
       "capability": "CAP-VEHICLES",
@@ -267,17 +267,17 @@
       "capability": "CAP-WEBSITE",
       "slice": "MARKETING_CONTENT",
       "scope": "NOT_FROZEN",
-      "screens": 36,
-      "dataBacked": 0,
+      "screens": 39,
+      "dataBacked": 2,
       "endpoints": 0
     },
     {
       "capability": "CAP-WORKSHOP",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 44,
-      "dataBacked": 44,
-      "endpoints": 275
+      "screens": 51,
+      "dataBacked": 51,
+      "endpoints": 281
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -298,13 +298,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 441,
-      "attributed": 441,
+      "total": 464,
+      "attributed": 464,
       "ok": true
     },
     "endpoints": {
-      "total": 1426,
-      "attributed": 1426,
+      "total": 1511,
+      "attributed": 1511,
       "ok": true
     },
     "surfaces": [
@@ -318,8 +318,8 @@
       {
         "surface": "public",
         "capability": "CAP-WEBSITE",
-        "screens": 40,
-        "attributed": 40,
+        "screens": 43,
+        "attributed": 43,
         "ok": true
       },
       {

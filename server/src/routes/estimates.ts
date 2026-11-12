@@ -12,10 +12,11 @@ import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUp
 import { checkEstimateFresh, computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
-import { declinedJobs, estimateLines, estimates } from '../db/schema'
+import { declinedJobs, estimateLines, estimates, jobCards } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { autoAdvanceJob } from './stage-gates'
 import { collectionByKey } from '../registry'
 import { assertFleetContractUsable } from '../fleet-contract'
 import { assertTransition } from '../writers'
@@ -48,9 +49,30 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
       const issue = parsed.error.issues[0]
       throw badRequest(issue?.message ?? 'Invalid estimate.', issue?.path.join('.'))
     }
-    const input = parsed.data
+    const body = parsed.data
 
     const created = await withTenant(deps.db, principal, async (tx) => {
+      /* Workshop flow phase 3: an estimate opened for a job card is for that
+       * card's customer and vehicle. A caller that names only the card (the
+       * estimate stage screen) gets them from it, under the caller's own RLS,
+       * so the approval link has a phone to go to; what a caller does send is
+       * kept. A card the caller cannot see adds nothing. */
+      let input = body
+      if (input.jobCardId && (!input.customerId || !input.vehicleId)) {
+        const [job] = await tx
+          .select({ customerId: jobCards.customerId, vehicleId: jobCards.vehicleId })
+          .from(jobCards)
+          .where(and(eq(jobCards.id, input.jobCardId), isNull(jobCards.deletedAt)))
+          .limit(1)
+        if (job) {
+          input = {
+            ...input,
+            customerId: input.customerId ?? job.customerId ?? undefined,
+            vehicleId: input.vehicleId ?? job.vehicleId ?? undefined,
+          }
+        }
+      }
+
       /* SALIS §12 rule 2: an estimate for a fleet customer is a transaction
        * raised against its service contract, so the contract must be usable
        * now. A no-op for a walk-in or an individual customer. */
@@ -268,6 +290,11 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         reason: parsed.data.reason ?? null,
         ...metaOf(request),
       })
+      /* Workshop flow: the shop's approval of an estimate the customer has
+       * already signed is the last thing repair waits on. */
+      if (after.customerSignedAt) {
+        await autoAdvanceJob(tx, principal, after.jobCardId, 'estimate', 'repair', 'estimate approved and signed', metaOf(request))
+      }
       return presentRow(def(), principal, after as Record<string, unknown>)
     })
   })

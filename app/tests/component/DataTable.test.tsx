@@ -79,7 +79,7 @@ describe('DataTable — desktop', () => {
   it('shows placeholders while loading, and no data rows', () => {
     const { container } = renderWithProviders(table(JOBS, { loading: true }))
     expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument()
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+    expect(container.querySelectorAll('[class*="pulse"]').length).toBeGreaterThan(0)
     // The header stays put so the column widths do not jump when data lands.
     expect(screen.getByRole('columnheader', { name: 'Job ID' })).toBeInTheDocument()
   })
@@ -164,6 +164,12 @@ describe('DataTable — mobile card layout', () => {
     expect(screen.getAllByText('Customer')).toHaveLength(JOBS.length)
   })
 
+  it('keeps the footer when no row matches, as the desktop table does', () => {
+    setViewportWidth(390)
+    renderWithProviders(table([], { footer: <TableFooter summary="Closing balance 9,999.00 SAR" /> }))
+    expect(screen.getByText('Closing balance 9,999.00 SAR')).toBeInTheDocument()
+  })
+
   it('keeps the table when the screen gave no card design', () => {
     setViewportWidth(390)
     renderWithProviders(
@@ -194,7 +200,7 @@ describe('DataTable — mobile card layout', () => {
 
     const { container } = renderWithProviders(table(JOBS, { loading: true }))
     expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument()
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+    expect(container.querySelectorAll('[class*="pulse"]').length).toBeGreaterThan(0)
   })
 
   it('switches layouts live when the viewport crosses the breakpoint', () => {
@@ -217,5 +223,161 @@ describe('DataTable — mobile card layout', () => {
     const { container } = renderWithProviders(table())
     const list = container.querySelector('[class*="flex-col"]') as HTMLElement
     for (const job of JOBS) expect(within(list).getByText(job.id)).toBeInTheDocument()
+  })
+})
+
+describe('DataTable — sortable headers', () => {
+  interface Bill {
+    id: string
+    customer: string
+    total: number
+  }
+  const BILLS: Bill[] = [
+    { id: 'JC-26-04181', customer: 'Faisal', total: 154_675 },
+    { id: 'JC-26-04182', customer: 'Ahmed', total: 48_000 },
+    { id: 'JC-26-04183', customer: 'Noura', total: 231_000 },
+  ]
+  const SORTABLE: Column<Bill>[] = [
+    { header: 'Job ID', cell: (b) => b.id, kind: 'id' },
+    { header: 'Customer', cell: (b) => b.customer, sortKey: 'customer', sortValue: (b) => b.customer },
+    { header: 'Total', cell: (b) => b.total, kind: 'money', sortKey: 'total', sortValue: (b) => b.total },
+  ]
+  const customerOrder = () =>
+    screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[1].textContent)
+
+  it('puts a real button inside <th aria-sort> and cycles ascending → descending', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <DataTable<Bill> columns={SORTABLE} rows={BILLS} rowKey={(b) => b.id} />
+    )
+    const customer = screen.getByRole('columnheader', { name: 'Customer' })
+    const total = screen.getByRole('columnheader', { name: 'Total' })
+    // Sortable but unsorted columns say so; a plain column carries no aria-sort.
+    expect(customer).toHaveAttribute('aria-sort', 'none')
+    expect(total).toHaveAttribute('aria-sort', 'none')
+    expect(screen.getByRole('columnheader', { name: 'Job ID' })).not.toHaveAttribute('aria-sort')
+
+    const button = within(customer).getByRole('button', { name: 'Customer' })
+    await user.click(button)
+    expect(customer).toHaveAttribute('aria-sort', 'ascending')
+    expect(total).toHaveAttribute('aria-sort', 'none')
+    expect(customerOrder()).toEqual(['Ahmed', 'Faisal', 'Noura'])
+
+    await user.click(button)
+    expect(customer).toHaveAttribute('aria-sort', 'descending')
+    expect(customerOrder()).toEqual(['Noura', 'Faisal', 'Ahmed'])
+
+    // Moving to another column starts it ascending and resets the first.
+    await user.click(within(total).getByRole('button'))
+    expect(total).toHaveAttribute('aria-sort', 'ascending')
+    expect(customer).toHaveAttribute('aria-sort', 'none')
+    expect(customerOrder()).toEqual(['Ahmed', 'Faisal', 'Noura'])
+  })
+
+  it('reports the sort and leaves the order alone when the server sorts', async () => {
+    const user = userEvent.setup()
+    const onSortChange = vi.fn()
+    const serverSorted: Column<Bill>[] = [
+      { header: 'Customer', cell: (b) => b.customer, sortKey: 'customer' },
+    ]
+    renderWithProviders(
+      <DataTable<Bill>
+        columns={serverSorted}
+        rows={BILLS}
+        rowKey={(b) => b.id}
+        sort={{ key: 'customer', direction: 'descending' }}
+        onSortChange={onSortChange}
+      />
+    )
+    const header = screen.getByRole('columnheader', { name: 'Customer' })
+    expect(header).toHaveAttribute('aria-sort', 'descending')
+    await user.click(within(header).getByRole('button'))
+    expect(onSortChange).toHaveBeenCalledWith({ key: 'customer', direction: 'ascending' })
+    // Controlled: the table shows what the screen passed until the screen changes it.
+    expect(header).toHaveAttribute('aria-sort', 'descending')
+    expect(
+      screen.getAllByRole('row').slice(1).map((row) => within(row).getByRole('cell').textContent)
+    ).toEqual(['Faisal', 'Ahmed', 'Noura'])
+  })
+
+  it('renders ids, plates and halala totals by column kind, LTR', () => {
+    const columns: Column<Bill & { plate: string }>[] = [
+      { header: 'Job ID', cell: (b) => b.id, kind: 'id', to: (b) => `/jobs/${b.id}` },
+      { header: 'Plate', cell: (b) => b.plate, kind: 'plate' },
+      { header: 'Total', cell: (b) => b.total, kind: 'money' },
+    ]
+    renderWithProviders(
+      <DataTable
+        columns={columns}
+        rows={[{ ...BILLS[0], plate: 'RUH 4821' }]}
+        rowKey={(b) => b.id}
+      />,
+      { language: 'ar' }
+    )
+    const id = screen.getByRole('link', { name: 'JC-26-04181' })
+    expect(id).toHaveAttribute('href', '/jobs/JC-26-04181')
+    expect(id).toHaveAttribute('dir', 'ltr')
+    expect(screen.getByText('RUH 4821')).toHaveAttribute('dir', 'ltr')
+    const total = screen.getByText('1,546.75 SAR')
+    expect(total).toHaveAttribute('dir', 'ltr')
+    // The total sits at the cell's end edge — the left, in RTL — while the
+    // cell itself keeps the page direction.
+    const cell = total.closest('td') as HTMLElement
+    expect(cell.className).toContain('text-end')
+    expect(cell).not.toHaveAttribute('dir')
+  })
+
+  it('stacks the English under an Arabic header without changing its name', () => {
+    renderWithProviders(table(), { language: 'ar' })
+    const header = screen.getByRole('columnheader', { name: arabic('Customer') })
+    expect(header).toHaveTextContent('Customer')
+  })
+})
+
+describe('DataTable — selection and the bulk bar', () => {
+  function Selectable({ onAssign }: { onAssign: () => void }) {
+    const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+    return table(JOBS, {
+      onRowClick: () => {
+        throw new Error('ticking a row must not open it')
+      },
+      selection: { selected, onChange: setSelected, actions: [{ label: 'Assign technician', onClick: onAssign }] },
+    })
+  }
+
+  it('shows the navy bar with the count once a row is ticked, and Clear empties it', async () => {
+    const user = userEvent.setup()
+    const onAssign = vi.fn()
+    renderWithProviders(<Selectable onAssign={onAssign} />)
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: `Select ${JOBS[1].id}` }))
+    const bar = screen.getByRole('region', { name: 'Bulk actions' })
+    expect(bar).toHaveTextContent('1')
+    expect(bar).toHaveTextContent('selected')
+
+    await user.click(within(bar).getByRole('button', { name: 'Assign technician' }))
+    expect(onAssign).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(JOBS.length + 1)
+    expect(within(screen.getByRole('region', { name: 'Bulk actions' })).getByText('3')).toBeInTheDocument()
+
+    await user.click(within(screen.getByRole('region', { name: 'Bulk actions' })).getByRole('button', { name: 'Clear' }))
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument()
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0)
+  })
+
+  it('offers Clear filters on the designed empty row', async () => {
+    const user = userEvent.setup()
+    const onClearFilters = vi.fn()
+    renderWithProviders(
+      table([], {
+        emptyState: { title: 'No job cards match', description: 'Check the plate or job number.', onClearFilters },
+      })
+    )
+    expect(screen.getByText('No job cards match')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(onClearFilters).toHaveBeenCalledTimes(1)
   })
 })

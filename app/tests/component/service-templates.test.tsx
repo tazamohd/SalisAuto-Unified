@@ -52,7 +52,7 @@ describe('ServiceTemplates', () => {
     const { ServiceTemplates } = await import('@/screens/workshop-ops/ServiceTemplates')
     renderWithProviders(<ServiceTemplates />, { role: 'advisor' })
     expect((await screen.findAllByText('40k km major service')).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('SAR 1,840.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('1,840.00 SAR').length).toBeGreaterThan(0)
   })
 
   it('live build: the tiles are the server’s counts', async () => {

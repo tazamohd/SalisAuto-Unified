@@ -15,8 +15,20 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { ACCOUNT, postJournalEntry } from '../src/accounting/posting'
+import { postJournalEntry } from '../src/accounting/posting'
 import { SEED, startHarness, type Harness } from './harness'
+
+/* The demo chart's codes the default-account roles resolve to (finance
+ * F1-03 removed the `ACCOUNT` constant; postings name roles now). */
+const ACCOUNT = {
+  cash: '1000',
+  accountsReceivable: '1100',
+  inventory: '1200',
+  accountsPayable: '2000',
+  vatPayable: '2100',
+  revenue: '4000',
+  operatingExpenses: '6000',
+} as const
 
 let h: Harness
 
@@ -51,6 +63,7 @@ async function postExpense(entryDate: string, halalas: number) {
       tx as never,
       { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'all' } as never,
       {
+        journal: 'MISC',
         entryDate,
         ref: null,
         narration: 'budget test expense',

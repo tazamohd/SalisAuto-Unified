@@ -112,6 +112,7 @@ Four batches of the critical files: **27 of 30 files passed** (batch 1: 10/10, 1
 8/10, 15 tests failed; batch 3: 9/10, 1 test failed). The fourth batch was terminated by the host
 with no summary — no result is claimed for it. The failures are the ones the canonical record's
 §5.2 assigns to the in-flight `0138_ownership_reference_integrity.sql`:
+*(origin/main's wording of the same sentence, kept verbatim: §5.2 assigns to the `0141_ownership_reference_integrity.sql` migration.)*
 
 | Failing suite | Failure | Owner |
 |---|---|---|

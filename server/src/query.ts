@@ -135,6 +135,17 @@ export async function listRows(
       throw badRequest(`"${field}" cannot be filtered on this collection.`, field)
     }
     const col = column(def, field)
+    if (field === 'id') {
+      /* `filter[id]=a,b,c` is "exactly these rows" — how a screen labels the
+       * rows on its visible page without reading the whole collection. Capped
+       * at the page-size ceiling so it cannot become an unbounded IN list. */
+      const ids = String(value).split(',').map((id) => id.trim()).filter(Boolean)
+      if (ids.length === 0 || ids.length > 200) {
+        throw badRequest('filter[id] takes between 1 and 200 comma-separated ids.', 'id')
+      }
+      conditions.push(inArray(col, ids))
+      continue
+    }
     conditions.push(eq(col, coerce(col, value as string | number | boolean)))
   }
 
@@ -168,7 +179,7 @@ export async function listRows(
     .offset(offset)) as unknown as Record<string, unknown>[]
 
   return {
-    rows,
+    rows: def.augment ? await def.augment(tx, rows) : rows,
     page: {
       page: query.page,
       pageSize: query.pageSize,
@@ -266,5 +277,9 @@ export async function findOne(
     .limit(1)) as unknown as Record<string, unknown>[]
 
   if (!row) throw notFound(def.entity.replace(/_/g, ' '))
+  if (def.augment) {
+    const [augmented] = await def.augment(tx, [row])
+    if (augmented) return augmented
+  }
   return row
 }

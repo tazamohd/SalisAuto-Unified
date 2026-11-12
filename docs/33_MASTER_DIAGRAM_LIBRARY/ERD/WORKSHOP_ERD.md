@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 12 tables
 
 ### WORKSHOP
 

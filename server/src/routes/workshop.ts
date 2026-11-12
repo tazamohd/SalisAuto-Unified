@@ -18,7 +18,7 @@ import {
   type JobAssignBody,
   type JobStage,
 } from '@salis/contract'
-import { checkCheckInPolicy, checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
+import { checkCheckInPolicy, checkQcIndependence, checkStageTransition, mayCloseJobByHand } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
 import { assertTransition, jobCode } from '../writers'
@@ -36,8 +36,8 @@ import { readOrgDecision } from './org-decisions'
 import { assertMayAssign, expectedDurationFor } from './expected-duration'
 import { events } from '../notify/events'
 import { announceServiceMove } from '../notifications/service-moves'
-import { accrueDeliveredForJob } from '../commissions'
 import { offerAssignment } from './job-assignment'
+import { STATUS_FOR_STAGE, checkJobStageGates, moveJobStage } from './stage-gates'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -45,19 +45,10 @@ function def() {
   return found
 }
 
-/** Stages that also move the board status the design shows. Exported so the
- *  transition test can prove every stage edge projects onto a legal edge of
- *  `JOB_STATUS_TRANSITIONS` — the board status has no mover of its own. */
-export const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
-  checkin: 'pending',
-  inspection: 'in_progress',
-  estimate: 'in_progress',
-  repair: 'in_progress',
-  qc: 'in_progress',
-  delivery: 'completed',
-  invoiced: 'completed',
-  closed: 'delivered',
-}
+/* The status projection moved to `stage-gates.ts` with the move itself, so
+ * the automatic moves write exactly what this route writes. Re-exported for
+ * the tests that pin it here. */
+export { STATUS_FOR_STAGE }
 
 export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/jobs/:id/transition', async (request) => {
@@ -77,8 +68,18 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
      * `va` on jobcards — it passes quality, it releases no money (F-002) — so
      * the one transition that *is* the QC gate, qc → delivery, is gated on
      * `jobcards:a`. Every other transition moves the work itself and still
-     * requires `jobcards:e`. The matrix was right; this route was wrong. */
-    requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' ? 'a' : 'e')
+     * requires `jobcards:e`. The matrix was right; this route was wrong.
+     *
+     * Workshop flow phase 6: closing a card by hand is the same kind of act —
+     * a manager signing the job off past the automatic close — so it needs
+     * `jobcards:a` too. The automatic close (`autoAdvanceJob`) runs as the
+     * system and is not a person's grant. */
+    requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' || parsed.data.to === 'closed' ? 'a' : 'e')
+    /* And only advisors and managers (and the owner) close by hand: the QC
+     * inspector holds `a` to pass QC, not to sign the job off. */
+    if (parsed.data.to === 'closed' && !mayCloseJobByHand(principal.role)) {
+      throw forbidden('Only an advisor or a manager can close a job card by hand.')
+    }
     const { id } = request.params as { id: string }
 
     const moved = await withTenant(deps.db, principal, async (tx) => {
@@ -144,35 +145,17 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         if (failure) throw ruleViolated(failure.message, failure.field)
       }
 
-      const [after] = await tx
-        .update(jobCards)
-        .set({
-          stage: parsed.data.to,
-          status: STATUS_FOR_STAGE[parsed.data.to] ?? before.status,
-          qcPassedBy: parsed.data.to === 'delivery' ? principal.userId : before.qcPassedBy,
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(jobCards.id, before.id), eq(jobCards.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This job changed since you loaded it.')
+      /* Workshop flow phase 2: the business gate on this edge — customer
+       * approval before repair, work stopped before QC, an issued invoice,
+       * payment and sign-off before closing. The garage's `workshop.gate*`
+       * decisions say which apply; unset means on. */
+      const gate = await checkJobStageGates(tx, principal.orgId, before, before.stage as JobStage, parsed.data.to)
+      if (gate) throw ruleViolated(gate.message, gate.field)
 
-      /* CC-07: reaching `delivered` (stage `closed`) is the `delivered` trigger
-       * for every issued invoice of this job. */
-      if (after.status === 'delivered') {
-        await accrueDeliveredForJob(tx, principal, after)
-      }
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'job_card',
-        entityId: after.id,
-        before: { stage: before.stage, status: before.status },
-        after: { stage: after.stage, status: after.status },
+      return moveJobStage(tx, principal, before, parsed.data.to, {
         reason: parsed.data.reason ?? null,
-        ...metaOf(request),
+        meta: metaOf(request),
       })
-      return { before, after }
     })
 
     /* QC passed: the job is ready to go back to its owner. Filed after the

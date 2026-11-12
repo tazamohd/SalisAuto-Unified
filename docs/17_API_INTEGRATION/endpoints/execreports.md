@@ -10,7 +10,7 @@
 
 # API — execreports
 
-**Status:** GENERATED · **Sources as of:** 2026-10-27 · 5 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 5 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

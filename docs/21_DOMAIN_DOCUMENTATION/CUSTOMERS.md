@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 24 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 31 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -41,6 +41,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- | --- | --- |
 | `fleets` | 21 | yes | yes | yes | yes | `contract_value_halalas` |
 | `customers` | 19 | yes | yes | yes | yes | `total_spent_halalas` |
+| `partners` | 45 | yes | yes | yes | yes | `credit_limit_halalas` |
 
 ### Relationships
 
@@ -51,6 +52,14 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `customers` | `org_id` | `fleets` | mandatory | FK |
 | `customers` | `branch_id` | `branches` | optional | **convention only** |
 | `customers` | `fleet_id` | `fleets` | optional | FK |
+| `partners` | `org_id` | `customers` | mandatory | FK |
+| `partners` | `branch_id` | `branches` | optional | **convention only** |
+| `partners` | `customer_id` | `customers` | optional | FK |
+| `partners` | `supplier_id` | `suppliers` | optional | FK |
+| `partners` | `receivable_account_id` | `chart_of_accounts` | optional | FK |
+| `partners` | `payment_term_id` | `payment_terms` | optional | FK |
+| `partners` | `payable_account_id` | `chart_of_accounts` | optional | FK |
+| `partners` | `supplier_payment_term_id` | `payment_terms` | optional | FK |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -58,36 +67,54 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 32 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 34 |
-| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 7 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 13 |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 8 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 31 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 41 |
+| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
+| GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
+| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
-| POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 3 |
-| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 3 |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 13 |
-| GET | `/api/v1/fleets` | customers:v | generated | — | 6 |
-| POST | `/api/v1/fleets` | customers:c | generated | — | 8 |
-| DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | 2 |
-| GET | `/api/v1/fleets/:id` | customers:v | generated | — | 3 |
-| PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 2 |
+| POST | `/api/v1/customers/bulk-delete` | customers:? | generated | — | 3 |
+| POST | `/api/v1/customers/bulk-update` | customers:? | generated | — | 3 |
+| GET | `/api/v1/customers/export` | customers:? | generated | — | 14 |
+| GET | `/api/v1/fleets` | customers:? | generated | — | 6 |
+| POST | `/api/v1/fleets` | customers:? | generated | — | 8 |
+| DELETE | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
+| GET | `/api/v1/fleets/:id` | customers:? | generated | — | 3 |
+| PATCH | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
 | GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/versions/:versionId/decide` | customers:e | explicit | — | 1 |
-| POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | 2 |
-| POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | 2 |
-| GET | `/api/v1/fleets/export` | customers:x | generated | — | 3 |
+| POST | `/api/v1/fleets/bulk-delete` | customers:? | generated | — | 2 |
+| POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
+| GET | `/api/v1/fleets/export` | customers:? | generated | — | 3 |
+| GET | `/api/v1/partners` | customers:? | generated | — | 1 |
+| POST | `/api/v1/partners` | customers:? | generated | — | 1 |
+| GET | `/api/v1/partners/:id` | customers:? | generated | — | 1 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 4 |
+| GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | **0** |
+| POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | **0** |
+| GET | `/api/v1/partners/export` | customers:? | generated | — | 1 |
 
 ## Business rules
 
 _No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
 
 ## Lifecycles
+
+### `CONTRACT_TRANSITIONS` (compliance)
+
+**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  active --> expired
+  active --> terminated
+```
 
 ### `FLEET_CONTRACT_STATUS_TRANSITIONS` (fleet)
 
@@ -118,12 +145,14 @@ stateDiagram-v2
 | D-CustomerDetail | `/customer-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
 | D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
+| D-NewCustomer | `/customers/new` | app | yes | yes | yes | yes | verified | yes |
 | F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
+- **2 of 31 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **2 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **3 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence

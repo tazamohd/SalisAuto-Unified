@@ -18,18 +18,26 @@
  *  are this job's technician. So the route resolves the caller's own
  *  `technicians` row through `technicians.user_id` and compares it with the
  *  offer — the same `user_id` link `routes/job-timer.ts` uses, and the same one
- *  `r_own` in `drizzle/0116` narrows the own/assigned scopes by. A manager
+ *  `r_own` narrows the own/assigned scopes by (`drizzle/0116`, as replaced by
+ *  `drizzle/0146`). A manager
  *  holding `jobcards:e` cannot answer on the technician's behalf: that is the
  *  signature the record is claiming to carry.
  *
  *  **A rejected job returns to the unassigned pool** in the same transaction as
  *  the rejection, by clearing `job_cards.assigned_tech_id`. Not a derived view:
  *  a pool computed from the offers could disagree with the card, and the card
- *  is what the board reads. That write is also why `drizzle/0116` widens
- *  `job_cards`' `r_own` WITH CHECK by one clause — under the `assigned` scope
- *  the NEW row names no technician and matched neither branch of the old
- *  policy, so RLS refused the one write this feature exists to make. The note
- *  in the migration has the reasoning and what the clause does not grant.
+ *  is what the board reads. That write is also why `drizzle/0146` adds a clause
+ *  to both halves of `job_cards`' `r_own` — under a narrow scope the NEW row
+ *  names no technician and matched no branch of the old policy, so RLS refused
+ *  the one write this feature exists to make. A released card belongs to
+ *  whoever last touched it, which is why the write below sets `updatedBy`:
+ *  without it the clause does not admit the row and the refusal stands. The
+ *  note in the migration has the reasoning, what `0116` got wrong, and the two
+ *  limits on what the clause closes — including that the releasing technician
+ *  can reach `POST /jobs/:id/assign` on the card they released, which is the
+ *  answer-authority question MVP-10 §5.4 already has open for `/answer` below.
+ *  Handing a released card to a *colleague* fails the policy and surfaces as
+ *  the generic 403 rather than a business sentence; that is correct, not a bug.
  *
  *  **A change request leaves the technician assigned.** The job is not back in
  *  the pool — somebody owes an answer, not a reassignment — so the assigner

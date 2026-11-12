@@ -45,7 +45,7 @@ describe('CustomerReviews', () => {
     renderWithProviders(<CustomerReviews />, { role: 'owner' })
 
     expect(await screen.findByText('Maha Al-Qahtani')).toBeInTheDocument()
-    expect(screen.getByText('Spotless work')).toBeInTheDocument()
+    expect(screen.getByText(/Spotless work/)).toBeInTheDocument()
   })
 
   it('fixture build: explains the missing aggregate rather than summing the rows it holds', async () => {
@@ -125,7 +125,7 @@ describe('CustomerReviews', () => {
     const { CustomerReviews } = await import('@/screens/crm/CustomerReviews')
     const { container } = renderWithProviders(<CustomerReviews />, { role: 'owner' })
 
-    expect(await screen.findByText('Average Rating')).toBeInTheDocument()
+    expect(await screen.findByText('—')).toBeInTheDocument()
     expect(container.textContent).not.toContain('0.0')
   })
 })

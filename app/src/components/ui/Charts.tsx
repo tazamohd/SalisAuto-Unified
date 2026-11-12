@@ -68,7 +68,7 @@ export function BarList({
             <span className="text-body">{t(row.label)}</span>
             <Money sar={row.value} className="font-semibold text-heading" />
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-inset">
+          <div className="h-2 overflow-hidden rounded-full bg-chip">
             <div
               className="h-full rounded-full"
               style={{
@@ -108,7 +108,7 @@ export function CountBars({
               {row.value}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-inset">
+          <div className="h-2 overflow-hidden rounded-full bg-chip">
             <div
               className="h-full rounded-full"
               style={{
@@ -143,7 +143,10 @@ export function formatCount(value: number): string {
   return Math.trunc(value).toLocaleString('en-US')
 }
 
-/** Donut built from a conic gradient, as the design's Job Status chart is.
+/** Donut drawn as a `conic-gradient` with hard stops, as the design's Job
+ *  Status chart is. Each segment starts exactly where the last ended, so no
+ *  colour blends into the next: this is a pie, not a decorative gradient (the
+ *  master's no-gradients rule is about fills that fade).
  *
  *  `valueKind` says what the segment values are. It defaults to `'money'`, so
  *  every financial donut keeps its currency formatting — the SAR prefix is
@@ -178,8 +181,8 @@ export function Donut({
         style={{ background: `conic-gradient(${stops})` }}
       >
         <div className="absolute inset-9 flex flex-col items-center justify-center rounded-full bg-card">
-          <span className="font-display text-2xl font-black text-heading">{centerValue}</span>
-          <span className="text-[11px] text-muted">{t(centerLabel)}</span>
+          <span dir="ltr" className="font-mono text-2xl font-semibold text-heading">{centerValue}</span>
+          <span className="text-xs text-muted">{t(centerLabel)}</span>
         </div>
       </div>
       <div className="flex flex-col gap-2">

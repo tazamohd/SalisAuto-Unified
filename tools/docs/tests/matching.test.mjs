@@ -324,3 +324,46 @@ test('the six 0114/0128 tables are covered against the real migrations', () => {
   const sec = extractSecurity(entities)
   assert.deepEqual(sec.coverage.tenantScopedWithoutRls, [])
 })
+
+// ── handler bodies and local helpers ────────────────────────────────────────
+
+test('a guard stated in a local helper is credited to the handlers that call it', () => {
+  const endpoints = extractApi(extractCollections())
+  const find = (method, path) => endpoints.find((e) => e.method === method && e.path === path)
+  // `mutate` in maintenance-schedules.ts calls requirePermission for these.
+  for (const action of ['serviced', 'snooze', 'unsnooze']) {
+    const e = find('POST', `/api/v1/maintenance-schedules/:id/${action}`)
+    assert.equal(e?.permissionModule, 'vehicles', action)
+    assert.equal(e?.permissionAction, 'e', action)
+  }
+  // `bookMovement` follows the last inventory route in the file; its
+  // segregation-of-duties check belongs to the route that books, not the read.
+  assert.ok(find('POST', '/api/v1/inventory/:id/movement').guards.some((g) => g.helper === 'requireSodClear'))
+  assert.ok(!find('GET', '/api/v1/inventory/:id/movements').guards.some((g) => g.helper === 'requireSodClear'))
+})
+
+// ── columns redefined over a spread ─────────────────────────────────────────
+
+test('a column a table redefines over its spread is listed once, as redefined', async () => {
+  const { extractEntities } = await import('../lib/extract-entities.mjs')
+  const queue = extractEntities().entities.find((e) => e.table === 'reception_queue_entries')
+  const branch = queue.columns.filter((c) => c.column === 'branch_id')
+  assert.equal(branch.length, 1)
+  assert.equal(branch[0].notNull, true)
+})
+
+// ── lifecycle placement ─────────────────────────────────────────────────────
+
+test('a lifecycle is placed by the contract its handlers use, not a table-name prefix', async () => {
+  const { buildModel } = await import('../lib/model.mjs')
+  const { lifecycleHomes } = await import('../generators/domains.mjs')
+  const model = buildModel()
+  const homes = lifecycleHomes(model)
+  const reception = model.stateMachines.find((m) => m.name === 'RECEPTION_QUEUE_TRANSITIONS')
+  assert.deepEqual(homes.get(reception.id), ['CAP-WORKSHOP'])
+  // Borrowing a generic helper from compliance.ts does not move its
+  // lifecycles to the borrower's domain.
+  const obligations = model.stateMachines.find((m) => m.name === 'COMPLIANCE_OBLIGATION_TRANSITIONS')
+  assert.deepEqual(homes.get(obligations.id), ['CAP-GOVERNANCE'])
+  assert.ok(model.stateMachines.every((m) => homes.get(m.id).length > 0))
+})

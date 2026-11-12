@@ -49,7 +49,9 @@ export interface WorkshopFloorApi {
   queue(): Promise<ReceptionQueueRead>
   addWalkIn(input: ReceptionWalkInCreate): Promise<ReceptionQueueEntry>
   arrive(appointmentId: string): Promise<ReceptionQueueEntry>
-  moveTicket(entryId: string, to: ReceptionQueueStatus): Promise<ReceptionQueueEntry>
+  /** `jobCardId` links the card opened for this visitor; the server accepts it
+   *  only on the move to `served`. */
+  moveTicket(entryId: string, to: ReceptionQueueStatus, jobCardId?: string): Promise<ReceptionQueueEntry>
   displays(): Promise<{ rows: WaitingRoomDisplay[] }>
   /** The token is in this response only; the server keeps its hash. */
   createDisplay(label: string): Promise<{ display: WaitingRoomDisplay; token: string }>
@@ -67,7 +69,8 @@ export function createWorkshopFloorApi(baseUrl: string): WorkshopFloorApi {
     queue: () => request(`${root}/reception/queue`),
     addWalkIn: (input) => request(`${root}/reception/queue`, post(input)),
     arrive: (appointmentId) => request(`${root}/appointments/${id(appointmentId)}/arrive`, post({})),
-    moveTicket: (entryId, to) => request(`${root}/reception/queue/${id(entryId)}/transition`, post({ to })),
+    moveTicket: (entryId, to, jobCardId) =>
+      request(`${root}/reception/queue/${id(entryId)}/transition`, post(jobCardId ? { to, jobCardId } : { to })),
     displays: () => request(`${root}/waiting-room/displays`),
     createDisplay: (label) => request(`${root}/waiting-room/displays`, post({ label })),
     revokeDisplay: (displayId, reason) =>

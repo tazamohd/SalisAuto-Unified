@@ -23,6 +23,7 @@ import {
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 /* ── CC-03: accept, reject or ask for a change on the offer ── */
 import { TechnicianAssignmentActions } from '@/screens/workshop/AssignmentOffer'
+import { TechnicianRepairPanel } from './TechnicianRepairPanel'
 /* ── end CC-03 ── */
 
 /** One job, from the technician's side — `TechnicianPortal.JobDetail.dc.html`.
@@ -76,7 +77,7 @@ export function TechnicianPortalJobDetail() {
    * what the screen *says* — the server decides what happens. */
   const sodConflict = role === 'technician'
 
-  async function advance(to: 'qc' | 'delivery', reason: string) {
+  async function advance(to: 'delivery', reason: string) {
     if (!job) return
     setSaving(true)
     setFailure(null)
@@ -292,17 +293,11 @@ export function TechnicianPortalJobDetail() {
         />
       ) : null}
 
-      {/* The one stage action this job offers right now. */}
+      {/* The one stage action this job offers right now. At repair that is the
+          whole bay: the approved work, the timer, parts, a new finding, and
+          the hand-over to quality control (workshop flow, phase 4). */}
       {atRepair ? (
-        <Button
-          size="lg"
-          className="w-full"
-          disabled={!mayEdit || saving}
-          onClick={() => void advance('qc', 'repair complete — handed to quality control')}
-        >
-          <Icon name="CheckCircle" size={16} />
-          {t(saving ? 'Saving...' : 'Mark Repair Complete')}
-        </Button>
+        <TechnicianRepairPanel job={job} mayEdit={mayEdit} />
       ) : atQc ? (
         <Button
           size="lg"
