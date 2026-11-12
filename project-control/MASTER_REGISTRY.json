@@ -3036,8 +3036,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/CustomerDetail.dc.html",
-      "designMobileSource": "project/CustomerDetail.Mobile.dc.html",
+      "designSource": "project/workshop-flow/CustomerProfile.dc.html",
+      "designMobileSource": "project/workshop-flow/CustomerProfile.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Customer 360 (contact, vehicles, jobs, invoices)",

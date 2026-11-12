@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
     vehicles: [] as Record<string, unknown>[],
     jobs: [] as Record<string, unknown>[],
     invoices: [] as Record<string, unknown>[],
+    appointments: [] as Record<string, unknown>[],
     estimates: [] as Record<string, unknown>[],
     deleted: [] as string[],
     failList: false,
@@ -120,6 +121,7 @@ beforeEach(() => {
   h.state.invoices = [
     { id: 'INV-2026-0142', cust: 'Ahmed Al-Rashid', amount: '1,840 SAR', due: 'Jul 28, 2026', status: 'unpaid' },
   ]
+  h.state.appointments = []
   h.state.estimates = [
     { id: 'EST-0231', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', amount: '1,250 SAR', status: 'draft' },
   ]
@@ -128,25 +130,94 @@ beforeEach(() => {
 const at = (route: string) => ({ route, role: 'owner' as const })
 
 describe('CustomerDetail', () => {
-  it('renders the profile, the stats and both related panels the design draws', async () => {
+  it('renders the profile, the four figures, the tabs and the vehicles the board draws', async () => {
     renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
 
-    expect(await screen.findByRole('heading', { name: 'Ahmed Al-Rashid' })).toBeInTheDocument()
-    expect(screen.getByText('ahmed@email.com')).toBeInTheDocument()
-    expect(screen.getByText('Total Jobs')).toBeInTheDocument()
-    // Member Since comes from the record's own creation timestamp.
-    expect(screen.getByText('2024')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })).toBeInTheDocument()
+    expect(screen.getByText(/ahmed@email\.com/)).toBeInTheDocument()
+    // Customer since comes from the record's own creation timestamp.
+    expect(screen.getByText(/Customer since Mar 2024/)).toBeInTheDocument()
+    // Call dials the record's own number.
+    expect(screen.getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+966552104471')
+    // The one orange action starts a job card at check-in.
+    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+
+    // The figures, from the joined records: one job card, the row's lifetime
+    // spend, and the one unpaid invoice as both the average and the balance.
+    const summary = screen.getByRole('region', { name: 'Summary' })
+    expect(within(summary).getByText('Visits').nextSibling).toHaveTextContent('1')
+    expect(within(summary).getByText('Lifetime').nextSibling).toHaveTextContent('12,840.00')
+    expect(within(summary).getByText('Avg ticket').nextSibling).toHaveTextContent('1,840.00')
+    expect(within(summary).getByText('Balance due').nextSibling).toHaveTextContent('1,840.00')
 
     // The vehicle is joined by owner and is a link to its own detail page.
-    expect(screen.getByRole('link', { name: /Toyota Camry 2022/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /INV-2026-0142/ })).toBeInTheDocument()
-    // The service-history table shows the columns a job card actually carries.
-    expect(within(screen.getByRole('table')).getByText('A3F8B2C1')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Toyota Camry 2022/ })).toHaveAttribute(
+      'href',
+      '/vehicle-detail?plate=RUH%204821',
+    )
+
+    // Three tabs — the board's internal-notes tab has no table behind it.
+    const tabs = within(screen.getByRole('tablist')).getAllByRole('tab')
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Activity', 'Invoices', 'Bookings'])
+    expect(screen.queryByRole('tab', { name: /Notes/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('lists real job cards and invoices as activity, never notes made from them', async () => {
+    renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
+
+    const activity = screen.getByRole('tabpanel')
+    expect(within(activity).getByText('A3F8B2C1')).toBeInTheDocument()
+    expect(within(activity).getByText('INV-2026-0142')).toBeInTheDocument()
+    // Each line links to the record it is about.
+    const links = within(activity).getAllByRole('link').map((link) => link.getAttribute('href'))
+    expect(links).toEqual(expect.arrayContaining(['/job-detail?id=A3F8B2C1', '/invoice-detail?id=INV-2026-0142']))
+  })
+
+  it('switches to the invoices and bookings tabs', async () => {
+    const user = userEvent.setup()
+    h.state.appointments = [
+      { _id: 'APT1', time: '9:00 AM', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', plate: 'RUH 4821', svc: 'Maintenance', status: 'confirmed', customerId: CUSTOMER_ID, scheduledDate: '2026-08-02' },
+      { _id: 'APT2', time: '10:30 AM', cust: 'Layla Al-Sulaiman', veh: 'GMC Yukon 2023', plate: 'RUH 2207', svc: 'Inspection', status: 'awaiting' },
+    ]
+    renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
+
+    await user.click(screen.getByRole('tab', { name: 'Invoices' }))
+    const invoices = screen.getByRole('tabpanel')
+    expect(within(invoices).getByRole('link', { name: /INV-2026-0142/ })).toBeInTheDocument()
+    expect(within(invoices).getByText('Unpaid')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Bookings' }))
+    const bookings = screen.getByRole('tabpanel')
+    // Only this customer's booking, never another customer's.
+    expect(within(bookings).getByText('Maintenance · Toyota Camry 2022')).toBeInTheDocument()
+    expect(within(bookings).getByText('Confirmed')).toBeInTheDocument()
+    expect(within(bookings).queryByText(/GMC Yukon/)).not.toBeInTheDocument()
+    expect(within(bookings).getByRole('button', { name: /Book Appointment/ })).toBeInTheDocument()
+  })
+
+  it('says so when a tab has nothing in it', async () => {
+    const user = userEvent.setup()
+    h.state.jobs = []
+    h.state.invoices = []
+    renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
+
+    expect(await screen.findByText('No activity yet')).toBeInTheDocument()
+    // No issued invoice: there is no average ticket to show.
+    const summary = screen.getByRole('region', { name: 'Summary' })
+    expect(within(summary).getByText('Avg ticket').nextSibling).toHaveTextContent('—')
+    await user.click(screen.getByRole('tab', { name: 'Invoices' }))
+    expect(screen.getByText('No invoices yet')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Bookings' }))
+    expect(screen.getByText('No bookings for this customer.')).toBeInTheDocument()
   })
 
   it('falls back to a query by name, as the registry links do', async () => {
     renderWithProviders(<CustomerDetail />, at('/customer-detail?name=Ahmed%20Al-Rashid'))
-    expect(await screen.findByRole('heading', { name: 'Ahmed Al-Rashid' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })).toBeInTheDocument()
   })
 
   it('says so when the link names nobody', async () => {
@@ -160,18 +231,22 @@ describe('CustomerDetail', () => {
     expect(await screen.findByRole('button', { name: /Retry/ })).toBeInTheDocument()
   })
 
-  it('shows the phone design at 390 — three different stats, one panel', async () => {
+  it('shows the phone design at 390 — its own header, figures, vehicles and the job-card bar', async () => {
     renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
-    await screen.findByRole('heading', { name: 'Ahmed Al-Rashid' })
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
 
     act(() => setViewportWidth(390))
-    expect(screen.getByText('Vehicles Count')).toBeInTheDocument()
-    expect(screen.getByText('Last Visit')).toBeInTheDocument()
-    expect(screen.queryByText('Member Since')).not.toBeInTheDocument()
-    // Vehicles stays; invoices and the history table are desktop-only.
+    const heading = await screen.findByRole('heading', { level: 1 })
+    expect(heading).toHaveTextContent('Ahmed Al-Rashid')
+    const header = heading.closest('header') as HTMLElement
+    expect(within(header).getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/customers')
+    expect(within(header).getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+966552104471')
+    expect(within(header).getByText('+966 55 210 4471')).toBeInTheDocument()
+
+    expect(screen.getByRole('region', { name: 'Summary' })).toBeInTheDocument()
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
-    expect(screen.queryByText('INV-2026-0142')).not.toBeInTheDocument()
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByRole('tablist')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
   })
 
   it('redacts contact details for a technician rather than blanking them', async () => {
@@ -179,18 +254,19 @@ describe('CustomerDetail', () => {
       route: `/customer-detail?id=${CUSTOMER_ID}`,
       role: 'technician',
     })
-    await screen.findByRole('heading', { name: 'Ahmed Al-Rashid' })
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
 
-    expect(screen.queryByText('ahmed@email.com')).not.toBeInTheDocument()
+    expect(screen.queryByText(/ahmed@email\.com/)).not.toBeInTheDocument()
     expect(screen.queryByText('+966 55 210 4471')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Call/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Edit/ })).not.toBeInTheDocument()
     expect(screen.getByText(/Read-only/)).toBeInTheDocument()
   })
 
-  it('deletes from the detail page after a confirmation that names the record', async () => {
+  it('deletes from the profile after a confirmation that names the record', async () => {
     const user = userEvent.setup()
     renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
-    await screen.findByRole('heading', { name: 'Ahmed Al-Rashid' })
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
 
     await user.click(screen.getByRole('button', { name: /Delete/ }))
     const dialog = screen.getByRole('dialog')
@@ -205,7 +281,7 @@ describe('CustomerDetail', () => {
   it('opens the edit modal on the record', async () => {
     const user = userEvent.setup()
     renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
-    await screen.findByRole('heading', { name: 'Ahmed Al-Rashid' })
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
 
     await user.click(screen.getByRole('button', { name: /Edit/ }))
     expect(within(screen.getByRole('dialog')).getByLabelText(/Full Name/)).toHaveValue(
@@ -219,11 +295,11 @@ describe('CustomerDetail', () => {
       role: 'owner',
       language: 'ar',
     })
-    await screen.findByRole('heading', { name: 'Ahmed Al-Rashid' })
-    expect(screen.getByText('إجمالي الأعمال')).toBeInTheDocument()
-    // "Vehicles" is both a stat and a panel title, so it appears twice.
-    expect(screen.getAllByText('المركبات').length).toBeGreaterThan(0)
-    expect(screen.getByText('سجل الخدمة')).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
+    expect(screen.getByText('الزيارات')).toBeInTheDocument()
+    expect(screen.getByText('الرصيد المستحق')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'النشاط' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /بطاقة عمل جديدة/ })).toBeInTheDocument()
   })
 })
 

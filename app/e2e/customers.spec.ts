@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText, onMobile } from './helpers'
+import { seedRole, gotoReady, bodyText } from './helpers'
 
 test.describe('Customer registry', () => {
   test.beforeEach(async ({ context }) => {
@@ -23,9 +23,10 @@ test.describe('Customer registry', () => {
     const text = await bodyText(page)
     expect(text).toContain('Ahmed Al-Rashid')
     expect(text).toContain('Toyota Camry 2022')
-    // The phone layout keeps the account summary and vehicle cards; the
-    // service history table is a desktop section.
-    if (!onMobile(test.info())) expect(text).toContain('Service History')
+    // Both layouts carry the profile tabs, whose activity tab opens on the
+    // customer's job cards (CustomerProfile board).
+    expect(text).toContain('Activity')
+    expect(text).toContain('A3F8B2C1')
   })
 
   test('vehicles list loads', async ({ page }) => {

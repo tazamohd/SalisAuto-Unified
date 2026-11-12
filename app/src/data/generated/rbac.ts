@@ -1030,6 +1030,9 @@ export const PERMS: PermissionMatrix = {
 
 /** Screens that bypass RBAC entirely (auth, errors, design reference). */
 export const RBAC_UNGATED: readonly string[] = [
+  "EstimateApproval",
+  "WaitingRoomBoard",
+  "SharedVehicleHistory",
   "CustomerRegister",
   "PublicPortal.FindGarage",
   "Index",

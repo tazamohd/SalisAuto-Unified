@@ -3705,4 +3705,15 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Pick a vehicle, a service and a time to confirm.": "اختر المركبة والخدمة والموعد لتأكيد الحجز.",
   "Booking request sent": "تم إرسال طلب الحجز",
   "The workshop will confirm your booking.": "ستؤكد الورشة حجزك.",
+  // Customer profile, workshop-flow port (CustomerProfile → CustomerDetail).
+  "Customer profile": "ملف العميل",
+  "Customer not found": "العميل غير موجود",
+  "Customer since": "عميل منذ",
+  "Lifetime": "إجمالي الإنفاق",
+  "Avg ticket": "متوسط الفاتورة",
+  "Profile sections": "أقسام الملف",
+  "New job card": "بطاقة عمل جديدة",
+  "Add vehicle": "إضافة مركبة",
+  "No bookings for this customer.": "لا توجد حجوزات لهذا العميل.",
+  "Job cards and invoices for this customer appear here.": "تظهر هنا بطاقات العمل والفواتير الخاصة بهذا العميل.",
 }

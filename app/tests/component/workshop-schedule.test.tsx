@@ -92,7 +92,8 @@ describe('BookAppointment', () => {
     const user = userEvent.setup()
     renderWithProviders(<BookAppointment />, { role: 'owner' })
     expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
-    await user.type(screen.getByLabelText(/^Customer/), 'Test Customer')
+    /* The form appears once the garage's services and bays have answered. */
+    await user.type(await screen.findByLabelText(/^Customer/), 'Test Customer')
     await user.type(screen.getByLabelText(/^Plate/), 'RUH 1234')
     await user.selectOptions(screen.getByLabelText(/^Brand/), 'toyota')
     await user.type(screen.getByLabelText(/^Series/), 'Corolla')

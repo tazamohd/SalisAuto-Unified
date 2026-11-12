@@ -1861,3 +1861,51 @@ a screen routed only through `routes/index.tsx` (`FLEET_INSURANCE_ROUTES`) gets 
 source, a quadrant spec), so they should count the day that decision lands — not measured,
 since without an entry there is nothing for the gate to read. The ledger was not lowered here.
 
+
+## Screens — appointments (AppointmentsCalendar, BookAppointment, Arrivals, CallScreen), 2026-11-12
+
+Ported in one change by the design-port agent for the appointments group. Not committed here;
+the orchestrator commits. Desktop and phone compositions for all four; each phone screen draws
+its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue` and
+`/call-center` are in `OWNS_MOBILE_CHROME`), the menu opener being the tablet gate's addition.
+
+- **AppointmentsCalendar → `AppointmentCalendar`** (`/appointment-calendar`, alias pair in both
+  maps). Day view with a column per bay or per technician, the orange now-line and the board's
+  block tones; week view kept; the old agenda mode removed. A selected booking opens in the
+  side panel (Confirm booking for an awaiting live row, Open booking, Remind → reminders
+  screen, Reschedule). «Book appointment» is a link to the new booking page, shown only with
+  `appointments:c`. **Gaps:** the open-slot count in the header (no working hours to count
+  against); the phone number on a booking (an appointment carries none); the «blocked» bay
+  (no bay-closure record); the «Suggestion only» card (no source).
+- **BookAppointment** (`/book-appointment`, class B′, the edit modal's `AppointmentForm` in a
+  `page` layout, so both share one schema and the server's bay rule). Numbered sections, a
+  7-day strip and a half-hour time grid that marks a time taken only when the picked bay holds
+  an overlapping booking, a summary aside, and a «Booking made» confirmation shown only after
+  the server answers. Prefill from `?customerId&customerName&plate` (the call centre uses it).
+  **Gaps:** several services at once with durations and an estimated price (a booking has one
+  service label; services carry neither); the reminder ticks (reminders are scheduled against a
+  saved booking on the reminders screen); notes (no field); the «closed» Friday (no working
+  hours); a suggested bay and technician; the booking number on the confirmation (no
+  human-readable code).
+- **Arrivals → `Reception-Queue`** (`/reception-queue`, alias pair in both maps). Reskinned as
+  «Today's arrivals»: the KPI row kept, one time-ordered list of tickets and still-expected
+  bookings (table on desktop, cards on the phone), the queue moves, Start check-in, Open job
+  card and Mark arrived, phones as `tel:` links (device dialer only). **Why the registry had
+  skipped it:** it is routed only in `FLOOR_ROUTES`, and registry entries came only from the
+  generated screen tables; the routed-screens builder patch now applied in this tree gives it
+  an entry. The bespoke-API parser in `build-registry.mjs` was also extended to arrow-property
+  methods, so it (and `Blocked-Work`, `Floor-Board`, `WaitingRoomBoard`) now report the data
+  source they really read. **Gaps:** the «Online requests» tab with Accept / Suggest time (no
+  booking-request store; G-18); «late» and «no-show» states on the list (no lateness rule is
+  defined); Remind / Reschedule from a row (they live on the schedule).
+- **CallScreen → `CallCenter`** (`/call-center`, alias pair in both maps). Reskinned: navy
+  caller card (the number typed and the customer linked, with today's booking, vehicles and
+  last job), quick actions (Book appointment pre-filled, Open profile or New customer, New Job
+  Card, View call logs), the KPIs as a «Your desk» card; the call is still recorded through
+  `POST /call-logs`. **Gaps:** ringing, Answer / Decline / End call and the running timer (no
+  telephony integration; G-17, REGISTER.md); the outcome tags are the existing disposition and
+  outcome selects rather than chips; the «Suggestion only» card (no source).
+
+**Coverage, measured in this tree after `npm run registry`:** check-design-coverage OK — 34 of
+72 ported and swept, 38 owed; all four boards ✓. The ledger was not lowered here
+(`--update` not run).

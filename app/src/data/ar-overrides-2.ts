@@ -469,7 +469,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Service demand patterns by time and location": "أنماط طلب الخدمة حسب الوقت والموقع",
   "Service due at 20,000 km; the odometer reads 19,410.": "الصيانة مستحقة عند ٢٠٬٠٠٠ كم؛ وعداد المسافة يقرأ ١٩٬٤١٠.",
   "Service history": "سجل الخدمة",
-  "Service history for this customer": "سجل الخدمة لهذا العميل",
   "Service point": "نقطة خدمة",
   "Service reminder sent": "أُرسل تذكير صيانة",
   "Service reminders": "تذكيرات الخدمة",

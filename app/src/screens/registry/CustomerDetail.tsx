@@ -89,7 +89,7 @@ const OWED = new Set(['unpaid', 'partial', 'overdue'])
  *  unknown status is shown as it came rather than guessed at. */
 const INVOICE_STATUS: Record<string, string> = {
   draft: 'Draft',
-  pending_clearance: 'Pending clearance',
+  pending_clearance: 'Pending Clearance',
   rejected: 'Rejected',
   unpaid: 'Unpaid',
   partial: 'Partial',
@@ -291,16 +291,15 @@ export function CustomerDetail() {
   const owed = billed.filter((row) => OWED.has(row.status))
   const balanceKnown = owed.every((row) => invoiceMoney(row).fromServer || row.status !== 'partial')
   const balance = balanceKnown ? owed.reduce((sum, row) => sum + invoiceMoney(row).balanceHalalas, 0) : null
-  const panelsLoading = invoices.isLoading || jobs.isLoading
   const figureValue = (value: number | null) =>
-    panelsLoading ? '…' : value == null ? '—' : <Money halalas={value} bare />
+    invoices.isLoading ? '…' : value == null ? '—' : <Money halalas={value} bare />
 
   const figures = (
     <section aria-label={t('Summary')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Figure label="Visits" value={jobs.isLoading ? '…' : worked.length} />
       <Figure label="Lifetime" value={lifetime == null ? '—' : <Money halalas={lifetime} bare />} />
       <Figure label="Avg ticket" value={figureValue(avgTicket)} />
-      <Figure label="Balance" value={figureValue(balance)} tint={Boolean(balance && balance > 0)} />
+      <Figure label="Balance due" value={figureValue(balance)} tint={Boolean(balance && balance > 0)} />
     </section>
   )
 
@@ -468,7 +467,9 @@ export function CustomerDetail() {
                   <span dir="ltr">{row.time}</span>
                 </span>
               </span>
-              <StatusChip tone={toneOf(row.status)}>{t(statusText(row.status) ?? '')}</StatusChip>
+              {statusText(row.status) ? (
+                <StatusChip tone={toneOf(row.status)}>{t(statusText(row.status) as string)}</StatusChip>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -496,13 +497,9 @@ export function CustomerDetail() {
     <ReadOnlyNotice message={t('Read-only — your role can view this customer but not change it.')} />
   )
 
-  const callLink = (className: string, label?: boolean) =>
-    !hideContact && customer.phone ? (
-      <a href={`tel:${customer.phone.replace(/\s+/g, '')}`} aria-label={label ? undefined : t('Call')} className={className}>
-        <Icon name="Phone" size={18} />
-        {label ? t('Call') : null}
-      </a>
-    ) : null
+  /* Call dials the record's own number on the device; a redacted or missing
+   * number means no Call at all rather than a dead control. */
+  const dialHref = !hideContact && customer.phone ? `tel:${customer.phone.replace(/\s+/g, '')}` : null
 
   const manageButtons = (
     <>
@@ -589,9 +586,15 @@ export function CustomerDetail() {
                 )}
               </>
             ),
-            headerAction: callLink(
-              'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-on-navy no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright',
-            ),
+            headerAction: dialHref ? (
+              <a
+                href={dialHref}
+                aria-label={t('Call')}
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-on-navy no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name="Phone" size={18} />
+              </a>
+            ) : null,
             bar: canJobCard ? (
               <MobileActionBar
                 primary={
@@ -638,7 +641,12 @@ export function CustomerDetail() {
               </span>
             </span>
             <span className="flex flex-wrap gap-2">
-              {callLink(LINK_SECONDARY, true)}
+              {dialHref ? (
+                <a href={dialHref} className={LINK_SECONDARY}>
+                  <Icon name="Phone" size={18} />
+                  {t('Call')}
+                </a>
+              ) : null}
               {canBook ? (
                 <Button variant="secondary" onClick={() => setBooking(true)}>
                   <Icon name="CalendarPlus" size={16} />
