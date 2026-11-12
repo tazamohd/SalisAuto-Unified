@@ -37,6 +37,15 @@ export function formatTime(value: DateInput, language: Language, options: Intl.D
   return formatDate(value, language, options)
 }
 
+/** A distance reading and its unit: `42180` → `42,180 km`.
+ *
+ *  The number is grouped the way every other number in the app is, and the
+ *  unit is passed in because it is a translated word (`كم`), not a symbol the
+ *  page can leave in Latin letters. */
+export function formatKm(value: number, unit = 'km'): string {
+  return `${value.toLocaleString('en-US')} ${unit}`
+}
+
 // ── Pre-formatted English labels ────────────────────────────────────────────
 // Demo fixtures and a few API fields carry dates already written in English —
 // "Jul 15, 2026", "9:00 AM", "2 weeks ago". They are values, not dictionary

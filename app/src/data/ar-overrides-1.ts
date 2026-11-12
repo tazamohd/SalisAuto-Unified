@@ -3211,6 +3211,11 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Test Drive": "تجربة قيادة",
   "Cleaned": "تم التنظيف",
   "Documents Ready": "المستندات جاهزة",
+  // ── Workshop Flow canvas · WorkshopDelivery board — the hand-back's own
+  // vocabulary. The two odometer captions are the board's, word for word, and
+  // they are dual labels: the strip shows both languages on every caption.
+  "At Check-In": "عند الاستلام",
+  "At Delivery": "عند التسليم",
 
   // Shared controls, feature layouts, public pages, registries and workshop flow.
   "More actions": "المزيد من الإجراءات",

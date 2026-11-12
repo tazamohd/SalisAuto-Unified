@@ -174,7 +174,7 @@ describe('WorkshopSignature and WorkshopDelivery — the resolved record', () =>
   it('refuses to complete delivery with an unfinished checklist', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkshopDelivery />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    await screen.findByRole('heading', { level: 1, name: 'Vehicle Delivery' })
+    await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
     expect(screen.getByText('Not invoiced yet')).toBeInTheDocument()
     // Without an API the primary is disabled, exactly like the other stages.
     const complete = screen.getByRole('button', { name: /Complete Delivery/ })
