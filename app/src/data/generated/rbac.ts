@@ -1373,6 +1373,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Daily-Close": "payments",
   "Report-Export": "reports",
   "Accounting-Dashboard": "accounting",
+  "Odoo-Import": "accounting",
   "Part-Detail": "inventory",
   "Parts-Quotes": "network",
   "Goods-Receipt": "procurement",

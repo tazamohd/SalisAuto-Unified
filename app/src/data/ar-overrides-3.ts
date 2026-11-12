@@ -3524,12 +3524,10 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // ── Workshop Flow · restored after the main merge (main pruned these when it rewrote the same screens) ──
   "Staff directory": "دليل الموظفين",
   "Bank statement": "كشف الحساب البنكي",
-  "Imported statement lines — reconcile each to a recorded receipt": "بنود كشف الحساب المستوردة — طابق كلاً منها مع سند قبض مسجّل",
   "Assign one from the technician schedule.": "عيّن واحدًا من جدول الفنيين.",
   "The other side of the match": "الجانب الآخر من المطابقة",
   "Active (this page)": "نشط (هذه الصفحة)",
   "On leave (this page)": "في إجازة (هذه الصفحة)",
-  "Imported bank statement lines": "بنود كشف الحساب البنكي المستوردة",
   "Items marked Needs repair go back with the reason you write here.": "تعود البنود المعلّمة «يحتاج إصلاح» مع السبب الذي تكتبه هنا.",
   "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
   "Signed in as": "تسجيل الدخول باسم",

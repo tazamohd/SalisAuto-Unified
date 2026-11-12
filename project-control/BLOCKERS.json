@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "open": 2,
   "blockers": [
     {
@@ -13,8 +13,8 @@
     {
       "id": "BLK-010",
       "severity": "MEDIUM",
-      "title": "6 screen files are unreachable from any route",
-      "detail": "src/screens/dashboard/OperationalDashboard.tsx, src/screens/finance/bank-recon-parts.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx",
+      "title": "5 screen files are unreachable from any route",
+      "detail": "src/screens/dashboard/OperationalDashboard.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx",
       "owner": "02",
       "wave": "W0"
     }

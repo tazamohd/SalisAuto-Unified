@@ -679,6 +679,7 @@ const FINANCE_ROUTES = [
   { name: 'Daily-Close', path: '/daily-close' },
   { name: 'Report-Export', path: '/report-export' },
   { name: 'Accounting-Dashboard', path: '/accounting' },
+  { name: 'Odoo-Import', path: '/odoo-import' },
 ] as const
 // ── end Workshop Flow · finance ──
 
