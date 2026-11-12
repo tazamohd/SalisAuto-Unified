@@ -421,6 +421,12 @@
 // beside it in SCREEN_MODULE. (No comment inside that literal: the design
 // generator, scripts/port-design-data.mjs, reads it back as JSON.)
 // ── end Control Room · staff group ──
+// ── Control Room · requests group ──
+// "Control-Room-Requests", "Control-Room-Review" and "Control-Room-States"
+// are "superadmin", on the same terms as "Control-Room" above. The entries sit
+// beside it in SCREEN_MODULE with no marker there: port-design-data.mjs reads
+// that literal as JSON, so a comment inside it breaks the generator.
+// ── end Control Room · requests group ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -1400,6 +1406,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Control-Room-Security": "superadmin",
   "Control-Room-Help": "superadmin",
   "Control-Room-More": "superadmin",
+  "Control-Room-Requests": "superadmin",
+  "Control-Room-Review": "superadmin",
+  "Control-Room-States": "superadmin",
   "Reception-Queue": "appointments",
   "Computer-Vision-QC": "jobcards",
   "Vehicle-Checklist": "jobcards",

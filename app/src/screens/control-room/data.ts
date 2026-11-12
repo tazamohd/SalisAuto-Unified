@@ -10,6 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { controlRoomApi, type CrActor } from '@/data/repository/apis-control-room'
 import type { CrTicketDraft } from '@/data/repository/rows-control-room'
+import type { CrReviewDecisionDraft } from '@/data/repository/rows-control-room' // Control Room · requests group
 import { RepositoryError } from '@/data/repository'
 // Control Room · staff group
 import type {
@@ -122,3 +123,53 @@ export function useStaffGroupActions() {
   }
 }
 /* ── end Control Room · staff group ── */
+
+// ── Control Room · requests group ──
+/** Keys for «الطلبات» and «مراجعة طلب اشتراك», under `CR_QUERY_ROOT` so every
+ *  write's refresh reaches them. */
+export const crRequestKeys = {
+  board: [...CR_QUERY_ROOT, 'requests'] as const,
+  review: (id: string) => [...CR_QUERY_ROOT, 'requests', 'review', id] as const,
+}
+
+export function useControlRoomRequests() {
+  return useQuery({
+    queryKey: crRequestKeys.board,
+    queryFn: () => controlRoomApi.requests(),
+    retry: (count, error) => !isNotServed(error) && count < 2,
+    /* The SLA clocks are relative, as on the home page. */
+    refetchInterval: 60_000,
+  })
+}
+
+export function useControlRoomSignupReview(id: string) {
+  return useQuery({
+    queryKey: crRequestKeys.review(id),
+    queryFn: () => controlRoomApi.signupReview(id),
+    /* Neither "not served" nor "no such request" changes on a retry. */
+    retry: (count, error) => !isNotServed(error) && !(error instanceof RepositoryError && error.code === 'not_found') && count < 2,
+    enabled: id.length > 0,
+  })
+}
+
+export function useControlRoomRequestActions() {
+  const client = useQueryClient()
+  const refresh = () => client.invalidateQueries({ queryKey: CR_QUERY_ROOT })
+  const withRefresh = async <T extends { undo: () => Promise<void> }>(result: T): Promise<T> => {
+    await refresh()
+    return { ...result, undo: async () => { await result.undo(); await refresh() } }
+  }
+
+  const act = useMutation({
+    mutationFn: async ({ requestId, actor }: { requestId: string; actor: CrActor }) =>
+      withRefresh(await controlRoomApi.actOnRequest(requestId, actor)),
+  })
+  const decideSignup = useMutation({
+    mutationFn: async ({ requestId, draft, actor }: { requestId: string; draft: CrReviewDecisionDraft; actor: CrActor }) =>
+      withRefresh(await controlRoomApi.decideSignup(requestId, draft, actor)),
+  })
+  const bookSession = useMutation({
+    mutationFn: async (requestId: string) => withRefresh(await controlRoomApi.bookReviewSession(requestId)),
+  })
+  return { act, decideSignup, bookSession }
+}

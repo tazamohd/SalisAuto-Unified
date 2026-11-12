@@ -20,6 +20,9 @@ import type {
   CrIncidentRow,
   CrPlatformToday,
   CrRequestRow,
+  CrRequestTracking,
+  CrReviewCheck,
+  CrSignupReview,
   CrStaffRow,
   CrTenantRow,
   CrTicketRow,
@@ -40,6 +43,8 @@ export interface CrDemoData {
   /** The home queue, in the order the design lists it: `kind:id` of the
    *  record each line is about. */
   queue: readonly string[]
+  // Control Room · requests group
+  requestsGroup: CrRequestsGroupDemo
   // Control Room · staff group
   /** The team, security and help-centre boards; people are named from `staff`. */
   team: Omit<CrTeam, 'staff'>
@@ -213,6 +218,9 @@ export function seedControlRoom(now: Date = new Date()): CrDemoData {
   const staffGroup = seedStaffGroup(now)
   staff.push(...staffGroup.staff)
 
+  // Control Room · requests group: adds its requests to `requests`.
+  const requestsGroup = seedRequestsGroup(now, request, requests)
+
   return {
     staff,
     tenants,
@@ -237,8 +245,212 @@ export function seedControlRoom(now: Date = new Date()): CrDemoData {
     team: staffGroup.team,
     security: staffGroup.security,
     help: staffGroup.help,
+    requestsGroup,
   }
 }
+
+/* ── Control Room · requests group ─────────────────────────────────────────
+ * The requests page and the sign-up review (CRRequests.*, CRReview.*): the
+ * requests those boards list beyond the home queue's, each request's
+ * tracking record, and the sign-up review records.
+ *
+ * The design's checks read «مطابق» (matched) against the Ministry of
+ * Commerce and ZATCA. No such check is connected (register rows G-05, G-08),
+ * so the records here say what our own checks found — a number that passes
+ * the format check, a code the signatory confirmed, an address as declared —
+ * and never that an authority matched anything. */
+
+export interface CrRequestsGroupDemo {
+  /** The demo build signs in as Reem Al-Shahri, the design's «رش». */
+  viewerId: string
+  tracking: CrRequestTracking[]
+  reviews: CrSignupReview[]
+}
+
+type RequestFactory = (
+  row: Pick<CrRequestRow, 'id' | 'code' | 'kind' | 'tenantId' | 'tenantName' | 'tenantNameAr' | 'createdAt'> & Partial<CrRequestRow>,
+) => CrRequestRow
+
+function seedRequestsGroup(now: Date, request: RequestFactory, requests: CrRequestRow[]): CrRequestsGroupDemo {
+  const at = (offsetMs: number) => new Date(now.getTime() + offsetMs).toISOString()
+  const todayAt = (hours: number, minutes: number) => {
+    const d = new Date(now)
+    d.setHours(hours, minutes, 0, 0)
+    return d.toISOString()
+  }
+  const HOUR = 60 * MINUTE
+
+  requests.push(
+    request({ id: 'req-26-0414', code: 'REQ-26-0414', kind: 'signup', tenantId: null, tenantName: 'Al-Khaleej Auto Centre', tenantNameAr: 'مركز الخليج للسيارات', city: 'Al-Khobar', cityAr: 'الخبر', plan: 'growth', branches: 1, amountHalalas: 99_000, autoChecksPassed: false, createdAt: todayAt(8, 40) }),
+    request({ id: 'req-26-0415', code: 'REQ-26-0415', kind: 'signup', tenantId: null, tenantName: 'Home workshop', tenantNameAr: 'ورشة منزلية', plan: 'starter', branches: 1, amountHalalas: 49_000, autoChecksPassed: false, createdAt: todayAt(7, 15) }),
+    request({ id: 'req-26-0416', code: 'REQ-26-0416', kind: 'branch', tenantId: 't-alwisam', tenantName: 'Al-Wisam Cars Workshop', tenantNameAr: 'ورشة الوسام للسيارات', plan: 'growth', amountHalalas: 49_000, detail: 'فرع النرجس', createdAt: todayAt(8, 10) }),
+    request({ id: 'req-26-0417', code: 'REQ-26-0417', kind: 'downgrade', tenantId: 't-alwaha', tenantName: 'Al-Waha Auto Centre', tenantNameAr: 'مركز الواحة للسيارات', plan: 'starter', detail: 'طلب استرداد الفرق', autoChecksPassed: false, createdAt: at(-DAY) }),
+    request({ id: 'req-26-0418', code: 'REQ-26-0418', kind: 'customization', tenantId: 't-aldiqqa', tenantName: 'Al-Diqqa Auto Centre', tenantNameAr: 'مركز الدقة لصيانة السيارات', detail: 'استيراد قالب Word لعرض السعر', autoChecksPassed: false, createdAt: at(-DAY) }),
+    request({ id: 'req-26-0419', code: 'REQ-26-0419', kind: 'customization', tenantId: 't-alitqan', tenantName: 'Al-Itqan Group', tenantNameAr: 'مجموعة الإتقان', detail: 'نطاق خاص لصفحة الحجز book.itqan.sa', autoChecksPassed: false, createdAt: at(-DAY) }),
+    request({ id: 'req-26-0420', code: 'REQ-26-0420', kind: 'customization', tenantId: 't-alfahd', tenantName: 'Al-Fahd Auto Workshop', tenantNameAr: 'ورشة الفهد لصيانة السيارات', detail: 'حقل مخصص «رقم الهيكل» في بطاقة العمل', createdAt: todayAt(8, 30) }),
+    request({ id: 'req-26-0421', code: 'REQ-26-0421', kind: 'customization', tenantId: 't-alrayyan', tenantName: 'Al-Rayyan Workshop', tenantNameAr: 'ورشة الريان', detail: 'رسائل العملاء بالأوردو', autoChecksPassed: false, createdAt: at(-2 * DAY) }),
+    request({ id: 'req-26-0422', code: 'REQ-26-0422', kind: 'data', tenantId: 't-alnajm', tenantName: 'Al-Najm Workshop', tenantNameAr: 'ورشة النجم', detail: 'عملاء من ملف Excel', autoChecksPassed: false, createdAt: todayAt(7, 50) }),
+    request({ id: 'req-26-0423', code: 'REQ-26-0423', kind: 'data', tenantId: 't-alitqan', tenantName: 'Al-Itqan Group', tenantNameAr: 'مجموعة الإتقان', branches: 6, detail: 'نقل البيانات من النظام السابق', autoChecksPassed: false, createdAt: at(-DAY) }),
+    request({ id: 'req-26-0424', code: 'REQ-26-0424', kind: 'data', tenantId: 't-alfahd', tenantName: 'Al-Fahd Auto Workshop', tenantNameAr: 'ورشة الفهد لصيانة السيارات', branches: 2, detail: 'نسخ الأسعار والقوالب للفرعين', createdAt: todayAt(9, 5) }),
+    request({ id: 'req-26-0425', code: 'REQ-26-0425', kind: 'partner', tenantId: null, tenantName: 'Aman Al-Mustaqbal Insurance', tenantNameAr: 'أمان المستقبل للتأمين', createdAt: todayAt(8, 25) }),
+    request({ id: 'req-26-0426', code: 'REQ-26-0426', kind: 'partner', tenantId: null, tenantName: 'Al-Nokhba Car Rental', tenantNameAr: 'النخبة لتأجير السيارات', createdAt: at(-DAY) }),
+    request({ id: 'req-26-0427', code: 'REQ-26-0427', kind: 'partner', tenantId: null, tenantName: 'Al-Faisal Parts Est.', tenantNameAr: 'مؤسسة قطع الفيصل', autoChecksPassed: false, createdAt: at(-DAY) }),
+  )
+
+  const track = (
+    row: Pick<CrRequestTracking, 'requestId' | 'track' | 'topic' | 'action' | 'dueAt'> & Partial<CrRequestTracking>,
+  ): CrRequestTracking => ({
+    ownerId: null,
+    step: 'review',
+    findings: [],
+    fromPlan: null,
+    trialDays: null,
+    quantity: null,
+    invalidRows: null,
+    linkedWorkshops: null,
+    outcome: null,
+    ...row,
+  })
+
+  /* SLAs as «المهل» states them: a sign-up 4 hours, a plan change one working
+   * day, a customization two, a data import 24 hours. */
+  const tracking: CrRequestTracking[] = [
+    // اشتراك جديد
+    track({ requestId: 'req-26-0412', track: 'signup', topic: 'subscription', action: 'approve', ownerId: 'st-reem', dueAt: at(130 * MINUTE), findings: ['cr_vat_format_ok'] }),
+    track({ requestId: 'req-26-0413', track: 'signup', topic: 'trial', action: 'activate_trial', dueAt: at(3 * HOUR + 20 * MINUTE), trialDays: 14, findings: ['cr_format_ok', 'no_payment_method'] }),
+    track({ requestId: 'req-26-0414', track: 'signup', topic: 'subscription', action: 'request_document', ownerId: 'st-reem', dueAt: at(2 * HOUR + 40 * MINUTE), findings: ['cr_document_name_mismatch', 'needs_authorization'] }),
+    track({ requestId: 'req-26-0415', track: 'signup', topic: 'individual', action: 'reject', dueAt: at(75 * MINUTE), findings: ['no_cr', 'home_based'] }),
+    track({ requestId: 'req-26-0404', track: 'signup', topic: 'subscription', action: 'request_document', ownerId: 'st-faisal', dueAt: at(-50 * MINUTE), findings: ['vat_format_invalid'] }),
+    // تغيير الباقة
+    track({ requestId: 'req-26-0409', track: 'plan', topic: 'plan_upgrade', action: 'approve_discount', ownerId: 'st-reem', dueAt: at(5 * HOUR), fromPlan: 'growth', step: 'decision' }),
+    track({ requestId: 'req-26-0416', track: 'plan', topic: 'branch_add', action: 'approve', dueAt: at(DAY), step: 'decision' }),
+    track({ requestId: 'req-26-0417', track: 'plan', topic: 'plan_downgrade', action: 'refer_success', dueAt: at(6 * HOUR), fromPlan: 'growth' }),
+    track({ requestId: 'req-26-0403', track: 'plan', topic: 'plan_upgrade', action: 'approve', ownerId: 'st-noura', dueAt: at(DAY + 4 * HOUR), fromPlan: 'starter', step: 'decision' }),
+    track({ requestId: 'req-26-0405', track: 'plan', topic: 'refund', action: 'approve', ownerId: 'st-noura', dueAt: at(4 * HOUR), step: 'decision' }),
+    track({ requestId: 'req-26-0402', track: 'plan', topic: 'refund', action: 'approve', ownerId: 'st-noura', dueAt: at(DAY + 2 * HOUR), step: 'decision' }),
+    // تخصيص
+    track({ requestId: 'req-26-0411', track: 'customization', topic: 'invoice_template', action: 'approve', dueAt: at(DAY + 6 * HOUR), step: 'decision' }),
+    track({ requestId: 'req-26-0418', track: 'customization', topic: 'template_import', action: 'review_conversion', ownerId: 'st-reem', dueAt: at(DAY + 3 * HOUR) }),
+    track({ requestId: 'req-26-0419', track: 'customization', topic: 'custom_domain', action: 'verify_domain', dueAt: at(DAY + 5 * HOUR) }),
+    track({ requestId: 'req-26-0420', track: 'customization', topic: 'custom_field', action: 'approve', dueAt: at(2 * DAY), step: 'decision' }),
+    track({ requestId: 'req-26-0421', track: 'customization', topic: 'translation', action: 'schedule', dueAt: at(7 * HOUR) }),
+    track({ requestId: 'req-26-0410', track: 'customization', topic: 'invoice_template', action: 'approve', dueAt: at(DAY + 2 * HOUR), step: 'decision' }),
+    track({ requestId: 'req-26-0408', track: 'customization', topic: 'invoice_template', action: 'approve', dueAt: at(20 * HOUR), step: 'decision' }),
+    track({ requestId: 'req-26-0407', track: 'customization', topic: 'invoice_template', action: 'approve', dueAt: at(18 * HOUR), step: 'decision' }),
+    track({ requestId: 'req-26-0406', track: 'customization', topic: 'invoice_template', action: 'approve', ownerId: 'st-reem', dueAt: at(4 * HOUR + 30 * MINUTE), step: 'decision' }),
+    // بيانات وفروع
+    track({ requestId: 'req-26-0422', track: 'data', topic: 'customer_import', action: 'approve_skipping', ownerId: 'st-reem', dueAt: at(14 * HOUR), quantity: 3_400, invalidRows: 12, step: 'decision' }),
+    track({ requestId: 'req-26-0423', track: 'data', topic: 'migration', action: 'book_session', dueAt: at(5 * HOUR + 30 * MINUTE) }),
+    track({ requestId: 'req-26-0424', track: 'data', topic: 'setup_copy', action: 'run', dueAt: at(20 * HOUR), step: 'decision' }),
+    // الشركاء
+    track({ requestId: 'req-26-0425', track: 'partners', topic: 'insurer', action: 'approve', dueAt: at(6 * HOUR + 30 * MINUTE), quantity: 3, findings: ['licence_on_file'], step: 'decision' }),
+    track({ requestId: 'req-26-0426', track: 'partners', topic: 'fleet', action: 'approve', dueAt: at(DAY + HOUR), quantity: 14, linkedWorkshops: 2, step: 'decision' }),
+    track({ requestId: 'req-26-0427', track: 'partners', topic: 'supplier', action: 'request_document', ownerId: 'st-reem', dueAt: at(DAY + 3 * HOUR), findings: ['vat_certificate_mismatch'] }),
+  ]
+
+  const check = (key: CrReviewCheck['key'], state: CrReviewCheck['state'], extra: Partial<CrReviewCheck> = {}): CrReviewCheck => ({
+    key,
+    state,
+    value: null,
+    valueAr: null,
+    officialCheck: null,
+    count: null,
+    at: null,
+    ...extra,
+  })
+  const registry = { officialCheck: { ref: 'G-05', state: 'not_connected' } } as const
+  const licence = { officialCheck: { ref: 'G-08', state: 'not_connected' } } as const
+  const repair = { value: 'Vehicle maintenance and repair', valueAr: 'صيانة وإصلاح المركبات' }
+  const firstOfNextMonth = (() => {
+    const d = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+  })()
+  const review = (row: Pick<CrSignupReview, 'requestId' | 'checks' | 'users' | 'contact'> & Partial<CrSignupReview>): CrSignupReview => ({
+    startsOn: firstOfNextMonth,
+    firstInvoiceAfterDays: 14,
+    similarTenantId: null,
+    decision: null,
+    ...row,
+  })
+
+  const reviews: CrSignupReview[] = [
+    review({
+      requestId: 'req-26-0412',
+      users: 24,
+      contact: { name: 'Sultan Al-Harbi', nameAr: 'سلطان الحربي' },
+      similarTenantId: 't-alwisam',
+      checks: [
+        check('cr', 'format_valid', { value: '4030556677', ...registry }),
+        check('vat', 'format_valid', { value: '310224466800003' }),
+        check('signatory', 'code_confirmed', { value: 'Sultan Al-Harbi', valueAr: 'سلطان الحربي' }),
+        check('address', 'as_declared', { value: 'Jeddah · Al-Rawdah', valueAr: 'جدة · حي الروضة', count: 3 }),
+        check('activity', 'supported', { ...repair, ...licence }),
+        check('payment', 'card_on_file', { value: 'mada', valueAr: 'مدى' }),
+        check('risk', 'low'),
+        check('note', 'needs_session', { value: 'Asks to move the data from a previous system', valueAr: 'طلب نقل بيانات من نظام سابق' }),
+      ],
+    }),
+    review({
+      requestId: 'req-26-0413',
+      users: 4,
+      contact: { name: 'Majed Al-Dosari', nameAr: 'ماجد الدوسري' },
+      checks: [
+        check('cr', 'format_valid', { value: '1010882451', ...registry }),
+        check('vat', 'format_valid', { value: '311908253700003' }),
+        check('signatory', 'code_confirmed', { value: 'Majed Al-Dosari', valueAr: 'ماجد الدوسري' }),
+        check('address', 'as_declared', { value: 'Riyadh · Al-Sulay', valueAr: 'الرياض · حي السلي', count: 1 }),
+        check('activity', 'supported', { ...repair, ...licence }),
+        check('payment', 'missing'),
+        check('risk', 'low'),
+      ],
+    }),
+    review({
+      requestId: 'req-26-0414',
+      users: 6,
+      contact: { name: 'Hamad Al-Mutairi', nameAr: 'حمد المطيري' },
+      checks: [
+        check('cr', 'format_valid', { value: '2051247730', ...registry }),
+        check('vat', 'format_valid', { value: '302117659400003' }),
+        check('signatory', 'code_pending', { value: 'Hamad Al-Mutairi', valueAr: 'حمد المطيري' }),
+        check('address', 'as_declared', { value: 'Al-Khobar · Al-Aqrabiyah', valueAr: 'الخبر · حي العقربية', count: 1 }),
+        check('activity', 'supported', { ...repair, ...licence }),
+        check('payment', 'card_on_file', { value: 'Visa', valueAr: 'فيزا' }),
+        check('risk', 'low'),
+      ],
+    }),
+    review({
+      requestId: 'req-26-0415',
+      users: 1,
+      contact: { name: 'Fahad Al-Shammari', nameAr: 'فهد الشمري' },
+      checks: [
+        check('cr', 'missing', registry),
+        check('vat', 'missing'),
+        check('signatory', 'code_confirmed', { value: 'Fahad Al-Shammari', valueAr: 'فهد الشمري' }),
+        check('address', 'as_declared', { value: 'Riyadh · residential', valueAr: 'الرياض · حي سكني', count: 0 }),
+        check('activity', 'unsupported', { value: 'Car repair at home', valueAr: 'إصلاح سيارات في المنزل', ...licence }),
+        check('payment', 'missing'),
+        check('risk', 'low'),
+      ],
+    }),
+    review({
+      requestId: 'req-26-0404',
+      users: 9,
+      contact: { name: 'Turki Al-Ghamdi', nameAr: 'تركي الغامدي' },
+      checks: [
+        check('cr', 'format_valid', { value: '2050119384', ...registry }),
+        check('vat', 'format_invalid', { value: '30011938400' }),
+        check('signatory', 'code_confirmed', { value: 'Turki Al-Ghamdi', valueAr: 'تركي الغامدي' }),
+        check('address', 'as_declared', { value: 'Dammam · Al-Faisaliyah', valueAr: 'الدمام · حي الفيصلية', count: 2 }),
+        check('activity', 'supported', { ...repair, ...licence }),
+        check('payment', 'card_on_file', { value: 'mada', valueAr: 'مدى' }),
+        check('risk', 'high'),
+      ],
+    }),
+  ]
+
+  return { viewerId: 'st-reem', tracking, reviews }
+}
+/* ── end Control Room · requests group ── */
 
 /* ── Control Room · staff group ────────────────────────────────────────────
  * CRStaff.*, CRSecurity.*, CRHelp.*: the SALIS team and its rota, the

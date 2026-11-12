@@ -20,6 +20,10 @@ import { CRHelp } from '../control-room/CRHelp'
 import { CRMore } from '../control-room/CRMore'
 import { CRSecurity } from '../control-room/CRSecurity'
 import { CRStaff } from '../control-room/CRStaff'
+// Control Room · requests group
+import { CRRequests } from '../control-room/CRRequests'
+import { CRReview } from '../control-room/CRReview'
+import { CRStates } from '../control-room/CRStates'
 
 export const SCREENS: DomainScreens = {
   'Control-Room': { component: CRHome, shell: ControlRoomShell },
@@ -28,4 +32,8 @@ export const SCREENS: DomainScreens = {
   'Control-Room-Security': { component: CRSecurity, shell: ControlRoomShell },
   'Control-Room-Help': { component: CRHelp, shell: ControlRoomShell },
   'Control-Room-More': { component: CRMore, shell: ControlRoomShell },
+  // Control Room · requests group
+  'Control-Room-Requests': { component: CRRequests, shell: ControlRoomShell },
+  'Control-Room-Review': { component: CRReview, shell: ControlRoomShell },
+  'Control-Room-States': { component: CRStates, shell: ControlRoomShell },
 }
