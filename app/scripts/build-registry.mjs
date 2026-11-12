@@ -337,6 +337,9 @@ const CANVAS_NAME = new Map([
   ['Accounts-Receivable', 'Receivables'],
   ['Service-Bay-Dashboard', 'TechBoard'],
   ['CustomerApp.ServiceTracking', 'CustomerJob'],
+  ['CustomerApp.Home', 'CustomerHome'],
+  ['CustomerApp.Orders', 'CustomerPay'],
+  ['CustomerPortal.Booking', 'CustomerBooking'],
   ['PartsNetwork.Quotations', 'PartsQuotes'],
   ['SalesReports', 'RevenueReport'],
   ['Staff-Scheduling', 'ShiftRoster'],
@@ -352,6 +355,8 @@ const CANVAS_NAME = new Map([
   ['Payroll-Management', 'PayrollPrep'],
   ['WorkshopDelivery', 'Delivery'],
   ['Profit-Analysis', 'ProfitLoss'],
+  ['Insurance-Claims', 'Claims'],
+  ['Claim-Settlement', 'ClaimSettlement'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))

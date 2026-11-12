@@ -20,7 +20,7 @@
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 86,
+    "hasSuccessState": 85,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -31,7 +31,7 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 68,
+    "crudCreate": 67,
     "crudRead": 222,
     "crudUpdate": 67,
     "crudDelete": 43,
@@ -588,7 +588,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments"
+        "appointments",
+        "serviceBays",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -2156,8 +2158,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "jobs",
-        "loanContracts"
+        "jobs"
       ],
       "crud": {
         "create": false,
@@ -2287,7 +2288,7 @@
       "source": [
         "design"
       ],
-      "designSource": "project/CustomerApp.Home.dc.html",
+      "designSource": "project/workshop-flow/CustomerHome.dc.html",
       "designMobileSource": null,
       "featureMapSource": null,
       "mobileType": "B-responsive",
@@ -2659,7 +2660,7 @@
       "source": [
         "design"
       ],
-      "designSource": "project/CustomerApp.Orders.dc.html",
+      "designSource": "project/workshop-flow/CustomerPay.dc.html",
       "designMobileSource": null,
       "featureMapSource": null,
       "mobileType": "B-responsive",
@@ -2807,7 +2808,7 @@
       "source": [
         "design"
       ],
-      "designSource": "project/CustomerApp.ServiceTracking.dc.html",
+      "designSource": "project/workshop-flow/CustomerJob.dc.html",
       "designMobileSource": null,
       "featureMapSource": null,
       "mobileType": "B-responsive",
@@ -3263,7 +3264,7 @@
       "source": [
         "design"
       ],
-      "designSource": "project/CustomerPortal.Booking.dc.html",
+      "designSource": "project/workshop-flow/CustomerBooking.dc.html",
       "designMobileSource": null,
       "featureMapSource": null,
       "mobileType": "B-responsive",
@@ -4528,8 +4529,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/FleetContract.dc.html",
-      "designMobileSource": "project/FleetContract.Mobile.dc.html",
+      "designSource": "project/workshop-flow/FleetAccount.dc.html",
+      "designMobileSource": "project/workshop-flow/FleetAccount.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Fleet contract detail",
@@ -4542,7 +4543,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -4551,7 +4552,7 @@
         "vehicles"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": false,
         "delete": false
@@ -27229,8 +27230,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Claims.dc.html",
+      "designMobileSource": "project/workshop-flow/Claims.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/171-Insurance-Claims.png",
       "mobileType": "B-responsive",
       "purpose": null,
@@ -27248,9 +27249,7 @@
       "dataBacked": true,
       "dataSource": [
         "insurance/claims/summary",
-        "insuranceClaims",
-        "insuranceIncidents",
-        "insurancePolicies"
+        "insuranceClaims"
       ],
       "crud": {
         "create": true,

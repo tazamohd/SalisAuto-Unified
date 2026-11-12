@@ -2,84 +2,59 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AppointmentCalendar } from '@/screens/workshop/AppointmentCalendar'
+import { BookAppointment } from '@/screens/workshop/BookAppointment'
 import { TechnicianSchedule } from '@/screens/workshop/TechnicianSchedule'
 import { renderWithProviders } from '../helpers/render'
 
-/** The footer's Book button — not the `sr-only` submit that keeps Enter
- *  working from any field, which carries the same name. */
-function bookButton(dialog: HTMLElement): HTMLElement {
-  const button = within(dialog)
-    .getAllByRole('button', { name: /Book Appointment/ })
-    .find((candidate) => candidate.getAttribute('type') === 'button')
-  if (!button) throw new Error('no Book Appointment button in the footer')
-  return button
-}
-
-/** The two schedule views over the real `appointments` collection. */
+/** The schedule over the real `appointments` collection
+ *  (AppointmentsCalendar.dc.html). */
 describe('AppointmentCalendar', () => {
-  it('renders the calendar with a day/week toggle', async () => {
+  it('renders the schedule with its day/week and bay/technician toggles', async () => {
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Appointment Schedule' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Day' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Week' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Bays' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Technicians' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: "Today's arrivals" })).toHaveAttribute('href', '/reception-queue')
   })
 
   it('places real appointments on the grid', async () => {
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
-    await screen.findByRole('heading', { name: 'Calendar' })
+    await screen.findByRole('heading', { name: 'Appointment Schedule' })
     // A seeded customer name appears as an appointment block once loaded.
     expect((await screen.findAllByText(/Ahmed Al-Rashid/)).length).toBeGreaterThan(0)
   })
 
-  it('gates New Appointment on the create grant', async () => {
+  it('groups the day by technician when asked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
+    await screen.findAllByText(/Ahmed Al-Rashid/)
+    await user.click(screen.getByRole('tab', { name: 'Technicians' }))
+    /* The fixture booking's technician heads a column of its own. */
+    expect((await screen.findAllByText('Saeed Al-Zahrani')).length).toBeGreaterThan(0)
+  })
+
+  it('gates the booking link on the create grant', async () => {
     renderWithProviders(<AppointmentCalendar />, { role: 'technician' })
-    await screen.findByRole('heading', { name: 'Calendar' })
-    expect(screen.queryByRole('button', { name: /New Appointment/ })).toBeNull()
+    await screen.findByRole('heading', { name: 'Appointment Schedule' })
+    expect(screen.queryByRole('link', { name: /Book appointment/ })).toBeNull()
   })
 
-  it('opens a booking form and creates an appointment', async () => {
-    const user = userEvent.setup()
+  it('links Book to the booking page', async () => {
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
-    await user.click(await screen.findByRole('button', { name: /New Appointment/ }))
-    const dialog = await screen.findByRole('dialog')
-    await user.type(within(dialog).getByLabelText(/^Customer/), 'Test Customer')
-    await user.type(within(dialog).getByLabelText(/^Plate/), 'RUH 1234')
-    /* The vehicle is four fields now. The brand picker and the year are
-     * selects (the brand's native one sits behind the visual control), the
-     * series is a combobox that also takes typing. */
-    await user.selectOptions(within(dialog).getByLabelText(/^Brand/), 'toyota')
-    await user.type(within(dialog).getByLabelText(/^Series/), 'Corolla')
-    await user.selectOptions(within(dialog).getByLabelText(/^Model Year/), '2020')
-    /* The service is one of the garage's own list, never typed. */
-    await user.selectOptions(within(dialog).getByLabelText(/^Service/), 'Maintenance')
-    await user.type(within(dialog).getByLabelText(/^Date/), '2026-08-20')
-    await user.selectOptions(within(dialog).getByLabelText(/^Time/), '9:00 AM')
-    await user.type(within(dialog).getByLabelText(/^Bay/), 'Bay 1')
-    await user.click(bookButton(dialog))
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
+    expect(await screen.findByRole('link', { name: /Book appointment/ })).toHaveAttribute('href', '/book-appointment')
   })
 
-  it('refuses to book without a time, a service or a vehicle', async () => {
+  it('shows a picked booking in the panel, and opens it for editing with Open Job Card held back off-line', async () => {
     const user = userEvent.setup()
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
-    await user.click(await screen.findByRole('button', { name: /New Appointment/ }))
-    const dialog = await screen.findByRole('dialog')
-    await user.type(within(dialog).getByLabelText(/^Customer/), 'Test Customer')
-    await user.click(bookButton(dialog))
-    expect(await screen.findByText(/Pick a time\./)).toBeInTheDocument()
-    expect(screen.getByText(/Select the service\./)).toBeInTheDocument()
-    expect(screen.getByText(/Select the brand\./)).toBeInTheDocument()
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-  })
-
-  it('opens a booking from the grid for editing, with Open Job Card held back off-line', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
-    await screen.findByRole('heading', { name: 'Calendar' })
+    await screen.findByRole('heading', { name: 'Appointment Schedule' })
     const [block] = await screen.findAllByText(/Ahmed Al-Rashid/)
     await user.click(block)
+    const panel = screen.getByRole('complementary', { name: 'Selected booking' })
+    expect(within(panel).getByRole('heading', { name: 'Ahmed Al-Rashid' })).toBeInTheDocument()
+    await user.click(within(panel).getByRole('button', { name: /Open booking/ }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: /Edit Appointment/ })).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Customer/)).toHaveValue('Ahmed Al-Rashid')
@@ -92,13 +67,14 @@ describe('AppointmentCalendar', () => {
   it('keeps a booking’s own time when it is not on the half-hour grid', async () => {
     const user = userEvent.setup()
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
-    await screen.findByRole('heading', { name: 'Calendar' })
+    await screen.findByRole('heading', { name: 'Appointment Schedule' })
     /* The 11:45 AM booking predates the slot list; its edit form must still
      * show 11:45 rather than an empty select that refuses every other edit
      * until the booking is rescheduled. (Saving a fixture row is not tested:
      * the design bundle's rows carry no id, so the mock cannot address one.) */
     const [block] = await screen.findAllByText(/Fatima Al-Zahrani/)
     await user.click(block)
+    await user.click(screen.getByRole('button', { name: /Open booking/ }))
     const dialog = await screen.findByRole('dialog')
     const time = within(dialog).getByLabelText(/^Time/) as HTMLSelectElement
     expect(time.value).toBe('11:45 AM')
@@ -107,6 +83,50 @@ describe('AppointmentCalendar', () => {
     /* In its place among the slots, not bolted on at the end. */
     expect(values.indexOf('11:45 AM')).toBe(values.indexOf('11:30 AM') + 1)
     expect(values.indexOf('12:00 PM')).toBe(values.indexOf('11:45 AM') + 1)
+  })
+})
+
+/** The booking page (BookAppointment.dc.html) — the same form, as a page. */
+describe('BookAppointment', () => {
+  it('books an appointment from the day strip and the time grid, and confirms it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<BookAppointment />, { role: 'owner' })
+    expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
+    await user.type(screen.getByLabelText(/^Customer/), 'Test Customer')
+    await user.type(screen.getByLabelText(/^Plate/), 'RUH 1234')
+    await user.selectOptions(screen.getByLabelText(/^Brand/), 'toyota')
+    await user.type(screen.getByLabelText(/^Series/), 'Corolla')
+    await user.selectOptions(screen.getByLabelText(/^Model Year/), '2020')
+    await user.selectOptions(screen.getByLabelText(/^Service/), 'Maintenance')
+    await user.type(screen.getByLabelText(/^Bay/), 'Bay 1')
+    const days = screen.getByRole('radiogroup', { name: 'Day' })
+    await user.click(within(days).getAllByRole('radio')[1])
+    const times = screen.getByRole('radiogroup', { name: 'Time' })
+    await user.click(within(times).getByRole('radio', { name: /^9:00 AM/ }))
+    expect(within(times).getByRole('radio', { name: /^9:00 AM/ })).toHaveAttribute('aria-checked', 'true')
+    await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
+    const done = await screen.findByRole('status')
+    expect(within(done).getByText('Booking made')).toBeInTheDocument()
+    expect(within(done).getByRole('link', { name: /View in calendar/ })).toHaveAttribute('href', '/appointment-calendar')
+  })
+
+  it('refuses to book without a time, a service or a vehicle, and says what is missing', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<BookAppointment />, { role: 'owner' })
+    await user.type(await screen.findByLabelText(/^Customer/), 'Test Customer')
+    const confirm = screen.getByRole('button', { name: /Confirm booking/ })
+    expect(confirm).toHaveAccessibleDescription('Pick a service')
+    await user.click(confirm)
+    expect((await screen.findAllByText(/Pick a time\./)).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Select the service\./).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Select the brand\./).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Booking made')).toBeNull()
+  })
+
+  it('tells a role without the create grant that it cannot book', async () => {
+    renderWithProviders(<BookAppointment />, { role: 'technician' })
+    expect(await screen.findByText('Your role can view appointments but cannot book them.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Confirm booking/ })).toBeNull()
   })
 })
 

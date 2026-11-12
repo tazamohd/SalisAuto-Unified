@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-07'
+export const REGISTRY_GENERATED_AT = '2026-11-12'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -621,7 +621,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": "project/CustomerApp.Home.dc.html",
+    "designSource": "project/workshop-flow/CustomerHome.dc.html",
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -716,7 +716,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": "project/CustomerApp.Orders.dc.html",
+    "designSource": "project/workshop-flow/CustomerPay.dc.html",
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -756,7 +756,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": "project/CustomerApp.ServiceTracking.dc.html",
+    "designSource": "project/workshop-flow/CustomerJob.dc.html",
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -870,7 +870,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": "project/CustomerPortal.Booking.dc.html",
+    "designSource": "project/workshop-flow/CustomerBooking.dc.html",
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -1195,8 +1195,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": "project/FleetContract.dc.html",
-    "designMobileSource": "project/FleetContract.Mobile.dc.html",
+    "designSource": "project/workshop-flow/FleetAccount.dc.html",
+    "designMobileSource": "project/workshop-flow/FleetAccount.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -7422,8 +7422,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Claims.dc.html",
+    "designMobileSource": "project/workshop-flow/Claims.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/171-Insurance-Claims.png"
   },
   {

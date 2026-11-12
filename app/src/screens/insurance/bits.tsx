@@ -2,7 +2,7 @@ import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { insuranceEn } from './en-labels'
 
-export { StatCard, ConnectApi, ProvenanceNote } from '@/screens/hr/bits'
+export { StatCard, ConnectApi } from '@/screens/hr/bits'
 
 /** Claim, policy and loan states as the four Workshop Flow tones: told apart
  *  by lightness and by the word, never by colour alone. */

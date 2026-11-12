@@ -119,6 +119,22 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   /* ProfitLoss.Mobile.dc.html — Profit-Analysis; same shape, the action bar
    * carrying the export and print the desktop header offers. */
   '/profit-analysis',
+  /* Claims, ClaimDetail, ClaimSubmit and ClaimSettlement .Mobile.dc.html —
+   * the insurance-claims group, each `MobileSubHeader` over one scroller; the
+   * list's, the new claim's and the settlements' action bars carry their one
+   * primary. No board draws an overflow control, so the menu opener is the
+   * tablet gate's. */
+  '/insurance-claims',
+  '/claims/detail',
+  '/claims/new',
+  '/claims/settlements',
+  /* FleetAccount, FleetPlan and FleetInvoice .Mobile.dc.html — the fleet
+   * account and its two pages, each `MobileSubHeader` over one scroller; the
+   * account's and the plan's action bars carry their one primary. None of the
+   * boards draws an overflow control, so the menu opener is the tablet gate's. */
+  '/fleet-contract',
+  '/fleet-plan',
+  '/fleet-invoice',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

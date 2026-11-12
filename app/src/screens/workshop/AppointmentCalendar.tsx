@@ -1,65 +1,146 @@
-import { useState } from 'react'
-import { dateLocale } from '@/lib/format'
+// Design: project/workshop-flow/AppointmentsCalendar.dc.html
+import { useMemo, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { cn } from '@/lib/cn'
+import { formatDate, formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { MobileActionBar, MobileFilterPills, MobileTopHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { DatePill } from '@/components/ui/DatePill'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { StatusChip } from '@/components/ui/StatusChip'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
-import { CalendarGrid } from './CalendarGrid'
+import { MAX_PAGE_SIZE, useCollection, useUpdate } from '@/data/useCollection'
+import { RepositoryError, type ServiceBayRow } from '@/data/repository'
+import { rowId } from '../registry/writes'
+import {
+  CalendarGrid,
+  apptDate,
+  apptKey,
+  bayOf,
+  rangeLabel,
+  sameDay,
+  statusText,
+  type CalendarLane,
+} from './CalendarGrid'
 import { AppointmentForm } from './AppointmentForm'
-import type { Appointment } from './schedule'
+import { labelOfMinute, minuteOf, type Appointment } from './schedule'
 
-/** The appointment calendar — a day / week time grid over `appointments`.
+/** The appointment schedule — the Workshop Flow "Appointments calendar"
+ *  board, over the real `appointments` collection.
  *
- *  The grid is `CalendarGrid`, kept in this boundary and reusable. "New
- *  Appointment" opens a real create that the server double-book rule guards;
- *  it is gated on `appointments:c` so a role that may only view the board does
- *  not see a button that would 403.
+ *  Desktop is the board's day: a column per service bay (or per technician,
+ *  the board's second grouping), time running down, the orange now-line, and
+ *  a panel beside the grid for the booking picked on it. The week view the
+ *  calendar always had stays as a second view, because a garage plans its
+ *  week on it and the board does not replace that.
  *
- *  Month view is deliberately absent: the design implements only day and week,
- *  and a Month tab with nothing behind it would be a placeholder.
+ *  The board's "Book" is a link to the booking page (`/book-appointment`,
+ *  BookAppointment.dc.html), not a modal: the board draws booking as a page of
+ *  its own. Editing stays a modal over the schedule, because the booking you
+ *  picked is the context you came from — and the edit form is where a kept
+ *  booking opens its job card.
  *
- *  A read that returns no appointments at all says so in place of the grid:
- *  an empty week would look the same as "nothing booked this week" and leave
- *  the reader paging back and forth looking for bookings that do not exist.
- *  The navigation and the create button stay, so booking the first one is
- *  one click away.
+ *  The panel's primary action follows the booking's state, as the board's
+ *  does: a booking still waiting for the customer is confirmed in one click
+ *  (a status write the server checks like any edit); any other is opened.
+ *  "Remind" goes to the reminders screen, which schedules them.
  *
- *  Chips are toned by booking status; an unconfirmed booking is the attention
- *  tone, and the legend under the toolbar says what each tone means. On a
- *  phone the range is a card list and "New Appointment" is the bottom bar's
- *  one orange action. */
+ *  Left out because nothing supplies them, so a value would be invented: the
+ *  "N open slots" count (no working-hours or bay-capacity setting exists), the
+ *  customer's phone (the booking carries no phone), the blocked-bay treatment
+ *  (a bay out of service has no time range), and the "Suggestion only"
+ *  earlier-slot card (no suggestion source). See WAVE-0's appointments gap list.
+ *
+ *  Phone is the board's own composition: a navy header with the arrivals link,
+ *  a five-day strip, the bay filter, the day's bookings as cards that open in
+ *  place, and "Book appointment" in the action bar. `/appointment-calendar`
+ *  is in `OWNS_MOBILE_CHROME`. */
 const NAV_BUTTON =
-  'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-card text-body ' +
+  'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-body ' +
   'transition-colors duration-200 hover:bg-row-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 ' +
   'focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
+
+/** The board's orange "Book" — a link, drawn as the primary button. */
+const BOOK_LINK =
+  'inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-salis-orange px-5 font-action text-[14px] font-semibold ' +
+  'text-on-orange no-underline hover:no-underline hover:brightness-[.96] focus-visible:outline focus-visible:outline-[3px] ' +
+  'focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
+
+type Group = 'bay' | 'tech'
+
+const techOf = (appt: Appointment): string => (appt.tech ?? '').trim()
+
+/** The day's columns: the garage's active bays (or its technicians) in their
+ *  own order, plus any lane a booking names that the list does not — a bay
+ *  typed before the bays were set up stays visible rather than vanishing. */
+function lanesFor(
+  group: Group,
+  dayRows: readonly Appointment[],
+  bays: readonly ServiceBayRow[],
+  techNames: readonly string[],
+  t: (key: string) => string,
+): CalendarLane[] {
+  const lanes: CalendarLane[] =
+    group === 'bay'
+      ? bays.filter((bay) => bay.status === 'active').map((bay) => ({ key: bay.name.trim(), label: bay.name, sub: bay.code }))
+      : techNames.map((name) => ({ key: name.trim(), label: name }))
+  const known = new Set(lanes.map((lane) => lane.key))
+  const laneOf = group === 'bay' ? bayOf : techOf
+  for (const key of [...new Set(dayRows.map(laneOf))].sort((a, b) => a.localeCompare(b))) {
+    if (known.has(key)) continue
+    known.add(key)
+    lanes.push({ key, label: key || t(group === 'bay' ? 'No bay' : 'Unassigned') })
+  }
+  return lanes
+}
 
 export function AppointmentCalendar() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
+  const toast = useToast()
   const appointments = useCollection('appointments')
-  const [view, setView] = useState<'day' | 'week'>('week')
+  const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE })
+  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
+  const update = useUpdate('appointments')
+  const [view, setView] = useState<'day' | 'week'>('day')
+  const [group, setGroup] = useState<Group>('bay')
   const [cursor, setCursor] = useState(() => new Date())
-  const [booking, setBooking] = useState(false)
-  /* A booking on the grid opens for editing — and, once the car is here, for
-   * opening its job card (the form's "Open Job Card"). Keyed on the id so the
-   * form's state starts fresh for each record. */
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  /* The booking open for editing — and, once the car is here, for opening its
+   * job card (the form's "Open Job Card"). Keyed on the id so the form's state
+   * starts fresh for each record. */
   const [editing, setEditing] = useState<Appointment | null>(null)
   const canEdit = can('appointments', 'e')
   const canCreate = can('appointments', 'c')
-  const select = canEdit ? (appt: Appointment) => setEditing(appt) : undefined
 
   const rows = (appointments.data ?? []) as readonly Appointment[]
+  const dayRows = useMemo(
+    () =>
+      rows
+        .filter((appt) => minuteOf(appt) !== null && sameDay(apptDate(appt, cursor), cursor))
+        .sort((a, b) => (minuteOf(a) as number) - (minuteOf(b) as number)),
+    [rows, cursor],
+  )
+  const techNames = useMemo(
+    () => ((technicians.data ?? []) as readonly { name: string }[]).map((tech) => tech.name),
+    [technicians.data],
+  )
+  const lanes = useMemo(
+    () => lanesFor(group, dayRows, (bays.data ?? []) as readonly ServiceBayRow[], techNames, t),
+    [group, dayRows, bays.data, techNames, t],
+  )
+  const selected = dayRows.find((appt) => apptKey(appt) === selectedKey) ?? null
 
   function shift(direction: -1 | 1) {
     setCursor((current) => {
@@ -67,41 +148,126 @@ export function AppointmentCalendar() {
       next.setDate(current.getDate() + direction * (view === 'week' ? 7 : 1))
       return next
     })
+    setSelectedKey(null)
   }
 
-  const dateLabel = new Intl.DateTimeFormat(dateLocale(rtl ? 'ar' : 'en'), {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(cursor)
+  async function confirmBooking(appt: Appointment) {
+    const id = rowId(appt)
+    if (!id) return
+    try {
+      await update.mutateAsync({ id, patch: { status: 'confirmed' } as Partial<Appointment> })
+      toast.show({ title: t('Booking confirmed'), description: appt.cust })
+    } catch (cause) {
+      toast.show({
+        title: t('Could not confirm the booking'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+    }
+  }
 
-  const noneBooked = (
-    <EmptyState
-      icon="CalendarX"
-      title={t('No appointments booked yet')}
-      description={t('Appointments appear on this calendar as soon as one is booked.')}
+  const bookedLine = `${dayRows.length} ${t(dayRows.length === 1 ? 'booking' : 'bookings')}`
+
+  const body = appointments.isError ? (
+    <Card>
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={appointments.error?.message}
+        onRetry={() => void appointments.refetch()}
+      />
+    </Card>
+  ) : appointments.isLoading ? (
+    <Card className="p-6">
+      <Loading label="Loading appointments..." />
+    </Card>
+  ) : rows.length === 0 ? (
+    /* No booking at all says so in place of the grid: an empty day would look
+     * the same as "nothing booked today" and leave the reader paging back and
+     * forth for bookings that do not exist. The booking link stays. */
+    <Card className="p-6">
+      <EmptyState
+        icon="CalendarX"
+        title={t('No appointments booked yet')}
+        description={t('Appointments appear on this calendar as soon as one is booked.')}
+      />
+    </Card>
+  ) : null
+
+  const panel = (
+    <BookingPanel
+      appt={selected}
+      canEdit={canEdit}
+      busy={update.isPending}
+      onConfirm={(appt) => void confirmBooking(appt)}
+      onOpen={setEditing}
     />
   )
 
-  const newAppointment = canCreate ? (
-    <Button onClick={() => setBooking(true)}>
-      <Icon name="Plus" size={16} />
-      <Bilingual inline en="New Appointment" ar="حجز موعد" subClassName="text-current opacity-80" />
-    </Button>
-  ) : undefined
+  const editor = editing ? (
+    <AppointmentForm
+      key={editing._id ?? apptKey(editing)}
+      open
+      existingRecord={editing}
+      onClose={() => setEditing(null)}
+    />
+  ) : null
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileCalendar
+          cursor={cursor}
+          onPickDay={(day) => {
+            setCursor(day)
+            setSelectedKey(null)
+          }}
+          rows={rows}
+          bays={lanesFor('bay', dayRows, (bays.data ?? []) as readonly ServiceBayRow[], [], t)}
+          state={body}
+          canCreate={canCreate}
+          canEdit={canEdit}
+          busy={update.isPending}
+          onConfirm={(appt) => void confirmBooking(appt)}
+          onOpen={setEditing}
+        />
+        {editor}
+      </>
+    )
+  }
 
   return (
-    <div className="flex min-w-0 animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className="flex min-w-0 animate-fade-up flex-col gap-5 motion-reduce:animate-none">
       <PageHeader
-        title="Calendar"
-        titleEn="Calendar"
-        subtitle={t('Appointments')}
-        primaryAction={isMobile ? undefined : newAppointment}
-      >
-        <DatePill date={cursor} />
-      </PageHeader>
+        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Appointments' }]}
+        title="Appointment Schedule"
+        titleEn="Appointments"
+        subtitle={appointments.isSuccess ? bookedLine : undefined}
+      />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Link to="/reception-queue" className="me-auto text-sm font-semibold text-link">
+          {t("Today's arrivals")}
+        </Link>
+        <button
+          type="button"
+          aria-label={t(view === 'week' ? 'Previous week' : 'Previous day')}
+          onClick={() => shift(-1)}
+          className={NAV_BUTTON}
+        >
+          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} />
+        </button>
+        <DatePill date={cursor} className="min-w-[190px] items-center" />
+        <button
+          type="button"
+          aria-label={t(view === 'week' ? 'Next week' : 'Next day')}
+          onClick={() => shift(1)}
+          className={NAV_BUTTON}
+        >
+          <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={18} />
+        </button>
+        <Button variant="secondary" className="min-h-11" onClick={() => setCursor(new Date())}>
+          <Bilingual inline en="Today" />
+        </Button>
         <Tabs variant="pill" value={view} onChange={(next) => setView(next as 'day' | 'week')}>
           <TabList label="View">
             <Tab id="day">
@@ -112,71 +278,368 @@ export function AppointmentCalendar() {
             </Tab>
           </TabList>
         </Tabs>
-
-        <span className="flex-1" />
-
-        <div className="flex items-center gap-2">
-          <button type="button" aria-label={t('Previous')} onClick={() => shift(-1)} className={NAV_BUTTON}>
-            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} />
-          </button>
-          <span className="min-w-[150px] text-center font-display text-[15px] font-bold text-heading">
-            {dateLabel}
-          </span>
-          <button type="button" aria-label={t('Next')} onClick={() => shift(1)} className={NAV_BUTTON}>
-            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={18} />
-          </button>
-          <Button variant="secondary" className="min-h-11" onClick={() => setCursor(new Date())}>
-            <Bilingual inline en="Today" />
-          </Button>
-        </div>
+        {view === 'day' ? (
+          <Tabs variant="pill" value={group} onChange={(next) => setGroup(next as Group)}>
+            <TabList label="Group by">
+              <Tab id="bay">
+                <Bilingual inline en="Bays" subClassName="text-current opacity-80" />
+              </Tab>
+              <Tab id="tech">
+                <Bilingual inline en="Technicians" subClassName="text-current opacity-80" />
+              </Tab>
+            </TabList>
+          </Tabs>
+        ) : null}
+        {canCreate ? (
+          <Link to="/book-appointment" className={BOOK_LINK}>
+            <Icon name="Plus" size={16} />
+            {t('Book appointment')}
+          </Link>
+        ) : null}
       </div>
 
-      <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0" aria-label={t('Legend')}>
-        <li><StatusChip tone="progress">{t('Confirmed')}</StatusChip></li>
-        <li>
-          <StatusChip tone="attention" icon={<Icon name="AlertTriangle" size={12} />}>
-            {t('Unconfirmed')}
-          </StatusChip>
-        </li>
-        <li><StatusChip tone="done">{t('Completed')}</StatusChip></li>
-      </ul>
+      <Legend />
 
-      {appointments.isError ? (
-        <Card>
-          <ErrorState
-            title={t("Couldn't load this")}
-            description={appointments.error?.message}
-            onRetry={() => void appointments.refetch()}
-          />
-        </Card>
-      ) : appointments.isLoading ? (
-        <Card className="p-6">
-          <Loading label="Loading appointments..." />
-        </Card>
-      ) : rows.length === 0 ? (
-        <Card className="p-6">{noneBooked}</Card>
-      ) : (
-        <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} agenda={isMobile} />
+      {body ?? (
+        <div className="flex flex-wrap items-start gap-5">
+          <div className="min-w-0 flex-[999_1_640px]">
+            <CalendarGrid
+              appointments={rows}
+              date={cursor}
+              view={view}
+              lanes={view === 'day' ? lanes : undefined}
+              laneOf={group === 'bay' ? bayOf : techOf}
+              selectedKey={selectedKey}
+              onSelect={(appt) => {
+                if (view === 'week') {
+                  /* A week block opens its day, where the panel lives. */
+                  setCursor(apptDate(appt, cursor))
+                  setView('day')
+                }
+                setSelectedKey(apptKey(appt))
+              }}
+            />
+          </div>
+          <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4" aria-label={t('Selected booking')}>
+            {panel}
+          </aside>
+        </div>
       )}
 
-      {isMobile && canCreate ? (
-        <BottomActionBar>
-          <Button size="lg" className="flex-1" onClick={() => setBooking(true)}>
-            <Icon name="Plus" size={18} />
-            <Bilingual inline en="New Appointment" ar="حجز موعد" subClassName="text-current opacity-80" />
-          </Button>
-        </BottomActionBar>
-      ) : null}
+      {editor}
+    </div>
+  )
+}
 
-      <AppointmentForm open={booking} onClose={() => setBooking(false)} />
-      {editing ? (
-        <AppointmentForm
-          key={editing._id ?? `${editing.cust}-${editing.time}`}
-          open
-          existingRecord={editing}
-          onClose={() => setEditing(null)}
+/** What each block treatment means, and the now-line. */
+function Legend() {
+  const { t } = usePreferences()
+  const swatch = 'inline-block h-3.5 w-3.5 rounded'
+  return (
+    <ul className="m-0 flex list-none flex-wrap items-center gap-4 p-0 text-xs text-muted" aria-label={t('Legend')}>
+      <li className="inline-flex items-center gap-1.5">
+        <span aria-hidden className={cn(swatch, 'bg-salis-blue')} />
+        {t('Completed')}
+      </li>
+      <li className="inline-flex items-center gap-1.5">
+        <span aria-hidden className={cn(swatch, 'border border-salis-blue bg-blue-tint')} />
+        {t('Confirmed')}
+      </li>
+      <li className="inline-flex items-center gap-1.5">
+        <span aria-hidden className={cn(swatch, 'border border-dashed border-salis-orange bg-orange-tint')} />
+        <Icon name="AlertTriangle" size={12} className="text-orange-ink" />
+        {t('Unconfirmed')}
+      </li>
+      <li className="inline-flex items-center gap-1.5">
+        <span aria-hidden className={cn(swatch, 'border border-border bg-chip')} />
+        {t('Cancelled')}
+      </li>
+      <li className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block h-[3px] w-3.5 bg-salis-orange" />
+        {t('Now')}
+      </li>
+    </ul>
+  )
+}
+
+/** The booking picked on the grid: who, what, when, where, and the one action
+ *  its state calls for. */
+function BookingPanel({
+  appt,
+  canEdit,
+  busy,
+  onConfirm,
+  onOpen,
+}: {
+  appt: Appointment | null
+  canEdit: boolean
+  busy: boolean
+  onConfirm: (appt: Appointment) => void
+  onOpen: (appt: Appointment) => void
+}) {
+  const { t } = usePreferences()
+  const navigate = useNavigate()
+  if (!appt) {
+    return (
+      <Card className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+        <Icon name="MousePointerClick" size={22} className="text-muted" />
+        <p className="m-0 text-sm text-muted">{t('Pick a booking on the schedule to see it here.')}</p>
+      </Card>
+    )
+  }
+  const status = statusText(appt.status)
+  const tone = statusTone(appt.status)
+  const awaiting = appt.status === 'awaiting'
+  const live = Boolean(rowId(appt))
+  return (
+    <Card className="flex flex-col gap-3 px-6 py-5">
+      {status ? (
+        <StatusChip tone={tone} className="self-start" icon={tone === 'attention' ? <Icon name="AlertTriangle" size={12} /> : undefined}>
+          {t(status)}
+        </StatusChip>
+      ) : null}
+      <div className="flex flex-col gap-0.5">
+        <h2 className="m-0 text-lg font-bold text-heading">{appt.cust}</h2>
+        <p className="m-0 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+          <span>{appt.veh}</span>
+          {appt.plate ? <PlateTag plate={appt.plate} /> : null}
+        </p>
+      </div>
+      <dl className="m-0 grid grid-cols-2 gap-2.5 text-[13px]">
+        <PanelFact label="Time">
+          <span dir="ltr" className="font-mono font-semibold">{rangeLabel(appt)}</span>
+        </PanelFact>
+        <PanelFact label="Service">{t(appt.svc)}</PanelFact>
+        <PanelFact label="Bay">{appt.bay ? t(appt.bay) : '—'}</PanelFact>
+        <PanelFact label="Technician">{appt.tech || t('Unassigned')}</PanelFact>
+      </dl>
+      {canEdit ? (
+        awaiting && live ? (
+          <Button size="lg" className="w-full" loading={busy} onClick={() => onConfirm(appt)}>
+            <Icon name="CalendarCheck" size={16} />
+            {t('Confirm booking')}
+          </Button>
+        ) : (
+          <Button size="lg" className="w-full" onClick={() => onOpen(appt)}>
+            <Icon name="Pencil" size={16} />
+            {t('Open booking')}
+          </Button>
+        )
+      ) : null}
+      {canEdit ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={() => navigate('/appointment-reminders')}>
+            <Icon name="Bell" size={14} />
+            {t('Remind')}
+          </Button>
+          <Button variant="secondary" onClick={() => onOpen(appt)}>
+            <Icon name="CalendarClock" size={14} />
+            {t('Reschedule')}
+          </Button>
+        </div>
+      ) : null}
+    </Card>
+  )
+}
+
+function PanelFact({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = usePreferences()
+  return (
+    <div>
+      <dt className="text-muted">{t(label)}</dt>
+      <dd className="m-0 mt-0.5 font-semibold text-heading">{children}</dd>
+    </div>
+  )
+}
+
+/** AppointmentsCalendar.Mobile.dc.html — navy header, five-day strip, bay
+ *  filter, the day's bookings as cards that open in place, and the booking
+ *  link in the action bar. */
+function MobileCalendar({
+  cursor,
+  onPickDay,
+  rows,
+  bays,
+  state,
+  canCreate,
+  canEdit,
+  busy,
+  onConfirm,
+  onOpen,
+}: {
+  cursor: Date
+  onPickDay: (day: Date) => void
+  rows: readonly Appointment[]
+  bays: readonly CalendarLane[]
+  state: ReactNode
+  canCreate: boolean
+  canEdit: boolean
+  busy: boolean
+  onConfirm: (appt: Appointment) => void
+  onOpen: (appt: Appointment) => void
+}) {
+  const { t, language } = usePreferences()
+  const openNav = useMobileNav()
+  const [bay, setBay] = useState('all')
+  const [open, setOpen] = useState<string | null>(null)
+  const [today] = useState(() => new Date())
+  const strip = Array.from({ length: 5 }, (_, i) => {
+    const day = new Date(today)
+    day.setDate(today.getDate() + i)
+    return day
+  })
+  const items = rows
+    .filter((appt) => minuteOf(appt) !== null && sameDay(apptDate(appt, cursor), cursor))
+    .filter((appt) => bay === 'all' || bayOf(appt) === bay)
+    .sort((a, b) => (minuteOf(a) as number) - (minuteOf(b) as number))
+  const dual = formatDualDate(cursor)
+
+  return (
+    <>
+      <MobileTopHeader
+        title="Appointments"
+        subtitle={dual?.hijri}
+        action={
+          <span className="flex items-center gap-1">
+            <Link
+              to="/reception-queue"
+              className="inline-flex h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-salis-bright no-underline hover:no-underline"
+            >
+              {t('Arrivals')}
+            </Link>
+            {openNav ? (
+              <button
+                type="button"
+                onClick={openNav}
+                /* The phone board's header carries only the arrivals link; the
+                   tablet gate requires a visible menu button on every app-shell
+                   route at a phone width, so it is added here. */
+                aria-label={t('Open menu')}
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name="MoreHorizontal" size={20} />
+              </button>
+            ) : null}
+          </span>
+        }
+      />
+      <div role="tablist" aria-label={t('Day')} className="flex flex-shrink-0 gap-1.5 bg-salis-navy px-4 pb-3">
+        {strip.map((day, index) => {
+          const on = sameDay(day, cursor)
+          return (
+            <button
+              key={day.toISOString()}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => onPickDay(day)}
+              className={cn(
+                'flex min-h-[52px] flex-1 cursor-pointer flex-col items-center justify-center gap-px rounded-lg border px-0 py-1 font-ui',
+                on ? 'border-salis-blue bg-salis-blue text-white' : 'border-white/15 bg-transparent text-white/80',
+              )}
+            >
+              <span className="text-xs font-semibold">
+                {index === 0 ? t('Today') : formatDate(day, language, { weekday: 'long' })}
+              </span>
+              <span dir="ltr" className="font-mono text-[11px]">
+                {formatDate(day, 'en', { weekday: 'short', day: 'numeric' })}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {state ? null : (
+        <MobileFilterPills
+          label="Filter by bay"
+          active={bay}
+          onPick={setBay}
+          pills={[{ id: 'all', label: 'All' }, ...bays.map((lane) => ({ id: lane.key, label: lane.label || 'No bay' }))]}
+        />
+      )}
+      {/* The only scrolling region; `min-h-0` keeps the action bar on screen. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        {state ??
+          (items.length === 0 ? (
+            <p className="m-0 py-8 text-center text-sm text-muted">{t('No bookings on this day')}</p>
+          ) : (
+            items.map((appt) => {
+              const key = apptKey(appt)
+              const expanded = open === key
+              const tone = statusTone(appt.status)
+              const status = statusText(appt.status)
+              return (
+                <div key={key} className="flex items-start gap-3">
+                  <span dir="ltr" className="w-[60px] flex-shrink-0 pt-2.5 font-mono text-xs font-semibold text-muted">
+                    {labelOfMinute(minuteOf(appt) as number)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      onClick={() => setOpen(expanded ? null : key)}
+                      className={cn(
+                        'flex w-full cursor-pointer flex-col gap-0.5 px-3.5 py-2.5 text-start font-ui',
+                        expanded ? 'rounded-t-[10px]' : 'rounded-[10px]',
+                        tone === 'done'
+                          ? 'border border-salis-blue bg-salis-blue text-white'
+                          : tone === 'progress'
+                            ? 'border border-salis-blue bg-blue-tint text-blue-ink'
+                            : tone === 'attention'
+                              ? 'border border-dashed border-salis-orange bg-orange-tint text-orange-ink'
+                              : 'border border-border bg-chip text-muted',
+                      )}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-semibold">{appt.cust}</span>
+                        {status ? (
+                          <span className="flex flex-shrink-0 items-center gap-1 text-xs font-semibold">
+                            {tone === 'attention' ? <Icon name="AlertTriangle" size={12} /> : null}
+                            {t(status)}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="truncate text-[13px]">{t(appt.svc)}</span>
+                      <span className="text-xs opacity-80">
+                        {appt.bay ? t(appt.bay) : '—'} · <span dir="ltr">{rangeLabel(appt)}</span>
+                      </span>
+                    </button>
+                    {expanded ? (
+                      <div className="flex flex-col gap-2.5 rounded-b-[10px] border border-t-0 border-border bg-card px-3.5 py-3">
+                        <span className="flex flex-wrap items-center gap-2 text-[13px] text-body">
+                          {appt.veh}
+                          {appt.plate ? <PlateTag plate={appt.plate} /> : null}
+                        </span>
+                        {canEdit ? (
+                          appt.status === 'awaiting' && rowId(appt) ? (
+                            <Button size="md" loading={busy} onClick={() => onConfirm(appt)}>
+                              <Icon name="CalendarCheck" size={16} />
+                              {t('Confirm booking')}
+                            </Button>
+                          ) : (
+                            <Button size="md" variant="secondary" onClick={() => onOpen(appt)}>
+                              <Icon name="Pencil" size={16} />
+                              {t('Open booking')}
+                            </Button>
+                          )
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              )
+            })
+          ))}
+      </div>
+      {canCreate ? (
+        <MobileActionBar
+          primary={
+            <Link to="/book-appointment" className={cn(BOOK_LINK, 'h-13 w-full')}>
+              <Icon name="Plus" size={18} />
+              {t('Book appointment')}
+            </Link>
+          }
         />
       ) : null}
-    </div>
+    </>
   )
 }

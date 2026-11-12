@@ -1811,3 +1811,53 @@ advisory. Findings:
 - **The retry advisory** ("simplified invoices must be reported within 24 hours") is a regulatory
   statement; render only `deadlineAt` from the submission row, not the sentence.
 - **ICV counter** — not located in what was read; omit until a source is found.
+
+## Screens — insurance claims (Claims, ClaimDetail, ClaimSubmit, ClaimSettlement), 2026-11-12
+
+Ported in one change by the design-port agent for the insurance-claims group. Not committed
+here; the orchestrator commits. Desktop and phone compositions for all four; each phone screen
+is `MobileSubHeader` over one scroller (in `OWNS_MOBILE_CHROME`), the menu opener being the
+tablet gate's addition. Shared bits are in `app/src/screens/insurance/claims-shared.tsx`.
+
+- **Claims → `Insurance-Claims`** (`/insurance-claims`, class A, alias pair in both maps). The
+  list is the board: open claims (count and value), approved of claimed, due from insurers
+  (links to settlements), a stage rail that filters, Open / All, and one row per claim with the
+  policy's holder and insurer and the server's `nextAction`. The other five workspace sections
+  stay behind the section rail. **Gaps:** «Avg insurer reply» and «Approved ÷ requested, last
+  90 days» (no reply date on a claim; the summary is all-time); the «Draft» stage (the server
+  creates a claim `submitted`); survey / decision / repair / invoicing as separate stages (the
+  lifecycle is submitted → under review → approved → paid, or rejected); «overdue» on the
+  due tile (no due date).
+- **ClaimDetail** (`/claims/detail?id=`, class B′, carved from the drawer). Same lifecycle
+  (approve up to the claim, reject with a reason, pay), NS7 case answers, timeline, repair
+  authorization and supplements, now on a page; read by id or claim number, a miss is "not
+  found", never page 1. **Gaps:** per-line requested vs approved and per-line disputes (one
+  claimed and one approved figure, no lines); the VAT split and «insurer pays = approved −
+  deductible» (VAT inclusion is not recorded; the stored customer contribution is shown);
+  «two invoices are issued»; the «Suggestion only» card (no source); a single «Accept and
+  start repair» (the repair starts under a repair authorization, its own form).
+- **ClaimSubmit** (`/claims/new`, class B′, carved from the «File a claim» modal). Same
+  `POST /insurance-claims`; adds the Najm report number, typed and shape-checked only (G-09,
+  REGISTER.md). **«Submit to insurer» stops at our own record:** the success panel says the
+  claim is recorded and that electronic submission to the insurer is not connected — never
+  that it was sent. **Gaps:** «Save draft» (no draft claim); the eight mandatory photo angles
+  (a claim holds no media); estimate lines with VAT and «Edit lines» (one claimed figure, no
+  estimate joined); a pre-issued claim number (assigned by the server on create). The Najm
+  number is optional, as the server has it; the board marks it required.
+- **ClaimSettlement → `Claim-Settlement`** (`/claims/settlements`, alias pair in both maps).
+  Reskinned around the existing record-settlement flow, plus «Due by insurer» (approved,
+  unpaid claims grouped by their policy's insurer). **Gaps — the board is remittance
+  matching and no remittance exists in the data model:** the remittance and its bank arrival,
+  invoiced-vs-paid per claim, the short-payment resolution (dispute / write off) and «Post
+  remittance»; the 0–30 / 31–60 / 61–90 aging and the overdue card with «Send reminder».
+
+**Coverage, measured in a scratch copy of the tree after `build-registry`:** `Claims` clears
+(✓). **`ClaimDetail`, `ClaimSubmit` and `ClaimSettlement` still read "no registry entry"**:
+a screen routed only through `routes/index.tsx` (`FLEET_INSURANCE_ROUTES`) gets no
+`MASTER_REGISTRY.json` entry — the open routed-only-screens decision in
+`HANDOVER-ORCHESTRATION.md` (`registry-routed-screens.patch`, owner to choose). They are in
+`PORTED.json` and carry everything else the gate checks for (both compositions, the
+`insurance` module in `SCREEN_MODULE`, loading / empty / error / success handling in the
+source, a quadrant spec), so they should count the day that decision lands — not measured,
+since without an entry there is nothing for the gate to read. The ledger was not lowered here.
+
