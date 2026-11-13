@@ -196,7 +196,7 @@ export function ChecklistRow({
         <span className="flex min-w-0 flex-col">
           <span className="text-label font-semibold text-body tablet:text-copy">{name.primary}</span>
           {name.secondary ? (
-            <span className="text-micro text-muted tablet:text-label">{name.secondary}</span>
+            <span className="text-caption text-muted tablet:text-label">{name.secondary}</span>
           ) : null}
         </span>
         <span className="flex flex-shrink-0 items-center gap-1">
@@ -252,7 +252,7 @@ export function ChecklistRow({
               disabled={busy}
               onClick={() => setVerdict(category, item, 'repair', rung.value)}
               className={cn(
-                'h-6 cursor-pointer whitespace-nowrap rounded border-none px-2 font-action text-micro font-semibold disabled:cursor-not-allowed disabled:opacity-60 tablet:h-10 tablet:text-label',
+                'h-6 cursor-pointer whitespace-nowrap rounded border-none px-2 font-action text-caption font-semibold disabled:cursor-not-allowed disabled:opacity-60 tablet:h-10 tablet:text-label',
                 finding.severity === rung.value ? TINT.repair : 'bg-inset text-muted'
               )}
             >
@@ -391,7 +391,7 @@ export function FindingDetails({
   return (
     <div className="mt-2 flex flex-col gap-2.5 rounded-lg bg-inset p-3">
       <label className="flex flex-col gap-1">
-        <span className="text-micro font-semibold text-muted">
+        <span className="text-caption font-semibold text-muted">
           {t('Internal note (shop only)')}
         </span>
         <textarea
@@ -407,7 +407,7 @@ export function FindingDetails({
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-micro font-semibold text-muted">{t('Customer note')}</span>
+        <span className="text-caption font-semibold text-muted">{t('Customer note')}</span>
         <textarea
           value={customerNote}
           disabled={disabled}

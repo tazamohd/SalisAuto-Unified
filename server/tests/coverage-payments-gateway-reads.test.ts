@@ -108,6 +108,24 @@ async function balance(code: string): Promise<number> {
   return Number(row?.balance_halalas ?? 0)
 }
 
+/* F1-07: card money in flight — a capture waits on outstanding receipts
+ * (template 1900, an asset), a card refund on outstanding payments (2900, a
+ * liability), until the bank statement clears them. */
+async function cardMoney(): Promise<{ receipts: number; payments: number }> {
+  return { receipts: await balance('1900'), payments: await balance('2900') }
+}
+
+/** Each side on its own (finance F1-09): a capture debits outstanding receipts
+ *  and leaves outstanding payments alone; a refund credits outstanding
+ *  payments and leaves outstanding receipts alone. Netting the two would let a
+ *  posting to the wrong side pass. */
+function capturedSides(before: { receipts: number; payments: number }, amount: number) {
+  return { receipts: before.receipts + amount, payments: before.payments }
+}
+function refundedSides(before: { receipts: number; payments: number }, amount: number) {
+  return { receipts: before.receipts, payments: before.payments + amount }
+}
+
 /** An issued invoice: 1,000.00 SAR net + 15% VAT = 1,150.00 SAR. */
 async function issuedInvoice(client: ReturnType<typeof online>) {
   const created = expectStatus(
@@ -192,8 +210,10 @@ describe('GET /invoices/:id/gateway-payments — against the Moyasar mock', () =
     })
   })
 
-  it('after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr cash / Cr receivables', async () => {
-    const before = { cash: await balance('1000'), ar: await balance('1100') }
+  /* Finance F1-03: a card capture posts in the MADA journal, not the cash box;
+   * F1-07: to outstanding receipts (1900) through the journal's method line. */
+  it('after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr card clearing / Cr receivables', async () => {
+    const before = { cash: await cardMoney(), ar: await balance('1100') }
     moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
     const confirmed = expectStatus(
       await online('accountant').post('/api/v1/gateway-payments/:id/confirm', { id: gatewayPaymentId }, {}),
@@ -220,7 +240,7 @@ describe('GET /invoices/:id/gateway-payments — against the Moyasar mock', () =
       sql`select id from journal_entries where source = 'payment' and source_id = ${row!.paymentId}`,
     )
     expect(entries).toHaveLength(1)
-    expect(await balance('1000')).toBe(before.cash + 115_000)
+    expect(await cardMoney()).toEqual(capturedSides(before.cash, 115_000))
     expect(await balance('1100')).toBe(before.ar - 115_000)
   })
 
@@ -241,7 +261,7 @@ describe('GET /gateway-payments/:id/refunds', () => {
     expect(listed.rows).toEqual([])
   })
 
-  it('lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr cash', async () => {
+  it('lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr card clearing', async () => {
     const draft = expectStatus(
       await online('accountant').post('/api/v1/invoices/:id/credit-notes', { id: invoice._id }, {
         reasonCode: 'cancellation',
@@ -251,7 +271,7 @@ describe('GET /gateway-payments/:id/refunds', () => {
     ) as { _id: string }
     expectStatus(await online('accountant').post('/api/v1/credit-notes/:id/issue', { id: draft._id }, {}), 200)
 
-    const before = { cash: await balance('1000'), payable: await balance('2300') }
+    const before = { cash: await cardMoney(), payable: await balance('2300') }
     const refunded = expectStatus(
       await online('accountant').post(
         '/api/v1/credit-notes/:id/card-refund',
@@ -278,7 +298,7 @@ describe('GET /gateway-payments/:id/refunds', () => {
       mock: false,
     })
 
-    expect(await balance('1000')).toBe(before.cash - 23_050)
+    expect(await cardMoney()).toEqual(refundedSides(before.cash, 23_050))
     expect(await balance('2300')).toBe(before.payable - 23_050)
 
     /* The checkout read-back reflects the partial refund too. */

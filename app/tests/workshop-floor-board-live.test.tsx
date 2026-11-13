@@ -47,6 +47,14 @@ beforeEach(() => {
 })
 
 describe('FloorBoard (live API)', () => {
+  it('says the floor is empty instead of drawing six blank columns', async () => {
+    list.mockImplementation(async () => ({ rows: [], page: { page: 1, pageSize: 200, total: 0, totalPages: 1 } }))
+    renderScreen(FloorBoard, { role: 'manager' })
+
+    expect(await screen.findByText('No cars on the floor')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Repair' })).toBeNull()
+  })
+
   it('asks the server for each stage at the page-size ceiling, not page 1 of everything', async () => {
     renderScreen(FloorBoard, { role: 'manager' })
     await screen.findByText('Vehicle JC-R1')

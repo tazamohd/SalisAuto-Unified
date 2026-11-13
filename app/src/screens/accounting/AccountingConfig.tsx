@@ -1,60 +1,34 @@
+import { NavLink } from 'react-router'
 import { FeatureHeader } from '@/components/shell/FeatureScreen'
-import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { useIsMobile } from '@/lib/useMediaQuery'
+import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
+import { useFinanceTerms } from '@/lib/finance-terms'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { AccountGroupsConfig } from './config/AccountGroupsConfig'
+import { DefaultAccountsConfig } from './config/DefaultAccountsConfig'
+import { JournalsConfig } from './config/JournalsConfig'
+import { PartnersConfig } from './config/PartnersConfig'
+import { PaymentTermsConfig } from './config/PaymentTermsConfig'
+import { TaxesConfig } from './config/TaxesConfig'
 
-interface ConfigItem {
-  label: string
-  value: string
-  description: string
-  icon: string
-}
-
-const MOCK_CONFIG: readonly ConfigItem[] = [
-  { label: 'Fiscal Year Start', value: 'January 1', description: 'Start of the financial year for reporting', icon: 'Calendar' },
-  { label: 'Chart of Accounts Template', value: 'Saudi Standard (SOCPA)', description: 'Template used for the chart of accounts structure', icon: 'BookOpen' },
-  { label: 'Default Currency', value: 'SAR – Saudi Riyal', description: 'Primary currency for all transactions', icon: 'Banknote' },
-  { label: 'Depreciation Method', value: 'Straight Line', description: 'Method used to calculate asset depreciation', icon: 'TrendingUp' },
-  { label: 'Auto-Reconciliation', value: 'Enabled', description: 'Automatically reconcile bank transactions when matched', icon: 'ShieldCheck' },
-  { label: 'Rounding Precision', value: '2 Decimals', description: 'Number of decimal places for monetary amounts', icon: 'Settings' },
-]
-
+/** Accounting → Configuration (finance F1-09, H6), at `/accounting/configuration`.
+ *
+ *  Odoo's Configuration menu as one page of tabs: journals, taxes, payment
+ *  terms, partners, default accounts and account groups, each read from and
+ *  written to its own endpoint, and the F1-08 import from Odoo one link away.
+ *  It replaces a card grid of fixed settings that no endpoint stood behind. */
 export function AccountingConfig() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
+  const { term } = useFinanceTerms()
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader
-          icon="Settings"
-          title={t('Accounting Settings')}
-          subtitle={t('Accounting')}
-        />
-        <div className="flex flex-col gap-3">
-          {MOCK_CONFIG.map((item) => (
-            <MobileCard key={item.label}>
-              <div className="flex items-center gap-2">
-                <span
-                  className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue"
-                  aria-hidden
-                >
-                  <Icon name={item.icon} size={14} />
-                </span>
-                <span className="text-[13px] font-semibold text-heading">{t(item.label)}</span>
-              </div>
-              <MobileCardRow label={t('Value')}>
-                <span className="font-medium text-heading">{t(item.value)}</span>
-              </MobileCardRow>
-              <p className="text-[12px] text-muted">{t(item.description)}</p>
-            </MobileCard>
-          ))}
-        </div>
-      </div>
-    )
-  }
+  const pages = [
+    { id: 'journals', label: term('journals'), content: <JournalsConfig /> },
+    { id: 'taxes', label: term('taxes'), content: <TaxesConfig /> },
+    { id: 'payment-terms', label: term('paymentTerms'), content: <PaymentTermsConfig /> },
+    { id: 'partners', label: term('partners'), content: <PartnersConfig /> },
+    { id: 'default-accounts', label: term('defaultAccounts'), content: <DefaultAccountsConfig /> },
+    { id: 'account-groups', label: term('accountGroups'), content: <AccountGroupsConfig /> },
+  ]
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
@@ -62,27 +36,30 @@ export function AccountingConfig() {
         icon="Settings"
         title={t('Accounting Settings')}
         subtitle={t('Configure accounting defaults and preferences')}
+        actions={
+          <NavLink
+            to="/accounting/configuration/import-odoo"
+            className="inline-flex min-h-touch items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-label text-salis-blue no-underline hover:no-underline"
+          >
+            <Icon name="Upload" size={16} aria-hidden />
+            {term('importFromOdoo')}
+          </NavLink>
+        }
       />
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {MOCK_CONFIG.map((item) => (
-          <Card key={item.label} className="flex flex-col gap-3 rounded-xl p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <span
-                className="flex rounded-lg p-2 bg-tint-blue text-salis-blue"
-                aria-hidden
-              >
-                <Icon name={item.icon} size={18} />
-              </span>
-              <span className="text-sm font-bold text-heading">{t(item.label)}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-lg border border-border bg-inset px-3 py-2.5">
-              <span className="text-[13px] font-semibold text-heading">{t(item.value)}</span>
-            </div>
-            <p className="text-[12px] leading-relaxed text-muted">{t(item.description)}</p>
-          </Card>
+      <Tabs defaultTab="journals">
+        <TabList label="Accounting Settings">
+          {pages.map((page) => (
+            <Tab key={page.id} id={page.id}>
+              {page.label}
+            </Tab>
+          ))}
+        </TabList>
+        {pages.map((page) => (
+          <TabPanel key={page.id} id={page.id} className="pt-4">
+            {page.content}
+          </TabPanel>
         ))}
-      </div>
+      </Tabs>
     </div>
   )
 }

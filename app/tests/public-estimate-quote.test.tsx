@@ -53,8 +53,12 @@ const { EstimateApproval } = await import('@/screens/public/EstimateApproval')
 describe('EstimateApproval totals', () => {
   it('shows the estimate’s own totals when every line is ticked, with no quote request', async () => {
     renderWithProviders(<EstimateApproval />, { route: '/estimate-approval?token=tok' })
-    const summary = (await screen.findByText('Summary')).closest('div')!
-    expect(within(summary).getByText(/690\.00/)).toBeInTheDocument()
+    const summary = await screen.findByRole('region', { name: 'Price breakdown' })
+    // The estimate's own subtotal and VAT, as the server sent them.
+    expect(within(summary).getByText(/600\.00/)).toBeInTheDocument()
+    expect(within(summary).getByText(/90\.00/)).toBeInTheDocument()
+    const total = screen.getByRole('region', { name: 'Total for the selected work' })
+    expect(within(total).getByText(/690\.00/)).toBeInTheDocument()
     expect(quote).not.toHaveBeenCalled()
   })
 
@@ -66,10 +70,34 @@ describe('EstimateApproval totals', () => {
     await userEvent.click(wipers!)
 
     expect(quote).toHaveBeenCalledWith('tok', ['01LINE00000000000000000001'])
-    const summary = screen.getByText('Summary').closest('div')!
-    expect(await within(summary).findByText(/483\.00/)).toBeInTheDocument()
+    const total = screen.getByRole('region', { name: 'Total for the selected work' })
+    expect(await within(total).findByText(/483\.00/)).toBeInTheDocument()
+    const summary = screen.getByRole('region', { name: 'Price breakdown' })
+    expect(within(summary).getByText(/420\.00/)).toBeInTheDocument()
     expect(within(summary).getByText(/63\.00/)).toBeInTheDocument()
     // What the customer defers is the estimate total less the server's figure.
     expect(within(summary).getByText(/207\.00/)).toBeInTheDocument()
+  })
+})
+
+describe('EstimateApproval decision', () => {
+  it('refuses to send until a decision, a signature and a verified code are all there', async () => {
+    renderWithProviders(<EstimateApproval />, { route: '/estimate-approval?token=tok' })
+
+    const send = await screen.findByRole('button', { name: 'Send decision' })
+    expect(send).toBeDisabled()
+    expect(screen.getByText('Choose approve or decline')).toBeInTheDocument()
+
+    // Approving names the server's total on the send action, and the next
+    // thing owed is the signature.
+    await userEvent.click(screen.getByRole('radio', { name: /^Approve/ }))
+    const approve = screen.getByRole('button', { name: /^Approve · 690\.00 SAR/ })
+    expect(approve).toBeDisabled()
+    expect(screen.getByText('Sign above to send your decision')).toBeInTheDocument()
+
+    // Declining asks for a reason code first.
+    await userEvent.click(screen.getByRole('radio', { name: /^Decline for now/ }))
+    expect(screen.getByRole('button', { name: 'Send my decline' })).toBeDisabled()
+    expect(screen.getByText('Pick a reason to continue')).toBeInTheDocument()
   })
 })

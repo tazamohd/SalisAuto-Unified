@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { workshopFloorApi, type BlockedWorkItem } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -140,13 +140,12 @@ export function FloorBoard() {
   const blockedValue = (reason: BlockedWorkItem['reason']) =>
     blockedUnknown ? '—' : blocked.isLoading ? '…' : jobsWaiting(reason)
 
+  const floorTotal = columns.reduce((sum, column) => sum + column.total, 0)
+
   const kpis: OpsKpi[] = [
     {
       label: t('On the floor'),
-      value: count(
-        columns.reduce((sum, column) => sum + column.total, 0),
-        columns.some((column) => column.totalIsLowerBound),
-      ),
+      value: count(floorTotal, columns.some((column) => column.totalIsLowerBound)),
       icon: 'Car',
     },
     {
@@ -194,6 +193,19 @@ export function FloorBoard() {
           />
         </Card>
       ) : null}
+      {floorTotal === 0 ? (
+        <Card>
+          <EmptyState
+            icon="Car"
+            title={query.trim() ? t('No card matches your search') : t('No cars on the floor')}
+            description={
+              query.trim()
+                ? t('Try a job number, a customer name or a plate.')
+                : t('Cars appear here from check-in until they are delivered.')
+            }
+          />
+        </Card>
+      ) : (
       <div className="overflow-x-auto pb-2">
         <div className="flex flex-col gap-3 sm:grid sm:min-w-[960px] sm:grid-cols-6">
           {columns.map((column) => (
@@ -227,6 +239,7 @@ export function FloorBoard() {
           ))}
         </div>
       </div>
+      )}
     </>,
   )
 }

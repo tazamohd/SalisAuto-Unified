@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Partner form</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{flex:1 1 220px;max-width:240px;background:#0B1F3B;color:#FFFFFF;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600}
+.side a.on{background:#0A5ED7;color:#FFFFFF}
+.main{flex:999 1 560px;min-width:0;padding:20px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.menu{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #DCE3EC}
+.menu a{min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:600;color:#5B6878;text-decoration:none;border-bottom:2px solid transparent}
+.menu a.on{color:#0B1F3B;border-bottom-color:#0A5ED7}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px 24px}
+.rail{display:flex;flex-wrap:wrap;gap:8px}
+.step{flex:1 1 110px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box}
+.dot{flex:0 0 26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#E8EEF6;color:#16202E}
+.done .dot{background:#0A5ED7;color:#FFFFFF}
+.cur{background:#FFF0E4;border-color:#F97316}
+.cur .dot{background:#F97316;color:#1E0D00}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E;white-space:nowrap}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;font:600 14px "Inter","Noto Sans Arabic",sans-serif;cursor:pointer}
+.btn.pri{background:#F97316;border-color:#F97316;color:#1E0D00}
+.smart{display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:6px 14px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;text-decoration:none;color:#16202E;font-size:13px;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;font-size:12px;color:#5B6878;font-weight:600;padding:8px 10px;border-bottom:1px solid #DCE3EC}
+.tbl td{padding:10px;border-bottom:1px solid #DCE3EC;vertical-align:top}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;font-size:14px;margin:0}
+.kv dt{font-size:12px;color:#5B6878;font-weight:600}
+.kv dd{margin:2px 0 0;font-weight:600}
+.nb{display:flex;gap:4px;border-bottom:1px solid #DCE3EC;flex-wrap:wrap}
+.nb span{padding:10px 14px;font-size:14px;font-weight:600;color:#5B6878}
+.nb span.on{color:#0B1F3B;border-bottom:2px solid #0A5ED7}
+.log{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid #DCE3EC;font-size:13px}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 1040px;">
+  <nav class="side" aria-label="القائمة الرئيسية">
+    <div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px; padding: 8px 12px 20px;">SALIS <span style="color: #0BB3FF;">AUTO</span></div>
+    <a href="Main.dc.html">الرئيسية</a>
+    <a href="JobBilling.dc.html">الورشة</a>
+    <a href="#">القطع والمخزون</a>
+    <a href="#">العملاء والمركبات</a>
+    <a class="on" href="Dashboard.dc.html">المحاسبة<span style="font-size: 11px; font-weight: 400; opacity: 0.8;">Accounting</span></a>
+    <a href="#">الموارد البشرية</a>
+    <a href="#">التقارير</a>
+    <a href="#">الإعدادات</a>
+  </nav>
+  <main class="main">
+    <nav class="menu" aria-label="قائمة المحاسبة">
+      <a href="Dashboard.dc.html">لوحة التحكم · Dashboard</a>
+      <a href="CustomerInvoice.dc.html">العملاء · Customers</a>
+      <a class="on" href="VendorBill.dc.html">الموردون · Vendors</a>
+      <a href="BankRec.dc.html">المحاسبة · Accounting</a>
+      <a href="Statement.dc.html">التقارير · Reporting</a>
+      <a href="OdooImport.dc.html">الإعدادات · Configuration</a>
+    </nav>
+    <div style="font-size: 13px; color: #5B6878;">الموردون › الموردون › مؤسسة قطع الخليج</div>
+
+    <header style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h1 style="margin: 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 26px; line-height: 34px; color: #0B1F3B;">مؤسسة قطع الخليج<span class="en" style="font-size: 14px;">Partner · company · res.partner</span></h1>
+        <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;"><span class="chip b">مورد · Vendor</span><span class="chip">قطع غيار · Spare parts</span><span class="chip">زيوت وفلاتر · Oils &amp; filters</span></div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn" type="button">إلغاء الاعتماد · Remove authorization</button>
+        <button class="btn pri" type="button">حفظ · Save</button>
+      </div>
+    </header>
+
+    <div class="rail" aria-label="اعتماد المورد">
+      <div class="step done"><span class="dot">✓</span><span>مسودة<span class="en">Draft</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>التحقق من السجل والضريبة<span class="en">CR &amp; VAT verified</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>معتمد<span class="en">Authorized</span></span></div>
+      <div class="step cur"><span class="dot">!</span><span>تغيير الحساب البنكي<span class="en">Bank change awaiting approval</span></span></div>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a class="smart" href="VendorBill.dc.html">فواتير المورد · Vendor bills<span class="mono" style="font-weight: 500;">14</span></a>
+      <a class="smart" href="#">المشتريات · Purchases<span class="mono" style="font-weight: 500;">31</span></a>
+      <a class="smart" href="#">الالتزام بالمواعيد · On-time rate<span class="mono" style="font-weight: 500;">92%</span></a>
+      <a class="smart" href="Statement.dc.html">كشف الحساب · Statement<span class="mono" style="font-weight: 500;">−48,300.00</span></a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
+      <section class="card" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px;">
+        <dl class="kv">
+          <div><dt>نوع الهوية · ID scheme</dt><dd>الرقم الضريبي · TIN</dd></div>
+          <div><dt>الرقم الضريبي · VAT</dt><dd class="mono" style="font-weight: 500;">3XXXXXXXXXXXXX3</dd></div>
+          <div><dt>السجل التجاري · CR</dt><dd class="mono" style="font-weight: 500;">10XXXXXXXX</dd></div>
+          <div><dt>العنوان الوطني · National address</dt><dd>مبنى <span class="mono">7421</span> · رقم إضافي <span class="mono">3318</span> · حي الصناعية · الرياض <span class="mono">14332</span></dd></div>
+        </dl>
+        <div class="nb" role="tablist" aria-label="تبويبات الشريك"><span>جهات الاتصال · Contacts</span><span>المبيعات والمشتريات · Sales &amp; purchase</span><span class="on">المحاسبة · Accounting</span><span>ملاحظات · Notes</span></div>
+        <dl class="kv">
+          <div><dt>حساب الذمم المدينة · Receivable</dt><dd class="mono" style="font-weight: 500;">1103002 عملاء شركات</dd></div>
+          <div><dt>حساب الدائنين · Payable</dt><dd class="mono" style="font-weight: 500;">2101001 موردين</dd></div>
+          <div><dt>شروط السداد · Payment terms</dt><dd>٩٠ يوماً · 90 days</dd></div>
+          <div><dt>حد الائتمان · Credit limit</dt><dd class="mono" style="font-weight: 500;">0.00</dd></div>
+          <div><dt>عملة المورد · Supplier currency</dt><dd>SAR</dd></div>
+          <div><dt>شركة تأمين؟ · Insurance company</dt><dd>لا · No</dd></div>
+        </dl>
+        <div>
+          <h2 style="margin: 0 0 8px; font-size: 16px;">الحسابات البنكية<span class="en">Bank accounts · res.partner.bank</span></h2>
+          <div style="overflow-x: auto;">
+            <table class="tbl">
+              <thead><tr><th>البنك · Bank</th><th>الآيبان · IBAN</th><th>اسم صاحب الحساب · Holder</th><th>الحالة · Status</th></tr></thead>
+              <tbody>
+                <tr><td>مصرف الراجحي</td><td class="mono">SA03 •••• •••• •••• 7519</td><td>مؤسسة قطع الخليج</td><td><span class="chip b">معتمد · Approved</span></td></tr>
+                <tr style="background: #FFF0E4;"><td>البنك الأهلي السعودي</td><td class="mono">SA44 •••• •••• •••• 9012</td><td>مؤسسة قطع الخليج</td><td><span class="chip o">بانتظار موافقة ثانية · Needs 2nd approver</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 8px 0 0; font-size: 12px; color: #5B6878;">لا تُرسل أي دفعة إلى آيبان جديد حتى يوافق مستخدم آخر · No payment goes to a new IBAN until a second user approves</p>
+        </div>
+      </section>
+
+      <aside class="card" style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px;">
+        <h2 style="margin: 0 0 6px; font-size: 16px;">السجل<span class="en">Chatter</span></h2>
+        <div class="log"><strong>أُضيف حساب بنكي · Bank account added</strong><span style="color: #5B6878;">الأهلي · <span class="mono">…9012</span> · المحاسب · 10:12</span></div>
+        <div class="log"><strong>اعتماد المورد · Authorized</strong><span style="color: #5B6878;">المدير المالي · 02/11</span></div>
+        <div class="log"><strong>تم التحقق من الرقم الضريبي · VAT verified</strong><span style="color: #5B6878;">01/11</span></div>
+        <div class="log" style="border-bottom: 0;"><strong>استُورد من أودو · Imported from Odoo</strong><span style="color: #5B6878;">external ID <span class="mono">base.res_partner_4128</span></span></div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

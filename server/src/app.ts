@@ -35,7 +35,10 @@ import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
+import { registerLedgerReportRoutes } from './routes/ledger-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
+import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
+import { registerAccountingPaymentRoutes } from './routes/accounting-payments'
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
@@ -1051,7 +1054,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
+      registerLedgerReportRoutes(api, { db: deps.db })
       registerFinanceStatementRoutes(api, { db: deps.db })
+      registerAccountingSettingsRoutes(api, { db: deps.db })
+      registerAccountingPaymentRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })

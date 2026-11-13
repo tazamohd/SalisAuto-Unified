@@ -1,5 +1,7 @@
 # Agent E — Finance, Mini ERP, HR, Fleet, Insurance
 
+> **Superseded (finance F1-09, H7, 2026-11-07).** This read-only scan predates the finance build. The finance and accounting model is now Odoo's (chart of accounts with groups, journals, moves and journal items, partners, payment terms, taxes, payments and matching, the trial balance by period and the General Ledger) and is described by `docs/finance/BACKLOG.md`, `docs/finance/DECISIONS.md` and the package docs `docs/finance/packages/F1-01.md` to `F1-09.md`. Do not use the finance rows below as the current state; they are kept as history.
+
 Read-only scan. Root product = `app/` + `server/` + `packages/contract` (SlClNe main line, per root `README.md`).
 `legacy/salis-gms/` is the Replit-era GMS; `apps-v2/` and `platform/super-app/` are not on the launch line.
 

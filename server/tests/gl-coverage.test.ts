@@ -20,7 +20,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth'
-import { payrollEntryDate, PROVISIONED_ACCOUNTS } from '../src/accounting/posting'
+import { payrollEntryDate } from '../src/accounting/posting'
+import { SA_GARAGE_ROLE_ACCOUNTS } from '../src/accounting/templates/sa-garage'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -220,7 +221,7 @@ describe('payroll run post → ledger', () => {
            where org_id = ${SEED.orgId} and code = '2200'`,
     )
     expect(account).toEqual({ type: 'Liabilities', branch_id: null, name: 'Salaries Payable' })
-    expect(PROVISIONED_ACCOUNTS.find((a) => a.code === '2200')?.type).toBe('Liabilities')
+    expect(SA_GARAGE_ROLE_ACCOUNTS.salariesPayable).toBe('2200')
   })
 
   it('never posts a run twice — the 409, and behind it the source check', async () => {

@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { pushBackHandler } from '@/lib/back-stack'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { CHECK_IN_ROUTE, designNavItemFor } from '@/data/design-nav'
+import { CHECK_IN_ROUTE, designNavItemFor, designNavTabFor, isDesignNavRoot } from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from '@/components/ui/Icon'
 import { ACTION_BAR_CLEARANCE, ACTION_BAR_HEIGHT, publishBottomBarHeight } from './BottomActionBar'
 import { BottomTabBar, TAB_BAR_CLEARANCE, TAB_BAR_HEIGHT } from './BottomTabBar'
 import { MobileChromeProvider, useMobileChrome } from './MobileAppBar'
-import { Sidebar } from './Sidebar'
+import { Sidebar, useDesignNav } from './Sidebar'
 import { Topbar } from './Topbar'
 import { MobileHeader } from './MobileShell'
 import { OfflineBanner } from '@/components/ui/OfflineBanner'
@@ -51,7 +51,7 @@ function AppShellFrame({ children }: { children: ReactNode }) {
    * route that is not itself a nav or tab destination is a level down, so it
    * gets a back button. */
   const navItem = designNavItemFor(pathname)
-  const atRoot = navItem?.route === pathname || pathname === CHECK_IN_ROUTE
+  const atRoot = isDesignNavRoot(pathname)
   const rootTitle =
     pathname === CHECK_IN_ROUTE
       ? t('New check-in')
@@ -199,6 +199,7 @@ function AppShellFrame({ children }: { children: ReactNode }) {
                fixed bottom bar and the home indicator. */
             style={isMobile ? { paddingBottom: `calc(${bottomClearance} + 1rem)` } : undefined}
           >
+            <SectionTabs pathname={pathname} />
             {children}
           </div>
         </main>
@@ -211,6 +212,45 @@ function AppShellFrame({ children }: { children: ReactNode }) {
         />
       ) : null}
     </div>
+  )
+}
+
+/** The tab strip over a page whose link folds several pages together
+ *  (Sidebar Redesign, option B): the pages that used to be separate sidebar
+ *  links, as tabs. Each tab is a real route, filtered to what the role may
+ *  open; with fewer than two left there is no strip. Only on a tab's own
+ *  route — a record a level below keeps its page to itself. */
+function SectionTabs({ pathname }: { pathname: string }) {
+  const { t, rtl } = usePreferences()
+  const groups = useDesignNav()
+  const item = designNavItemFor(pathname, groups)
+  const tabs = item?.tabs ?? []
+  const current = item ? designNavTabFor(item, pathname) : undefined
+  if (tabs.length < 2 || !current || current.route !== pathname) return null
+  return (
+    <nav aria-label={t('Page sections')} className="-mb-2 flex gap-1 overflow-x-auto border-b border-border">
+      {tabs.map((tab) => {
+        const selected = tab.route === current.route
+        return (
+          <Link
+            key={tab.route}
+            to={tab.route}
+            aria-current={selected ? 'page' : undefined}
+            lang={rtl ? 'ar' : 'en'}
+            className={cn(
+              'flex min-h-11 flex-shrink-0 items-center whitespace-nowrap border-b-[3px] px-4 text-sm no-underline',
+              'transition-colors duration-200 motion-reduce:transition-none',
+              'focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
+              selected
+                ? 'border-salis-blue font-semibold text-blue-ink'
+                : 'border-transparent text-muted hover:text-body'
+            )}
+          >
+            {rtl ? tab.ar : tab.en}
+          </Link>
+        )
+      })}
+    </nav>
   )
 }
 

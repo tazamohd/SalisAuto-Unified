@@ -55,6 +55,7 @@ import { QualityControl } from '../quality-control/QualityControl'
 import { BlockedWork } from '../workshop-ops/BlockedWork'
 import { ReceptionQueue } from '../workshop-ops/ReceptionQueue'
 import { FloorBoard } from '../workshop-ops/FloorBoard'
+import { BookAppointment } from '../workshop/BookAppointment'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -120,4 +121,6 @@ export const SCREENS: DomainScreens = {
   'Reception-Queue': ReceptionQueue,
   // The stage board of every car on the floor, routed the same way.
   'Floor-Board': FloorBoard,
+  // BookAppointment.dc.html — the booking form as a page, routed in FLOOR_ROUTES.
+  BookAppointment,
 }

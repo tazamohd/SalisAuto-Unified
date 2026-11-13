@@ -23,21 +23,29 @@ test.describe('Customer registry', () => {
     const text = await bodyText(page)
     expect(text).toContain('Ahmed Al-Rashid')
     expect(text).toContain('Toyota Camry 2022')
-    // The phone layout keeps the account summary and vehicle cards; the
-    // service history table is a desktop section.
-    if (!onMobile(test.info())) expect(text).toContain('Service History')
+    // Both layouts carry the profile tabs, whose activity tab opens on the
+    // customer's job cards (CustomerProfile board).
+    expect(text).toContain('Activity')
+    expect(text).toContain('A3F8B2C1')
   })
 
-  test('vehicles list loads', async ({ page }) => {
+  test('vehicles list loads', async ({ page }, info) => {
     await gotoReady(page, '/vehicles')
-    const text = await bodyText(page)
-    expect(text).toContain('All Vehicles')
+    if (onMobile(info)) {
+      // The phone board's own sub-header (the shell draws none on this route)
+      // carries the title; the subtitle is the desktop composition's.
+      await expect(page.locator('header h1')).toContainText('Vehicles')
+    } else {
+      // The Vehicles board's subtitle: only this screen draws it, where the
+      // title alone would also match the sidebar.
+      expect(await bodyText(page)).toContain('Every vehicle registered with the workshop')
+    }
   })
 
   test('vehicle detail page loads', async ({ page }) => {
     await gotoReady(page, '/vehicle-detail')
     const text = await bodyText(page)
     expect(text).toContain('RUH 4821')
-    expect(text).toContain('Latest Job Cards')
+    expect(text).toContain('Service history')
   })
 })

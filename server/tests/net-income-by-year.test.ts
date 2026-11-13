@@ -124,6 +124,7 @@ describe('GET /accounting/reports/net-income-by-year', () => {
      * debited, balanced by a matching pair so `checkJournalBalanced` passes. */
     await asOrg(SEED.orgId, async (tx) =>
       postJournalEntry(tx, principalFor(SEED.orgId, SEED.mainBranchId), {
+        journal: 'MISC',
         entryDate: '2021-06-15',
         ref: 'TEST-NI-1',
         narration: 'net income test: revenue',
@@ -137,6 +138,7 @@ describe('GET /accounting/reports/net-income-by-year', () => {
     )
     await asOrg(SEED.orgId, async (tx) =>
       postJournalEntry(tx, principalFor(SEED.orgId, SEED.mainBranchId), {
+        journal: 'MISC',
         entryDate: '2021-09-01',
         ref: 'TEST-NI-2',
         narration: 'net income test: expense only',
@@ -168,6 +170,7 @@ describe('GET /accounting/reports/net-income-by-year', () => {
 
     await asOrg(SEED.orgId, async (tx) =>
       postJournalEntry(tx, principalFor(SEED.orgId, SEED.mainBranchId), {
+        journal: 'MISC',
         entryDate: '2022-03-10',
         ref: 'TEST-NI-3',
         narration: 'net income test: sale',
@@ -183,6 +186,7 @@ describe('GET /accounting/reports/net-income-by-year', () => {
      * this as more income; revenue must fall instead. */
     await asOrg(SEED.orgId, async (tx) =>
       postJournalEntry(tx, principalFor(SEED.orgId, SEED.mainBranchId), {
+        journal: 'MISC',
         entryDate: '2022-04-02',
         ref: 'TEST-NI-4',
         narration: 'net income test: credit note',

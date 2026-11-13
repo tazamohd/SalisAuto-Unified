@@ -14,6 +14,8 @@ const REFINED: Readonly<Record<string, { class: AccountClass; accountType: Accou
   '1150': { class: 'Assets', accountType: 'asset_receivable', reconcile: true },
   '1200': { class: 'Assets', accountType: 'asset_current', reconcile: false },
   '2000': { class: 'Liabilities', accountType: 'liability_payable', reconcile: true },
+  /* Finance F1-07: a credit note's money owed back is matched against its refunds. */
+  '2300': { class: 'Liabilities', accountType: 'liability_current', reconcile: true },
 }
 
 export function seedAccountType(code: string, cls: string): { accountType: AccountType; reconcile: boolean } {

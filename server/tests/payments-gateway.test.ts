@@ -9,7 +9,7 @@
  *   - a webhook is accepted only with a valid HMAC over the raw body, is
  *     deduplicated by event id, and a capture happens exactly once however many
  *     webhooks and confirms race for it;
- *   - a capture posts `Dr cash / Cr receivables` through `accounting/posting.ts`;
+ *   - a capture posts `Dr card clearing / Cr receivables` through `accounting/posting.ts`;
  *   - an issued credit note's refundable amount is paid back to the card
  *     through the gateway and recorded by the same function as a counter
  *     refund, with a refused refund left retryable under its key rather than
@@ -78,9 +78,30 @@ async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
   return withAuthPlane(harness.handle.db, async (tx) => (await tx.execute(statement)) as unknown as T[])
 }
 
+
 async function balance(code: string): Promise<number> {
   const [row] = await rows<{ balance_halalas: string }>(sql`select balance_halalas from chart_of_accounts where code = ${code}`)
   return Number(row?.balance_halalas ?? 0)
+}
+
+/* Finance F1-03: card money moves in the MADA journal, not the cash box.
+ * F1-07: through the journal's payment method lines, which name no account,
+ * so a capture waits on outstanding receipts (template 1900, an asset) and a
+ * card refund on outstanding payments (2900, a liability) until the bank
+ * statement clears them. The card money in flight is the one less the other. */
+async function cardMoney(): Promise<{ receipts: number; payments: number }> {
+  return { receipts: await balance('1900'), payments: await balance('2900') }
+}
+
+/** Each side on its own (finance F1-09): a capture debits outstanding receipts
+ *  and leaves outstanding payments alone; a refund credits outstanding
+ *  payments and leaves outstanding receipts alone. Netting the two would let a
+ *  posting to the wrong side pass. */
+function capturedSides(before: { receipts: number; payments: number }, amount: number) {
+  return { receipts: before.receipts + amount, payments: before.payments }
+}
+function refundedSides(before: { receipts: number; payments: number }, amount: number) {
+  return { receipts: before.receipts, payments: before.payments + amount }
 }
 
 /** An issued invoice for 1,000.00 SAR net + 15% VAT = 1,150.00 SAR. */
@@ -218,7 +239,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     expect(payload.metadata).toEqual({ gateway_payment_id: body.gatewayPayment._id, org_id: expect.any(String) })
   })
 
-  it('captures once on a signed webhook, posts Dr cash / Cr receivables, and ignores redelivery', async () => {
+  it('captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(live, accountant)
     const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })).json()
@@ -230,7 +251,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
 
     moyasar.pay(ref)
     const payment = (moyasar.invoices.get(ref)?.payments as Record<string, unknown>[])[0] as Record<string, unknown>
-    const before = { cash: await balance('1000'), ar: await balance('1100'), revenue: await balance('4000') }
+    const before = { cash: await cardMoney(), ar: await balance('1100'), revenue: await balance('4000') }
 
     const first = await signedWebhook(paidEvent('evt_hosted_1', payment))
     expect(first.statusCode, first.body).toBe(200)
@@ -243,7 +264,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
 
     const [entry] = await rows<{ id: string }>(sql`select id from journal_entries where source = 'payment' and source_id = ${recorded[0]?.id}`)
     expect(entry, 'a capture must post through accounting/posting.ts').toBeTruthy()
-    expect(await balance('1000')).toBe(before.cash + invoice.totalHalalas)
+    expect(await cardMoney()).toEqual(capturedSides(before.cash, invoice.totalHalalas))
     expect(await balance('1100')).toBe(before.ar - invoice.totalHalalas)
     expect(await balance('4000')).toBe(before.revenue)
 
@@ -257,7 +278,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     expect(confirm.json().outcome).toBe('already')
 
     expect(await paymentsFor(invoice._id)).toHaveLength(1)
-    expect(await balance('1000')).toBe(before.cash + invoice.totalHalalas)
+    expect(await cardMoney()).toEqual(capturedSides(before.cash, invoice.totalHalalas))
     const [row] = await rows<{ status: string; paid_halalas: string }>(sql`select status, paid_halalas from invoices where id = ${invoice._id}`)
     expect(row?.status).toBe('paid')
   })
@@ -359,7 +380,7 @@ describe('Moyasar tokenised card', () => {
   it('records a declined card as failed and an amount mismatch as unapplied, posting neither', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(live, accountant)
-    const cashBefore = await balance('1000')
+    const cashBefore = await cardMoney()
 
     const declined = (
       await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'token', token: 'token_declined_1' })
@@ -377,7 +398,7 @@ describe('Moyasar tokenised card', () => {
     expect(unapplied.json().outcome).toBe('unapplied')
 
     expect(await paymentsFor(invoice._id)).toHaveLength(0)
-    expect(await balance('1000')).toBe(cashBefore)
+    expect(await cardMoney()).toEqual(cashBefore)
   })
 })
 
@@ -392,12 +413,12 @@ describe('credit-note refunds to the card, through the gateway', () => {
   }
   const refundCalls = () => moyasar.requests.filter((r) => r.path.endsWith('/refund')).length
 
-  it('refunds the card, then records the credit-note refund and posts Dr 2300 / Cr cash', async () => {
+  it('refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments', async () => {
     const accountant = await harness.token('accountant')
     const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
     const cn = await issuedCreditNote(live, accountant, invoice._id)
     expect(cn.refundableHalalas).toBe(invoice.totalHalalas)
-    const before = { cash: await balance('1000'), refunds: await balance('2300') }
+    const before = { cash: await cardMoney(), refunds: await balance('2300') }
     const refund = 23_000
 
     const response = await call(
@@ -419,7 +440,7 @@ describe('credit-note refunds to the card, through the gateway', () => {
     const refundCall = lastRequest(moyasar, (r) => r.path.endsWith('/refund'))
     expect(JSON.parse(refundCall?.body ?? '{}')).toEqual({ amount: refund })
 
-    expect(await balance('1000')).toBe(before.cash - refund)
+    expect(await cardMoney()).toEqual(refundedSides(before.cash, refund))
     expect(await balance('2300')).toBe(before.refunds - refund) // the payable owed to the customer, drawn down
 
     const [gp] = await rows<{ status: string; refunded_halalas: string }>(
@@ -443,7 +464,7 @@ describe('credit-note refunds to the card, through the gateway', () => {
     const accountant = await harness.token('accountant')
     const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
     const cn = await issuedCreditNote(live, accountant, invoice._id)
-    const cashBefore = await balance('1000')
+    const cashBefore = await cardMoney()
     const key = `card-refund-${Math.random()}`
     const body = { gatewayPaymentId }
 
@@ -451,14 +472,14 @@ describe('credit-note refunds to the card, through the gateway', () => {
     const refused = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
     expect(refused.statusCode, refused.body).toBe(503)
     expect(refused.json().error.message).toMatch(/Moyasar/)
-    expect(await balance('1000')).toBe(cashBefore) // nothing posted for money that did not move
+    expect(await cardMoney()).toEqual(cashBefore) // nothing posted for money that did not move
     const [failed] = await rows<{ status: string }>(sql`select status from gateway_refunds where idempotency_key = ${key}`)
     expect(failed?.status).toBe('failed')
 
     const retry = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
     expect(retry.statusCode, retry.body).toBe(201)
     expect(retry.json().refund.amountHalalas).toBe(invoice.totalHalalas)
-    expect(await balance('1000')).toBe(cashBefore - invoice.totalHalalas)
+    expect(await cardMoney()).toEqual(refundedSides(cashBefore, invoice.totalHalalas))
 
     const callsAfterRetry = refundCalls()
     const replay = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
@@ -479,7 +500,7 @@ describe('credit-note refunds to the card, through the gateway', () => {
     const accountant = await harness.token('accountant')
     const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
     const cn = await issuedCreditNote(live, accountant, invoice._id)
-    const cashBefore = await balance('1000')
+    const cashBefore = await cardMoney()
     const key = `boom-card-refund-${Math.random()}`
     const body = { gatewayPaymentId }
     const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
@@ -510,7 +531,7 @@ describe('credit-note refunds to the card, through the gateway', () => {
       expect(retry.statusCode, retry.body).toBe(409)
       expect(retry.json().error.message).toMatch(/already refunded this .* Reconcile/)
       expect(refundCalls()).toBe(callsBefore + 1) // and never a second time
-      expect(await balance('1000')).toBe(cashBefore) // nothing posted twice, or at all, yet
+      expect(await cardMoney()).toEqual(cashBefore) // nothing posted twice, or at all, yet
 
       /* The amount stays reserved against the card payment and the note, so
        * a fresh key cannot refund it again either. */

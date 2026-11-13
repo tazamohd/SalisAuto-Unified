@@ -76,7 +76,14 @@ $$
 $$;
 --> statement-breakpoint
 
--- Backfill: the class decides the default type …
+-- Backfill. FORCE RLS applies to the migrator too: the migration owner is not
+-- a superuser (see 0029 and 0034), so without a scope these UPDATEs would match
+-- zero rows on a populated database, "succeed", and the SET NOT NULL below
+-- would then fail on the rows they could not see. The platform scope is raised
+-- for the backfill only and reset straight after, as 0034 does on this table.
+SELECT set_config('app.scope', 'platform', true);
+--> statement-breakpoint
+-- The class decides the default type …
 UPDATE "chart_of_accounts" SET "account_type" = public.chart_of_accounts_default_type("type")
   WHERE "account_type" IS NULL;
 --> statement-breakpoint
@@ -93,6 +100,8 @@ UPDATE "chart_of_accounts" SET "account_type" = 'asset_receivable', "reconcile" 
 UPDATE "chart_of_accounts" SET "account_type" = 'liability_payable', "reconcile" = true WHERE "code" = '2000' AND "type" = 'Liabilities';
 --> statement-breakpoint
 UPDATE "chart_of_accounts" SET "account_type" = 'asset_current' WHERE "code" = '1200' AND "type" = 'Assets';
+--> statement-breakpoint
+SELECT set_config('app.scope', '', true);
 --> statement-breakpoint
 
 DO $$ BEGIN

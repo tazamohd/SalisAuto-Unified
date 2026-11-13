@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
@@ -37,4 +38,37 @@ export function failureText(error: unknown, t: (s: string) => string): string | 
   const status = (error as { status?: number } | null)?.status
   if (status === 403) return t('This is only visible to the customer account it belongs to.')
   return (error as { message?: string } | null)?.message
+}
+
+/** The workshop-flow customer boards' screen title: a back chevron and a
+ *  two-line heading, the second line a muted caption (a job card number, or
+ *  the English of the title). It sits under the shell's own header rather than
+ *  replacing it, because `CustomerAppShell` owns the brand, theme and
+ *  notifications row every customer screen shares. The chevron is swapped by
+ *  name in Arabic, never rotated: there is no `rtl:` variant to rotate with. */
+export function AppScreenTitle({
+  back,
+  title,
+  caption,
+}: {
+  back: string
+  title: string
+  caption?: ReactNode
+}) {
+  const { t, rtl } = usePreferences()
+  return (
+    <div className="flex items-center gap-2">
+      <Link
+        to={back}
+        aria-label={t('Back')}
+        className="-ms-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-heading no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+      >
+        <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
+      </Link>
+      <h1 className="m-0 flex min-w-0 flex-col font-display text-[17px] font-bold text-heading">
+        <span className="truncate">{title}</span>
+        {caption ? <span className="truncate font-ui text-xs font-normal text-muted">{caption}</span> : null}
+      </h1>
+    </div>
+  )
 }

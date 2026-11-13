@@ -201,10 +201,11 @@ describe('ledger balance', () => {
     ]
     expect(rows).toHaveLength(JOURNAL_ENTRIES.length)
 
-    // Debit and credit are the 5th and 6th columns.
-    const debit = rows.reduce((total, row) => total + parseSar(row.children[4].textContent ?? ''), 0)
+    // Debit and credit are the 6th and 7th columns (after Entry #, Journal,
+    // Date, Reference, Narration).
+    const debit = rows.reduce((total, row) => total + parseSar(row.children[5].textContent ?? ''), 0)
     const credit = rows.reduce(
-      (total, row) => total + parseSar(row.children[5].textContent ?? ''),
+      (total, row) => total + parseSar(row.children[6].textContent ?? ''),
       0
     )
     expect(debit).toBeCloseTo(credit, 2)
@@ -214,6 +215,13 @@ describe('ledger balance', () => {
     expect(figures).toHaveLength(2)
     expect(parseSar(figures[0])).toBeCloseTo(debit, 2)
     expect(parseSar(figures[1])).toBeCloseTo(credit, 2)
+  })
+
+  it('shows the journal of each entry, and a fixture entry (posted before journals) as legacy', async () => {
+    renderScreen(JournalEntries, { role: 'accountant' })
+    await screen.findByText(JOURNAL_ENTRIES[0].narration)
+    expect(screen.getByRole('columnheader', { name: 'Journal' })).toBeInTheDocument()
+    expect(screen.getAllByText('Legacy JE')).toHaveLength(JOURNAL_ENTRIES.length)
   })
 
   it('reports the report and the ledger the same revenue figure', async () => {
