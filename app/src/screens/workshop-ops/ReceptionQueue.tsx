@@ -142,7 +142,7 @@ export function ReceptionQueue() {
                    requires a visible menu button on every app-shell route at
                    a phone width, so it is added here. */
                 aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
               >
                 <Icon name="MoreHorizontal" size={20} />
               </button>
