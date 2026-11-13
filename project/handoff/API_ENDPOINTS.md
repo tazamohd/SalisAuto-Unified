@@ -74,6 +74,91 @@ match and deny every row.
 - `GET  /platform/system-health`
 - `GET  /platform/audit-log`
 
+### Control Room (platform operator console, `/control-room`)
+The client is `app/src/data/repository/apis-control-room.ts`, and the row shapes are in `rows-control-room.ts`. The server routes below were read from `server/src/routes/` on 2026-11-12.
+
+Served today and used by the Control Room:
+- `GET  /platform/organizations` → tenant rows (`controlRoomApi.tenants`).
+
+Also served today, and the planned screens should reuse them rather than add new routes:
+- `GET  /platform/organizations/:id`, `POST /platform/organizations/:id/suspend|activate`
+- `GET  /platform/registrations[/:id]`, `POST /platform/registrations/:id/verification/:state`, `POST /platform/registrations/:id/registry-check`
+- `GET  /platform/audit`
+- `GET|POST /platform/impersonation`, `DELETE /platform/impersonation/:id`
+
+Planned and not served. The live client throws `RepositoryError('unsupported')` for each of these, and the screen shows a "not served yet" state:
+- `GET  /platform/control-room/home` → `CrHome` (the decision queue, counts, component health, today's figures, on-call)
+- `POST /platform/control-room/decisions/:id` → take one queue decision; `DELETE` undoes it
+- `POST /platform/requests/approve` → body `{ids}`, bulk approval; undo by reverting the same ids
+- `POST /platform/support-tickets` → body `CrTicketDraft`; assigns the ticket and stamps the SLA due time by priority (P1 1 h, P2 4 h, P3 24 h)
+<!-- Control Room · tickets group -->
+- `GET  /platform/support-tickets` → `CrTicketBoard` (every ticket with its proposed next step, the routing rules, staff, the open incident) — CRTickets
+- `GET  /platform/support-tickets/:id` → `CrTicketDetail` (the conversation, tenant, linked and suggested incident) — CRTicket
+- `POST /platform/support-tickets/:id/next-step` with body `{actor}` takes the line's step (link, take, hand over, ready reply, refer, approve). `DELETE` undoes it, and a refund approval reverts its `platform/requests` row too
+- `POST /platform/support-tickets/distribute` assigns every unowned ticket by skill and load and returns `{assigned:[{staffId,count}]}`; undo by reverting the same ids
+- `PUT  /platform/support-tickets/rules/:key` with body `{enabled}` covers `by_skill | enterprise_first | incident_autoreply | auto_close`
+- `POST /platform/support-tickets/:id/incident` with body `{incidentId}` links a ticket to an incident
+- `POST /platform/support-tickets/:id/messages` with body `CrTicketReply` adds a reply or an internal note, and resolves the ticket when asked. Delivery on WhatsApp sits on register row G-18, which has no inbound port
+- `GET  /platform/comms` → `CrComms` (announcements, status page, team channels, handover, reply templates, audiences, channels, reach) — CRComms
+- `POST /platform/announcements` with body `CrAnnouncementDraft` queues or schedules an announcement; `POST /platform/announcements/:id/schedule` schedules a draft
+- `POST /platform/status-page/updates`, `POST /platform/team-channels/:key/read`, `POST /platform/handover/send` and `PUT /platform/comms/channels/:key` each take an undo by `DELETE` or the inverse `PUT`
+- `GET  /platform/whatsapp/templates` → `CrWaBoard`, and `POST /platform/whatsapp/templates` with body `CrWaTemplateDraft` submits a template. `PUT /platform/whatsapp/templates/:id` resubmits a rejected one. Review is Meta's and needs a port that does not exist yet (`docs/gov-access/whatsapp-template-review.md`) — CRWhatsApp
+<!-- end tickets group -->
+- Incidents, release notes, security, analytics, billing, partners, staff and on-call: owned by the Control Room screens that need them, and added here when they are built.
+
+Control Room · staff group (CRStaff, CRSecurity, CRHelp; CRMore reads nothing). Planned and not served; the live client throws `RepositoryError('unsupported')` for each, and the row shapes are `CrTeam`, `CrSecurity` and `CrHelp` in `rows-control-room.ts`. Every write's undo is the inverse call named beside it:
+- `GET  /platform/team` → `CrTeam` (members with presence and open work, today's rota, swap requests, role permissions, the audit trail, the team safeguards, today's first-reply time and satisfaction)
+- `POST /platform/team/invitations` → body `CrTeamInviteDraft`; refuses an address outside the company domain (422) or one already invited (409). Undo: `DELETE /platform/team/invitations/:id`
+- `POST /platform/team/rota/swaps/:id/approve`. Undo: `POST /platform/team/rota/swaps/:id/reopen`
+- `PUT  /platform/team/policies/:key` → body `{on}`; `audit_everything` answers 403. Undo: the same call with the previous value
+- `GET  /platform/security` → `CrSecurity` (today's alerts, sign-in policies, owners without 2FA, the last checks; a check with no date on record is `null`)
+- `POST /platform/security/alerts/:id/resolve` → locks the account and sends a recovery link, asks the owner, or revokes the integration key, by alert kind (`securityAction` in the client). Undo: `DELETE /platform/security/alerts/:id/resolution`
+- `POST /platform/security/mfa-activation` → sends the 2FA activation to every owner without it. Undo: `DELETE /platform/security/mfa-activation` (withdraws the unread invitations)
+- `PUT  /platform/security/policies/:key` → body `{on}`. Undo: the same call with the previous value
+- `GET  /platform/help` → `CrHelp` (articles, recurring questions with no article, display settings, impact)
+- `POST /platform/help/articles` → body `CrHelpArticleDraft`, saved as a draft for the reviewer. Undo: `DELETE /platform/help/articles/:id`
+- `POST /platform/help/articles/:id/publish`. Undo: `POST /platform/help/articles/:id/unpublish`
+- `POST /platform/help/articles/:id/assign-update` → the reviewer takes the update. Undo: `PUT` the previous assignee
+- `POST /platform/help/gaps/:id/draft` and `POST /platform/help/gaps/draft-all` → drafts from the team's last ticket reply. Undo: delete the drafts created
+- `PUT  /platform/help/settings/:key` → body `{on}`. Undo: the same call with the previous value
+#### Control Room · requests group (Requests, Subscription review)
+Planned and not served; the live client throws `RepositoryError('unsupported')` for each, and both screens show a "not served yet" state. Shapes are in `rows-control-room.ts` under "Control Room · requests group".
+- `GET  /platform/requests` → `CrRequestsBoard` (open requests and those acted on, each with its tracking record: tab, owner, SLA due time, step, findings, the one action; the counts by filter and by tab; the bulk-approvable set; the viewer's staff id for «لي»). The SLA per tab is `REQUEST_SLA` in `apis-control-room.ts`: sign-up 4 h, plan change 1 working day, customization 2 working days, data import 24 h.
+- `POST /platform/requests/:id/action` → body `{}`; takes the request's one action and answers `CrRequestOutcome`; `409` if it was already acted on. `DELETE` the same path undoes it, including any tenant it admitted and the home-queue line it decided.
+- `GET  /platform/requests/:id/review` → `CrSignupReviewView`; `404` for a request that is not a sign-up. The CR and activity lines carry `officialCheck: { ref, state: 'not_connected' }` until G-05 / G-08 have an adapter. When this is built it should read the applicant's papers from `GET /platform/registrations/:id` (listed above) rather than duplicate them, and it must never report an authority's match that `POST /platform/registrations/:id/registry-check` did not return.
+- `POST /platform/requests/:id/decision` → body `CrReviewDecisionDraft` (`choice`: `approve` | `request_info` | `reject`, `message`, `notifyWhatsApp`); `422` with `field: 'message'` when asking for information or rejecting without a message; writes the audit row under the operator's name; `DELETE` undoes it.
+- `POST /platform/requests/:id/review/session` → books the onboarding session the sign-up's note asks for, answering `{ at }`; `409` if it is already booked; `DELETE` frees it.
+- The bulk suggestion on the requests page reuses `POST /platform/requests/approve` (above).
+- «حالات غرفة التحكم» (`Control-Room-States`) reads nothing: it is a reference of specimens.
+#### Control Room · tenants group (CRTenants, CRTenant, CRBilling, CRPartners)
+Client: `app/src/data/repository/apis-control-room-tenants.ts`. Served today and used:
+- `GET  /platform/organizations` → the tenant directory (`tenantDirectory`); the stage, health score, at-risk and follow-up figures are not in the row, so the screen leaves those cards and actions out.
+- `GET  /platform/organizations/:id` → one tenant (`tenantDetail`): CR and VAT numbers, plan, branches, users, subscription requests, status history.
+- `POST /platform/organizations/:id/suspend` (reason required) and `…/activate` → the «إيقاف مؤقت للحساب» switch (`setTenantStatus`); Undo calls the other one with the version the first returned.
+
+Planned and not served (`RepositoryError('unsupported')`, status 501):
+- `GET  /platform/tenants/health` → per-tenant stage, trial end, health score, failed payments, customer-success owner (the directory's chips and cards)
+- `POST /platform/tenants/assign-success` → body `{tenantIds}`; `POST /platform/tenants/:id/calls` → log a call
+- `GET|PATCH /platform/organizations/:id/controls` → support access with the owner's permission, beta features
+- `POST /platform/organizations/:id/support-access-requests` → asks the owner; the owner grants it. Not the impersonation route (`/platform/impersonation` acts as a tenant user and needs the `impersonation` module).
+- `POST /platform/organizations/:id/branch-requests/:rid/approve`, `POST /platform/support-tickets/:id/replies`
+- `GET  /platform/billing` → MRR, overdue, collection, approvals, plans, revenue by plan
+- `POST /platform/billing/invoices/:id/payment-link`, `POST /platform/billing/dunning/:id/(assign|remind)`, `POST /platform/billing/reminders` (bulk), `POST /platform/billing/approvals/:id/approve`. A refund or a discount is a request: it should reuse `POST /platform/requests/approve` above.
+- `GET|POST /platform/partners`, `POST /platform/partners/:id/(approve-commission|send-offer|review)`
+
+A payment link needs an online payment provider (register row G-16) and is not built against one; the platform's own invoices would be issued through the existing ZATCA service (G-06), never from these routes.
+Control Room · health group (`Control-Room-Health`, `-Incident`, `-Analytics`, `-Releases`). Planned and not served. The client is `apis-control-room-health.ts`, and its live side throws `RepositoryError('unsupported')` for each of these. No route today serves platform-wide health: `GET /system/status` is one tenant's own view under `settings:v`, so it is not reused here.
+- `GET  /platform/health` → `CrHealth` (every health line, with metrics, alert rule and owner; platform load; on-call now and next; the active incident)
+- `POST /platform/health/checks/:id/actions` → take the line's one action (`add_workers | escalate | renew_certificate`) and return the line; `DELETE` undoes it
+- `GET  /platform/incidents/:idOrCode` → `CrIncidentDetail` (timeline, affected tenants with pending invoices, updates, status page, follow-ups)
+- `POST /platform/incidents/:id/steps/:stepId/approve`, `POST /platform/incidents/:id/follow-ups/:followUpId/task` → each with a `DELETE` to undo
+- `POST /platform/incidents/:id/updates` → body `CrIncidentUpdateDraft` (`message`, `channels: all | in_app`, `attachToTickets`); numbers the update, stamps the status page when `channels` is `all`, sets the next update due in 30 min; `DELETE /platform/incidents/:id/updates/:updateId` undoes it
+- `GET  /platform/analytics` → `CrAnalytics` (30-day onboarding funnel, feature adoption, retention, top cancellation reason)
+- `POST /platform/analytics/funnel/:step/nudge` → send the help message to the workshops stopped before `step`; `DELETE` undoes it
+- `GET  /platform/releases` → `CrReleases` (releases, feature flags, what's-new announcements, last deploy, release rules)
+- `POST /platform/releases` → body `CrReleaseDraft`; refuses `rollout: everyone` while `gradual_required` is on, and `when: now` in peak hours (16:00–21:00 local) while `no_peak_hours` is on, naming the field (422)
+- `POST /platform/releases/:id/approve`, `POST /platform/releases/:id/expand` (to 50% of active tenants), `POST /platform/feature-flags/:id/advance`, `PUT /platform/release-rules/:key` → each with an inverse
+
 ## Subscription (tenant admin)
 - `GET  /subscription` — current plan + entitlements + usage
 - `GET  /subscription/plans`
