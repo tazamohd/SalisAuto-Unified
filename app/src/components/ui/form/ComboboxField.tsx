@@ -117,7 +117,7 @@ export function ComboboxField({
           role="listbox"
           aria-label={t('Suggestions')}
           aria-busy={searching || undefined}
-          className="absolute z-50 mt-1 max-h-[240px] w-full overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg"
+          className="absolute z-50 mt-1 max-h-[240px] w-full overflow-y-auto rounded-lg border border-border bg-card py-1"
         >
           {options.length === 0 ? (
             <li role="presentation" className="px-3 py-2 text-sm text-muted">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from '../Icon'
+import { fieldSurface } from '../Input'
 import type { FieldOption } from './types'
 
 /** A select with a search/filter input.
@@ -111,11 +112,8 @@ export function SearchSelectField({
         onClick={() => { if (!disabled) setOpen(!open) }}
         disabled={disabled}
         className={cn(
-          'flex h-12 w-full cursor-pointer items-center justify-between rounded border bg-inset px-3 font-action text-sm outline-none',
-          'transition-all duration-200 ease-salis',
-          'focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]',
-          'disabled:cursor-not-allowed disabled:opacity-60',
-          invalid ? 'border-salis-orange' : 'border-border'
+          fieldSurface({ invalid }),
+          'flex h-11 w-full cursor-pointer items-center justify-between px-3 text-sm'
         )}
       >
         <span className={cn('flex min-w-0 items-center gap-2', value ? 'text-heading' : 'text-muted')}>
@@ -129,7 +127,7 @@ export function SearchSelectField({
 
       {/* Dropdown with a search input and the filtered option list. */}
       {open ? (
-        <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card shadow-lg">
+        <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card">
           <div className="p-2">
             <input
               type="text"

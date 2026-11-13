@@ -76,7 +76,7 @@ describe('the mutation surface the hooks are built on', () => {
     } as never)
     const id = meta(created)._id
     expect(id).toBeTruthy()
-    expect((created as { spent: string }).spent).toBe('SAR 0')
+    expect((created as { spent: string }).spent).toBe('0 SAR')
 
     const fetched = await live.customers.get(id)
     expect((fetched as { name: string }).name).toBe('Repository Test Customer')

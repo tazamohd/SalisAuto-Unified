@@ -24,11 +24,11 @@ test.describe('Invoices and finance', () => {
     const page = await ctx.newPage()
     await gotoReady(page, '/invoice-create')
     const before = await bodyText(page)
-    expect(before).toContain('SAR 2,116.00')
+    expect(before).toContain('2,116.00 SAR')
 
     await page.getByRole('button', { name: /Remove/ }).first().click()
     const after = await bodyText(page)
-    expect(after).not.toContain('SAR 2,116.00')
+    expect(after).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
     await ctx.close()
   })
 

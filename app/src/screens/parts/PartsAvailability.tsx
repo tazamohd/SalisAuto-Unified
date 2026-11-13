@@ -103,7 +103,7 @@ export function PartsAvailability() {
 
   const columns: Column<AvailabilityRow>[] = [
     { header: t('Part'), cell: (p) => p.name },
-    { header: t('SKU'), cell: (p) => p.sku, code: true },
+    { header: 'SKU', kind: 'id', cell: (p) => p.sku, to: (p) => `/parts/${encodeURIComponent(p.sku)}` },
     { header: t('Branch'), cell: (p) => p.branchName ?? <span className="text-muted">{t('Organization-wide')}</span> },
     { header: t('Zone'), cell: (p) => (p.zoneCode ? <span dir="ltr" className="font-mono">{p.zoneCode}</span> : <span className="text-muted">—</span>) },
     { header: t('On Hand'), cell: (p) => p.onHand },

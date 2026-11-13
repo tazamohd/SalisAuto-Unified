@@ -63,7 +63,7 @@ test('a rule for a low part drafts one unapproved requisition, and only once', a
   const [draft] = drafted
   expect(draft!.status).toBe('draft')
   expect(draft!.approvedBy).toBeNull()
-  /* 40 × SAR 85, the price PO-0001 recorded for the pads. */
+  /* 40 × 85 SAR, the price PO-0001 recorded for the pads. */
   expect(draft!.estimatedTotalHalalas).toBe(40 * 8500)
 
   const lines = await apiGet<{ rows: { partSku: string; qty: number }[] }>(

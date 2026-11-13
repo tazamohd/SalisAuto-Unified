@@ -90,7 +90,7 @@ export function PublicGettingStarted() {
       <nav aria-label={t('Getting-started channels')} className="mb-12 overflow-x-auto rounded-2xl border border-default">
         <table className="w-full border-collapse text-start text-sm">
           <thead>
-            <tr className="border-b border-default bg-sidebar">
+            <tr className="border-b border-default bg-card">
               <th className="p-3 text-start font-semibold text-heading">{t('Channel')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('Where')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('Language')}</th>

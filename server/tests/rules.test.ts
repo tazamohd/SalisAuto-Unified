@@ -25,11 +25,15 @@ import {
 describe('money', () => {
   it('round-trips every money shape the design bundle carries', () => {
     expect(parseSarToHalalas('SAR 1,840')).toBe(184_000)
-    expect(formatSar(184_000)).toBe('SAR 1,840')
+    expect(formatSar(184_000)).toBe('1,840 SAR')
     expect(parseSarToHalalas('SAR 45')).toBe(4_500)
-    expect(formatSar(4_500)).toBe('SAR 45')
+    expect(formatSar(4_500)).toBe('45 SAR')
+    expect(parseSarToHalalas('1,840 SAR')).toBe(184_000)
+    expect(parseSarToHalalas('-1,546.75 SAR')).toBe(-154_675)
+    expect(formatSar(184_050)).toBe('1,840.5 SAR')
+    expect(formatSar(-154_675)).toBe('-1,546.75 SAR')
     expect(parseSarToHalalas('SAR 450,000')).toBe(45_000_000)
-    expect(formatSar(45_000_000)).toBe('SAR 450,000')
+    expect(formatSar(45_000_000)).toBe('450,000 SAR')
     expect(sarToHalalas(420)).toBe(42_000)
   })
 
@@ -122,7 +126,7 @@ describe('approval ceilings', () => {
 
   it('says what the ceiling is rather than only refusing', () => {
     const decision = checkApprovalCeiling('advisor', 600_000)
-    expect(decision.message).toContain('SAR 5,000')
+    expect(decision.message).toContain('5,000 SAR')
     expect(decision.message).toMatch(/escalat/i)
   })
 })

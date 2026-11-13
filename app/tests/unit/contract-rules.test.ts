@@ -458,7 +458,7 @@ describe('amortisedInstalmentHalalas', () => {
   })
 
   it('computes the annuity instalment for a positive rate', () => {
-    // 1,000,000 halalas (SAR 10,000) at 1200 bps (12%) over 12 months
+    // 1,000,000 halalas (10,000 SAR) at 1200 bps (12%) over 12 months
     const instalment = rules.amortisedInstalmentHalalas(1_000_000, 1200, 12)
     expect(instalment).toBeGreaterThan(1_000_000 / 12) // must exceed simple division
     expect(Number.isInteger(instalment)).toBe(true)

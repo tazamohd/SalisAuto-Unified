@@ -319,6 +319,7 @@ export function ReceiveLineModal({
           description: `This delivery exceeds the ordered quantity by ${outcome.overBy} units. Approving records the excess explicitly against the order.`,
           icon: 'AlertTriangle',
           confirmLabel: 'Approve Over-Receipt',
+          cancelLabel: 'Cancel',
           destructive: true,
         })
         if (!ok) {

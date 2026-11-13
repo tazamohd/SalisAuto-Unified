@@ -10,21 +10,21 @@
 
 # API — performance
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 12 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 12 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/performance-reviews` | performance:v | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/performance-reviews` | performance:c | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/performance-reviews/:id` | performance:d | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/performance-reviews/:id` | performance:v | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/performance-reviews/:id` | performance:e | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/performance-reviews` | performance:? | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/performance-reviews` | performance:? | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/performance-reviews/:id` | performance:? | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/performance-reviews/:id` | performance:? | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/performance-reviews/:id` | performance:? | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/performance-reviews/:id/acknowledge` | — | token | — | — | 1 | `server/src/routes/performance-reviews.ts` |
 | GET | `/api/v1/performance-reviews/:id/history` | performance:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/performance-reviews/:id/submit` | performance:e | token | — | — | 1 | `server/src/routes/performance-reviews.ts` |
-| POST | `/api/v1/performance-reviews/bulk-delete` | performance:d | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/performance-reviews/bulk-update` | performance:e | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/performance-reviews/export` | performance:x | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/performance-reviews/bulk-delete` | performance:? | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/performance-reviews/bulk-update` | performance:? | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/performance-reviews/export` | performance:? | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/performance-reviews/mine` | — | token | — | — | 2 | `server/src/routes/performance-reviews.ts` |
 
 ## Query contract for generated collection routes

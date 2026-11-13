@@ -357,7 +357,7 @@ describe('SMTP transactional email', () => {
     expect(sent.json()).toEqual({ sent: true, mock: false, locale: 'en' })
     const mail = lastMailTo('customer@example.com')
     expect(mail.decoded).toContain(`Payment receipt ${receipt?.code}`)
-    expect(mail.decoded).toContain('SAR 230.00')
+    expect(mail.decoded).toContain('230.00 SAR')
   })
 
   it('renders every template in both languages, Arabic right-to-left', () => {

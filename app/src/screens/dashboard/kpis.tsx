@@ -36,7 +36,7 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
 
   if (thisMonth.isLoading) return { value: '…', footer: null }
   if (thisMonth.error || !thisMonth.data) {
-    return { value: '—', footer: <span className="text-xs text-danger">{t('Could not load revenue')}</span> }
+    return { value: '—', footer: <span className="text-xs text-orange-ink">{t('Could not load revenue')}</span> }
   }
 
   const value = formatSar(fromHalalas(thisMonth.data.invoicedHalalas))
@@ -49,7 +49,7 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
       <div className="mt-1 flex flex-wrap items-center gap-2">
         {change !== null ? (
           <span
-            className={`inline-flex items-center gap-0.5 text-xs font-semibold ${change >= 0 ? 'text-salis-blue' : 'text-danger'}`}
+            className={`inline-flex items-center gap-0.5 text-xs font-semibold ${change >= 0 ? 'text-salis-blue' : 'text-orange-ink'}`}
           >
             <Icon name={change >= 0 ? 'ArrowUpRight' : 'ArrowDownRight'} size={14} />
             {Math.abs(change).toFixed(1)}%
@@ -68,11 +68,11 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
  *  pending / 9 active" style figures from a stage `jobs` cannot report would
  *  be inventing them; these five are the ones it can. */
 const STATUS_META = [
-  { st: 'pending', label: 'Pending', icon: 'Clock', gradient: 'linear-gradient(135deg,var(--salis-orange),var(--orange-light))' },
-  { st: 'in_progress', label: 'In Progress', icon: 'Wrench', gradient: 'linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))' },
-  { st: 'completed', label: 'Completed', icon: 'CheckCircle', gradient: 'linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))' },
-  { st: 'delivered', label: 'Delivered', icon: 'Car', gradient: 'linear-gradient(135deg,var(--salis-navy),var(--navy-dark))' },
-  { st: 'cancelled', label: 'Cancelled', icon: 'XCircle', gradient: 'linear-gradient(135deg,var(--text-muted),var(--neutral-400))' },
+  { st: 'pending', label: 'Pending', icon: 'Clock' },
+  { st: 'in_progress', label: 'In Progress', icon: 'Wrench' },
+  { st: 'completed', label: 'Completed', icon: 'CheckCircle' },
+  { st: 'delivered', label: 'Delivered', icon: 'Car' },
+  { st: 'cancelled', label: 'Cancelled', icon: 'XCircle' },
 ] as const
 
 export function useJobStatusCounts(jobs: readonly { st: string }[]) {

@@ -11,6 +11,7 @@ import {
   vehicleBrandByName,
   type VehicleParts,
 } from '@/data/vehicle-catalog'
+import { useVinFilled } from './VinAutofill'
 
 /** The vehicle, as four fields instead of one line.
  *
@@ -179,6 +180,7 @@ export function VehicleFields({ disabled }: { disabled?: boolean }) {
   const typedSeries = typeof form.values.vehicleSeries === 'string' ? form.values.vehicleSeries : ''
 
   const years = useMemo(yearOptions, [])
+  const fromVin = useVinFilled(form.values)
 
   // A series belongs to its brand: switching Toyota to Nissan with "Camry"
   // still in the series box would save a car that does not exist.
@@ -210,6 +212,7 @@ export function VehicleFields({ disabled }: { disabled?: boolean }) {
         placeholder="Select brand"
         required
         disabled={disabled}
+        hint={fromVin.brand ? 'Filled from the VIN' : undefined}
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
@@ -237,6 +240,8 @@ export function VehicleFields({ disabled }: { disabled?: boolean }) {
         placeholder="Select year"
         required
         disabled={disabled}
+        autoFilled={fromVin.year}
+        hint={fromVin.year ? 'Filled from the VIN' : undefined}
       />
     </>
   )

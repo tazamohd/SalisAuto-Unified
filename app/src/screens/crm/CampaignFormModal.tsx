@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { campaignCreate } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
+import { Modal, useModal } from '@/components/ui/Modal'
 import {
   Field,
   Form,
@@ -159,21 +159,21 @@ export function CampaignFormModal({
         <>
           {editing && rowId(existingRecord) ? (
             <Button
-              variant="subtle"
+              variant="secondary"
               size="lg"
               onClick={() => void handleDelete()}
               disabled={busy}
-              className={DESTRUCTIVE_BUTTON}
+              className="text-orange-ink"
             >
               <Icon name="Trash2" size={14} />
               {t('Delete')}
             </Button>
           ) : null}
           <div className="flex-1" />
-          <Button variant="subtle" size="lg" onClick={() => void close()} disabled={busy}>
+          <Button variant="secondary" size="lg" onClick={() => void close()} disabled={busy}>
             {t('Cancel')}
           </Button>
-          <Button size="lg" onClick={() => form.submit()} disabled={busy}>
+          <Button variant="primary" size="lg" onClick={() => form.submit()} disabled={busy} loading={form.pending}>
             {form.pending ? t('Saving...') : t(editing ? 'Save Changes' : 'Create Campaign')}
           </Button>
         </>

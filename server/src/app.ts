@@ -35,7 +35,10 @@ import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
+import { registerLedgerReportRoutes } from './routes/ledger-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
+import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
+import { registerAccountingPaymentRoutes } from './routes/accounting-payments'
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
@@ -177,6 +180,8 @@ import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
 import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+// ── Workshop Flow · finance ──
+import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
 import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
@@ -204,6 +209,8 @@ import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-
 import { registerPdplRoutes } from './routes/pdpl'
 /* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
+// ── Workshop Flow · settings & HR ──
+import { registerSystemStatusRoutes } from './routes/system-status'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
 import { registerLoyaltyRoutes } from './routes/loyalty'
@@ -1053,7 +1060,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
+      registerLedgerReportRoutes(api, { db: deps.db })
       registerFinanceStatementRoutes(api, { db: deps.db })
+      registerAccountingSettingsRoutes(api, { db: deps.db })
+      registerAccountingPaymentRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
@@ -1119,6 +1129,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         ],
       })
       registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      // ── Workshop Flow · finance ──
+      registerDailyCloseRoutes(api, { db: deps.db })
       const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
       registerMessagingRoutes(api, messagingDeps)
       /* Webhooks in their own encapsulated scope: the raw-body parser they
@@ -1169,6 +1181,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
       registerBackupDrillRoutes(api, { db: deps.db })
+      // ── Workshop Flow · settings & HR ──
+      registerSystemStatusRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
       /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */

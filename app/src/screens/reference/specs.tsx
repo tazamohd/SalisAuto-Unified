@@ -237,7 +237,7 @@ export function RBACSpec() {
                 <p className="text-sm font-semibold text-heading">{language === 'ar' ? role.ar : role.label}</p>
                 <p className="text-xs text-muted">
                   {t('Scope')}: {t(role.scope)} &middot; {t('Limit')}:{' '}
-                  {role.limit === null ? t('Unlimited') : <span dir="ltr" translate="no">SAR {(role.limit ?? 0).toLocaleString()}</span>}
+                  {role.limit === null ? t('Unlimited') : <span dir="ltr" translate="no">{(role.limit ?? 0).toLocaleString()} SAR</span>}
                 </p>
               </div>
             </div>

@@ -38,7 +38,7 @@ describe('NotificationCenter (fixture build)', () => {
   it('lists an unread notification and marks it as read', async () => {
     await seed({
       title: 'Invoice INV-2026-0141 overdue',
-      message: "Fatima Al-Zahrani's invoice for SAR 4,250 is overdue.",
+      message: "Fatima Al-Zahrani's invoice for 4,250 SAR is overdue.",
       category: 'invoice',
       severity: 'critical',
     })

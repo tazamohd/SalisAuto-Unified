@@ -131,7 +131,7 @@ export function ClientPortalPrivacyRequests() {
     <PortalPage icon="ShieldCheck" title={title} subtitle={subtitle}>
       <div className="grid grid-cols-1 gap-6">
         {/* ─────────────────────────────────────────────────── make a request */}
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="FilePlus" size={16} />
@@ -146,7 +146,7 @@ export function ClientPortalPrivacyRequests() {
 
           <div className="grid gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-muted">{t('What you are asking for')}</span>
+              <span className="text-xs font-medium text-muted">{t('What you are asking for')}</span>
               <Select
                 value={type}
                 onChange={(e) => {
@@ -178,7 +178,7 @@ export function ClientPortalPrivacyRequests() {
             </div>
 
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-muted">{t('In your own words')}</span>
+              <span className="text-xs font-medium text-muted">{t('In your own words')}</span>
               <Textarea
                 value={detail}
                 onChange={(e) => {
@@ -217,7 +217,7 @@ export function ClientPortalPrivacyRequests() {
         </Card>
 
         {/* ──────────────────────────────────────────────── follow a request */}
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="ListChecks" size={16} />

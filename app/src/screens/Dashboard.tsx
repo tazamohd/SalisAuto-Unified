@@ -157,9 +157,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-blue-bright)"
           label={t('Active Jobs')}
           value={String(activeJobs)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))"
-          orbIcon="Gauge"
-          orbShadow="rgba(11,179,255,.2)"
         />
         <MetricCard
           icon="Calendar"
@@ -167,9 +164,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
           value={String(appointmentCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CalendarClock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="HardHat"
@@ -177,9 +171,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Technicians')}
           value={String(technicianCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Users"
-          orbShadow="rgba(11,31,59,.2)"
         />
         <MetricCard
           icon="FileText"
@@ -187,9 +178,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Estimates Awaiting Approval')}
           value={String(pendingEstimates)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="AlertTriangle"
-          orbShadow="rgba(249,115,22,.2)"
         />
       </MetricGrid>
 
@@ -244,9 +232,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-blue-bright)"
           label={t('Active Job Cards')}
           value={String(activeJobs)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))"
-          orbIcon="Gauge"
-          orbShadow="rgba(11,179,255,.2)"
         />
         <MetricCard
           icon="FileText"
@@ -254,9 +239,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Pending Estimates')}
           value={String(pendingEstimates.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Clock"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Calendar"
@@ -264,9 +246,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
           value={String(appointmentCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CalendarClock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="AlertTriangle"
@@ -274,9 +253,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Declined — Needs Follow-up')}
           value={String(followUps)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="PhoneCall"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -333,9 +309,6 @@ function TechnicianDashboard() {
           iconColor="var(--salis-blue)"
           label={t('My Jobs')}
           value={String(jobs.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="Wrench"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Wrench"
@@ -343,9 +316,6 @@ function TechnicianDashboard() {
           iconColor="var(--salis-blue-bright)"
           label={t('In Progress')}
           value={String(inProgress)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))"
-          orbIcon="Gauge"
-          orbShadow="rgba(11,179,255,.2)"
         />
         <MetricCard
           icon="CheckCircle"
@@ -353,9 +323,6 @@ function TechnicianDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Completed')}
           value={String(completed)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="CheckCircle"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -407,9 +374,6 @@ function QCDashboard() {
           iconColor="var(--salis-orange)"
           label={t('In Progress')}
           value={String(inProgress.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="ClipboardCheck"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="CheckCircle"
@@ -417,9 +381,6 @@ function QCDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Completed')}
           value={String(completed)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CheckCircle"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="ClipboardList"
@@ -427,9 +388,6 @@ function QCDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Total Active')}
           value={String(active)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Activity"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -480,9 +438,6 @@ function PartsDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Low Stock Items')}
           value={String(lowStock.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Package"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Package"
@@ -490,9 +445,6 @@ function PartsDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Total Parts')}
           value={String(parts.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="ShieldCheck"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Truck"
@@ -500,9 +452,6 @@ function PartsDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Purchase Orders In Transit')}
           value={String(openOrders)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Truck"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -554,9 +503,6 @@ function AccountantDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Total Revenue')}
           value={revenue.value}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="TrendingUp"
-          orbShadow="rgba(10,94,215,.2)"
           footer={revenue.footer}
         />
         <MetricCard
@@ -565,9 +511,6 @@ function AccountantDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Outstanding Invoices')}
           value={String(outstanding.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Clock"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="AlertTriangle"
@@ -575,9 +518,6 @@ function AccountantDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Overdue')}
           value={String(overdue)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="AlertTriangle"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -632,9 +572,6 @@ function HRDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Headcount')}
           value={headcount !== undefined ? String(headcount) : '—'}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="Users"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Clock"
@@ -642,9 +579,6 @@ function HRDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Pending Leave Requests')}
           value={pendingCount !== undefined ? String(pendingCount) : '—'}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="AlertTriangle"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Building2"
@@ -652,9 +586,6 @@ function HRDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Departments')}
           value={String(departmentCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Building2"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -706,9 +637,6 @@ function FrontdeskDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
           value={String(appointmentRows.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CalendarClock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Clock"
@@ -716,9 +644,6 @@ function FrontdeskDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Awaiting Check-In')}
           value={String(pendingCheckIns)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Clock"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Users"
@@ -726,9 +651,6 @@ function FrontdeskDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Customers')}
           value={customerCount !== undefined ? String(customerCount) : '—'}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Target"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -781,9 +703,6 @@ function CallCenterDashboard() {
           iconColor="var(--salis-blue)"
           label={t('New Leads')}
           value={String(newLeads.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="PhoneCall"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Users"
@@ -791,9 +710,6 @@ function CallCenterDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Total Leads')}
           value={String(leadRows.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Target"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="TrendingUp"
@@ -801,9 +717,6 @@ function CallCenterDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Open Opportunities')}
           value={String(opportunityCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="TrendingUp"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -858,9 +771,6 @@ function ProcurementDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Open Requisitions')}
           value={String(openRequisitions.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="Clock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Truck"
@@ -868,9 +778,6 @@ function ProcurementDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Purchase Orders In Transit')}
           value={String(pendingOrders)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Truck"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="ShoppingCart"
@@ -878,9 +785,6 @@ function ProcurementDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Suppliers')}
           value={String(supplierCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="ShoppingCart"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 

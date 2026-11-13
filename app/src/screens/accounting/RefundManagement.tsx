@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { INVOICE_CREDITABLE_STATUSES } from '@contract'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
+import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { Button } from '@/components/ui/Button'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar, parseSar, moneyText } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
@@ -79,7 +81,8 @@ const REASONS: readonly [CreditNoteReasonCode, string][] = [
 
 const REFUND_METHODS = ['Bank transfer', 'Cash', 'Mada', 'Visa', 'Mastercard', 'Cheque'] as const
 
-const CREDITABLE = new Set(['unpaid', 'partial', 'overdue', 'paid'])
+/** The statuses an invoice can be credited from (the contract's list). */
+const CREDITABLE: ReadonlySet<string> = new Set(INVOICE_CREDITABLE_STATUSES)
 
 const sar = (halalas: number) => formatSar(halalas / 100)
 const idOf = (note: CreditNoteListRow) => note._id ?? note.code
@@ -192,7 +195,7 @@ export function RefundManagement() {
     { header: 'Customer', cell: (n) => n.customerName },
     { header: 'Total', cell: (n) => <Money sar={n.totalHalalas / 100} /> },
     { header: 'Refund balance', cell: (n) => <Money sar={n.refundBalanceHalalas / 100} className="font-semibold" /> },
-    { header: 'Status', cell: (n) => <StatusPill status={n.status} /> },
+    { header: 'Status', cell: (n) => <StatusPill status={n.status} paymentState={n.paymentState} /> },
     { header: 'Issued', cell: (n) => (n.issuedAt ? <span dir="ltr">{n.issuedAt.slice(0, 10)}</span> : '—') },
     { header: 'Actions', cell: rowActions },
   ]
@@ -294,7 +297,7 @@ export function RefundManagement() {
         }
         mobileCard={(n) => (
           <>
-            <MobileCardHeader title={n.code} trailing={<StatusPill status={n.status} />} />
+            <MobileCardHeader title={n.code} trailing={<StatusPill status={n.status} paymentState={n.paymentState} />} />
             <MobileCardRow label={t('Invoice')}>
               <span dir="ltr">{n.invoiceCode ?? n.debitNoteCode}</span>
             </MobileCardRow>
@@ -316,13 +319,16 @@ export function RefundManagement() {
   )
 }
 
-function StatusPill({ status }: { status: CreditNoteStatus }) {
+function StatusPill({ status, paymentState }: { status: CreditNoteStatus; paymentState?: string | null }) {
   const { t } = usePreferences()
   const tone = STATUS_TONE[status] ?? TONES.neutral
   return (
-    <Badge background={tone.bg} color={tone.fg}>
-      {t(STATUS_LABEL[status] ?? status)}
-    </Badge>
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <Badge background={tone.bg} color={tone.fg}>
+        {t(STATUS_LABEL[status] ?? status)}
+      </Badge>
+      <PaymentStateChip state={paymentState} />
+    </span>
   )
 }
 
@@ -427,7 +433,7 @@ function NewCreditNoteDialog({ onClose }: { onClose: () => void }) {
           <option value="">{t('Select an issued invoice')}</option>
           {creditable.map((inv) => (
             <option key={inv._id ?? inv.id} value={inv._id ?? inv.id}>
-              {inv.id} — {inv.cust} ({inv.amount})
+              {inv.id} — {inv.cust} ({moneyText(inv.amount)})
             </option>
           ))}
         </Select>

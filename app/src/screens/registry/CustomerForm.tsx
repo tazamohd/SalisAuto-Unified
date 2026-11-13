@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { customerCreate } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
 import {
   Field,
@@ -185,7 +186,7 @@ export function CustomerFormModal({
           ) : null}
           {editing && rowId(customer) && customer?.email ? (
             <Button
-              variant="subtle"
+              variant="secondary"
               size="lg"
               onClick={() => void handleGrantPortalAccess()}
               disabled={busy}
@@ -199,7 +200,11 @@ export function CustomerFormModal({
             {t('Cancel')}
           </Button>
           <Button size="lg" onClick={() => form.submit()} disabled={busy}>
-            {form.pending ? t('Saving...') : t(editing ? 'Save Changes' : 'Add Customer')}
+            {form.pending ? (
+              t('Saving...')
+            ) : (
+              <Bilingual inline en={editing ? 'Save Changes' : 'Add Customer'} subClassName="text-current opacity-80" />
+            )}
           </Button>
         </>
       }

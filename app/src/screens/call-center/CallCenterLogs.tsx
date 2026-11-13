@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -22,12 +23,19 @@ import {
   CALL_DISPOSITION_LABEL,
   CALL_LOG_STATUSES,
   CALL_STATUS_LABEL,
-  CALL_STATUS_STYLE,
   formatDuration,
   rowStatusOptions,
 } from './call-log'
 
 const PAGE_SIZE = 25
+
+/** Call status → the design's status tone: a follow-up owed is attention, a
+ *  resolved call is finished. */
+const CALL_STATUS_TONE: Readonly<Record<string, StatusTone>> = {
+  logged: 'neutral',
+  follow_up_required: 'attention',
+  resolved: 'done',
+}
 
 const labelOf = (table: Readonly<Record<string, string>>, value: string) => table[value] ?? value
 
@@ -184,26 +192,21 @@ export function CallCenterLogs() {
   }
 
   const kpis = [
-    { label: t('Calls logged'), value: total(everyCall), icon: 'PhoneCall', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Inbound'), value: total(inbound), icon: 'PhoneIncoming', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Outbound'), value: total(outbound), icon: 'PhoneOutgoing', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Calls logged'), labelEn: 'Calls logged', value: total(everyCall), icon: 'PhoneCall', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Inbound'), labelEn: 'Inbound', value: total(inbound), icon: 'PhoneIncoming', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Outbound'), labelEn: 'Outbound', value: total(outbound), icon: 'PhoneOutgoing', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     {
       label: t('Follow-up required'),
+      labelEn: 'Follow-up required',
       value: total(openFollowUps),
       icon: 'CalendarClock',
-      bg: 'var(--tint-orange)',
-      fg: 'var(--salis-orange)',
+      tone: 'attention' as const,
     },
   ]
 
-  const statusBadge = (value: string) => {
-    const [bg, fg] = CALL_STATUS_STYLE[value] ?? CALL_STATUS_STYLE.logged!
-    return (
-      <Badge background={bg} color={fg}>
-        {t(labelOf(CALL_STATUS_LABEL, value))}
-      </Badge>
-    )
-  }
+  const statusBadge = (value: string) => (
+    <StatusChip tone={CALL_STATUS_TONE[value] ?? 'neutral'}>{t(labelOf(CALL_STATUS_LABEL, value))}</StatusChip>
+  )
 
   const statusCell = (row: CallLogRow) => {
     const options = rowStatusOptions(row)
@@ -225,9 +228,9 @@ export function CallCenterLogs() {
   }
 
   const directionBadge = (value: string) => (
-    <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+    <StatusChip tone="neutral" icon={<Icon name={value === 'outbound' ? 'PhoneOutgoing' : 'PhoneIncoming'} size={12} />}>
       {t(labelOf(CALL_DIRECTION_LABEL, value))}
-    </Badge>
+    </StatusChip>
   )
 
   const columns: Column<CallLogRow>[] = [
@@ -273,23 +276,19 @@ export function CallCenterLogs() {
   ]
 
   const header = (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex items-center gap-3">
-        <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_16px_22px_-6px_rgba(10,94,215,.25)]">
-          <Icon name="List" size={24} />
-        </span>
-        <div>
-          <h1 className="font-display text-2xl font-black text-heading">{t('Call Logs')}</h1>
-          <p className="mt-0.5 text-sm text-muted">{t('Every call an agent has logged, newest first')}</p>
-        </div>
-      </div>
-      {canExport ? (
-        <Button variant="outline" onClick={() => void exportCsv()} disabled={exporting}>
-          <Icon name="Download" size={15} />
-          {t('Export CSV')}
-        </Button>
-      ) : null}
-    </div>
+    <PageHeader
+      title="Call Logs"
+      titleEn="Call Logs"
+      subtitle="Every call an agent has logged, newest first"
+      secondaryActions={
+        canExport ? (
+          <Button variant="secondary" onClick={() => void exportCsv()} loading={exporting}>
+            <Icon name="Download" size={15} />
+            {t('Export CSV')}
+          </Button>
+        ) : null
+      }
+    />
   )
 
   let body

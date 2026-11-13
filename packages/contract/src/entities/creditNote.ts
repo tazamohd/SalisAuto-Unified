@@ -79,6 +79,9 @@ export const creditNoteLineCreate = z.object({
   /** The original invoice line being credited. */
   invoiceLineId: ulid,
   qty: creditQuantity,
+  /** Omitted: the credited line's own tax and income account. */
+  taxId: ulid.optional(),
+  incomeAccountId: ulid.optional(),
 })
 export type CreditNoteLineCreate = z.infer<typeof creditNoteLineCreate>
 
@@ -132,6 +135,8 @@ export const creditNoteLineRow = z.object({
   /** `qty × unit price`, rounded once — informational. The note's totals are
    *  NOT the sum of these; see `computeCreditNoteTotals`. */
   lineAmountHalalas: z.number().int().min(0),
+  taxId: ulid.nullable().optional(),
+  incomeAccountId: ulid.nullable().optional(),
 })
 
 export const creditNoteRefundRow = z.object({
@@ -160,7 +165,7 @@ export const creditNoteRow = appRow({
   discountHalalas: z.number().int().min(0),
   taxHalalas: z.number().int().min(0),
   totalHalalas: z.number().int().min(0),
-  /** `"SAR 1,840"`. */
+  /** `"1,840 SAR"`. */
   amount: z.string(),
   /** The part of the credit that reduced what the customer still owed. */
   appliedToReceivableHalalas: z.number().int().min(0),

@@ -1,15 +1,16 @@
 import { useMemo } from 'react'
-import { Card } from '@/components/ui/Card'
 import { Money } from '@/components/ui/Money'
-import { Icon } from '@/components/ui/Icon'
-import { ServiceBadge, StatusBadge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { ServiceBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useCollection, MAX_PAGE_SIZE, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
 import { PartWarrantyTimeline } from './PartWarrantyHistory'
@@ -100,7 +101,6 @@ export function useServiceRecords(t: (s: string) => string) {
 
 export function VehicleHistory() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
   const { records, partial, isLoading, isError, error, refetch } = useServiceRecords(t)
 
   const columns: Column<ServiceRecord>[] = [
@@ -109,25 +109,27 @@ export function VehicleHistory() {
     { header: 'Technician', cell: (r) => r.technician ?? '—' },
     {
       header: 'Cost',
-      cell: (r) => r.costHalalas == null ? '—' : <span className="font-mono font-medium" dir="ltr"><Money sar={r.costHalalas / 100} /></span>,
+      kind: 'money',
+      cell: (r) => (r.costHalalas == null ? '—' : r.costHalalas),
     },
-    { header: 'Status', cell: (r) => <StatusBadge value={r.status} label={t(r.status.replace(/_/g, ' '))} /> },
+    { header: 'Status', cell: (r) => <StatusChip tone={toneOf(r.status)}>{t(r.status.replace(/_/g, ' '))}</StatusChip> },
   ]
 
   const table = isError ? (
-    <ErrorState
-      title={t('The service history could not be loaded')}
-      description={error?.message}
-      onRetry={refetch}
-    />
-  ) : isLoading ? (
-    <Loading label="Loading service records..." />
+    <Card>
+      <ErrorState
+        title={t('The service history could not be loaded')}
+        description={error?.message}
+        onRetry={refetch}
+      />
+    </Card>
   ) : (
     <DataTable
       caption="Service timeline"
       columns={columns}
       rows={records}
       rowKey={(r) => r.key}
+      loading={isLoading}
       empty={
         <EmptyState
           icon="History"
@@ -139,47 +141,31 @@ export function VehicleHistory() {
         <>
           <MobileCardHeader
             title={t(r.service.replace(/_/g, ' '))}
-            trailing={<StatusBadge value={r.status} label={t(r.status.replace(/_/g, ' '))} />}
+            trailing={<StatusChip tone={toneOf(r.status)}>{t(r.status.replace(/_/g, ' '))}</StatusChip>}
           />
           <MobileCardRow label={t('Date')}>{r.date ?? '—'}</MobileCardRow>
           <MobileCardRow label={t('Cost')}>
-            {r.costHalalas == null ? '—' : <span dir="ltr"><Money sar={r.costHalalas / 100} /></span>}
+            {r.costHalalas == null ? '—' : <Money halalas={r.costHalalas} />}
           </MobileCardRow>
         </>
       )}
     />
   )
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="History" title={t('Vehicle History')} subtitle={t('Service Records')} />
-        <MobileCard>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted">{t('Service Records')}</span>
-            <span className="font-mono text-sm font-bold text-heading">{isError ? '—' : `${records.length}${partial ? '+' : ''}`}</span>
-          </div>
-        </MobileCard>
-        {table}
-        <PartWarrantySection />
-      </div>
-    )
-  }
-
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="History" title={t('Vehicle History')} subtitle={t('Service Records')} />
+    <div className="flex min-w-0 animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader title="Vehicle History" titleEn="Vehicle History" subtitle={t('Service Records')} />
 
-      <Card className="w-fit rounded-xl p-4 shadow-sm">
-        <div className="flex items-center gap-2">
-          <span className="flex rounded-lg p-1.5 bg-tint-bright text-salis-bright-ink" aria-hidden><Icon name="ClipboardList" size={16} /></span>
-          <span className="text-xs font-medium text-muted">{t('Service Records')}</span>
-        </div>
-        <p className="mt-2 font-display text-xl font-black text-heading">
-          {isError ? '—' : `${records.length}${partial ? '+' : ''}`}
-        </p>
-        {partial && <p className="mt-1 text-[11px] text-muted">{t('More records exist than this page shows.')}</p>}
-      </Card>
+      <div className="grid grid-cols-2 gap-4 sm:max-w-[520px]">
+        <KpiCard
+          label={t('Service Records')}
+          labelEn="Service Records"
+          value={isError ? '—' : `${records.length}${partial ? '+' : ''}`}
+          icon="ClipboardList"
+          context={partial ? t('More records exist than this page shows.') : undefined}
+          tone={partial ? 'attention' : 'default'}
+        />
+      </div>
 
       {table}
       <PartWarrantySection />
@@ -195,7 +181,9 @@ function PartWarrantySection() {
   if (!can('jobcards', 'v')) return null
   return (
     <section className="flex flex-col gap-3" aria-label={t('Part Warranties')}>
-      <h2 className="m-0 font-display text-base font-bold text-heading">{t('Part Warranties')}</h2>
+      <h2 className="m-0 font-display text-xl font-bold text-heading">
+        <Bilingual inline en="Part Warranties" />
+      </h2>
       <PartWarrantyTimeline />
     </section>
   )

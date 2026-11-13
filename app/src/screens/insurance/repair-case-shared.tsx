@@ -90,7 +90,7 @@ export function ActionCard({ title, children }: { title: string; children: React
   const { t } = usePreferences()
   return (
     <Card className="border-salis-blue p-3.5">
-      <h3 className="m-0 text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <h3 className="m-0 text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {t('Next step')} · {t(title)}
       </h3>
       <div className="mt-2.5 flex flex-col gap-3">{children}</div>
@@ -115,7 +115,7 @@ export function StagePill({ row }: { row: RepairCaseRow }) {
       ? 'bg-tint-blue text-salis-blue'
       : 'bg-tint-neutral text-muted'
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}>
+    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {rejected ? t('Rejected by insurer') : voided ? t('Voided') : t(STAGE_EN[row.stage])}
     </span>
   )

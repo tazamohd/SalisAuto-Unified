@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
+import { Link } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -192,7 +193,7 @@ export function DataImportExport() {
           {IMPORT_COLUMNS[entity].join(', ')}
         </span>
         {'. '}
-        {t('Money is in halalas (SAR 18.40 is 1840). Up to this many rows per file:')}{' '}
+        {t('Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:')}{' '}
         <span dir="ltr" className="font-mono">{IMPORT_ROW_LIMIT}</span>
       </p>
       <label className="flex flex-col gap-1 text-[12.5px] text-body">
@@ -291,10 +292,21 @@ export function DataImportExport() {
   )
 
   const history = (
-    <p className="m-0 flex items-start gap-1.5 text-[12px] text-muted">
-      <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-      {t('Past imports and exports are recorded in the audit log, which is where to review them; this screen keeps no separate tally.')}
-    </p>
+    <div className="flex flex-col gap-2">
+      <p className="m-0 flex items-start gap-1.5 text-[12px] text-muted">
+        <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+        {t('Past imports and exports are recorded in the audit log, which is where to review them; this screen keeps no separate tally.')}
+      </p>
+      {can('accounting', 'c') || can('admin', 'c') ? (
+        <Link
+          to="/accounting/configuration/import-odoo"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-salis-blue underline"
+        >
+          <Icon name="FileUp" size={13} />
+          {t('Import from Odoo')}
+        </Link>
+      ) : null}
+    </div>
   )
 
   const liveNote = live ? null : (

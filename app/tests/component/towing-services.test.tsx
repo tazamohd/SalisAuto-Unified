@@ -7,7 +7,7 @@ import { renderWithProviders } from '../helpers/render'
  *  `towTrucks`, `towRequests` and `GET /towing/summary`.
  *
  *  Pinned: operators and trucks come from their collections; a request with no
- *  fee reads "Not recorded", never SAR 0.00; fees are the server's total. */
+ *  fee reads "Not recorded", never 0.00 SAR; fees are the server's total. */
 
 const live = vi.hoisted(() => ({ api: null as { summary: () => Promise<unknown> } | null, isLive: false }))
 
@@ -52,7 +52,7 @@ describe('TowingServices', () => {
     expect(screen.getAllByText('TRK 4410').length).toBeGreaterThan(0)
     expect(screen.getAllByText('TOW-99AA88BB').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Not recorded').length).toBeGreaterThan(0)
-    expect(container.textContent).not.toContain('SAR 0.00')
+    expect(container.textContent).not.toMatch(/(?<![\d,.])0\.00 SAR/)
   })
 
   it('live build: shows the server fee total and offers the operator form', async () => {
@@ -75,7 +75,7 @@ describe('TowingServices', () => {
     live.isLive = true
     const { TowingServices } = await import('@/screens/fleet/TowingServices')
     renderWithProviders(<TowingServices />, { role: 'advisor' })
-    expect(await screen.findByText('SAR 1,250.50')).toBeInTheDocument()
+    expect(await screen.findByText('1,250.50 SAR')).toBeInTheDocument()
     expect(screen.getByText('Add operator')).toBeInTheDocument()
   })
 

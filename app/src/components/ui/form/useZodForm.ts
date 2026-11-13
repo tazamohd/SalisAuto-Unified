@@ -41,16 +41,11 @@ export interface ZodForm<TValues extends Record<string, unknown>> {
   /** A `Field` calls this on mount, so a refused submit only moves focus to a
    *  name that actually rendered one — never to a zod issue path with no
    *  matching control on screen. Returns the unregister function for the
-   *  effect's cleanup. */
+   *  effect's cleanup. `label` is the field's English label, kept so the
+   *  error summary can name the field it links to. */
   registerField: (name: string, label?: string) => () => void
-  /** The label the `Field` for this name rendered, for the error summary's
-   *  links. Read at render rather than held in state: the summary only draws
-   *  after a refused submit, by which point every field has mounted and
-   *  registered, and keeping ~40 labels in state would re-render the whole
-   *  form once per field on mount. Undefined for a name with no `Field` — a
-   *  schema path with no control, or a hand-rolled input — and the summary
-   *  falls back to the message for those. */
-  fieldLabel: (name: string) => string | undefined
+  /** The label a rendered `Field` registered for `name`, if any. */
+  labelFor: (name: string) => string | undefined
 }
 
 /** Two values count as the same when they are the same scalar, or arrays with
@@ -108,17 +103,15 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
   // issue path that names something off-screen (a schema key with no matching
   // control, a nested/array path a form of flat fields never expected) can be
   // told apart from a real, displayed one.
-  const registeredFields = useRef<Set<string>>(new Set())
-  const fieldLabels = useRef<Map<string, string>>(new Map())
-  const registerField = useCallback((name: string, label?: string) => {
-    registeredFields.current.add(name)
-    if (label) fieldLabels.current.set(name, label)
+  // Name → English label of every Field on screen ('' when it gave none).
+  const registeredFields = useRef<Map<string, string>>(new Map())
+  const registerField = useCallback((name: string, label = '') => {
+    registeredFields.current.set(name, label)
     return () => {
       registeredFields.current.delete(name)
-      fieldLabels.current.delete(name)
     }
   }, [])
-  const fieldLabel = useCallback((name: string) => fieldLabels.current.get(name), [])
+  const labelFor = useCallback((name: string) => registeredFields.current.get(name) || undefined, [])
 
   const dirtyFields = useMemo(() => {
     const out: Record<string, boolean> = {}
@@ -233,7 +226,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
     submit,
     reset,
     registerField,
-    fieldLabel,
+    labelFor,
   }
 }
 

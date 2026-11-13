@@ -139,8 +139,8 @@ export const VEHICLE_SERVICE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Lifetime value and spend patterns by customer segment',
     icon: 'TrendingUp',
     stats: [
-      { label: 'Average LTV', value: 'SAR 0.00', caption: 'Per customer', highlight: true },
-      { label: 'Top Decile LTV', value: 'SAR 0.00', caption: 'Highest 10%', tone: 'info' },
+      { label: 'Average LTV', value: '0.00 SAR', caption: 'Per customer', highlight: true },
+      { label: 'Top Decile LTV', value: '0.00 SAR', caption: 'Highest 10%', tone: 'info' },
       { label: 'At Risk', value: 0, caption: 'Lapsing customers', tone: 'warning' },
       { label: 'Repeat Rate', value: '0%', caption: 'Returned within a year' },
     ],
@@ -249,10 +249,10 @@ export const VEHICLE_SERVICE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Card payments taken through the Stripe gateway',
     icon: 'CreditCard',
     stats: [
-      { label: 'Processed Today', value: 'SAR 0.00', caption: 'Captured', highlight: true },
+      { label: 'Processed Today', value: '0.00 SAR', caption: 'Captured', highlight: true },
       { label: 'Successful', value: 0, caption: 'Payments', tone: 'info' },
       { label: 'Failed', value: 0, caption: 'Declined', tone: 'warning' },
-      { label: 'Payouts Pending', value: 'SAR 0.00', caption: 'To settle' },
+      { label: 'Payouts Pending', value: '0.00 SAR', caption: 'To settle' },
     ],
     sections: [
       {
@@ -277,7 +277,7 @@ export const VEHICLE_SERVICE_DEFS: readonly FeatureDef[] = [
       { label: 'Open Requests', value: 0, caption: 'Awaiting decision', highlight: true },
       { label: 'Approved', value: 0, caption: 'This month', tone: 'info' },
       { label: 'Rejected', value: 0, caption: 'This month', tone: 'warning' },
-      { label: 'Refunded', value: 'SAR 0.00', caption: 'This month' },
+      { label: 'Refunded', value: '0.00 SAR', caption: 'This month' },
     ],
     sections: [
       {

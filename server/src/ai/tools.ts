@@ -99,7 +99,7 @@ const obj = (properties: Record<string, unknown>, required: string[] = []): Beta
 const read = (tool: Omit<ReadTool, 'kind'>): ReadTool => ({ kind: 'read', ...tool })
 const draft = (tool: Omit<DraftTool, 'kind'>): DraftTool => ({ kind: 'draft', ...tool })
 
-const sar = (halalas: number) => `SAR ${(halalas / 100).toFixed(2)}`
+const sar = (halalas: number) => `${(halalas / 100).toFixed(2)} SAR`
 
 export const TOOLS: readonly AssistantTool[] = [
   read({

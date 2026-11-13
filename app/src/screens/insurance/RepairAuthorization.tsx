@@ -126,7 +126,7 @@ export function RepairAuthorizationPanel() {
                       {row.vehicleMake} {row.vehicleYear} · {row.vehiclePlate}
                     </span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted">
+                  <p className="mt-0.5 text-xs text-muted">
                     {language === 'ar' ? (row.insurerNameAr ?? row.insurerName) : row.insurerName}
                   </p>
                   <StageMeter stage={row.stage} />
@@ -233,7 +233,7 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
 
   const field = (label: string, key: keyof typeof EMPTY_DRAFT, props?: { placeholder?: string; dir?: 'ltr' }) => (
     <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t(label)}</span>
+      <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t(label)}</span>
       <Input
         value={draft[key]}
         onChange={(e) => set(key)(e.target.value)}
@@ -257,7 +257,7 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
           {field('Claim ref.', 'claimRef', { placeholder: 'CLM-2026-004812', dir: 'ltr' })}
           {field('Accident report no.', 'najmRef', { placeholder: 'RD26104455', dir: 'ltr' })}
           <label className="flex min-w-0 flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Loss date')}</span>
+            <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Loss date')}</span>
             <Input
               type="date"
               value={draft.lossDate}
@@ -343,7 +343,7 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
       {/* stage rail */}
       <ol className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
         {STAGES.map((s, i) => (
-          <li key={s} className="flex items-center gap-1.5 text-[11px]">
+          <li key={s} className="flex items-center gap-1.5 text-xs">
             <span
               className={
                 'flex h-5 w-5 items-center justify-center rounded-full border border-solid font-mono text-[10px] ' +
@@ -403,7 +403,7 @@ function DecisionHistory({ ws }: { ws: RepairCaseWorkspace }) {
   }
   return (
     <Card className="p-3.5">
-      <h3 className="m-0 text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Decision history')}</h3>
+      <h3 className="m-0 text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Decision history')}</h3>
       <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
         {ws.decisions
           .slice()

@@ -91,13 +91,13 @@ const SAR_FORMAT = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 })
 
-/** `184000` → `"SAR 1,840"`. The single formatter for every boundary that hands
+/** `184000` → `"1,840 SAR"` (amount first, currency after, per the design master). The single formatter for every boundary that hands
  *  a money value to a screen, so two screens cannot disagree about a total. */
 export function formatSar(value: number): string {
-  return `SAR ${SAR_FORMAT.format(halalasToSar(value))}`
+  return `${SAR_FORMAT.format(halalasToSar(value))} SAR`
 }
 
-/** `"SAR 1,840"` / `"1,840"` / `1840` → `184000`. Throws on anything else
+/** `"1,840 SAR"` / `"SAR 1,840"` / `"1,840"` / `1840` → `184000`. Throws on anything else
  *  rather than silently yielding `NaN` halalas. */
 export function parseSarToHalalas(input: string | number): number {
   if (typeof input === 'number') {

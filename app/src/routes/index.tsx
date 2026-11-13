@@ -160,7 +160,7 @@ const APP_SCREENS: Record<string, ComponentType> = {
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
   Payments: lazyNamed(() => import('@/screens/finance/Payments'), 'Payments'),
   Inventory: lazyNamed(() => import('@/screens/feature/Inventory'), 'Inventory'),
-  Customers: lazyNamed(() => import('@/screens/registry/Registries'), 'Customers'),
+  Customers: lazyNamed(() => import('@/screens/registry/Customers'), 'Customers'),
   Vehicles: lazyNamed(() => import('@/screens/registry/Registries'), 'Vehicles'),
   Estimates: lazyNamed(() => import('@/screens/registry/Registries'), 'Estimates'),
   Technicians: lazyNamed(() => import('@/screens/registry/Registries'), 'Technicians'),
@@ -313,12 +313,16 @@ export const SCREEN_ENTRIES = composeScreens({
     'Blocked-Work',
     'Reception-Queue',
     'Floor-Board',
+    'BookAppointment',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
     'VehicleDetail',
     'CustomerFeedback',
     'FleetContract',
+    'FleetPlan',
+    'FleetInvoice',
+    'NewCustomer',
     'LeadDetail',
     'CRMCalendar',
     'Customers-List',
@@ -345,8 +349,15 @@ export const SCREEN_ENTRIES = composeScreens({
     'Parts-Network-Dashboard',
     'Parts-Network-My-Requests',
     'Parts-Network-Incoming-Requests',
+    // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
+    'Part-Detail',
+    'Parts-Quotes',
   ]),
-  procurement: lazyBarrel(() => import('@/screens/domains/procurement'), ['PurchaseOrder']),
+  procurement: lazyBarrel(() => import('@/screens/domains/procurement'), [
+    'PurchaseOrder',
+    // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
+    'Goods-Receipt',
+  ]),
   accounting: lazyBarrel(() => import('@/screens/domains/accounting'), [
     'InvoicePreview',
     'TaxManagement',
@@ -381,11 +392,24 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    'Odoo-Import',
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
+    // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
+    'Quotes',
+    'Quote-New',
+    'Daily-Close',
+    'Report-Export',
+    'Accounting-Dashboard',
   ]),
-  insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
+  insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
+    'Insurance-Claims',
+    // ── Workshop Flow · fleet & insurance ──
+    'Claim-Settlement',
+    'ClaimDetail',
+    'ClaimSubmit',
+  ]),
   // ── MM-01: the driver master record ──
   drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
     'Drivers-List',
@@ -418,8 +442,15 @@ export const SCREEN_ENTRIES = composeScreens({
     'Smart-Parts-Recommender',
     'Smart-Inventory-Forecasting',
   ]),
-  'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
+  'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), [
+    'CallCenter',
+    'CallCenter.Logs',
+    // ── Workshop Flow · inbox & reviews ── (routed below, in INBOX_ROUTES)
+    'Inbox',
+  ]),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [
+    // ── Workshop Flow · settings & HR ──
+    'System-Status',
     'AdvancedSettings',
     'AutomationRules',
     'Backup',
@@ -574,6 +605,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'User-Profile',
     'Financial-Settings',
     'Role-Management',
+    // ── Workshop Flow · settings & HR ──
+    'Notification-Settings',
   ]),
   marketing: lazyBarrel(() => import('@/screens/domains/marketing'), [
     'Marketing-Hub',
@@ -631,11 +664,78 @@ export const SCREEN_ENTRIES = composeScreens({
 const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
+  /* BookAppointment.dc.html: the booking form as a page of its own. */
+  { name: 'BookAppointment', path: '/book-appointment' },
   { name: 'Floor-Board', path: '/floor-board' },
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */
   { name: 'GatePass', path: '/gate-pass' },
+  /* Finance F1-08, screen 09: no design or feature-map entry of its own. */
+  { name: 'Odoo-Import', path: '/accounting/configuration/import-odoo' },
+  /* Finance F1-09 (H6): the Configuration tab's landing page. */
+  { name: 'Accounting-Config', path: '/accounting/configuration' },
 ] as const
+
+// ── Workshop Flow · fleet & insurance ──
+/** Staff screens with no design or feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
+const FLEET_INSURANCE_ROUTES = [
+  { name: 'Claim-Settlement', path: '/claims/settlements' },
+  /* The claim's own page (`?id=`) and the new-claim form, carved out of the
+   * drawer and modal of `/insurance-claims` (PLAN.md §2, class B′). */
+  { name: 'ClaimDetail', path: '/claims/detail' },
+  { name: 'ClaimSubmit', path: '/claims/new' },
+  /* The fleet account's two pages (FleetPlan, FleetInvoice boards), both
+   * keyed by `?id=` like `/fleet-contract`. */
+  { name: 'FleetPlan', path: '/fleet-plan' },
+  { name: 'FleetInvoice', path: '/fleet-invoice' },
+  /* The new customer & vehicle page (NewCustomer board), carved out of the
+   * customer and vehicle modals `Customers` opens (PLAN.md §2, class B′). A
+   * `crm` screen like the two fleet pages above, routed the same way. */
+  { name: 'NewCustomer', path: '/customers/new' },
+] as const
+
+// ── Workshop Flow · finance ──
+/** Finance screens with no feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen (`screens/domains/accounting.ts`) behind
+ *  `RequireAccess`. `/quotes/new` is a static segment, so it never matches as
+ *  a quote id. */
+const FINANCE_ROUTES = [
+  { name: 'Quotes', path: '/quotes' },
+  { name: 'Quote-New', path: '/quotes/new' },
+  { name: 'Daily-Close', path: '/daily-close' },
+  { name: 'Report-Export', path: '/report-export' },
+  { name: 'Accounting-Dashboard', path: '/accounting' },
+] as const
+// ── end Workshop Flow · finance ──
+
+// ── Workshop Flow · settings & HR ──
+/** Staff screens with no design or feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
+const SETTINGS_HR_ROUTES = [
+  { name: 'Notification-Settings', path: '/notification-settings' },
+  { name: 'System-Status', path: '/system-status' },
+] as const
+
+// ── Workshop Flow · inbox & reviews ──
+/** The Inbox (Inbox.dc.html): `/inbox` is the conversation list and
+ *  `/inbox/<channel>:<id>` one conversation, so on a phone the thread is a
+ *  screen of its own and the app bar's back arrow returns to the list. Both
+ *  paths are the one `Inbox` screen behind `RequireAccess`. */
+const INBOX_ROUTES = ['/inbox', '/inbox/:conversation'] as const
+// ── end Workshop Flow · inbox & reviews ──
+
+// ── Workshop Flow · parts ──
+/** The parts flow's record screens (PartDetail, PartsQuotes, GoodsReceipt
+ *  .dc.html): each opens one part, one parts request or one purchase order by
+ *  its path parameter, so none fits the flat `SCREENS` table. Each is a domain
+ *  screen behind `RequireAccess`, like FLOOR_ROUTES. */
+const PARTS_FLOW_ROUTES = [
+  { name: 'Part-Detail', path: '/parts/:id' },
+  { name: 'Parts-Quotes', path: '/parts-quotes/:requestId' },
+  { name: 'Goods-Receipt', path: '/goods-receipt/:poId' },
+] as const
+// ── end Workshop Flow · parts ──
 
 /** The one assistant surface, and the retired routes that redirect to it. */
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
@@ -755,6 +855,66 @@ export function AppRoutes() {
               key={name}
               path={path}
               element={<RequireAccess screen={name}>{Floor ? <Floor /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · parts ── */}
+        {PARTS_FLOW_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · finance ── */}
+        {FINANCE_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · settings & HR ── */}
+        {SETTINGS_HR_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · fleet & insurance ── */}
+        {FLEET_INSURANCE_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · inbox & reviews ── */}
+        {INBOX_ROUTES.map((path) => {
+          const InboxScreen = SCREEN_ENTRIES.Inbox?.component
+          return (
+            <Route
+              key={path}
+              path={path}
+              element={<RequireAccess screen="Inbox">{InboxScreen ? <InboxScreen /> : null}</RequireAccess>}
             />
           )
         })}

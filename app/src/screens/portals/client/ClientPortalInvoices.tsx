@@ -11,6 +11,8 @@ import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
+import { Tabs, TabList, Tab, TabPanel } from '@/components/ui/Tabs'
+import { ClientPortalStatement } from './ClientPortalStatement'
 
 /** The customer's invoices, read through the repository seam.
  *
@@ -51,7 +53,7 @@ function BalanceCell({ invoice }: { invoice: Invoice }) {
   const money = invoiceMoney(invoice)
   if (!money.fromServer) {
     return (
-      <span className="text-[11px] text-muted" title={t('Needs the API')}>
+      <span className="text-xs text-muted" title={t('Needs the API')}>
         {UNKNOWN}
       </span>
     )
@@ -73,10 +75,10 @@ export function ClientPortalInvoices() {
   const overdue = rows.filter((inv) => inv.status === 'overdue').length
 
   const kpis = [
-    { label: t('Total Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Amount Due'), value: UNKNOWN, icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-    { label: t('Total Paid'), value: UNKNOWN, icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Overdue'), value: String(overdue), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Total Invoices'), labelEn: 'Total Invoices', value: total === undefined ? UNKNOWN : String(total), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Amount Due'), labelEn: 'Amount Due', value: UNKNOWN, icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Total Paid'), labelEn: 'Total Paid', value: UNKNOWN, icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Overdue'), labelEn: 'Overdue', value: String(overdue), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const columns: Column<Invoice>[] = [
@@ -91,14 +93,20 @@ export function ClientPortalInvoices() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="FileText" title={t('Invoices')} subtitle={t('Invoice and payment history')} />
+      <PageHeader icon="FileText" title={t('Invoices')} titleEn="Invoices" subtitle={t('Invoice and payment history')} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <Tabs defaultTab="invoices" variant="pill">
+        <TabList label="Invoice views">
+          <Tab id="invoices">{t('Invoices')}</Tab>
+          <Tab id="statement">{t('Monthly statement')}</Tab>
+        </TabList>
+        <TabPanel id="invoices" className="mt-6 flex flex-col gap-6 outline-none">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}
       </div>
-      <p className="flex items-start gap-1.5 text-[11px] text-muted">
+      <p className="flex items-start gap-1.5 text-xs text-muted">
         <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         {t('Server aggregate:')}{' '}
         <span dir="ltr" translate="no" className="font-mono text-body">{AGGREGATE_GAP.sales}</span>
@@ -135,6 +143,11 @@ export function ClientPortalInvoices() {
           )}
         />
       )}
+        </TabPanel>
+        <TabPanel id="statement" className="mt-6 outline-none">
+          <ClientPortalStatement />
+        </TabPanel>
+      </Tabs>
     </div>
   )
 }

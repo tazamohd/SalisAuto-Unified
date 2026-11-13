@@ -15,12 +15,15 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-357 behavioural use cases.
+361 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-POST-ACCOUNTING-EXPENSES-ID-APPROVE | POST /accounting/expenses/:id/approve | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/expenses.ts` |
 | UC-POST-ACCOUNTING-EXPENSES-ID-PAY | POST /accounting/expenses/:id/pay | accountant, test | accounting:e | — | — | — | — | `server/src/routes/expenses.ts` |
+| UC-POST-ACCOUNTING-PAYMENTS | POST /accounting/payments | accountant, test | accounting:c | — | yes | — | yes | `server/src/routes/accounting-payments.ts` |
+| UC-POST-ACCOUNTING-PAYMENTS-ID-CANCEL | POST /accounting/payments/:id/cancel | accountant, test | accounting:e | — | yes | — | — | `server/src/routes/accounting-payments.ts` |
+| UC-PATCH-ACCOUNTING-SETTINGS | PATCH /accounting/settings | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/accounting-settings.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS | POST /accounting/supplier-bills | accountant, test | accounting:c | — | yes | — | yes | `server/src/routes/payables.ts` |
 | UC-PATCH-ACCOUNTING-SUPPLIER-BILLS-ID | PATCH /accounting/supplier-bills/:id | accountant, test | accounting:e | — | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS | POST /accounting/supplier-bills/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | yes | yes | — | yes | `server/src/routes/payables.ts` |
@@ -133,6 +136,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID | DELETE /customer-app/wallet/tokens/:id | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK | POST /customer-app/work/:id/approval-link | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-work.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
+| UC-POST-DAILY-CLOSE | POST /daily-close | owner, manager, accountant, test | payments:a | — | yes | — | yes | `server/src/routes/daily-close.ts` |
 | UC-POST-DATA-IMPORT-ENTITY | POST /data-import/:entity | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/data-import.ts` |
 | UC-POST-DEBIT-NOTES-ID-CANCEL | POST /debit-notes/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/debit-notes.ts` |
 | UC-POST-DEBIT-NOTES-ID-CREDIT-NOTES | POST /debit-notes/:id/credit-notes | owner, manager, accountant, test | invoices:e | — | yes | — | yes | `server/src/routes/debit-notes.ts` |

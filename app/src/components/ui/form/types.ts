@@ -68,5 +68,16 @@ export interface FieldProps {
   unit?: string
   /** `number` only — the smallest value the control accepts. Default 0. */
   min?: number
+  /** Shows «(اختياري · optional)» after the label. Opt-in rather than
+   *  inferred from `required`, so a form chooses where the marker helps. */
+  optional?: boolean
+  /** The value was filled in for the user — a VIN decode, a returning
+   *  customer — and is drawn on blue tint so it reads as "check this". */
+  autoFilled?: boolean
+  /** English source string: a confirmation line in blue-ink with a tick,
+   *  shown while the field has no error ("Verified — Toyota Camry 2022"). */
+  success?: string
+  /** 44 px by default; `lg` is 48 px for mobile and the workshop floor. */
+  size?: 'md' | 'lg'
   className?: string
 }

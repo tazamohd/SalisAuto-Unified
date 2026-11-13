@@ -94,7 +94,7 @@ export function SalesReports() {
   const salesToolbar = (
     <div className={isMobile ? 'flex flex-col gap-3' : 'flex flex-wrap items-end gap-3'}>
       <label className="flex flex-col gap-1">
-        <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+        <span className="text-xs font-medium text-muted">{t('Search')}</span>
         <Input
           type="search"
           value={query}
@@ -105,7 +105,7 @@ export function SalesReports() {
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
+        <span className="text-xs font-medium text-muted">{t('Status')}</span>
         <Select
           value={status}
           onChange={(event) => setStatus(event.target.value as (typeof SALES_STATUSES)[number])}

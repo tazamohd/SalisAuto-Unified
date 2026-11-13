@@ -150,8 +150,8 @@ test.describe('Workshop golden path', () => {
     await gotoReady(page, '/workshop-estimate')
     const text = await bodyText(page)
     // The design fixtures compute these totals from line items
-    expect(text).toContain('SAR 1,345.00')
-    expect(text).toContain('SAR 201.75')
-    expect(text).toContain('SAR 1,546.75')
+    expect(text).toContain('1,345.00 SAR')
+    expect(text).toContain('201.75 SAR')
+    expect(text).toContain('1,546.75 SAR')
   })
 })

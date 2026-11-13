@@ -66,7 +66,7 @@ describe('CustomerAppWallet', () => {
     const { container } = await mount()
     expect(screen.getByText('customer-app/wallet')).toBeInTheDocument()
     expect(screen.getByText(/No wallet balance is shown/)).toBeInTheDocument()
-    expect(container.textContent).not.toMatch(/SAR\s*0/)
+    expect(container.textContent).not.toMatch(/(?<![\d,.])0(\.\d\d)?\s*SAR/)
   })
 
   it('loading, then the empty state with the unconfigured tokeniser named', async () => {

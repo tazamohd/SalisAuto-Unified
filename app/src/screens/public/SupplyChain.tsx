@@ -171,7 +171,7 @@ export function PublicSupplyChain() {
       <div className="mb-12 overflow-x-auto rounded-2xl border border-default">
         <table className="w-full border-collapse text-start text-sm">
           <thead>
-            <tr className="border-b border-default bg-sidebar">
+            <tr className="border-b border-default bg-card">
               <th className="p-3 text-start font-semibold text-heading">{t('Part')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('Supplier')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('State')}</th>
@@ -196,7 +196,7 @@ export function PublicSupplyChain() {
       <div className="mb-12 overflow-x-auto rounded-2xl border border-default">
         <table className="w-full border-collapse text-start text-sm">
           <thead>
-            <tr className="border-b border-default bg-sidebar">
+            <tr className="border-b border-default bg-card">
               <th className="p-3 text-start font-semibold text-heading">{t('Branch')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('Bays')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('Open cards')}</th>

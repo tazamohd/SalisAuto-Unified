@@ -1,21 +1,16 @@
 import { useMemo } from 'react'
-import { FeatureHeader, StatRow, Section } from '@/components/shell/FeatureScreen'
-import { Badge } from '@/components/ui/Badge'
+import { Section } from '@/components/shell/FeatureScreen'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { DatePill } from '@/components/ui/DatePill'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { SectionTitle } from '@/components/dashboard/DashboardCards'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { formatSar, parseSar } from '@/components/ui/Money'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
-
-const STATUS_TONE: Record<string, readonly [string, string]> = {
-  checked_in: ['rgba(11,179,255,.12)', 'var(--salis-bright-ink)'],
-  inspection: ['var(--tint-blue)', 'var(--salis-blue)'],
-  in_progress: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
-  completed: ['var(--tint-navy)', 'var(--salis-navy)'],
-  delivered: ['var(--tint-neutral)', 'var(--text-muted)'],
-  pending_approval: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-}
 
 const BAR_COLORS = [
   'var(--salis-blue)',
@@ -28,7 +23,7 @@ const BAR_COLORS = [
 /** Alternate dashboard view — KPI grid, revenue sparkline, jobs breakdown,
  *  and technician performance ranking. */
 export function DashboardMain() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { data: jobs = [], isLoading: jL, isError: jE, error: jErr, refetch: jR } = useCollection('jobs')
   const { data: technicians = [], isLoading: tL } = useCollection('technicians')
 
@@ -67,7 +62,7 @@ export function DashboardMain() {
       count,
       pct: Math.round((count / max) * 100),
       color: BAR_COLORS[index % BAR_COLORS.length],
-      tone: STATUS_TONE[label],
+      tone: toneOf(label),
     }))
   }, [jobs, t])
 
@@ -110,21 +105,23 @@ export function DashboardMain() {
   if (jE) return <ErrorState description={jErr?.message} onRetry={() => void jR()} />
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="BarChart3"
-        title={t('Dashboard')}
-        subtitle={t('Overview & Analytics')}
-      />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Dashboard" titleEn="Dashboard" subtitle="Overview & Analytics">
+        <DatePill />
+      </PageHeader>
 
-      <StatRow
-        stats={[
-          { label: 'Total Revenue', value: formatSar(totalRevenue), caption: 'All time', highlight: true, icon: 'DollarSign' },
-          { label: 'Active Jobs', value: activeJobs, caption: 'In progress', tone: 'info', icon: 'Wrench' },
-          { label: 'Parts Value', value: formatSar(partsValue), caption: 'Allocated', icon: 'Package' },
-          { label: 'Outstanding Invoices', value: formatSar(outstanding), caption: 'Pending collection', tone: 'warning', icon: 'FileText' },
-        ]}
-      />
+      <KpiGrid label="Key figures">
+        <KpiCard label={t('Total Revenue')} labelEn="Total Revenue" value={formatSar(totalRevenue)} context={t('All time')} />
+        <KpiCard label={t('Active Jobs')} labelEn="Active Jobs" value={String(activeJobs)} context={t('In progress')} to="/job-cards" />
+        <KpiCard label={t('Parts Value')} labelEn="Parts Value" value={formatSar(partsValue)} context={t('Allocated')} />
+        <KpiCard
+          label={t('Outstanding Invoices')}
+          labelEn="Outstanding Invoices"
+          value={formatSar(outstanding)}
+          context={t('Pending collection')}
+          tone={outstanding > 0 ? 'attention' : 'default'}
+        />
+      </KpiGrid>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Section title={t('Revenue Trend')} subtitle={t('Approximate distribution across jobs')}>
@@ -157,20 +154,17 @@ export function DashboardMain() {
           ) : (
             <div className="flex flex-col gap-3.5">
               {statusBreakdown.map((row) => {
-                const [bg, fg] = row.tone ?? ['var(--tint-neutral)', 'var(--text-muted)']
                 return (
                   <div key={row.label}>
                     <div className="mb-1 flex justify-between text-[13px]">
                       <span className="flex items-center gap-2 text-body">
-                        <Badge background={bg} color={fg}>
-                          {row.label}
-                        </Badge>
+                        <StatusChip tone={row.tone}>{row.label}</StatusChip>
                       </span>
                       <span className="font-mono font-semibold text-muted" dir="ltr">
                         {row.count}
                       </span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-salis-blue/[.08]">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-chip">
                       <div
                         className="h-full rounded-full"
                         style={{ width: `${row.pct}%`, background: row.color }}
@@ -186,8 +180,8 @@ export function DashboardMain() {
 
       <div className="flex flex-col gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-heading">{t('Top Technicians')}</h2>
-          <p className="mt-0.5 text-[13px] text-muted">{t('By rating')}</p>
+          <SectionTitle title={t('Top Technicians')} titleEn={rtl ? 'Top Technicians' : undefined} />
+          <p className="m-0 mt-0.5 text-[13px] text-muted">{t('By rating')}</p>
         </div>
         <DataTable
           caption="Top technicians"

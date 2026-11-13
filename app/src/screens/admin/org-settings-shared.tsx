@@ -62,7 +62,7 @@ export function SettingsSection({
   action?: ReactNode
 }) {
   return (
-    <Card className="rounded-2xl p-5 shadow-sm">
+    <Card className="p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>

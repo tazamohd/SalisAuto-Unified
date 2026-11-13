@@ -10,7 +10,16 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { rowId } from '../../registry/writes'
-import { MemberFormModal, MemberRating, NetworkBadge, type Member, type NetworkOrder } from './bits'
+import {
+  MemberFormModal,
+  MemberRating,
+  NetworkBadge,
+  OrderParts,
+  OrderQty,
+  orderPartsLabel,
+  type Member,
+  type NetworkOrder,
+} from './bits'
 import { useNetworkErrors } from './shared'
 
 // ── Members ─────────────────────────────────────────────────────────────────
@@ -193,8 +202,9 @@ export function PartsSupplyNetwork() {
   const orderColumns: Column<NetworkOrder>[] = [
     { header: 'Order', cell: (o) => <span dir="ltr">{o.code}</span> },
     { header: 'Member', cell: (o) => o.memberName },
-    { header: 'Part', cell: (o) => o.partName },
-    { header: 'Qty', cell: (o) => o.qty },
+    /* An order of several lines lists each with its own quantity. */
+    { header: 'Part', cell: (o) => <OrderParts order={o} /> },
+    { header: 'Qty', cell: (o) => <OrderQty order={o} /> },
     { header: 'Total', cell: (o) => <span dir="ltr">{o.total}</span> },
     { header: 'Status', cell: (o) => <NetworkBadge dictionary="orderStatus" value={o.status} /> },
     { header: 'Expected', cell: (o) => o.expectedAt ?? '—' },
@@ -210,7 +220,7 @@ export function PartsSupplyNetwork() {
       mobileCard={(o) => (
         <>
           <MobileCardHeader
-            title={o.partName}
+            title={orderPartsLabel(o, t)}
             trailing={<NetworkBadge dictionary="orderStatus" value={o.status} />}
           />
           <MobileCardRow label={t('Member')}>{o.memberName}</MobileCardRow>

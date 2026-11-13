@@ -80,7 +80,7 @@ beforeEach(() => {
       _createdAt: '2026-07-18T09:00:00.000Z',
       name: 'Huda Al-Rashid',
       company: 'Riyadh Motors Group',
-      value: 'SAR 120,000',
+      value: '120,000 SAR',
       source: 'Referral',
       stage: 'qualified',
       date: 'Jul 18, 2026',
@@ -96,7 +96,7 @@ beforeEach(() => {
       active: 6,
       contract: 'active',
       contractType: 'enterprise',
-      contractValue: 'SAR 240,000',
+      contractValue: '240,000 SAR',
       start: 'Jan 1, 2026',
       end: 'Dec 31, 2026',
       renewal: 'Nov 30, 2026',
@@ -225,7 +225,7 @@ describe('FleetContract', () => {
 
     expect(screen.getByText('Contract Type')).toBeInTheDocument()
     expect(screen.getByText('Enterprise')).toBeInTheDocument()
-    expect(screen.getByText('SAR 240,000')).toBeInTheDocument()
+    expect(screen.getByText('240,000 SAR')).toBeInTheDocument()
     expect(screen.getByText('Sara Al-Otaibi')).toBeInTheDocument()
     // The "not on record" fallback is gone once terms are present.
     expect(screen.queryByText(/are not on record/)).not.toBeInTheDocument()

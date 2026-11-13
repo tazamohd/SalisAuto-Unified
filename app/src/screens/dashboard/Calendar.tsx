@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { DatePill } from '@/components/ui/DatePill'
 import { CalendarView, type CalendarEvent } from '@/components/ui/CalendarView'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
-import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCard, MobileCardHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const
@@ -18,6 +20,9 @@ export function Calendar() {
   const { data: rawAppts = [], isLoading, isError, error, refetch } = useCollection('appointments')
   const rows = rawAppts as unknown as readonly Record<string, string>[]
   const [selectedDay, setSelectedDay] = useState<Date | null>(null)
+  /* The month the calendar opens on is the current one: a fixed month would
+   * show an empty grid for every booking made since. */
+  const [today] = useState(() => new Date())
 
   const events: CalendarEvent[] = useMemo(() => {
     return rows
@@ -59,15 +64,15 @@ export function Calendar() {
         className={
           'relative flex h-9 w-full items-center justify-center rounded-lg text-sm transition-colors ' +
           (isSelected
-            ? 'bg-salis-gradient font-bold text-white'
+            ? 'bg-salis-blue font-bold text-white'
             : hasAppts
-              ? 'bg-salis-blue/[.06] font-medium text-heading hover:bg-salis-blue/[.12]'
+              ? 'bg-blue-tint font-semibold text-blue-ink hover:bg-row-hover'
               : 'bg-transparent text-body hover:bg-inset')
         }
       >
         {day}
         {hasAppts && !isSelected && (
-          <span className="absolute bottom-1 h-1 w-1 rounded-full bg-salis-blue" />
+          <span aria-hidden className="absolute bottom-1 h-1 w-1 rounded-full bg-salis-blue" />
         )}
       </div>
     )
@@ -77,8 +82,40 @@ export function Calendar() {
     ? `${t(MONTHS[selectedDay.getMonth()])} ${selectedDay.getDate()}, ${selectedDay.getFullYear()}`
     : null
 
-  if (isLoading) return <Loading label={t('Loading calendar...')} />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  const header = <PageHeader title="Calendar" titleEn="Calendar" subtitle={t('Schedule')}><DatePill date={today} /></PageHeader>
+
+  if (isLoading) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {header}
+        <Card padded aria-busy="true" className="flex flex-col gap-3">
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-48" />
+          <span className="sr-only" role="status">{t('Loading calendar...')}</span>
+        </Card>
+      </div>
+    )
+  }
+  if (isError) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {header}
+        <Card>
+          <ErrorState description={error?.message} onRetry={() => void refetch()} />
+        </Card>
+      </div>
+    )
+  }
+
+  const apptRow = (a: Record<string, string>) => (
+    <>
+      <p className="m-0 text-[13px] font-semibold text-heading">{a.customerName ?? t('Appointment')}</p>
+      <p className="m-0 text-xs text-muted">
+        <span dir="ltr" className="font-mono">{a.scheduledTime ?? a.time ?? '—'}</span>
+        {a.serviceType ?? a.type ? ` · ${a.serviceType ?? a.type}` : ''}
+      </p>
+    </>
+  )
 
   /* The read answered with no appointments at all. "Click a day" would send
    * the reader hunting through a month in which every day is empty, so the
@@ -95,11 +132,11 @@ export function Calendar() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="CalendarDays" title={t('Calendar')} subtitle={t('Schedule')} />
+        {header}
         <MobileCard>
           <CalendarView
             events={events}
-            initialDate={new Date(2026, 7, 1)}
+            initialDate={today}
             onDateClick={handleDateClick}
             renderDay={renderDay}
           />
@@ -107,7 +144,7 @@ export function Calendar() {
         {noneBooked ? noneBookedState : null}
         {selectedDay && !noneBooked && (
           <div className="flex flex-col gap-2">
-            <h2 className="text-sm font-bold text-heading">{monthLabel}</h2>
+            <h2 className="m-0 font-display text-base font-bold text-heading">{monthLabel}</h2>
             {selectedAppointments.length === 0 ? (
               <EmptyState icon="CalendarX" title={t('No appointments')} description={t('Nothing is booked on this day.')} />
             ) : (
@@ -118,13 +155,11 @@ export function Calendar() {
                     <MobileCardHeader
                       leading={
                         <div className="flex items-center gap-2">
-                          <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Clock" size={14} /></span>
-                          <div>
-                            <p className="text-[13px] font-semibold text-heading">{a.customerName ?? t('Appointment')}</p>
-                            <p className="text-xs text-muted">{a.scheduledTime ?? a.time ?? '—'}</p>
-                          </div>
+                          <span className="flex rounded-lg bg-blue-tint p-1.5 text-blue-ink" aria-hidden><Icon name="Clock" size={14} /></span>
+                          <div>{apptRow(a)}</div>
                         </div>
                       }
+                      trailing={a.status ? <StatusChip tone={toneOf(a.status)}>{t(a.status)}</StatusChip> : undefined}
                     />
                   </MobileCard>
                 )
@@ -138,20 +173,20 @@ export function Calendar() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="CalendarDays" title={t('Calendar')} subtitle={t('Schedule')} />
+      {header}
 
-      <div className="grid grid-cols-[1fr_340px] items-start gap-6">
-        <Card className="rounded-2xl p-6 shadow-sm">
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6">
+        <Card padded>
           <CalendarView
             events={events}
-            initialDate={new Date(2026, 7, 1)}
+            initialDate={today}
             onDateClick={handleDateClick}
             renderDay={renderDay}
           />
         </Card>
-        <Card className="rounded-2xl p-5 shadow-sm">
-          <h2 className="mb-3 text-[15px] font-bold text-heading">
-            {monthLabel ?? t('Select a day')}
+        <Card padded>
+          <h2 className="m-0 mb-3 font-display text-base font-bold text-heading">
+            {monthLabel ?? <Bilingual inline en="Select a day" />}
           </h2>
           {noneBooked ? (
             noneBookedState
@@ -165,12 +200,9 @@ export function Calendar() {
                 const a = ev.data as Record<string, string>
                 return (
                   <div key={ev.id} className="flex items-center gap-2.5 rounded-lg border border-border p-3">
-                    <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Clock" size={14} /></span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-heading">{a.customerName ?? t('Appointment')}</p>
-                      <p className="text-xs text-muted">{a.scheduledTime ?? a.time ?? '—'} · {a.serviceType ?? a.type ?? ''}</p>
-                    </div>
-                    <Badge background="var(--tint-blue)" color="var(--salis-blue)">{a.status ?? t('Scheduled')}</Badge>
+                    <span className="flex rounded-lg bg-blue-tint p-1.5 text-blue-ink" aria-hidden><Icon name="Clock" size={14} /></span>
+                    <div className="min-w-0 flex-1">{apptRow(a)}</div>
+                    <StatusChip tone={a.status ? toneOf(a.status) : 'progress'}>{t(a.status ?? 'Scheduled')}</StatusChip>
                   </div>
                 )
               })}

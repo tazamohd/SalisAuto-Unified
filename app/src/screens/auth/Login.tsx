@@ -15,6 +15,10 @@ import { findDemoAccount } from '@/data/demo-accounts'
 import type { Role, RoleId } from '@/data/types'
 import { useIsMobile } from '@/lib/useMediaQuery'
 
+/** The English sub-line under the Arabic heading (MASTER §3); shown in an
+ *  Arabic session only, so it is not a string to translate. */
+const SIGN_IN_EN = 'Sign In'
+
 /** Sign-in.
  *
  *  Two paths through the same form, chosen by whether this build has an API:
@@ -145,14 +149,19 @@ export function Login() {
         style={{ gridTemplateColumns: isMobile ? '1fr' : 'minmax(340px,400px) 1fr' }}
       >
         {/* ── Credentials ─────────────────────────────────────────────── */}
-        <div className="rounded-lg border border-border bg-[color-mix(in_srgb,var(--surface-card)_85%,transparent)] shadow-lg backdrop-blur-[24px]">
+        <div className="rounded-lg border border-border bg-card">
           <div className="flex flex-col gap-4 p-6 pb-0">
             <div className="flex justify-center">
               <BrandMark />
             </div>
             <div className="text-center">
-              <h2 className="font-display text-2xl font-bold text-heading">{t('Sign In')}</h2>
-              <p className="mt-2 font-action text-sm text-muted">
+              <h2 className="m-0 font-display text-2xl font-bold leading-8 text-heading">{t('Sign In')}</h2>
+              {rtl ? (
+                <p lang="en" className="m-0 text-xs leading-4 text-muted">
+                  {SIGN_IN_EN}
+                </p>
+              ) : null}
+              <p className="mt-2 text-sm text-muted">
                 {t('Enter your credentials to access your account')}
               </p>
             </div>
@@ -162,7 +171,7 @@ export function Login() {
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="email"
-                className="font-action text-xs font-medium tracking-[.025em] text-heading"
+                className="text-sm font-semibold leading-5 text-heading"
               >
                 {t('Email')}
               </label>
@@ -181,7 +190,7 @@ export function Login() {
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="pw"
-                className="font-action text-xs font-medium tracking-[.025em] text-heading"
+                className="text-sm font-semibold leading-5 text-heading"
               >
                 {t('Password')}
               </label>
@@ -261,7 +270,7 @@ export function Login() {
             grants it. It does not — the server decides — but the screen should
             not suggest otherwise. */}
         {live ? null : (
-        <div className="flex flex-col gap-[13px] rounded-lg border border-border bg-[color-mix(in_srgb,var(--surface-card)_85%,transparent)] p-5 shadow-lg backdrop-blur-[24px]">
+        <div className="flex flex-col gap-[13px] rounded-lg border border-border bg-card p-5">
           <div>
             <div className="flex items-center gap-2">
               <span className="flex rounded bg-tint-blue p-1.5 text-salis-blue">
@@ -326,9 +335,9 @@ function RoleCard({
       onClick={onSelect}
       className={cn(
         'relative flex min-h-[52px] w-full cursor-pointer items-center gap-[9px] rounded-[10px] border px-[11px] py-[9px] text-start',
-        'transition-all duration-150 hover:-translate-y-px hover:border-salis-blue/[.4] hover:shadow-lg',
+        'transition-colors duration-150 hover:border-salis-blue motion-reduce:transition-none',
         selected
-          ? 'border-salis-blue bg-salis-blue/5 shadow-[0_0_0_3px_var(--ring-light)] dark:bg-salis-navy dark:shadow-[0_0_0_3px_var(--ring-dark)]'
+          ? 'border-salis-blue bg-blue-tint'
           : 'border-border bg-card focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2'
       )}
     >
@@ -337,7 +346,7 @@ function RoleCard({
         style={
           selected
             ? { background: 'var(--salis-gradient)', color: 'white' }
-            : { background: 'rgba(10,94,215,.09)', color: role.color }
+            : { background: 'var(--tint-blue)', color: role.color }
         }
       >
         <Icon name={role.icon} size={15} />

@@ -45,6 +45,17 @@ export * from './org-decisions'
 export * from './budget'
 /* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
 export * from './account'
+export * from './finance-template'
+export * from './journal'
+export * from './move'
+export * from './partner'
+export * from './payment-term'
+export * from './tax'
+export * from './payment-method-line'
+export * from './account-payment'
+export * from './partial-reconcile'
+/* -- finance F1-09: trial balance by period and the General Ledger -- */
+export * from './ledger-report'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'
@@ -54,6 +65,7 @@ export * from './ai'
 // ── BLK-013 wave 2 · pack AH1 ──
 export * from './csv'
 export * from './data-import'
+export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'
 export * from './customer-work'
@@ -182,6 +194,10 @@ export * from './customer-segment'
 /* -- 2030-XBS: stock per branch and the cross-branch view -- */
 export * from './branch-stock'
 /* -- end 2030-XBS -- */
+// ── Workshop Flow · settings & HR ──
+export * from './system-status'
+// ── Workshop Flow · finance ──
+export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */

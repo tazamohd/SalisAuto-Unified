@@ -87,10 +87,10 @@ export function PoliciesPanel() {
             <StatusPill value={r.status} />
           </div>
           <span className="text-[13px] font-semibold text-heading">{t(r.insurer)}</span>
-          <span className="text-[11px] text-muted">
+          <span className="text-xs text-muted">
             {r.holder} · <span dir="ltr">{r.vehicleLabel}</span>
           </span>
-          <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
+          <div className="mt-1 flex items-center justify-between text-xs text-muted">
             <span>
               {t('Premium')} <Money sar={r.premiumHalalas / 100} className="text-body" />
             </span>
@@ -161,21 +161,21 @@ export function LoansPanel() {
   return (
     <div className="flex flex-col gap-4">
       {productReports && summary.data ? (
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard icon="FileText" value={String(summary.data.contractCount)} label="Contracts" />
           <StatCard
             icon="Banknote"
-            value={<Money sar={summary.data.principalHalalas / 100} bare className="text-lg" />}
+            value={<Money sar={summary.data.principalHalalas / 100} bare />}
             label="Principal"
           />
           <StatCard
             icon="ArrowDownRight"
-            value={<Money sar={summary.data.outstandingHalalas / 100} bare className="text-lg" />}
+            value={<Money sar={summary.data.outstandingHalalas / 100} bare />}
             label="Outstanding"
           />
           <StatCard
             icon="AlertTriangle"
-            value={<Money sar={summary.data.overdueHalalas / 100} bare className="text-lg" />}
+            value={<Money sar={summary.data.overdueHalalas / 100} bare />}
             label="Overdue"
           />
         </div>
@@ -204,7 +204,7 @@ export function LoansPanel() {
               <StatusPill value={r.status} />
             </div>
             <span className="text-[13px] font-semibold text-heading">{r.borrower}</span>
-            <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
+            <div className="mt-1 flex items-center justify-between text-xs text-muted">
               <span>
                 {t('Principal')} <Money sar={r.principalHalalas / 100} className="text-body" />
               </span>
@@ -230,7 +230,7 @@ export function LoansPanel() {
                     {selected.contractNumber}
                   </span>
                 </p>
-                <p className="text-[11px] text-muted">{selected.borrower}</p>
+                <p className="text-xs text-muted">{selected.borrower}</p>
               </div>
             </div>
             <Button variant="subtle" size="sm" onClick={() => setSelected(null)}>
@@ -280,7 +280,7 @@ export function LoansPanel() {
                     <span className="text-[13px] font-semibold text-heading">
                       #{r.sequence} · <span dir="ltr">{t(r.dueDate)}</span>
                     </span>
-                    <Money sar={r.amountDueHalalas / 100} className="text-[11px] text-muted" />
+                    <Money sar={r.amountDueHalalas / 100} className="text-xs text-muted" />
                   </div>
                   <StatusPill value={r.status} />
                 </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PlateTag } from '@/components/ui/PlateTag'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import { BrandMark } from '@/components/ui/BrandMark'
@@ -129,7 +130,7 @@ export function CustomerPortalVehicles() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-heading">{t(vehicle.make)}</p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                      <span dir="ltr" className="font-mono">{vehicle.plate}</span>
+                      <PlateTag plate={vehicle.plate} />
                       {vehicle.mileage ? <span dir="ltr">{vehicle.mileage}</span> : null}
                     </p>
                   </div>

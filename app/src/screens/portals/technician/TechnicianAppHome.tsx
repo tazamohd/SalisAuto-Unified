@@ -1,10 +1,10 @@
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { DatePill } from '@/components/ui/DatePill'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { isDone, todayIso, type AppointmentRow } from '../portal-data'
@@ -43,14 +43,14 @@ export function TechnicianAppHome() {
     read.isLoading ? '…' : read.isError ? '—' : String(value)
 
   const kpis = [
-    { label: t('Jobs Today'), value: figure(appointments, schedule.length), icon: 'Clipboard', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Completed'), value: figure(jobs, rows.filter(isDone).length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Hours Logged'), value: t('Not connected'), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: 'Jobs Today', value: figure(appointments, schedule.length) },
+    { label: 'Completed', value: figure(jobs, rows.filter(isDone).length) },
+    { label: 'Hours Logged', value: t('Not connected') },
   ]
 
   const loadError =
     failed.length > 0 ? (
-      <Card className="rounded-2xl p-4 shadow-sm">
+      <Card>
         <ErrorState
           title={t('Your figures could not be loaded')}
           description={failed[0]?.error?.message}
@@ -61,56 +61,32 @@ export function TechnicianAppHome() {
       </Card>
     ) : null
 
-  const notifications = (
-    <Card className="rounded-2xl p-6 shadow-sm">
-      <h2 className="mb-4 text-sm font-semibold text-heading">{t('Notifications')}</h2>
-      <EmptyState
-        icon="Bell"
-        title={t('Notifications has no data source yet')}
-        description={t('Job assignments, parts updates and schedule changes are not recorded by any system this API exposes.')}
-      />
-    </Card>
-  )
-
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome')}, ${userName}`} />
-        {loadError}
-        <div className="grid grid-cols-3 gap-3">
-          {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-              </div>
-              <p className="mt-1.5 font-display text-lg font-black text-heading">{k.value}</p>
-              <p className="text-[10px] font-medium text-muted">{k.label}</p>
-            </Card>
-          ))}
-        </div>
-        {notifications}
-      </div>
-    )
-  }
-
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome back')}, ${userName}`} />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Home"
+        titleEn="Home"
+        subtitle={`${t(isMobile ? 'Welcome' : 'Welcome back')}, ${userName}`}
+        compact={isMobile}
+      >
+        {isMobile ? null : <DatePill />}
+      </PageHeader>
       {loadError}
 
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-3 gap-3' : 'xl:grid-cols-3'}>
         {kpis.map((k) => (
-          <Card key={k.label} className="rounded-xl p-4 shadow-sm">
-            <div className="flex items-center gap-2">
-              <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={16} /></span>
-              <span className="text-xs font-medium text-muted">{k.label}</span>
-            </div>
-            <p className="mt-2 font-display text-2xl font-black text-heading">{k.value}</p>
-          </Card>
+          <KpiCard key={k.label} label={t(k.label)} labelEn={k.label} value={k.value} />
         ))}
-      </div>
+      </KpiGrid>
 
-      {notifications}
+      <Card padded>
+        <h2 className="m-0 mb-4 font-display text-base font-bold text-heading desktop:text-xl">{t('Notifications')}</h2>
+        <EmptyState
+          icon="Bell"
+          title={t('Notifications has no data source yet')}
+          description={t('Job assignments, parts updates and schedule changes are not recorded by any system this API exposes.')}
+        />
+      </Card>
     </div>
   )
 }

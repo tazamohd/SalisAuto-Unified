@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Badge } from '@/components/ui/Badge'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -138,7 +139,7 @@ export function RolesPermissions() {
           ? t('Unlimited')
           : selectedRole.limit === 0
             ? t('No approval rights')
-            : `SAR ${selectedRole.limit.toLocaleString('en-US')}`,
+            : `${selectedRole.limit.toLocaleString('en-US')} SAR`,
       color: selectedRole.limit === 0 ? 'var(--text-muted)' : 'var(--salis-bright-ink)',
     },
     {
@@ -149,23 +150,8 @@ export function RolesPermissions() {
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="relative">
-            <span className="absolute inset-0 rounded-2xl bg-salis-blue opacity-30 blur-xl" />
-            <span className="relative flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-              <Icon name="ShieldCheck" size={28} />
-            </span>
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading md:text-[30px]">
-              {t('Roles & Permissions')}
-            </h1>
-            <p className="mt-0.5 text-[13px] text-muted">{t('Administration')}</p>
-          </div>
-        </div>
-      </div>
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Roles & Permissions" titleEn="Roles & Permissions" subtitle="Administration" />
 
       {/* The tenant's own policy first, then the shipped matrix it modifies.
           A reader who wants to know what somebody can do has to see the

@@ -19,7 +19,8 @@ describe('JobCardDetail — desktop', () => {
     renderWithProviders(<JobCardDetail />, { route: `/job-card-detail?id=${second.id}` })
 
     expect(await screen.findByRole('heading', { level: 1, name: second.id })).toBeInTheDocument()
-    expect(screen.getByText(second.cust)).toBeInTheDocument()
+    // Named twice by design: in the header line and in the customer panel.
+    expect(screen.getAllByText(second.cust).length).toBeGreaterThan(0)
     expect(screen.queryByRole('heading', { level: 1, name: FIRST.id })).not.toBeInTheDocument()
   })
 
@@ -38,7 +39,7 @@ describe('JobCardDetail — desktop', () => {
   it('says the job card is not invoiced instead of showing a total it never got', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
     expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
-    // The design's SAR 1,546.75 was a constant. Nothing may render it from air.
+    // The design's 1,546.75 SAR was a constant. Nothing may render it from air.
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 
@@ -68,46 +69,26 @@ describe('JobCardDetail — Arabic', () => {
 
   it('titles the panels in Arabic, from the design’s own wording', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', language: 'ar' })
-    // The reskin took its sections from `JobCardDetail.dc.html`, which titles
-    // them itself in both scripts — so these are still the design's own
-    // wording, just a different set of panels. "العميل والمركبة" and
-    // "التعيين والجدول" were the pre-port screen's own headings; the board
-    // puts the vehicle's identifiers in the hero's `dl` and has no
-    // assignment panel, so neither heading exists any more.
-    //
-    // "بنود العمل" is the board's own wording, added to `ar-supplement`.
-    // "العميل" and "النشاط" come from the dictionaries the app already had —
-    // P6's rule, which resolves a chrome label from the existing Arabic rather
-    // than retyping the artboard's. The board writes Activity as "السجل"; the
-    // app's established term is "النشاط" and it is used on every other screen,
-    // so that is what renders.
-    expect(await screen.findByText('بنود العمل')).toBeInTheDocument()
-    expect(screen.getByText('العميل')).toBeInTheDocument()
-    expect(screen.getByText('النشاط')).toBeInTheDocument()
+    expect(await screen.findByText('العميل والمركبة')).toBeInTheDocument()
+    expect(screen.getByText('التعيين والجدول')).toBeInTheDocument()
   })
 })
 
 describe('JobCardDetail — mobile at 390', () => {
-  it('replaces the desktop rail with the board’s six-segment bar', async () => {
+  it('replaces the desktop rail with the six-segment stage bar', async () => {
     setViewportWidth(390)
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
 
-    // The mobile composition drops the desktop's Print control and its 28px
-    // mono header for a navy sub-header — a different layout, not a narrower
-    // one.
+    // The mobile composition drops the desktop's Print control and the
+    // 26px header for a 17px bar — it is a different layout, not a narrower one.
     await waitFor(() => expect(screen.queryByRole('button', { name: /Print/ })).toBeNull())
-
-    // `JobCardDetail.Mobile.dc.html` draws the stage as six bars with the
-    // stage named beside them in words, not as the scrolling strip of dots
-    // this screen used before the port. The bars are `aria-hidden` and the
-    // sentence carries the meaning, which is the board's arrangement and the
-    // better one — so the assertion is on the sentence, and the bars are
-    // checked only for being six and decorative.
-    expect(screen.getByText(/Check-In/)).toBeInTheDocument()
-    const bar = document.querySelector('[aria-hidden="true"].grid-cols-6')
-    expect(bar).not.toBeNull()
-    expect(bar?.children).toHaveLength(6)
+    // The phone's rail is the six-segment progress bar under the app bar
+    // (MASTER §10), one fact — "n of 6" — instead of six labelled steps.
+    const bar = screen.getByRole('progressbar', { name: 'Job stage' })
+    expect(bar).toHaveAttribute('aria-valuemax', '6')
+    expect(bar.querySelectorAll('[data-state]')).toHaveLength(6)
+    expect(bar).toHaveAttribute('aria-valuenow', '1')
   })
 
   it('gives the customer’s phone a tel: link a thumb can use', async () => {

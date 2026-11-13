@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { EndpointRef } from '@/components/ui/EndpointRef'
-import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { EmptyState } from '@/components/ui/States'
@@ -19,45 +20,34 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  is the record of that (§ the design-system-screen provenance rule).
  */
 
-/** Status → brand tone. The design permits blue and orange only: blue reads as
- *  active / approved / posted / present, orange as needs-attention (rejected,
- *  terminated), and slate is the neutral in-flight state. Colours are tokens and
- *  `rgba()`, never hex, so the token gate holds. */
-const TONES = {
-  blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  orange: ['rgba(249,115,22,.13)', 'var(--salis-orange-ink)'],
-  slate: ['var(--tint-neutral)', 'var(--text-muted)'],
-} as const
-
-const STATUS_TONE: Record<string, keyof typeof TONES> = {
+/** Status → the design's four tones (MASTER §2): blue for active, approved and
+ *  posted, orange for what needs attention (rejected, terminated), and the
+ *  neutral chip for in-flight and idle states. The chip text, not its colour
+ *  alone, carries the meaning. */
+const STATUS_TONE: Record<string, StatusTone> = {
   // employee
-  active: 'blue',
-  on_leave: 'slate',
-  terminated: 'orange',
+  active: 'progress',
+  on_leave: 'neutral',
+  terminated: 'attention',
   // payroll run
-  draft: 'slate',
-  posted: 'blue',
+  draft: 'neutral',
+  posted: 'done',
   // timesheet / leave
-  submitted: 'slate',
-  approved: 'blue',
-  rejected: 'orange',
+  submitted: 'neutral',
+  approved: 'done',
+  rejected: 'attention',
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   // performance review (draft / submitted above)
-  acknowledged: 'blue',
+  acknowledged: 'done',
   // shift
-  published: 'blue',
-  unpublished: 'slate',
+  published: 'progress',
+  unpublished: 'neutral',
   /* ── end pack U ── */
 }
 
 export function StatusPill({ value, label }: { value: string; label?: string }) {
   const { t } = usePreferences()
-  const [background, color] = TONES[STATUS_TONE[value] ?? 'slate']
-  return (
-    <Badge background={background} color={color}>
-      {label ?? t(value.replace(/_/g, ' '))}
-    </Badge>
-  )
+  return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(value.replace(/_/g, ' '))}</StatusChip>
 }
 
 /** One figure in the stat rail. A server-computed aggregate or a simple row
@@ -73,17 +63,7 @@ export function StatCard({
   label: string
 }) {
   const { t } = usePreferences()
-  return (
-    <Card className="flex items-center gap-3 rounded-xl p-3.5">
-      <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2.5 text-salis-blue">
-        <Icon name={icon} size={16} />
-      </span>
-      <div className="min-w-0">
-        <p className="font-display text-lg font-black leading-tight text-heading">{value}</p>
-        <p className="truncate text-[11px] text-muted">{t(label)}</p>
-      </div>
-    </Card>
-  )
+  return <KpiCard icon={icon} value={value} label={t(label)} labelEn={label} />
 }
 
 /** A pay figure, redacted-aware.

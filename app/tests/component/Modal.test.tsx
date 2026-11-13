@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Modal, useModal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -204,7 +204,8 @@ describe('confirmation dialogs', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     await screen.findByRole('dialog')
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    // A destructive confirmation's safe answer says what it keeps (board §8).
+    await user.click(screen.getByRole('button', { name: 'Keep it' }))
     await waitFor(() => expect(screen.getByTestId('answer')).toHaveTextContent('cancelled'))
 
     await user.click(screen.getByRole('button', { name: 'Delete' }))
@@ -221,5 +222,38 @@ describe('confirmation dialogs', () => {
 
     const confirmButton = screen.getAllByRole('button', { name: 'Delete' })[1]
     expect(confirmButton.className).toContain('bg-salis-orange')
+  })
+
+  it('puts the consequential action first and the safe one after it, with the record ID in mono', async () => {
+    const user = userEvent.setup()
+    function CancelJob() {
+      const { confirm } = useModal()
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            void confirm({
+              title: 'Cancel this job card?',
+              subject: 'JC-26-04185',
+              confirmLabel: 'Cancel job',
+              destructive: true,
+            })
+          }}
+        >
+          open
+        </button>
+      )
+    }
+    renderWithProviders(<CancelJob />)
+    await user.click(screen.getByRole('button', { name: 'open' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Cancel this job card? JC-26-04185' })
+    const id = within(dialog).getByText('JC-26-04185')
+    expect(id).toHaveAttribute('dir', 'ltr')
+    expect(id.className).toContain('font-mono')
+    const actions = within(dialog)
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+      .filter((text) => text === 'Cancel job' || text === 'Keep it')
+    expect(actions).toEqual(['Cancel job', 'Keep it'])
   })
 })

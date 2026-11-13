@@ -130,7 +130,7 @@ describe('ComplianceManagement', () => {
     /* 20 open + 5 in progress, and the server's overdue count. */
     expect(await screen.findByText('25')).toBeInTheDocument()
     expect(screen.getByText('7')).toBeInTheDocument()
-    expect(screen.getByText('SAR 18,400')).toBeInTheDocument()
+    expect(screen.getByText('18,400 SAR')).toBeInTheDocument()
     expect(screen.getByText('Days since last incident')).toBeInTheDocument()
     expect(screen.getByText('6')).toBeInTheDocument()
     expect(screen.queryByText('Totals are computed by the server')).toBeNull()

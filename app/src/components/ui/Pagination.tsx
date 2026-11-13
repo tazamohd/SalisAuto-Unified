@@ -14,6 +14,15 @@ export interface PaginationProps {
   className?: string
 }
 
+/** The pager under a table: «عرض 1–25 من 30 · Showing 1–25 of 30», then
+ *  Previous · page numbers · Next.
+ *
+ *  Previous/Next are the Workshop Flow pager's 44px secondary buttons with
+ *  their words visible; their accessible names stay "Previous page" / "Next
+ *  page", which contain the visible word (WCAG 2.5.3) and say which control it
+ *  is out of context. The page numbers are kept between them: a server-paged
+ *  register is hundreds of pages, and two buttons alone would make page 40 a
+ *  forty-click walk. The current page is blue fill + `aria-current="page"`. */
 export function Pagination({ page, pageSize, total, totalIsLowerBound, onPageChange, className }: PaginationProps) {
   const { t, rtl } = usePreferences()
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -25,25 +34,33 @@ export function Pagination({ page, pageSize, total, totalIsLowerBound, onPageCha
   return (
     <nav
       aria-label={t('Pagination')}
-      className={cn('flex items-center justify-between gap-4', className)}
+      className={cn('flex flex-wrap items-center justify-between gap-3', className)}
     >
-      <span className="text-xs text-muted">
-        {total > 0
-          ? `${from}–${to} ${t('of')} ${total}${totalIsLowerBound ? '+' : ''}`
-          : t('No results')}
+      <span className="text-sm text-muted">
+        {total > 0 ? (
+          <>
+            {t('Showing')}{' '}
+            <span dir="ltr" className="font-mono">
+              {`${from}–${to} ${t('of')} ${total}${totalIsLowerBound ? '+' : ''}`}
+            </span>
+          </>
+        ) : (
+          t('No results')
+        )}
       </span>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-2">
         <PageButton
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
           aria-label={t('Previous page')}
         >
-          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={14} />
+          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={16} />
+          <span>{t('Previous')}</span>
         </PageButton>
 
         {pages.map((p, i) =>
           p === '...' ? (
-            <span key={`ellipsis-${i}`} className="px-1 text-xs text-muted">
+            <span key={`ellipsis-${i}`} className="px-1 text-sm text-muted" aria-hidden="true">
               &hellip;
             </span>
           ) : (
@@ -52,7 +69,7 @@ export function Pagination({ page, pageSize, total, totalIsLowerBound, onPageCha
               active={p === page}
               onClick={() => onPageChange(p as number)}
             >
-              {p}
+              <span className="font-mono">{p}</span>
             </PageButton>
           )
         )}
@@ -62,7 +79,8 @@ export function Pagination({ page, pageSize, total, totalIsLowerBound, onPageCha
           onClick={() => onPageChange(page + 1)}
           aria-label={t('Next page')}
         >
-          <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={14} />
+          <span>{t('Next')}</span>
+          <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} />
         </PageButton>
       </div>
     </nav>
@@ -87,13 +105,14 @@ function PageButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
+      aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-md border-none px-2 text-xs font-medium transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
+        'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded border px-3 text-sm font-semibold transition-colors duration-200',
+        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
         active
-          ? 'bg-salis-gradient text-white'
-          : 'bg-transparent text-body hover:bg-salis-blue/[.06]',
-        disabled && 'pointer-events-none opacity-40'
+          ? 'border-salis-blue bg-salis-blue text-white'
+          : 'border-border bg-card text-heading hover:bg-row-hover',
+        'disabled:cursor-not-allowed disabled:bg-inset disabled:text-muted'
       )}
       {...rest}
     >

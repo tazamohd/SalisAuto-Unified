@@ -3,9 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { DetailPage, type DetailSection } from '@/components/shell/DetailPage'
-import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Button } from '@/components/ui/Button'
-import { Comments, type Comment } from '@/components/ui/Comments'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Money, parseSar } from '@/components/ui/Money'
@@ -227,29 +225,6 @@ export function EstimateDetail() {
 
   const lineRows = lines.data?.rows ?? []
 
-  const demoAttachments: AttachmentFile[] = [
-    { id: 'att-1', name: 'estimate_breakdown.pdf', size: '1.3 MB', type: 'PDF' },
-    { id: 'att-2', name: 'parts_quotation.xlsx', size: '0.9 MB', type: 'Spreadsheet' },
-    { id: 'att-3', name: 'inspection_photo.jpg', size: '2.7 MB', type: 'Image' },
-  ]
-
-  const demoComments: Comment[] = [
-    {
-      id: 'cmt-1',
-      author: estimate.cust,
-      role: t('Customer'),
-      text: t('Please include the alignment check in the estimate.'),
-      time: '9:45 AM',
-    },
-    {
-      id: 'cmt-2',
-      author: estimate.submittedBy ?? t('Advisor'),
-      role: t('Service Advisor'),
-      text: t('Estimate updated with requested items.'),
-      time: '10:20 AM',
-    },
-  ]
-
   const sections: DetailSection[] = [
     {
       id: 'lines',
@@ -267,7 +242,7 @@ export function EstimateDetail() {
                 key={line.id}
                 className="flex items-center gap-3 border-0 border-b border-solid border-border py-2 last:border-b-0"
               >
-                <span className="flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-2 text-salis-blue">
+                <span className="flex flex-shrink-0 rounded-lg bg-blue-tint p-2 text-blue-ink">
                   <Icon name={line.kind === 'labour' ? 'Clock' : 'Package'} size={14} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -294,7 +269,7 @@ export function EstimateDetail() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="flex-shrink-0 border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
+                      className="flex-shrink-0"
                       onClick={() => void declineLine(line)}
                       disabled={decliningLine === line.id}
                     >
@@ -386,7 +361,7 @@ export function EstimateDetail() {
             {(trail.data?.sodConflicts.length ?? 0) > 0 ? (
               <div
                 role="note"
-                className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
+                className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-3"
               >
                 <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                 <div className="min-w-0">
@@ -475,9 +450,8 @@ export function EstimateDetail() {
                 {t(busy ? 'Saving...' : 'Approve')}
               </Button>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="md"
-                className="border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
                 onClick={() => void decide('reject')}
                 disabled={busy}
               >
@@ -512,12 +486,6 @@ export function EstimateDetail() {
       }
       readOnly={decided ? `${t('This estimate is')} ${t(estimate.status)}.` : undefined}
       sections={sections}
-      comments={
-        <Comments items={demoComments} title={t('Notes')} />
-      }
-      attachments={
-        <Attachments files={demoAttachments} title={t('Documents')} />
-      }
     />
   )
 }

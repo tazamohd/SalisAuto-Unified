@@ -41,7 +41,7 @@ const ACTION = {
   method: 'POST',
   path: '/api/v1/estimates',
   body: {},
-  summary: 'Draft estimate for Ahmed Al-Rashid (Toyota Camry 2022): 2 line(s), SAR 750.00 before VAT.',
+  summary: 'Draft estimate for Ahmed Al-Rashid (Toyota Camry 2022): 2 line(s), 750.00 SAR before VAT.',
   status: 'pending',
   resultStatus: null,
   resultRef: null,

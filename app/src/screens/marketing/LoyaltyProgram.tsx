@@ -189,7 +189,7 @@ function ProgramSettings({ settings }: { settings: LoyaltySettingsView }) {
       ) : (
         <p className="mb-4 text-[13px] text-body">
           {t('One point for every')}{' '}
-          <span dir="ltr" className="font-mono">SAR {fromHalalas(settings.earnHalalasPerPoint ?? 0).toFixed(2)}</span>{' '}
+          <span dir="ltr" className="font-mono">{fromHalalas(settings.earnHalalasPerPoint ?? 0).toFixed(2)} SAR</span>{' '}
           {t('of paid spend, rounded down.')}
         </p>
       )}

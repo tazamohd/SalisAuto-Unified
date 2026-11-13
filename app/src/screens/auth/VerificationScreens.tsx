@@ -162,13 +162,14 @@ export function OTPVerification() {
         center
         icon="MessageSquareText"
         title={t('OTP Verification')}
+        titleEn="OTP Verification"
         description={
           <>
             {t('Enter the 6-digit code sent to')}{' '}
             {/* Saudi numbers are Latin digits inside Arabic copy — pinned LTR
                 so the country code doesn't jump to the wrong end. */}
             <span className="font-semibold text-heading" dir="ltr">
-              {destination ? maskDestination(destination) : '+966 55 •••• 471'}
+              {destination ? maskDestination(destination) : t('your registered number')}
             </span>
           </>
         }
@@ -194,18 +195,11 @@ export function OTPVerification() {
         <p className="mt-4 text-[13px] text-muted">
           {t("Didn't receive a code?")}{' '}
           {/* Throttled rather than a live link that could be hammered. */}
-          <button
-            type="button"
-            disabled={cooldown > 0}
-            onClick={() => void resend()}
-            className={cn(
-              'border-none bg-transparent p-0 font-semibold',
-              cooldown > 0 ? 'cursor-not-allowed text-muted' : 'cursor-pointer text-salis-blue'
-            )}
-          >
+          <Button variant="ghost" size="sm" disabled={cooldown > 0} onClick={() => void resend()}>
             {cooldown > 0 ? `${t('Resend Code')} (${cooldown}s)` : t('Resend Code')}
-          </button>
+          </Button>
         </p>
+        <p className="mt-3 text-xs text-muted">{t('We never ask for this code by phone.')}</p>
       </AuthCard>
     </AuthLayout>
   )
@@ -256,6 +250,7 @@ export function TwoFactorVerification() {
         center
         icon="ShieldCheck"
         title={t('Two-Factor Verification')}
+        titleEn="Two-Factor Verification"
         description={t('Enter the code from your authenticator app')}
         className={isMobile ? 'p-4' : undefined}
       >
@@ -361,7 +356,7 @@ export function BiometricSetup() {
         </p>
         <Link
           to="/dashboard"
-          className="mt-2 box-border inline-flex h-12 w-full items-center justify-center whitespace-nowrap rounded bg-salis-gradient font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:text-white hover:no-underline"
+          className="mt-2 box-border inline-flex h-12 w-full items-center justify-center whitespace-nowrap rounded-lg bg-salis-orange text-sm font-semibold text-on-orange no-underline hover:text-on-orange hover:no-underline"
         >
           {t('Continue')}
         </Link>

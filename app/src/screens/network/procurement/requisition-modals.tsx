@@ -592,7 +592,7 @@ export function RequisitionDetailModal({
               {t('Above your approval limit')}
               {' — '}
               <span dir="ltr" className="font-mono">
-                {limit === null ? '∞' : `SAR ${limit.toLocaleString('en-US')}`}
+                {limit === null ? '∞' : `${limit.toLocaleString('en-US')} SAR`}
               </span>
               {'. '}
               {t('Escalate to a role with a higher ceiling; the server re-checks the same limit.')}

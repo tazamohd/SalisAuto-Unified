@@ -47,7 +47,7 @@ export function ClientPortalVehicles() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Car" title={t('My Vehicles')} subtitle={t('Registered vehicles and status')} />
+      <PageHeader icon="Car" title={t('My Vehicles')} titleEn="My Vehicles" subtitle={t('Registered vehicles and status')} />
 
       {isError ? (
         <ErrorState description={error?.message} onRetry={() => void refetch()} />

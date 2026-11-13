@@ -1,12 +1,10 @@
 import { Card } from '@/components/ui/Card'
-import { KpiCard } from '@/components/ui/KpiCard'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { MonoId } from '@/components/ui/MonoId'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Money } from '@/components/ui/Money'
+import { Money, VatLine } from '@/components/ui/Money'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
@@ -48,7 +46,7 @@ type Invoice = RowOf<'invoices'> & {
 function AggregateNote() {
   const { t } = usePreferences()
   return (
-    <p className="flex items-start gap-1.5 text-[11px] text-muted">
+    <p className="flex items-start gap-1.5 text-xs text-muted">
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       {t('Server aggregate:')}{' '}
       <span dir="ltr" translate="no" className="font-mono text-body">{AGGREGATE_GAP.sales}</span>
@@ -59,14 +57,14 @@ function AggregateNote() {
 function PaymentMethodsGap() {
   const { t } = usePreferences()
   return (
-    <Card className="rounded-2xl p-5 shadow-sm">
+    <Card dense>
       <div className="flex items-start gap-3">
-        <span className="flex flex-shrink-0 rounded-lg bg-inset p-2 text-muted" aria-hidden>
+        <span className="flex flex-shrink-0 rounded-lg bg-chip p-2 text-muted" aria-hidden>
           <Icon name="CreditCard" size={16} />
         </span>
         <div className="min-w-0">
-          <h2 className="font-display text-sm font-bold text-heading">{t('Payment Methods')}</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
+          <h2 className="m-0 font-display text-base font-bold text-heading">{t('Payment Methods')}</h2>
+          <p className="m-0 mt-1 text-xs leading-relaxed text-muted">
             {t(
               'Saving a card needs a card-vaulting integration this deployment does not have connected. Nothing is stored here today.'
             )}
@@ -77,9 +75,62 @@ function PaymentMethodsGap() {
   )
 }
 
+/** One invoice as the customer reads it: ID, status, the VAT 15 % line on its
+ *  own row, the total, and what is paid and still owed. No pay button: no
+ *  payment gateway is connected for a customer session, and a control over a
+ *  capability the system does not have is the failure the note above names. */
+function InvoiceCard({ invoice }: { invoice: Invoice }) {
+  const { t } = usePreferences()
+  const money = invoiceMoney(invoice)
+  return (
+    <Card dense className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <MonoId id={invoice.id} />
+          <p className="m-0 mt-0.5 truncate text-sm text-body">{derived(invoice.svc)}</p>
+        </div>
+        <InvoiceStatusBadge value={invoice.status} />
+      </div>
+      {money.fromServer ? (
+        <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+          <div className="flex items-baseline justify-between gap-3 text-sm text-body">
+            <span>{t('Subtotal')}</span>
+            <Money halalas={money.subtotalHalalas} className="font-semibold text-heading" />
+          </div>
+          <VatLine vatHalalas={money.taxHalalas} />
+          <div className="flex items-baseline justify-between gap-3 text-sm font-bold text-heading">
+            <span>{t('Total')}</span>
+            <Money halalas={money.totalHalalas} />
+          </div>
+          <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
+            <span>{t('Paid')}</span>
+            <Money halalas={money.paidHalalas} />
+          </div>
+          <div
+            className={
+              'flex items-baseline justify-between gap-3 text-sm font-semibold ' +
+              (money.balanceHalalas > 0 ? 'text-orange-ink' : 'text-link')
+            }
+          >
+            <span>{t('Balance')}</span>
+            <Money halalas={money.balanceHalalas} />
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm text-body">
+          <span>{t('Amount')}</span>
+          <Money sar={fromHalalas(money.totalHalalas)} className="font-semibold text-heading" />
+        </div>
+      )}
+      <p className="m-0 text-xs text-muted">
+        {t('Due')}: {t(derived(invoice.due))}
+      </p>
+    </Card>
+  )
+}
+
 export function CustomerAppPayments() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')
   const rows = (data?.rows ?? []) as readonly Invoice[]
   const total = data?.page.total
@@ -87,167 +138,52 @@ export function CustomerAppPayments() {
   const settled = rows.filter((inv) => invoiceMoney(inv).fromServer && invoiceMoney(inv).balanceHalalas <= 0)
   const outstanding = rows.filter((inv) => invoiceMoney(inv).fromServer && invoiceMoney(inv).balanceHalalas > 0)
   const anyServerMoney = rows.some((inv) => invoiceMoney(inv).fromServer)
+  const paidHalalas = rows.reduce((sum, inv) => sum + (invoiceMoney(inv).fromServer ? invoiceMoney(inv).paidHalalas : 0), 0)
 
   const kpis = [
     {
       label: t('Total Paid'),
-      value: anyServerMoney
-        ? `${(rows.reduce((sum, inv) => sum + (invoiceMoney(inv).fromServer ? invoiceMoney(inv).paidHalalas : 0), 0) / 100_000).toFixed(1)}K`
-        : UNKNOWN,
+      value: anyServerMoney ? <Money halalas={paidHalalas} /> : UNKNOWN,
       icon: 'DollarSign',
-      bg: 'var(--tint-blue)',
-      fg: 'var(--salis-blue)',
     },
-    { label: t('Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'Receipt', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('Outstanding'), value: String(outstanding.length), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-    { label: t('Settled'), value: String(settled.length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'Receipt' },
+    { label: t('Outstanding'), value: String(outstanding.length), icon: 'Clock', attention: outstanding.length > 0 },
+    { label: t('Settled'), value: String(settled.length), icon: 'CheckCircle' },
   ]
 
-  const empty = (
-    <Card className="p-5">
-      <EmptyState
-        icon="Receipt"
-        title={t('No invoices yet')}
-        description={t('Invoices and payments for your services appear here.')}
-      />
-    </Card>
-  )
-
-  const failed = <ErrorState description={error?.message} onRetry={() => void refetch()} />
-
-  function BalanceLine({ invoice }: { invoice: Invoice }) {
-    const money = invoiceMoney(invoice)
-    if (!money.fromServer) return <span className="text-muted">{UNKNOWN}</span>
-    return (
-      <span className={money.balanceHalalas > 0 ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue'}>
-        <Money sar={fromHalalas(money.balanceHalalas)} />
-      </span>
-    )
-  }
-
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="CreditCard" title={t('Payments')} subtitle={t('Payment history and balances')} />
-        <div className="grid grid-cols-2 gap-3">
-          {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-                <span className="text-[11px] font-medium text-muted">{k.label}</span>
-              </div>
-              <p className="mt-1.5 font-display text-xl font-black text-heading">{k.value}</p>
-            </Card>
-          ))}
-        </div>
-        <AggregateNote />
-        <PaymentMethodsGap />
-
-        <p className="mt-1 text-sm font-bold text-heading">{t('Payment History')}</p>
-        {isLoading ? (
-          <Loading label="Loading invoices..." />
-        ) : isError ? (
-          failed
-        ) : rows.length === 0 ? (
-          empty
-        ) : (
-          rows.map((inv, index) => (
-            <MobileCard key={inv._id ?? `${inv.id}-${index}`}>
-              <MobileCardHeader
-                leading={
-                  <div className="flex items-center gap-2">
-                    <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Receipt" size={14} /></span>
-                    <div>
-                      <p className="text-[13px] font-semibold text-heading">{derived(inv.svc)}</p>
-                      <p className="text-xs text-muted" dir="ltr">{inv.id}</p>
-                    </div>
-                  </div>
-                }
-                trailing={<InvoiceStatusBadge value={inv.status} />}
-              />
-              <MobileCardRow label={t('Amount')}>
-                <Money sar={fromHalalas(invoiceMoney(inv).totalHalalas)} />
-              </MobileCardRow>
-              <MobileCardRow label={t('Balance')}>
-                <BalanceLine invoice={inv} />
-              </MobileCardRow>
-              <MobileCardRow label={t('Due')} value={t(derived(inv.due))} />
-            </MobileCard>
-          ))
-        )}
-      </div>
-    )
-  }
-
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="CreditCard" title={t('Payments')} subtitle={t('Payment history and balances')} />
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+    <div className="flex animate-fade-up flex-col gap-3 motion-reduce:animate-none">
+      <Bilingual en="Payments" as="h1" size="md" className="block font-display text-lg" />
+      <div className="grid grid-cols-2 gap-3">
         {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} />
+          <Card key={k.label} dense tint={k.attention ? 'orange' : undefined}>
+            <div className="flex items-center gap-2 text-muted">
+              <Icon name={k.icon} size={14} aria-hidden />
+              <span className="text-xs font-medium">{k.label}</span>
+            </div>
+            <p className="m-0 mt-1.5 font-mono text-lg font-bold text-heading">{k.value}</p>
+          </Card>
         ))}
       </div>
       <AggregateNote />
-
       <PaymentMethodsGap />
 
-      <div>
-        <p className="mb-3 text-sm font-bold text-heading">{t('Payment History')}</p>
-        {isLoading ? (
-          <Loading label="Loading invoices..." />
-        ) : isError ? (
-          failed
-        ) : rows.length === 0 ? (
-          empty
-        ) : (
-          <Card className="overflow-hidden p-0">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr>
-                  <Th align="start" className="ps-5">{t('Invoice')}</Th>
-                  <Th align="start">{t('Service')}</Th>
-                  <Th align="start">{t('Due')}</Th>
-                  <Th align="end">{t('Amount')}</Th>
-                  <Th align="end">{t('Balance')}</Th>
-                  <Th align="end" className="pe-5">{t('Status')}</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((inv, index) => (
-                  <tr key={inv._id ?? `${inv.id}-${index}`}>
-                    <td className="border-t border-border py-3 ps-5 font-mono text-xs text-body" dir="ltr">
-                      {inv.id}
-                    </td>
-                    <td className="border-t border-border py-3 text-body">{derived(inv.svc)}</td>
-                    <td className="border-t border-border py-3 text-body">{t(derived(inv.due))}</td>
-                    <td className="border-t border-border py-3 text-end">
-                      <Money sar={fromHalalas(invoiceMoney(inv).totalHalalas)} className="font-semibold text-heading" />
-                    </td>
-                    <td className="border-t border-border py-3 text-end">
-                      <BalanceLine invoice={inv} />
-                    </td>
-                    <td className="border-t border-border py-3 pe-5 text-end">
-                      <InvoiceStatusBadge value={inv.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        )}
-      </div>
+      <Bilingual en="Payment History" as="h2" className="mt-1 block" />
+      {isLoading ? (
+        <Loading label="Loading invoices..." />
+      ) : isError ? (
+        <ErrorState description={error?.message} onRetry={() => void refetch()} />
+      ) : rows.length === 0 ? (
+        <Card dense>
+          <EmptyState
+            icon="Receipt"
+            title={t('No invoices yet')}
+            description={t('Invoices and payments for your services appear here.')}
+          />
+        </Card>
+      ) : (
+        rows.map((inv, index) => <InvoiceCard key={inv._id ?? `${inv.id}-${index}`} invoice={inv} />)
+      )}
     </div>
-  )
-}
-
-function Th({ children, align, className = '' }: { children: React.ReactNode; align: 'start' | 'end'; className?: string }) {
-  return (
-    <th
-      scope="col"
-      className={`py-2.5 text-[10.5px] font-bold uppercase tracking-[.05em] text-muted ${align === 'end' ? 'text-end' : 'text-start'} ${className}`}
-    >
-      {children}
-    </th>
   )
 }

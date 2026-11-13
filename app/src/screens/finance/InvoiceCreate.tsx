@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Money, SummaryRow } from '@/components/ui/Money'
@@ -22,6 +24,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
+import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import {
   createInvoice,
@@ -42,6 +45,10 @@ interface DraftLine {
   qty: string
   unit: string
   partSku: string
+  /** An `account_taxes` id; empty means the organization's default sale tax. */
+  taxId: string
+  /** An income account overriding the line kind's default; empty means the default. */
+  incomeAccountId: string
 }
 
 const KINDS: readonly { value: DraftLine['kind']; label: string }[] = [
@@ -51,19 +58,19 @@ const KINDS: readonly { value: DraftLine['kind']; label: string }[] = [
 ]
 
 function blankLine(key: number): DraftLine {
-  return { key, desc: '', kind: 'part', qty: '1', unit: '', partSku: '' }
+  return { key, desc: '', kind: 'part', qty: '1', unit: '', partSku: '', taxId: '', incomeAccountId: '' }
 }
 
 /** The line items the design shows, as a starting point rather than as the
  *  invoice. Every one of them is editable and removable. */
 const INITIAL_LINES: DraftLine[] = [
-  { key: 1, desc: 'Brake Pads (Front) — Repair', kind: 'part', qty: '1', unit: '310', partSku: '' },
-  { key: 2, desc: 'Oil Filter (Toyota) — Maintenance', kind: 'part', qty: '2', unit: '45', partSku: '' },
-  { key: 3, desc: 'Air Filter (Universal)', kind: 'part', qty: '1', unit: '95', partSku: '' },
-  { key: 4, desc: 'Diagnostics — 1.5h', kind: 'labour', qty: '1', unit: '225', partSku: '' },
-  { key: 5, desc: 'Brake Repair — 2h Labor', kind: 'labour', qty: '1', unit: '360', partSku: '' },
-  { key: 6, desc: 'Multi-Point Inspection', kind: 'labour', qty: '1', unit: '170', partSku: '' },
-  { key: 7, desc: 'Maintenance — Oil Change', kind: 'labour', qty: '1', unit: '590', partSku: '' },
+  { key: 1, desc: 'Brake Pads (Front) — Repair', kind: 'part', qty: '1', unit: '310', partSku: '', taxId: '', incomeAccountId: '' },
+  { key: 2, desc: 'Oil Filter (Toyota) — Maintenance', kind: 'part', qty: '2', unit: '45', partSku: '', taxId: '', incomeAccountId: '' },
+  { key: 3, desc: 'Air Filter (Universal)', kind: 'part', qty: '1', unit: '95', partSku: '', taxId: '', incomeAccountId: '' },
+  { key: 4, desc: 'Diagnostics — 1.5h', kind: 'labour', qty: '1', unit: '225', partSku: '', taxId: '', incomeAccountId: '' },
+  { key: 5, desc: 'Brake Repair — 2h Labor', kind: 'labour', qty: '1', unit: '360', partSku: '', taxId: '', incomeAccountId: '' },
+  { key: 6, desc: 'Multi-Point Inspection', kind: 'labour', qty: '1', unit: '170', partSku: '', taxId: '', incomeAccountId: '' },
+  { key: 7, desc: 'Maintenance — Oil Change', kind: 'labour', qty: '1', unit: '590', partSku: '', taxId: '', incomeAccountId: '' },
 ]
 
 const lineSchema = z
@@ -74,6 +81,8 @@ const lineSchema = z
     qty: z.string(),
     unit: z.string(),
     partSku: z.string(),
+    taxId: z.string(),
+    incomeAccountId: z.string(),
   })
   .superRefine((line, ctx) => {
     if (!line.desc.trim()) {
@@ -108,6 +117,25 @@ export function InvoiceCreate() {
   const toast = useToast()
   const navigate = useNavigate()
   const { can } = useSession()
+  /* F1-06: each line names a tax and, for a role that may see the ledger, an
+   * income account. The server accepts a 15% sale tax on an invoice line, so
+   * those are what is offered; the default sale tax is preselected and is what
+   * a line without a choice carries. */
+  const { data: taxRows = [] } = useCollection('accountTaxes')
+  const { data: accountRows = [] } = useCollection('chartOfAccounts')
+  const saleTaxes = useMemo(
+    () => taxRows.filter((x) => x.active && x.typeTaxUse === 'sale' && x.amountType === 'percent' && x.amountBps === 1500),
+    [taxRows],
+  )
+  const defaultTaxId = (saleTaxes.find((x) => x.code === 'VAT15S') ?? saleTaxes[0])?._id ?? ''
+  const incomeAccounts = useMemo(
+    () =>
+      accountRows.filter(
+        (a) => a._id && !a.deprecated && (a.accountType ? a.accountType.startsWith('income') : a.type === 'Revenue'),
+      ),
+    [accountRows],
+  )
+  const mayChooseIncome = can('accounting', 'v')
   /* The customer field is a combobox searched on the server (DEF-008): the
    * typed name goes out as `q` against `/customers`, which searches name, phone
    * and email across every customer. It used to offer — and resolve the
@@ -194,7 +222,7 @@ export function InvoiceCreate() {
             customerName: values.customerName.trim(),
             ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
-            lines: values.lines.map(toLineInput),
+            lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
             ...(values.discount.trim()
               ? { discountHalalas: Math.max(0, toHalalas(values.discount) ?? 0) }
               : {}),
@@ -302,33 +330,22 @@ export function InvoiceCreate() {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-xl bg-salis-blue opacity-30 blur-lg" aria-hidden />
-            <div className="relative flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-              <Icon name="FilePlus" size={isMobile ? 20 : 28} />
-            </div>
-          </div>
-          <div>
-            <h1 className={isMobile ? 'font-display text-xl font-black text-heading' : 'font-display text-[26px] font-black text-heading'}>
-              {t('Create Invoice')}
-            </h1>
-            {/* The invoice number is assigned by the API, per tenant and in
-                sequence. Before the draft exists there is no number, and
-                printing a guess here is how two invoices end up claiming one. */}
-            <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">
-              {saved?.id ?? t('Number assigned on save')}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 rounded border border-salis-blue/[.2] bg-salis-blue/[.08] px-3 py-1.5">
-          <Icon name="ShieldCheck" size={14} className="text-salis-blue" />
-          <span className="font-action text-xs font-semibold text-salis-blue">
-            {t('ZATCA Ready')}
+      {/* The invoice number is assigned by the API, per tenant and in
+          sequence. Before the draft exists there is no number, and printing a
+          guess here is how two invoices end up claiming one. */}
+      <PageHeader
+        title="Create Invoice"
+        titleEn="Create invoice"
+        subtitle={
+          <span dir="ltr" className="font-mono text-sm">
+            {saved?.id ?? t('Number assigned on save')}
           </span>
-        </div>
-      </div>
+        }
+      >
+        <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
+          {t('ZATCA Ready')}
+        </StatusChip>
+      </PageHeader>
 
       <Form form={form} className="gap-6">
         <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]'}>
@@ -479,8 +496,17 @@ export function InvoiceCreate() {
                           </option>
                         ))}
                       </Select>
+                      <LineAccounting
+                        line={line}
+                        locked={Boolean(saved)}
+                        taxes={saleTaxes}
+                        defaultTaxId={defaultTaxId}
+                        incomeAccounts={mayChooseIncome ? incomeAccounts : null}
+                        onChange={(change) => patch(index, change)}
+                        stacked
+                      />
                       <div className="grid grid-cols-2 gap-2">
-                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
                           {t('Qty')}
                           <Input
                             type="number"
@@ -495,7 +521,7 @@ export function InvoiceCreate() {
                             className="text-center font-mono"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
                           {t('Unit Price')}
                           <Input
                             inputMode="decimal"
@@ -569,6 +595,14 @@ export function InvoiceCreate() {
                               ))}
                             </Select>
                           </div>
+                          <LineAccounting
+                            line={line}
+                            locked={Boolean(saved)}
+                            taxes={saleTaxes}
+                            defaultTaxId={defaultTaxId}
+                            incomeAccounts={mayChooseIncome ? incomeAccounts : null}
+                            onChange={(change) => patch(index, change)}
+                          />
                         </td>
                         <td className="border-b border-border px-3 py-2">
                           <Input
@@ -647,7 +681,7 @@ export function InvoiceCreate() {
             <Card className="flex flex-col gap-2.5 p-5">
               <h2 className="text-sm font-bold text-heading">
                 {t('Invoice Summary')}
-                <span className="ms-2 font-action text-[11px] font-normal text-muted">
+                <span className="ms-2 font-action text-xs font-normal text-muted">
                   {saved ? t('From the server') : t('Provisional')}
                 </span>
               </h2>
@@ -672,13 +706,13 @@ export function InvoiceCreate() {
                   className="font-extrabold"
                 />
               </div>
-              <p className="text-[11px] leading-[1.5] text-muted">
+              <p className="text-xs leading-[1.5] text-muted">
                 {saved
                   ? t('Priced by the server from the lines above, at the ZATCA rate.')
                   : t('A preview. The server prices the invoice when the draft is saved.')}
               </p>
               {saved && drift(saved, provisional) ? (
-                <p className="text-[11px] leading-[1.5] text-salis-orange-ink">
+                <p className="text-xs leading-[1.5] text-salis-orange-ink">
                   {t(
                     'The preview and the server disagree about this invoice. The server’s figures are shown; the difference is a defect worth reporting.'
                   )}
@@ -743,7 +777,7 @@ export function InvoiceCreate() {
                 </>
               )}
               {!isLive ? (
-                <p className="text-[11px] leading-[1.5] text-muted">
+                <p className="text-xs leading-[1.5] text-muted">
                   {t(
                     'This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft.'
                   )}
@@ -756,10 +790,10 @@ export function InvoiceCreate() {
                 <Icon name="ShieldCheck" size={14} className="text-salis-blue" />
                 <p className="font-action text-xs font-bold text-heading">{t('Tax Invoice')}</p>
               </div>
-              <p className="text-[11px] leading-[1.5] text-muted">
+              <p className="text-xs leading-[1.5] text-muted">
                 {t('ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority.')}
               </p>
-              <div className="mt-1 flex flex-col gap-1 border-t border-border pt-2 text-[11px]">
+              <div className="mt-1 flex flex-col gap-1 border-t border-border pt-2 text-xs">
                 {/* The registration a document is actually issued under is
                     captured from the organization at issue — never a literal
                     a draft-time screen names on its own. Before that, this
@@ -795,7 +829,7 @@ function Th({ children, className = '' }: { children: React.ReactNode; className
   return (
     <th
       scope="col"
-      className={`border-b border-border px-3 py-2.5 font-action text-[11px] font-semibold uppercase tracking-[.03em] text-muted ${className}`}
+      className={`border-b border-border px-3 py-2.5 font-action text-xs font-semibold uppercase tracking-[.03em] text-muted ${className}`}
     >
       {children}
     </th>
@@ -803,13 +837,77 @@ function Th({ children, className = '' }: { children: React.ReactNode; className
 }
 
 
-function toLineInput(line: DraftLine): InvoiceLineInput {
+/** A line's tax and income account (finance F1-06). The tax select preselects the
+ *  default sale tax, so a line left alone is taxed as it always was; the income
+ *  account select is offered only to a role that may see the ledger
+ *  (`accounting:v`), and "By line kind" leaves the choice to the server's
+ *  default-account settings. */
+function LineAccounting({
+  line,
+  locked,
+  taxes,
+  defaultTaxId,
+  incomeAccounts,
+  onChange,
+  stacked,
+}: {
+  line: DraftLine
+  locked: boolean
+  taxes: readonly { _id?: string; code: string; name: string; nameAr: string | null }[]
+  defaultTaxId: string
+  incomeAccounts: readonly { _id?: string; code: string; name: string; nameAr?: string }[] | null
+  onChange: (change: Partial<DraftLine>) => void
+  stacked?: boolean
+}) {
+  const { t, rtl } = usePreferences()
+  if (taxes.length === 0 && !incomeAccounts) return null
+  return (
+    <div className={stacked ? 'flex flex-col gap-2' : 'mt-1.5 flex flex-wrap items-center gap-1.5'}>
+      {taxes.length > 0 ? (
+        <Select
+          value={line.taxId || defaultTaxId}
+          disabled={locked}
+          onChange={(e) => onChange({ taxId: e.target.value })}
+          aria-label={t('Tax')}
+          className={stacked ? 'w-full' : `${cellInput} w-[200px]`}
+        >
+          {taxes.map((tax) => (
+            <option key={tax._id} value={tax._id}>
+              {`${tax.code} · ${rtl && tax.nameAr ? tax.nameAr : tax.name}`}
+            </option>
+          ))}
+        </Select>
+      ) : null}
+      {incomeAccounts ? (
+        <Select
+          value={line.incomeAccountId}
+          disabled={locked}
+          onChange={(e) => onChange({ incomeAccountId: e.target.value })}
+          aria-label={t('Income account')}
+          className={stacked ? 'w-full' : `${cellInput} w-[220px]`}
+        >
+          <option value="">{t('Income account: by line kind')}</option>
+          {incomeAccounts.map((a) => (
+            <option key={a._id} value={a._id}>
+              {`${a.code} · ${rtl && a.nameAr ? a.nameAr : a.name}`}
+            </option>
+          ))}
+        </Select>
+      ) : null}
+    </div>
+  )
+}
+
+function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
+  const taxId = line.taxId || defaultTaxId
   return {
     description: line.desc.trim(),
     kind: line.kind,
     qty: Number(line.qty),
     unitPriceHalalas: Math.max(0, toHalalas(line.unit) ?? 0),
     ...(line.partSku.trim() ? { partSku: line.partSku.trim() } : {}),
+    ...(taxId ? { taxId } : {}),
+    ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),
   }
 }
 

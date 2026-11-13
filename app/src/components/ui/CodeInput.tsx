@@ -72,7 +72,7 @@ export function CodeInput({
           autoFocus={autoFocus && index === 0}
           aria-label={`${t('Digit')} ${index + 1}`}
           maxLength={1}
-          className="h-[52px] w-11 rounded border border-border bg-inset text-center text-xl font-bold text-heading outline-none transition-all duration-200 focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]"
+          className="h-12 w-11 rounded-lg border border-border bg-card text-center font-mono text-xl font-semibold text-heading transition-colors duration-200 focus:border-salis-blue focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue motion-reduce:transition-none"
         />
       ))}
     </div>

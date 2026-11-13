@@ -280,7 +280,7 @@ export function RecordPaymentModal({
               }
             />
           </div>
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {t('Balance as the server reports it after this payment.')}
           </p>
         </div>
@@ -328,7 +328,7 @@ export function RecordPaymentModal({
           <Field name="note" label="Note" kind="textarea" rows={2} />
 
           {!isLive ? (
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               {t('Writes need the API. Set VITE_API_URL to record a real payment.')}
             </p>
           ) : null}

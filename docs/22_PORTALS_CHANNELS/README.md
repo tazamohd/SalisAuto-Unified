@@ -9,7 +9,7 @@
 
 # Portals and channels
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
 Customer, technician, supplier, procurement, kiosk, call centre, website, mobile.
 
@@ -29,6 +29,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/messaging/inbox-open-questions.md`](../messaging/inbox-open-questions.md) | Inbox — open questions (WhatsApp, SMS, templates) | `KEEP` |
 | [`docs/user-documentation/portals/customer-app-guide.md`](../user-documentation/portals/customer-app-guide.md) | Customer App Guide | `KEEP` |
 | [`docs/user-documentation/portals/supplier-portal-guide.md`](../user-documentation/portals/supplier-portal-guide.md) | Supplier Portal Guide | `KEEP` |
 | [`docs/user-documentation/portals/technician-portal-guide.md`](../user-documentation/portals/technician-portal-guide.md) | Technician Portal Guide | `KEEP` |

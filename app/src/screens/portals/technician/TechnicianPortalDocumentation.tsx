@@ -46,7 +46,7 @@ export function TechnicianPortalDocumentation() {
   return frame(
     <div className="grid gap-4">
       {docs.data.jobs.map((job) => (
-        <Card key={job.id} className="rounded-2xl p-5 shadow-sm">
+        <Card key={job.id} className="rounded-lg p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="m-0 text-sm font-semibold text-heading">{job.vehicle}</p>
@@ -59,7 +59,7 @@ export function TechnicianPortalDocumentation() {
           ) : (
             <ul className="m-0 grid list-none gap-2 p-0">
               {job.procedures.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3">
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
                   <div className="min-w-0">
                     <p className="m-0 text-[13px] font-semibold text-heading">{rtl && p.titleAr ? p.titleAr : p.title}</p>
                     <p className="m-0 text-[12px] text-muted">

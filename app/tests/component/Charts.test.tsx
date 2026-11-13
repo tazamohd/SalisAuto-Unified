@@ -51,7 +51,7 @@ describe('BarList', () => {
 
   it('labels each bar with its formatted SAR amount, pinned LTR', () => {
     renderWithProviders(<BarList rows={ROWS} />, { language: 'ar' })
-    const amount = screen.getByText('SAR 1,284,500.00')
+    const amount = screen.getByText('1,284,500.00 SAR')
     expect(amount).toHaveAttribute('dir', 'ltr')
   })
 
@@ -115,7 +115,7 @@ describe('Donut', () => {
     for (const segment of SEGMENTS) {
       expect(screen.getAllByText(segment.label).length).toBeGreaterThan(0)
     }
-    expect(screen.getByText('SAR 140,550.00')).toBeInTheDocument()
+    expect(screen.getByText('140,550.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('2,683,500.00')).toBeInTheDocument()
   })
 

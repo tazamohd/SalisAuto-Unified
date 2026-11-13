@@ -10,7 +10,7 @@
 
 # API — aiadmin
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 16 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 16 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,13 +23,13 @@
 | GET | `/api/v1/ai/outputs` | aiadmin:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | token | — | — | 4 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 3 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/workflow-builder` | aiadmin:v | token | `workflowBuilder` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/workflow-builder` | aiadmin:c | token | `workflowBuilder` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workflow-builder/:id` | aiadmin:v | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:e | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-builder` | aiadmin:? | token | `workflowBuilder` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workflow-builder` | aiadmin:? | token | `workflowBuilder` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-builder/:id` | aiadmin:? | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:e | token | `workflowBuilder` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workflow-builder/export` | aiadmin:x | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:? | token | `workflowBuilder` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-builder/export` | aiadmin:? | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 

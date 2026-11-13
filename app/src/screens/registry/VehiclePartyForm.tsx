@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import { vehiclePartyCreate, VEHICLE_PARTY_ROLES } from '@contract'
 import { Button } from '@/components/ui/Button'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Modal } from '@/components/ui/Modal'
 import {
   Field,
@@ -178,7 +179,11 @@ export function VehiclePartyFormModal({
             {t('Cancel')}
           </Button>
           <Button size="lg" onClick={() => form.submit()} disabled={busy}>
-            {form.pending ? t('Saving...') : t(editing ? 'Save Changes' : 'Add role')}
+            {form.pending ? (
+              t('Saving...')
+            ) : (
+              <Bilingual inline en={editing ? 'Save Changes' : 'Add role'} subClassName="text-current opacity-80" />
+            )}
           </Button>
         </>
       }

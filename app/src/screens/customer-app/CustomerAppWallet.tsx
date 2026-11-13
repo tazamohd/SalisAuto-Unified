@@ -107,7 +107,7 @@ function TokeniserStatus({ overview, onMockSave, saving }: { overview: WalletOve
   return (
     <AppNotice icon="Lock">
       {t('Saving a card needs a payment tokeniser, and none is configured in this deployment. Card numbers are never entered in this app — they go to the provider directly. Missing settings:')}{' '}
-      <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">
+      <span dir="ltr" translate="no" className="font-mono text-xs text-body">
         {tokeniser.requires.join(', ')}
       </span>
     </AppNotice>
@@ -184,7 +184,7 @@ export function CustomerAppWallet() {
         </AppNotice>
       ) : null}
       {failure ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">
+        <p role="alert" className="m-0 text-xs text-orange-ink">
           {failure.message}
         </p>
       ) : null}

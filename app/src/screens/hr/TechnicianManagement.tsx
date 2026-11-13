@@ -1,19 +1,23 @@
 import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { Input } from '@/components/ui/Input'
-import { KpiCard } from '@/components/ui/KpiCard'
+import { Search } from '@/components/ui/Search'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { ListToolbar } from '@/components/shell/ListPage'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { rowId } from '../registry/writes'
 import { TechnicianFormModal } from '../registry/TechnicianFormModal'
+import { TechnicianProfile } from './TechnicianProfile'
 
 /** Technicians (BLK-013). Previously invented rows and figures from local
  *  constants (BLK-004 bucket C converted it to an honest GAP state, since
@@ -40,6 +44,9 @@ export function TechnicianManagement() {
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Tech | null>(null)
+  const [params] = useSearchParams()
+  const profileRef = params.get('tech')
+  useMobileAppBar({ title: profileRef ? undefined : t('Technicians') })
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -65,12 +72,27 @@ export function TechnicianManagement() {
   const canCreate = can('technicians', 'c')
   const canEdit = can('technicians', 'e')
 
-  if (isError) {
-    return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+  const editForm = editing ? <TechnicianFormModal open existingRecord={editing} onClose={() => setEditing(null)} /> : null
+
+  /* The profile view (TechnicianProfile.dc.html) is `?tech=<id or name>` on
+   * this route, so the list and the profile share one registered screen. */
+  if (profileRef) {
+    return (
+      <>
+        <TechnicianProfile techRef={profileRef} onEdit={canEdit ? (x) => setEditing(x as Tech) : undefined} />
+        {editForm}
+      </>
+    )
   }
 
+  if (isError) {
+    return <Card><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+  }
+
+  const profileHref = (x: Tech) => `/technician-management?tech=${encodeURIComponent(rowId(x) ?? x.name)}`
+
   const columns: Column<Tech>[] = [
-    { header: 'Name', cell: (x) => x.name },
+    { header: 'Name', cell: (x) => <span className="font-semibold text-heading">{x.name}</span> },
     { header: 'Specialty', cell: (x) => (x.specialty ? t(x.specialty) : '—') },
     { header: 'Active Jobs', cell: (x) => x.jobs ?? 0 },
     {
@@ -78,29 +100,50 @@ export function TechnicianManagement() {
       cell: (x) =>
         x.rating ? (
           <span className="inline-flex items-center gap-1">
-            <Icon name="Star" size={13} className="text-salis-orange-ink" />
-            <span className="font-mono text-[13px]" dir="ltr">{x.rating}</span>
+            <Icon name="Star" size={14} className="text-orange-ink" />
+            <span className="font-mono text-sm font-semibold" dir="ltr">{x.rating}</span>
           </span>
         ) : (
           '—'
         ),
     },
+    {
+      header: 'Profile',
+      cell: (x) => (
+        /* The row opens the edit form; this link opens the profile, so it
+           stops the row's click. */
+        <Link
+          to={profileHref(x)}
+          onClick={(event) => event.stopPropagation()}
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-link no-underline hover:underline"
+        >
+          {t('View profile')}
+        </Link>
+      ),
+    },
   ]
 
   const kpis = [
-    { label: t('Technicians'), value: String(stats.total), icon: 'UserCog' },
-    { label: t('Avg Active Jobs'), value: stats.avgJobs.toFixed(1), icon: 'Wrench', mono: true },
-    { label: t('Avg Rating'), value: stats.avgRating != null ? stats.avgRating.toFixed(1) : '—', icon: 'Star', mono: true },
-    { label: t('With Specialty'), value: String(stats.withSpecialty), icon: 'Tag' },
+    { label: 'Technicians', value: String(stats.total) },
+    { label: 'Avg Active Jobs', value: stats.avgJobs.toFixed(1) },
+    { label: 'Avg Rating', value: stats.avgRating != null ? stats.avgRating.toFixed(1) : '—' },
+    { label: 'With Specialty', value: String(stats.withSpecialty) },
   ] as const
 
   const kpiRow = (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+    <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
       {kpis.map((k) => (
-        <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" mono={'mono' in k ? k.mono : undefined} />
+        <KpiCard key={k.label} label={t(k.label)} labelEn={k.label} value={k.value} />
       ))}
-    </div>
+    </KpiGrid>
   )
+
+  const addButton = canCreate ? (
+    <Button onClick={() => setCreating(true)}>
+      <Icon name="Plus" size={18} />
+      {t('Add Technician')}
+    </Button>
+  ) : undefined
 
   const table = (
     <DataTable
@@ -109,6 +152,17 @@ export function TechnicianManagement() {
       rows={filtered}
       rowKey={(x) => rowId(x) ?? x.name}
       loading={isLoading}
+      toolbar={
+        <ListToolbar className={isMobile ? 'px-4 py-3' : undefined}>
+          <Search
+            value={query}
+            onChange={setQuery}
+            label="Search technicians"
+            placeholder={t('Search technicians...')}
+            className="min-w-[220px] flex-1 sm:max-w-sm"
+          />
+        </ListToolbar>
+      }
       empty={
         <EmptyState
           icon="Users"
@@ -118,77 +172,41 @@ export function TechnicianManagement() {
       }
       onRowClick={canEdit ? (x) => setEditing(x) : undefined}
       mobileCard={(x) => (
-        <MobileCardHeader
-          title={x.name}
-          trailing={
-            x.rating ? (
-              <span className="inline-flex items-center gap-1">
-                <Icon name="Star" size={13} className="text-salis-orange-ink" />
-                <span className="font-mono text-[13px]" dir="ltr">{x.rating}</span>
-              </span>
-            ) : null
-          }
-        />
+        <>
+          <MobileCardHeader
+            title={x.name}
+            trailing={
+              x.rating ? (
+                <span className="inline-flex items-center gap-1">
+                  <Icon name="Star" size={14} className="text-orange-ink" />
+                  <span className="font-mono text-sm font-semibold" dir="ltr">{x.rating}</span>
+                </span>
+              ) : null
+            }
+          />
+          {x.specialty ? <MobileCardRow>{t(x.specialty)}</MobileCardRow> : null}
+          <Link to={profileHref(x)} onClick={(event) => event.stopPropagation()} className="text-sm font-semibold text-link">
+            {t('View profile')}
+          </Link>
+        </>
       )}
     />
   )
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader
-          icon="UserCog"
-          title={t('Technicians')}
-          subtitle={t('Technician Management')}
-          actions={
-            canCreate ? (
-              <Button size="md" onClick={() => setCreating(true)}>
-                <Icon name="Plus" size={16} />
-                {t('Add Technician')}
-              </Button>
-            ) : null
-          }
-        />
-        {kpiRow}
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('Search technicians...')}
-          aria-label={t('Search technicians')}
-          inputSize="sm"
-        />
-        {table}
-        {creating ? <TechnicianFormModal open onClose={() => setCreating(false)} /> : null}
-        {editing ? <TechnicianFormModal open existingRecord={editing} onClose={() => setEditing(null)} /> : null}
-      </div>
-    )
-  }
-
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="UserCog" title={t('Technicians')} subtitle={t('Technician Management')} />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Technicians"
+        titleEn="Technicians"
+        subtitle="Technician Management"
+        compact={isMobile}
+        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Technicians' }]}
+        primaryAction={addButton}
+      />
       {kpiRow}
-      <div className="flex items-center gap-3">
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('Search technicians...')}
-          aria-label={t('Search technicians')}
-          className="max-w-xs"
-        />
-        <div className="flex-1" />
-        {canCreate ? (
-          <Button size="md" onClick={() => setCreating(true)}>
-            <Icon name="Plus" size={16} />
-            {t('Add Technician')}
-          </Button>
-        ) : null}
-      </div>
       {table}
       {creating ? <TechnicianFormModal open onClose={() => setCreating(false)} /> : null}
-      {editing ? <TechnicianFormModal open existingRecord={editing} onClose={() => setEditing(null)} /> : null}
+      {editForm}
     </div>
   )
 }

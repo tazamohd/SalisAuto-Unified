@@ -7,7 +7,7 @@ import { renderWithProviders } from '../helpers/render'
  *  Pinned: the four buckets are disjoint and the total adds them once; the
  *  parts and the labour are a breakdown of the work and are never added on
  *  top of it; a vehicle nobody measured the distance for says "Not measured"
- *  rather than "SAR 0.00"; and the figures on the screen are the server's.
+ *  rather than "0.00 SAR"; and the figures on the screen are the server's.
  */
 
 const live = vi.hoisted(() => ({
@@ -166,11 +166,11 @@ describe('VehicleCostReport', () => {
     const { container } = renderWithProviders(<VehicleCostReport />, { role: 'accountant' })
     /* The headline figure is the server's: work + fuel + insurance + towing.
      * It appears on the card, on the vehicle row and on the fleet row. */
-    expect((await screen.findAllByText('SAR 199,150.00')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('199,150.00 SAR')).length).toBeGreaterThan(0)
     /* The parts are inside the work, not beside it: 30 000 SAR of parts is
      * shown, and the total is not 199 150 + 30 000. */
-    expect(container.textContent).toContain('SAR 30,000.00')
-    expect(container.textContent).not.toContain('SAR 229,150.00')
+    expect(container.textContent).toContain('30,000.00 SAR')
+    expect(container.textContent).not.toMatch(/(?<![\d,.])229,150\.00 SAR/)
     /* The fleet rollup is on the page too. */
     expect(screen.getAllByText('Cost Fleet').length).toBeGreaterThan(0)
   })
@@ -187,7 +187,7 @@ describe('VehicleCostReport', () => {
     expect(cells[cells.length - 1].textContent).toBe('Not measured')
     /* And the measured vehicle beside it carries a real figure. */
     const measured = screen.getByText('RUH 4821').closest('tr')!.querySelectorAll('td')
-    expect(measured[measured.length - 1].textContent).toBe('SAR 995.75')
+    expect(measured[measured.length - 1].textContent).toBe('995.75 SAR')
   })
 
   it('states the rule that keeps the buckets from being counted twice', async () => {

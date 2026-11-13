@@ -21,19 +21,19 @@ import { formatSar, parseSar } from '@/components/ui/Money'
 
 describe('F-007 · a rounding residue must not read as a credit', () => {
   it('rounds a residue to zero and loses the sign with it', () => {
-    expect(formatSar(-0.004)).toBe('SAR 0.00')
+    expect(formatSar(-0.004)).toBe('0.00 SAR')
   })
 
   it('shows negative zero as zero', () => {
-    expect(formatSar(-0)).toBe('SAR 0.00')
+    expect(formatSar(-0)).toBe('0.00 SAR')
     expect(formatSar(-0, { bare: true })).toBe('0.00')
   })
 
   it('leaves an amount that genuinely rounds to a halala alone', () => {
     // Already true, and asserted so the fix stays narrow: −0.005 rounds to
     // −0.01 and keeps its sign, and every other negative is untouched.
-    expect(formatSar(-0.005)).toBe('SAR -0.01')
-    expect(formatSar(-1_234.5)).toBe('SAR -1,234.50')
+    expect(formatSar(-0.005)).toBe('-0.01 SAR')
+    expect(formatSar(-1_234.5)).toBe('-1,234.50 SAR')
   })
 })
 
@@ -67,7 +67,7 @@ describe('F-007 · an accounting negative is written in brackets', () => {
 describe('F-007 · why these three mattered here', () => {
   it('no longer shows a rounding residue as a credit on a settled invoice', () => {
     // The accounting screens divide, and the finance screens compare against
-    // zero. A balance that rendered "SAR -0.00" read as money owed *to* the
+    // zero. A balance that rendered "-0.00 SAR" read as money owed *to* the
     // customer on an invoice that is settled.
     const residue = -0.004
     expect(residue < 0).toBe(true)

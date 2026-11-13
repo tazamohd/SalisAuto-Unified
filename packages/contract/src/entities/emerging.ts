@@ -79,7 +79,7 @@ export const nextGenTechnologyRow = entityMeta.extend({
   timeline: z.string(),
   status: nextGenStatus,
   team: z.string(),
-  /** "SAR 450,000" — formatted at the boundary. */
+  /** "450,000 SAR" — formatted at the boundary. */
   budget: z.string(),
   budgetHalalas: z.number().int().min(0),
   completionPct: z.number().int().min(0).max(100),

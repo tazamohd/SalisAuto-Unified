@@ -67,7 +67,8 @@ describe('Select', () => {
       </Select>,
     )
     const select = screen.getByRole('combobox', { name: 'Size test' })
-    expect(select.className).toContain('h-10')
+    // 44 px, the field height every form control shares (MASTER §5 "Forms").
+    expect(select.className).toContain('h-11')
   })
 
   it('passes through native HTML attributes', () => {

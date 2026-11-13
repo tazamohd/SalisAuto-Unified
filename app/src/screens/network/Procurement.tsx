@@ -86,7 +86,7 @@ export function ProcurementPortal() {
           },
           {
             label: 'Pending Value',
-            value: `SAR ${pendingValue.toLocaleString('en-US')}`,
+            value: `${pendingValue.toLocaleString('en-US')} SAR`,
             caption: 'Awaiting sign-off',
             tone: 'warning',
           },

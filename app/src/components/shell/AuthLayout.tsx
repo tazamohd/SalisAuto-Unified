@@ -6,7 +6,7 @@ import { BrandLogo } from '@/components/shell/BrandLogo'
 
 /** Centred frame shared by every unauthenticated screen.
  *
- *  Carries the three blurred brand orbs from the design and the floating
+ *  A flat page (MASTER §13: no gradients, no glass) with the floating
  *  language/theme controls, so the ~25 auth screens don't each restate them. */
 export function AuthLayout({
   children,
@@ -20,7 +20,6 @@ export function AuthLayout({
 }) {
   return (
     <div className="relative flex min-h-viewport items-center justify-center overflow-hidden bg-page font-ui">
-      <AuthBackdrop />
       {controls ? <AuthControls /> : null}
       {/* The auth chain is the one place a full-bleed page has no chrome of its
           own to pad it, so the 16px gutter folds the insets in directly. */}
@@ -35,17 +34,6 @@ export function AuthLayout({
       >
         {children}
       </main>
-    </div>
-  )
-}
-
-/** Blue top-end orb, cyan bottom-start orb, faint orange centre. */
-function AuthBackdrop() {
-  return (
-    <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-      <div className="absolute end-0 top-0 h-[800px] w-[800px] rounded-full bg-[radial-gradient(circle,var(--tint-blue),transparent_65%)] blur-[64px]" />
-      <div className="absolute bottom-0 start-0 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,var(--tint-bright),transparent_65%)] blur-[64px]" />
-      <div className="absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(249,115,22,.05),transparent_65%)] blur-[64px]" />
     </div>
   )
 }
@@ -76,15 +64,7 @@ export function AuthControls() {
   )
 }
 
-/** The logo with its blurred gradient halo, as used on Login and Welcome. */
+/** The logo, flat: no halo and no drop shadow (MASTER §13). */
 export function BrandMark({ width = 176 }: { width?: number }) {
-  return (
-    <div className="relative">
-      <div className="absolute -inset-4 rounded-xl bg-salis-gradient opacity-20 blur-3xl" aria-hidden />
-      <BrandLogo
-        style={{ width }}
-        className="relative h-auto drop-shadow-[0_4px_8px_rgba(0,0,0,.15)]"
-      />
-    </div>
-  )
+  return <BrandLogo style={{ width }} className="h-auto" />
 }

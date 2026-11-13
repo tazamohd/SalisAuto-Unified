@@ -17,7 +17,7 @@ test.describe('RBAC access control', () => {
     const page = await ctx.newPage()
     await gotoReady(page, '/executive-reports')
     const text = await bodyText(page)
-    expect(text).toMatch(/SAR [\d,]+\.\d\d/)
+    expect(text).toMatch(/[\d,]+\.\d\d SAR/)
     await ctx.close()
   })
 

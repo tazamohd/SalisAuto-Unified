@@ -41,14 +41,14 @@ export function ClientPortalDashboard() {
     read.isLoading ? '…' : read.isError ? '—' : String(value)
 
   const kpis = [
-    { label: t('My Vehicles'), value: figure(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Appointments'), value: figure(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('Open Invoices'), value: figure(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('My Vehicles'), labelEn: 'My Vehicles', value: figure(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Appointments'), labelEn: 'Appointments', value: figure(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Open Invoices'), labelEn: 'Open Invoices', value: figure(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="LayoutDashboard" title={t('My Dashboard')} subtitle={`${t('Welcome back')}, ${userName}`} />
+      <PageHeader icon="LayoutDashboard" title={t('My Dashboard')} titleEn="My Dashboard" subtitle={`${t('Welcome back')}, ${userName}`} />
 
       {failed.length > 0 ? (
         <Card className="p-4">
@@ -62,7 +62,7 @@ export function ClientPortalDashboard() {
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}
@@ -76,7 +76,7 @@ export function ClientPortalDashboard() {
             'A cross-account activity feed (service updates, invoice and message notifications) has no collection this API serves. Nothing is shown here rather than invented activity.',
           )}
         />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted">
           <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
           {t('Connect the API — no data source yet:')}{' '}
           <span dir="ltr" translate="no" className="font-mono text-body">portalActivity</span>

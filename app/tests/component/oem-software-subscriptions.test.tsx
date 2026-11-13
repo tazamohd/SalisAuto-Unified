@@ -6,7 +6,7 @@ import { renderWithProviders } from '../helpers/render'
  *  `GET /integrations/oem-subscriptions/summary`.
  *
  *  Pinned: the seeded tools carry no terms, and a term nobody recorded reads
- *  "Not recorded" — never "SAR 0.00" or zero seats. */
+ *  "Not recorded" — never "0.00 SAR" or zero seats. */
 
 const live = vi.hoisted(() => ({ api: null as Record<string, unknown> | null }))
 
@@ -45,7 +45,7 @@ describe('OemSoftwareSubscriptions', () => {
     const { container } = renderWithProviders(<OemSoftwareSubscriptions />, { role: 'owner' })
     expect((await screen.findAllByText('Toyota / Lexus')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Not recorded').length).toBeGreaterThan(0)
-    expect(container.textContent).not.toContain('SAR 0.00')
+    expect(container.textContent).not.toMatch(/(?<![\d,.])0\.00 SAR/)
     expect(screen.getByText('Subscription totals are computed by the server')).toBeInTheDocument()
   })
 
@@ -54,7 +54,7 @@ describe('OemSoftwareSubscriptions', () => {
     const { OemSoftwareSubscriptions } = await import('@/screens/admin/OemSoftwareSubscriptions')
     renderWithProviders(<OemSoftwareSubscriptions />, { role: 'owner' })
     expect(await screen.findByText('7 / 9')).toBeInTheDocument()
-    expect(screen.getByText('SAR 45,000.00')).toBeInTheDocument()
+    expect(screen.getByText('45,000.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('Add tool')).toBeInTheDocument()
   })
 
@@ -63,7 +63,7 @@ describe('OemSoftwareSubscriptions', () => {
     const { OemSoftwareSubscriptions } = await import('@/screens/admin/OemSoftwareSubscriptions')
     const { container } = renderWithProviders(<OemSoftwareSubscriptions />, { role: 'owner' })
     expect((await screen.findAllByText('Not recorded')).length).toBeGreaterThan(1)
-    expect(container.textContent).not.toContain('SAR 0.00')
+    expect(container.textContent).not.toMatch(/(?<![\d,.])0\.00 SAR/)
   })
 
   it('offers no add control to a manager (settings: view and edit only)', async () => {

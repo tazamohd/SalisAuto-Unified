@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -87,7 +87,7 @@ export function CustomerAppNotifications() {
         }
       />
       {total > 0 ? (
-        <p className="m-0 text-[12px] text-muted">
+        <p className="m-0 text-xs text-muted">
           <span dir="ltr" className="font-mono">
             {unread}
           </span>{' '}
@@ -109,23 +109,20 @@ export function CustomerAppNotifications() {
           <AppListRow
             key={note.id}
             icon={CATEGORY_ICON[note.category]}
-            iconTint={note.read ? 'var(--tint-neutral)' : undefined}
-            iconColor={note.read ? 'var(--text-muted)' : undefined}
+            tone={note.read ? undefined : 'orange'}
             title={note.title}
             subtitle={note.body}
             onClick={note.read ? undefined : () => markRead.mutate(note.id)}
             trailing={
               note.read ? null : (
-                <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                  {t('New')}
-                </Badge>
+                <StatusChip tone="attention">{t('New')}</StatusChip>
               )
             }
           />
         ))
       )}
       {failure ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">
+        <p role="alert" className="m-0 text-xs text-orange-ink">
           {failure.message}
         </p>
       ) : null}

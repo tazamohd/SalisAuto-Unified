@@ -172,7 +172,7 @@ export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: (
           )}
 
           {!isLive ? (
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               {t('Writes need the API. Set VITE_API_URL to raise a real receipt.')}
             </p>
           ) : null}

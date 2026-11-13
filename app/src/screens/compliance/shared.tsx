@@ -73,10 +73,10 @@ export function halalasToSarInput(halalas: number | null | undefined): string {
   return fraction === 0 ? String(whole) : `${whole}.${String(fraction).padStart(2, '0')}`
 }
 
-/** `1840050` → `"SAR 18,400.5"`, the contract's own formatter's shape. */
+/** `1840050` → `"18,400.5 SAR"`, the contract's own formatter's shape. */
 export function formatHalalas(halalas: number): string {
   const sar = halalas / 100
-  return `SAR ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(sar)}`
+  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(sar)} SAR`
 }
 
 /** Why the headline figures are absent on a build with no API, rather than

@@ -47,8 +47,8 @@ export function VinAutofill({ disabled }: { disabled?: boolean }) {
         disabled={disabled}
       />
       {decoded && decoded.problems.length === 0 ? (
-        <span className="flex items-center gap-1.5 text-[11px] text-muted">
-          <Icon name="ScanLine" size={12} className="flex-shrink-0" />
+        <span role="status" className="flex items-center gap-1.5 text-xs text-blue-ink">
+          <Icon name="ScanLine" size={14} className="flex-shrink-0" />
           {decoded.make || decoded.modelYear ? (
             <>
               {t('Decoded')}
@@ -66,6 +66,23 @@ export function VinAutofill({ disabled }: { disabled?: boolean }) {
       ) : null}
     </div>
   )
+}
+
+/** Which vehicle fields currently hold exactly what the VIN decodes to — the
+ *  fields `VinAutofill` filled, or that agree with it. `VehicleFields` paints
+ *  those in the blue auto-filled tint (MASTER §5 "Forms") so the advisor can
+ *  tell a decoded value from a typed one; a value changed by hand loses the
+ *  tint because it no longer matches. */
+export function useVinFilled(values: Record<string, unknown>): { brand: boolean; year: boolean } {
+  const raw = typeof values.vin === 'string' ? values.vin : ''
+  const vin = normalizeVin(raw)
+  const decoded = useMemo(() => (vin.length === 17 ? decodeVin(vin) : null), [vin])
+  if (!decoded || decoded.problems.length > 0) return { brand: false, year: false }
+  const brand = decoded.make ? matchBrand(decoded.make) : undefined
+  return {
+    brand: Boolean(brand) && values.vehicleBrand === brand?.id,
+    year: decoded.modelYear !== null && values.vehicleYear === String(decoded.modelYear),
+  }
 }
 
 /** The catalogue brand a decoder make names — "Toyota" exactly, "Mercedes" as

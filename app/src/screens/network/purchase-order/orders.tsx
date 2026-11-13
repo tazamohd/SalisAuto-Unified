@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/DataTable'
@@ -132,8 +134,17 @@ function OrderCard({
         </Badge>
         <span className="flex-1" />
         <Money sar={totalSar} className="font-semibold text-heading" />
+        {receivable ? (
+          <Link
+            to={`/goods-receipt/${encodeURIComponent(order.code)}`}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-[13px] font-semibold text-link no-underline hover:bg-blue-tint focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+          >
+            <Icon name="PackageCheck" size={14} />
+            <Bilingual en="Receive & issue" inline />
+          </Link>
+        ) : null}
         {order.status === 'draft' && mayApprove ? (
-          <Button size="sm" onClick={() => void approve()}>
+          <Button variant="secondary" size="sm" onClick={() => void approve()}>
             <Icon name="CheckCircle2" size={14} />
             {t('Approve')}
           </Button>

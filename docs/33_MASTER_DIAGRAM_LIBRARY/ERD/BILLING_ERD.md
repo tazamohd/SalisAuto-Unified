@@ -8,7 +8,7 @@
 
 # BILLING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 4 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 4 tables
 
 ### BILLING
 
@@ -41,6 +41,8 @@ erDiagram
     varchar part_sku
     integer sort
     varchar canned_job_id FK
+    varchar tax_id FK
+    varchar income_account_id FK
   }
   payments {
     varchar id PK

@@ -135,17 +135,17 @@ describe('sarToHalalas / halalasToSar', () => {
 
 describe('contractFormatSar (halalas to display)', () => {
   it('formats integer halalas as SAR with comma thousands', () => {
-    expect(contractFormatSar(184000)).toBe('SAR 1,840')
-    expect(contractFormatSar(0)).toBe('SAR 0')
-    expect(contractFormatSar(1245075)).toBe('SAR 12,450.75')
-    expect(contractFormatSar(100)).toBe('SAR 1')
+    expect(contractFormatSar(184000)).toBe('1,840 SAR')
+    expect(contractFormatSar(0)).toBe('0 SAR')
+    expect(contractFormatSar(1245075)).toBe('12,450.75 SAR')
+    expect(contractFormatSar(100)).toBe('1 SAR')
   })
 })
 
 describe('parseSarToHalalas', () => {
   it('reads display strings back to halalas', () => {
-    expect(parseSarToHalalas('SAR 1,840')).toBe(184000)
-    expect(parseSarToHalalas('SAR 12,450.75')).toBe(1245075)
+    expect(parseSarToHalalas('1,840 SAR')).toBe(184000)
+    expect(parseSarToHalalas('12,450.75 SAR')).toBe(1245075)
     expect(parseSarToHalalas('1,840')).toBe(184000)
     expect(parseSarToHalalas('0')).toBe(0)
   })

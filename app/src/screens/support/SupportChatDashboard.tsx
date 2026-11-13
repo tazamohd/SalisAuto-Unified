@@ -6,7 +6,9 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -47,8 +49,8 @@ type Ticket = RowOf<'supportTickets'> & { _id?: string }
 function TotalsNote() {
   const { t } = usePreferences()
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3">
-      <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
+    <div className="flex items-start gap-3 rounded-lg border border-blue-tint-border bg-blue-tint px-4 py-3">
+      <span className="flex flex-shrink-0 rounded-md bg-card p-2 text-blue-ink">
         <Icon name="Info" size={16} />
       </span>
       <div className="min-w-0 text-[13px]">
@@ -81,8 +83,8 @@ function QueueSplit<TRow extends { tickets: number }>({
 }) {
   const { t } = usePreferences()
   return (
-    <Card className="p-4">
-      <p className="m-0 text-[13px] font-semibold text-heading">{t(title)}</p>
+    <Card padded dense>
+      <Bilingual en={title} as="h2" className="m-0 text-heading" />
       {rows.length === 0 ? (
         <p className="mt-2 text-[12.5px] text-muted">{t('No tickets yet')}</p>
       ) : (
@@ -114,10 +116,16 @@ export function SupportChatDashboard() {
 
   const kpis = summary.data
     ? [
-        { label: t('Tickets'), value: String(summary.data.tickets), icon: 'Inbox' },
-        { label: t('Unassigned'), value: String(summary.data.unassigned), icon: 'UserPlus' },
-        { label: t('With a Thread'), value: String(summary.data.withThread), icon: 'MessageSquare' },
-        { label: t('Recorded Messages'), value: String(summary.data.messages), icon: 'Activity' },
+        { label: t('Tickets'), labelEn: 'Tickets', value: String(summary.data.tickets), icon: 'Inbox' },
+        {
+          label: t('Unassigned'),
+          labelEn: 'Unassigned',
+          value: String(summary.data.unassigned),
+          icon: 'UserPlus',
+          tone: summary.data.unassigned > 0 ? ('attention' as const) : undefined,
+        },
+        { label: t('With a Thread'), labelEn: 'With a Thread', value: String(summary.data.withThread), icon: 'MessageSquare' },
+        { label: t('Recorded Messages'), labelEn: 'Recorded Messages', value: String(summary.data.messages), icon: 'Activity' },
       ]
     : []
 
@@ -152,7 +160,7 @@ export function SupportChatDashboard() {
 
   const columns: Column<Ticket>[] = [
     { header: 'Subject', cell: (r) => r.subject },
-    { header: 'Status', cell: (r) => t(r.status) },
+    { header: 'Status', cell: (r) => <StatusChip tone={toneOf(r.status)}>{t(r.status)}</StatusChip> },
     { header: 'Priority', cell: (r) => t(r.priority) },
     /* `present()` serves an unheld ticket's assignee as `''`, not null, so
      * `Assignee` tests truthiness — `?? '—'` would leave a blank cell. */
@@ -170,6 +178,9 @@ export function SupportChatDashboard() {
   }
 
   const totals = supportReports === null ? <TotalsNote /> : null
+  const header = (
+    <PageHeader title="Support Chat Dashboard" titleEn="Support Chat Dashboard" subtitle="Support tickets and their threads" />
+  )
 
   const notMeasured = summary.data ? (
     <p className="m-0 text-[12.5px] text-muted">
@@ -230,13 +241,13 @@ export function SupportChatDashboard() {
 
   if (isMobile) {
     return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Headset" title={t('Support Chat Dashboard')} subtitle={t('Support tickets and their threads')} />
+      <div className="flex flex-col gap-4">
+        {header}
         {totals}
         {kpis.length > 0 ? (
           <div className="grid grid-cols-2 gap-3">
             {kpis.map((k) => (
-              <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" />
+              <KpiCard key={k.label} {...k} />
             ))}
           </div>
         ) : null}
@@ -249,13 +260,13 @@ export function SupportChatDashboard() {
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Headset" title={t('Support Chat Dashboard')} subtitle={t('Support tickets and their threads')} />
+    <div className="flex flex-col gap-6">
+      {header}
       {totals}
       {kpis.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {kpis.map((k) => (
-            <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" />
+            <KpiCard key={k.label} {...k} />
           ))}
         </div>
       ) : null}

@@ -1,21 +1,28 @@
-import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
-import { DetailPage, type DetailRecord, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+// Design: project/workshop-flow/VehicleProfile.dc.html
+import { useState, type ReactNode } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
-import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
+import { MonoId } from '@/components/ui/MonoId'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
-import { Comments, type Comment } from '@/components/ui/Comments'
-import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { dateLocale, formatDate, DATE_TIME } from '@/lib/format'
+import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { CHECK_IN_ROUTE } from '@/data/design-nav'
+import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
+import { maintenanceApi, type DeclinedJobRow } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceMoney } from '@/screens/finance/money'
+import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { DocumentVerificationPanel } from './DocumentVerificationPanel'
 import { VehicleExpiryPanel } from './VehicleExpiryPanel'
@@ -24,236 +31,233 @@ import { VehicleFormModal } from './VehicleForm'
 import { VehiclePartyFormModal } from './VehiclePartyForm'
 import { ROLE_LABELS } from './vehicle-party-roles'
 import { VehicleMaintenance } from './VehicleMaintenance'
-import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
-import { maintenanceApi } from '@/data/repository'
-import { derived, rowId } from './writes'
+import {
+  DEFERRED_OPEN,
+  DeferredWork,
+  Km,
+  OdometerReadings,
+  Panel,
+  PartyRoles,
+  ServiceHistory,
+  SpecGrid,
+  type JobWithKm,
+  type VehicleWithParts,
+} from './vehicle-detail-parts'
+import { rowId } from './writes'
 
-/** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
+/** Vehicle profile — one car's page, drawn to
+ *  `VehicleProfile{,.Mobile}.dc.html` (the canvas's name; the registry's is
+ *  `VehicleDetail`, at `/vehicle-detail`).
  *
- *  Desktop: the icon-tile header with plate and VIN, the stat strip, and two
- *  panels. Phone: the plate as the title, make and owner beneath it, two stats,
- *  and the job-card list — the mobile design's own composition.
+ *  Desktop: breadcrumb (Vehicles, the owner, the car) with Edit and Delete;
+ *  the identity card — icon tile, make, plate, owner and VIN — with the one
+ *  orange action «بطاقة عمل · New job card»; then the main column (deferred
+ *  work, service history) beside the aside (documents and expiry, specs,
+ *  next service due, odometer readings). Phone: `MobileSubHeader` (back, make,
+ *  plate and owner) over one scroller — VIN card, deferred work, documents,
+ *  service history, next service — over `MobileActionBar`, whose primary is
+ *  the new job card. `/vehicle-detail` is in `OWNS_MOBILE_CHROME`.
  *
- *  Two departures from the prototype, each because the data does not exist:
+ *  Where each panel comes from:
  *
- *  - **Parts Replaced** is dropped: nothing links a part to a vehicle.
- *    `DIAG_PARTS` is the diagnostics workflow's fixed basket and is keyed to
- *    neither a job nor a vehicle.
- *  - The stat strip has three figures rather than four. "Total Spent" per
- *    vehicle is not derivable — invoices are raised against a customer, not a
- *    vehicle — so it is absent rather than guessed.
+ *  - **Deferred work** — `declinedJobs` still open for follow-up, joined on
+ *    the vehicle label as job cards are; absent when there are none, and for
+ *    a role without `estimates:v`.
+ *  - **Service history** — the job cards raised against this car, newest
+ *    first; each opens to the card's approved work lines (live builds) and a
+ *    link to the card. The amount is the total of the card's issued invoices,
+ *    read through the owner's `customerId`; a card with none shows no amount.
+ *  - **Documents & expiry** — `VehicleExpiryPanel` (MM-02), the server's own
+ *    count of days left; the verification panel beside it (G-03) is kept.
+ *  - **Specs** — the label's parts the vehicle row holds, and the odometer.
+ *  - **Odometer** — the readings the workshop actually took (CC-04).
  *
- *  What replaces them is real and joined the way the mobile design itself
- *  joins it: the job cards raised against this vehicle, the estimates, and —
- *  since CC-04 put the reading history in the schema — the odometer readings
- *  the workshop has actually taken, newest first, with a rollback the
- *  supervisor overrode marked as such.
+ *  Not drawn because nothing holds them (recorded in WAVE-0): Transfer owner
+ *  (no transfer action; the owner changes through Edit or a party role), the
+ *  deferred item's automatic reminder, «Remind customer» on a document (no
+ *  route sends a customer a document-expiry reminder), engine, gearbox,
+ *  colour, fuel, oil and tyre size, and the «Suggestion only» mileage
+ *  forecast (no source; the server's next-service-due panel stands in its
+ *  place, live builds only).
  *
- *  The Mileage Log the prototype drew is back, and it shows the readings
- *  rather than five plausible numbers: `odometer_readings` is written by the
- *  three capture points (check-in, walkaround, delivery) and a reading below
- *  the vehicle's highest earlier one is refused unless a supervisor overrode
- *  it with a reason.
- *
- *  `vin`/`mileageKm`/`customerId` and entity metadata are typed on
- *  `Repository` itself now (F-020), so `RowOf<'vehicles'>` already carries
- *  them. */
-type Vehicle = RowOf<'vehicles'>
+ *  Kept from the screen before the port, because the boards do not draw them
+ *  and they are what this screen was for: Book appointment, Edit, Delete, the
+ *  estimates, party roles, part warranties, document verification and the
+ *  filed documents. */
 type Job = RowOf<'jobs'>
+type Invoice = RowOf<'invoices'>
 type VehicleParty = RowOf<'vehicleParties'>
 type Reading = RowOf<'odometerReadings'>
 
-/** Where a reading was taken — the server's three capture points, spelled the
- *  way the shop spells them. */
-const READING_SOURCE: Record<Reading['source'], string> = {
-  checkin: 'Check-in',
-  walkaround: 'Walkaround',
-  delivery: 'Delivery',
-}
+/** Invoices that bill nobody: never issued, or voided. */
+const NOT_BILLED = new Set(['draft', 'cancelled', 'rejected'])
+
+const LINK_BUTTON =
+  'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 text-sm font-semibold no-underline'
+const LINK_PRIMARY = `${LINK_BUTTON} border-salis-orange bg-salis-orange text-on-orange`
 
 export function VehicleDetail() {
-  const { t, language } = usePreferences()
+  const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
+  const openNav = useMobileNav()
   const toast = useToast()
   const navigate = useNavigate()
+  const { confirm } = useModal()
   const [params] = useSearchParams()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [booking, setBooking] = useState(false)
   /* The party-roles panel: `null` closed, `{}` adding, `{ party }` editing. */
   const [partyModal, setPartyModal] = useState<{ party?: VehicleParty } | null>(null)
-  const { confirm } = useModal()
 
   const ref = params.get('id') ?? params.get('plate') ?? ''
 
   /* Fetched by id, falling back to a server search on the plate for
    * `?plate=` links and fixture rows without an id — never `.find()` over
    * page 1 of the vehicle list, where a vehicle past row 25 was "not found"
-   * after a reload (DEF-002). No ref shows the first vehicle. */
+   * after a reload (DEF-002). */
   const vehicles = useRecord('vehicles', ref, { naturalKey: (row) => row.plate })
-  const vehicle = vehicles.data as Vehicle | undefined
+  const vehicle = vehicles.data as VehicleWithParts | undefined
   const vehicleMake = vehicle?.make ?? ''
-  const vehicleOwner = vehicle?.owner ?? ''
+  const vehicleId = rowId(vehicle)
+  const customerId = vehicle?.customerId ?? ''
 
-  /* Jobs and estimates name the vehicle rather than link it, so the panels
-   * search the server on the make (both search `vehicleLabel`) at the
-   * page-size ceiling and keep the exact matches below. */
+  /* Jobs, estimates and declined lines name the vehicle rather than link it,
+   * so the panels search the server on the make (each searches its
+   * `vehicleLabel`) at the page-size ceiling and keep the exact matches. */
   const byVehicle = { q: vehicleMake, pageSize: MAX_PAGE_SIZE }
   const panelOpts = { enabled: Boolean(vehicleMake) }
   const jobs = useCollection('jobs', byVehicle, panelOpts)
   const estimates = useCollection('estimates', byVehicle, panelOpts)
+  const canSeeDeferred = can('estimates', 'v')
+  const declined = useCollection('declinedJobs', byVehicle, { enabled: Boolean(vehicleMake) && canSeeDeferred })
+  /* An invoice carries the job card's own id, so the owner's invoices give
+   * each card in the history what was billed for it. */
+  const invoices = useCollection(
+    'invoices',
+    { filter: { customerId }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(customerId) && can('invoices', 'v') },
+  )
   const remove = useDelete('vehicles')
 
-  /* Party roles (V5-05) are joined by id, not searched by label like the jobs
-   * and estimates above — the vehicle's key is known once the record loads. */
-  const vehicleKey = vehicle ? (rowId(vehicle) ?? '') : ''
+  /* Party roles (V5-05) and readings (CC-04) are filtered on the server by
+   * the vehicle's own id: fetching every row to filter it here would pull
+   * another tenant's rows into the browser to drop them again. */
   const partiesQuery = useCollection(
     'vehicleParties',
-    { filter: { vehicleId: vehicleKey }, pageSize: MAX_PAGE_SIZE },
-    { enabled: Boolean(vehicleKey) },
+    { filter: { vehicleId: vehicleId ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(vehicleId) },
   )
   const removeParty = useDelete('vehicleParties')
-  const canEditParties = can('vehicles', 'e')
-  const parties = partiesQuery.data ?? []
-
-  const worked = (jobs.data ?? []).filter((row: Job) => vehicleMake && row.veh === vehicleMake)
-  const quoted = (estimates.data ?? []).filter((row) => vehicleMake && row.veh === vehicleMake)
-
-  /* The readings the workshop has taken on this car (CC-04). The server
-   * filters them on the vehicle's own id: a screen that fetched every
-   * reading and filtered it here would pull another tenant's rows into the
-   * browser to drop them again. */
-  const vehicleId = rowId(vehicle)
   const readings = useCollection(
     'odometerReadings',
     { filter: { vehicleId: vehicleId ?? '' }, pageSize: MAX_PAGE_SIZE },
     { enabled: Boolean(vehicleId) },
   )
-  const readRows = (readings.data ?? []) as readonly Reading[]
 
-  const activities: ActivityItem[] = useMemo(
-    () =>
-      vehicleMake
-        ? worked.slice(0, 5).map((job) => ({
-            id: `act-${job.id}`,
-            icon: job.st === 'completed' ? 'CheckCircle' : 'Wrench',
-            user: vehicleOwner,
-            action: t(job.svc.replace(/_/g, ' ')),
-            target: job.id,
-            time: t(job.st.replace(/_/g, ' ')),
-          }))
-        : [],
-    [worked, vehicleOwner, vehicleMake, t]
-  )
+  /* The papers actually filed against this car through Document Management;
+   * nothing is invented when none have been uploaded. */
+  const linkedDocuments = useLinkedDocuments('vehicle', vehicleId, can('admin', 'v'))
 
-  const attachments: AttachmentFile[] = useMemo(
-    () =>
-      vehicleMake
-        ? [
-            { id: 'att-1', name: 'registration_card.pdf', size: '1.5 MB', type: 'PDF' },
-            { id: 'att-2', name: 'insurance_policy.pdf', size: '2.8 MB', type: 'PDF' },
-            { id: 'att-3', name: 'vehicle_photo.jpg', size: '4.2 MB', type: 'Image' },
-          ]
-        : [],
-    [vehicleMake]
-  )
+  const backTo = '/vehicles'
+  const title = t('All Vehicles')
 
-  const comments: Comment[] = useMemo(
-    () =>
-      vehicleMake
-        ? worked.slice(0, 3).map((job) => ({
-            id: `cmt-${job.id}`,
-            author: vehicleOwner,
-            text: `${t(job.svc.replace(/_/g, ' '))} — ${t(job.st.replace(/_/g, ' '))}`,
-            time: t(job.pr),
-          }))
-        : [],
-    [worked, vehicleOwner, vehicleMake, t]
-  )
+  const menuButton = openNav ? (
+    <button
+      type="button"
+      onClick={openNav}
+      /* The phone board draws no overflow control; the tablet gate requires a
+         visible menu button on every app-shell route at a phone width, as on
+         the other ported screens. */
+      aria-label={t('Open menu')}
+      className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+    >
+      <Icon name="MoreHorizontal" size={20} />
+    </button>
+  ) : null
 
-  const mediaItems: MediaItem[] = useMemo(
-    () =>
-      vehicleMake
-        ? [
-            { id: 'photo-1', src: '/images/vehicle-front.jpg', alt: t('Front view'), caption: t('Front view') },
-            { id: 'photo-2', src: '/images/vehicle-side.jpg', alt: t('Side view'), caption: t('Side view') },
-            { id: 'photo-3', src: '/images/vehicle-rear.jpg', alt: t('Rear view'), caption: t('Rear view') },
-            { id: 'photo-4', src: '/images/vehicle-interior.jpg', alt: t('Interior'), caption: t('Interior') },
-          ]
-        : [],
-    [vehicleMake, t]
-  )
+  /* Loading, error and not-found share the frame the loaded profile uses, so
+   * the header and the way back are where they will be once it arrives. */
+  const frame = (
+    body: ReactNode,
+    opts?: { heading?: string; subtitle?: ReactNode; bar?: ReactNode; crumbs?: ReactNode; actions?: ReactNode },
+  ) =>
+    isMobile ? (
+      <>
+        <MobileSubHeader backTo={backTo} title={opts?.heading ?? title} subtitle={opts?.subtitle} action={menuButton} />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          {body}
+        </div>
+        {opts?.bar}
+      </>
+    ) : (
+      <div className="flex w-full max-w-[1240px] flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <nav aria-label={t('Breadcrumb')} className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm text-muted">
+            <Link to={backTo} className="text-muted no-underline hover:text-salis-blue">
+              {t('Vehicles')}
+            </Link>
+            <span aria-hidden>/</span>
+            {opts?.crumbs ?? (
+              <span aria-current="page" className="truncate font-semibold text-heading">
+                {title}
+              </span>
+            )}
+          </nav>
+          {opts?.actions}
+        </div>
+        {body}
+      </div>
+    )
 
-  if (vehicles.isLoading) return <DetailPage title={t('All Vehicles')} loading />
+  if (vehicles.isLoading) return frame(<Card className="p-6"><Loading label={t('Loading...')} /></Card>)
 
   if (vehicles.isError) {
-    return (
-      <DetailPage
-        title={t('All Vehicles')}
-        back={{ to: '/vehicles', label: 'Vehicles' }}
-        error={{ message: vehicles.error?.message, onRetry: () => void vehicles.refetch() }}
-      />
+    return frame(
+      <Card className="p-6">
+        <ErrorState description={vehicles.error?.message} onRetry={() => void vehicles.refetch()} />
+      </Card>,
     )
   }
 
   if (!vehicle) {
-    return (
-      <DetailPage
-        title={t('All Vehicles')}
-        back={{ to: '/vehicles', label: 'Vehicles' }}
-        notFound={{
-          title: 'Vehicle not found',
-          description: 'It may have been deleted, or the link is out of date.',
-        }}
-      />
+    return frame(
+      <Card className="p-6">
+        <EmptyState icon="Search" title="Vehicle not found" description="It may have been deleted, or the link is out of date." />
+      </Card>,
     )
   }
 
-  const id = vehicleId
+  const worked = ((jobs.data ?? []) as readonly JobWithKm[])
+    .filter((row: Job) => row.veh === vehicleMake)
+    .sort((a, b) => (b._createdAt ?? '').localeCompare(a._createdAt ?? ''))
+  const quoted = (estimates.data ?? []).filter((row) => row.veh === vehicleMake)
+  const deferred = ((declined.data ?? []) as readonly DeclinedJobRow[]).filter(
+    (row) => row.vehicle === vehicleMake && DEFERRED_OPEN.has(row.status),
+  )
+  const billed = new Map<string, number>()
+  for (const invoice of (invoices.data ?? []) as readonly Invoice[]) {
+    if (!invoice.jobCardId || NOT_BILLED.has(invoice.status)) continue
+    billed.set(invoice.jobCardId, (billed.get(invoice.jobCardId) ?? 0) + invoiceMoney(invoice).totalHalalas)
+  }
+  const readRows = (readings.data ?? []) as readonly Reading[]
 
-  const summary: DetailStat[] = [
-    {
-      label: 'Odometer',
-      value: (
-        <span dir="ltr" className="font-mono">
-          {derived(vehicle.mileage)}
-        </span>
-      ),
-      on: 'desktop',
-    },
-    { label: 'Total Jobs', value: worked.length, on: 'desktop' },
-    { label: 'Last Service', value: derived(vehicle.last && t(vehicle.last)), on: 'desktop' },
-    // The phone design shows two.
-    {
-      label: 'Mileage',
-      value: (
-        <span dir="ltr" className="font-mono">
-          {derived(vehicle.mileage)}
-        </span>
-      ),
-      on: 'mobile',
-    },
-    { label: 'Last Service', value: derived(vehicle.last && t(vehicle.last)), on: 'mobile' },
-  ]
-
-  const jobRecords: DetailRecord[] = worked.map((job) => ({
-    id: job.id,
-    to: `/job-detail?id=${encodeURIComponent(job.id)}`,
-    primary: <span dir="ltr">{job.id}</span>,
-    secondary: t(job.svc.replace(/_/g, ' ')),
-    badge: <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />,
-  }))
-
-  const estimateRecords: DetailRecord[] = quoted.map((estimate) => ({
-    id: estimate.id,
-    to: `/estimate-detail?id=${encodeURIComponent(estimate.id)}`,
-    primary: <span dir="ltr">{estimate.id}</span>,
-    secondary: estimate.cust,
-    meta: (
-      <Money sar={parseSar(estimate.amount)} className="text-[13px] font-semibold text-heading" />
-    ),
-    badge: <EstimateStatusBadge value={estimate.status} />,
-  }))
+  const canEdit = can('vehicles', 'e')
+  const canDelete = can('vehicles', 'd')
+  const canBook = can('appointments', 'c')
+  const canJobCard = can('jobcards', 'c')
+  const ownerTo = vehicle.customerId
+    ? `/customer-detail?id=${encodeURIComponent(vehicle.customerId)}`
+    : vehicle.owner
+      ? `/customer-detail?name=${encodeURIComponent(vehicle.owner)}`
+      : null
+  const ownerLink = (className: string) =>
+    ownerTo ? (
+      <Link to={ownerTo} className={className}>
+        {vehicle.owner}
+      </Link>
+    ) : null
 
   async function handleRemoveParty(partyRow: VehicleParty) {
     const agreed = await confirm({
@@ -279,299 +283,79 @@ export function VehicleDetail() {
     }
   }
 
-  /** The role's date window, shown left-to-right whichever way the UI reads. */
-  const partyDates = (partyRow: VehicleParty): string => {
-    if (partyRow.startDate && partyRow.endDate) return `${partyRow.startDate} – ${partyRow.endDate}`
-    return partyRow.startDate ?? partyRow.endDate ?? ''
+  const onDownloadDocument = (file: AttachmentFile) => {
+    const row = linkedDocuments.rowById(file.id)
+    if (!row) return
+    void downloadDocument(row).catch((cause: unknown) => {
+      toast.show({
+        title: t('Download failed'),
+        description: cause instanceof Error ? cause.message : String(cause),
+        error: true,
+      })
+    })
   }
 
-  const partyRolesPanel = (
-    <div className="flex flex-col gap-2">
-      {partiesQuery.isLoading ? (
-        <p className="text-[13px] text-muted">{t('Loading...')}</p>
-      ) : parties.length === 0 ? (
-        <p className="text-[13px] text-muted">{t('No party roles recorded yet.')}</p>
-      ) : (
-        parties.map((partyRow: VehicleParty) => (
-          <div
-            key={partyRow._id}
-            className="flex items-center gap-3 rounded-lg border border-border px-3 py-2"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[13px] font-semibold text-heading">{t(ROLE_LABELS[partyRow.role])}</span>
-                {partyRow.active ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-salis-blue">
-                    <Icon name="CheckCircle" size={12} />
-                    {t('Active')}
-                  </span>
-                ) : (
-                  <span className="text-[11px] font-semibold text-muted">{t('Ended')}</span>
-                )}
-              </div>
-              <div className="truncate text-[12px] text-muted">
-                {partyRow.partyName ?? ''}
-                {partyDates(partyRow) ? <span dir="ltr"> · {partyDates(partyRow)}</span> : null}
-              </div>
-            </div>
-            {canEditParties ? (
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-label={t('Edit role')}
-                  onClick={() => setPartyModal({ party: partyRow })}
-                  className="rounded-md p-1.5 text-muted hover:text-heading"
-                >
-                  <Icon name="Pencil" size={14} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('Remove role')}
-                  onClick={() => void handleRemoveParty(partyRow)}
-                  className="rounded-md p-1.5 text-muted hover:text-salis-orange"
-                >
-                  <Icon name="Trash2" size={14} />
-                </button>
-              </div>
-            ) : null}
-          </div>
-        ))
-      )}
-      {canEditParties ? (
-        <div>
-          <Button variant="subtle" onClick={() => setPartyModal({})}>
-            <Icon name="UserPlus" size={14} />
-            {t('Add role')}
-          </Button>
-        </div>
+  // ── Panels shared by both compositions ───────────────────────────────────
+  const readOnly = canEdit ? null : (
+    <ReadOnlyNotice message={t('Read-only — your role can view this vehicle but not change it.')} />
+  )
+  const deferredCard = canSeeDeferred ? <DeferredWork rows={deferred} /> : null
+  const history = <ServiceHistory jobs={worked} billed={billed} loading={jobs.isLoading} />
+  const documentsPanel = (
+    <Panel title="Documents & expiry">
+      <VehicleExpiryPanel vehicleId={vehicleId} />
+    </Panel>
+  )
+  /* MM-03, live builds only: the due dates are the server's calculation. It
+   * stands where the board draws its «Suggestion only» forecast. */
+  const maintenancePanel =
+    maintenanceApi !== null && vehicleId ? (
+      <Panel title="Next service due">
+        <VehicleMaintenance vehicleId={vehicleId} canEdit={canEdit} />
+      </Panel>
+    ) : null
+  const bookButton = canBook ? (
+    <Button variant="secondary" onClick={() => setBooking(true)}>
+      <Icon name="CalendarPlus" size={16} />
+      {t('Book Appointment')}
+    </Button>
+  ) : null
+  const manageButtons = (
+    <>
+      {canEdit ? (
+        <Button variant="secondary" onClick={() => setEditing(true)}>
+          <Icon name="Pencil" size={14} />
+          {t('Edit')}
+        </Button>
       ) : null}
-    </div>
+      {canDelete ? (
+        <Button variant="secondary" onClick={() => setDeleting(true)}>
+          <Icon name="Trash2" size={14} />
+          {t('Delete')}
+        </Button>
+      ) : null}
+    </>
   )
 
-  const detailSections: DetailSection[] = [
-    /* MM-03, live builds only: the due dates are the server's calculation. */
-    ...(maintenanceApi !== null && id
-      ? [
-          {
-            id: 'maintenance',
-            title: 'Next service due',
-            icon: 'Wrench',
-            span: 'full' as const,
-            children: <VehicleMaintenance vehicleId={id} canEdit={can('vehicles', 'e')} />,
-          } satisfies DetailSection,
-        ]
-      : []),
-    {
-      id: 'party-roles',
-      title: 'Party roles',
-      icon: 'Users',
-      span: 'half',
-      children: partyRolesPanel,
-    },
-    {
-      /* The day each paper runs out. It sits beside the verification panel
-       * and answers a different question: the verification panel says whether
-       * anybody has checked the paper, this one says when it ends. */
-      id: 'expiry',
-      title: 'Expiry dates',
-      icon: 'CalendarClock',
-      on: 'desktop' as const,
-      span: 'full' as const,
-      children: <VehicleExpiryPanel vehicleId={rowId(vehicle)} />,
-    },
-    {
-      /* The paper behind the car: what has been checked, by whom, and what
-       * the official source would say if the workshop could reach one. */
-      id: 'verification',
-      title: 'Document verification',
-      icon: 'ShieldCheck',
-      on: 'desktop' as const,
-      span: 'full' as const,
-      children: <DocumentVerificationPanel subjectKind="vehicle" subjectId={rowId(vehicle)} />,
-    },
-    ...(mediaItems.length > 0 && !isMobile
-      ? [
-          {
-            id: 'photos',
-            title: 'Vehicle Photos',
-            icon: 'Camera',
-            on: 'desktop' as const,
-            span: 'full' as const,
-            children: <MediaGallery items={mediaItems} columns={4} />,
-          } satisfies DetailSection,
-        ]
-      : []),
-    /* GL-07: the parts fitted to this car, when each one's warranty ends, and
-     * the new/old part photos from the job card. Keyed by the vehicle's own
-     * id — a fixture row without one has no history to read, so the section is
-     * absent rather than empty-by-guess, and a role without `jobcards:v`
-     * (where the cover is read) does not see it. */
-    ...(vehicle._id && can('jobcards', 'v')
-      ? [
-          {
-            id: 'part-warranties',
-            title: 'Part Warranties',
-            icon: 'ShieldCheck',
-            span: 'full' as const,
-            children: <VehiclePartWarranties vehicleId={vehicle._id} />,
-          } satisfies DetailSection,
-        ]
-      : []),
-  ]
-
-  /* One row per reading, newest first — the server sorts them that way. The
-   * reading is the figure; where it was taken and when, the line under it;
-   * and a reading a supervisor overrode says so, in orange, with the reason
-   * they gave, because a lower number on a car's record is a question and the
-   * answer belongs next to it. */
-  const odometerRecords: DetailRecord[] = readRows.map((reading) => ({
-    id: reading._id ?? `${reading.source}-${reading.recordedAt ?? ''}`,
-    primary: (
-      <span dir="ltr" className="font-mono">
-        {`${new Intl.NumberFormat(dateLocale(language)).format(reading.km)} ${t('km')}`}
-      </span>
-    ),
-    secondary: `${t(READING_SOURCE[reading.source])} · ${formatDate(
-      reading.recordedAt ?? reading._createdAt ?? '',
-      language,
-      DATE_TIME,
-    )}`,
-    meta:
-      reading.flagged && reading.overrideReason ? (
-        <span className="max-w-[14rem] truncate text-[11px] text-muted" title={reading.overrideReason}>
-          {reading.overrideReason}
-        </span>
-      ) : undefined,
-    badge: reading.flagged ? (
-      <Badge background="var(--tint-orange)" color="var(--salis-orange)">
-        <span className="inline-flex items-center gap-1">
-          <Icon name="AlertTriangle" size={12} />
-          {t('Rollback override')}
-        </span>
-      </Badge>
-    ) : undefined,
-  }))
-
-  return (
+  const modals = (
     <>
-      <DetailPage
-        back={{ to: '/vehicles', label: 'Vehicles' }}
-        /* The phone design leads with the plate; the desktop one leads with the
-           make and carries the plate in the detail line. */
-        title={isMobile ? vehicle.plate : vehicle.make}
-        titleCode={isMobile}
-        subtitle={isMobile ? `${vehicle.make} · ${vehicle.owner}` : undefined}
-        avatar={{ icon: 'Car' }}
-        meta={
-          isMobile
-            ? undefined
-            : [
-                { icon: 'Hash', label: 'Plate', value: vehicle.plate, code: true },
-                { icon: 'User', label: 'Owner', value: vehicle.owner },
-                ...(vehicle.vin
-                  ? [{ icon: 'Key', label: 'VIN', value: vehicle.vin, code: true }]
-                  : []),
-              ]
-        }
-        status={<VehicleStatusBadge value={vehicle.status} />}
-        actions={
-          can('vehicles', 'e') || can('vehicles', 'd') ? (
-            <>
-              {can('vehicles', 'e') ? (
-                <Button variant="subtle" onClick={() => setEditing(true)}>
-                  <Icon name="Pencil" size={14} />
-                  {t('Edit')}
-                </Button>
-              ) : null}
-              {can('vehicles', 'd') ? (
-                <Button variant="subtle" onClick={() => setDeleting(true)}>
-                  <Icon name="Trash2" size={14} />
-                  {t('Delete')}
-                </Button>
-              ) : null}
-            </>
-          ) : undefined
-        }
-        summary={summary}
-        readOnly={
-          can('vehicles', 'e')
-            ? false
-            : 'Read-only — your role can view this vehicle but not change it.'
-        }
-        timeline={
-          activities.length > 0 && !isMobile ? (
-            <ActivityFeed items={activities} title={t('Service History')} />
-          ) : undefined
-        }
-        comments={
-          comments.length > 0 && !isMobile ? (
-            <Comments items={comments} title={t('Notes')} />
-          ) : undefined
-        }
-        attachments={
-          attachments.length > 0 && !isMobile ? (
-            <Attachments files={attachments} title={t('Documents')} />
-          ) : undefined
-        }
-        sections={detailSections}
-        related={[
-          {
-            id: 'jobs',
-            title: 'Latest Job Cards',
-            icon: 'Wrench',
-            span: 'half',
-            loading: jobs.isLoading,
-            records: jobRecords,
-            empty: {
-              icon: 'Wrench',
-              title: 'No job cards yet',
-              description: 'A job card is raised at check-in.',
-            },
-          },
-          {
-            id: 'estimates',
-            title: 'Estimates',
-            icon: 'FileText',
-            span: 'half',
-            on: 'desktop',
-            loading: estimates.isLoading,
-            records: estimateRecords,
-            empty: {
-              icon: 'FileText',
-              title: 'No estimates yet',
-              description: 'Estimates are raised after inspection.',
-            },
-          },
-          {
-            id: 'odometer',
-            title: 'Odometer History',
-            icon: 'Gauge',
-            span: 'full',
-            loading: readings.isLoading,
-            records: odometerRecords,
-            empty: {
-              icon: 'Gauge',
-              title: 'No odometer readings yet',
-              description: 'A reading is recorded at check-in, at a walkaround and at delivery.',
-            },
-          },
-        ]}
-      />
-
-      {editing ? (
-        <VehicleFormModal open onClose={() => setEditing(false)} vehicle={vehicle} />
+      {booking ? (
+        <AppointmentForm
+          open
+          onClose={() => setBooking(false)}
+          prefill={{ customerName: vehicle.owner, customerId: vehicle.customerId ?? undefined, plate: vehicle.plate }}
+        />
       ) : null}
-
-      {partyModal && vehicleKey ? (
+      {editing ? <VehicleFormModal open onClose={() => setEditing(false)} vehicle={vehicle} /> : null}
+      {partyModal && vehicleId ? (
         <VehiclePartyFormModal
           open
           onClose={() => setPartyModal(null)}
-          vehicleId={vehicleKey}
+          vehicleId={vehicleId}
           vehiclePlate={vehicle.plate}
           party={partyModal.party}
         />
       ) : null}
-
       {deleting ? (
         <DeleteRecordModal
           open
@@ -586,13 +370,219 @@ export function VehicleDetail() {
             </>
           }
           onConfirm={async () => {
-            if (!id) throw new Error(t('This record has no id, so it cannot be deleted.'))
-            await remove.mutateAsync({ id })
+            if (!vehicleId) throw new Error(t('This record has no id, so it cannot be deleted.'))
+            await remove.mutateAsync({ id: vehicleId })
             toast.show({ title: t('Vehicle deleted'), description: vehicle.plate })
-            navigate('/vehicles')
+            navigate(backTo)
           }}
         />
       ) : null}
+    </>
+  )
+
+  if (isMobile) {
+    /* The board's VIN card: the VIN, then what the record knows of the car
+     * and its odometer on one line. */
+    const facts = [vehicle.vehicleBrand, vehicle.vehicleSeries, vehicle.vehicleModel].filter(Boolean).join(' · ')
+    return (
+      <>
+        {frame(
+          <>
+            {readOnly}
+            <Card className="flex flex-col gap-1 px-4 py-3">
+              {vehicle.vin ? (
+                <>
+                  <span className="text-xs text-muted">{t('VIN')}</span>
+                  <span
+                    dir="ltr"
+                    className="text-start font-mono text-[15px] font-semibold text-heading [overflow-wrap:anywhere] rtl:text-end"
+                  >
+                    {vehicle.vin}
+                  </span>
+                </>
+              ) : null}
+              <span className="flex flex-wrap items-center gap-x-1 text-xs text-muted">
+                <VehicleStatusBadge value={vehicle.status} />
+                {facts ? <span>{` · ${facts}`}</span> : null}
+                {vehicle.mileageKm != null ? (
+                  <>
+                    <span aria-hidden>·</span>
+                    <Km km={vehicle.mileageKm} />
+                  </>
+                ) : null}
+              </span>
+            </Card>
+            {deferredCard}
+            {documentsPanel}
+            {history}
+            {maintenancePanel}
+            {canBook || canEdit || canDelete ? (
+              <div className="flex flex-wrap gap-2">
+                {bookButton}
+                {manageButtons}
+              </div>
+            ) : null}
+          </>,
+          {
+            heading: vehicle.make,
+            subtitle: (
+              <>
+                <span dir="ltr" className="font-mono">
+                  {vehicle.plate}
+                </span>
+                {vehicle.owner ? ` · ${vehicle.owner}` : null}
+              </>
+            ),
+            bar: canJobCard ? (
+              <MobileActionBar
+                primary={
+                  <Link to={CHECK_IN_ROUTE} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
+                    {`+ ${t('New job card')}`}
+                  </Link>
+                }
+              />
+            ) : undefined,
+          },
+        )}
+        {modals}
+      </>
+    )
+  }
+
+  const estimatesPanel = (
+    <Panel
+      title="Estimates"
+      aside={
+        <span dir="ltr" className="text-xs text-muted">
+          {quoted.length}
+        </span>
+      }
+    >
+      {estimates.isLoading ? (
+        <Loading label={t('Loading...')} />
+      ) : quoted.length === 0 ? (
+        <EmptyState icon="FileText" title="No estimates yet" description="Estimates are raised after inspection." />
+      ) : (
+        <ul className="m-0 flex list-none flex-col p-0">
+          {quoted.map((estimate) => (
+            <li key={estimate.id} className="border-t border-border">
+              <Link
+                to={`/estimate-detail?id=${encodeURIComponent(estimate.id)}`}
+                className="flex min-h-14 items-center gap-3 text-body no-underline hover:text-salis-blue"
+              >
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <MonoId id={estimate.id} />
+                  <span className="truncate text-xs text-muted">{estimate.cust}</span>
+                </span>
+                <Money sar={parseSar(estimate.amount)} className="text-[13px] font-semibold text-heading" />
+                <EstimateStatusBadge value={estimate.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  )
+
+  return (
+    <>
+      {frame(
+        <>
+          {readOnly}
+          <Card className="flex flex-wrap items-center gap-4 px-6 py-5">
+            <span
+              aria-hidden
+              className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-chip text-heading"
+            >
+              <Icon name="Car" size={34} />
+            </span>
+            <span className="flex min-w-[260px] flex-1 flex-col gap-1">
+              <span className="flex flex-wrap items-center gap-2.5">
+                <h1 className="m-0 font-display text-[28px] font-bold leading-9 text-heading">{vehicle.make}</h1>
+                <PlateTag plate={vehicle.plate} className="border-2 border-body px-3 py-1 text-[15px]" />
+                <VehicleStatusBadge value={vehicle.status} />
+              </span>
+              <span className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
+                {vehicle.owner ? (
+                  <>
+                    <span>{t('Owner')}</span>
+                    {ownerLink('font-semibold text-link no-underline hover:text-salis-blue')}
+                  </>
+                ) : null}
+                {vehicle.vin ? (
+                  <>
+                    {vehicle.owner ? <span aria-hidden>·</span> : null}
+                    <span>{t('VIN')}</span>
+                    <span dir="ltr" className="font-mono text-heading">
+                      {vehicle.vin}
+                    </span>
+                  </>
+                ) : null}
+              </span>
+            </span>
+            <span className="flex flex-wrap gap-2">
+              {bookButton}
+              {canJobCard ? (
+                <Link to={CHECK_IN_ROUTE} className={LINK_PRIMARY}>
+                  {`+ ${t('New job card')}`}
+                </Link>
+              ) : null}
+            </span>
+          </Card>
+          <div className="flex flex-wrap items-start gap-6">
+            <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
+              {deferredCard}
+              {history}
+              {estimatesPanel}
+              <PartyRoles
+                parties={partiesQuery.data ?? []}
+                loading={partiesQuery.isLoading}
+                canEdit={canEdit}
+                onAdd={() => setPartyModal({})}
+                onEdit={(party) => setPartyModal({ party })}
+                onRemove={(party) => void handleRemoveParty(party)}
+              />
+              {/* GL-07: the parts fitted to this car and when each warranty
+                  ends, keyed by the vehicle's own id; a role without
+                  `jobcards:v` (where the cover is read) does not see it. */}
+              {vehicle._id && can('jobcards', 'v') ? (
+                <Panel title="Part Warranties">
+                  <VehiclePartWarranties vehicleId={vehicle._id} />
+                </Panel>
+              ) : null}
+            </div>
+            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+              {documentsPanel}
+              <SpecGrid vehicle={vehicle} />
+              {maintenancePanel}
+              <OdometerReadings readings={readRows} loading={readings.isLoading} />
+              <Panel title="Document verification">
+                <DocumentVerificationPanel subjectKind="vehicle" subjectId={vehicleId} />
+              </Panel>
+              {linkedDocuments.files.length > 0 ? (
+                <Attachments files={linkedDocuments.files} title={t('Documents')} onDownload={onDownloadDocument} />
+              ) : null}
+            </div>
+          </div>
+        </>,
+        {
+          crumbs: (
+            <>
+              {vehicle.owner && ownerTo ? (
+                <>
+                  {ownerLink('text-muted no-underline hover:text-salis-blue')}
+                  <span aria-hidden>/</span>
+                </>
+              ) : null}
+              <span aria-current="page" className="truncate font-semibold text-heading">
+                {`${vehicle.make} · ${vehicle.plate}`}
+              </span>
+            </>
+          ),
+          actions: canEdit || canDelete ? <span className="flex gap-2">{manageButtons}</span> : undefined,
+        },
+      )}
+      {modals}
     </>
   )
 }

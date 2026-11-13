@@ -175,7 +175,7 @@ function HistoryView({ view }: { view: VehicleHistoryPublicView }) {
             />
             <Fact
               label={t('Link expires')}
-              value={<span className="text-salis-orange">{formatDate(view.expiresAt, language)}</span>}
+              value={<span className="text-orange-ink">{formatDate(view.expiresAt, language)}</span>}
             />
           </dl>
         </Card>

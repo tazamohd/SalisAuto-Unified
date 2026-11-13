@@ -1,34 +1,53 @@
+// Design: project/finance-flow/BankRec.dc.html
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { MobileActionBar, MobileCardHeader, MobileCardRow, MobileSubHeader } from '@/components/shell/MobileShell'
 import { useMobileNav } from '@/components/shell/mobile-chrome'
-import { Badge } from '@/components/ui/Badge'
+import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { cn } from '@/lib/cn'
 import {
   DateRangeFilter,
   ExportPrintActions,
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
+import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
-import { AccountSummary, NoFeedSummary, NoSourcePanel, UnmatchedPanel, type Statement } from './bank-recon-parts'
-import { fromHalalas, toHalalas } from './money'
+import {
+  AccountSummary,
+  groupByAccount,
+  NoFeedSummary,
+  NoSourcePanel,
+  UnmatchedPanel,
+  type Receipt,
+  type Statement,
+} from './bank-recon-parts'
+import { lineKey, MatchPanel, receiptHalalas, StatementLinesPanel } from './bank-recon-match'
+import { fromHalalas } from './money'
 
-/** Bank reconciliation — the BankRecon boards in `project/workshop-flow/`.
+/** Bank reconciliation.
  *
- *  Desktop: breadcrumb and title over two columns — the open statement lines
- *  awaiting a decision, and the account they belong to with its matched count.
- *  Phone: `MobileSubHeader` over one scroller over `MobileActionBar`, the same
- *  sections stacked; `/bank-reconciliation` is in `OWNS_MOBILE_CHROME`. The
- *  book side, which the boards do not draw, stays below the board's sections:
- *  it is the list the match draws its receipts from.
+ *  Design: project/finance-flow/BankRec.dc.html (desktop) and
+ *  project/workshop-flow/BankRecon.Mobile.dc.html (phone).
+ *
+ *  Desktop follows the finance-flow board: the Accounting menu with
+ *  "Accounting" active, breadcrumb and title, the stage rail
+ *  (Import → Match → Post → Reconciled), three counts, then the statement lines
+ *  beside the match for the selected line. The book side, which the board does
+ *  not draw, stays below: it is the list the match draws its receipts from.
+ *  Phone keeps the workshop-flow composition: `MobileSubHeader` over one
+ *  scroller over `MobileActionBar`, the same sections stacked;
+ *  `/bank-reconciliation` is in `OWNS_MOBILE_CHROME`.
  *
  *  Reconciliation is a two-sided match: the cash the system recorded (its
  *  receipts) against the lines a bank statement reports. This screen shows the
@@ -37,31 +56,42 @@ import { fromHalalas, toHalalas } from './money'
  *  confirmation the bank cleared it, and the screen says as much rather than
  *  dressing a status up as a reconciliation.
  *
- *  The statement side is now real on a live build (F-028): `bankStatements` is a
+ *  The statement side is real on a live build (F-028): `bankStatements` is a
  *  server collection of imported lines, and an unmatched line is reconciled to a
  *  receipt through `POST /bank-statements/:id/match` — an idempotent, audited,
  *  server-side action. On the fixtures the collection is empty and the accessor
  *  serves nothing, so the honest "no source connected" state stays, and the
- *  `GAP:` test still pins that fixture behaviour. */
+ *  `GAP:` test still pins that fixture behaviour.
+ *
+ *  The board's three balances (statement ending, ledger, difference) are
+ *  counts here — lines, matched, still to reconcile: the server returns no
+ *  balance for a statement, and the browser does not add money up. */
 
-type Receipt = RowOf<'receipts'> & { _id?: string }
+/** The board's rail. "Post" needs no step of its own on this server: a match
+ *  posts nothing, because the receipt already posted the cash when it was
+ *  taken (`server/src/routes/bank.ts`), so once every line is matched the
+ *  statement is reconciled. */
+const REC_STAGES = ['Import', 'Match', 'Post', 'Reconciled'] as const
 
-/* Colours as `rgb()` rather than hex on purpose: the design-token guard scans
- * for hex literals, and these tints already live as tokens — cleared/settled is
- * brand blue, pending is warning orange, bounced is neutral. No green or red. */
-const RECEIPT_STATUS: Record<string, readonly [string, string]> = {
-  cleared: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  bounced: ['var(--tint-neutral)', 'var(--text-muted)'],
+function recStage(live: boolean, lines: readonly Statement[]): (typeof REC_STAGES)[number] {
+  if (!live || lines.length === 0) return 'Import'
+  return lines.some((line) => !line.matched) ? 'Match' : 'Reconciled'
+}
+
+/** Cleared is finished; pending and bounced both need someone to act
+ *  (MASTER §2: attention). Told apart by the word, never by colour alone. */
+const RECEIPT_TONE: Record<string, StatusTone> = {
+  cleared: 'done',
+  pending: 'attention',
+  bounced: 'attention',
 }
 
 function ReceiptStatus({ value }: { value: string }) {
   const { t } = usePreferences()
-  const [bg, fg] = RECEIPT_STATUS[value] ?? RECEIPT_STATUS.pending
   return (
-    <Badge background={bg} color={fg}>
+    <StatusChip tone={RECEIPT_TONE[value] ?? 'attention'}>
       {t(value[0].toUpperCase() + value.slice(1))}
-    </Badge>
+    </StatusChip>
   )
 }
 
@@ -74,10 +104,11 @@ export function BankReconciliation() {
 
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [selected, setSelected] = useState<string | null>(null)
 
   const rows = useMemo(
     () =>
-      receipts.filter((receipt) =>
+      (receipts as readonly Receipt[]).filter((receipt) =>
         inDateRange(rowDateIso(receipt as unknown as Record<string, unknown>, 'receiptDate'), from, to),
       ),
     [receipts, from, to],
@@ -99,18 +130,6 @@ export function BankReconciliation() {
     downloadCsv('bank-book-side.csv', csv)
   }
 
-  const decision = isLive ? (
-    <UnmatchedPanel
-      lines={statementRows}
-      receipts={rows}
-      loading={statements.isLoading}
-      error={statements.error}
-      onRetry={() => void statements.refetch()}
-    />
-  ) : (
-    <NoSourcePanel />
-  )
-  const summary = isLive ? <AccountSummary lines={statementRows} /> : <NoFeedSummary />
   const book = (
     <BookSide
       rows={rows}
@@ -125,37 +144,174 @@ export function BankReconciliation() {
   if (isMobile) {
     return (
       <MobileLayout statements={statementRows} actions={actions}>
-        {decision}
-        {summary}
+        {isLive ? (
+          <UnmatchedPanel
+            lines={statementRows}
+            receipts={rows}
+            loading={statements.isLoading}
+            error={statements.error}
+            onRetry={() => void statements.refetch()}
+          />
+        ) : (
+          <NoSourcePanel />
+        )}
+        {isLive ? <AccountSummary lines={statementRows} /> : <NoFeedSummary />}
         {book}
       </MobileLayout>
     )
   }
 
+  /* The line the match panel shows: the reader's pick while it is still in
+   * the list, else the first line still open, else the first line. */
+  const selectedLine =
+    statementRows.find((line) => lineKey(line) === selected) ??
+    statementRows.find((line) => !line.matched) ??
+    statementRows[0]
+  const matched = statementRows.filter((line) => line.matched).length
+  const open = statementRows.length - matched
+  const groups = groupByAccount(statementRows)
+  const period =
+    isLive && groups.length > 0
+      ? groups
+          .map((group) =>
+            [group.account, group.first === group.last ? group.first : `${group.first} – ${group.last}`]
+              .filter(Boolean)
+              .join(' · '),
+          )
+          .join(' · ')
+      : null
+
   return (
-    <div className="flex w-full max-w-[1240px] flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
-          <Link to="/profit-analysis" className="text-muted no-underline hover:text-salis-blue">
-            {t('Finance')}
-          </Link>
-          <span aria-hidden>/</span>
-          <span aria-current="page" className="text-body">
-            {t('Bank Reconciliation')}
+    <div className="flex w-full max-w-[1240px] flex-col gap-5">
+      <AccountingMenu active="accounting" />
+      <BreadcrumbNav
+        items={[{ label: 'Accounting', to: ACCOUNTING_DASHBOARD_ROUTE }, { label: 'Bank Reconciliation' }]}
+      />
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="m-0 font-display text-title-xl text-heading">{t('Bank Reconciliation')}</h1>
+          <span className="text-copy text-muted">
+            {period ? (
+              <>
+                {t('Statement period')}{' '}
+                <span dir="ltr" className="font-mono">
+                  {period}
+                </span>
+              </>
+            ) : (
+              t('Recorded cash against the bank statement')
+            )}
           </span>
-        </nav>
-        <div className="flex flex-wrap gap-2">{actions}</div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            size="md"
+            disabled
+            title={t('Importing a statement needs the bank-statement service, which is not built yet.')}
+          >
+            <Icon name="Upload" size={15} />
+            {t('Import statement')}
+          </Button>
+          {actions}
+        </div>
+      </header>
+
+      <WorkflowStepper stages={REC_STAGES} current={recStage(isLive, statementRows)} />
+
+      <div className="flex flex-wrap gap-3">
+        <RecCount
+          label="Statement lines"
+          value={isLive ? statementRows.length : null}
+          caption={isLive ? undefined : 'No bank feed connected'}
+        />
+        <RecCount label="Matched" value={isLive ? matched : null} />
+        <RecCount label="To reconcile" value={isLive ? open : null} attention={isLive && open > 0} />
       </div>
-      <div className="flex flex-col gap-1">
-        <h1 className="m-0 font-display text-title-xl text-heading">{t('Bank Reconciliation')}</h1>
-        <span className="text-copy text-muted">{t('Recorded cash against the bank statement')}</span>
-      </div>
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="flex min-w-0 flex-col gap-6">{decision}</div>
-        <div className="flex min-w-0 flex-col gap-6">{summary}</div>
-      </div>
+
+      {isLive ? (
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <StatementLinesPanel
+            lines={statementRows}
+            receipts={rows}
+            selected={selectedLine ? lineKey(selectedLine) : null}
+            onSelect={setSelected}
+            loading={statements.isLoading}
+            error={statements.error}
+            onRetry={() => void statements.refetch()}
+          />
+          {selectedLine ? (
+            <MatchPanel key={lineKey(selectedLine)} line={selectedLine} lines={statementRows} receipts={rows} />
+          ) : null}
+        </div>
+      ) : (
+        <NoStatementSource />
+      )}
+
       {book}
     </div>
+  )
+}
+
+/** One of the board's three figures, as a count. `null` is the fixture: no
+ *  statement source, so an em dash — never a sum of the book side. */
+function RecCount({
+  label,
+  value,
+  caption,
+  attention = false,
+}: {
+  label: string
+  value: number | null
+  caption?: string
+  attention?: boolean
+}) {
+  const { t } = usePreferences()
+  return (
+    <div
+      className={cn(
+        'flex flex-[1_1_180px] flex-col gap-1 rounded-xl border bg-card px-4 py-3.5',
+        attention ? 'border-salis-orange' : 'border-border',
+      )}
+    >
+      <div>
+        <span className="text-label text-body">{t(label)}</span>
+      </div>
+      <strong
+        dir="ltr"
+        className={cn('font-mono text-title-sm', attention ? 'text-salis-orange-ink' : 'text-heading')}
+      >
+        {value === null ? '—' : value}
+      </strong>
+      {caption ? <span className="text-label text-muted">{t(caption)}</span> : null}
+    </div>
+  )
+}
+
+/** The fixture state of the board's statement section: nothing to match
+ *  because no statement source is connected, and it names the missing
+ *  collection rather than drawing pretend lines. The refused import control is
+ *  the header's, so it is not repeated here. */
+function NoStatementSource() {
+  const { t } = usePreferences()
+  return (
+    <Card className="flex flex-col gap-3 p-5">
+      <h2 className="m-0 flex flex-wrap items-baseline gap-2 font-display text-title-md text-heading">
+        {t('Bank statement')}
+        <span className="font-ui text-label font-normal text-muted">{t('The other side of the match')}</span>
+      </h2>
+      <EmptyState
+        icon="Landmark"
+        title={t('No bank statement source connected')}
+        description={t(
+          'Reconciliation needs statement lines to match receipts against. The server has no bank-statement collection yet, so no automated match can run. Nothing here is matched or unmatched — it is unreconciled.',
+        )}
+      />
+      <p className="m-0 flex items-start gap-1.5 text-label text-muted">
+        <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+        {t('Missing server collection: bankStatements (imported statement lines and a matching endpoint).')}
+      </p>
+    </Card>
   )
 }
 
@@ -306,14 +462,4 @@ function BookSide({
       <ServerScopeNote />
     </Card>
   )
-}
-
-/** A receipt's amount in halalas — the server figure `amountHalalas` when the
- *  API is present, the parsed display string (`"SAR 1,840"`) on the fixtures. */
-function receiptHalalas(receipt: Record<string, unknown>): number {
-  const server = receipt.amountHalalas
-  if (typeof server === 'number' && Number.isFinite(server)) return Math.trunc(server)
-  const amount = receipt.amount
-  if (typeof amount === 'string' || typeof amount === 'number') return toHalalas(amount) ?? 0
-  return 0
 }

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-PostgreSQL, accessed through Drizzle ORM. 264 tables, 4838 columns, 149 migrations.
+PostgreSQL, accessed through Drizzle ORM. 282 tables, 5173 columns, 157 migrations.
 
 ## Migrations
 
@@ -164,25 +164,33 @@ PostgreSQL, accessed through Drizzle ORM. 264 tables, 4838 columns, 149 migratio
 | `server/drizzle/0145_vehicle_history_shares_initplan.sql` | — |
 | `server/drizzle/0146_job_cards_release_clause.sql` | — |
 | `server/drizzle/0147_coa_odoo_fields.sql` | — |
-| `server/drizzle/0148_parts_catalog.sql` | — |
+| `server/drizzle/0148_daily_closes.sql` | — |
+| `server/drizzle/0149_journals_settings_sequences.sql` | — |
+| `server/drizzle/0150_moves_and_items.sql` | — |
+| `server/drizzle/0151_partners_payment_terms.sql` | — |
+| `server/drizzle/0152_taxes.sql` | — |
+| `server/drizzle/0153_payments_and_matching.sql` | — |
+| `server/drizzle/0154_odoo_external_ids.sql` | — |
+| `server/drizzle/0155_parts_network_lines.sql` | — |
+| `server/drizzle/0156_parts_catalog.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 289 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 289 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 34 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 289 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 307 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 307 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 307 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 247 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 73 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 262 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 81 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **326 of 745** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 419 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **405 of 844** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 439 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -294,8 +302,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoices` | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices` | `invoices_org_id_key` | yes | orgId, id |
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
+| `invoice_lines` | `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines` | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
+| `daily_closes` | `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
 | `receipts` | `receipts_org_id_key` | yes | orgId, id |
 | `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
@@ -304,6 +314,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `credit_notes` | `credit_notes_invoice_idx` | no | orgId, invoiceId |
 | `credit_notes` | `credit_notes_debit_note_idx` | no | orgId, debitNoteId |
 | `credit_note_lines` | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
+| `credit_note_lines` | `credit_note_lines_tax_idx` | no | orgId, taxId |
 | `credit_note_lines` | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines` | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
 | `credit_note_lines` | `credit_note_lines_once_per_debit_line_idx` | yes | creditNoteId, debitNoteLineId |
@@ -315,6 +326,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `debit_notes` | `debit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `debit_notes` | `debit_notes_org_id_id_idx` | yes | orgId, id |
 | `debit_note_lines` | `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_lines` | `debit_note_lines_tax_idx` | no | orgId, taxId |
 | `debit_note_lines` | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 | `debit_note_payments` | `debit_note_payments_note_idx` | no | orgId, debitNoteId |
 | `parts` | `parts_org_sku_idx` | yes | orgId, sku |
@@ -346,12 +358,30 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `chart_of_accounts` | `chart_of_accounts_org_id_key` | yes | orgId, id |
 | `account_groups` | `account_groups_org_range_idx` | yes | orgId, codePrefixStart, codePrefixEnd |
 | `account_groups` | `account_groups_org_parent_idx` | no | orgId, parentId |
+| `account_journals` | `account_journals_org_code_idx` | yes | orgId, code |
+| `account_journals` | `account_journals_org_id_key` | yes | orgId, id |
+| `account_journals` | `account_journals_org_type_branch_idx` | no | orgId, type, branchId |
+| `company_accounting_settings` | `company_accounting_settings_org_idx` | yes | orgId |
+| `journal_entries` | `journal_entries_org_partner_idx` | no | orgId, partnerId |
 | `journal_entries` | `journal_org_code_idx` | yes | orgId, code |
+| `journal_entries` | `journal_entries_org_journal_date_idx` | no | orgId, journalId, entryDate |
 | `journal_entries` | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries` | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 | `journal_entries` | `journal_entries_org_id_key` | yes | orgId, id |
+| `journal_lines` | `journal_lines_org_id_key` | yes | orgId, id |
 | `journal_lines` | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |
+| `journal_lines` | `journal_lines_tax_idx` | no | orgId, taxId |
+| `journal_entry_payment_state` | `journal_entry_payment_state_org_state_idx` | no | orgId, paymentState |
+| `journal_line_reconcile_state` | `journal_line_reconcile_state_org_matching_idx` | no | orgId, matchingNumber |
+| `payment_terms` | `payment_terms_org_name_idx` | yes | orgId, name |
+| `payment_terms` | `payment_terms_org_id_key` | yes | orgId, id |
+| `partners` | `partners_org_id_key` | yes | orgId, id |
+| `partners` | `partners_org_customer_idx` | yes | orgId, customerId |
+| `partners` | `partners_org_supplier_idx` | yes | orgId, supplierId |
+| `partners` | `partners_org_ref_idx` | yes | orgId, ref |
+| `partners` | `partners_org_kind_idx` | no | orgId, kind |
+| `partners` | `partners_org_vat_idx` | no | orgId, vatNumber |
 | `budgets` | `budgets_org_code_idx` | yes | orgId, code |
 | `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
 | `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |
@@ -391,6 +421,15 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `parts_network_quotations` | `parts_network_quotations_org_id_key` | yes | orgId, id |
 | `parts_network_orders` | `parts_network_orders_org_code_idx` | yes | orgId, code |
 | `parts_network_orders` | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_orders` | `parts_network_orders_org_id_key` | yes | orgId, id |
+| `parts_network_request_lines` | `parts_network_request_lines_request_idx` | no | orgId, requestId, lineNo |
+| `parts_network_request_lines` | `parts_network_request_lines_request_line_no_idx` | yes | requestId, lineNo |
+| `parts_network_request_lines` | `parts_network_request_lines_org_id_key` | yes | orgId, id |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_idx` | no | orgId, quotationId |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_request_line_idx` | no | orgId, requestLineId |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_line_idx` | yes | quotationId, requestLineId |
+| `parts_network_order_lines` | `parts_network_order_lines_order_idx` | no | orgId, orderId, lineNo |
+| `parts_network_order_lines` | `parts_network_order_lines_request_line_idx` | no | orgId, requestLineId |
 | `employees` | `employees_org_number_idx` | yes | orgId, employeeNumber |
 | `employees` | `employees_org_user_idx` | yes | orgId, userId |
 | `employees` | `employees_org_id_key` | yes | orgId, id |
@@ -657,3 +696,27 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `data_subject_requests` | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
 | `data_subject_requests` | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
 | `data_subject_requests` | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |
+| `account_taxes` | `account_taxes_org_code_idx` | yes | orgId, code |
+| `account_taxes` | `account_taxes_org_use_idx` | no | orgId, typeTaxUse |
+| `account_taxes` | `account_taxes_org_id_key` | yes | orgId, id |
+| `tax_grids` | `tax_grids_org_code_idx` | yes | orgId, code |
+| `tax_grids` | `tax_grids_org_id_key` | yes | orgId, id |
+| `account_tax_grids` | `account_tax_grids_unique_idx` | yes | orgId, taxId, gridId, appliesTo, kind |
+| `account_tax_grids` | `account_tax_grids_grid_idx` | no | orgId, gridId |
+| `payment_method_lines` | `payment_method_lines_org_id_key` | yes | orgId, id |
+| `payment_method_lines` | `payment_method_lines_org_level_unique_idx` | yes | orgId, journalId, methodCode, paymentType |
+| `payment_method_lines` | `payment_method_lines_branch_unique_idx` | yes | orgId, journalId, methodCode, paymentType, branchId |
+| `payment_method_lines` | `payment_method_lines_org_method_idx` | no | orgId, methodCode, paymentType |
+| `account_payments` | `account_payments_org_id_key` | yes | orgId, id |
+| `account_payments` | `account_payments_org_partner_idx` | no | orgId, partnerId |
+| `account_payments` | `account_payments_org_journal_idx` | no | orgId, journalId |
+| `account_payments` | `account_payments_org_state_idx` | no | orgId, state |
+| `account_payments` | `account_payments_org_date_idx` | no | orgId, paymentDate |
+| `account_payments` | `account_payments_org_move_idx` | no | orgId, moveId |
+| `account_payments` | `account_payments_org_source_idx` | no | orgId, source, sourceId |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_org_id_key` | yes | orgId, id |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_debit_idx` | no | orgId, debitLineId |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_credit_idx` | no | orgId, creditLineId |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |
+| `odoo_external_ids` | `odoo_external_ids_org_xml_idx` | yes | orgId, model, odooXmlId |
+| `odoo_external_ids` | `odoo_external_ids_org_record_idx` | yes | orgId, salisTable, salisId |

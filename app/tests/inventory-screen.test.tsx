@@ -94,36 +94,66 @@ describe('Inventory tabs each show their own content', () => {
     for (const part of PARTS) {
       expect(screen.getByText(part.name)).toBeInTheDocument()
     }
-    expect(screen.getByRole('columnheader', { name: /on hand/i })).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: /available/i })).toBeInTheDocument()
+    // The board's one availability column: available over the reorder point.
+    expect(screen.getByRole('columnheader', { name: /available \/ reorder point/i })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: /bin/i })).toBeInTheDocument()
   })
 
-  it('shows only the parts below their reorder point on Alerts, worst first', async () => {
+  // The Alerts tab became the board's «Low» filter (Inventory.dc.html): the
+  // same rows, worst shortfall first, inside the one stock list.
+  it('shows only the parts at or below their reorder point under Low, worst first', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    await openTab(user, /alerts/i)
+    await user.click(screen.getByRole('radio', { name: /^low \(/i }))
 
     expect(LOW_STOCK.length).toBeGreaterThan(0)
     expect(HEALTHY.length).toBeGreaterThan(0)
     for (const part of LOW_STOCK) expect(screen.getByText(part.name)).toBeInTheDocument()
-    // The defect this tab was built to fix: a healthy part must not appear.
+    // The defect the old Alerts tab was built to fix: a healthy part must not appear.
     for (const part of HEALTHY) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: /shortfall/i })).toBeInTheDocument()
+
+    const worstFirst = LOW_STOCK.slice().sort((a, b) => b.reorder - b.stock - (a.reorder - a.stock))
+    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1)
+    expect(within(rows[0]!).getByText(worstFirst[0]!.name)).toBeInTheDocument()
   })
 
-  it('points to Parts Auto-Reorder for the rules, rather than showing the parts table again', async () => {
+  it('counts the low and out-of-stock parts over the whole list, and filters by them', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    await openTab(user, /auto-reorder/i)
+    const figures = screen.getByRole('region', { name: /key figures/i })
+    const low = within(figures).getByRole('button', { name: /below reorder point/i })
+    expect(low).toHaveTextContent(String(LOW_STOCK.length))
+    const out = PARTS.filter((part) => part.stock <= 0)
+    expect(within(figures).getByRole('button', { name: /out of stock/i })).toHaveTextContent(String(out.length))
 
-    expect(screen.getByText(/manage reorder rules on parts auto-reorder/i)).toBeInTheDocument()
-    expect(screen.getByText(/drafts requisitions for the parts that are due/i)).toBeInTheDocument()
-    expect(screen.getByText(/at or below their reorder points/i)).toBeInTheDocument()
-    for (const part of PARTS) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
+    await user.click(low)
+    expect(low).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('radio', { name: /^low \(/i })).toHaveAttribute('aria-checked', 'true')
+    for (const part of HEALTHY) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
+  })
+
+  it('sends «Reorder low stock» to Parts Auto-Reorder, where reorder rules draft requisitions', async () => {
+    renderWithProviders(<Inventory api={null} />)
+    await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
+
+    expect(screen.getByRole('link', { name: /reorder low stock/i })).toHaveAttribute('href', '/parts-auto-reorder')
+  })
+
+  it('offers Reorder only on a part that is low, and sends it to the parts network', async () => {
+    renderWithProviders(<Inventory api={null} />)
+    await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
+
+    const lowRow = screen.getByText(LOW_STOCK[0]!.name).closest('tr') as HTMLElement
+    expect(within(lowRow).getByRole('link', { name: /reorder/i })).toHaveAttribute(
+      'href',
+      '/parts-network/send-request',
+    )
+    const healthyRow = screen.getByText(HEALTHY[0]!.name).closest('tr') as HTMLElement
+    expect(within(healthyRow).queryByRole('link', { name: /reorder/i })).not.toBeInTheDocument()
   })
 
   it('names the panel the active tab controls, so it is reachable and announced', async () => {
@@ -132,8 +162,8 @@ describe('Inventory tabs each show their own content', () => {
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
     expect(screen.getByRole('tabpanel', { name: /overview/i })).toBeInTheDocument()
-    await openTab(user, /alerts/i)
-    expect(screen.getByRole('tabpanel', { name: /alerts/i })).toBeInTheDocument()
+    await openTab(user, /pricing/i)
+    expect(screen.getByRole('tabpanel', { name: /pricing/i })).toBeInTheDocument()
   })
 
   it('keeps the search visible on every tab it still filters', async () => {
@@ -787,15 +817,13 @@ describe('Arabic', () => {
     await waitFor(() => expect(screen.getByText(arabic(PARTS[0]!.name))).toBeInTheDocument())
 
     expect(screen.getByRole('tab', { name: AR['Overview'] })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: AR['Alerts'] })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: arabic('Pricing') })).toBeInTheDocument()
     // The heading translates through the same merged lookup the app uses
-    // ({ ...AR, ...AR_OVERRIDES }); this key's Arabic now lives in the overrides
+    // ({ ...AR, ...AR_OVERRIDES }); this key's Arabic lives in the overrides
     // supplement, so read it there rather than the generated dictionary alone.
-    const arHeading =
-      AR_OVERRIDES['Inventory & Parts Management'] ??
-      AR['Inventory & Parts Management'] ??
-      'Inventory & Parts Management'
-    expect(screen.getByText(arHeading)).toBeInTheDocument()
+    // It is the board's own title, «المخزون وقطع الغيار».
+    const arHeading = AR_OVERRIDES['Inventory & Parts'] ?? AR['Inventory & Parts'] ?? 'Inventory & Parts'
+    expect(screen.getByRole('heading', { level: 1, name: arHeading })).toBeInTheDocument()
   })
 
   it('keeps quantities and SKUs pinned LTR so the digits are not reordered', async () => {
@@ -821,18 +849,19 @@ describe('at 390px, the designed mobile layout', () => {
     expect(within(card as HTMLElement).getByText(PARTS[0]!.sku)).toBeInTheDocument()
   })
 
-  it('carries the shortfall onto the alert cards', async () => {
+  it('carries available against the reorder point onto the cards, with the bar', async () => {
     setViewportWidth(390)
     const user = userEvent.setup()
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    await openTab(user, /alerts/i)
+    await user.click(screen.getByRole('radio', { name: /^low \(/i }))
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     const low = LOW_STOCK[0]!
-    expect(screen.getByText(low.name)).toBeInTheDocument()
-    expect(screen.getByText(String(low.reorder - low.stock))).toBeInTheDocument()
+    const card = screen.getByText(low.name).closest('[role="button"]') as HTMLElement
+    expect(within(card).getByText(`${low.stock} / ${low.reorder}`)).toBeInTheDocument()
+    expect(within(card).getByRole('img', { name: new RegExp(`^${low.stock} available`) })).toBeInTheDocument()
   })
 
   it('opens the movement form as a full-screen sheet a thumb can reach', async () => {

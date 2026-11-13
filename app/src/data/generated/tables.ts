@@ -47,35 +47,35 @@ export const INVOICES = [
   {
     "id": "INV-2026-0142",
     "cust": "Ahmed Al-Rashid",
-    "amount": "SAR 1,840",
+    "amount": "1,840 SAR",
     "due": "Jul 28, 2026",
     "status": "unpaid"
   },
   {
     "id": "INV-2026-0141",
     "cust": "Fatima Al-Zahrani",
-    "amount": "SAR 4,250",
+    "amount": "4,250 SAR",
     "due": "Jul 15, 2026",
     "status": "overdue"
   },
   {
     "id": "INV-2026-0140",
     "cust": "Omar Al-Ghamdi",
-    "amount": "SAR 620",
+    "amount": "620 SAR",
     "due": "Jul 10, 2026",
     "status": "paid"
   },
   {
     "id": "INV-2026-0139",
     "cust": "Mohammed Hassan",
-    "amount": "SAR 2,975",
+    "amount": "2,975 SAR",
     "due": "Jul 30, 2026",
     "status": "unpaid"
   },
   {
     "id": "INV-2026-0138",
     "cust": "Sara Al-Mutairi",
-    "amount": "SAR 385",
+    "amount": "385 SAR",
     "due": "Jul 5, 2026",
     "status": "paid"
   }
@@ -244,21 +244,21 @@ export const ESTIMATES = [
     "id": "EST-0231",
     "cust": "Ahmed Al-Rashid",
     "veh": "Toyota Camry 2022",
-    "amount": "SAR 1,250",
+    "amount": "1,250 SAR",
     "status": "draft"
   },
   {
     "id": "EST-0230",
     "cust": "Mohammed Hassan",
     "veh": "Lexus ES 350 2020",
-    "amount": "SAR 3,600",
+    "amount": "3,600 SAR",
     "status": "sent"
   },
   {
     "id": "EST-0229",
     "cust": "Sara Al-Mutairi",
     "veh": "Ford Explorer 2022",
-    "amount": "SAR 480",
+    "amount": "480 SAR",
     "status": "approved"
   }
 ]
@@ -268,28 +268,28 @@ export const CUSTOMERS = [
     "name": "Ahmed Al-Rashid",
     "phone": "+966 55 210 4471",
     "vehicles": 2,
-    "spent": "SAR 12,840",
+    "spent": "12,840 SAR",
     "last": "2 weeks ago"
   },
   {
     "name": "Fatima Al-Zahrani",
     "phone": "+966 50 887 2201",
     "vehicles": 1,
-    "spent": "SAR 6,120",
+    "spent": "6,120 SAR",
     "last": "In Service"
   },
   {
     "name": "Omar Al-Ghamdi",
     "phone": "+966 54 331 9087",
     "vehicles": 3,
-    "spent": "SAR 24,300",
+    "spent": "24,300 SAR",
     "last": "1 month ago"
   },
   {
     "name": "Mohammed Hassan",
     "phone": "+966 56 220 5510",
     "vehicles": 1,
-    "spent": "SAR 8,975",
+    "spent": "8,975 SAR",
     "last": "In Service"
   }
 ]
@@ -321,28 +321,28 @@ export const PARTS = [
     "sku": "OF-TY-118",
     "stock": 142,
     "reorder": 40,
-    "price": "SAR 45"
+    "price": "45 SAR"
   },
   {
     "name": "Brake Pads (Front)",
     "sku": "BP-FR-220",
     "stock": 18,
     "reorder": 25,
-    "price": "SAR 310"
+    "price": "310 SAR"
   },
   {
     "name": "Air Filter (Universal)",
     "sku": "AF-UN-002",
     "stock": 96,
     "reorder": 30,
-    "price": "SAR 95"
+    "price": "95 SAR"
   },
   {
     "name": "Spark Plug Set",
     "sku": "SP-SET-04",
     "stock": 12,
     "reorder": 20,
-    "price": "SAR 140"
+    "price": "140 SAR"
   }
 ]
 
@@ -377,7 +377,7 @@ export const LEADS = [
   {
     "name": "Tariq Al-Dosari",
     "company": "AutoFleet Solutions",
-    "value": "SAR 45,000",
+    "value": "45,000 SAR",
     "source": "Website",
     "stage": "new",
     "date": "Jul 20, 2026",
@@ -386,7 +386,7 @@ export const LEADS = [
   {
     "name": "Huda Al-Rashid",
     "company": "Riyadh Motors Group",
-    "value": "SAR 120,000",
+    "value": "120,000 SAR",
     "source": "Referral",
     "stage": "qualified",
     "date": "Jul 18, 2026",
@@ -395,7 +395,7 @@ export const LEADS = [
   {
     "name": "Mansour Al-Fahad",
     "company": "Gulf Transport Co.",
-    "value": "SAR 78,000",
+    "value": "78,000 SAR",
     "source": "Cold Call",
     "stage": "proposal",
     "date": "Jul 15, 2026",
@@ -404,7 +404,7 @@ export const LEADS = [
   {
     "name": "Reem Al-Sultan",
     "company": "Al-Mamlaka Logistics",
-    "value": "SAR 250,000",
+    "value": "250,000 SAR",
     "source": "Trade Show",
     "stage": "negotiation",
     "date": "Jul 12, 2026",
@@ -413,7 +413,7 @@ export const LEADS = [
   {
     "name": "Abdulaziz Al-Otaibi",
     "company": "Saudi Express Delivery",
-    "value": "SAR 95,000",
+    "value": "95,000 SAR",
     "source": "Website",
     "stage": "qualified",
     "date": "Jul 19, 2026",
@@ -422,7 +422,7 @@ export const LEADS = [
   {
     "name": "Layla Al-Harbi",
     "company": "Najd Fleet Services",
-    "value": "SAR 180,000",
+    "value": "180,000 SAR",
     "source": "Partner",
     "stage": "won",
     "date": "Jul 10, 2026",
@@ -431,7 +431,7 @@ export const LEADS = [
   {
     "name": "Fahad Al-Qahtani",
     "company": "Eastern Province Cars",
-    "value": "SAR 62,000",
+    "value": "62,000 SAR",
     "source": "LinkedIn",
     "stage": "new",
     "date": "Jul 21, 2026",
@@ -440,7 +440,7 @@ export const LEADS = [
   {
     "name": "Noura Al-Saud",
     "company": "Royal Auto Services",
-    "value": "SAR 340,000",
+    "value": "340,000 SAR",
     "source": "Referral",
     "stage": "lost",
     "date": "Jul 8, 2026",
@@ -452,7 +452,7 @@ export const OPPORTUNITIES = [
   {
     "name": "Fleet Maintenance Contract",
     "company": "AutoFleet Solutions",
-    "value": "SAR 450,000",
+    "value": "450,000 SAR",
     "stage": "Proposal",
     "prob": "60%",
     "close": "Aug 15, 2026",
@@ -461,7 +461,7 @@ export const OPPORTUNITIES = [
   {
     "name": "Annual Service Agreement",
     "company": "Riyadh Motors Group",
-    "value": "SAR 1,200,000",
+    "value": "1,200,000 SAR",
     "stage": "Negotiation",
     "prob": "75%",
     "close": "Sep 1, 2026",
@@ -470,7 +470,7 @@ export const OPPORTUNITIES = [
   {
     "name": "Workshop Equipment Upgrade",
     "company": "Gulf Transport Co.",
-    "value": "SAR 280,000",
+    "value": "280,000 SAR",
     "stage": "Qualified",
     "prob": "40%",
     "close": "Oct 10, 2026",
@@ -479,7 +479,7 @@ export const OPPORTUNITIES = [
   {
     "name": "Multi-Branch Rollout",
     "company": "Al-Mamlaka Logistics",
-    "value": "SAR 2,500,000",
+    "value": "2,500,000 SAR",
     "stage": "Discovery",
     "prob": "25%",
     "close": "Dec 1, 2026",
@@ -488,7 +488,7 @@ export const OPPORTUNITIES = [
   {
     "name": "Premium Service Package",
     "company": "Saudi Express Delivery",
-    "value": "SAR 95,000",
+    "value": "95,000 SAR",
     "stage": "Won",
     "prob": "100%",
     "close": "Jul 5, 2026",
@@ -507,8 +507,8 @@ export const CAMPAIGNS = [
     "opens": 1840,
     "clicks": 612,
     "conversions": 89,
-    "budget": "SAR 5,000",
-    "spent": "SAR 3,200"
+    "budget": "5,000 SAR",
+    "spent": "3,200 SAR"
   },
   {
     "name": "Ramadan Discount",
@@ -520,8 +520,8 @@ export const CAMPAIGNS = [
     "opens": 4800,
     "clicks": 0,
     "conversions": 342,
-    "budget": "SAR 8,000",
-    "spent": "SAR 7,800"
+    "budget": "8,000 SAR",
+    "spent": "7,800 SAR"
   },
   {
     "name": "New Customer Welcome",
@@ -533,8 +533,8 @@ export const CAMPAIGNS = [
     "opens": 780,
     "clicks": 245,
     "conversions": 56,
-    "budget": "SAR 2,000",
-    "spent": "SAR 1,100"
+    "budget": "2,000 SAR",
+    "spent": "1,100 SAR"
   },
   {
     "name": "Fleet Owner Outreach",
@@ -546,8 +546,8 @@ export const CAMPAIGNS = [
     "opens": 0,
     "clicks": 0,
     "conversions": 0,
-    "budget": "SAR 3,500",
-    "spent": "SAR 0"
+    "budget": "3,500 SAR",
+    "spent": "0 SAR"
   },
   {
     "name": "Service Reminder",
@@ -559,8 +559,8 @@ export const CAMPAIGNS = [
     "opens": 2900,
     "clicks": 0,
     "conversions": 187,
-    "budget": "SAR 4,000",
-    "spent": "SAR 2,800"
+    "budget": "4,000 SAR",
+    "spent": "2,800 SAR"
   }
 ]
 
@@ -568,7 +568,7 @@ export const SEGMENTS = [
   {
     "name": "High-Value Customers",
     "count": 124,
-    "rules": "Total Spent > SAR 10,000",
+    "rules": "Total Spent > 10,000 SAR",
     "lastUpdated": "Jul 20, 2026"
   },
   {
@@ -639,70 +639,70 @@ export const ACCOUNTS_COA = [
     "code": "1000",
     "name": "Cash & Bank",
     "type": "Assets",
-    "balance": "SAR 842,500",
+    "balance": "842,500 SAR",
     "children": 3
   },
   {
     "code": "1100",
     "name": "Accounts Receivable",
     "type": "Assets",
-    "balance": "SAR 156,200",
+    "balance": "156,200 SAR",
     "children": 2
   },
   {
     "code": "1200",
     "name": "Inventory",
     "type": "Assets",
-    "balance": "SAR 234,800",
+    "balance": "234,800 SAR",
     "children": 4
   },
   {
     "code": "1300",
     "name": "Fixed Assets",
     "type": "Assets",
-    "balance": "SAR 1,450,000",
+    "balance": "1,450,000 SAR",
     "children": 5
   },
   {
     "code": "2000",
     "name": "Accounts Payable",
     "type": "Liabilities",
-    "balance": "SAR 98,400",
+    "balance": "98,400 SAR",
     "children": 2
   },
   {
     "code": "2100",
     "name": "VAT Payable",
     "type": "Liabilities",
-    "balance": "SAR 42,150",
+    "balance": "42,150 SAR",
     "children": 1
   },
   {
     "code": "3000",
     "name": "Owner's Equity",
     "type": "Equity",
-    "balance": "SAR 2,542,950",
+    "balance": "2,542,950 SAR",
     "children": 2
   },
   {
     "code": "4000",
     "name": "Service Revenue",
     "type": "Revenue",
-    "balance": "SAR 1,284,500",
+    "balance": "1,284,500 SAR",
     "children": 6
   },
   {
     "code": "5000",
     "name": "Cost of Services",
     "type": "Expense",
-    "balance": "SAR 645,200",
+    "balance": "645,200 SAR",
     "children": 8
   },
   {
     "code": "6000",
     "name": "Operating Expenses",
     "type": "Expense",
-    "balance": "SAR 312,400",
+    "balance": "312,400 SAR",
     "children": 10
   }
 ]
@@ -713,8 +713,8 @@ export const JOURNAL_ENTRIES = [
     "date": "Jul 21, 2026",
     "ref": "INV-2026-0142",
     "narration": "Service revenue - Toyota Camry repair",
-    "debit": "SAR 1,840",
-    "credit": "SAR 1,840",
+    "debit": "1,840 SAR",
+    "credit": "1,840 SAR",
     "status": "posted"
   },
   {
@@ -722,8 +722,8 @@ export const JOURNAL_ENTRIES = [
     "date": "Jul 20, 2026",
     "ref": "EXP-0045",
     "narration": "Office supplies purchase",
-    "debit": "SAR 450",
-    "credit": "SAR 450",
+    "debit": "450 SAR",
+    "credit": "450 SAR",
     "status": "posted"
   },
   {
@@ -731,8 +731,8 @@ export const JOURNAL_ENTRIES = [
     "date": "Jul 19, 2026",
     "ref": "PAY-0034",
     "narration": "Salary payment - July 2026",
-    "debit": "SAR 45,000",
-    "credit": "SAR 45,000",
+    "debit": "45,000 SAR",
+    "credit": "45,000 SAR",
     "status": "posted"
   },
   {
@@ -740,8 +740,8 @@ export const JOURNAL_ENTRIES = [
     "date": "Jul 18, 2026",
     "ref": "PO-0012",
     "narration": "Parts inventory purchase",
-    "debit": "SAR 12,800",
-    "credit": "SAR 12,800",
+    "debit": "12,800 SAR",
+    "credit": "12,800 SAR",
     "status": "unposted"
   }
 ]
@@ -752,7 +752,7 @@ export const EXPENSES_DATA = [
     "date": "Jul 20, 2026",
     "category": "Office Supplies",
     "vendor": "Jarir Bookstore",
-    "amount": "SAR 450",
+    "amount": "450 SAR",
     "status": "approved"
   },
   {
@@ -760,7 +760,7 @@ export const EXPENSES_DATA = [
     "date": "Jul 18, 2026",
     "category": "Equipment",
     "vendor": "AutoParts KSA",
-    "amount": "SAR 8,200",
+    "amount": "8,200 SAR",
     "status": "pending"
   },
   {
@@ -768,7 +768,7 @@ export const EXPENSES_DATA = [
     "date": "Jul 15, 2026",
     "category": "Utilities",
     "vendor": "SEC",
-    "amount": "SAR 3,400",
+    "amount": "3,400 SAR",
     "status": "approved"
   },
   {
@@ -776,7 +776,7 @@ export const EXPENSES_DATA = [
     "date": "Jul 12, 2026",
     "category": "Rent",
     "vendor": "Al-Rajhi Real Estate",
-    "amount": "SAR 25,000",
+    "amount": "25,000 SAR",
     "status": "approved"
   },
   {
@@ -784,7 +784,7 @@ export const EXPENSES_DATA = [
     "date": "Jul 10, 2026",
     "category": "Marketing",
     "vendor": "Digital Agency Co.",
-    "amount": "SAR 6,500",
+    "amount": "6,500 SAR",
     "status": "rejected"
   }
 ]
@@ -796,7 +796,7 @@ export const RECEIPTS = [
     "customer": "Ahmed Al-Rashid",
     "invoice": "INV-2026-0142",
     "method": "Mada",
-    "amount": "SAR 1,840",
+    "amount": "1,840 SAR",
     "status": "cleared"
   },
   {
@@ -805,7 +805,7 @@ export const RECEIPTS = [
     "customer": "Layla Al-Sulaiman",
     "invoice": "INV-2026-0139",
     "method": "Cash",
-    "amount": "SAR 640",
+    "amount": "640 SAR",
     "status": "cleared"
   },
   {
@@ -814,7 +814,7 @@ export const RECEIPTS = [
     "customer": "Gulf Transport Co.",
     "invoice": "INV-2026-0131",
     "method": "Bank Transfer",
-    "amount": "SAR 18,400",
+    "amount": "18,400 SAR",
     "status": "pending"
   },
   {
@@ -823,7 +823,7 @@ export const RECEIPTS = [
     "customer": "Mohammed Hassan",
     "invoice": "INV-2026-0128",
     "method": "Visa",
-    "amount": "SAR 2,310",
+    "amount": "2,310 SAR",
     "status": "cleared"
   },
   {
@@ -832,7 +832,7 @@ export const RECEIPTS = [
     "customer": "Najd Fleet Services",
     "invoice": "INV-2026-0124",
     "method": "Bank Transfer",
-    "amount": "SAR 42,900",
+    "amount": "42,900 SAR",
     "status": "cleared"
   }
 ]

@@ -87,7 +87,8 @@ describe('PurchaseAgentDelivery and Tracking', () => {
     truncated: false,
     networkIncluded: true,
     networkOrders: [
-      { _id: 'n1', code: 'NOR-0001', memberName: 'Al Jazira Auto Parts', partName: 'Spark Plug Set', qty: 20, status: 'shipped', trackingRef: 'AJ-SHP-40218', expectedAt: '2026-07-30', shippedAt: '2026-07-27T06:00:00.000Z', receivedAt: null, createdAt: '2026-07-26T09:15:00.000Z', overdue: true },
+      { _id: 'n1', code: 'NOR-0001', memberName: 'Al Jazira Auto Parts', partName: 'Spark Plug Set', qty: 20, lineCount: 1, status: 'shipped', trackingRef: 'AJ-SHP-40218', expectedAt: '2026-07-30', shippedAt: '2026-07-27T06:00:00.000Z', receivedAt: null, createdAt: '2026-07-26T09:15:00.000Z', overdue: true },
+      { _id: 'n2', code: 'NOR-0002', memberName: 'Al Jazira Auto Parts', partName: 'Rear brake pads', qty: 7, lineCount: 3, status: 'placed', trackingRef: null, expectedAt: null, shippedAt: null, receivedAt: null, createdAt: '2026-07-28T09:15:00.000Z', overdue: false },
     ],
   }
 
@@ -99,6 +100,9 @@ describe('PurchaseAgentDelivery and Tracking', () => {
     expect(await screen.findByText('PO-0001')).toBeInTheDocument()
     expect(screen.getByText('40 / 100')).toBeInTheDocument()
     expect(screen.getByText('AJ-SHP-40218')).toBeInTheDocument()
+    /* A network order of three lines names line 1's part and says there are more. */
+    expect(screen.getByText('Rear brake pads +2 more')).toBeInTheDocument()
+    expect(screen.getByText('Spark Plug Set')).toBeInTheDocument()
     /* The tile is the server's count (4), not the one overdue row held. */
     expect(screen.getByText('4')).toBeInTheDocument()
     expect(screen.getByText(/Purchase orders record no carrier or tracking number/)).toBeInTheDocument()
@@ -146,7 +150,7 @@ describe('PurchaseAgentPriceCompare', () => {
     expect(await screen.findByText('Brake Pads (Front)')).toBeInTheDocument()
     expect(screen.getByText('NQT-0001')).toBeInTheDocument()
     expect(screen.getByText('Lowest')).toBeInTheDocument()
-    expect(screen.getByText('SAR 6.00')).toBeInTheDocument()
+    expect(screen.getByText('6.00 SAR')).toBeInTheDocument()
     /* Tiles are the server totals, not a count of the one request shown. */
     expect(screen.getByText('31')).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/saved|savings of/i)
@@ -182,7 +186,7 @@ describe('PurchaseAgentReports', () => {
     renderWithProviders(<PurchaseAgentReports />, { role: 'procurement' })
 
     expect(await screen.findByText('2026-08')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 11,500.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('11,500.00 SAR').length).toBeGreaterThan(0)
     /* 12,960 minutes is 9.0 days — one division, at the boundary. */
     expect(screen.getAllByText('9.0').length).toBeGreaterThan(0)
     expect(screen.getByText(/No savings figure is shown/)).toBeInTheDocument()
@@ -268,6 +272,6 @@ describe('PartsMarketplace', () => {
 
     expect(await screen.findByText('No pending offers')).toBeInTheDocument()
     expect(screen.getByText(/Nothing here is a listing someone typed in/)).toBeInTheDocument()
-    expect(container.textContent).not.toMatch(/SAR \d/)
+    expect(container.textContent).not.toMatch(/\d SAR/)
   })
 })

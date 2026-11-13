@@ -43,7 +43,7 @@ function note(overrides: Partial<CreditNoteListRow>): CreditNoteListRow {
     reasonCode: 'cancellation',
     reason: 'Supply cancelled',
     totalHalalas: 115_000,
-    amount: 'SAR 1,150',
+    amount: '1,150 SAR',
     taxHalalas: 15_000,
     refundableHalalas: 115_000,
     refundedHalalas: 0,
@@ -106,8 +106,8 @@ describe('RefundManagement — live build', () => {
     expect(screen.getByText('INV-2031-0042')).toBeInTheDocument()
     expect(screen.getByText('Drafts awaiting issue')).toBeInTheDocument()
     expect(screen.getByText('31')).toBeInTheDocument()
-    expect(screen.getByText('SAR 43,210.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR 8,765.00')).toBeInTheDocument()
+    expect(screen.getByText('43,210.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('8,765.00 SAR')).toBeInTheDocument()
     expect(list).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 25 }))
   })
 
@@ -153,7 +153,7 @@ describe('RefundManagement — live build', () => {
 
     const button = await screen.findByRole('button', { name: 'Refund CN-2031-0001' })
     expect(button).toBeDisabled()
-    expect(screen.getAllByText(/Above your approval ceiling of SAR 25,000\.00/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Above your approval ceiling of 25,000\.00 SAR/).length).toBeGreaterThan(0)
   })
 
   it('issues a draft through the API', async () => {

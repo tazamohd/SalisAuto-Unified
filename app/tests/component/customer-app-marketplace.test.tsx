@@ -54,10 +54,10 @@ describe('CustomerAppMarketplace', () => {
     const { container } = await mount()
     expect(await screen.findByText('Oil Change')).toBeInTheDocument()
     expect(screen.getByText(/Priced by the workshop/)).toBeInTheDocument()
-    expect(screen.getByText('SAR 450.00')).toBeInTheDocument()
+    expect(screen.getByText('450.00 SAR')).toBeInTheDocument()
     expect(screen.getAllByText(/Out of stock/).length).toBeGreaterThan(0)
     /* A service is never shown as free, and nothing offers a checkout. */
-    expect(container.textContent).not.toContain('SAR 0.00')
+    expect(container.textContent).not.toMatch(/(?<![\d,.])0\.00 SAR/)
     for (const gone of ['Checkout', 'Add to Cart', 'Buy Now', 'Pay']) {
       expect(screen.queryByRole('button', { name: gone })).not.toBeInTheDocument()
     }

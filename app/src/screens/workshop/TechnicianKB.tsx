@@ -4,7 +4,9 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Badge } from '@/components/ui/Badge'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -52,12 +54,13 @@ export function TechnicianKB() {
 
   const stats = useMemo(
     () => [
-      { n: String(rows.length), label: t('Procedures'), icon: 'BookOpen' },
-      { n: String(rows.filter((p) => p.tsb).length), label: t('Service bulletins'), icon: 'AlertTriangle' },
-      { n: String(new Set(rows.map((p) => p.cat).filter(Boolean)).size), label: t('Systems'), icon: 'Layers' },
+      { n: String(rows.length), label: t('Procedures'), en: 'Procedures', icon: 'BookOpen' },
+      { n: String(rows.filter((p) => p.tsb).length), label: t('Service bulletins'), en: 'Service bulletins', icon: 'AlertTriangle' },
+      { n: String(new Set(rows.map((p) => p.cat).filter(Boolean)).size), label: t('Systems'), en: 'Systems', icon: 'Layers' },
       {
         n: rows.reduce((sum, p) => sum + (p.views ?? 0), 0).toLocaleString('en-US'),
         label: t('Total views'),
+        en: 'Total views',
         icon: 'Eye',
       },
     ],
@@ -65,15 +68,13 @@ export function TechnicianKB() {
   )
 
   return (
-    <div className="flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div>
-        <h1 className="font-display text-2xl font-black text-heading">
-          {t('Technician Knowledge Base')}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          {t('Procedures, torque specs and service bulletins')}
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Technician Knowledge Base"
+        titleEn="Technician Knowledge Base"
+        breadcrumb={[{ label: 'Service Templates', to: '/service-templates' }, { label: 'Repair guides' }]}
+        subtitle="Procedures, torque specs and service bulletins"
+      />
 
       <label className="block">
         <span className="sr-only">{t('Search by procedure, code, or vehicle...')}</span>
@@ -92,17 +93,9 @@ export function TechnicianKB() {
         ))}
       </ChipGroup>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {stats.map((s) => (
-          <Card key={s.label} className="flex items-center gap-3 rounded-xl p-3.5">
-            <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2.5 text-salis-blue">
-              <Icon name={s.icon} size={16} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-display text-lg font-black leading-tight text-heading">{s.n}</p>
-              <p className="truncate text-[11px] text-muted">{s.label}</p>
-            </div>
-          </Card>
+          <KpiCard key={s.label} label={s.label} labelEn={s.en} value={s.n} icon={s.icon} />
         ))}
       </div>
 
@@ -124,6 +117,7 @@ export function TechnicianKB() {
             description={t('Try a shorter term, a different category, or search by vehicle.')}
             action={
               <Button
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   setQuery('')
@@ -142,48 +136,42 @@ export function TechnicianKB() {
               key={p._id ?? p.id}
               type="button"
               onClick={() => setOpen(p)}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-start transition-all hover:-translate-y-0.5 hover:border-salis-blue hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue motion-reduce:hover:translate-y-0"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 text-start transition-colors duration-200 hover:border-salis-blue focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue motion-reduce:transition-none"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-tint-blue text-salis-blue">
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-blue-tint text-blue-ink">
                   <Icon name={CATEGORY_ICON[p.cat] ?? 'Wrench'} size={17} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[10px] font-bold text-muted" dir="ltr">
+                    <span className="font-mono text-xs font-semibold text-muted" dir="ltr">
                       {p.id}
                     </span>
                     {p.tsb ? (
-                      <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
-                        TSB
-                      </Badge>
+                      <StatusChip tone="attention">TSB</StatusChip>
                     ) : null}
                   </div>
-                  <p className="text-[13px] font-bold leading-snug text-heading">
+                  <p className="m-0 text-sm font-semibold leading-5 text-heading">
                     {rtl ? p.ar || p.title : p.title}
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-muted">{t(p.make)}</p>
+                  <p className="m-0 mt-0.5 truncate text-xs text-muted">{t(p.make)}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">
-                  {t(p.cat)}
-                </Badge>
-                <span className="inline-flex items-center gap-1 rounded-full bg-inset px-2 py-0.5 font-action text-[10px] font-semibold text-body">
-                  <Icon name="Clock" size={10} />
-                  {p.mins} {t('min')}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-inset px-2 py-0.5 font-action text-[10px] font-semibold text-body">
-                  <Icon name="ListOrdered" size={10} />
-                  {p.steps} {t('steps')}
-                </span>
+                <StatusChip tone="neutral">{t(p.cat)}</StatusChip>
+                <StatusChip tone="neutral" icon={<Icon name="Clock" size={12} />}>
+                  <span dir="ltr" className="font-mono">{p.mins}</span> {t('min')}
+                </StatusChip>
+                <StatusChip tone="neutral" icon={<Icon name="ListOrdered" size={12} />}>
+                  <span dir="ltr" className="font-mono">{p.steps}</span> {t('steps')}
+                </StatusChip>
               </div>
               <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
-                  <Icon name="Eye" size={11} />
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted" dir="ltr">
+                  <Icon name="Eye" size={12} />
                   {(p.views ?? 0).toLocaleString('en-US')}
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-action text-[11px] font-semibold text-salis-blue">
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-link">
                   {t('Open')}
                   <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={12} />
                 </span>
@@ -204,21 +192,13 @@ export function TechnicianKB() {
         {open ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-1.5">
-              <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">
-                {t(open.cat)}
-              </Badge>
-              {open.tsb ? (
-                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
-                  TSB
-                </Badge>
-              ) : null}
-              <span className="text-[12px] text-muted">{t(open.make)}</span>
+              <StatusChip tone="neutral">{t(open.cat)}</StatusChip>
+              {open.tsb ? <StatusChip tone="attention">TSB</StatusChip> : null}
+              <span className="text-xs text-muted">{t(open.make)}</span>
             </div>
-            <div className="rounded-lg border-s-2 border-salis-blue bg-salis-blue/[.05] p-3">
-              <p className="font-action text-[10px] font-bold uppercase tracking-wide text-salis-blue">
-                {t('Torque specification')}
-              </p>
-              <p className="mt-1 font-mono text-[12px] leading-relaxed text-body">
+            <div className="rounded-lg border border-blue-tint-border bg-blue-tint p-3">
+              <p className="m-0 text-[13px] font-semibold text-blue-ink">{t('Torque specification')}</p>
+              <p className="m-0 mt-1 font-mono text-sm font-semibold leading-6 text-heading" dir="ltr">
                 {rtl ? open.ar_torque || open.torque : open.torque}
               </p>
             </div>
@@ -228,17 +208,17 @@ export function TechnicianKB() {
                 { label: t('Steps'), value: String(open.steps), icon: 'ListOrdered' },
                 { label: t('Views'), value: (open.views ?? 0).toLocaleString('en-US'), icon: 'Eye' },
               ].map((cell) => (
-                <div key={cell.label} className="rounded-lg bg-inset p-3 text-center">
-                  <Icon name={cell.icon} size={15} className="mx-auto text-salis-blue" />
-                  <p className="mt-1 text-sm font-bold text-heading">{cell.value}</p>
-                  <p className="text-[10px] text-muted">{cell.label}</p>
+                <div key={cell.label} className="rounded-lg bg-chip p-3 text-center">
+                  <Icon name={cell.icon} size={16} className="mx-auto text-blue-ink" />
+                  <p className="m-0 mt-1 font-mono text-sm font-semibold text-heading" dir="ltr">{cell.value}</p>
+                  <p className="m-0 text-xs text-muted">{cell.label}</p>
                 </div>
               ))}
             </div>
             {/* The seed carries the step count and torque spec, but not the
                 per-step body — that is a document store the KB does not expose
                 yet, so it is named honestly rather than faked. */}
-            <p className="rounded-lg bg-inset p-3 text-[12px] leading-relaxed text-muted">
+            <p className="m-0 rounded-lg bg-chip p-3 text-[13px] leading-relaxed text-muted">
               {t('The full step-by-step body loads from the document store, which is not connected yet.')}
             </p>
           </div>

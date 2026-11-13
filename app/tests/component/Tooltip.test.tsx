@@ -99,7 +99,7 @@ describe('Tooltip', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
       renderWithProviders(
-        <Tooltip content={<span data-testid="rich">SAR 1,250</span>}>
+        <Tooltip content={<span data-testid="rich">1,250 SAR</span>}>
           <button type="button">Amount</button>
         </Tooltip>,
       )
@@ -107,7 +107,7 @@ describe('Tooltip', () => {
       const wrapper = screen.getByText('Amount').closest('span.relative')!
       fireEvent.mouseEnter(wrapper)
       act(() => { vi.advanceTimersByTime(200) })
-      expect(screen.getByTestId('rich')).toHaveTextContent('SAR 1,250')
+      expect(screen.getByTestId('rich')).toHaveTextContent('1,250 SAR')
     } finally {
       vi.useRealTimers()
     }

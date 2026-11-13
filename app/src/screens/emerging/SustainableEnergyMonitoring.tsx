@@ -16,12 +16,12 @@ const MOCK_SOURCES = [
 ] as const
 
 const MOCK_MONTHLY = [
-  { month: 'Mar 2026', solarGen: '18,200 kWh', gridUsage: '12,400 kWh', savings: 'SAR 8,500', co2Reduced: '8.2 tons' },
-  { month: 'Apr 2026', solarGen: '21,600 kWh', gridUsage: '10,800 kWh', savings: 'SAR 10,200', co2Reduced: '9.8 tons' },
-  { month: 'May 2026', solarGen: '24,100 kWh', gridUsage: '9,200 kWh', savings: 'SAR 11,800', co2Reduced: '10.5 tons' },
-  { month: 'Jun 2026', solarGen: '26,800 kWh', gridUsage: '8,500 kWh', savings: 'SAR 13,400', co2Reduced: '12.1 tons' },
-  { month: 'Jul 2026', solarGen: '27,500 kWh', gridUsage: '8,100 kWh', savings: 'SAR 14,200', co2Reduced: '12.8 tons' },
-  { month: 'Aug 2026', solarGen: '25,300 kWh', gridUsage: '9,800 kWh', savings: 'SAR 12,600', co2Reduced: '11.4 tons' },
+  { month: 'Mar 2026', solarGen: '18,200 kWh', gridUsage: '12,400 kWh', savings: '8,500 SAR', co2Reduced: '8.2 tons' },
+  { month: 'Apr 2026', solarGen: '21,600 kWh', gridUsage: '10,800 kWh', savings: '10,200 SAR', co2Reduced: '9.8 tons' },
+  { month: 'May 2026', solarGen: '24,100 kWh', gridUsage: '9,200 kWh', savings: '11,800 SAR', co2Reduced: '10.5 tons' },
+  { month: 'Jun 2026', solarGen: '26,800 kWh', gridUsage: '8,500 kWh', savings: '13,400 SAR', co2Reduced: '12.1 tons' },
+  { month: 'Jul 2026', solarGen: '27,500 kWh', gridUsage: '8,100 kWh', savings: '14,200 SAR', co2Reduced: '12.8 tons' },
+  { month: 'Aug 2026', solarGen: '25,300 kWh', gridUsage: '9,800 kWh', savings: '12,600 SAR', co2Reduced: '11.4 tons' },
 ] as const
 
 const STATUS_COLORS: Record<string, readonly [string, string]> = {
@@ -41,7 +41,7 @@ export function SustainableEnergyMonitoring() {
     { label: t('Solar Output'), value: '157 kW', icon: 'Zap', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Grid Saved'), value: '62%', icon: 'TrendingUp', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('CO2 Reduced'), value: `85 ${t('tons')}`, icon: 'Wind', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-    { label: t('Cost Savings'), value: 'SAR 70K', icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Cost Savings'), value: '70K SAR', icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 
   const sourceColumns: Column<SourceRow>[] = [

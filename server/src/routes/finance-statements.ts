@@ -39,7 +39,7 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { ACCOUNT } from '../accounting/posting'
+import { readRoleAccounts } from '../accounting/accounts'
 import type { Database } from '../db/client'
 import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
@@ -376,7 +376,9 @@ export function registerFinanceStatementRoutes(
 
   /* ------------------------------------ GET /accounting/reports/cash-flow
    * A direct-method cash-flow statement. The cash accounts are the ones the
-   * posting rules post cash to (`ACCOUNT.cash` in `accounting/posting.ts`).
+   * posting rules move money through: the `cash`, `bank` and `madaClearing`
+   * roles of the organization's default accounts (finance F1-03, Odoo's
+   * liquidity accounts). An organization with none mapped reports no flow.
    * For every posted entry in the period that touches a cash account, each of
    * its *other* lines is a counter-movement: a credit to a counter account is
    * cash in, a debit is cash out. Because every entry balances, the counter
@@ -398,12 +400,17 @@ export function registerFinanceStatementRoutes(
     return withTenant(deps.db, principal, async (tx) => {
       const period = await resolvePeriod(tx, principal, request)
       const withCarried = includesCarried(principal)
-      const cashCodes: string[] = [ACCOUNT.cash]
+      const roleAccounts = await readRoleAccounts(tx, principal.orgId)
+      const cashCodes: string[] = [
+        ...new Set([roleAccounts.cash, roleAccounts.bank, roleAccounts.madaClearing].flatMap((a) => (a ? [a.code] : []))),
+      ]
       const p = periodPredicates(period)
-      const cashList = sql.join(
-        cashCodes.map((c) => sql`${c}`),
-        sql`, `,
-      )
+      const cashList = cashCodes.length
+        ? sql.join(
+            cashCodes.map((c) => sql`${c}`),
+            sql`, `,
+          )
+        : sql`null`
 
       const counter = await rows<{
         code: string

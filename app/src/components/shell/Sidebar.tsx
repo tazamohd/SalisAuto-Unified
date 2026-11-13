@@ -1,165 +1,332 @@
-import { useState } from 'react'
-import { NavLink } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
-import { Avatar } from '@/components/ui/Avatar'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
+import { activeDemoAccount } from '@/data/demo-accounts'
+import {
+  APPROVALS_ROUTE,
+  APPROVALS_SCREEN,
+  designNavFor,
+  designNavItemFor,
+  designNavMatches,
+  type DesignNavGroup,
+  type DesignNavGroupKey,
+  type DesignNavItem,
+} from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { BrandWordmark } from './BrandLogo'
+import { useApprovalsWaiting } from './Topbar'
 
-/** Role-filtered, grouped, collapsible sidebar.
- *
- *  The sidebar is the reversed-logo ground: navy in both themes, not a surface
- *  that follows the page. That is why its colours are the `on-navy` /
- *  `navy-raised` / `navy-line` roles rather than `card` and `border` — those
- *  invert with the theme and this does not.
- *
- *  Every item carries both readings of its label, Arabic over English, because
- *  a workshop floor runs in both and the two-line item is how the design keeps
- *  a service advisor and an expat technician on the same menu. `tPair` returns
- *  one reading when there is only one, so an English session gets single-line
- *  items without a branch here.
- *
- *  Groups a role can't see are gone, not disabled — the user chose "hide it
- *  entirely" during design review. Every group starts expanded. The design's
- *  group headings are static text; the collapse control is kept because it is
- *  existing behaviour, drawn as small as a 12px chevron inside the heading. */
-export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { t, tPair, rtl } = usePreferences()
-  const { nav, userName, roleLabel, signOut } = useSession()
-  const [collapsed, setCollapsed] = useState<readonly string[]>([])
+/** The design nav, filtered to what this session may open. */
+export function useDesignNav(): DesignNavGroup[] {
+  const { canScreen, featureOff } = useSession()
+  return useMemo(() => designNavFor(canScreen, featureOff), [canScreen, featureOff])
+}
 
-  const toggleGroup = (label: string) =>
-    setCollapsed((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]
-    )
+/** Focus ring on navy: 3px blue-bright, 2px offset (MASTER §7). */
+const FOCUS_ON_NAVY =
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
+
+/** Secondary text on navy. `muted` is tuned for white and raised surfaces and
+ *  drops under 4.5:1 on navy, so the sidebar's sub-lines are white at 70%. */
+const SUB_ON_NAVY = 'text-white/70'
+
+/** Navy sidebar (Sidebar Redesign, option B; MASTER §5).
+ *
+ *  Wordmark, branch, a menu search, then ten groups of 44px one-line links;
+ *  each group heading collapses its links, and Settings starts collapsed. The
+ *  search filters by a link's names and by the names of the pages folded into
+ *  it as tabs, and opens every group while it has text. Links a role cannot
+ *  open are absent rather than disabled — the design-review decision `navFor`
+ *  already encoded, applied here through `designNavFor`. Navy in both themes. */
+export function Sidebar({
+  onNavigate,
+  inDrawer = false,
+}: {
+  onNavigate?: () => void
+  /** In the mobile drawer the header bar has no theme control, so the
+   *  footer row carries it. */
+  inDrawer?: boolean
+}) {
+  const { t } = usePreferences()
+  const groups = useDesignNav()
+  const { pathname } = useLocation()
+  const [query, setQuery] = useState('')
+  const [toggled, setToggled] = useState<Partial<Record<DesignNavGroupKey, boolean>>>({})
+
+  /* The link that owns the open page — its own route or one of its tabs —
+   * stays lit, and a collapsed-by-default group opens when it holds it; once
+   * the user toggles a group, their choice stands. */
+  const activeKey = designNavItemFor(pathname, groups)?.key
+  const searching = query.trim() !== ''
+  const shown = groups
+    .map((group) => ({ group, items: group.items.filter((item) => designNavMatches(item, query)) }))
+    .filter(({ items }) => items.length > 0)
 
   return (
     <aside
       data-shell-nav="sidebar"
-      className="flex h-full w-sidebar flex-shrink-0 flex-col gap-6 border-e border-navy-line bg-sidebar px-4 py-6 text-on-navy"
+      className="flex h-full w-sidebar flex-shrink-0 flex-col bg-sidebar font-ui text-white"
     >
-      <NavLink
-        to="/dashboard"
-        onClick={onNavigate}
-        className="flex flex-col gap-0.5 px-2 text-on-navy no-underline hover:no-underline"
-      >
-        {/* The wordmark is type, not artwork: it has to sit inside a 264px
-            column at 22px and stay crisp on a navy ground in both themes. */}
-        <span dir="ltr" className="font-display text-[22px] font-bold tracking-[0.04em]">
-          SALIS <span className="text-salis-bright">AUTO</span>
-        </span>
-        <span className="font-arabic text-[13px] text-on-navy-muted">سلس أوتو</span>
-      </NavLink>
-
-      <nav aria-label={t('Main navigation')} className="flex flex-1 flex-col gap-6 overflow-y-auto">
-        {nav.map((group) => {
-          const open = !collapsed.includes(group.label)
-          const heading = tPair(group.label)
-          return (
-            <div key={group.label} className="flex flex-col gap-1">
-              <button
-                type="button"
-                onClick={() => toggleGroup(group.label)}
-                aria-expanded={open}
-                className={cn(
-                  'flex w-full cursor-pointer items-center gap-2 border-none bg-transparent',
-                  'px-3 pb-1.5 text-start text-caption font-semibold text-on-navy-muted',
-                  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
-                )}
-              >
-                <span>
-                  {heading.primary}
-                  {heading.secondary ? ` · ${heading.secondary}` : null}
-                </span>
-                <span className="flex-1" />
-                <Icon
-                  name={open ? 'ChevronDown' : rtl ? 'ChevronLeft' : 'ChevronRight'}
-                  size={12}
-                />
-              </button>
-              {open
-                ? group.items.map((item) => {
-                    const label = tPair(item.label)
-                    return (
-                      <NavLink
-                        key={item.label}
-                        to={item.route ?? '#'}
-                        onClick={onNavigate}
-                        className={({ isActive }) =>
-                          cn(
-                            'flex min-h-12 items-center gap-3 rounded px-3 py-1.5 no-underline',
-                            'transition-colors duration-200 hover:no-underline',
-                            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright',
-                            isActive
-                              ? 'bg-salis-blue text-white'
-                              : 'bg-transparent text-on-navy-dim hover:bg-navy-raised hover:text-white'
-                          )
-                        }
-                      >
-                        <Icon name={group.icon} size={20} className="flex-shrink-0" />
-                        <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                          <span className="truncate text-label">{label.primary}</span>
-                          {label.secondary ? (
-                            <span className="truncate text-[11px] opacity-80">
-                              {label.secondary}
-                            </span>
-                          ) : null}
-                        </span>
-                      </NavLink>
-                    )
-                  })
-                : null}
-            </div>
-          )
-        })}
-      </nav>
-
-      <div className="flex flex-col gap-2 border-t border-navy-line pt-3">
-        <div className="flex items-center gap-3 px-1 py-2">
-          <Avatar name={userName} size={40} className="bg-salis-blue bg-none" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-label">{userName}</span>
-            <span className="truncate text-caption text-on-navy-muted">{roleLabel}</span>
-          </span>
+      <nav aria-label={t('Main navigation')} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
+        <Wordmark onNavigate={onNavigate} />
+        <BranchSwitcher onNavigate={onNavigate} />
+        <MenuSearch value={query} onChange={setQuery} />
+        {inDrawer ? <DrawerApprovalsLink active={pathname === APPROVALS_ROUTE} onNavigate={onNavigate} /> : null}
+        <div className="flex flex-col gap-1.5">
+          {shown.map(({ group, items }) => {
+            const holdsActive = items.some((item) => item.key === activeKey)
+            const stored = toggled[group.key]
+            const open = searching || (stored === undefined ? holdsActive || !group.collapsed : !stored)
+            const listId = `nav-group-${group.key}`
+            return (
+              <div key={group.key} className="flex flex-col gap-0.5">
+                {group.en ? (
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={listId}
+                    onClick={() => setToggled((prev) => ({ ...prev, [group.key]: open }))}
+                    className={cn(
+                      'flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-start text-xs font-semibold',
+                      SUB_ON_NAVY,
+                      'transition-colors duration-200 hover:bg-sidebar-hover hover:text-white motion-reduce:transition-none',
+                      FOCUS_ON_NAVY
+                    )}
+                  >
+                    <Bilingual
+                      inline
+                      en={group.en}
+                      ar={group.ar}
+                      className="min-w-0 flex-1 text-xs font-semibold"
+                      subClassName="font-semibold text-white/70"
+                    />
+                    <span dir="ltr" className="font-mono text-[11px]">{group.items.length}</span>
+                    <Icon
+                      name="ChevronDown"
+                      size={16}
+                      className={cn(
+                        'flex-shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+                        !open && 'ltr:-rotate-90 rtl:rotate-90'
+                      )}
+                    />
+                  </button>
+                ) : null}
+                {open ? (
+                  <div id={listId} className="flex flex-col gap-0.5">
+                    {items.map((item) => (
+                      <SidebarLink key={item.key} item={item} active={item.key === activeKey} onNavigate={onNavigate} />
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )
+          })}
+          {shown.length === 0 ? (
+            <p role="status" className={cn('m-0 px-2 py-3 text-[13px]', SUB_ON_NAVY)}>
+              {t('No menu items match')}
+            </p>
+          ) : null}
         </div>
-        <LanguageToggle />
-        {/* Logout routes through the confirmation screen — the prototypes
-            linked straight to Login and orphaned LogoutConfirmation. */}
-        <NavLink
-          to="/logout-confirmation"
-          onClick={onNavigate}
-          className={cn(
-            'flex min-h-12 items-center gap-3 rounded px-3 py-1.5 text-label text-on-navy-dim no-underline',
-            'transition-colors duration-200 hover:bg-navy-raised hover:text-white hover:no-underline',
-            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
-          )}
-        >
-          <Icon name="LogOut" size={20} className="flex-shrink-0" />
-          <span>{t('Logout')}</span>
-        </NavLink>
-        <button type="button" onClick={signOut} className="hidden" aria-hidden />
-      </div>
+      </nav>
+      <SidebarFooter onNavigate={onNavigate} withThemeToggle={inDrawer} />
     </aside>
   )
 }
 
-function LanguageToggle() {
-  const { rtl, toggleLanguage } = usePreferences()
+/** Approvals left the sidebar for the desktop header bar. Below 860px that
+ *  bar is replaced by the mobile app bar, which has no room for it, so the
+ *  drawer carries the inbox for the roles that may open it. */
+function DrawerApprovalsLink({ active, onNavigate }: { active: boolean; onNavigate?: () => void }) {
+  const { t } = usePreferences()
+  const { canScreen } = useSession()
+  const waiting = useApprovalsWaiting()
+  if (!canScreen(APPROVALS_SCREEN)) return null
   return (
-    <button
-      type="button"
-      onClick={toggleLanguage}
+    <Link
+      to={APPROVALS_ROUTE}
+      onClick={onNavigate}
+      aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex min-h-12 cursor-pointer items-center gap-3 rounded border-none bg-transparent px-3 py-1.5',
-        'text-label text-on-navy-dim transition-colors duration-200',
-        'hover:bg-navy-raised hover:text-white',
-        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
+        'flex min-h-11 flex-shrink-0 items-center gap-3 rounded-md px-3 text-sm no-underline',
+        'transition-colors duration-200 motion-reduce:transition-none',
+        FOCUS_ON_NAVY,
+        active ? 'bg-salis-blue font-semibold text-white' : 'text-white/85 hover:bg-sidebar-hover hover:text-white'
       )}
     >
-      <Icon name="Globe" size={20} className="flex-shrink-0" />
-      {/* The toggle names the language you would switch TO, in that language —
-          the one label in the app that must not be translated. */}
-      <span>{rtl ? 'English' : 'عربي'}</span>
-    </button>
+      <Icon name="Inbox" size={20} className="flex-shrink-0" />
+      <span className="min-w-0 flex-1 truncate">{t('Approval Inbox')}</span>
+      {waiting > 0 ? <CountBadge useCount={() => waiting} /> : null}
+    </Link>
   )
+}
+
+/** Filters the links below it as you type. Not the global search: that is
+ *  the header's palette (⌘K), which searches records, not the menu. */
+function MenuSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = usePreferences()
+  return (
+    <label className="flex h-11 flex-shrink-0 items-center gap-2 rounded-md bg-white/5 px-3 text-white/70 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-bright">
+      <Icon name="Search" size={18} className="flex-shrink-0" />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={t('Search the menu')}
+        placeholder={t('Search the menu')}
+        className="min-w-0 flex-1 border-none bg-transparent text-sm text-white outline-none placeholder:text-white/70"
+      />
+    </label>
+  )
+}
+
+function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <NavLink
+      to="/dashboard"
+      onClick={onNavigate}
+      className={cn('flex rounded-md px-2 text-white no-underline', FOCUS_ON_NAVY)}
+    >
+      <BrandWordmark arabic />
+    </NavLink>
+  )
+}
+
+/** The branch the session works in.
+ *
+ *  The session carries a `branchId` but no branch name, and there is no
+ *  branch switch on the API yet, so this cannot pretend to switch. It names
+ *  the organisation where the demo account recorded one, and opens the
+ *  Branches screen for a role that may see it; for any other role it is a
+ *  label, not a control that goes nowhere. */
+function BranchSwitcher({ onNavigate }: { onNavigate?: () => void }) {
+  const { canScreen, live } = useSession()
+  const organisation = live ? undefined : activeDemoAccount()?.organizationName?.trim() || undefined
+  const body = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
+        {organisation ? (
+          <>
+            <span className="truncate text-sm font-semibold">{organisation}</span>
+            <Bilingual inline en="Branches" ar="الفروع" className="truncate text-xs" subClassName={SUB_ON_NAVY} />
+          </>
+        ) : (
+          <Bilingual en="Branches" ar="الفروع" subClassName={SUB_ON_NAVY} />
+        )}
+      </span>
+      <Icon name="ChevronDown" size={16} />
+    </>
+  )
+  const frame = 'flex min-h-[52px] items-center gap-3 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-start text-white'
+  if (!canScreen('Branches')) return <div className={frame}>{body}</div>
+  return (
+    <NavLink
+      to="/branches"
+      onClick={onNavigate}
+      className={cn(frame, 'no-underline transition-colors duration-200 hover:bg-sidebar-hover motion-reduce:transition-none', FOCUS_ON_NAVY)}
+    >
+      {body}
+    </NavLink>
+  )
+}
+
+/** One 44px link: icon and the name in the reading language. The other
+ *  language's name is the link's tooltip, with the pages folded into it.
+ *  A plain `Link`: the link is current on any of its tabs' routes too, which
+ *  `NavLink`'s own path match does not know. */
+function SidebarLink({ item, active, onNavigate }: { item: DesignNavItem; active: boolean; onNavigate?: () => void }) {
+  const { rtl } = usePreferences()
+  const other = rtl ? item.en : item.ar
+  const tabs = (item.tabs ?? []).map((tab) => (rtl ? tab.ar : tab.en))
+  return (
+    <Link
+      to={item.route}
+      onClick={onNavigate}
+      aria-current={active ? 'page' : undefined}
+      title={tabs.length > 1 ? `${other} · ${tabs.join(rtl ? '، ' : ', ')}` : other}
+      className={cn(
+        'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm no-underline',
+        'transition-colors duration-200 motion-reduce:transition-none',
+        FOCUS_ON_NAVY,
+        active ? 'bg-salis-blue font-semibold text-white' : 'text-white/85 hover:bg-sidebar-hover hover:text-white'
+      )}
+    >
+      <Icon name={item.icon} size={20} className="flex-shrink-0" />
+      <span lang={rtl ? 'ar' : 'en'} className="min-w-0 flex-1 truncate">
+        {rtl ? item.ar : item.en}
+      </span>
+      {item.count ? <CountBadge useCount={item.count} /> : null}
+    </Link>
+  )
+}
+
+/** Rendered as its own component so `useCount` is a hook with a stable call
+ *  site, whatever the role filter did to the list around it. */
+function CountBadge({ useCount }: { useCount: () => number | undefined }) {
+  const count = useCount()
+  if (!count) return null
+  return (
+    <span
+      dir="ltr"
+      className="inline-flex h-[22px] min-w-6 flex-shrink-0 items-center justify-center rounded-full bg-salis-orange px-1.5 font-mono text-xs font-semibold text-on-orange"
+    >
+      {count}
+    </span>
+  )
+}
+
+function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: () => void; withThemeToggle: boolean }) {
+  const { t, rtl, toggleLanguage, theme, toggleTheme } = usePreferences()
+  const { userName, roleMeta } = useSession()
+  const row = cn(
+    'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-2 text-[13px] font-semibold text-white/85 no-underline',
+    'transition-colors duration-200 hover:bg-sidebar-hover hover:text-white motion-reduce:transition-none',
+    FOCUS_ON_NAVY
+  )
+  return (
+    <div className="flex flex-col gap-2 border-t border-white/15 p-3">
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={toggleLanguage} lang={rtl ? 'en' : 'ar'} className={cn(row, 'cursor-pointer border-none bg-transparent')}>
+          <Icon name="Globe" size={16} />
+          <span>{rtl ? 'English' : 'عربي'}</span>
+        </button>
+        {withThemeToggle ? (
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={t('Toggle theme')}
+            className={cn(row, 'flex-none cursor-pointer border-none bg-transparent px-3')}
+          >
+            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
+          </button>
+        ) : null}
+        {/* Logout routes through the confirmation screen — the prototypes
+            linked straight to Login and orphaned LogoutConfirmation. */}
+        <NavLink to="/logout-confirmation" onClick={onNavigate} className={row}>
+          <Icon name="LogOut" size={16} />
+          <span>{t('Logout')}</span>
+        </NavLink>
+      </div>
+      <div className="flex items-center gap-3 px-1 py-1">
+        <span
+          aria-hidden
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-sm font-semibold text-white"
+        >
+          {initials(userName)}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-semibold">{userName}</span>
+          <Bilingual inline en={roleMeta.label} ar={roleMeta.ar} className="truncate text-xs text-white/70" subClassName="text-white/70" />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** First letters of the first two words: «خالد العمري» → «خع». */
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?'
 }

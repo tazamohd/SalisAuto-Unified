@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { StatusChip, TONE_CLASSES, statusTone } from '@/components/ui/StatusChip'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCard, MobileCardHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { OpsNote } from './ops-notes'
 import { durationOf, minuteOf, type Appointment } from './schedule'
@@ -24,7 +27,9 @@ interface BaySlot {
   vehicle: string | null
   customer: string | null
   timeLabel: string | null
-  status: 'occupied'
+  /** The booking's own status — `confirmed` or `awaiting` — which tones the
+   *  cell. An unconfirmed booking is the attention tone. */
+  bookingStatus: string
 }
 
 function hourKey(minute: number): string {
@@ -103,7 +108,7 @@ export function WorkshopCalendar() {
           vehicle: appt.veh || null,
           customer: appt.cust || null,
           timeLabel: appt.time || null,
-          status: 'occupied',
+          bookingStatus: appt.status,
         })
       }
     }
@@ -118,7 +123,7 @@ export function WorkshopCalendar() {
   if (isError) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="CalendarDays" title={t('Workshop Calendar')} subtitle={t('Workshop')} />
+        <PageHeader title="Workshop Calendar" titleEn="Workshop Calendar" subtitle={t('Workshop')} />
         <ErrorState
           description={firstError?.message}
           onRetry={() => {
@@ -138,47 +143,41 @@ export function WorkshopCalendar() {
   const showSchedule = maySeeAppointments && hasGrid
 
   const kpis = [
-    { label: t('Active Jobs'), value: String(activeJobs), icon: 'Wrench', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    {
-      label: t('Occupied Slots'),
-      value: hasGrid ? String(occupiedSlots) : '—',
-      icon: 'Clock',
-      bg: 'var(--tint-orange)',
-      fg: 'var(--salis-orange)',
-    },
-    {
-      label: t('Available Slots'),
-      value: hasGrid ? String(availableSlots) : '—',
-      icon: 'CheckCircle',
-      bg: 'var(--tint-bright)',
-      fg: 'var(--salis-blue-bright)',
-    },
-    { label: t('Bays'), value: String(bayLabels.length), icon: 'LayoutGrid', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
+    { label: 'Active Jobs', value: String(activeJobs), icon: 'Wrench' },
+    { label: 'Occupied Slots', value: hasGrid ? String(occupiedSlots) : '—', icon: 'Clock' },
+    { label: 'Available Slots', value: hasGrid ? String(availableSlots) : '—', icon: 'CheckCircle' },
+    { label: 'Bays', value: String(bayLabels.length), icon: 'LayoutGrid' },
   ]
 
   const filteredSlots = selectedBay
     ? [...slots.values()].filter((slot) => slot.bay === selectedBay)
     : [...slots.values()]
 
+  /* A row per bay and a column per hour (the design's bay rows): what each
+   * bay is doing across the day reads along its row. */
   const bayColumns: Column<string>[] = showSchedule
     ? [
-        { header: 'Time', cell: (h) => h, code: true },
-        ...bayLabels.map((bay) => ({
-          header: bay,
-          cell: (hour: string) => {
+        { header: 'Bay', cell: (bay) => <span className="font-semibold text-heading">{t(bay)}</span> },
+        ...hourLabels.map((hour) => ({
+          header: hour,
+          cell: (bay: string) => {
             const slot = slots.get(`${bay}|${hour}`)
             if (slot) {
+              const tone = statusTone(slot.bookingStatus)
               return (
-                <div className="rounded-lg bg-salis-blue/[.06] p-2">
-                  <p className="text-xs font-semibold text-heading">{slot.vehicle}</p>
-                  <p className="text-[10px] text-muted">
+                <div className={cn('min-w-[120px] rounded-md border-0 border-s-[3px] border-solid px-2 py-1', TONE_CLASSES[tone], tone === 'attention' ? 'border-orange-ink' : 'border-salis-blue')}>
+                  <p className="m-0 flex items-center gap-1 text-xs font-semibold">
+                    {tone === 'attention' ? <Icon name="AlertTriangle" size={12} aria-hidden /> : null}
+                    {slot.vehicle}
+                  </p>
+                  <p className="m-0 text-xs">
                     {slot.customer}
-                    {slot.timeLabel ? ` · ${slot.timeLabel}` : ''}
+                    {slot.timeLabel ? <> · <span dir="ltr" className="font-mono">{slot.timeLabel}</span></> : null}
                   </p>
                 </div>
               )
             }
-            return <span className="text-xs text-faint">—</span>
+            return <span className="text-xs text-muted">—</span>
           },
         })),
       ]
@@ -205,14 +204,10 @@ export function WorkshopCalendar() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="CalendarDays" title={t('Workshop Calendar')} subtitle={t('Workshop')} />
+        <PageHeader title="Workshop Calendar" titleEn="Workshop Calendar" subtitle={t('Workshop')} />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <MobileCard key={k.label}>
-              <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-              <p className="mt-1.5 text-[11px] text-muted">{k.label}</p>
-              <p className="font-mono text-sm font-bold text-heading">{k.value}</p>
-            </MobileCard>
+            <KpiCard key={k.label} label={t(k.label)} labelEn={k.label} value={k.value} icon={k.icon} />
           ))}
         </div>
         {showSchedule ? (
@@ -235,16 +230,23 @@ export function WorkshopCalendar() {
                 <MobileCardHeader
                   leading={
                     <div className="flex items-center gap-2">
-                      <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="Wrench" size={14} /></span>
+                      <span className="flex rounded-lg bg-blue-tint p-1.5 text-blue-ink" aria-hidden><Icon name="Wrench" size={14} /></span>
                       <div>
-                        <p className="text-[13px] font-semibold text-heading">{slot.vehicle}</p>
-                        <p className="text-xs text-muted">
+                        <p className="m-0 text-[13px] font-semibold text-heading">{slot.vehicle}</p>
+                        <p className="m-0 text-xs text-muted">
                           {t(slot.bay)} · {slot.hour}
                           {slot.timeLabel ? ` · ${slot.timeLabel}` : ''}
                           {slot.customer ? ` · ${slot.customer}` : ''}
                         </p>
                       </div>
                     </div>
+                  }
+                  trailing={
+                    slot.bookingStatus === 'awaiting' ? (
+                      <StatusChip tone="attention" icon={<Icon name="AlertTriangle" size={12} />}>
+                        {t('Unconfirmed')}
+                      </StatusChip>
+                    ) : undefined
                   }
                 />
               </MobileCard>
@@ -259,17 +261,11 @@ export function WorkshopCalendar() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="CalendarDays" title={t('Workshop Calendar')} subtitle={t('Workshop')} />
+      <PageHeader title="Workshop Calendar" titleEn="Workshop Calendar" subtitle={t('Workshop')} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
-          <Card key={k.label} className="rounded-xl p-4 shadow-sm">
-            <div className="flex items-center gap-2">
-              <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={16} /></span>
-              <span className="text-xs font-medium text-muted">{k.label}</span>
-            </div>
-            <p className="mt-2 font-display text-xl font-black text-heading">{k.value}</p>
-          </Card>
+          <KpiCard key={k.label} label={t(k.label)} labelEn={k.label} value={k.value} icon={k.icon} />
         ))}
       </div>
 
@@ -277,8 +273,9 @@ export function WorkshopCalendar() {
         <DataTable
           caption={t('Bay schedule')}
           columns={bayColumns}
-          rows={[...hourLabels]}
-          rowKey={(h) => h}
+          rows={[...bayLabels]}
+          rowKey={(bay) => bay}
+          minWidth={640}
         />
       ) : (
         <Card className="p-4">{gapBody}</Card>

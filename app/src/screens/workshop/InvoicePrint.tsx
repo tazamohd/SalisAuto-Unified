@@ -4,6 +4,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { Loading, EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { formatDualDate } from '@/lib/format'
+import { InvoiceQr } from '@/screens/finance/InvoiceQr'
 import { useCollection, useEntity, type RowOf, MAX_PAGE_SIZE } from '@/data/useCollection'
 import {
   invoiceMoney,
@@ -62,13 +64,22 @@ export function InvoicePrint() {
   }
 
   const money = invoiceMoney(invoice)
+  /* Both calendars on the tax document (MASTER §9); stored Gregorian. */
+  const issued = invoice.issuedAt ? formatDualDate(invoice.issuedAt) : null
 
   return (
     <PrintLayout
       documentTitle={t('Tax Invoice')}
       documentNumber={invoice.id}
       sellerVatNumber={(invoice as { sellerVatNumber?: string | null }).sellerVatNumber ?? null}
-      date={invoice.issuedAt ? String(invoice.issuedAt).slice(0, 10) : invoice.due}
+      date={issued ? issued.gregorian : invoice.due}
+      headerExtra={
+        issued ? (
+          <span lang="ar" className="text-xs text-body">
+            {issued.hijri}
+          </span>
+        ) : undefined
+      }
       customerInfo={
         <>
           <InfoRow label={t('Name')} value={invoice.cust} />
@@ -88,18 +99,25 @@ export function InvoicePrint() {
       }
       qrCode={
         <div className="flex items-start gap-3">
-          <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded border border-dashed border-border-strong bg-inset">
-            <Icon name="QrCode" size={28} className="text-muted" />
-          </div>
+          {invoice.qrCode ? (
+            <InvoiceQr payload={invoice.qrCode} size={96} />
+          ) : (
+            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded border border-dashed border-border-strong bg-inset">
+              <Icon name="QrCode" size={28} className="text-muted" />
+            </div>
+          )}
           <div className="min-w-0">
             <p className="text-xs font-semibold text-heading">
               {t('ZATCA E-Invoice QR Code')}
             </p>
-            <p className="mt-0.5 text-[10px] text-muted">
+            <p className="mt-0.5 text-xs text-muted">
               {t('Scan the QR to verify this invoice with the tax authority.')}
             </p>
+            {invoice.qrCode ? null : (
+              <p className="mt-1 text-xs text-muted">{t('The QR payload is assigned when the invoice is issued.')}</p>
+            )}
             {invoice.qrCode && (
-              <p className="mt-1 truncate font-mono text-[9px] text-muted" dir="ltr">
+              <p className="mt-1 truncate font-mono text-xs text-muted" dir="ltr">
                 {invoice.qrCode}
               </p>
             )}
@@ -158,7 +176,7 @@ export function InvoicePrint() {
                     <td className="px-3 py-2.5 text-heading">
                       {rtl && line.ar ? line.ar : line.desc}
                       {line.kind === 'labour' && (
-                        <span className="ms-1.5 text-[10px] text-muted">({t('Labour')})</span>
+                        <span className="ms-1.5 text-xs text-muted">({t('Labour')})</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
@@ -192,7 +210,7 @@ export function InvoicePrint() {
               {money.discountHalalas > 0 && (
                 <TotalRow label={t('Discount')} amount={-fromHalalas(money.discountHalalas)} />
               )}
-              <TotalRow label={`${t('VAT')} (15%)`} amount={fromHalalas(money.taxHalalas)} />
+              <TotalRow label={t('VAT 15%')} amount={fromHalalas(money.taxHalalas)} />
             </>
           )}
           <div className="flex justify-between border-t-2 border-salis-navy pt-2 text-base font-bold text-salis-navy">
@@ -270,7 +288,7 @@ function Th({
 }) {
   return (
     <th
-      className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted ${
+      className={`px-3 py-2 text-xs font-semibold text-muted ${
         align === 'end' ? 'text-end' : 'text-start'
       } ${className}`}
     >

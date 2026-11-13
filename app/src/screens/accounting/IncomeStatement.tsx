@@ -168,7 +168,7 @@ export function IncomeStatement() {
         <div className="grid grid-cols-2 gap-3">
           {stats.map((stat) => (
             <Card key={stat.label} className="rounded-lg p-3">
-              <p className="text-[11px] font-medium text-muted">{t(stat.label)}</p>
+              <p className="text-xs font-medium text-muted">{t(stat.label)}</p>
               <p className="mt-1 font-display text-lg font-black text-heading">{stat.value}</p>
             </Card>
           ))}
@@ -195,7 +195,7 @@ export function IncomeStatement() {
           </div>
         ))}
         <Card className="rounded-lg p-4">
-          <p className="text-[11px] font-medium text-muted">{t('Net Income')}</p>
+          <p className="text-xs font-medium text-muted">{t('Net Income')}</p>
           <p className="mt-1 font-display text-2xl font-black text-salis-blue" dir="ltr">
             {formatSar(fromHalalas(pnl.netHalalas))}
           </p>

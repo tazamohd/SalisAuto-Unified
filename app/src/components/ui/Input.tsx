@@ -2,8 +2,42 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Icon } from './Icon'
 
-/** Text input matching the design's field treatment: inset fill that turns
- *  card-coloured on focus, with a 3px brand ring.
+export type FieldSize = 'sm' | 'md' | 'lg'
+
+/** Control heights: 44 px by default, 48 px for `lg` (mobile and the
+ *  workshop floor, MASTER §5 "Forms"). `sm` is the compact toolbar control,
+ *  kept for filter bars that sit beside 36 px buttons. */
+export const FIELD_HEIGHTS: Record<FieldSize, string> = {
+  sm: 'h-9 text-[13px]',
+  md: 'h-11 text-sm',
+  lg: 'h-12 text-sm',
+}
+
+/** The surface every text-like control shares, so an invalid select and an
+ *  invalid input cannot drift apart.
+ *
+ *  - invalid    2 px Action Orange border (never red — the palette has none)
+ *  - autoFilled blue-tint fill with a 1 px brand border: the value came from
+ *               a lookup (a VIN decode, a returning customer), not the user
+ *  - focus      3 px blue outline, 2 px offset (MASTER §7); no glow shadows
+ *
+ *  Width is the caller's: a form field fills its column, a toolbar select
+ *  sizes to its options. Only colours transition, and reduced motion turns that off too. */
+export function fieldSurface({ invalid, autoFilled }: { invalid?: boolean; autoFilled?: boolean }): string {
+  return cn(
+    'rounded font-action text-heading outline-none',
+    'transition-colors duration-200 ease-salis motion-reduce:transition-none',
+    'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+    'disabled:cursor-not-allowed disabled:opacity-60',
+    invalid
+      ? 'border-2 border-salis-orange bg-card'
+      : autoFilled
+        ? 'border border-salis-blue bg-blue-tint'
+        : 'border border-border bg-inset focus:border-salis-blue focus:bg-card'
+  )
+}
+
+/** Text input matching the design's field treatment.
  *
  *  `icon` renders a leading glyph and reserves room for it — positioned with
  *  `inset-inline-start` so it flips under RTL without a second rule. A string
@@ -13,31 +47,23 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   icon?: ReactNode
   /** Trailing control, e.g. a password visibility toggle. */
   trailing?: ReactNode
-  /** Marks the field invalid: a 2px orange rule, as drawn. The extra pixel is
-   *  the point — it is what makes a rejected field findable at a glance
-   *  without a second colour, in a palette that has no red. */
+  /** Marks the field invalid: `aria-invalid` and the orange border. */
   invalid?: boolean
-  /** The checked-and-good state the States artboard draws on the VIN field: a
-   *  1px blue rule. Blue is success here; green does not exist. Ignored while
-   *  `invalid`, so a field can never claim both. */
-  valid?: boolean
-  inputSize?: 'sm' | 'md' | 'lg'
+  /** The value was filled in for the user (blue tint). */
+  autoFilled?: boolean
+  size?: FieldSize
+  /** Older name for `size`; `size` wins when both are given. */
+  inputSize?: FieldSize
 }
 
-const SIZES = {
-  sm: 'h-9 text-[13px]',
-  md: 'h-11 text-sm',
-  lg: 'h-12 text-sm',
-} as const
-
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { icon, trailing, invalid, valid, inputSize = 'lg', className, ...props },
+  { icon, trailing, invalid, autoFilled, size, inputSize, className, ...props },
   ref
 ) {
   return (
     <span className="relative flex items-center">
       {icon ? (
-        <span className="pointer-events-none absolute z-[1] flex text-muted start-3">
+        <span className="pointer-events-none absolute start-3 z-[1] flex text-muted">
           {typeof icon === 'string' ? <Icon name={icon} size={16} /> : icon}
         </span>
       ) : null}
@@ -45,23 +71,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         ref={ref}
         aria-invalid={invalid || undefined}
         className={cn(
-          'w-full rounded border bg-inset px-3.5 font-action text-heading outline-none',
-          'transition-all duration-200 ease-salis',
-          'focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]',
-          'disabled:cursor-not-allowed disabled:opacity-60',
-          invalid
-            ? 'border-2 border-salis-orange'
-            : valid
-              ? 'border-salis-blue'
-              : 'border-border',
+          fieldSurface({ invalid, autoFilled }),
+          'w-full px-3.5',
           icon && 'ps-10',
           trailing && 'pe-11',
-          SIZES[inputSize],
+          FIELD_HEIGHTS[size ?? inputSize ?? 'md'],
           className
         )}
         {...props}
       />
-      {trailing ? <span className="absolute flex end-3">{trailing}</span> : null}
+      {trailing ? <span className="absolute end-3 flex">{trailing}</span> : null}
     </span>
   )
 })

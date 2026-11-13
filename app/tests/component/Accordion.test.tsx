@@ -17,7 +17,7 @@ function BasicAccordion({ multiple, defaultOpen }: { multiple?: boolean; default
         Last service: 2024-01-15
       </AccordionItem>
       <AccordionItem id="billing" title="Billing">
-        Outstanding: SAR 1,250
+        Outstanding: 1,250 SAR
       </AccordionItem>
     </Accordion>
   )

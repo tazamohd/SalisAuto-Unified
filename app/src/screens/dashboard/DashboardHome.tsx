@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
-import { dateLocale } from '@/lib/format'
 import { useNavigate } from 'react-router'
-import { FeatureHeader, StatRow } from '@/components/shell/FeatureScreen'
-import { Card } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { DatePill } from '@/components/ui/DatePill'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { StatusBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { SectionTitle } from '@/components/dashboard/DashboardCards'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { formatSar, parseSar } from '@/components/ui/Money'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -23,13 +24,6 @@ export function DashboardHome() {
   const { data: appointments = [], isLoading: aL } = useCollection('appointments')
   const { data: customers = [], isLoading: cL } = useCollection('customers')
 
-  const today = new Intl.DateTimeFormat(dateLocale(rtl ? 'ar' : 'en'), {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date())
-
   const revenue = useMemo(
     () => jobs.reduce((sum, j) => sum + parseSar((j as unknown as Record<string, string>).total ?? '0'), 0),
     [jobs]
@@ -43,67 +37,65 @@ export function DashboardHome() {
   const upcomingAppointments = useMemo(() => appointments.slice(0, 5), [appointments])
 
   const jobColumns: Column<(typeof recentJobs)[number]>[] = [
-    { header: 'Job', cell: (job) => job.id, code: true },
+    { header: 'Job', kind: 'id', cell: (job) => job.id, to: (job) => `/job-detail?id=${job.id}` },
     { header: 'Customer', cell: (job) => <span className="font-medium text-heading">{job.cust}</span> },
     { header: 'Vehicle', cell: (job) => job.veh },
-    { header: 'Status', cell: (job) => <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} /> },
+    { header: 'Status', cell: (job) => <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip> },
   ]
 
   const apptColumns: Column<(typeof upcomingAppointments)[number]>[] = [
     { header: 'Customer', cell: (appt) => <span className="font-medium text-heading">{appt.cust}</span> },
     { header: 'Time', cell: (appt) => appt.time, code: true },
-    { header: 'Vehicle', cell: (appt) => appt.veh, code: true },
+    { header: 'Vehicle', cell: (appt) => appt.veh },
   ]
 
   if (jL || aL || cL) return <Loading label={t('Loading dashboard...')} />
   if (jE) return <ErrorState description={jErr?.message} onRetry={() => void jR()} />
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="LayoutDashboard"
-        title={t('Dashboard')}
-        subtitle={t('Welcome back')}
-        actions={
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Dashboard"
+        titleEn="Dashboard"
+        subtitle="Welcome back"
+        primaryAction={
           isLive && can('jobcards', 'c') ? (
-            <div className="flex flex-wrap gap-2.5">
-              <Button size="md" onClick={() => navigate('/job-cards')}>
-                <Icon name="Plus" size={16} />
-                {t('New Job')}
-              </Button>
-              <Button size="md" variant="outline" onClick={() => navigate('/customers')}>
-                <Icon name="UserPlus" size={16} />
+            <Button onClick={() => navigate('/job-cards')}>
+              <Icon name="Plus" size={18} />
+              {t('New Job')}
+            </Button>
+          ) : undefined
+        }
+        secondaryActions={
+          isLive && can('jobcards', 'c') ? (
+            <>
+              <Button variant="secondary" onClick={() => navigate('/customers')}>
+                <Icon name="UserPlus" size={18} />
                 {t('New Customer')}
               </Button>
-              <Button size="md" variant="outline" onClick={() => navigate('/appointment-calendar')}>
-                <Icon name="CalendarPlus" size={16} />
+              <Button variant="secondary" onClick={() => navigate('/appointment-calendar')}>
+                <Icon name="CalendarPlus" size={18} />
                 {t('New Appointment')}
               </Button>
-            </div>
-          ) : null
+            </>
+          ) : undefined
         }
-      />
+      >
+        <DatePill />
+      </PageHeader>
 
-      <Card className="rounded-2xl p-5">
-        <p className="text-[15px] font-medium text-heading">
-          {t('Today is')} <span className="font-display font-bold">{today}</span>
-        </p>
-      </Card>
-
-      <StatRow
-        stats={[
-          { label: 'Revenue', value: formatSar(revenue), caption: 'All time', highlight: true, icon: 'DollarSign' },
-          { label: 'Jobs Today', value: todayJobs, caption: 'Active', tone: 'info', icon: 'Wrench' },
-          { label: 'Appointments', value: appointments.length, caption: 'Scheduled', icon: 'Calendar' },
-          { label: 'Customers', value: customers.length, caption: 'Total registered', icon: 'Users' },
-        ]}
-      />
+      <KpiGrid label="Key figures">
+        <KpiCard label={t('Revenue')} labelEn="Revenue" value={formatSar(revenue)} context={t('All time')} />
+        <KpiCard label={t('Jobs Today')} labelEn="Jobs Today" value={String(todayJobs)} context={t('Active')} to="/job-cards" />
+        <KpiCard label={t('Appointments')} labelEn="Appointments" value={String(appointments.length)} context={t('Scheduled')} />
+        <KpiCard label={t('Customers')} labelEn="Customers" value={String(customers.length)} context={t('Total registered')} />
+      </KpiGrid>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-3">
           <div>
-            <h2 className="font-display text-base font-bold text-heading">{t('Recent Jobs')}</h2>
-            <p className="mt-0.5 text-[13px] text-muted">{t('Last 5 job cards')}</p>
+            <SectionTitle title={t('Recent Jobs')} titleEn={rtl ? 'Recent Jobs' : undefined} />
+            <p className="m-0 mt-0.5 text-[13px] text-muted">{t('Last 5 job cards')}</p>
           </div>
           <DataTable
             caption="Recent jobs"
@@ -116,7 +108,7 @@ export function DashboardHome() {
                 <MobileCardHeader
                   title={job.id}
                   code
-                  trailing={<StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />}
+                  trailing={<StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>}
                 />
                 <MobileCardRow>{job.cust}</MobileCardRow>
                 <MobileCardRow>{job.veh}</MobileCardRow>
@@ -127,8 +119,8 @@ export function DashboardHome() {
 
         <div className="flex flex-col gap-3">
           <div>
-            <h2 className="font-display text-base font-bold text-heading">{t('Upcoming Appointments')}</h2>
-            <p className="mt-0.5 text-[13px] text-muted">{t('Next 5 appointments')}</p>
+            <SectionTitle title={t('Upcoming Appointments')} titleEn={rtl ? 'Upcoming Appointments' : undefined} />
+            <p className="m-0 mt-0.5 text-[13px] text-muted">{t('Next 5 appointments')}</p>
           </div>
           <DataTable
             caption="Upcoming appointments"

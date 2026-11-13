@@ -347,7 +347,7 @@ describe('parts network quotations', () => {
     expect(row.code).toMatch(/^NQT-\d{4}$/)
     expect(row.status).toBe('pending')
     /* Money formatted at the one boundary that formats it. */
-    expect(row.unitPrice).toBe('SAR 42')
+    expect(row.unitPrice).toBe('42 SAR')
     expect(row.acceptedAt).toBeNull()
 
     const after = await req('GET', `/parts-network/requests/${requestId}`, bearer)
@@ -448,7 +448,7 @@ describe('accepting a quotation', () => {
     expect(result.order.qty).toBe(10)
     expect(result.order.unitPriceHalalas).toBe(8500)
     expect(result.order.totalHalalas).toBe(10 * 8500)
-    expect(result.order.total).toBe('SAR 850')
+    expect(result.order.total).toBe('850 SAR')
     expect(result.order.quotationId).toBe(cheapId)
 
     const listed = await req('GET', '/parts-network/orders', bearer)
@@ -517,7 +517,7 @@ describe('parts network orders', () => {
     expect(created.statusCode, created.body).toBe(201)
     const row = created.json() as { totalHalalas: number; total: string; status: string }
     expect(row.totalHalalas).toBe(5 * 7800)
-    expect(row.total).toBe('SAR 390')
+    expect(row.total).toBe('390 SAR')
     expect(row.status).toBe('placed')
 
     /* A posted total has no effect: it is not in the create schema, so the

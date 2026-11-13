@@ -129,10 +129,10 @@ export function AssignTechnicianControl({
   const sameAsCurrent = picked !== null && picked.id === currentId
 
   return (
-    <div className="flex flex-col gap-3 rounded-[10px] border border-border bg-inset p-3">
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-inset p-4">
       <div className="flex items-center gap-1.5">
-        <Icon name="UserPlus" size={14} className="text-salis-blue" />
-        <h3 className="m-0 text-[13px] font-bold text-heading">
+        <Icon name="UserPlus" size={16} className="text-blue-ink" />
+        <h3 className="m-0 text-sm font-bold text-heading">
           {t(currentId ? 'Reassign technician' : 'Assign technician')}
         </h3>
       </div>
@@ -144,7 +144,7 @@ export function AssignTechnicianControl({
       </p>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={searchId} className="font-action text-[11px] font-medium text-heading">
+        <label htmlFor={searchId} className="text-xs font-semibold text-heading">
           {t('Find a technician')}
         </label>
         <Input
@@ -158,11 +158,11 @@ export function AssignTechnicianControl({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={pickId} className="font-action text-[11px] font-medium text-heading">
+        <label htmlFor={pickId} className="text-xs font-semibold text-heading">
           {t('Technician')}
         </label>
         {search.isError ? (
-          <p role="alert" className="m-0 flex items-start gap-1.5 text-xs text-salis-orange-ink">
+          <p role="alert" className="m-0 flex items-start gap-1.5 text-xs text-orange-ink">
             <Icon name="CloudOff" size={14} />
             {t('The technicians could not be loaded.')}
           </p>
@@ -189,14 +189,14 @@ export function AssignTechnicianControl({
           </Select>
         )}
         {search.searching ? (
-          <span className="text-[11px] text-muted">{t('Searching...')}</span>
+          <span className="text-xs text-muted">{t('Searching...')}</span>
         ) : options.length === 0 && !search.isError ? (
-          <span className="text-[11px] text-muted">{t('No technicians match.')}</span>
+          <span className="text-xs text-muted">{t('No technicians match.')}</span>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={minutesId} className="font-action text-[11px] font-medium text-heading">
+        <label htmlFor={minutesId} className="text-xs font-semibold text-heading">
           {t('Expected duration (minutes)')}
         </label>
         <Input
@@ -211,7 +211,7 @@ export function AssignTechnicianControl({
           invalid={minutesInvalid}
           onChange={(event) => setMinutes(event.target.value)}
         />
-        <span className="text-[11px] text-muted">
+        <span className="text-xs text-muted">
           {minutesInvalid
             ? t('Enter whole minutes between 1 and 1440.')
             : job.expectedMinutes != null
@@ -221,8 +221,11 @@ export function AssignTechnicianControl({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {/* Secondary: it lives inside the job card, whose one orange primary
+            is the next stage (master §1.3). */}
         <Button
           size="sm"
+          variant="secondary"
           disabled={!picked || sameAsCurrent || minutesInvalid || assign.isPending}
           onClick={() => picked && assign.mutate({ techId: picked.id, name: picked.name })}
         >
@@ -230,19 +233,19 @@ export function AssignTechnicianControl({
           {t(assign.isPending ? 'Assigning...' : 'Assign')}
         </Button>
         {sameAsCurrent ? (
-          <span className="text-[11px] text-muted">{t('Already assigned to this technician.')}</span>
+          <span className="text-xs text-muted">{t('Already assigned to this technician.')}</span>
         ) : null}
       </div>
 
       {done ? (
-        <p role="status" className="m-0 flex items-start gap-1.5 text-xs text-salis-blue">
+        <p role="status" className="m-0 flex items-start gap-1.5 text-xs text-blue-ink">
           <Icon name="CheckCircle" size={14} />
           {`${t('Offered to')} ${done}`}
         </p>
       ) : null}
 
       {failure ? (
-        <p role="alert" className="m-0 flex items-start gap-1.5 text-xs text-salis-orange-ink">
+        <p role="alert" className="m-0 flex items-start gap-1.5 text-xs text-orange-ink">
           <Icon name={failure.refused ? 'ShieldAlert' : 'CloudOff'} size={14} />
           {failure.message}
         </p>

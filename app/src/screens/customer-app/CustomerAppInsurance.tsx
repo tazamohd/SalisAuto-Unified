@@ -75,7 +75,7 @@ function statusBadge(status: string): { background: string; color: string } {
 function PolicyCard({ policy }: { policy: CustomerPolicyView }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[13px] font-semibold text-heading" dir="ltr">
           {policy.policyNumber}
@@ -88,7 +88,7 @@ function PolicyCard({ policy }: { policy: CustomerPolicyView }) {
       <p className="text-[13px] text-body">
         {policy.vehicleLabel} · {enumLabel(policy.type, t)}
       </p>
-      <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
+      <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
         <span>
           {t('Expires')} <span dir="ltr">{policy.endDate}</span>
         </span>
@@ -102,7 +102,7 @@ function ClaimCard({ claim }: { claim: CustomerClaimView }) {
   const { t } = usePreferences()
   const tint = statusBadge(claim.status)
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[13px] font-semibold text-heading" dir="ltr">
           {claim.claimNumber}
@@ -112,17 +112,17 @@ function ClaimCard({ claim }: { claim: CustomerClaimView }) {
         </Badge>
       </div>
       <p className="text-[13px] text-body">{claim.description}</p>
-      <p className="text-[11px] text-muted">
+      <p className="text-xs text-muted">
         {enumLabel(claim.incidentType, t)} · {enumLabel(claim.faultStatus, t)} ·{' '}
         <span dir="ltr">{claim.incidentDate}</span>
       </p>
       {claim.nextAction ? (
-        <p className="m-0 rounded-[10px] border border-border bg-inset px-2.5 py-2 text-[11px] text-muted">
+        <p className="m-0 rounded-xl border border-border bg-inset px-2.5 py-2 text-xs text-muted">
           {t('Next')} · {claim.nextAction}
         </p>
       ) : null}
       {claim.nextUpdateDue ? (
-        <p className="m-0 text-[11px] text-muted">
+        <p className="m-0 text-xs text-muted">
           {t('Next update due')} · <span dir="ltr">{claim.nextUpdateDue.slice(0, 10)}</span>
         </p>
       ) : null}
@@ -133,23 +133,23 @@ function ClaimCard({ claim }: { claim: CustomerClaimView }) {
 function IncidentCard({ incident }: { incident: CustomerIncidentView }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-col gap-1.5 rounded-[14px] border border-border bg-card p-3.5">
+    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[13px] font-semibold text-heading" dir="ltr">
           {incident.incidentNumber}
         </span>
-        <span className="text-[11px] text-muted" dir="ltr">
+        <span className="text-xs text-muted" dir="ltr">
           {incident.occurredAt.slice(0, 10)}
         </span>
       </div>
       <p className="text-[13px] text-body">{incident.description}</p>
-      <p className="text-[11px] text-muted">
+      <p className="text-xs text-muted">
         {enumLabel(incident.incidentType, t)} · {enumLabel(incident.faultStatus, t)} ·{' '}
         {incident.location}
         {incident.city ? ` · ${incident.city}` : ''}
       </p>
       {incident.reportReference ? (
-        <p className="m-0 text-[11px] text-muted">
+        <p className="m-0 text-xs text-muted">
           {enumLabel(incident.reportSource, t)} · <span dir="ltr">{incident.reportReference}</span>
         </p>
       ) : null}
@@ -196,12 +196,12 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-[14px] border border-border bg-card p-3.5">
-      <p className="m-0 text-[12px] text-muted">
+    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5">
+      <p className="m-0 text-xs text-muted">
         {t('Tell us what happened. The workshop and your insurer review this record; it does not file a claim.')}
       </p>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-when" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-when" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Occurred at')}
         </label>
         <Input
@@ -214,7 +214,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-type" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-type" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Incident type')}
         </label>
         <Select
@@ -232,7 +232,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-fault" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-fault" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Fault')}
         </label>
         <Select
@@ -250,7 +250,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-source" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-source" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Report source')}
         </label>
         <Select
@@ -268,7 +268,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-city" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-city" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('City')}
         </label>
         <Input
@@ -280,7 +280,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-location" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-location" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Location')}
         </label>
         <Input
@@ -292,7 +292,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-ref" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-ref" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Report reference (optional)')}
         </label>
         <Input
@@ -305,7 +305,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="portal-inc-desc" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="portal-inc-desc" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Description')}
         </label>
         <Textarea
@@ -318,7 +318,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       {record.isError ? (
-        <p className="m-0 text-[12px] text-salis-orange">{failureText(record.error, t)}</p>
+        <p className="m-0 text-xs text-orange-ink">{failureText(record.error, t)}</p>
       ) : null}
       <div className="flex items-center justify-end gap-2">
         <Button variant="ghost" size="sm" disabled={record.isPending} onClick={() => setOpen(false)}>
@@ -344,7 +344,7 @@ function RecordIncidentForm({ onDone }: { onDone: () => void }) {
         </Button>
       </div>
       {record.isSuccess ? (
-        <p className="m-0 text-[12px] text-salis-blue">
+        <p className="m-0 text-xs text-salis-blue">
           {t('Incident recorded')} · <span dir="ltr">{record.data.incidentNumber}</span>
         </p>
       ) : null}

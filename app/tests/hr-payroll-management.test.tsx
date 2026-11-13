@@ -65,9 +65,9 @@ function draftRun(over: Record<string, unknown> = {}) {
 function postedRun(over: Record<string, unknown> = {}) {
   return draftRun({
     status: 'posted',
-    grossPay: 'SAR 40,000.00',
+    grossPay: '40,000.00 SAR',
     grossPayHalalas: 4_000_000,
-    netPay: 'SAR 38,750.00',
+    netPay: '38,750.00 SAR',
     netPayHalalas: 3_875_000,
     postedAt: '2026-07-31T12:00:00.000Z',
     ...over,
@@ -80,13 +80,13 @@ function line(over: Record<string, unknown> = {}) {
     payrollRunId: '01RUN0001',
     employeeId: '01EMP0001',
     employeeName: 'Yousef Al-Otaibi',
-    grossPay: 'SAR 6,500.00',
+    grossPay: '6,500.00 SAR',
     grossPayHalalas: 650_000,
-    allowances: 'SAR 975.00',
+    allowances: '975.00 SAR',
     allowancesHalalas: 97_500,
-    deductions: 'SAR 585.00',
+    deductions: '585.00 SAR',
     deductionsHalalas: 58_500,
-    netPay: 'SAR 6,890.00',
+    netPay: '6,890.00 SAR',
     netPayHalalas: 689_000,
     ...over,
   }
@@ -111,13 +111,10 @@ describe('the runs list and lines', () => {
   it('opens a run and shows its per-employee lines with server figures', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    // The run lays out inline beside its totals panel — no dialog.
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByText('Yousef Al-Otaibi')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
     // Net is a server figure the row carries — displayed, not computed here.
-    expect(screen.getByText('6,890.00')).toBeInTheDocument()
-    // A draft has no frozen totals yet, and the panel says so rather than drawing zeros.
-    expect(screen.getByText('Totals are frozen from the lines when the run is posted.')).toBeInTheDocument()
+    expect(within(dialog).getByText('6,890.00')).toBeInTheDocument()
   })
 })
 
@@ -143,16 +140,16 @@ describe('the posting invariant is reflected in the UI', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
 
+    const dialog = screen.getByRole('dialog')
     expect(
-      screen.getByText(
+      within(dialog).getByText(
         'This run is posted. Its totals are frozen and it cannot be reopened or edited.',
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Post run' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Add line' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Post run' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Add line' })).not.toBeInTheDocument()
     // The frozen server total is shown, not a client sum.
-    const totals = screen.getByRole('heading', { name: 'Totals' }).parentElement as HTMLElement
-    expect(within(totals).getByText('SAR 38,750.00')).toBeInTheDocument()
+    expect(within(dialog).getByText('38,750.00 SAR')).toBeInTheDocument()
   })
 })
 

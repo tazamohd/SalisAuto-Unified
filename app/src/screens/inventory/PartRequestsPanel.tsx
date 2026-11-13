@@ -1,16 +1,20 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
+import { MonoId } from '@/components/ui/MonoId'
 import { Textarea } from '@/components/ui/Textarea'
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, ReadOnlyNotice, TableSkeleton } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { partRequestsApi, type PartRequest } from '@/data/repository'
+import { partsFlowHrefs } from '../network/parts-flow'
 import { NotConfiguredNotice, writeErrorMessage } from '../portals/portal-live'
 import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from '../portals/technician/part-request-status'
 
@@ -65,10 +69,17 @@ export function PartRequestsPanel() {
 
   if (!visible) return null
 
+  // Stage 1 of the parts flow: the rail sits above the queue so a request is
+  // read as the first step towards quotes, an order and the receipt.
   const frame = (body: ReactNode) => (
-    <Card className="p-4">
-      <h2 className="mb-1 mt-0 text-sm font-semibold text-heading">{t('Technician part requests')}</h2>
-      <p className="mb-3 mt-0 text-[12.5px] text-muted">{t('Approve requests for more parts on a job, then issue them from stock.')}</p>
+    <Card padded className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="m-0 font-display text-xl font-bold text-heading">
+          <Bilingual en="Technician part requests" inline />
+        </h2>
+        <p className="m-0 text-sm text-muted">{t('Approve requests for more parts on a job, then issue them from stock.')}</p>
+      </div>
+      <WorkflowStepper flow="parts" current="Parts request" hrefs={partsFlowHrefs()} className="px-4 py-3" />
       {body}
     </Card>
   )
@@ -112,7 +123,7 @@ export function PartRequestsPanel() {
                     <StatusBadge value={PART_REQUEST_BADGE[row.status]} label={t(PART_REQUEST_LABEL[row.status])} />
                   </p>
                   <p className="m-0 mt-0.5 text-[12.5px] text-muted">
-                    <span dir="ltr" className="font-mono">{row.code}</span> · <span dir="ltr" className="font-mono">{row.jobCode}</span>
+                    <MonoId id={row.code} className="text-[12.5px]" /> · <MonoId id={row.jobCode} to={`/job-card-detail?id=${encodeURIComponent(row.jobCode)}`} className="text-[12.5px]" />
                     {row.vehicle ? ` · ${row.vehicle}` : ''} · {row.technicianName}
                     {row.partSku ? (
                       <>
@@ -129,7 +140,7 @@ export function PartRequestsPanel() {
                 <div className="flex flex-shrink-0 gap-2">
                   {mayDecide ? (
                     <>
-                      <Button size="sm" disabled={busy} onClick={() => approve.mutate(row.id)}>
+                      <Button variant="secondary" size="sm" disabled={busy} onClick={() => approve.mutate(row.id)}>
                         <Icon name="CheckCircle" size={14} />
                         {t('Approve')}
                       </Button>
@@ -140,7 +151,7 @@ export function PartRequestsPanel() {
                     </>
                   ) : null}
                   {mayIssue ? (
-                    <Button size="sm" disabled={busy} onClick={() => { setPartRef(row.partSku ?? ''); setDialog({ kind: 'issue', row }) }}>
+                    <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setPartRef(row.partSku ?? ''); setDialog({ kind: 'issue', row }) }}>
                       <Icon name="Package" size={14} />
                       {t('Issue from stock')}
                     </Button>

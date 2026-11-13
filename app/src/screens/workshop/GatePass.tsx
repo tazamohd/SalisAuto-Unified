@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { BackLink } from '@/components/ui/BackLink'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
+import { MonoId } from '@/components/ui/MonoId'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -77,19 +80,19 @@ export function GatePass() {
     <div className="space-y-4">
       <BackLink to="/job-cards" label={t('Back to Job Cards')} />
       <PageHeader
-        icon="QrCode"
-        title={t('Gate Pass')}
-        subtitle={t('Scan the pass the customer shows to release their vehicle.')}
+        title="Gate Pass"
+        titleEn="Gate Pass"
+        subtitle="Scan the pass the customer shows to release their vehicle."
         compact={isMobile}
       />
 
       {mayScan ? (
-        <Card className="p-4">
+        <Card className="p-5">
           <div className="flex items-start gap-2.5">
-            <Icon name="ScanLine" size={16} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+            <Icon name="ScanLine" size={18} className="mt-0.5 flex-shrink-0 text-link" />
             <div className="min-w-0">
               <p className="font-action text-sm font-semibold text-heading">{t('Scan a gate pass')}</p>
-              <p className="mt-0.5 text-[12px] text-muted">
+              <p id="gate-pass-help" className="mt-0.5 text-xs text-muted">
                 {t('Each pass releases one vehicle. A pass cannot be used twice.')}
               </p>
             </div>
@@ -103,36 +106,37 @@ export function GatePass() {
               }}
               placeholder={t('Gate pass code')}
               aria-label={t('Gate pass code')}
+              aria-describedby="gate-pass-help"
               icon="QrCode"
               className="font-mono"
               dir="ltr"
             />
-            <Button onClick={() => void scan()} disabled={scanning}>
-              {scanning ? t('Checking...') : t('Release vehicle')}
+            <Button onClick={() => void scan()} loading={scanning}>
+              {t('Release vehicle')}
             </Button>
           </div>
         </Card>
       ) : (
-        <Card className="p-4">
-          <p className="text-[12.5px] text-muted">
+        <Card className="p-5">
+          <p className="m-0 text-sm text-muted">
             {t('This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured.')}
           </p>
         </Card>
       )}
 
       {released ? (
-        <Card className="border-salis-blue/40 p-4">
+        <Card tint="blue" role="status" className="p-5">
           <div className="flex items-start gap-2.5">
-            <Icon name="CircleCheck" size={18} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+            <Icon name="CircleCheck" size={20} className="mt-0.5 flex-shrink-0 text-blue-ink" />
             <div className="min-w-0">
               <p className="font-action text-sm font-semibold text-heading">{t('Vehicle released')}</p>
-              <p className="mt-0.5 text-[12.5px] text-body">
+              <p className="mt-0.5 text-sm text-body">
                 {released.vehicleLabel ?? t('Vehicle')}
                 {released.customerName ? ` · ${released.customerName}` : ''}
               </p>
               {released.jobCardCode ? (
-                <p className="mt-0.5 text-[11.5px] text-muted" dir="ltr">
-                  {released.jobCardCode}
+                <p className="mt-1">
+                  <MonoId id={released.jobCardCode} />
                 </p>
               ) : null}
             </div>
@@ -142,10 +146,12 @@ export function GatePass() {
 
       <Card className="overflow-hidden p-0">
         <div className="flex items-center gap-2.5 border-0 border-b border-solid border-border p-3.5">
-          <Icon name="CarFront" size={16} className="flex-shrink-0 text-salis-blue" />
+          <Icon name="CarFront" size={18} className="flex-shrink-0 text-link" />
           <div className="min-w-0">
-            <p className="font-action text-sm font-semibold text-heading">{t('Gate passes')}</p>
-            <p className="mt-0.5 text-[12px] text-muted">
+            <h2 className="m-0 font-display text-base font-bold text-heading">
+              <Bilingual en="Gate passes" />
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
               {t('Passes issued to vehicles, and the ones that have left the yard.')}
             </p>
           </div>
@@ -185,23 +191,29 @@ export function GatePass() {
                 >
                   <Icon
                     name={spent ? 'CircleCheck' : 'Clock'}
-                    size={14}
-                    className={'mt-0.5 flex-shrink-0 ' + (spent ? 'text-salis-blue' : 'text-muted')}
+                    size={16}
+                    className={'mt-0.5 flex-shrink-0 ' + (spent ? 'text-link' : 'text-muted')}
                   />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-semibold text-heading">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <p className="m-0 text-sm font-semibold text-heading">
                       {pass.vehicleLabel ?? t('Vehicle')}
                       {pass.customerName ? (
                         <span className="ms-1.5 font-normal text-muted">{pass.customerName}</span>
                       ) : null}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted" dir="ltr">
-                      {pass.jobCardCode ?? pass.jobCardId} · {pass.code}
+                    <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted">
+                      <MonoId id={pass.jobCardCode ?? pass.jobCardId} />
+                      <span dir="ltr" className="font-mono">{pass.code}</span>
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted">
-                      {spent
-                        ? t('Released') + ' · ' + formatDate(pass.usedAt ?? '', language, DATE_TIME)
-                        : t('Waiting at the gate') + ' · ' + t('Expires') + ' ' + formatDate(pass.expiresAt, language, DATE_TIME)}
+                    <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted">
+                      <StatusChip tone={spent ? 'done' : 'progress'}>
+                        {spent ? t('Released') : t('Waiting at the gate')}
+                      </StatusChip>
+                      <span dir="ltr" className="font-mono">
+                        {spent
+                          ? formatDate(pass.usedAt ?? '', language, DATE_TIME)
+                          : `${t('Expires')} ${formatDate(pass.expiresAt, language, DATE_TIME)}`}
+                      </span>
                     </p>
                   </div>
                 </li>

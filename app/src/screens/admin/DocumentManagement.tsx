@@ -9,7 +9,8 @@ import { useModal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { API_URL, adminRemainderApi, getAccessToken } from '@/data/repository'
+import { adminRemainderApi } from '@/data/repository'
+import { downloadDocument } from '@/data/linked-documents'
 import { MAX_PAGE_SIZE, RepositoryError, useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -41,20 +42,7 @@ function formatSize(bytes: number): string {
 
 /** Fetches the gated byte route with the session's bearer token and saves the
  *  result — a plain link cannot carry the token. */
-async function download(row: DocumentRow): Promise<void> {
-  const token = getAccessToken()
-  const response = await fetch(`${API_URL.replace(/\/$/, '')}/${row.url}`, {
-    headers: token ? { authorization: `Bearer ${token}` } : {},
-    credentials: 'include',
-  })
-  if (!response.ok) throw new Error(`status ${response.status}`)
-  const url = URL.createObjectURL(await response.blob())
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = row.fileName
-  anchor.click()
-  URL.revokeObjectURL(url)
-}
+const download = downloadDocument
 
 export function DocumentManagement() {
   const { t } = usePreferences()

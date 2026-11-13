@@ -1,6 +1,8 @@
 import type { DomainScreens } from '../registry'
 import { UsersTeams } from '../admin/UsersTeams'
 import { Branches } from '../admin/Branches'
+// ── Workshop Flow · settings & HR ──
+import { SystemStatus } from '../admin/SystemStatus'
 import { Organizations } from '../admin/Organizations'
 import { AdvancedSettings } from '../admin/AdvancedSettings'
 import { AutomationRules } from '../admin/AutomationRules'
@@ -52,4 +54,6 @@ export const SCREENS: DomainScreens = {
   'Data-Subject-Requests': DataSubjectRequests,
   'SMS-Integration': SMSIntegration,
   'Sales-Guide': SalesGuide,
+  // ── Workshop Flow · settings & HR ──
+  'System-Status': SystemStatus,
 }

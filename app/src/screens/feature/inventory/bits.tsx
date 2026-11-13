@@ -1,28 +1,19 @@
 import { type ReactNode } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { type Part } from './part-row'
 
 /* ──────────────────────────────────────────────────────────────── small parts */
 
-/** Stock level against the part's own reorder point. */
+/** Stock level against the part's own reorder point, as a status chip
+ *  (MASTER §2): out of stock and low stock are attention, in stock is in hand. */
 export function StockBadge({ part }: { part: Part }) {
   const { t } = usePreferences()
-  if (part.stock <= 0) {
-    return (
-      <Badge background="rgba(249,115,22,.16)" color="var(--salis-orange-ink)">
-        {t('Out of Stock')}
-      </Badge>
-    )
-  }
+  if (part.stock <= 0) return <StatusChip tone="attention">{t('Out of Stock')}</StatusChip>
   return part.stock <= part.reorder ? (
-    <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
-      {t('Low Stock')}
-    </Badge>
+    <StatusChip tone="attention">{t('Low Stock')}</StatusChip>
   ) : (
-    <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-      {t('In Stock')}
-    </Badge>
+    <StatusChip tone="progress">{t('In Stock')}</StatusChip>
   )
 }
 

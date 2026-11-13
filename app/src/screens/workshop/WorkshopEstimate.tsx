@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Icon } from '@/components/ui/Icon'
+import { formatSar } from '@/components/ui/Money'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -306,7 +307,7 @@ export function WorkshopEstimate() {
       <Icon name="Info" size={14} className="text-salis-blue" />
       {limit === 0
         ? t('Your role cannot approve estimates — this will be sent for sign-off.')
-        : `${t('Above your approval limit')} (${t('Limit')}: SAR ${limit?.toLocaleString('en-US')})`}
+        : `${t('Above your approval limit')} (${t('Limit')}: ${limit == null ? '—' : formatSar(limit, { decimals: 0 })})`}
     </p>
   ) : null
 
@@ -332,7 +333,7 @@ export function WorkshopEstimate() {
             <option value="">{t('Choose a package...')}</option>
             {activeCannedJobs.map((candidate) => (
               <option key={candidate._id} value={candidate._id}>
-                {candidate.name} · SAR {(candidate.priceHalalas / 100).toFixed(2)}
+                {candidate.name} · {formatSar(candidate.priceHalalas / 100)}
               </option>
             ))}
           </Select>

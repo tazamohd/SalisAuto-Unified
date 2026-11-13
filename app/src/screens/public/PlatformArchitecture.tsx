@@ -235,7 +235,7 @@ export function PublicPlatformArchitecture() {
       <div className="mb-12 overflow-x-auto rounded-2xl border border-default">
         <table className="w-full border-collapse text-start text-sm">
           <thead>
-            <tr className="border-b border-default bg-sidebar text-start">
+            <tr className="border-b border-default bg-card text-start">
               <th className="p-3 text-start font-semibold text-heading">{t('One person may not…')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('…and also')}</th>
               <th className="p-3 text-start font-semibold text-heading">{t('Enforced')}</th>

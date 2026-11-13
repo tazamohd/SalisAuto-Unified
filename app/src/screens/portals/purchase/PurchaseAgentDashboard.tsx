@@ -53,7 +53,7 @@ export function PurchaseAgentDashboard() {
 
   const kpis = [
     { label: t('Open Orders'), value: loading ? '…' : String(open.length), icon: 'ShoppingCart', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Open Order Value'), value: loading ? '…' : `SAR ${openValue.toLocaleString('en-US')}`, icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Open Order Value'), value: loading ? '…' : `${openValue.toLocaleString('en-US')} SAR`, icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Pending Approvals'), value: loading ? '…' : String(requisitions.data?.length ?? 0), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Active Suppliers'), value: loading ? '…' : String(suppliers.data?.length ?? 0), icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]

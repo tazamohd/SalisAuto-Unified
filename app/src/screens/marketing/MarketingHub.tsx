@@ -1,3 +1,6 @@
+import { useNavigate } from 'react-router'
+import { Button } from '@/components/ui/Button'
+import { useSession } from '@/providers/SessionProvider'
 import { Card } from '@/components/ui/Card'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Icon } from '@/components/ui/Icon'
@@ -6,7 +9,7 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -46,6 +49,8 @@ function statusStyle(status: string) {
 
 export function MarketingHub() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { data: campaigns = [], isLoading, isError, error, refetch } = useCollection('campaigns')
 
@@ -56,10 +61,10 @@ export function MarketingHub() {
   const conversionRate = totalReach ? `${((totalConversions / totalReach) * 100).toFixed(1)}%` : '0%'
 
   const kpis = [
-    { label: t('Active Campaigns'), value: String(activeCount), icon: 'Megaphone', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Total Reach'), value: totalReach.toLocaleString('en-US'), icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('Conversion Rate'), value: conversionRate, icon: 'TrendingUp', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Total Budget'), value: formatSar(totalBudget), icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Active Campaigns'), labelEn: 'Active Campaigns', value: String(activeCount), icon: 'Megaphone', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Total Reach'), labelEn: 'Total Reach', value: totalReach.toLocaleString('en-US'), icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Conversion Rate'), labelEn: 'Conversion Rate', value: conversionRate, icon: 'TrendingUp', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Total Budget'), labelEn: 'Total Budget', value: formatSar(totalBudget), icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const columns: Column<Campaign>[] = [
@@ -130,19 +135,22 @@ export function MarketingHub() {
     />
   )
 
+  /* The hub's one orange action: «إنشاء حملة», on the campaigns screen where
+   * the form lives. Shown only to a role that may create one. */
+  const createAction = can('crm', 'c') ? (
+    <Button variant="primary" onClick={() => navigate('/campaigns')}>
+      <Icon name="Plus" size={16} />
+      {t('Create Campaign')}
+    </Button>
+  ) : null
+
   if (isMobile) {
     return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Megaphone" title={t('Marketing Hub')} subtitle={t('Campaign overview')} />
+      <div className="flex flex-col gap-4">
+        <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview" primaryAction={createAction} />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-                <span className="text-[11px] font-medium text-muted">{k.label}</span>
-              </div>
-              <p className="mt-1.5 font-display text-xl font-black text-heading">{k.value}</p>
-            </Card>
+            <KpiCard key={k.label} {...k} />
           ))}
         </div>
         {table}
@@ -151,8 +159,8 @@ export function MarketingHub() {
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Megaphone" title={t('Marketing Hub')} subtitle={t('Campaign overview and performance')} />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview and performance" primaryAction={createAction} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (

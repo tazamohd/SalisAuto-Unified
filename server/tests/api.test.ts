@@ -331,7 +331,7 @@ describe('invoices and payments', () => {
     const token = await harness.token('accountant')
     const invoice = await createInvoice(token)
     expect(invoice.totalHalalas).toBe(115_000)
-    expect(invoice.amount).toBe('SAR 1,150')
+    expect(invoice.amount).toBe('1,150 SAR')
   })
 
   it('replays a create with the same Idempotency-Key instead of billing twice', async () => {
@@ -602,7 +602,7 @@ describe('invoices and payments', () => {
     })
     expect(response.statusCode).toBe(403)
     expect(response.json().error.code).toBe('approval_required')
-    expect(response.json().error.message).toContain('SAR 50,000')
+    expect(response.json().error.message).toContain('50,000 SAR')
   })
 
   it('refuses a role that may create an invoice but not edit one', async () => {

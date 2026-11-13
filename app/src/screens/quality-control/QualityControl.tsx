@@ -4,6 +4,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobilePageHeader, MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { MonoId } from '@/components/ui/MonoId'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePagedCollection } from '@/data/useCollection'
 import type { QualityControlRow } from '@/data/repository'
@@ -50,16 +52,22 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
     return '—'
   }
 
+  /** Pending is not started (neutral), passed is finished (blue), failed needs
+   *  attention (orange) — and the chip always carries the word. */
+  const statusTone = (status: string): StatusTone => {
+    const s = status.toLowerCase()
+    return s === 'passed' ? 'done' : s === 'failed' ? 'attention' : 'neutral'
+  }
+
   const columns: Column<QualityControlRow>[] = [
     {
       header: 'Job card',
-      cell: (r) => (
-        <span dir="ltr" translate="no" className="font-mono text-body">
-          {r.jobCardId}
-        </span>
-      ),
+      cell: (r) => <MonoId id={r.jobCardId} />,
     },
-    { header: 'Status', cell: (r) => statusLabel(r.status) },
+    {
+      header: 'Status',
+      cell: (r) => <StatusChip tone={statusTone(r.status)}>{statusLabel(r.status)}</StatusChip>,
+    },
     { header: 'Result', cell: (r) => resultLabel(r) },
     { header: 'Notes', cell: (r) => r.notes ?? '' },
   ]
@@ -107,7 +115,9 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
               code
               trailing={<span className="text-xs text-muted">{resultLabel(r)}</span>}
             />
-            <MobileCardRow label={t('Status')} value={statusLabel(r.status)} />
+            <MobileCardRow label={t('Status')}>
+              <StatusChip tone={statusTone(r.status)}>{statusLabel(r.status)}</StatusChip>
+            </MobileCardRow>
             <MobileCardRow label={t('Notes')} value={r.notes ?? ''} />
           </>
         )}
@@ -126,7 +136,7 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      {showHeader ? <PageHeader icon="ShieldCheck" title={t('Quality Control')} subtitle={t('Final inspection process')} /> : null}
+      {showHeader ? <PageHeader title="Quality Control" titleEn="Quality Control" subtitle="Final inspection process" /> : null}
       {body}
     </div>
   )

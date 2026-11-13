@@ -6,11 +6,13 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { PlateTag } from '@/components/ui/PlateTag'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -54,7 +56,6 @@ const OFFSETS: readonly { minutes: number; label: string }[] = [
  *  holds `appointments: v` for its own bookings; the server refuses it here. */
 export function AppointmentReminders() {
   const { t, language } = usePreferences()
-  const isMobile = useIsMobile()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -68,14 +69,14 @@ export function AppointmentReminders() {
     enabled: remindersApi !== null,
   })
 
-  const header = isMobile ? (
-    <MobilePageHeader icon="BellRing" title={t('Appointment Reminders')} subtitle={t('SMS and WhatsApp reminders for booked appointments')} />
-  ) : (
-    <PageHeader icon="BellRing" title={t('Appointment Reminders')} subtitle={t('SMS and WhatsApp reminders for booked appointments')} />
+  const header = (
+    <PageHeader
+      title="Appointment Reminders"
+      titleEn="Appointment Reminders"
+      subtitle={t('SMS and WhatsApp reminders for booked appointments')}
+    />
   )
-  const shell = isMobile
-    ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
-    : 'flex animate-fade-up flex-col gap-6 motion-reduce:animate-none'
+  const shell = 'flex min-w-0 animate-fade-up flex-col gap-6 motion-reduce:animate-none'
 
   const act = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true)
@@ -131,11 +132,12 @@ export function AppointmentReminders() {
   }
 
   const { summary, rows, messaging } = overview.data
+  const refusedOrFailed = summary.refusedUnconfigured + summary.failed
   const kpis = [
-    { label: t('Queued'), value: String(summary.queued), icon: 'Clock' },
-    { label: t('Due Now'), value: String(summary.due), icon: 'BellRing' },
-    { label: t('Sent (mock)'), value: String(summary.sentMock), icon: 'Send' },
-    { label: t('Refused or Failed'), value: String(summary.refusedUnconfigured + summary.failed), icon: 'Info' },
+    { label: 'Queued', value: String(summary.queued), icon: 'Clock', tone: 'default' as const },
+    { label: 'Due Now', value: String(summary.due), icon: 'BellRing', tone: summary.due > 0 ? ('attention' as const) : ('default' as const) },
+    { label: 'Sent (mock)', value: String(summary.sentMock), icon: 'Send', tone: 'default' as const },
+    { label: 'Refused or Failed', value: String(refusedOrFailed), icon: 'Info', tone: refusedOrFailed > 0 ? ('attention' as const) : ('default' as const) },
   ]
 
   const sendButton = (r: ReminderRow) =>
@@ -151,9 +153,9 @@ export function AppointmentReminders() {
       header: 'Appointment',
       cell: (r) => (
         <span>
-          {r.appointment.service} · <span dir="ltr" className="font-mono text-xs">{r.appointment.plate}</span>
+          {r.appointment.service} · <PlateTag plate={r.appointment.plate} />
           <br />
-          <span className="text-muted">{formatDate(r.appointment.startsAt, language, DATE_TIME)}</span>
+          <span dir="ltr" className="font-mono text-xs text-muted">{formatDate(r.appointment.startsAt, language, DATE_TIME)}</span>
         </span>
       ),
     },
@@ -162,7 +164,8 @@ export function AppointmentReminders() {
       header: 'Send At',
       cell: (r) => (
         <span>
-          {formatDate(r.sendAt, language, DATE_TIME)} {r.due ? <span className="font-semibold text-salis-orange">· {t('Due')}</span> : null}
+          <span dir="ltr" className="font-mono text-[13px]">{formatDate(r.sendAt, language, DATE_TIME)}</span>{' '}
+          {r.due ? <StatusChip tone="attention">{t('Due')}</StatusChip> : null}
         </span>
       ),
     },
@@ -173,9 +176,9 @@ export function AppointmentReminders() {
   return (
     <div className={shell}>
       {header}
-      <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
-          <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" mono />
+          <KpiCard key={k.label} label={t(k.label)} labelEn={k.label} value={k.value} icon={k.icon} tone={k.tone} />
         ))}
       </div>
       <MessagingNotice messaging={messaging} />
@@ -245,36 +248,49 @@ function ScheduleReminder({
   }, [data])
 
   return (
-    <Card className="grid gap-3 rounded-2xl p-5 shadow-sm">
-      <p className="text-[13px] font-semibold text-heading">{t('Schedule a Reminder')}</p>
-      <Select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)} aria-label={t('Appointment')}>
-        <option value="">{isLoading ? t('Loading…') : upcoming.length ? t('Choose an upcoming appointment') : t('No upcoming appointments')}</option>
-        {upcoming.map((row) => (
-          <option key={row._id} value={row._id}>
-            {row.scheduledDate} {row.time} · {row.cust} · {row.svc} · {row.plate}
-          </option>
-        ))}
-      </Select>
-      <div className="flex flex-wrap gap-2">
-        <Select value={channel} onChange={(e) => setChannel(e.target.value as AutomationChannel)} aria-label={t('Channel')}>
-          <option value="sms">SMS</option>
-          <option value="whatsapp">WhatsApp</option>
-        </Select>
-        <Select value={String(offset)} onChange={(e) => setOffset(Number(e.target.value))} aria-label={t('When to remind')}>
-          {OFFSETS.map((option) => (
-            <option key={option.minutes} value={option.minutes}>
-              {t(option.label)}
+    <Card padded className="grid gap-4">
+      <h2 className="m-0 font-display text-base font-bold text-heading">
+        <Bilingual inline en="Schedule a Reminder" />
+      </h2>
+      <label className="flex flex-col gap-1.5">
+        <Bilingual en="Appointment" className="text-sm" />
+        <Select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
+          <option value="">{isLoading ? t('Loading…') : upcoming.length ? t('Choose an upcoming appointment') : t('No upcoming appointments')}</option>
+          {upcoming.map((row) => (
+            <option key={row._id} value={row._id}>
+              {row.scheduledDate} {row.time} · {row.cust} · {row.svc} · {row.plate}
             </option>
           ))}
         </Select>
+      </label>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex min-w-[160px] flex-1 flex-col gap-1.5">
+          <Bilingual en="Channel" className="text-sm" />
+          <Select value={channel} onChange={(e) => setChannel(e.target.value as AutomationChannel)}>
+            <option value="sms">SMS</option>
+            <option value="whatsapp">WhatsApp</option>
+          </Select>
+        </label>
+        <label className="flex min-w-[200px] flex-1 flex-col gap-1.5">
+          <Bilingual en="When to remind" className="text-sm" />
+          <Select value={String(offset)} onChange={(e) => setOffset(Number(e.target.value))}>
+            {OFFSETS.map((option) => (
+              <option key={option.minutes} value={option.minutes}>
+                {t(option.label)}
+              </option>
+            ))}
+          </Select>
+        </label>
         <Button
-          size="sm"
           disabled={busy || !appointmentId}
           onClick={() => void onSchedule(appointmentId, { channel, offsetMinutes: offset }).then((ok) => ok && setAppointmentId(''))}
         >
-          <Icon name="Plus" size={14} /> {t('Schedule')}
+          <Icon name="Plus" size={16} /> <Bilingual inline en="Schedule" subClassName="text-current opacity-80" />
         </Button>
       </div>
+      {!appointmentId ? (
+        <p className="m-0 text-xs text-muted">{t('Choose an upcoming appointment')}</p>
+      ) : null}
     </Card>
   )
 }

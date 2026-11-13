@@ -15,10 +15,22 @@ import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { ACCOUNT, postJournalEntry } from '../src/accounting/posting'
+import { postJournalEntry } from '../src/accounting/posting'
 import { createDb, type DbHandle } from '../src/db/client'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
 import { SEED, startHarness, type Harness } from './harness'
+
+/* The demo chart's codes the default-account roles resolve to (finance
+ * F1-03 removed the `ACCOUNT` constant; postings name roles now). */
+const ACCOUNT = {
+  cash: '1000',
+  accountsReceivable: '1100',
+  inventory: '1200',
+  accountsPayable: '2000',
+  vatPayable: '2100',
+  revenue: '4000',
+  operatingExpenses: '6000',
+} as const
 
 let harness: Harness
 let admin: DbHandle
@@ -101,6 +113,7 @@ describe('journal_entries: one posting per (org, source, source_id)', () => {
     const principal = systemPrincipal(SEED.orgId, SEED.systemUserId)
     const sourceId = id()
     const posting = {
+      journal: 'CSH1',
       entryDate: '2026-07-01',
       ref: 'DEF-009',
       narration: 'duplicate posting probe',

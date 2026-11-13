@@ -26,7 +26,7 @@
  *     progress for that branch (the `achievementScope` the list reports). A
  *     distinct per-branch goal is deferred rather than guessed at here.
  *
- *  Money is bigint halalas; a client never sends a formatted `"SAR 45,000"`.
+ *  Money is bigint halalas; a client never sends a formatted `"45,000 SAR"`.
  */
 import { z } from 'zod'
 import { halalas, isoDate } from '../primitives'

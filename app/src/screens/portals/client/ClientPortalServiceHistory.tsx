@@ -39,7 +39,7 @@ export function ClientPortalServiceHistory() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="History" title={t('Service History')} subtitle={t('Completed service timeline')} />
+      <PageHeader icon="History" title={t('Service History')} titleEn="Service History" subtitle={t('Completed service timeline')} />
 
       <DataTable
         caption="Client service history"

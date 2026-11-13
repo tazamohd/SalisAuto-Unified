@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Badge } from '@/components/ui/Badge'
@@ -10,6 +9,7 @@ import { Field, Form, FormErrorSummary, ServerValidationError, useZodForm } from
 import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -35,6 +35,7 @@ import {
 } from './purchase-order/shared'
 import { LineModal, SupplierModal } from './purchase-order/modals'
 import { OrdersPanel } from './purchase-order/orders'
+import { PartsStageHeader } from './parts-flow'
 
 /* The order arithmetic, the line/supplier/receiving modals and the orders
  * panel live in `./purchase-order/`; this path keeps exporting all of them. */
@@ -233,43 +234,23 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
 
   return (
     <>
-      <div>
-        <Link
-          to="/inventory"
-          className="inline-flex items-center gap-1.5 font-action text-[13px] text-muted transition-colors duration-150 hover:text-salis-blue"
-        >
-          <Icon name="ChevronLeft" size={14} className="rtl:rotate-180" />
-          {t('Back to Inventory')}
-        </Link>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex flex-shrink-0 rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-            <Icon name="ShoppingCart" size={isMobile ? 20 : 28} />
-          </div>
-          <div>
-            <h1 className={isMobile ? 'font-display text-xl font-black text-heading' : 'font-display text-[26px] font-black text-heading'}>
-              {t('Create Purchase Order')}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted">
-              {t('The order number is assigned by the server when the order is saved.')}
-            </p>
-          </div>
-        </div>
-        <span className="flex-1" />
-        {lowStock.length ? (
-          <div className="flex items-center gap-2 rounded-lg border border-salis-orange/20 bg-salis-orange/[.08] px-3.5 py-2">
-            <Icon name="AlertTriangle" size={14} className="text-salis-orange-ink" />
-            <span className="font-action text-xs font-semibold text-salis-orange-ink">
+      <PartsStageHeader
+        stage="Purchase order"
+        title="Create Purchase Order"
+        titleEn="Create purchase order"
+        subtitle="The order number is assigned by the server when the order is saved."
+        back={{ to: '/inventory', label: 'Back to Inventory' }}
+        meta={
+          lowStock.length ? (
+            <StatusChip tone="attention" icon={<Icon name="AlertTriangle" size={14} />}>
               <span dir="ltr" className="font-mono">
                 {lowStock.length}
               </span>{' '}
               {t('items below reorder level')}
-            </span>
-          </div>
-        ) : null}
-      </div>
+            </StatusChip>
+          ) : null
+        }
+      />
 
       {!mayCreate ? (
         <ReadOnlyNotice message={t('Your role can view purchase orders but not raise them.')} />
@@ -286,7 +267,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
           {mayCreate ? (
             <Form form={form}>
               <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 md:grid-cols-2'}>
-                <Card className="flex flex-col gap-3.5 rounded-xl p-5">
+                <Card className="flex flex-col gap-3.5 p-5">
                   <div className="flex items-center gap-2">
                     <Icon name="Building2" size={16} className="text-salis-blue" />
                     <h2 className="text-sm font-bold text-heading">{t('Supplier')}</h2>
@@ -348,7 +329,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                   </div>
                 </Card>
 
-                <Card className="flex flex-col gap-3.5 rounded-xl p-5">
+                <Card className="flex flex-col gap-3.5 p-5">
                   <div className="flex items-center gap-2">
                     <Icon name="AlertTriangle" size={16} className="text-salis-orange-ink" />
                     <h2 className="text-sm font-bold text-heading">{t('Stock Alert')}</h2>
@@ -389,7 +370,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                 </Card>
               </div>
 
-              <Card className="overflow-hidden rounded-xl">
+              <Card className="overflow-hidden">
                 <div className="flex items-center justify-between border-b border-border px-5 py-4">
                   <div className="flex items-center gap-2">
                     <Icon name="Package" size={16} className="text-salis-blue" />
@@ -450,7 +431,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
               </Card>
 
               <div className="flex flex-wrap justify-end gap-6">
-                <Card className="flex w-full flex-col gap-2.5 rounded-xl p-5 sm:w-[340px]">
+                <Card className="flex w-full flex-col gap-2.5 p-5 sm:w-[340px]">
                   <div className="flex justify-between text-sm text-body">
                     <span>{t('Subtotal')}</span>
                     <Money sar={totals.subtotalHalalas / 100} className="font-semibold" />
@@ -526,7 +507,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
             </Form>
           ) : null}
 
-          <Card className="flex flex-col gap-4 rounded-xl p-5">
+          <Card className="flex flex-col gap-4 p-5">
             <div className="flex items-center gap-2">
               <Icon name="PackageCheck" size={16} className="text-salis-blue" />
               <h2 className="text-sm font-bold text-heading">{t('Approval & Receiving')}</h2>

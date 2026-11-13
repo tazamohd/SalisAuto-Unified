@@ -449,7 +449,7 @@ describe('Delivery, tracking and the lead-time report', () => {
     const body = response.json() as {
       counts: { partiallyReceived: number; overdue: number }
       orders: { code: string; orderedQty: number; receivedQty: number; overdue: boolean; receivedAt: string | null }[]
-      networkOrders: { code: string; trackingRef: string | null }[]
+      networkOrders: { code: string; trackingRef: string | null; lineCount: number }[]
     }
     const po = body.orders.find((o) => o.code === 'PO-0001')
     expect(po).toMatchObject({ orderedQty: 100, receivedQty: 40, receivedAt: null })
@@ -457,6 +457,9 @@ describe('Delivery, tracking and the lead-time report', () => {
     expect(po!.overdue).toBe(true)
     expect(body.counts.overdue).toBeGreaterThanOrEqual(1)
     expect(body.networkOrders.find((o) => o.code === 'NOR-0001')?.trackingRef).toBe('AJ-SHP-40218')
+    /* Its part and quantity are the header's summary of its lines; the count
+     * says how many parts that summary stands for. */
+    expect(body.networkOrders.find((o) => o.code === 'NOR-0001')?.lineCount).toBe(1)
   })
 
   it('records receivedAt when the last line arrives, which the lead-time report then reads', async () => {

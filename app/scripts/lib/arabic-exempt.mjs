@@ -23,7 +23,8 @@ export const ALLOWED = new Set(
 /** Shapes that are data by construction, never UI copy. */
 export const DATA_SHAPES = [
   /^[+A-Z0-9][A-Z0-9 ._/#:+-]*$/, // codes, plates, SKUs, acronyms, masks: INV-2026-0142, RUH 4821, 1010XXXXXX
-  /^SAR\s?[\d,.-]+$/, // an amount, which the brand guide keeps SAR-prefixed in Arabic too
+  /^\(?-?[\d,.]+K?\s?SAR(\/hr)?\)?$/, // an amount in the app's suffix form ("1,840.00 SAR"), kept Latin in Arabic too
+  /^SAR\s?[\d,.-]+$/, // the design fixtures' older prefix form ("SAR 1,840")
   /^\(SAR\)$/, // a column-unit suffix
   /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/, // email
   /^[\w-]+(\.[\w-]+)+$/, // a bare domain: company.com

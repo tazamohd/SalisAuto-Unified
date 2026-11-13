@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Icon } from '@/components/ui/Icon'
+import { formatSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** The honest-notice card the BLK-013 workshop-ops screens share: why a figure
@@ -33,8 +34,7 @@ export function EndpointLabel({ path }: { path: string }) {
 
 /** Formats halalas as SAR for display. The browser formats, never computes. */
 export function sarFromHalalas(halalas: number): string {
-  const sar = halalas / 100
-  return `SAR ${sar.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return formatSar(halalas / 100)
 }
 
 /** A timestamp for a table cell, in the viewer's locale. */

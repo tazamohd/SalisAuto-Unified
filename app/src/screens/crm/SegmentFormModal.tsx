@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
+import { Modal, useModal } from '@/components/ui/Modal'
 import {
   Field,
   Form,
@@ -116,21 +116,21 @@ export function SegmentFormModal({
         <>
           {editing && rowId(existingRecord) ? (
             <Button
-              variant="subtle"
+              variant="secondary"
               size="lg"
               onClick={() => void handleDelete()}
               disabled={busy}
-              className={DESTRUCTIVE_BUTTON}
+              className="text-orange-ink"
             >
               <Icon name="Trash2" size={14} />
               {t('Delete')}
             </Button>
           ) : null}
           <div className="flex-1" />
-          <Button variant="subtle" size="lg" onClick={() => void close()} disabled={busy}>
+          <Button variant="secondary" size="lg" onClick={() => void close()} disabled={busy}>
             {t('Cancel')}
           </Button>
-          <Button size="lg" onClick={() => form.submit()} disabled={busy}>
+          <Button variant="primary" size="lg" onClick={() => form.submit()} disabled={busy} loading={form.pending}>
             {form.pending ? t('Saving...') : t(editing ? 'Save Changes' : 'Create Segment')}
           </Button>
         </>
@@ -140,7 +140,7 @@ export function SegmentFormModal({
       <Form form={form}>
         <FormErrorSummary />
         <Field name="name" label="Name" required placeholder={t('High-value fleet customers')} />
-        <Field name="rules" label="Rules" kind="textarea" placeholder={t('Total Spent > SAR 10,000')} />
+        <Field name="rules" label="Rules" kind="textarea" placeholder={t('Total Spent > 10,000 SAR')} />
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={busy}>
           {t(editing ? 'Save Changes' : 'Create Segment')}
         </button>
