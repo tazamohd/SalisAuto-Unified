@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
     suppliers: [] as Record<string, unknown>[],
     partners: {} as Record<string, Record<string, unknown>>,
     fail: null as Error | null,
+    /** Keep the directory read open, to see the loading state. */
+    hold: false,
     queries: [] as Record<string, unknown>[],
     summaryCalls: 0,
   },
@@ -33,6 +35,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
     async list(query: { q?: string; pageSize?: number; filter?: Record<string, string> } = {}) {
       state.queries.push(query)
       if (state.fail) throw state.fail
+      if (state.hold) return new Promise<never>(() => {})
       let rows = state.suppliers
       if (query.filter?.status) rows = rows.filter((row) => row.status === query.filter!.status)
       if (query.q) {
@@ -154,6 +157,7 @@ beforeEach(() => {
   h.state.suppliers = [GULF, TABUK]
   h.state.partners = { PT1: PARTNER }
   h.state.fail = null
+  h.state.hold = false
   h.state.queries = []
   h.state.summaryCalls = 0
 })
@@ -241,6 +245,14 @@ describe('Suppliers — the board on desktop', () => {
     renderWithProviders(<SuppliersList />, { role: 'owner', route: '/suppliers' })
     expect(await screen.findByText('No suppliers added yet')).toBeInTheDocument()
     expect(screen.queryByRole('button', { pressed: true })).toBeNull()
+  })
+
+  it('while the directory loads it says so, and draws no scorecard or empty state', async () => {
+    h.state.hold = true
+    renderWithProviders(<SuppliersList />, { role: 'owner', route: '/suppliers' })
+    expect(await screen.findByText('Loading suppliers...')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Scorecard' })).toBeNull()
+    expect(screen.queryByText('No suppliers added yet')).toBeNull()
   })
 
   it('a failed read offers a retry', async () => {

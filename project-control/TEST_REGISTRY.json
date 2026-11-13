@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 789,
-    "cases": 8186,
+    "cases": 8189,
     "byKind": {
       "INVENTORY_INTEGRITY": 320,
       "ACCESSIBILITY": 21,
       "E2E": 654,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5966,
+      "UNIT_OR_API": 5969,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -8628,11 +8628,12 @@
         "selecting another supplier moves the panel to it",
         "searches on the server and says when nothing matched",
         "an empty directory says so",
+        "while the directory loads it says so, and draws no scorecard or empty state",
         "a failed read offers a retry",
         "a supplier session reads no cross-supplier report and sees no payables",
         "heads the page with the active count and drops the performance columns from the rows"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -12588,10 +12589,12 @@
         "an empty order shows its empty state until a line is added",
         "the stepper moves a line’s quantity, its amount and the total, and stops at one",
         "preselects the supplier the Suppliers screen linked with, and shows its contact",
+        "while the parts read is in flight it says so, and draws no form",
+        "a failed parts read offers a retry instead of an empty order",
         "a role that may not raise orders sees the notice and the approvals panel, no form",
         "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,

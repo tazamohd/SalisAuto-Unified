@@ -7,6 +7,7 @@ import type { SupplierRow } from '@/data/repository'
 import { PARTS } from '@/data/generated/tables'
 import { parseSar } from '@/components/ui/Money'
 import { setViewportWidth } from '@/test-setup'
+import { repository, RepositoryError } from '@/data/repository'
 import { renderWithProviders } from './helpers/render'
 
 /** PurchaseOrder, ported onto `PurchaseOrder{,.Mobile}.dc.html`.
@@ -57,7 +58,10 @@ function fakeApi(): ProcurementApi {
 const sar = (halalas: number) =>
   `${(halalas / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`
 
-beforeEach(() => setViewportWidth(1280))
+beforeEach(() => {
+  setViewportWidth(1280)
+  vi.restoreAllMocks()
+})
 
 describe('PurchaseOrder — the board on desktop', () => {
   it('draws the breadcrumb, the title and the parts-flow stepper', async () => {
@@ -107,6 +111,21 @@ describe('PurchaseOrder — the board on desktop', () => {
     expect(await screen.findByText(/Abdulrahman/)).toBeInTheDocument()
     expect(screen.getByText('+966 11 000 0000')).toBeInTheDocument()
     expect(screen.getByText('orders@united.example')).toBeInTheDocument()
+  })
+
+  it('while the parts read is in flight it says so, and draws no form', async () => {
+    vi.spyOn(repository.parts, 'list').mockReturnValue(new Promise<never>(() => {}))
+    renderWithProviders(<PurchaseOrder api={fakeApi()} />, { role: 'procurement', route: '/purchase-order' })
+    expect(await screen.findByText('Loading inventory...')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Raise Order/ })).toBeNull()
+  })
+
+  it('a failed parts read offers a retry instead of an empty order', async () => {
+    vi.spyOn(repository.parts, 'list').mockRejectedValue(new RepositoryError('network', 'Network error'))
+    renderWithProviders(<PurchaseOrder api={fakeApi()} />, { role: 'procurement', route: '/purchase-order' })
+    expect(await screen.findByText("Couldn't load inventory")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Retry|Try again/ })).toBeInTheDocument()
+    expect(screen.queryByText('No items on this order')).toBeNull()
   })
 
   it('a role that may not raise orders sees the notice and the approvals panel, no form', async () => {

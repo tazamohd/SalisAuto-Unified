@@ -2676,15 +2676,23 @@ tile (the Active tile carries both counts) and the five-column table, replaced b
   reads only with an id, so a supplier without a partner never shows someone else's VAT number.
 - The demo build's supplier fixture is empty, so the quadrant sweep sees the empty state; the
   scorecard and the panel are proved by `tests/component/suppliers-port.test.tsx`.
+- **`text-on-navy` emits nothing** (PLAN §6, the first trap). No colour key is named `on-navy`, so
+  the class is silent in the built CSS, and a menu opener carrying it inherits the page's text
+  colour on the navy sub-header: dark on navy in the light theme. Both ports use `text-white`, as
+  `Inventory` and `PartsQuotes` do. The same class sits on 24 other screens' phone menu openers
+  (Templates, Settings, the claims, fleet and customer boards among them); not changed here, out
+  of scope, and reported.
 
 #### Tests
 
-- `tests/component/suppliers-port.test.tsx` (new, 11): breadcrumb and title; active and inactive
+- `tests/component/suppliers-port.test.tsx` (new, 12): breadcrumb and title; active and inactive
   from the server's totals; payables, overdue and lead time from the two summaries; the scorecard
   row's figures and dashes; the panel's partner VAT number and address and «New PO» href; selection;
-  server search and no-match; empty; error with retry; a supplier session reads no report; phone.
-- `tests/purchase-order-port.test.tsx` (new, 6): title and stepper; empty lines; the qty stepper
-  moving amount and total and stopping at one; `?supplier=` preselect with contact; a role without
+  server search and no-match; loading (the directory read held open); empty; error with retry; a
+  supplier session reads no report; phone.
+- `tests/purchase-order-port.test.tsx` (new, 8): title and stepper; empty lines; the qty stepper
+  moving amount and total and stopping at one; `?supplier=` preselect with contact; loading and a
+  failed parts read with retry (`repository.parts.list` held open, then rejected); a role without
   `procurement:c`; phone stage bar and action bar.
 - `tests/component/vendor-bill-view.test.tsx` (the `?supplier=` partner form) passes unchanged.
 - `app/e2e/quadrants/PurchaseOrder.spec.ts` and `Suppliers.spec.ts` (new).
