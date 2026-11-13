@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 789,
-    "cases": 8194,
+    "suites": 790,
+    "cases": 8198,
     "byKind": {
       "INVENTORY_INTEGRITY": 321,
       "ACCESSIBILITY": 21,
       "E2E": 654,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5973,
+      "UNIT_OR_API": 5977,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -29770,6 +29770,25 @@
         "refuses before connecting"
       ],
       "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-MIGRATION-JOURNAL-TEST-TS",
+      "file": "server/tests/migration-journal.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the journal",
+        "a database upgraded from 0137, then one recorded under the old timestamps"
+      ],
+      "cases": [
+        "gives every entry a `when` above every entry before it",
+        "reads pending through recorded hashes, not their stale timestamps",
+        "applies 0138 onwards to a database that holds 0137",
+        "runs nothing twice on a database that recorded 0138 onwards under their old, low timestamps"
+      ],
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": []
     },
