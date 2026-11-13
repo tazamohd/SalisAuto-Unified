@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import { JobCardDetail } from '@/screens/workshop/JobCardDetail'
 import { JOBS } from '@/data/generated/tables'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, removeFixtureRows, seedFixtureRows, type JobRow } from '@/data/repository'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
@@ -111,17 +111,20 @@ describe('JobCardDetail — mobile at 390', () => {
  *  server's estimate and says the work is paused rather than a time the
  *  server has retracted. */
 describe('JobCardDetail — finish estimate', () => {
-  async function seedJob(row: Record<string, unknown>): Promise<void> {
-    await (
-      repository as unknown as Record<
-        CollectionKey,
-        { create: (input: unknown) => Promise<{ _id: string }> }
-      >
-    ).jobs.create(row)
+  /* The mock refuses every write (D1), so the rows arrive through
+   * `seedFixtureRows`, the test-only arrange path. */
+  const SEEDED: JobRow[] = []
+  const seedJob = (row: Record<string, unknown>): void => {
+    SEEDED.push(...seedFixtureRows(repository.jobs, [row as JobRow]))
   }
 
+  afterEach(() => {
+    removeFixtureRows(repository.jobs, (row) => SEEDED.some((s) => s.id === row.id))
+    SEEDED.length = 0
+  })
+
   it('shows the server’s live estimate in the Est. Completion cell', async () => {
-    await seedJob({
+    seedJob({
       id: 'JC-ETA-01',
       cust: 'Ahmed Al-Rashid',
       veh: 'Toyota Camry 2022',
@@ -143,7 +146,7 @@ describe('JobCardDetail — finish estimate', () => {
   })
 
   it('says the work is paused instead of a time the server has withdrawn', async () => {
-    await seedJob({
+    seedJob({
       id: 'JC-ETA-02',
       cust: 'Ahmed Al-Rashid',
       veh: 'Toyota Camry 2022',

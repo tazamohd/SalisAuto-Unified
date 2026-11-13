@@ -352,7 +352,7 @@
 | Technician Management | `/technician-management` | app | technicians | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | TESTED |
 | Technician Leaderboards | `/technician-leaderboards` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
 | Technician Performance | `/technician-performance` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
-| Technician App Home | `/technician-app-home` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
+| Technician App Home | `/technician-app-home` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Technician App Clock | `/technician-app-clock` | app | timeclock | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Technician App Lookup | `/technician-app-lookup` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Technician App Profile | `/technician-app-profile` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |

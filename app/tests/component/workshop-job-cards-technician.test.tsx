@@ -37,7 +37,10 @@ describe('the job card list’s technician', () => {
 
     renderWithProviders(<JobCards />, { role: 'owner' })
 
-    expect(await screen.findByText('Saeed Al-Zahrani')).toBeInTheDocument()
+    // The name appears twice since the screen grew a technician filter — once
+    // in the filter's own option list, once in the row's Technician cell — so
+    // the assertion is on occurrence, not uniqueness.
+    expect((await screen.findAllByText('Saeed Al-Zahrani')).length).toBeGreaterThan(0)
     // The seeded fixture cards carry no assignment, and the column says that
     // rather than leaving the cell blank — a blank cell reads as missing data.
     expect(screen.getAllByText('Unassigned').length).toBeGreaterThan(0)

@@ -52,13 +52,16 @@ describe('the check-in capture fields', () => {
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/x' })
 
     const field = await screen.findByLabelText('Odometer Reading')
-    const hintId = field.getAttribute('aria-describedby')
-    expect(hintId).toBeTruthy()
+    const hintIds = (field.getAttribute('aria-describedby') ?? '').split(/\s+/)
+    expect(hintIds.length).toBeGreaterThan(0)
 
     // The figure is the car's own record — the first demo job is the Camry, on
-    // file at 42,180 km — not a number this screen made up.
-    const hint = document.getElementById(hintId as string)
-    expect(hint?.textContent).toContain('Last reading')
+    // file at 42,180 km — not a number this screen made up. The described-by
+    // list also carries the policy sentence's id, so the hint is whichever
+    // named element says "Last reading".
+    const hint = hintIds
+      .map((id) => document.getElementById(id))
+      .find((el) => el?.textContent?.includes('Last reading'))
     expect(hint?.textContent).toContain('42,180 km')
   })
 })

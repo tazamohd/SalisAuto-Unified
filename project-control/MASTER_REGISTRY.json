@@ -15,8 +15,8 @@
     "noBackend": 2,
     "dataBacked": 328,
     "e2eCovered": 464,
-    "contentAsserted": 460,
-    "renderedWithoutAssertion": 4,
+    "contentAsserted": 461,
+    "renderedWithoutAssertion": 3,
     "hasLoadingState": 335,
     "hasErrorState": 329,
     "hasEmptyState": 336,
@@ -16650,7 +16650,7 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
@@ -16660,9 +16660,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-BookAppointment",
@@ -24766,7 +24764,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24776,7 +24774,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

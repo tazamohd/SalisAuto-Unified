@@ -102,7 +102,7 @@ side**. Confirm before touching code; some will turn out to be §2.3.
 | QualityCheck | `WorkshopQC` `/workshop-qc` | |
 | Quotes, QuoteNew | `Estimates` `/estimates` | two boards, one candidate screen |
 | NewCustomer | `Customers` (create form) | may be a dialog, not a route |
-| TechBoard | `Service-Bay-Dashboard` | bay/workload board — strongest candidate, previously called net-new |
+| TechBoard | `Service-Bay-Dashboard` | bay/workload board — strongest candidate, previously called net-new — **wrong, resolved 2026-11-12**: the board is `Technicians.dc.html`, the roster; counterpart is `TechnicianManagement` (see Phase 2 table) |
 | TechnicianProfile | `Technician-Portal-Profile` | |
 | PartsRequest | `PartsNetwork.SendRequest` | |
 | RecordPayment | `Payments` `/payments` | |
@@ -124,7 +124,7 @@ side**. Confirm before touching code; some will turn out to be §2.3.
 
 | Board | Lands in | Status of the decision |
 |---|---|---|
-| **Arrivals** | appointments | **resolved, keep** — spec in NET-NEW doc |
+| **Arrivals** | appointments | **resolved, built** — `ReceptionQueue.tsx` `/reception-queue` cites `Arrivals.dc.html`; the Online-requests tab waits on a booking-request entity that the schema does not have (see Phase 2 table) |
 | **CustomerJob** | customer-app | **resolved, keep** — spec in NET-NEW doc |
 | **RevenueReport** | reports | **resolved, keep** — but check `SalesReports` `/sales-reports`, which the earlier pass did not |
 | PartDetail | inventory | inventory item detail; check whether `Inventory` already has a detail panel |
@@ -383,12 +383,13 @@ Done steps get a check glyph on `--salis-blue`; the current step is an orange do
 
 Both are pure `BiLabel` consumers, so Phase 0's primitive carries the Arabic.
 
-### Phase 2 — the job flow, end to end (12 screens) — 7 of 12 DONE
+### Phase 2 — the job flow, end to end (12 screens) — 12 of 12 RESOLVED
 CheckIn → Inspection → Estimate → JobCards → JobCardDetail → QualityCheck → Delivery,
-plus AppointmentsCalendar, BookAppointment, **Arrivals** (net-new), TechBoard, TechMyJobs.
-All seven of the job-flow screens are already PRODUCTION_READY, so this is restyle +
-the Stepper + the boards' added affordances. Arrivals needs the booking-request concept
-checked against the schema first.
+plus AppointmentsCalendar, BookAppointment, **Arrivals**, TechBoard, TechMyJobs.
+The last five resolved on 2026-11-12: two were already ported by #263 before the
+merge, one was built by another lane from the board itself, and the last two
+turned out to have live counterparts rather than being net-new (§2.2's guesses
+corrected below).
 
 | Screen | Commit | What the board added that is now live |
 |---|---|---|
@@ -399,6 +400,11 @@ checked against the schema first.
 | JobCardDetail | `56a406a` | **Est. Completion is now real** — CC-08's server-owned `etaAt` in the board's blue cell, `Paused` while `etaPaused` withdraws it (desktop cell + mobile quick stat); dual panel titles via `useBiLabel` replacing the screen's old one-language `AR` const — its five strings moved into `ar-overrides-1.ts`, closing the "standing request" that const carried; the mobile stage strip dual-labelled. Still deferred, with reasons in the screen's docstring: Bay and Service Advisor cells (no columns in `job_cards`), fuel level (captured nowhere), the parts/labour split (Part 5b — the server computes). One deliberate departure: the phone keeps the check-in odometer on the vehicle line, where the board's mobile artboard drops it, because the reading is real data a mobile user would otherwise lose |
 | QualityCheck | `b8ca664` | The board's **per-row status chip** — every check reads `QC Pass` or `Pending`, bilingually, flipping with its own checkbox. `Checklist` grew opt-in `dual`/`statusLabels` props for it (Delivery untouched until its own port; the chip renders outside the `<label>` so a screen reader is told a row is checked once, not twice). Dual page and panel titles, with nine keys added to `ar-overrides-1.ts`; work-summary line icons in the board's blue tint chips. Deferred, reasons in the screen's docstring: the technician `★ 4.9` (no rating field in any contract entity, collection or route — the board's figure is invented), and the page-title synonym "Quality Control" (the heading keeps `Quality Check`, the stage's own name and the one the board's own stepper draws). The phone board drops the stepper; kept, for the same reason JobCardDetail keeps the odometer |
 | Delivery | `718860a` | The board's **odometer strip** — the job card's own check-in reading beside the delivery reading, the second as the field the advisor fills in. The left half is real data (`job_cards.odometer_km`, the reading the car arrived at) and says "not recorded" on a card opened without one, rather than claiming a zero or the board's drawn 42,180 km; `formatKm` moved to `app/src/lib/format.ts` so a reading and its translated unit are formatted in one place. The page and panel titles are dual labels (`useBiLabel`, the CheckIn and QC pattern) and the checklist rows carry both languages on one line, with two keys added to `ar-overrides-1.ts`. The desktop header names the **customer** rather than the vehicle — what this board draws, and the hand-back screen is about who is collecting the car; the phone board drops the name and keeps the job code. Deferred, reasons in the screen's docstring: the board's own drawn pair of 42,180 km and 42,195 km (a drawing — the left half is now real data and the right half is the field), and the board's lack of a signature and a gate-pass panel (this screen has both, and they are the real record of the hand-back, so they stay) |
+| AppointmentsCalendar | `36ebb83` (#263) | Already ported before the merge, found on review: day view in bay/technician lanes, week view, date nav + Today, the booking panel whose primary action follows the booking's state (confirm an `awaiting` booking in one click), and the board's own phone composition. The board's Day/Week/Month toggle is drawn with two tabs — the canvas itself draws no Month markup. Colour treatment follows **status** with a legend, not the board's per-service tints — a deliberate improvement, recorded in the screen's docstring |
+| BookAppointment | `36ebb83` (#263) | Already ported before the merge: the booking form as its own page over the same `AppointmentForm` the schedule's edit modal uses, numbered sections, day strip + time grid, confirmation once the server has taken the booking, `?customerId=&plate=` pre-fill from the call centre. Deferred there, with reasons: multi-service picking (a booking carries one service label), reminder ticks (reminders are their own screen against a saved booking), notes (no field), the closed day (no working-hours configuration), suggested bay/technician, a human booking code (none exists) |
+| TechMyJobs | `a936a1b` | The board is not a jobs list — it is the technician's **phone dashboard** (`TechnicianPortal.dc.html`), and its counterpart is `TechnicianAppHome`. Now live there: the four figures (Assigned / In Progress / Completed from the `jobs` read; **Hours Today from CC-05's `GET /time-clock/summary`** — the figure the screen's old comment called impossible, "Not connected" now only what a build without the API shows); the **On Shift pill** from the live punch (`entry.status`, rendered as nothing where no clock exists); the **Current Job card** (repair-stage job, rail-progress bar, opens the job — the stage transition stays on JobDetail where the server's SOD check runs, so no home-screen button moves a stage); **Up Next** (the rest of the queue) and the **Parts Request count** (own requests waiting on the counter, linking to them). Deferred, reasons in the docstring: the card's inline checklist (no per-task source) and Photo/Mark-Complete buttons (JobDetail's, under the server's checks); queue-row times (appointments are not on the presented job row). The old Jobs Today KPI (appointments) was dropped — the board's four replace it. Tests: `technician-app-home.test.tsx` 3/3 |
+| TechBoard | *none needed* | **§2.2's guess was wrong.** The board (`Technicians.dc.html`) is not a bay board — it is the technicians **roster**: search, Add Technician, and cards carrying exactly name, specialty, Active Jobs and ★ Rating. Its counterpart already exists as `TechnicianManagement` (`/technician-management`), which reads the same `technicians` collection — the same four fields — with search, the same `TechnicianFormModal` create, and profile drill-in. The board adds nothing data-wise; the remaining delta is presentational only (card grid vs management table), and that is optional polish on a TESTED screen, deferred. The bay board the guess pointed at (`ServiceBayDashboard`) is a different screen with its own real occupancy data |
+| Arrivals | `36ebb83` (#263) | **Already built from the board** — `ReceptionQueue.tsx` (`/reception-queue`) cites `Arrivals.dc.html` as its design source: the expected-arrivals KPIs, the counter queue with call-to-counter/served transitions, job-card opening. The booking-request question §2.3 flagged is now answered against the schema: **the concept does not exist** — `appointmentStatus` is confirmed/awaiting/no-show/cancelled/completed, with no source channel, customer note or requested-vs-offered time — so the board's **Online requests tab** (Accept / Suggest another time) has nothing to read and is deferred in the screen's docstring until a booking-request entity is designed. That is a contract+migration decision for its own task, not a screen port |
 
 Each commit message carries that screen's deferrals and the reason for each. The
 recurring ones: no data source on the row (the board's measured readings, the job
@@ -487,6 +493,22 @@ Dark-mode pass over every ported screen against its `.Dark` board; mobile pass a
 ---
 
 ## 8. State of the tree this plan was written against
+
+**Updated 2026-11-12, after the third merge of `main`.** Everything below the
+first paragraph described the pre-merge tree and is kept only for reference:
+`npm run typecheck` is now **clean (0 errors)**, every gate is green —
+including `check-no-fake` and `check-ux`, whose findings were the other lanes'
+then-untracked files the merge has since committed — and `check-design-coverage`
+(40 of 72 ported and swept, 32 owed) now runs in CI. The full app suite stands
+at **46 files / 98 tests failing, against 50 files / 103 on the merge's own
+HEAD** — none of the remaining failures are this port's; the largest clusters
+(auth-chain, compliance registers, vendor-bill view, Charts, and the Sidebar /
+WorkflowStepper dual-label suites, which pass standalone) belong to surfaces
+other lanes rebuilt. One trap from the merge worth keeping: the mock repository
+now **refuses every write** (`refuseWrite` in `data/repository/mock.ts`), so a
+test that seeds through `repository.create` fails with the demo-data refusal —
+arrange rows through `seedFixtureRows` / `removeFixtureRows` instead, as the
+fixed `workshop-job-card-detail` and `technician-app-home` tests do.
 
 Facts worth knowing before reading a red gate as this work's fault:
 

@@ -269,7 +269,7 @@ export function WorkshopCheckIn() {
                   inputMode="numeric"
                   invalid={submitted && Boolean(odometerError)}
                   aria-invalid={(submitted && Boolean(odometerError)) || undefined}
-                  aria-describedby="odometer-help"
+                  aria-describedby={submitted && odometerError ? 'odometer-help' : lastReading ? 'odometer-help odometer-hint' : 'odometer-help'}
                   trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
                   className="font-mono"
                 />
@@ -283,6 +283,19 @@ export function WorkshopCheckIn() {
                     {t('Whole kilometres as the dash shows them. A reading below the last one is refused unless a supervisor explains it.')}
                   </span>
                 )}
+                {/* The board puts the previous reading under the field — a
+                    receiver typing 4,821 for a vehicle last seen at 41,980
+                    has dropped a digit, and this is where that shows. From
+                    the vehicle's own record; absent when there is none, not
+                    a zero. (Restored after the merge dropped it.) */}
+                {lastReading ? (
+                  <span id="odometer-hint" className="text-[11px] text-muted">
+                    {t('Last reading')}{' '}
+                    <span dir="ltr" className="font-mono">
+                      {lastReading}
+                    </span>
+                  </span>
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">

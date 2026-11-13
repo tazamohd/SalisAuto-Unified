@@ -950,10 +950,10 @@
       "observedAt": null
     },
     "Codex": {
-      "evidence": "Live get_usage_limits heartbeat 2026-10-25T06:04:37Z: secondary weekly=31%, window=10080 minutes, reset=1793382634; primary five-hour=15%, reset=1792925794. No token totals inferred.",
+      "observedAt": "2026-11-13T05:59:03.5156969Z",
+      "evidence": "Live Codex get_usage_limits 2026-11-13T05:58:35Z; 10080-minute window 6% used; reset 1795118000.",
       "source": "operator-or-tool-receipt",
-      "observedAt": "2026-10-25T06:05:07.0342364Z",
-      "usedPercent": 31.0
+      "usedPercent": 6.0
     },
     "MiniMax": {
       "usedPercent": null,
