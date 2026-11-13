@@ -2,6 +2,8 @@
 
 Date: 2026-11-07 · Branch: `claude/salis-finance-orchestration-15fqve` · PR #243 · Packages F1-01 … F1-09
 
+**Status: merged to `main` on 2026-11-12 as `15e90da36` (merge commit, per-package history kept).** It was merged on local verification (server 321 files / 5,178 passed / 1 skipped; app 362 files / 6,378 passed; 155 migrations; docs gate), because GitHub Actions failed on every commit, `main` included, with no logs. No green CI backs the merge.
+
 ## Outcome
 All nine Phase 1 packages are landed, one commit each (`finance(F1-0x): …`), each built in its own implementer session, reviewed (database, code and test review), verified on a fresh database and recorded in `docs/finance/packages/F1-0x.md`.
 
@@ -42,6 +44,6 @@ All nine Phase 1 packages are landed, one commit each (`finance(F1-0x): …`), e
 - Partners are read-only in Configuration (edited on the customer or vendor record); payment term lines are read-only.
 
 ## Recommended before Phase 2
-1. Merge #243 once Actions runners return and CI is green; re-run the four-quadrant, axe and RTL sweeps on the new screens.
+1. Read the first genuine Actions run on `main` once runners return (#243 itself is merged); run the four-quadrant, axe and RTL sweeps on the new screens.
 2. Run the Odoo import against a real customer export.
 3. Per-record routes for customers and vendors so partner smart buttons can open the record.

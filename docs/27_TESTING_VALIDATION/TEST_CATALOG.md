@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Sources as of:** 2026-11-13
 
-786 spec files containing 8158 test cases.
+791 spec files containing 8207 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 590 | 5958 | Handler behaviour, repository seam, presentation |
-| E2E | 84 | 634 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 593 | 5986 | Handler behaviour, repository seam, presentation |
+| E2E | 86 | 654 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 43 | 491 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 24 | 320 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 24 | 321 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 21 | 389 | The shared rule functions both sides depend on |
 | SECURITY | 17 | 327 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 4 | 21 | Axe sweeps, ratcheted per route and viewport |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 322 | 4330 |
-| app | 366 | 3099 |
-| browser | 98 | 729 |
+| server | 323 | 4334 |
+| app | 368 | 3124 |
+| browser | 100 | 749 |
 
 ## Suites
 
@@ -116,12 +116,14 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/PartsRequest.spec.ts` | E2E | 10 | procurement |
 | `app/e2e/quadrants/PayrollPrep.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/ProfitLoss.spec.ts` | E2E | 8 | owner |
+| `app/e2e/quadrants/PurchaseOrder.spec.ts` | E2E | 10 | owner |
 | `app/e2e/quadrants/QualityCheck.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/Reviews.spec.ts` | E2E | 4 | owner |
 | `app/e2e/quadrants/SettingsHome.spec.ts` | E2E | 6 | owner |
 | `app/e2e/quadrants/SettingsTemplates.spec.ts` | E2E | 7 | owner |
 | `app/e2e/quadrants/SettingsZatca.spec.ts` | E2E | 7 | owner |
 | `app/e2e/quadrants/Staff.spec.ts` | E2E | 8 | owner |
+| `app/e2e/quadrants/Suppliers.spec.ts` | E2E | 10 | owner |
 | `app/e2e/quadrants/VehicleProfile.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/Vehicles.spec.ts` | E2E | 8 | owner |
 | `app/e2e/rbac.spec.ts` | SECURITY | 7 | advisor, owner, procurement, technician, customer, supplier, superadmin |
@@ -292,6 +294,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/StatusChip.test.tsx` | UNIT_OR_API | 5 | qc |
 | `app/tests/component/subscription.test.tsx` | UNIT_OR_API | 5 | owner, manager |
 | `app/tests/component/super-admin.test.tsx` | UNIT_OR_API | 7 | superadmin, owner, test, manager |
+| `app/tests/component/suppliers-port.test.tsx` | UNIT_OR_API | 14 | supplier, procurement, owner |
 | `app/tests/component/support-chat-dashboard.test.tsx` | UNIT_OR_API | 9 | callcenter |
 | `app/tests/component/Tabs.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/task-management.test.tsx` | UNIT_OR_API | 3 | owner |
@@ -413,7 +416,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/portal-technician.test.tsx` | UNIT_OR_API | 8 | technician, manager |
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/procurement-rules.test.ts` | INVENTORY_INTEGRITY | 17 | procurement, manager, owner, parts, superadmin |
-| `app/tests/procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 29 | procurement, manager |
+| `app/tests/procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 30 | procurement, manager |
 | `app/tests/public-contact-form.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/public-contact-live.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/public-estimate-quote.test.tsx` | UNIT_OR_API | 3 | — |
@@ -423,6 +426,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/public-request-demo-form.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/public-seo.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/public-shell.test.tsx` | UNIT_OR_API | 9 | — |
+| `app/tests/purchase-order-port.test.tsx` | UNIT_OR_API | 10 | procurement, accountant |
 | `app/tests/push-registration.test.tsx` | UNIT_OR_API | 14 | advisor |
 | `app/tests/rbac-matrix.test.ts` | SECURITY | 65 | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer, test |
 | `app/tests/read-empty-states.test.tsx` | UNIT_OR_API | 20 | owner, manager, hr |
@@ -691,6 +695,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/metrics.test.ts` | UNIT_OR_API | 6 | owner |
 | `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 10 | owner, technician, manager |
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |
+| `server/tests/migration-journal.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |
 | `server/tests/move-state-trigger.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/moves-and-items.test.ts` | UNIT_OR_API | 6 | owner, accountant, procurement |

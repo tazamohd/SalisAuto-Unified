@@ -85,6 +85,9 @@ export interface ProcurementApi {
   rejectRequisition(id: string, reason: string): Promise<RequisitionRow>
   requisitionLines(id: string): Promise<readonly RequisitionLineRow[]>
   listSuppliers(): Promise<readonly SupplierRow[]>
+  /** One supplier by its ULID or code — for a supplier linked by id that the
+   *  first page of `listSuppliers` does not hold. */
+  getSupplier(id: string): Promise<SupplierRow>
   createSupplier(input: NewSupplierInput): Promise<SupplierRow>
   listPurchaseOrders(): Promise<readonly PurchaseOrderRow[]>
   raisePurchaseOrder(input: NewPurchaseOrderInput): Promise<PurchaseOrderRow>
@@ -131,6 +134,7 @@ function liveProcurementApi(actions: NonNullable<typeof procurementActions>): Pr
     rejectRequisition: (id, reason) => actions.rejectRequisition(id, reason),
     requisitionLines: async (id) => (await actions.requisitionLines(id)).rows,
     listSuppliers: async () => (await repository.suppliers.list({ pageSize: 200 })).rows,
+    getSupplier: (id) => repository.suppliers.get(id),
     createSupplier: (input) =>
       repository.suppliers.create({ status: 'active', ...input } as unknown as Partial<SupplierRow>, {
         idempotencyKey: procurementIdempotencyKey(),

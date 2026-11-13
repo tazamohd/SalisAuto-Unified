@@ -1242,7 +1242,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pending Deliveries": "التوريدات المعلقة",
   "Supplier active orders": "الطلبات النشطة للمورد",
   "Supplier purchase orders": "أوامر شراء المورد",
-  "Suppliers directory": "دليل الموردين",
   "Charging": "الشحن",
   "Energy sources and utilization": "مصادر الطاقة والاستخدام",
   "Monthly energy performance": "أداء الطاقة الشهري",

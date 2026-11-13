@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 69121,
-      "lines": 832,
+      "bytes": 69505,
+      "lines": 837,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18031,8 +18031,8 @@
     {
       "path": "finance/PHASE1_REPORT.md",
       "section": "finance",
-      "bytes": 3387,
-      "lines": 48,
+      "bytes": 3766,
+      "lines": 50,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18152,8 +18152,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 270022,
-      "lines": 646,
+      "bytes": 274609,
+      "lines": 654,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
