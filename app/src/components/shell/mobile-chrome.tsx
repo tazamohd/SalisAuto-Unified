@@ -182,6 +182,16 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * «Receive goods». The board's own tab bar is the shell's, so the menu
    * opener in the header is the tablet gate's. */
   '/inventory',
+  /* PurchaseOrder.Mobile.dc.html — stage three of the parts flow:
+   * `MobileSubHeader` and the four-segment stage bar over one scroller over
+   * the action bar's Raise Order and Save Draft. No overflow control is
+   * drawn, so the menu opener is the tablet gate's. */
+  '/purchase-order',
+  /* Suppliers.Mobile.dc.html — `MobileSubHeader` (back, title, active count)
+   * over one scroller; the board draws no action bar, and «New supplier»
+   * takes one for a role that may add a supplier. The menu opener is the
+   * tablet gate's. */
+  '/suppliers',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

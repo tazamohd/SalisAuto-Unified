@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 785,
-    "cases": 8149,
+    "suites": 791,
+    "cases": 8207,
     "byKind": {
-      "INVENTORY_INTEGRITY": 320,
+      "INVENTORY_INTEGRITY": 321,
       "ACCESSIBILITY": 21,
-      "E2E": 634,
+      "E2E": 654,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5949,
+      "UNIT_OR_API": 5986,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3206,6 +3206,49 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-PURCHASEORDER-SPEC-TS",
+      "file": "app/e2e/quadrants/PurchaseOrder.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "PurchaseOrder — desktop",
+        "PurchaseOrder — mobile"
+      ],
+      "cases": [
+        "PurchaseOrder — desktop",
+        "renders the board’s breadcrumb, title, stepper, supplier, lines and summary",
+        "a part ordered from the stock alert becomes a line the stepper moves",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "PurchaseOrder — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "draws the stage bar, the supplier card and the stock alert",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-QUALITYCHECK-SPEC-TS",
       "file": "app/e2e/quadrants/QualityCheck.spec.ts",
       "kind": "E2E",
@@ -3388,6 +3431,49 @@
           "method": null,
           "path": "/staff-directory",
           "norm": "staff-directory"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
+      "file": "app/e2e/quadrants/Suppliers.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Suppliers — desktop",
+        "Suppliers — mobile"
+      ],
+      "cases": [
+        "Suppliers — desktop",
+        "renders the board’s breadcrumb, title, figures and search",
+        "an empty directory shows its empty state, not an empty scorecard",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Suppliers — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "draws the figures and the search in the scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/suppliers",
+          "norm": "suppliers"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
         }
       ],
       "touchesRoles": [
@@ -4991,6 +5077,37 @@
       "touchesRoles": [
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-CLIENT-PORTAL-APPROVALS-TEST-TSX",
+      "file": "app/tests/client-portal-approvals.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClientPortalApprovals"
+      ],
+      "cases": [
+        "asks the server for sent estimates only",
+        "counts awaiting, signed and lapsed estimates and adds the awaiting totals in halalas",
+        "marks each row with where it stands",
+        "offers approval only on an unsigned, unexpired estimate",
+        "hands approval to the customer one-time-code screen for that estimate",
+        "withholds the counts when the list holds fewer estimates than the server has",
+        "shows no value when an awaiting row carries no server total",
+        "says so when nothing is waiting",
+        "states the approval modes the portal does not offer"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
       ]
     },
     {
@@ -8525,6 +8642,55 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
+      "file": "app/tests/component/suppliers-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Suppliers — the board on desktop",
+        "Suppliers — the phone board"
+      ],
+      "cases": [
+        "draws the breadcrumb and the title over the directory",
+        "counts active and inactive from the server’s totals, not the page",
+        "shows payables, overdue bills and lead time from the two server summaries",
+        "lists the directory as a scorecard and selects the first supplier",
+        "a renamed supplier’s report rows are summed onto one supplier, lead time weighted by samples",
+        "a failed performance report shows the tiles as unavailable, never as zero",
+        "opens the selected supplier with its partner’s VAT number and address",
+        "selecting another supplier moves the panel to it",
+        "searches on the server and says when nothing matched",
+        "an empty directory says so",
+        "while the directory loads it says so, and draws no scorecard or empty state",
+        "a failed read offers a retry",
+        "a supplier session reads no cross-supplier report and sees no payables",
+        "heads the page with the active count and drops the performance columns from the rows"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/suppliers",
+          "norm": "suppliers"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        }
+      ],
+      "touchesRoles": [
+        "supplier",
+        "procurement",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SUPPORT-CHAT-DASHBOARD-TEST-TSX",
       "file": "app/tests/component/support-chat-dashboard.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8748,10 +8914,16 @@
       ],
       "cases": [
         "lists real job cards, not fabricated work orders",
-        "renders each row as a reachable action, wired to open a job"
+        "renders each job as a reachable link, wired to open that job"
       ],
       "caseCount": 2,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
       "touchesRoles": [
         "technician"
       ]
@@ -12129,12 +12301,19 @@
         "surfaces the server self-approval refusal (segregation of duties)",
         "books a receipt within the ordered quantity, addressed by line id, with an idempotency key",
         "routes an over-receipt through explicit approval and flags overReceiptApproved",
+        "on the phone, booking a receipt never also raises the order being composed",
         "an over-receipt that is not approved out loud is never booked",
         "keeps a named field on its control",
         "shows a lifecycle refusal (field 'status') as the form-level line in the server's words"
       ],
-      "caseCount": 29,
-      "touches": [],
+      "caseCount": 30,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        }
+      ],
       "touchesRoles": [
         "procurement",
         "manager"
@@ -12441,6 +12620,50 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
+      "file": "app/tests/purchase-order-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PurchaseOrder — the board on desktop",
+        "PurchaseOrder — the phone board"
+      ],
+      "cases": [
+        "draws the breadcrumb, the title and the parts-flow stepper",
+        "an empty order shows its empty state until a line is added",
+        "the stepper moves a line’s quantity, its amount and the total, and stops at one",
+        "preselects the supplier the Suppliers screen linked with, and shows its contact",
+        "a linked supplier past the list’s first page is read by id and named on the order",
+        "a linked supplier that cannot be read blocks the order instead of saving its id as the name",
+        "while the parts read is in flight it says so, and draws no form",
+        "a failed parts read offers a retry instead of an empty order",
+        "a role that may not raise orders sees the notice and the approvals panel, no form",
+        "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-PUSH-REGISTRATION-TEST-TSX",
@@ -29584,6 +29807,25 @@
         "refuses before connecting"
       ],
       "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-MIGRATION-JOURNAL-TEST-TS",
+      "file": "server/tests/migration-journal.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the journal",
+        "a database upgraded from 0137, then one recorded under the old timestamps"
+      ],
+      "cases": [
+        "gives every entry a `when` above every entry before it",
+        "reads pending through recorded hashes, not their stale timestamps",
+        "applies 0138 onwards to a database that holds 0137",
+        "runs nothing twice on a database that recorded 0138 onwards under their old, low timestamps"
+      ],
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": []
     },

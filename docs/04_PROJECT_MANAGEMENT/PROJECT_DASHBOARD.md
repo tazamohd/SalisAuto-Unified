@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Sources as of:** 2026-11-13
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -22,18 +22,18 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 462 | `STATUS.json` |
-| Rendering | 462 of 462 | `STATUS.json` |
-| Wired to the API | 326 of 462 | `STATUS.json` |
-| Reading design fixtures | 5 of 462 | `STATUS.json` |
-| Product screens still to connect | 7 of 462 | `MASTER_REGISTRY.json` |
+| Registered capabilities | 463 | `STATUS.json` |
+| Rendering | 463 of 463 | `STATUS.json` |
+| Wired to the API | 327 of 463 | `STATUS.json` |
+| Reading design fixtures | 5 of 463 | `STATUS.json` |
+| Product screens still to connect | 7 of 463 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 2 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 462 of 462 | `STATUS.json` |
+| End-to-end covered | 463 of 463 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 462 of 462 | `STATUS.json` |
-| Tablet verified | 462 of 462 | `STATUS.json` |
+| Arabic verified | 463 of 463 | `STATUS.json` |
+| Tablet verified | 463 of 463 | `STATUS.json` |
 | API endpoints | 1511 | the route files |
-| Test cases | 8149 | the spec files |
+| Test cases | 8207 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 5 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -41,7 +41,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**7 of 462 product screens are still not connected to the API** (2 with no backend collection, 5 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**7 of 463 product screens are still not connected to the API** (2 with no backend collection, 5 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 

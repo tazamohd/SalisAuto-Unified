@@ -4,31 +4,30 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import { Textarea } from '@/components/ui/Textarea'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
-import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
-import { can, canApprove } from '@/data/rbac'
+import { can } from '@/data/rbac'
 import type {
   InvoiceRow,
   RepairCaseInvoiceSummary,
   RepairCaseLineInput,
-  RepairCasePhotoRow,
   RepairCaseWorkspace,
 } from '@/data/repository'
 import {
   ActionCard,
   BLOCKER_EN,
   LINE_KINDS,
+  PhotoThumb,
   RoleNote,
   STAGE_EN,
   ZATCA_EN,
   api,
   useAction,
 } from './repair-case-shared'
+import { ReviewCard } from './RepairCaseReview'
 
 /** The per-stage action cards of the repair-authorization workspace. Each card
  *  mirrors the server's gates (which re-checks every one); split from
@@ -341,33 +340,6 @@ function VerifyCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
 
 // evidence --------------------------------------------------------------------
 
-function PhotoThumb({ photo, onRemove, mayRemove }: { photo: RepairCasePhotoRow; onRemove: () => void; mayRemove: boolean }) {
-  const { t } = usePreferences()
-  const media = useAuthenticatedMediaUrl(photo._id ? api().photoFileUrl(photo._id) : undefined)
-  return (
-    <figure className="relative m-0 overflow-hidden rounded-lg border border-solid border-border bg-tint-neutral">
-      {media.src ? (
-        <img src={media.src} alt={photo.caption ?? t('Evidence photo')} className="aspect-[4/3] w-full object-cover" />
-      ) : (
-        <div className="flex aspect-[4/3] w-full items-center justify-center text-muted">
-          <Icon name="Camera" size={18} />
-        </div>
-      )}
-      <figcaption className="truncate px-1.5 py-0.5 text-[10.5px] text-muted">{photo.caption ?? ''}</figcaption>
-      {mayRemove ? (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={t('Remove photo')}
-          className="absolute end-1 top-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-md border-0 bg-salis-navy text-white"
-        >
-          <Icon name="X" size={12} />
-        </button>
-      ) : null}
-    </figure>
-  )
-}
-
 function PhotoGrid({
   ws,
   phase,
@@ -551,79 +523,6 @@ function EvidenceCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: (
         {damage.length < 4 ? <p className="m-0 text-[12px] text-muted">{t('Needs at least 4 damage photos.')}</p> : null}
         <RoleNote allowed={may} />
       </div>
-    </ActionCard>
-  )
-}
-
-// review ----------------------------------------------------------------------
-
-function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () => void }) {
-  const { t } = usePreferences()
-  const { role } = useSession()
-  const { busy, run } = useAction(onChanged)
-  const row = ws.case
-  const subtotalSar = ws.estimateSubtotalHalalas / 100
-  /* Deciding at all needs the authority grant; the ceiling bounds only the
-   *  approval amount, so amendment and rejection stay available above it. */
-  const mayDecide = can('insurance', 'a', role)
-  const [amount, setAmount] = useState(formatSar(subtotalSar, { bare: true }))
-  /* The ceiling bounds the amount actually entered, not the whole subtotal:
-   * a decider whose ceiling sits below the estimate may still approve less. */
-  const mayApprove = canApprove(role, parseSar(amount), 'insurance')
-  const [note, setNote] = useState('')
-
-  if (!mayDecide) {
-    return (
-      <ActionCard title={STAGE_EN.review}>
-        <p className="m-0 text-[12.5px] text-body">
-          {t('Awaiting the insurer decision on revision')} {row.estimateRev} ·{' '}
-          <Money sar={subtotalSar} bare className="font-semibold" /> {t('excl. VAT')}
-        </p>
-        <p className="m-0 text-[12px] text-muted">
-          {t('Recording the decision needs the insurance approval authority, and the estimate submitter may not decide it (segregation of duties).')}
-        </p>
-      </ActionCard>
-    )
-  }
-
-  return (
-    <ActionCard title={STAGE_EN.review}>
-      <p className="m-0 text-[12.5px] text-body">
-        {t('Estimate revision')} {row.estimateRev} · <Money sar={subtotalSar} bare className="font-semibold" />{' '}
-        {t('excl. VAT')} · {ws.lines.length} {t('lines')} · {ws.photos.filter((p) => p.phase === 'damage').length}{' '}
-        {t('photos')}
-      </p>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
-            {t('Approved amount (SAR, excl. VAT)')}
-          </span>
-          <Input value={amount} onChange={(e) => setAmount(e.target.value)} dir="ltr" inputMode="decimal" aria-label={t('Approved amount (SAR, excl. VAT)')} />
-        </label>
-        <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Reason / note')}</span>
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Required for rejection or amendment')} aria-label={t('Reason / note')} />
-        </label>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          size="sm"
-          disabled={busy || !mayApprove}
-          title={mayApprove ? undefined : t('This amount is above your approval ceiling.')}
-          onClick={() => void run(() => api().decide(row._id!, { decision: 'approve', approvedHalalas: Math.round(parseSar(amount) * 100), note: note.trim() || undefined }), 'Repair authorized')}
-        >
-          {t('Approve')}
-        </Button>
-        <Button size="sm" variant="outline" disabled={busy || note.trim().length < 10} onClick={() => void run(() => api().decide(row._id!, { decision: 'amend', note: note.trim() }), 'Sent back for amendment')}>
-          {t('Request amendment')}
-        </Button>
-        <Button size="sm" variant="outline" disabled={busy || note.trim().length < 10} onClick={() => void run(() => api().decide(row._id!, { decision: 'reject', note: note.trim() }), 'Claim rejected')}>
-          {t('Reject')}
-        </Button>
-      </div>
-      <p className="m-0 text-[12px] text-muted">
-        {t('Amendment and rejection need a reason of at least 10 characters. The approval must exceed the deductible and cannot exceed the submitted estimate.')}
-      </p>
     </ActionCard>
   )
 }

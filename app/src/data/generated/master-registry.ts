@@ -3178,8 +3178,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/PurchaseOrder.dc.html",
-    "designMobileSource": "project/PurchaseOrder.Mobile.dc.html",
+    "designSource": "project/workshop-flow/PurchaseOrder.dc.html",
+    "designMobileSource": "project/workshop-flow/PurchaseOrder.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -6166,8 +6166,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Suppliers.dc.html",
+    "designMobileSource": "project/workshop-flow/Suppliers.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/068-Suppliers.png"
   },
   {
@@ -8949,5 +8949,24 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/240-Client-Portal-Privacy-Requests.png"
+  },
+  {
+    "screenId": "F-241",
+    "name": "Client-Portal-Approvals",
+    "title": "Client Portal Approvals",
+    "route": "/client-portal-approvals",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": "project/spec-shots/241-Client-Portal-Approvals.png"
   }
 ]

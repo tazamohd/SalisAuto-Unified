@@ -4268,13 +4268,22 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Client Portal Approvals",
+          "route": "/client-portal-approvals",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 462,
-    "built": 462,
+    "total": 463,
+    "built": 463,
     "designedMobile": 114
   }
 }

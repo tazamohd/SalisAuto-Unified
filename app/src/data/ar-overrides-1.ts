@@ -822,8 +822,6 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Assign, track and prioritise team tasks": "تعيين وتتبّع وترتيب أولويات مهام الفريق",
   "Assigned By": "معيّن بواسطة",
   "Assigned Technician": "الفني المعيّن",
-  "Assigned work orders": "أوامر العمل المعيّنة",
-  "Assigned work orders and status": "أوامر العمل المعيّنة والحالة",
   "Assignee": "المُكلَّف",
   "Assistant": "المساعد",
   "At Customs": "في الجمارك",

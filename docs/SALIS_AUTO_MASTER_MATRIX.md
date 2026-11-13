@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-462 capabilities · 462 rendering · 0 placeholder · 326 data-backed.
+463 capabilities · 463 rendering · 0 placeholder · 327 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -468,3 +468,4 @@
 | Vehicle Cost Report | `/vehicle-cost-report` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | Privacy Requests | `/privacy-requests` | app | compliance | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | Client Portal Privacy Requests | `/client-portal-privacy-requests` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| Client Portal Approvals | `/client-portal-approvals` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
