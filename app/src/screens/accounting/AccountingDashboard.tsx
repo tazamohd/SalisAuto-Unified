@@ -94,12 +94,14 @@ function CardLink({ to, children, primary }: { to: string; children: ReactNode; 
  *  orange-ink row: the figure that needs someone. */
 function Row({ label, children, attention }: { label: string; children: ReactNode; attention?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 text-sm">
-      <dt className={cn(attention ? 'font-semibold text-orange-ink' : 'text-body')}>{label}</dt>
-      <dd className={cn('m-0 font-mono font-semibold', attention ? 'text-orange-ink' : 'text-heading')}>
-        {children}
-      </dd>
-    </div>
+    <dl className="m-0">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <dt className={cn(attention ? 'font-semibold text-orange-ink' : 'text-body')}>{label}</dt>
+        <dd className={cn('m-0 font-mono font-semibold', attention ? 'text-orange-ink' : 'text-heading')}>
+          {children}
+        </dd>
+      </div>
+    </dl>
   )
 }
 
@@ -151,7 +153,7 @@ function JournalCard({ title, code, kind, attention, actions, children }: Journa
         </h2>
         <StatusChip tone="neutral">{t(kind)}</StatusChip>
       </div>
-      <dl className="m-0 flex flex-1 flex-col gap-3">{children}</dl>
+      <div className="m-0 flex flex-1 flex-col gap-3">{children}</div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </Card>
   )

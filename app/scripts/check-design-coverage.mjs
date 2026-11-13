@@ -215,6 +215,7 @@ const REGISTRY_ALIAS = new Map([
   ['CustomerBooking', 'CustomerPortal.Booking'],
   ['CustomerEstimate', 'EstimateApproval'],
   ['PartsQuotes', 'PartsNetwork.Quotations'],
+  ['PartsRequest', 'PartsNetwork.SendRequest'],
   ['RevenueReport', 'SalesReports'],
   ['ShiftRoster', 'Staff-Scheduling'],
   ['SupplierBills', 'Accounts-Payable'],

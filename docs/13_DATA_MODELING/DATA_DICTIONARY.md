@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
 
-Every column of every table, 5088 in total.
+Every column of every table, 5134 in total.
 
 ## `organizations`
 
@@ -3102,6 +3102,7 @@ An offer against a request. Accepting one is the domain's single real invariant 
 | `member_name` | varchar(200) | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `qty_available` | integer | NOT NULL | — | 0 | — |
+| `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `lead_time_days` | integer | nullable | — | — | — |
 | `condition` | varchar(16) | NOT NULL | — | 'new' | — |
 | `warranty_months` | integer | nullable | — | — | — |
@@ -3153,6 +3154,90 @@ An accepted quotation, become an order. `direction` mirrors the request's: `outb
 | --- | --- | --- |
 | `parts_network_orders_org_code_idx` | yes | orgId, code |
 | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_orders_org_id_key` | yes | orgId, id |
+
+## `parts_network_request_lines`
+
+The part lines of a network request (`drizzle/0155`). A request asks for 1..N parts; the request row's `partSku`, `partName`, `partNumber` are line 1's, and its `qty` is the sum across lines, kept by the writer so every reader of the header (the supplier portal, the procurement task lists) still reads a true summary. Lines change only while no quotation has arrived: after that they are what the quotations priced.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `line_no` | integer | NOT NULL | — | — | — |
+| `part_sku` | varchar(64) | nullable | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `part_number` | varchar(64) | nullable | — | — | — |
+| `qty` | integer | NOT NULL | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_network_request_lines_request_idx` | no | orgId, requestId, lineNo |
+| `parts_network_request_lines_request_line_no_idx` | yes | requestId, lineNo |
+| `parts_network_request_lines_org_id_key` | yes | orgId, id |
+
+## `parts_network_quotation_lines`
+
+One request line as a quotation prices it (`drizzle/0155`). A quotation may leave out lines its member cannot supply, but prices at least one, and never the same line twice. There is no counter-offer: a price is the member's, entered once and editable only while the quote is pending.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `quotation_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `request_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `qty_available` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_network_quotation_lines_quotation_idx` | no | orgId, quotationId |
+| `parts_network_quotation_lines_request_line_idx` | no | orgId, requestLineId |
+| `parts_network_quotation_lines_quotation_line_idx` | yes | quotationId, requestLineId |
+
+## `parts_network_order_lines`
+
+What an order bought, line by line (`drizzle/0155`). Raised from the accepted quotation's lines by the accept route, or one line for an order agreed directly. `requestLineId` is null for that direct order, which answers no request. `totalHalalas` is `qty × unitPriceHalalas`, computed by the server.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `order_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `request_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `line_no` | integer | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `qty` | integer | NOT NULL | — | — | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_network_order_lines_order_idx` | no | orgId, orderId, lineNo |
+| `parts_network_order_lines_request_line_idx` | no | orgId, requestLineId |
 
 ## `employees`
 

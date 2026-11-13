@@ -65,7 +65,7 @@ entries.forEach((entry, i) => {
 })
 /* Drizzle applies an entry only when its `when` is above the newest one a
  * database has recorded, so an entry not above every earlier one is skipped on
- * any database that already holds them. 0138–0154 shipped that way; see
+ * any database that already holds them. 0138–0155 shipped that way; see
  * scripts/migration-journal.ts. */
 let newestWhen = -Infinity
 for (const entry of entries) {

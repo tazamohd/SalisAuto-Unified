@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-12
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**302 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 266 tenant-scoped tables, **0 lack a policy**.
+**305 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 269 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1003,6 +1003,18 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `odoo_external_ids` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `odoo_external_ids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `odoo_external_ids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `parts_network_request_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `parts_network_request_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `parts_network_request_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `parts_network_request_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (request_id IN (SELECT id FROM parts_network_requests))` |
+| `p_tenant` | `parts_network_quotation_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `parts_network_quotation_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `parts_network_quotation_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `parts_network_quotation_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (quotation_id IN (SELECT id FROM parts_network_quotations))` |
+| `p_tenant` | `parts_network_order_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `parts_network_order_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `parts_network_order_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `parts_network_order_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (order_id IN (SELECT id FROM parts_network_orders))` |
 
 ## Triggers
 
@@ -1333,6 +1345,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `account_payments_bump_version` | `account_payments` | `bump_version` | `server/drizzle/0153_payments_and_matching.sql` |
 | `journal_line_partial_reconciles_bump_version` | `journal_line_partial_reconciles` | `bump_version` | `server/drizzle/0153_payments_and_matching.sql` |
 | `odoo_external_ids_bump_version` | `odoo_external_ids` | `bump_version` | `server/drizzle/0154_odoo_external_ids.sql` |
+| `parts_network_request_lines_bump_version` | `parts_network_request_lines` | `bump_version` | `server/drizzle/0155_parts_network_lines.sql` |
+| `parts_network_quotation_lines_bump_version` | `parts_network_quotation_lines` | `bump_version` | `server/drizzle/0155_parts_network_lines.sql` |
+| `parts_network_order_lines_bump_version` | `parts_network_order_lines` | `bump_version` | `server/drizzle/0155_parts_network_lines.sql` |
 
 ## Sequence: a request that reads tenant data
 

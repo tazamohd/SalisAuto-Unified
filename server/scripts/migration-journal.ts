@@ -7,14 +7,14 @@
  *  compares hashes. So an entry whose `when` is not above every earlier entry's
  *  is silently skipped on any database that already holds the earlier one.
  *
- *  Entries 0138–0154 were committed with `when` values below 0137's. A
+ *  Entries 0138–0155 were committed with `when` values below 0137's. A
  *  database built from empty applied them all (they were above nothing yet);
  *  a database that already held 0137 skipped every one. The journal now gives
  *  them strictly increasing values above 0137's, and `check-migrations` refuses
  *  any entry that is not above all before it.
  *
  *  Re-stamping alone would break the other kind of database: one built from
- *  empty recorded 0138–0154 under their old, low values, so the newest row it
+ *  empty recorded 0138–0155 under their old, low values, so the newest row it
  *  holds is 0137's and every re-stamped entry would look pending and run
  *  twice. `reconcileJournalTimestamps` closes that before the migrator runs:
  *  each recorded row whose hash is a journal entry's (drizzle stores the

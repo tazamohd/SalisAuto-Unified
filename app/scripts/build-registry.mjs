@@ -407,6 +407,7 @@ const CANVAS_NAME = new Map([
   ['CustomerPortal.Booking', 'CustomerBooking'],
   ['EstimateApproval', 'CustomerEstimate'],
   ['PartsNetwork.Quotations', 'PartsQuotes'],
+  ['PartsNetwork.SendRequest', 'PartsRequest'],
   ['SalesReports', 'RevenueReport'],
   ['Staff-Scheduling', 'ShiftRoster'],
   ['Accounts-Payable', 'SupplierBills'],

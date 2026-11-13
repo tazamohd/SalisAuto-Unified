@@ -167,6 +167,21 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * card». No overflow control is drawn, so the menu opener is the tablet
    * gate's. */
   '/vehicle-detail',
+  /* PartsRequest.Mobile.dc.html — stage one of the parts flow
+   * (PartsNetwork.SendRequest): `MobileSubHeader` and the four-segment stage
+   * bar over one scroller over the action bar's confirm. No overflow control is
+   * drawn, so the menu opener is the tablet gate's. */
+  '/parts-network/send-request',
+  /* PartsQuotes.Mobile.dc.html — the supplier quotes (PartsNetwork.Quotations):
+   * `MobileSubHeader` over the request picker and reply count, one scroller of
+   * quote cards, and the action bar's total and Accept & Order. No overflow
+   * control is drawn, so the menu opener is the tablet gate's. */
+  '/parts-network/quotations',
+  /* Inventory.Mobile.dc.html — the stock list: `MobileSubHeader` (back,
+   * title, low and out counts) over one scroller over the action bar's
+   * «Receive goods». The board's own tab bar is the shell's, so the menu
+   * opener in the header is the tablet gate's. */
+  '/inventory',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

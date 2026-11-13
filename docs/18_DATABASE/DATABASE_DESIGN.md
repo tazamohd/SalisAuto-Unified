@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
-PostgreSQL, accessed through Drizzle ORM. 277 tables, 5088 columns, 155 migrations.
+PostgreSQL, accessed through Drizzle ORM. 280 tables, 5134 columns, 156 migrations.
 
 ## Migrations
 
@@ -171,24 +171,25 @@ PostgreSQL, accessed through Drizzle ORM. 277 tables, 5088 columns, 155 migratio
 | `server/drizzle/0152_taxes.sql` | — |
 | `server/drizzle/0153_payments_and_matching.sql` | — |
 | `server/drizzle/0154_odoo_external_ids.sql` | — |
+| `server/drizzle/0155_parts_network_lines.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 302 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 302 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 305 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 305 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 302 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 305 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 257 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 79 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 260 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 81 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **393 of 827** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 434 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **401 of 838** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 437 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -419,6 +420,15 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `parts_network_quotations` | `parts_network_quotations_org_id_key` | yes | orgId, id |
 | `parts_network_orders` | `parts_network_orders_org_code_idx` | yes | orgId, code |
 | `parts_network_orders` | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_orders` | `parts_network_orders_org_id_key` | yes | orgId, id |
+| `parts_network_request_lines` | `parts_network_request_lines_request_idx` | no | orgId, requestId, lineNo |
+| `parts_network_request_lines` | `parts_network_request_lines_request_line_no_idx` | yes | requestId, lineNo |
+| `parts_network_request_lines` | `parts_network_request_lines_org_id_key` | yes | orgId, id |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_idx` | no | orgId, quotationId |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_request_line_idx` | no | orgId, requestLineId |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_line_idx` | yes | quotationId, requestLineId |
+| `parts_network_order_lines` | `parts_network_order_lines_order_idx` | no | orgId, orderId, lineNo |
+| `parts_network_order_lines` | `parts_network_order_lines_request_line_idx` | no | orgId, requestLineId |
 | `employees` | `employees_org_number_idx` | yes | orgId, employeeNumber |
 | `employees` | `employees_org_user_idx` | yes | orgId, userId |
 | `employees` | `employees_org_id_key` | yes | orgId, id |

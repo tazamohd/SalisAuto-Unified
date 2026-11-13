@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -45,7 +45,7 @@ flowchart TB
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
   api["<b>API</b><br/>Fastify 5 on Node<br/>1511 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>277 tables<br/>Row-level security on 302<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>280 tables<br/>Row-level security on 305<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract

@@ -417,6 +417,7 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
           member_name: string
           part_name: string
           qty: number
+          line_count: string | number
           status: string
           tracking_ref: string | null
           expected_at: Date | string | null
@@ -424,14 +425,19 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
           received_at: Date | string | null
           created_at: Date | string
         }
+        /* `part_name` and `qty` are the header's summary of the order's lines
+         * (migration 0155): line 1's part, the quantity summed. `line_count`
+         * lets the screen say a row carries more parts than the one named. */
         const found = await rows<NetOrderRow>(
           tx,
-          sql`select id, code, member_name, part_name, qty, status, tracking_ref, expected_at,
-                     shipped_at, received_at, created_at
-                from parts_network_orders
-               where deleted_at is null and direction = 'outbound'
-                 and ${all ? sql`true` : sql`status in ('placed','shipped')`}
-               order by ${all ? sql`created_at desc` : sql`expected_at asc nulls last, created_at asc`}
+          sql`select o.id, o.code, o.member_name, o.part_name, o.qty, o.status, o.tracking_ref,
+                     o.expected_at, o.shipped_at, o.received_at, o.created_at,
+                     (select count(*) from parts_network_order_lines l
+                       where l.org_id = o.org_id and l.order_id = o.id and l.deleted_at is null) as line_count
+                from parts_network_orders o
+               where o.deleted_at is null and o.direction = 'outbound'
+                 and ${all ? sql`true` : sql`o.status in ('placed','shipped')`}
+               order by ${all ? sql`o.created_at desc` : sql`o.expected_at asc nulls last, o.created_at asc`}
                limit ${MAX_DELIVERY_ROWS}`,
         )
         networkOrders = found.map((row) => {
@@ -442,6 +448,7 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
             memberName: row.member_name,
             partName: row.part_name,
             qty: num(row.qty),
+            lineCount: num(row.line_count),
             status: row.status,
             trackingRef: row.tracking_ref,
             expectedAt,

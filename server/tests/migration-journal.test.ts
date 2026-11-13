@@ -2,7 +2,7 @@
  *  under the old ones (scripts/migration-journal.ts).
  *
  *  Drizzle applies an entry only when its `when` is above the newest recorded
- *  row's. Entries 0138–0154 (and a few older ones) were committed below an
+ *  row's. Entries 0138–0155 (and a few older ones) were committed below an
  *  earlier entry's `when`, so:
  *   - a database that held 0137 skipped every one of them on upgrade;
  *   - a database built from empty recorded them under those low values, so
