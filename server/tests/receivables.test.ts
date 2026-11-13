@@ -733,10 +733,15 @@ describe('internal transfers between cash and bank', () => {
     if (found) return found.code
     /* The accountant, not the owner: `POST /accounting/coa` is `accounting:c`
      * (Phase 1), and the matrix gives the owner `vax` with no `c`. */
+    /* `accountType`, not `type`: F1-01 replaced the five-class field with
+     * Odoo's technical type and derives the class from it in
+     * `chart_of_accounts_sync_class()` (drizzle/0147). `asset_cash` is
+     * "Bank and Cash" — the same type 0147 backfills onto 1000 — which is
+     * what puts this account in the liquid-funds block a transfer needs. */
     const created = await post('/accounting/coa', await harness.token('accountant'), {
       code: '1010',
       name: 'Bank — current account',
-      type: 'Assets',
+      accountType: 'asset_cash',
     })
     expect(created.statusCode, created.body).toBe(201)
     return '1010'

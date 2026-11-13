@@ -93,11 +93,20 @@ export async function assertPeriodOpen(
   input: { entryDate: string; source: string | null },
 ): Promise<void> {
   const period = periodOf(input.entryDate)
-  if ((await readPeriodStatus(tx, period)) !== 'locked') return
+  /* The close is checked before the lock on its own month is read, not after.
+   * Its three conditions are statements about the whole fiscal year, so they
+   * have to hold whether or not the last month happens to be shut already —
+   * and the last month is exactly the one a close is dated into. Reading the
+   * lock first and returning early when it was open skipped all three: the
+   * year could be closed with months still open (the figure carried to
+   * retained earnings could then still move under it, which is the harm the
+   * refusal below names), by a caller without `accounting:a`, on an entry not
+   * dated the year's last day. The suite pins all three. */
   if (input.source === YEAR_END_CLOSE_SOURCE) {
     await assertCloseMayEnterLockedYear(tx, principal, input.entryDate)
     return
   }
+  if ((await readPeriodStatus(tx, period)) !== 'locked') return
   throw ruleViolated(
     `${period} is closed, so nothing more can be posted into it. Reopen the period to post, or date this entry in an open month.`,
     'entryDate',
