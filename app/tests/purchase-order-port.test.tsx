@@ -33,6 +33,9 @@ const SUPPLIER: SupplierRow = {
   status: 'active',
 }
 
+/** A supplier past the first page of the directory list. */
+const FAR: SupplierRow = { ...SUPPLIER, _id: 'sup-ulid-far', id: 'SUP-0412', code: 'SUP-0412', name: 'Najd Spares Trading' }
+
 function fakeApi(): ProcurementApi {
   const refuse = vi.fn(async () => {
     throw new Error('not used here')
@@ -46,6 +49,10 @@ function fakeApi(): ProcurementApi {
     rejectRequisition: refuse,
     requisitionLines: vi.fn(async () => []),
     listSuppliers: vi.fn(async () => [SUPPLIER]),
+    getSupplier: vi.fn(async (id: string) => {
+      if (id === FAR.id || id === FAR._id) return FAR
+      throw new RepositoryError('not_found', 'No such supplier.')
+    }),
     createSupplier: refuse,
     listPurchaseOrders: vi.fn(async () => []),
     raisePurchaseOrder: refuse,
@@ -113,6 +120,40 @@ describe('PurchaseOrder — the board on desktop', () => {
     expect(screen.getByText('orders@united.example')).toBeInTheDocument()
   })
 
+  it('a linked supplier past the list’s first page is read by id and named on the order', async () => {
+    const api = fakeApi()
+    api.raisePurchaseOrder = vi.fn(async () => ({ code: 'PO-2026-0001', totalHalalas: 1000 }) as never)
+    const user = userEvent.setup()
+    renderWithProviders(<PurchaseOrder api={api} />, { role: 'procurement', route: '/purchase-order?supplier=sup-ulid-far' })
+    expect(await screen.findByRole('option', { name: 'Najd Spares Trading' })).toBeInTheDocument()
+    expect(api.getSupplier).toHaveBeenCalledWith('sup-ulid-far')
+    expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-far')
+
+    await user.click(await screen.findByRole('button', { name: `Order · ${LOW.name}` }))
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.click(screen.getByRole('button', { name: /Raise Order/ }))
+    await waitFor(() => expect(api.raisePurchaseOrder).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(api.raisePurchaseOrder).mock.calls[0]![0]).toMatchObject({
+      supplierId: 'sup-ulid-far',
+      supplierName: 'Najd Spares Trading',
+    })
+  })
+
+  it('a linked supplier that cannot be read blocks the order instead of saving its id as the name', async () => {
+    const api = fakeApi()
+    const raise = vi.fn()
+    api.raisePurchaseOrder = raise
+    const user = userEvent.setup()
+    renderWithProviders(<PurchaseOrder api={api} />, { role: 'procurement', route: '/purchase-order?supplier=sup-ulid-gone' })
+    await waitFor(() => expect(api.getSupplier).toHaveBeenCalledWith('sup-ulid-gone'))
+
+    await user.click(await screen.findByRole('button', { name: `Order · ${LOW.name}` }))
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.click(screen.getByRole('button', { name: /Raise Order/ }))
+    expect((await screen.findAllByText('Choose a supplier from the directory.')).length).toBeGreaterThan(0)
+    expect(raise).not.toHaveBeenCalled()
+  })
+
   it('while the parts read is in flight it says so, and draws no form', async () => {
     vi.spyOn(repository.parts, 'list').mockReturnValue(new Promise<never>(() => {}))
     renderWithProviders(<PurchaseOrder api={fakeApi()} />, { role: 'procurement', route: '/purchase-order' })
@@ -146,6 +187,10 @@ describe('PurchaseOrder — the phone board', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3')
     expect(await screen.findByRole('button', { name: /Raise Order/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Save Draft/ })).toBeInTheDocument()
+
+    // The action bar gives Raise Order the remaining width: a full-width
+    // secondary beside it would leave the primary none.
+    expect(screen.getByRole('button', { name: /Save Draft/ })).not.toHaveClass('w-full')
 
     // An ordered part becomes a row with the phone's 44px stepper.
     await user.click(await screen.findByRole('button', { name: `Order · ${LOW.name}` }))

@@ -107,7 +107,21 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
     queryFn: () => api!.listSuppliers(),
     enabled: !!api,
   })
-  const suppliers = suppliersQuery.data ?? []
+  const listed = suppliersQuery.data ?? []
+  /* `?supplier=` may name a supplier past the list's first page; it is read on
+     its own so the picker can show it and the order can carry its name. */
+  const linkedId = params.get('supplier') ?? ''
+  const linkedListed = listed.some((s) => supplierKey(s) === linkedId)
+  const linkedQuery = useQuery({
+    queryKey: ['procurement-supplier', linkedId],
+    queryFn: () => api!.getSupplier(linkedId),
+    enabled: !!api && !!linkedId && suppliersQuery.isSuccess && !linkedListed,
+  })
+  const linked = linkedQuery.data
+  const suppliers = useMemo(
+    () => (linked && !listed.some((s) => supplierKey(s) === supplierKey(linked)) ? [...listed, linked] : listed),
+    [listed, linked]
+  )
 
   const [lines, setLines] = useState<readonly DraftLine[]>([])
   const [editingLine, setEditingLine] = useState<number | 'new' | null>(null)
@@ -123,16 +137,19 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
 
   const form = useZodForm({
     schema: orderSchema,
-    initial: { supplierId: params.get('supplier') ?? '', expectedDate: '' },
+    initial: { supplierId: linkedId, expectedDate: '' },
     async onSubmit(values) {
       if (!api) return
       if (!lines.length) {
         throw new ServerValidationError({}, 'Add at least one item before saving the order.')
       }
       const supplier = suppliers.find((s) => supplierKey(s) === values.supplierId)
+      /* An id with no loaded directory row has no name to put on the order;
+         refuse it rather than save the id as the supplier's name. */
+      if (!supplier) throw new ServerValidationError({}, 'Choose a supplier from the directory.')
       const input: NewPurchaseOrderInput = {
         supplierId: values.supplierId,
-        supplierName: supplier?.name ?? values.supplierId,
+        supplierName: supplier.name,
         expectedDate: values.expectedDate,
         place: intent.current,
         lines: lines.map<PurchaseOrderLineDraft>((line) => ({
@@ -270,7 +287,9 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
     </Button>
   )
   const draftButton = (
-    <Button variant="outline" size="lg" className="w-full" disabled={form.pending || !api} onClick={() => submitAs(false)}>
+    /* Natural width on the phone: `MobileActionBar` gives the primary the
+       remaining width, and a full-width secondary would leave it none. */
+    <Button variant="outline" size="lg" className={isMobile ? undefined : 'w-full'} disabled={form.pending || !api} onClick={() => submitAs(false)}>
       <Icon name="Save" size={14} />
       {t('Save Draft')}
     </Button>
@@ -390,32 +409,37 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
         {body ? (
           <div className={scroller}>{body}</div>
         ) : mayCreate ? (
-          <Form form={form} className="min-h-0 flex-1 gap-0">
+          /* The receiving panel stays outside the creation form, as on desktop:
+             its receipt modal portals out of the DOM, but React still bubbles
+             the receipt's submit through this tree into an enclosing form. */
+          <div className="flex min-h-0 flex-1 flex-col">
             <div className={scroller}>
-              {notices}
-              {lowStockChip}
-              <section className={phoneCard}>
-                <FormErrorSummary />
-                {supplierPicker}
-                {dates}
-              </section>
-              <section className={phoneCard} aria-label={t('Order lines')}>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Order lines')}</h2>
-                  {addLine}
-                </div>
-                <LineRows lines={lines} empty={noLines} onQty={setQty} onEdit={setEditingLine} onRemove={removeLine} />
-                <SummaryRows totals={totals} compact />
-                {previewNote}
-              </section>
-              {overCeiling ? <CeilingNote ceiling={ceiling} /> : null}
-              {sodNote}
-              {noApiNote}
-              <BelowReorder parts={lowStock} onOrder={addFromAlert} />
+              <Form form={form} className="gap-3">
+                {notices}
+                {lowStockChip}
+                <section className={phoneCard}>
+                  <FormErrorSummary />
+                  {supplierPicker}
+                  {dates}
+                </section>
+                <section className={phoneCard} aria-label={t('Order lines')}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Order lines')}</h2>
+                    {addLine}
+                  </div>
+                  <LineRows lines={lines} empty={noLines} onQty={setQty} onEdit={setEditingLine} onRemove={removeLine} />
+                  <SummaryRows totals={totals} compact />
+                  {previewNote}
+                </section>
+                {overCeiling ? <CeilingNote ceiling={ceiling} /> : null}
+                {sodNote}
+                {noApiNote}
+                <BelowReorder parts={lowStock} onOrder={addFromAlert} />
+              </Form>
               {approvals}
             </div>
             <MobileActionBar primary={raiseButton} secondary={draftButton} />
-          </Form>
+          </div>
         ) : (
           <div className={scroller}>
             {notices}

@@ -23,6 +23,10 @@ const h = vi.hoisted(() => ({
     hold: false,
     queries: [] as Record<string, unknown>[],
     summaryCalls: 0,
+    /** Make the procurement summary read fail. */
+    summaryFail: false,
+    /** Replace the summary's per-supplier rows (spend, then lead time). */
+    summaryRows: null as { bySupplier: unknown[]; leadTime: unknown[] } | null,
   },
 }))
 
@@ -68,18 +72,23 @@ vi.mock('@/data/repository', async (importOriginal) => {
     procurementInsights: {
       async summary() {
         state.summaryCalls += 1
+        if (state.summaryFail) throw new actual.RepositoryError('network', 'Network error')
         return {
           range: { from: '2026-01-01', to: null },
           timeZone: 'UTC',
           committed: { orders: 3, subtotalHalalas: 0, taxHalalas: 0, totalHalalas: 0 },
           draftsExcluded: { orders: 0, totalHalalas: 0 },
-          bySupplier: [{ supplierId: 'S1', supplierName: 'Gulf Motor Supply', orders: 3, totalHalalas: 4_832_000 }],
+          bySupplier: state.summaryRows?.bySupplier ?? [
+            { supplierId: 'S1', supplierName: 'Gulf Motor Supply', orders: 3, totalHalalas: 4_832_000 },
+          ],
           byMonth: [],
           leadTime: {
             samples: 2,
             avgMinutes: 2160,
             receivedWithoutOrderDate: 0,
-            bySupplier: [{ supplierId: 'S1', supplierName: 'Gulf Motor Supply', samples: 2, avgMinutes: 2016, minMinutes: 1440, maxMinutes: 2592 }],
+            bySupplier: state.summaryRows?.leadTime ?? [
+              { supplierId: 'S1', supplierName: 'Gulf Motor Supply', samples: 2, avgMinutes: 2016, minMinutes: 1440, maxMinutes: 2592 },
+            ],
           },
           networkIncluded: false,
           network: null,
@@ -160,6 +169,8 @@ beforeEach(() => {
   h.state.hold = false
   h.state.queries = []
   h.state.summaryCalls = 0
+  h.state.summaryFail = false
+  h.state.summaryRows = null
 })
 
 describe('Suppliers — the board on desktop', () => {
@@ -207,6 +218,41 @@ describe('Suppliers — the board on desktop', () => {
     expect(tabuk).toHaveAttribute('aria-pressed', 'false')
     // A supplier with nothing on the report shows a dash, never a zero spend.
     expect(within(tabuk).getAllByText('—').length).toBe(3)
+  })
+
+  it('a renamed supplier’s report rows are summed onto one supplier, lead time weighted by samples', async () => {
+    // The server groups on (supplier_id, supplier_name): a rename mid-year
+    // sends two rows with one id.
+    h.state.summaryRows = {
+      bySupplier: [
+        { supplierId: 'S1', supplierName: 'Gulf Motor Supply', orders: 3, totalHalalas: 4_832_000 },
+        { supplierId: 'S1', supplierName: 'Gulf Motor Supply Co.', orders: 2, totalHalalas: 1_000_000 },
+      ],
+      leadTime: [
+        { supplierId: 'S1', supplierName: 'Gulf Motor Supply', samples: 3, avgMinutes: 1440, minMinutes: 1440, maxMinutes: 1440 },
+        { supplierId: 'S1', supplierName: 'Gulf Motor Supply Co.', samples: 1, avgMinutes: 4320, minMinutes: 4320, maxMinutes: 4320 },
+      ],
+    }
+    renderWithProviders(<SuppliersList />, { role: 'owner', route: '/suppliers' })
+    const gulf = await screen.findByRole('button', { name: /Gulf Motor Supply/ })
+    await waitFor(() => expect(within(gulf).getByText('58,320.00')).toBeInTheDocument())
+    expect(within(gulf).getByText('5')).toBeInTheDocument()
+    // (3 × 1,440 + 1 × 4,320) / 4 = 2,160 minutes = 1.5 days.
+    expect(within(gulf).getByText('1.5 days')).toBeInTheDocument()
+    const detail = screen.getByRole('region', { name: /Gulf Motor Supply/ })
+    expect(within(detail).getByText('Received this year').parentElement).toHaveTextContent('4')
+  })
+
+  it('a failed performance report shows the tiles as unavailable, never as zero', async () => {
+    h.state.summaryFail = true
+    renderWithProviders(<SuppliersList />, { role: 'owner', route: '/suppliers' })
+    const detail = await screen.findByRole('region', { name: /Gulf Motor Supply/ })
+    await waitFor(() => expect(within(detail).getByText('Supplier performance could not be loaded')).toBeInTheDocument())
+    for (const label of ['Orders this year', 'Purchases this year', 'Received this year']) {
+      const tile = within(detail).getByText(label).parentElement!
+      expect(tile).toHaveTextContent('—')
+      expect(tile).not.toHaveTextContent(/\d/)
+    }
   })
 
   it('opens the selected supplier with its partner’s VAT number and address', async () => {

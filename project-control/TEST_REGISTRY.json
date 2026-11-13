@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 789,
-    "cases": 8189,
+    "cases": 8194,
     "byKind": {
-      "INVENTORY_INTEGRITY": 320,
+      "INVENTORY_INTEGRITY": 321,
       "ACCESSIBILITY": 21,
       "E2E": 654,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5969,
+      "UNIT_OR_API": 5973,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -8624,6 +8624,8 @@
         "counts active and inactive from the server’s totals, not the page",
         "shows payables, overdue bills and lead time from the two server summaries",
         "lists the directory as a scorecard and selects the first supplier",
+        "a renamed supplier’s report rows are summed onto one supplier, lead time weighted by samples",
+        "a failed performance report shows the tiles as unavailable, never as zero",
         "opens the selected supplier with its partner’s VAT number and address",
         "selecting another supplier moves the panel to it",
         "searches on the server and says when nothing matched",
@@ -8633,7 +8635,7 @@
         "a supplier session reads no cross-supplier report and sees no payables",
         "heads the page with the active count and drops the performance columns from the rows"
       ],
-      "caseCount": 12,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -12262,12 +12264,19 @@
         "surfaces the server self-approval refusal (segregation of duties)",
         "books a receipt within the ordered quantity, addressed by line id, with an idempotency key",
         "routes an over-receipt through explicit approval and flags overReceiptApproved",
+        "on the phone, booking a receipt never also raises the order being composed",
         "an over-receipt that is not approved out loud is never booked",
         "keeps a named field on its control",
         "shows a lifecycle refusal (field 'status') as the form-level line in the server's words"
       ],
-      "caseCount": 29,
-      "touches": [],
+      "caseCount": 30,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        }
+      ],
       "touchesRoles": [
         "procurement",
         "manager"
@@ -12589,12 +12598,14 @@
         "an empty order shows its empty state until a line is added",
         "the stepper moves a line’s quantity, its amount and the total, and stops at one",
         "preselects the supplier the Suppliers screen linked with, and shows its contact",
+        "a linked supplier past the list’s first page is read by id and named on the order",
+        "a linked supplier that cannot be read blocks the order instead of saving its id as the name",
         "while the parts read is in flight it says so, and draws no form",
         "a failed parts read offers a retry instead of an empty order",
         "a role that may not raise orders sees the notice and the approvals panel, no form",
         "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,

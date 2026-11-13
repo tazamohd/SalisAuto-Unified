@@ -88,16 +88,7 @@ export function useSupplierInsights(): SupplierInsights {
     enabled: payablesReadable,
   })
 
-  const bySupplier = new Map<string, SupplierPerformance>()
-  for (const row of summary.data?.bySupplier ?? []) {
-    if (!row.supplierId) continue
-    bySupplier.set(row.supplierId, { orders: row.orders, totalHalalas: row.totalHalalas, avgLeadMinutes: null, leadSamples: 0 })
-  }
-  for (const row of summary.data?.leadTime.bySupplier ?? []) {
-    if (!row.supplierId) continue
-    const entry = bySupplier.get(row.supplierId) ?? { orders: 0, totalHalalas: 0, avgLeadMinutes: null, leadSamples: 0 }
-    bySupplier.set(row.supplierId, { ...entry, avgLeadMinutes: row.avgMinutes, leadSamples: row.samples })
-  }
+  const bySupplier = performanceBySupplier(summary.data)
 
   return {
     performance: {
@@ -110,6 +101,41 @@ export function useSupplierInsights(): SupplierInsights {
     payables: { readable: payablesReadable, isLoading: payables.isLoading, isError: payables.isError, data: payables.data },
     spendHidden: fieldHidden('Supplier purchase price'),
   }
+}
+
+/** The report's rows folded onto one entry per supplier id. The server groups
+ *  on `(supplier_id, supplier_name)`, so a supplier renamed during the year
+ *  arrives as several rows with one id: their orders and spend are summed and
+ *  their lead times averaged by sample count. */
+export function performanceBySupplier(
+  summary: Pick<ProcurementSummary, 'bySupplier' | 'leadTime'> | undefined,
+): Map<string, SupplierPerformance> {
+  const bySupplier = new Map<string, SupplierPerformance>()
+  const entry = (id: string) => {
+    const found = bySupplier.get(id)
+    if (found) return found
+    const fresh: SupplierPerformance = { orders: 0, totalHalalas: 0, avgLeadMinutes: null, leadSamples: 0 }
+    bySupplier.set(id, fresh)
+    return fresh
+  }
+  for (const row of summary?.bySupplier ?? []) {
+    if (!row.supplierId) continue
+    const into = entry(row.supplierId)
+    into.orders += row.orders
+    into.totalHalalas += row.totalHalalas
+  }
+  const leadWeighted = new Map<string, number>()
+  for (const row of summary?.leadTime.bySupplier ?? []) {
+    if (!row.supplierId || row.samples <= 0) continue
+    const into = entry(row.supplierId)
+    into.leadSamples += row.samples
+    leadWeighted.set(row.supplierId, (leadWeighted.get(row.supplierId) ?? 0) + row.avgMinutes * row.samples)
+  }
+  for (const [id, weighted] of leadWeighted) {
+    const into = bySupplier.get(id)!
+    into.avgLeadMinutes = Math.round(weighted / into.leadSamples)
+  }
+  return bySupplier
 }
 
 /** Minutes as days to one decimal, the board's «1.4 days». */
@@ -402,7 +428,8 @@ export function SupplierDetail({
   const row = performanceOf(insights, supplier)
   const days = leadDays(row?.avgLeadMinutes ?? null)
   const perf = insights.performance
-  const show = (value: string | null) => (perf.isLoading ? '…' : value ?? '—')
+  /* «—» when the report failed: a missing row then means «unknown», not zero. */
+  const show = (value: string | null) => (perf.isLoading ? '…' : perf.isError ? '—' : value ?? '—')
 
   return (
     <section
