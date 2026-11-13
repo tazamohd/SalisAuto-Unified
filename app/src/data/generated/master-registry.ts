@@ -8949,5 +8949,24 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/240-Client-Portal-Privacy-Requests.png"
+  },
+  {
+    "screenId": "F-241",
+    "name": "Client-Portal-Approvals",
+    "title": "Client Portal Approvals",
+    "route": "/client-portal-approvals",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": "project/spec-shots/241-Client-Portal-Approvals.png"
   }
 ]

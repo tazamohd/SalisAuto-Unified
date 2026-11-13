@@ -11,18 +11,18 @@
     }
   },
   "totals": {
-    "screens": 462,
+    "screens": 463,
     "endpoints": 1511,
     "byDeliveryClass": {
       "DONE": 159,
-      "NEEDS OWNERSHIP FIX": 232,
+      "NEEDS OWNERSHIP FIX": 233,
       "MVP GAP": 12,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 7,
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 294,
+      "MVP": 295,
       "FULL": 140,
       "REFERENCE": 28
     },
@@ -37,7 +37,7 @@
       "CAP-CRM": 30,
       "CAP-CUSTOMERAPP": 11,
       "CAP-CUSTOMERS": 5,
-      "CAP-PORTALS": 40,
+      "CAP-PORTALS": 41,
       "CAP-HR": 22,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
@@ -48,7 +48,7 @@
     },
     "bySurface": {
       "auth": 30,
-      "app": 336,
+      "app": 337,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -60,8 +60,8 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 462,
-      "attributed": 462,
+      "total": 463,
+      "attributed": 463,
       "ok": true
     },
     "endpoints": {
@@ -7639,6 +7639,22 @@
       "surface": "app",
       "module": "portalcustomer",
       "route": "/client-portal-privacy-requests",
+      "domain": "featuremap",
+      "accountAbilityOwner": "08–17",
+      "repoStatus": "DATA_BACKED",
+      "dataBacked": true,
+      "deliveryClassification": "NEEDS OWNERSHIP FIX",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "F-241",
+      "capability": "CAP-PORTALS",
+      "surface": "app",
+      "module": "portalcustomer",
+      "route": "/client-portal-approvals",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
       "repoStatus": "DATA_BACKED",
