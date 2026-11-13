@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-13",
   "domains": [
     {
       "id": "workshop",
@@ -4277,13 +4277,22 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Client Portal Approvals",
+          "route": "/client-portal-approvals",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 463,
-    "built": 463,
+    "total": 464,
+    "built": 464,
     "designedMobile": 114
   }
 }

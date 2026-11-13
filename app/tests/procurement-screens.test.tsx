@@ -357,7 +357,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     const part = LOW_STOCK[0]!
     await waitFor(() => expect(screen.getByText(part.name)).toBeInTheDocument())
 
-    await user.click(screen.getAllByRole('button', { name: /^Order$/ })[0]!)
+    await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
 
     const qty = Math.max(part.reorder - part.stock, 1)
     const unit = Math.round(parseSar(part.price) * 100)
@@ -390,7 +390,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     const part = LOW_STOCK[0]!
     await waitFor(() => expect(screen.getByText(part.name)).toBeInTheDocument())
 
-    await user.click(screen.getAllByRole('button', { name: /^Order$/ })[0]!)
+    await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
     await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
@@ -539,6 +539,31 @@ describe('PurchaseOrder — receiving against the order by line id', () => {
     const [, lines, overApproved] = spy(api.receivePurchaseOrder).mock.calls[0]!
     expect(lines).toEqual([{ lineId: 'poline-ulid-1', qty: 12 }])
     expect(overApproved).toBe(true)
+  })
+
+  it('on the phone, booking a receipt never also raises the order being composed', async () => {
+    // The receipt modal portals out of the DOM, but React bubbles its submit
+    // through the component tree: inside the creation form it would raise it.
+    setViewportWidth(390)
+    try {
+      const api = fakeApi({ orders: [poRow({ status: 'approved' })], lines: [poLine()] })
+      const user = userEvent.setup()
+      renderWithProviders(<PurchaseOrder api={api} />, { role: 'procurement', route: '/purchase-order?supplier=sup-ulid-1' })
+      const part = LOW_STOCK[0]!
+      await user.click((await screen.findAllByRole('button', { name: `Order · ${part.name}` }))[0]!)
+      await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-1'))
+      await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+      await waitFor(() => expect(screen.getByText('PO-2026-0090')).toBeInTheDocument())
+
+      await user.click(await screen.findByRole('button', { name: /^Receive$/ }))
+      await user.type(topDialog().getByLabelText(/Quantity Received/), '4')
+      await user.click(topDialog().getByRole('button', { name: /^Receive$/ }))
+
+      await waitFor(() => expect(api.receivePurchaseOrder).toHaveBeenCalledTimes(1))
+      expect(api.raisePurchaseOrder).not.toHaveBeenCalled()
+    } finally {
+      setViewportWidth(1280)
+    }
   })
 
   it('an over-receipt that is not approved out loud is never booked', async () => {

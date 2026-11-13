@@ -1521,6 +1521,7 @@ const EXPECTED_TEXT = {
   '/brand-identity': "Brand Identity",
   '/privacy-requests': "Privacy Requests",
   '/client-portal-privacy-requests': "Client Portal Privacy Requests",
+  '/client-portal-approvals': "Estimate approvals",
   '/blocked-work': "Blocked-Work",
   '/reception-queue': "Reception-Queue",
   '/book-appointment': "BookAppointment",
@@ -1560,6 +1561,8 @@ Object.assign(EXPECTED_TEXT, {
   '/customers/new': 'New customer',
   // PartsRequest port: the form's section title replaced «Part Details».
   '/parts-network/send-request': 'Requested part & availability',
+  // PurchaseOrder port: the board's title replaced «Create Purchase Order».
+  '/purchase-order': 'Purchase order',
   '/quotes/new': 'Quick quote',
   '/daily-close': 'Branch cash box',
   '/report-export': 'Export reports',

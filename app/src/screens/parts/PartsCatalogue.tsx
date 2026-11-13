@@ -290,7 +290,7 @@ function LookupLogPanel() {
     { header: t('Kind'), cell: (row) => t(LOOKUP_KIND_LABEL[row.kind]) },
     { header: t('Query'), cell: (row) => row.query, code: true },
     { header: t('Search by'), cell: (row) => (row.searchType ? t(SEARCH_TYPE_LABEL[row.searchType]) : <span className="text-muted">—</span>) },
-    { header: t('Articles'), cell: (row) => <span dir="ltr">{row.resultCount}</span> },
+    { header: t('Catalogue articles'), cell: (row) => <span dir="ltr">{row.resultCount}</span> },
     { header: t('Source'), cell: (row) => <SourceBadge mock={row.mock} cached={false} /> },
   ]
 

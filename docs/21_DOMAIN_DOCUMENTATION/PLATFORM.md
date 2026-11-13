@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-13
 
 ## Purpose and scope
 
@@ -259,8 +259,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/quotations/bulk-delete` | network:? | generated | — | 2 |
 | POST | `/api/v1/parts-network/quotations/bulk-update` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/quotations/export` | network:? | generated | — | 5 |
-| GET | `/api/v1/parts-network/requests` | network:? | generated | — | 17 |
-| POST | `/api/v1/parts-network/requests` | network:? | generated | — | 10 |
+| GET | `/api/v1/parts-network/requests` | network:? | generated | — | 19 |
+| POST | `/api/v1/parts-network/requests` | network:? | generated | — | 12 |
 | DELETE | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 4 |
 | PATCH | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 5 |
@@ -272,7 +272,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
 | DELETE | `/api/v1/platform/impersonation/:id` | — | explicit | — | 1 |
-| GET | `/api/v1/platform/organizations` | — | explicit | — | 2 |
+| GET | `/api/v1/platform/organizations` | — | explicit | — | 3 |
 | GET | `/api/v1/platform/organizations/:id` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/organizations/:id/activate` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/organizations/:id/admin-ip-allowlist/disable` | — | explicit | — | 2 |

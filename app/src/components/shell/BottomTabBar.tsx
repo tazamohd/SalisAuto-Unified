@@ -21,7 +21,9 @@ const COLUMNS: Record<number, string> = {
   4: 'grid-cols-4',
 }
 
-const TAB = cn(
+/** One tab's frame. Exported for the Control Room's five-tab bar, which keeps
+ *  this look over a different set of destinations. */
+export const TAB_BAR_ITEM = cn(
   'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[11px] font-semibold leading-4 no-underline',
   'transition-colors duration-200 motion-reduce:transition-none',
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
@@ -57,7 +59,7 @@ export function BottomTabBar({
           <NavLink
             key={tab.key}
             to={tab.route}
-            className={({ isActive }) => cn(TAB, isActive ? 'text-link' : 'text-muted hover:text-body')}
+            className={({ isActive }) => cn(TAB_BAR_ITEM, isActive ? 'text-link' : 'text-muted hover:text-body')}
           >
             <Icon name={tab.icon} size={22} />
             <span lang={rtl ? 'ar' : 'en'}>{rtl ? tab.ar : tab.en}</span>
@@ -68,7 +70,7 @@ export function BottomTabBar({
           onClick={onOpenMore}
           aria-expanded={moreExpanded}
           aria-controls={moreControls}
-          className={cn(TAB, 'cursor-pointer border-none bg-transparent text-muted hover:text-body')}
+          className={cn(TAB_BAR_ITEM, 'cursor-pointer border-none bg-transparent text-muted hover:text-body')}
         >
           <Icon name="Menu" size={22} />
           <span>{t('More')}</span>

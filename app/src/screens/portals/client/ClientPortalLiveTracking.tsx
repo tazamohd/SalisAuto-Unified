@@ -4,7 +4,7 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
 import { formatDate } from '@/lib/format'
@@ -87,28 +87,53 @@ export function ClientPortalLiveTracking() {
         {active.map((job) => {
           const reached = railIndexFor(job.stage)
           return (
-            <MobileCard key={job.id}>
-              <MobileCardHeader
-                leading={
-                  <div className="flex items-center gap-2">
-                    <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Radio" size={14} /></span>
-                    <div>
-                      <p className="text-[13px] font-semibold text-heading">{t((job.svc ?? '').replace(/_/g, ' '))}</p>
-                      <p className="text-xs text-muted">{job.veh}</p>
-                    </div>
-                  </div>
-                }
-                trailing={<StatusBadge value={job.st} label={t(STEPS[reached] ?? '')} />}
-              />
-              <MobileCardRow label={t('Job Card')} value={job.id} />
-              <MobileCardRow label={t('Progress')} value={`${progressOf(job)}%`} />
-              <MobileCardRow label={t('Estimated ready')} value={etaLabel(job)} />
-              <div className="px-4 pb-3">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-tint-blue">
-                  <div className="h-full rounded-full bg-salis-blue transition-all" style={{ width: `${progressOf(job)}%` }} />
+            <section key={job.id} aria-label={`${t('Job Card')} ${job.id}`} className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="m-0 truncate text-[13px] font-semibold text-heading">{t((job.svc ?? '').replace(/_/g, ' '))}</p>
+                  <p className="m-0 truncate text-xs text-muted">{job.veh}</p>
                 </div>
+                <span dir="ltr" translate="no" className="font-mono text-xs text-muted">{job.id}</span>
               </div>
-            </MobileCard>
+
+              {/* The current stage and the server's finish estimate lead. */}
+              <div className="flex flex-col gap-1.5 rounded-xl bg-salis-blue p-4 text-white">
+                <span className="text-xs">{t('Current stage')}</span>
+                <span className="font-display text-xl font-bold">{t(STEPS[reached] ?? '')}</span>
+                <span className="text-[13px]">{t('Estimated ready')}: {etaLabel(job)}</span>
+              </div>
+
+              <ol className="m-0 flex list-none flex-col rounded-xl border border-border bg-card p-3.5">
+                {STEPS.map((stage, idx) => {
+                  const done = idx < reached
+                  const current = idx === reached
+                  return (
+                    <li
+                      key={stage}
+                      aria-current={current ? 'step' : undefined}
+                      className={'flex items-start gap-3 ' + (idx < STEPS.length - 1 ? 'pb-3' : '')}
+                    >
+                      <span
+                        className={
+                          'flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full ' +
+                          (done
+                            ? 'bg-salis-blue text-white'
+                            : current
+                              ? 'border-2 border-salis-blue bg-tint-blue'
+                              : 'border-2 border-border')
+                        }
+                      >
+                        {done ? <Icon name="Check" size={12} strokeWidth={3} aria-label={t('Completed')} /> : null}
+                      </span>
+                      <span className={'flex-1 text-[13px] ' + (current ? 'font-semibold text-heading' : done ? 'text-body' : 'text-muted')}>
+                        {t(stage)}
+                      </span>
+                      {current ? <span className="text-xs text-blue-ink">{t('Now')}</span> : null}
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
           )
         })}
         <CustomerWorkCards />
