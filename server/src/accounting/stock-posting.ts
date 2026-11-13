@@ -25,6 +25,10 @@ import { postOnce } from './posting'
  *  to the exact row that caused it — and so a second posting of the same
  *  movement is refused by the unique index rather than double-counted. */
 export const STOCK_POSTING_SOURCE = 'inventory_movement'
+/** The journal stock movements post to. `MISC` is the general journal that
+ *  non-invoice postings such as expenses already use, so stock is not mixed
+ *  into the sales (`INV`) or purchase (`BILL`) journals. */
+export const STOCK_POSTING_JOURNAL = 'MISC'
 
 /** Why a movement posted nothing. */
 export type StockPostingReason =
@@ -100,6 +104,7 @@ export async function postStockMovement(
     entryDate: args.entryDate ?? new Date().toISOString().slice(0, 10),
     ref: args.ref,
     narration: `Stock ${args.type} — ${args.partSku} × ${args.qty}`,
+    journal: STOCK_POSTING_JOURNAL,
     source: STOCK_POSTING_SOURCE,
     sourceId: args.movementId,
     lines: posting.lines.map((line) => ({
