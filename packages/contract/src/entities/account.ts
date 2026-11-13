@@ -76,7 +76,7 @@ export const DEFAULT_ACCOUNT_TYPE_FOR_CLASS: Readonly<Record<AccountClass, Accou
   Expense: 'expense',
 }
 
-const accountCode = nonEmpty.max(24).regex(/^[0-9A-Za-z.\-_]+$/, 'An account code is letters, digits, dots, dashes or underscores.')
+export const accountCode = nonEmpty.max(24).regex(/^[0-9A-Za-z.\-_]+$/, 'An account code is letters, digits, dots, dashes or underscores.')
 const id = z.string().min(1).max(26)
 
 export const accountType = z.enum(ACCOUNT_TYPE_VALUES)

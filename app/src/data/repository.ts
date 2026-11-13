@@ -172,6 +172,8 @@ export * from './repository/apis-document-verification'
 export * from './repository/apis-document-expiry'
 export * from './repository/apis-fuel'
 export * from './repository/apis-blk013'
+/* -- finance F2-07: manual journal entries, reversals and the period lock -- */
+export * from './repository/apis-ledger'
 export * from './repository/apis-time-clock'
 /* ── V5-01: business registration and verification states ──
  *

@@ -56,6 +56,8 @@ export * from './account-payment'
 export * from './partial-reconcile'
 /* -- finance F1-09: trial balance by period and the General Ledger -- */
 export * from './ledger-report'
+/* -- finance F2-07: manual journal entries, reversals and the period lock -- */
+export * from './ledger'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'

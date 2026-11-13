@@ -38,6 +38,7 @@ import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerLedgerReportRoutes } from './routes/ledger-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
 import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
+import { registerLedgerRoutes } from './routes/ledger'
 import { registerAccountingPaymentRoutes } from './routes/accounting-payments'
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
@@ -1063,6 +1064,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerLedgerReportRoutes(api, { db: deps.db })
       registerFinanceStatementRoutes(api, { db: deps.db })
       registerAccountingSettingsRoutes(api, { db: deps.db })
+      registerLedgerRoutes(api, { db: deps.db })
       registerAccountingPaymentRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
