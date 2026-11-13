@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 463,
-    "endpointsInRegistry": 1511,
+    "screensInScopeLedger": 464,
+    "endpointsInRegistry": 1518,
     "excludedScreens": 78,
-    "supportingMvpScreens": 244,
+    "supportingMvpScreens": 245,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 244,
+      "mvpScreensNotOnAJourney": 245,
       "full": 140,
       "reference": 28
     }
@@ -257,6 +257,22 @@
       ]
     },
     {
+      "capability": "CAP-INVENTORY",
+      "screens": [
+        "D-Parts-Catalogue",
+        "F-054",
+        "F-055",
+        "F-059",
+        "F-061",
+        "F-062",
+        "F-063",
+        "F-064",
+        "F-066",
+        "F-067",
+        "F-232"
+      ]
+    },
+    {
       "capability": "CAP-HR",
       "screens": [
         "D-TechnicianKB",
@@ -269,21 +285,6 @@
         "F-134",
         "F-137",
         "F-139"
-      ]
-    },
-    {
-      "capability": "CAP-INVENTORY",
-      "screens": [
-        "F-054",
-        "F-055",
-        "F-059",
-        "F-061",
-        "F-062",
-        "F-063",
-        "F-064",
-        "F-066",
-        "F-067",
-        "F-232"
       ]
     },
     {

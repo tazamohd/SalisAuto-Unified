@@ -197,6 +197,15 @@ const schema = z.object({
   VISION_QC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
   VISION_QC_MODEL_URL: z.string().default(''),
   VISION_QC_MODEL_TOKEN: z.string().default(''),
+  /** The TecDoc parts catalogue (`integrations/tecdoc.ts`). Same idiom as
+   *  `OBD_TRANSPORT`: `unconfigured` (default) refuses every lookup with 503,
+   *  `mock` is the development/test transport, flags every answer `mock: true`
+   *  and lists no article. No `live` value — no TecAlliance adapter ships in
+   *  this repo. The workshop's own credentials are not environment keys: they
+   *  are sealed per organization by the Integration Center (key `tecdoc`).
+   *  The adapter that does not exist yet adds the keys it needs; none are
+   *  declared for it in advance. */
+  TECDOC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
 })
 
 /** How one integration answers "is it live, and what does it need to be".
@@ -253,6 +262,9 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   // ── BLK-013 wave 2 · pack AC ──
   /** Same honest-false as `obdConfigured`, for vision scoring. */
   visionConfigured: boolean
+  /** Same honest-false again, for the TecDoc parts catalogue: no live
+   *  adapter ships, so no transport value can make this true. */
+  tecdocConfigured: boolean
   /** True when WhatsApp credentials are also present. */
   whatsappConfigured: boolean
   /** True when `PAYMENT_GATEWAY=moyasar` and every credential is present. */
@@ -367,5 +379,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     paymentTokeniserConfigured: false,
     // ── BLK-013 wave 2 · pack AC ──
     visionConfigured: false,
+    /* No live TecDoc adapter exists, so this is false whatever the transport. */
+    tecdocConfigured: false,
   }
 }

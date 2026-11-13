@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 791,
-    "cases": 8207,
+    "suites": 803,
+    "cases": 8412,
     "byKind": {
       "INVENTORY_INTEGRITY": 321,
       "ACCESSIBILITY": 21,
       "E2E": 654,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5986,
+      "UNIT_OR_API": 6191,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -10256,6 +10256,180 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-HEALTH-GROUP-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-health-group-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRHealth",
+        "CRIncident",
+        "CRAnalytics",
+        "CRReleases"
+      ],
+      "cases": [
+        "shows the services, the filter cards and the side panels",
+        "narrows the tab to the lines with an open alert",
+        "opens the e-invoicing incident from its line",
+        "renews the certificate in place, and Undo brings the action back",
+        "reads in Arabic",
+        "opens the incident by its id, with its stage and people",
+        "approves the planned deploy, and Undo puts the step back",
+        "sends update 3 from the drawer, and Undo withdraws it",
+        "says so when no incident has the number",
+        "offers no update for a resolved incident",
+        "marks the largest drop and sends the help message from it, with Undo",
+        "shows feature use and retention on their tabs",
+        "lists the releases with the rules switched on",
+        "approves the scheduled release, and Undo returns it to scheduled",
+        "refuses an all-at-once release while gradual rollout is required",
+        "previews a draft announcement"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/incidents/:id",
+          "norm": "control-room/incidents/*"
+        },
+        {
+          "method": null,
+          "path": "/control-room/incidents/inc-26-031",
+          "norm": "control-room/incidents/inc-26-031"
+        },
+        {
+          "method": null,
+          "path": "/control-room/health",
+          "norm": "control-room/health"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-REQUESTS-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-requests-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRRequests",
+        "CRReview",
+        "CRStates"
+      ],
+      "cases": [
+        "lists the sign-ups tab first, approves a line in place and undoes it from the toast",
+        "switches tabs and filters by the cards",
+        "says the server does not serve the queue yet instead of inventing requests",
+        "reports the registry check as not connected, never as matched",
+        "will not reject on the greeting alone",
+        "approves from the drawer, closes it, and offers Undo",
+        "says a request that is not a sign-up has no review",
+        "shows the nine specimens, and a specimen button says it is a preview"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/requests/:id",
+          "norm": "control-room/requests/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-TENANTS-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-tenants-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room tenants group screens"
+      ],
+      "cases": [
+        "runs on the demo client in the test build",
+        "lists the tenants, links each to its profile, and filters to trials",
+        "narrows to the top-bar search",
+        "gives an at-risk tenant to customer success in place, and Undo brings the action back",
+        "opens a tenant on its tabs and approves the extra branch with Undo",
+        "asks for a reason before pausing a tenant",
+        "says plainly when a tenant does not exist",
+        "filters billing to what is overdue and sends a payment link with Undo",
+        "shows the plans tab with the add-ons line",
+        "creates a partner from the drawer after checking the draft, and Undo removes it"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tenants/:id",
+          "norm": "control-room/tenants/*"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tenants",
+          "norm": "control-room/tenants"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tenants/t-alwisam",
+          "norm": "control-room/tenants/t-alwisam"
+        },
+        {
+          "method": null,
+          "path": "/control-room/billing",
+          "norm": "control-room/billing"
+        },
+        {
+          "method": null,
+          "path": "/control-room/partners",
+          "norm": "control-room/partners"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-TICKETS-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-tickets-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRTickets",
+        "CRTicket",
+        "CRComms",
+        "CRWhatsApp"
+      ],
+      "cases": [
+        "lists the tenant tickets, each code linking into its ticket",
+        "takes a line’s step in place, and Undo puts the button back",
+        "shows the individuals under their own tab",
+        "renders in Arabic",
+        "shows the conversation, the ticket and the incident suggestion",
+        "sends a reply that resolves the ticket, and Undo reopens it",
+        "refuses an empty reply in place",
+        "says so for a ticket that does not exist",
+        "publishes a status-page update from its tab, and Undo clears the outcome",
+        "switches a channel off from its toggle",
+        "counts the templates by review state and previews one filled with the sample",
+        "opens a rejected template for resubmission"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tickets/:id",
+          "norm": "control-room/tickets/*"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tickets/tck-26-1842",
+          "norm": "control-room/tickets/tck-26-1842"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tickets",
+          "norm": "control-room/tickets"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-CRM-GAPS-TEST-TS",
       "file": "app/tests/crm-gaps.test.ts",
       "kind": "UNIT_OR_API",
@@ -11868,6 +12042,39 @@
       "touchesRoles": [
         "customer",
         "owner",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTS-CATALOGUE-TEST-TSX",
+      "file": "app/tests/parts-catalogue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartsCatalogue"
+      ],
+      "cases": [
+        "shows the status in the server’s words with the missing fields named, and a way to the Integration Center",
+        "renders a refused lookup with the server’s reason, in Arabic when the reader is",
+        "labels a mock answer as one and never reads it as results",
+        "lets a reader without the edit grant see references but not record them"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-catalogue",
+          "norm": "parts-catalogue"
+        },
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "manager",
         "technician"
       ]
     },
@@ -13895,6 +14102,341 @@
       "touches": [],
       "touchesRoles": [
         "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-FOUNDATION-TEST-TS",
+      "file": "app/tests/unit/control-room-foundation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room nav table",
+        "Control Room demo store"
+      ],
+      "cases": [
+        "lists twenty destinations in the five design groups",
+        "gives every destination a unique screen name, a unique route and both languages",
+        "names only icons the registry draws",
+        "points each record screen at a list destination that exists",
+        "has five phone tabs, all of them destinations",
+        "routes only what is listed as routed, and every routed screen has a permission module",
+        "links only to routed destinations, and fills a record id",
+        "lights the parent for a record screen",
+        "computes the home counts from the rows it holds",
+        "takes a decision once, and Undo puts the line back exactly",
+        "refuses an unknown decision as not found",
+        "approves the bulk set in one go and undoes it in one go",
+        "creates a ticket with the next code and the SLA of its priority, and Undo removes it",
+        "refuses a ticket with no subject, and one with no requester unless internal"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room",
+          "norm": "control-room"
+        },
+        {
+          "method": null,
+          "path": "/control-room/incidents/INC-26-031",
+          "norm": "control-room/incidents/INC-26-031"
+        },
+        {
+          "method": null,
+          "path": "/control-room/requests/r1",
+          "norm": "control-room/requests/r1"
+        },
+        {
+          "method": null,
+          "path": "/super-admin",
+          "norm": "super-admin"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-HEALTH-GROUP-TEST-TS",
+      "file": "app/tests/unit/control-room-health-group.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room health group · routing",
+        "Control Room health group · health",
+        "Control Room health group · incident",
+        "Control Room health group · analytics",
+        "Control Room health group · releases",
+        "Control Room health group · live client"
+      ],
+      "cases": [
+        "routes its four screens under the superadmin module",
+        "reads every line, the load and the on-call rota",
+        "renews the certificate once, closing its alert, and Undo puts the line back exactly",
+        "sends the slowest screen to the engineer on call, and adds two queue workers",
+        "refuses an action on a line that offers none, and an unknown line",
+        "reads an incident by id or by code, with its tenants and people resolved",
+        "counts a ticket linked from the home queue among the linked tickets",
+        "approves the planned deploy once, and Undo leaves it waiting again",
+        "creates a follow-up task, and Undo removes it",
+        "sends update 3 to every channel, and Undo restores the incident and the home figures exactly",
+        "leaves the status page alone for an in-app update, and attaches nothing when asked not to",
+        "refuses an empty update, and any update to a resolved incident",
+        "sends the help message to exactly the workshops stopped before a step, and Undo clears it",
+        "refuses the first step, where nobody is stopped",
+        "reports the newest publication as the last deploy",
+        "approves a scheduled release, refuses a published one, and Undo puts it back",
+        "widens a pilot rollout to half the active tenants, once",
+        "takes a feature flag's next step, and Undo restores the flag exactly",
+        "switches a rule and Undo switches it back",
+        "schedules a new release for 11 pm, and Undo removes it",
+        "refuses a release the rules forbid, naming the field",
+        "lets everyone have it at once when gradual rollout is switched off",
+        "times tonight and tomorrow at 11 pm, and tonight after 11 pm rolls to the next day",
+        "answers every read and write as not served, before any request"
+      ],
+      "caseCount": 24,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/incidents/inc-26-031",
+          "norm": "control-room/incidents/inc-26-031"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-REQUESTS-TEST-TS",
+      "file": "app/tests/unit/control-room-requests.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room requests board",
+        "Control Room request actions",
+        "Control Room sign-up review",
+        "Control Room requests group, live and routed"
+      ],
+      "cases": [
+        "pairs every tracking record with a request and fills all five tabs",
+        "counts open requests only, lists soonest SLA first, and keeps money in whole halalas",
+        "offers the bulk suggestion over open, eligible requests and points the shortcut at a reviewable sign-up",
+        "approves a sign-up once — admitting the tenant and closing its home line — and Undo restores everything",
+        "refers a downgrade to customer success and Undo hands it back",
+        "imports a file skipping the rows with no mobile, and counts what it took",
+        "books a migration for Friday 2 am and schedules a translation for Sunday morning",
+        "asking for a document keeps the request undecided but takes it off the open count",
+        "refuses an unknown request as not found",
+        "reads a sign-up with its checks, and refuses a request that is not a sign-up",
+        "never claims an authority matched a number: the CR and the activity point at their unconnected register rows",
+        "approves and activates once, and Undo restores the request, the review and the directory",
+        "will not ask for information or reject without saying what or why",
+        "books the onboarding session for a Sunday at 10, once, and Undo frees it",
+        "says the live server does not serve these yet, rather than inventing rows",
+        "routes the three screens under the superadmin module, the review lighting «الطلبات»",
+        "finds the next weekday strictly after now"
+      ],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/requests",
+          "norm": "control-room/requests"
+        },
+        {
+          "method": null,
+          "path": "/control-room/requests/req-26-0412",
+          "norm": "control-room/requests/req-26-0412"
+        },
+        {
+          "method": null,
+          "path": "/control-room/states",
+          "norm": "control-room/states"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-STAFF-GROUP-TEST-TSX",
+      "file": "app/tests/unit/control-room-staff-group.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room team (demo store)",
+        "Control Room security (demo store)",
+        "Control Room help centre (demo store)",
+        "Control Room staff group (live client)",
+        "Control Room More hub",
+        "Control Room staff group registration",
+        "Control Room staff group screens"
+      ],
+      "cases": [
+        "names every member, shift holder and audit actor from the staff list",
+        "lays the rota end to end over one day, so one slot always covers now",
+        "approves a swap once, and Undo puts it back exactly",
+        "invites only a named company address, once, and Undo withdraws it",
+        "switches a safeguard and back, and refuses to switch off the audit log",
+        "counts the filter cards from the alerts it holds",
+        "takes the one action each alert offers, and Undo restores the alert exactly",
+        "sends the 2FA activation once, and Undo un-sends it",
+        "switches a sign-in policy and Undo switches it back",
+        "publishes a draft only, and Undo makes it a draft again",
+        "gives an outdated article to the reviewer, and Undo takes it back",
+        "drafts a question from the team's last reply, in its section, and Undo removes the draft",
+        "drafts every open question in one go and undoes it in one go",
+        "saves a new article as a draft for review, refusing an empty one, and Undo removes it",
+        "switches a display setting and Undo switches it back",
+        "answers \"not served\" for every read and write until the server has the route",
+        "lists every routed list destination the tab bar does not carry, linked by crHref",
+        "lists nothing the session may not open",
+        "routes the four screens in the Control Room shell, each under the superadmin module",
+        "CRStaff lists the team and approves the swap in place, with Undo",
+        "CRSecurity narrows the list to the high alert from its filter card",
+        "CRHelp shows the recurring questions under their card",
+        "CRMore links to the routed sections, in Arabic too"
+      ],
+      "caseCount": 23,
+      "touches": [],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS",
+      "file": "app/tests/unit/control-room-tenants-group.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room tenants group · routing",
+        "Control Room tenants group · directory",
+        "Control Room tenants group · one tenant",
+        "Control Room tenants group · billing",
+        "Control Room tenants group · partners",
+        "Control Room tenants group · live client"
+      ],
+      "cases": [
+        "routes the four screens, behind the platform module",
+        "links a tenant by id and lights the directory for it",
+        "counts what it lists, and at-risk is the home page churn list",
+        "puts the most urgent chip on each line",
+        "searches by name in either language and by CR number",
+        "distributes every at-risk tenant, decides the home churn line, and Undo puts both back",
+        "assigns one tenant without deciding the churn line while others are left",
+        "logs a call to a trial and undoes it",
+        "refuses an unknown tenant as not found",
+        "flags without a health record from what the row alone says",
+        "reads Al-Wisam with what waits on it",
+        "approves an extra branch: one more branch, the add-on on the MRR, and Undo exactly",
+        "approves a customization as the home queue would, and Undo restores both",
+        "sends a ready reply once, and Undo reopens the ticket",
+        "pauses only with a reason, records it, and Undo resumes",
+        "switches a control on a tenant with no profile yet, and Undo leaves no profile behind",
+        "asks the owner for support access only where the tenant allows it",
+        "agrees with the foundation summary and the home MRR",
+        "sends a payment link to an overdue invoice once, and Undo clears it",
+        "gives the failing tenant to billing and reminds the rest",
+        "approves a refund through its request, so the home queue sees it",
+        "extends a trial by its days, and Undo restores the end date",
+        "reminds every overdue tenant in one go, once",
+        "refuses an unknown billing line as not found",
+        "counts what it lists",
+        "takes the one action each partner waits on, and Undo puts each back",
+        "creates a partner with a referral code, validates the draft, and Undo removes it",
+        "reads the directory from the organizations route and invents nothing it does not serve",
+        "answers not served for what the server has no route for",
+        "suspends through the platform route and Undo activates with the new version"
+      ],
+      "caseCount": 30,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tenants/t-alwisam",
+          "norm": "control-room/tenants/t-alwisam"
+        },
+        {
+          "method": null,
+          "path": "/platform/organizations",
+          "norm": "platform/organizations"
+        },
+        {
+          "method": null,
+          "path": "/suspend",
+          "norm": "suspend"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-TICKETS-TEST-TS",
+      "file": "app/tests/unit/control-room-tickets.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "tickets board",
+        "ticket detail",
+        "communication centre",
+        "WhatsApp templates",
+        "live client",
+        "tickets group routes"
+      ],
+      "cases": [
+        "lists the foundation tickets and the board’s own, with unique codes",
+        "has five unowned open tickets, as the design’s suggestion says",
+        "undoes every proposed step exactly, and refuses a step taken twice",
+        "links TCK-26-1842 to the open incident and writes the event into the conversation",
+        "approving the refund ticket approves the refund request, and Undo puts it back to pending",
+        "a ticket the home queue already linked offers no link step",
+        "distributes the unowned tickets by skill and undoes it in one go",
+        "spreads by load across the team when distribution by skill is off",
+        "switches a routing rule and Undo switches it back",
+        "reads the design’s conversation for TCK-26-1842, oldest first",
+        "answers a missing ticket as not found",
+        "a reply that resolves adds the reply and the event; Undo removes both and reopens",
+        "an internal note leaves a new ticket new; an empty reply is refused",
+        "links a ticket to an incident once",
+        "counts the incident audience from the incident itself",
+        "undoes each line’s action exactly, and refuses it a second time",
+        "refuses a status update for a component that is working",
+        "queues or schedules an announcement, and Undo removes it",
+        "refuses an empty message, a switched-off channel and a time already past",
+        "holds fourteen templates: eleven approved, two waiting on Meta, one rejected",
+        "adds a new template as waiting on Meta, refuses a bad or taken name, and Undo removes it",
+        "resubmits only a rejected template, and Undo restores the rejection",
+        "answers every tickets-group read and write as not served, with a 501",
+        "routes the four screens under the superadmin module",
+        "links a ticket by its id and lights the list for it"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tickets",
+          "norm": "control-room/tickets"
+        },
+        {
+          "method": null,
+          "path": "/control-room/comms",
+          "norm": "control-room/comms"
+        },
+        {
+          "method": null,
+          "path": "/control-room/whatsapp-templates",
+          "norm": "control-room/whatsapp-templates"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tickets/tck-26-1842",
+          "norm": "control-room/tickets/tck-26-1842"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
       ]
     },
     {
@@ -31133,6 +31675,117 @@
         "technician",
         "advisor",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+      "file": "server/tests/parts-catalog.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the parts catalogue port",
+        "GET /parts-catalog/status",
+        "GET /parts-catalog/search",
+        "GET /parts-catalog/vehicles/:vehicleId/articles",
+        "GET /parts-catalog/lookups",
+        "catalogue references on a part",
+        "the Integration Center entry"
+      ],
+      "cases": [
+        "selects the mock only when asked, and refuses by default",
+        "refuses with the missing credential names, never a value",
+        "the mock lists no article and says it is a mock",
+        "is in the Integration Center catalog as a tenant-scoped entry with an adapter",
+        "normalises part numbers the way the uniqueness rule compares them",
+        "says the deployment is unconfigured and the workshop has saved nothing",
+        "labels the mock transport as a mock and is never configured",
+        "is refused to the portal scopes",
+        "refuses on the unconfigured deployment and writes no lookup row",
+        "validates the query before anything is logged",
+        "on the mock answers with no article, flagged, and logs it as a mock",
+        "a technician may read it; a customer may not",
+        "answers for one of the workshop’s own vehicles, as recorded",
+        "refuses on the unconfigured deployment, and knows no other organization’s vehicle",
+        "lists this organization’s lookups newest first, with the total",
+        "records a typed-in reference, normalised for uniqueness, and audits it",
+        "a reference claims catalogue provenance only for an article a catalogue actually returned",
+        "lists the part’s references, and nothing across the tenant boundary",
+        "holds to the inventory grants",
+        "withdraws a reference with a soft delete, audited",
+        "starts not connected, and a partial credential set names the missing field",
+        "with a complete set: needs_credentials under the unconfigured transport, sandbox under the mock, never live"
+      ],
+      "caseCount": 22,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/parts-catalog/status",
+          "norm": "parts-catalog/status"
+        },
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/search",
+          "norm": "parts-catalog/search"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/vehicles/${vehicleId}/articles",
+          "norm": "parts-catalog/vehicles/*/articles"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/lookups",
+          "norm": "parts-catalog/lookups"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/${partId}/catalog-references",
+          "norm": "parts/*/catalog-references"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/${partId}/catalog-references",
+          "norm": "parts/*/catalog-references"
+        },
+        {
+          "method": "DELETE",
+          "path": "/parts/${partId}/catalog-references/${referenceId}",
+          "norm": "parts/*/catalog-references/*"
+        },
+        {
+          "method": "GET",
+          "path": "/integration-center/tecdoc",
+          "norm": "integration-center/tecdoc"
+        },
+        {
+          "method": "PUT",
+          "path": "/integration-center/tecdoc/credentials",
+          "norm": "integration-center/tecdoc/credentials"
+        },
+        {
+          "method": "POST",
+          "path": "/integration-center/tecdoc/health-check",
+          "norm": "integration-center/tecdoc/health-check"
+        },
+        {
+          "method": "GET",
+          "path": "/integration-center",
+          "norm": "integration-center"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "customer",
+        "supplier",
+        "technician",
+        "manager",
+        "owner",
+        "advisor"
       ]
     },
     {

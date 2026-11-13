@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-280 tables. 269 are tenant-scoped (carry `org_id`) and 273 have row-level security enabled and forced.
+282 tables. 271 are tenant-scoped (carry `org_id`) and 275 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -152,6 +152,8 @@
 | ENT-OEM-TOOLS | `oem_tools` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INTEGRATIONS | `integrations` | 29 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-INTEGRATION-EVENTS | `integration_events` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PARTS-CATALOG-LOOKUPS | `parts_catalog_lookups` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PART-CATALOG-REFERENCES | `part_catalog_references` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-KB-PROCEDURES | `kb_procedures` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPROVAL-LINES | `approval_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DIAG-STAGES | `diag_stages` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |

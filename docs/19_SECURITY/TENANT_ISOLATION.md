@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-07
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**305 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 269 tenant-scoped tables, **0 lack a policy**.
+**307 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 271 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1015,6 +1015,14 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `parts_network_order_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `parts_network_order_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `parts_network_order_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (order_id IN (SELECT id FROM parts_network_orders))` |
+| `p_tenant` | `parts_catalog_lookups` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `parts_catalog_lookups` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `parts_catalog_lookups` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `parts_catalog_lookups` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `part_catalog_references` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `part_catalog_references` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `part_catalog_references` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `part_catalog_references` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1348,6 +1356,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `parts_network_request_lines_bump_version` | `parts_network_request_lines` | `bump_version` | `server/drizzle/0155_parts_network_lines.sql` |
 | `parts_network_quotation_lines_bump_version` | `parts_network_quotation_lines` | `bump_version` | `server/drizzle/0155_parts_network_lines.sql` |
 | `parts_network_order_lines_bump_version` | `parts_network_order_lines` | `bump_version` | `server/drizzle/0155_parts_network_lines.sql` |
+| `parts_catalog_lookups_bump_version` | `parts_catalog_lookups` | `bump_version` | `server/drizzle/0156_parts_catalog.sql` |
+| `part_catalog_references_bump_version` | `part_catalog_references` | `bump_version` | `server/drizzle/0156_parts_catalog.sql` |
 
 ## Sequence: a request that reads tenant data
 

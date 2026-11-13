@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -11,18 +11,18 @@
     }
   },
   "totals": {
-    "screens": 463,
-    "endpoints": 1511,
+    "screens": 464,
+    "endpoints": 1518,
     "byDeliveryClass": {
       "DONE": 159,
-      "NEEDS OWNERSHIP FIX": 233,
+      "NEEDS OWNERSHIP FIX": 234,
       "MVP GAP": 12,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 7,
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 295,
+      "MVP": 296,
       "FULL": 140,
       "REFERENCE": 28
     },
@@ -32,6 +32,7 @@
       "CAP-AI": 22,
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
+      "CAP-INVENTORY": 12,
       "CAP-ACCOUNTING": 41,
       "CAP-REPORTING": 18,
       "CAP-CRM": 30,
@@ -41,14 +42,13 @@
       "CAP-HR": 22,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
-      "CAP-INVENTORY": 11,
       "CAP-BILLING": 12,
       "CAP-WEBSITE": 43,
       "CAP-PROCUREMENT": 15
     },
     "bySurface": {
       "auth": 30,
-      "app": 337,
+      "app": 338,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -60,13 +60,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 463,
-      "attributed": 463,
+      "total": 464,
+      "attributed": 464,
       "ok": true
     },
     "endpoints": {
-      "total": 1511,
-      "attributed": 1511,
+      "total": 1518,
+      "attributed": 1518,
       "ok": true
     },
     "surfaces": [
@@ -340,6 +340,22 @@
       "repoStatus": "TESTED",
       "dataBacked": true,
       "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Parts-Catalogue",
+      "capability": "CAP-INVENTORY",
+      "surface": "app",
+      "module": "inventory",
+      "route": "/parts-catalogue",
+      "domain": "parts",
+      "accountAbilityOwner": "10",
+      "repoStatus": "DATA_BACKED",
+      "dataBacked": true,
+      "deliveryClassification": "NEEDS OWNERSHIP FIX",
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-13
 
-791 spec files containing 8207 test cases.
+803 spec files containing 8412 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 593 | 5986 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 605 | 6191 | Handler behaviour, repository seam, presentation |
 | E2E | 86 | 654 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 43 | 491 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 24 | 321 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 323 | 4334 |
-| app | 368 | 3124 |
+| server | 324 | 4356 |
+| app | 379 | 3307 |
 | browser | 100 | 749 |
 
 ## Suites
@@ -355,6 +355,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-signature.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-stage-chain.test.tsx` | UNIT_OR_API | 6 | owner, manager, technician |
 | `app/tests/component/workshop-technician-kb.test.tsx` | UNIT_OR_API | 3 | technician |
+| `app/tests/control-room-health-group-screens.test.tsx` | UNIT_OR_API | 16 | — |
+| `app/tests/control-room-requests-screens.test.tsx` | UNIT_OR_API | 8 | — |
+| `app/tests/control-room-tenants-screens.test.tsx` | UNIT_OR_API | 10 | — |
+| `app/tests/control-room-tickets-screens.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/crm-gaps.test.ts` | UNIT_OR_API | 11 | — |
 | `app/tests/dashboard-welcome-page.test.tsx` | UNIT_OR_API | 1 | manager |
 | `app/tests/finance-accounting-dashboard.test.tsx` | FINANCIAL_INTEGRITY | 8 | accountant, frontdesk |
@@ -407,6 +411,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/new-customer.test.tsx` | UNIT_OR_API | 8 | frontdesk, technician |
 | `app/tests/part-warranty-history.test.tsx` | UNIT_OR_API | 3 | manager |
 | `app/tests/partner-accounting-card.test.tsx` | UNIT_OR_API | 3 | customer, owner, technician |
+| `app/tests/parts-catalogue.test.tsx` | UNIT_OR_API | 4 | parts, manager, technician |
 | `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 25 | manager, procurement, parts |
 | `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
@@ -455,6 +460,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/canscreen-fail-closed.test.ts` | UNIT_OR_API | 4 | customer, supplier, owner, manager |
 | `app/tests/unit/contract-primitives.test.ts` | CONTRACT | 50 | — |
 | `app/tests/unit/contract-rules.test.ts` | CONTRACT | 113 | qc |
+| `app/tests/unit/control-room-foundation.test.ts` | UNIT_OR_API | 14 | superadmin |
+| `app/tests/unit/control-room-health-group.test.ts` | UNIT_OR_API | 24 | superadmin |
+| `app/tests/unit/control-room-requests.test.ts` | UNIT_OR_API | 17 | superadmin |
+| `app/tests/unit/control-room-staff-group.test.tsx` | UNIT_OR_API | 23 | superadmin |
+| `app/tests/unit/control-room-tenants-group.test.ts` | UNIT_OR_API | 30 | superadmin, owner |
+| `app/tests/unit/control-room-tickets.test.ts` | UNIT_OR_API | 25 | superadmin |
 | `app/tests/unit/crm-api-fixture.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/crm-api.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/customer-app-contract-parity.test.ts` | CONTRACT | 2 | — |
@@ -717,6 +728,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 17 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
 | `server/tests/partners.test.ts` | UNIT_OR_API | 8 | customer, supplier, owner, procurement, technician, advisor, accountant |
+| `server/tests/parts-catalog.test.ts` | UNIT_OR_API | 22 | parts, customer, supplier, technician, manager, owner, advisor |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |
 | `server/tests/parts-network-bulk.test.ts` | UNIT_OR_API | 12 | procurement, parts, owner, technician, supplier |
 | `server/tests/parts-network-lines.test.ts` | UNIT_OR_API | 25 | procurement, parts, technician, supplier |

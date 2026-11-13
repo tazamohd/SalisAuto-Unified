@@ -240,6 +240,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Parts-Catalogue",
+    "name": "Parts-Catalogue",
+    "title": "Parts-Catalogue",
+    "route": "/parts-catalogue",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "inventory",
+    "category": "PRODUCT",
+    "domain": "parts",
+    "owner": "10",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-HealthCheckReport",
     "name": "HealthCheckReport",
     "title": "HealthCheckReport",

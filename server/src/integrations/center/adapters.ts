@@ -29,6 +29,7 @@ import type { IntegrationConfig } from '../config'
 import type { MessagingTransport } from '../messaging'
 import type { PaymentGateway } from '../payments'
 import type { IntegrationAdapter, IntegrationHealthContext, IntegrationHealthResult } from './port'
+import { missingCatalogCredentials } from '../tecdoc'
 
 /** What every adapter here is handed. A transaction is included because the
  *  ZATCA adapter asks the organization's own onboarding state; the other two
@@ -276,9 +277,65 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
-/** The adapters this build ships, by catalog key. Three — and the catalog
+/** The TecDoc parts catalogue (catalog key `tecdoc`, `docs/gov-access/tecdoc.md`).
+ *
+ *  The one **tenant-scoped** adapter, and the shape a later per-workshop
+ *  provider copies. Two facts decide the answer, and both come from state
+ *  that already exists: which credential field names this workshop's sealed
+ *  set holds (`context.storedCredentialKeys` — names, never a value), and
+ *  which transport the deployment selected (`TECDOC_TRANSPORT`).
+ *
+ *  It opens no socket. The mock transport is a `sandbox` and labelled as one:
+ *  it answers every lookup with no article and `mock: true`. With the
+ *  unconfigured transport the check **fails**, whatever the workshop saved,
+ *  because no live adapter ships — a credential set on record for a provider
+ *  nothing can call is `needs_credentials`, not `live`, and the detail says
+ *  whose move it is. `integrationStatusFor` then keeps the row at
+ *  `needs_credentials` until an adapter exists and a check passes. */
+export function tecdocAdapter(deps: AdapterDeps): IntegrationAdapter {
+  return {
+    key: 'tecdoc',
+    supportsSync: false,
+    async health(context: IntegrationHealthContext): Promise<IntegrationHealthResult> {
+      const missing = missingCatalogCredentials(context.storedCredentialKeys)
+      if (missing.length > 0) {
+        return {
+          ok: false,
+          mode: null,
+          missingCredentialKeys: missing,
+          detail: {
+            en: `This workshop has not saved ${missing.join(', ')} for its TecAlliance subscription, so no catalogue lookup can be made for it.`,
+            ar: `لم تحفظ هذه الورشة ${missing.join(', ')} لاشتراكها في TecAlliance، فلا يمكن إجراء أي بحث في الكتالوج لها.`,
+          },
+        }
+      }
+      if (deps.config.TECDOC_TRANSPORT === 'mock') {
+        return {
+          ok: true,
+          mode: 'sandbox',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Sandbox catalogue: credentials are on record and the mock transport answers every lookup with no article, flagged as a mock. No request reaches TecAlliance.',
+            ar: 'كتالوج اختباري: بيانات الاعتماد محفوظة، ويجيب الناقل الوهمي على كل بحث بلا أي قطعة مع وسمه كعملية وهمية. لا يصل أي طلب إلى TecAlliance.',
+          },
+        }
+      }
+      return {
+        ok: false,
+        mode: null,
+        missingCredentialKeys: [],
+        detail: {
+          en: 'Credentials are on record, but this deployment ships no live TecDoc adapter, so the catalogue cannot be reached. Nothing was sent to TecAlliance; see docs/gov-access/tecdoc.md for what is still needed.',
+          ar: 'بيانات الاعتماد محفوظة، لكن هذا النظام لا يتضمن مهايئًا فعليًا لـ TecDoc، فلا يمكن الوصول إلى الكتالوج. لم يُرسل أي شيء إلى TecAlliance؛ انظر docs/gov-access/tecdoc.md لما لا يزال مطلوبًا.',
+        },
+      }
+    },
+  }
+}
+
+/** The adapters this build ships, by catalog key. Four — and the catalog
  *  lists thirty, which is why `hasAdapter` is on every row. */
 export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapter> {
-  const list = [zatcaAdapter(deps), cardGatewayAdapter(deps), messagingAdapter(deps)]
+  const list = [zatcaAdapter(deps), cardGatewayAdapter(deps), messagingAdapter(deps), tecdocAdapter(deps)]
   return new Map(list.map((adapter) => [adapter.key, adapter]))
 }

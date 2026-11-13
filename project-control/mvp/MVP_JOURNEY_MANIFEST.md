@@ -1,6 +1,6 @@
 # MVP journey manifest
 
-Generated: 2026-11-12 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
+Generated: 2026-11-13 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
 
 **This is a scope manifest, not a certification.** It records which screens, calls, roles, tables, failure states and provider boundaries a journey needs, and which checked-in tests assert parts of it. It does not claim that any journey has been run end to end, that a provider is configured, or that a test passes.
 
@@ -12,9 +12,9 @@ Generated: 2026-11-12 from `project-control/mvp/lib/journeys.mjs`, validated aga
 | Steps | 33 |
 | Screens named by a step | 51 |
 | Endpoint calls named by a step | 105 |
-| Screens in the scope ledger | 463 |
-| Endpoints in the API registry | 1511 |
-| MVP screens not named by a step | 244 |
+| Screens in the scope ledger | 464 |
+| Endpoints in the API registry | 1518 |
+| MVP screens not named by a step | 245 |
 | FULL screens (in the product, not this MVP) | 140 |
 | REFERENCE screens | 28 |
 | Screens in an explicit exclusion | 78 |
@@ -221,7 +221,7 @@ A parts requirement becomes an RFQ, suppliers quote, the garage compares and ord
 
 ## MVP screens not named by a journey step
 
-The freeze keeps a capability whole, so the 244 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
+The freeze keeps a capability whole, so the 245 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
 
 | Capability | Supporting MVP screens | Count |
 |---|---|---:|
@@ -232,8 +232,8 @@ The freeze keeps a capability whole, so the 244 screens below are MVP because th
 | CAP-IDENTITY | D-AccountLocked, D-BiometricSetup, D-CookiePolicy, D-CreatePIN, D-Error404, D-ForgotPassword, D-InviteAcceptance, D-LanguageSelection, D-Login, D-LogoutConfirmation, D-Maintenance, D-Onboarding, D-OrganizationSelection, D-PrivacyPolicy, D-ProfileCompletion, D-RegionSelection, D-Register, D-ResetPassword, D-RoleSelection, D-SessionExpired, D-SocialLogin, D-Splash, D-SSOLogin, D-TermsConditions, D-TwoFactorVerification, D-Unauthorized, D-Welcome, D-WorkspaceSelection | 28 |
 | CAP-PROCUREMENT | F-056, F-060, F-068, F-069, F-079, F-080, F-081, F-082, F-083, F-084, F-085, F-086, F-088, F-089 | 14 |
 | CAP-VEHICLES | D-FleetContract, D-FleetManagement, D-FleetPlan, F-020, F-023, F-024, F-026, F-027, F-030, F-031, F-039, F-237 | 12 |
+| CAP-INVENTORY | D-Parts-Catalogue, F-054, F-055, F-059, F-061, F-062, F-063, F-064, F-066, F-067, F-232 | 11 |
 | CAP-HR | D-TechnicianKB, F-092, F-096, F-099, F-100, F-101, F-105, F-134, F-137, F-139 | 10 |
-| CAP-INVENTORY | F-054, F-055, F-059, F-061, F-062, F-063, F-064, F-066, F-067, F-232 | 10 |
 | CAP-GOVERNANCE | D-AuditLog, F-182, F-186, F-187, F-188, F-189, F-239 | 7 |
 | CAP-BILLING | D-InvoicePreview, D-FleetInvoice, D-Daily-Close, F-053, F-152, F-166 | 6 |
 | CAP-CUSTOMERS | D-CustomerDetail, D-CustomerFeedback, D-NewCustomer, F-004 | 4 |

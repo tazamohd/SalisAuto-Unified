@@ -1091,6 +1091,13 @@
       "when": 1795615393160,
       "tag": "0155_parts_network_lines",
       "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1795618993160,
+      "tag": "0156_parts_catalog",
+      "breakpoints": true
     }
   ]
 }
