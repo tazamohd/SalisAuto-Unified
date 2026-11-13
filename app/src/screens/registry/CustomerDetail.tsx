@@ -195,7 +195,7 @@ export function CustomerDetail() {
          visible menu button on every app-shell route at a phone width, as on
          the other ported screens. */
       aria-label={t('Open menu')}
-      className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+      className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
     >
       <Icon name="MoreHorizontal" size={20} />
     </button>
@@ -597,7 +597,7 @@ export function CustomerDetail() {
               <a
                 href={dialHref}
                 aria-label={t('Call')}
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-on-navy no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
               >
                 <Icon name="Phone" size={18} />
               </a>
