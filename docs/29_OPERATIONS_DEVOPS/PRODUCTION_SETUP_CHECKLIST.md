@@ -57,6 +57,44 @@ match the server's major version.
 | 4 | Firewall open | **80/tcp, 443/tcp, 443/udp** inbound | Port 80 is needed for the certificate challenge even though traffic is HTTPS |
 | 5 | SMS + email providers | Unifonic (SMS), an in-Kingdom SMTP relay | Without these: no OTP login, no password reset, no staff invites. Unifonic states a CST licence, in-Kingdom hosting, ISO 27001/27017/27018/42001, CSA STAR Level 2 and SOC 2 Type I and II — all self-reported; ask for the residency documentation in writing |
 
+
+### Which APIs you need at the start
+
+**No external provider blocks the API from booting.** Every one of them defaults to
+`unconfigured` and refuses with `503 external_dependency_unavailable`, naming the settings
+that are missing. Nothing silently fakes a result. What blocks boot is a different list —
+the secrets and URLs in Step 3.
+
+**Staff sign-in needs no provider at all.** Email-and-password login works with every
+integration switched off, so a single-workshop pilot can run on hosting alone and add
+providers afterwards. What the providers buy you is everything that reaches a *customer*,
+and everything that involves a *second* staff member.
+
+| # | Service | Set | Needed | Without it |
+|---|---|---|---|---|
+| 1 | **SMS — Unifonic** | `MESSAGING_TRANSPORT=unifonic`, `OTP_TRANSPORT=live`, `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID` | **Day one** | No estimate approval. `estimate-otp.ts` calls it "an e-signature over SMS" — the code typed from the customer's phone *is* the signature, so there is no fallback channel. No appointment reminders, no customer-app phone sign-in. Staff login is unaffected |
+| 2 | **Transactional email — SMTP** | `EMAIL_TRANSPORT=smtp`, `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | **Day one if more than one person uses it** | No staff invites and no password reset. The first owner account still works, so this is survivable for exactly one user. Set SPF and DKIM first — `deploy/email/SENDING_DOMAIN.md` |
+| 3 | **Authenticator-app MFA (TOTP)** | `AUTH_ENCRYPTION_KEY` only | Day one, and free | No second factor for staff. There is **no vendor here** — `totpConfigured` is just that key being present and well-formed, and you are generating it in Step 2 anyway |
+| 4 | **ZATCA e-invoicing** | `ZATCA_MODE`, `ZATCA_API_BASE`, `ZATCA_KEY_ENCRYPTION_KEY` | **Whenever your ZATCA wave says**, not when you feel ready | Defaults to `off`: invoices issue as before and nothing is cleared or reported. This is the one item on the page with a *regulatory* date rather than a product one — check the notice ZATCA sent you, not this table |
+| 5 | **Object storage — S3-compatible** | `STORAGE_DRIVER=s3`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | When photos start mattering | Falls back to `local`: media sits on the VPS disk at `MEDIA_STORAGE_DIR`. `media.ts` puts it plainly — a single disk does not survive losing that disk — and the directory is not in the database backup, so a lost VPS loses every photo and document |
+| 6 | **Payments — Moyasar** | `PAYMENT_GATEWAY=moyasar`, `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET` | Only if you take card payment in-app | Invoices still issue and are still settled however you settle them today. Already named in the DPA |
+| 7 | **Saved cards — payment tokeniser** | `PAYMENT_TOKENISER_TRANSPORT`, `PAYMENT_TOKENISER_URL`, `PAYMENT_TOKENISER_KEY` | With the customer app, if at all | Customers cannot store a card in the customer app |
+| 8 | **AI assistant** | `ANTHROPIC_API_KEY` | Optional, and **in tension with the in-Kingdom rule** | The deterministic recommenders, predictions, damage drafts and automation all still work — they need no key. Only the assistant and explanations refuse. The shipped sub-processor is `Anthropic, PBC` / `United States`, and each organization must separately consent in Model Settings before any call is made (SP-14) |
+| 9 | **Official document verification** | Government access, per `docs/gov-access/vehicle-driver-documents.md` | When you need the official check | The screen shows the check as unavailable and the route refuses. Documents are still recorded and verified by hand |
+| 10 | **OBD bridge, vision QC** | — | Not available | No provider exists for either in any environment this code has run in. Both refuse by design rather than return a plausible number. The QC decision of record is the human `qc → delivery` transition |
+
+**The honest minimum to open the doors:** hosting, database, Unifonic and an SMTP relay.
+Items 3 and 4 cost you nothing extra — one is a key you already hold, the other is a
+switch. Everything from 5 down can wait, with the single caveat that item 5's `local`
+fallback puts your photos outside the backup.
+
+Pre-flight whatever you set before the first deploy. The checker prints names and
+pass/fail only, never any part of a value:
+
+```bash
+node tools/staging/staging-config-check.mjs
+```
+
 ---
 
 ## Step 1 — Prepare the VPS (once)
