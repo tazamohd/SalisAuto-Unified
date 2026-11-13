@@ -3178,8 +3178,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/PurchaseOrder.dc.html",
-    "designMobileSource": "project/PurchaseOrder.Mobile.dc.html",
+    "designSource": "project/workshop-flow/PurchaseOrder.dc.html",
+    "designMobileSource": "project/workshop-flow/PurchaseOrder.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -6166,8 +6166,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Suppliers.dc.html",
+    "designMobileSource": "project/workshop-flow/Suppliers.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/068-Suppliers.png"
   },
   {

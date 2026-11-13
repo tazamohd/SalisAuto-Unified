@@ -1,0 +1,179 @@
+import { test, expect, type Browser } from '@playwright/test'
+import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+
+/** PurchaseOrder, in all four theme × direction quadrants.
+ *
+ *  The boards are `PurchaseOrder{,.Dark,.Mobile,.Mobile.Dark}.dc.html`; the
+ *  screen is registered as `PurchaseOrder` at `/purchase-order`, so no alias
+ *  is needed.
+ *
+ *  SCOPE. Both compositions, on the demo build, against the fixture parts.
+ *  The demo build has no API, so the supplier picker is disabled, Raise Order
+ *  and Save Draft are disabled with the reason beside them, and the approval
+ *  and receiving panel says why it is empty. The stock alert and the order
+ *  lines are real against the fixtures: a part ordered from the alert becomes
+ *  a line whose quantity the stepper moves. The board's draft code, RFQ and
+ *  job-card references, «Deliver to», Print and the suggestion text are not
+ *  drawn; see WAVE-0.
+ *
+ *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
+ */
+
+const PHONE = { width: 390, height: 844 }
+const DESKTOP = { width: 1280, height: 720 }
+const ROUTE = '/purchase-order'
+
+async function open(
+  browser: Browser,
+  info: Parameters<typeof quadrant>[0],
+  viewport: { width: number; height: number } = DESKTOP,
+) {
+  const { theme, lang } = quadrant(info)
+  const context = await browser.newContext({ viewport, colorScheme: theme })
+  await seedRole(context, 'owner')
+  await seedTheme(context, theme)
+  // After seedRole, which pins English.
+  await seedLanguage(context, lang)
+  const page = await context.newPage()
+  await gotoReady(page, ROUTE)
+  return { context, page, theme, lang }
+}
+
+test.describe('PurchaseOrder — desktop', () => {
+  test('renders the board’s breadcrumb, title, stepper, supplier, lines and summary', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      // Inventory, then Purchase orders — a span, not a link, so the
+      // sidebar's own `aria-current` link is not what this finds.
+      const crumbs = page.locator('nav').filter({ has: page.locator('span[aria-current="page"]') })
+      await expect(crumbs.locator('span[aria-current="page"]')).toBeVisible()
+      await expect(crumbs.getByRole('link')).toHaveCount(1)
+      await expect(crumbs.locator('a[href="/inventory"]')).toHaveCount(1)
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+      const main = page.locator('main')
+      // The parts-flow stepper links its first stage to the requests list.
+      await expect(main.locator('a[href="/parts-network/requests"]').first()).toBeVisible()
+      // One supplier picker, disabled with no API to list suppliers from.
+      await expect(main.locator('select')).toHaveCount(1)
+      await expect(main.locator('select')).toBeDisabled()
+      // The summary column: Raise Order and Save Draft, both disabled here.
+      const aside = main.locator('aside')
+      await expect(aside.locator('button')).toHaveCount(2)
+      await expect(aside.locator('button[disabled]')).toHaveCount(2)
+      // The stock alert lists the fixture parts at or under reorder.
+      await expect(main.locator('section[aria-labelledby="po-below-reorder"] li').first()).toBeVisible()
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('a part ordered from the stock alert becomes a line the stepper moves', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const main = page.locator('main')
+      await expect(main.locator('table')).toHaveCount(0)
+      await main.locator('section[aria-labelledby="po-below-reorder"] li button').first().click()
+      const row = main.locator('table tbody tr')
+      await expect(row).toHaveCount(1)
+      const qty = row.locator('[aria-live="polite"]')
+      const before = Number(await qty.innerText())
+      // − then +: the second button of the stepper is the increase.
+      await row.locator('td').nth(2).locator('button').nth(1).click()
+      await expect(qty).toHaveText(String(before + 1))
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('draws none of the board’s fixture copy', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const body = await page.locator('main').innerText()
+      expect(body).not.toMatch(/PO-26-00112|RFQ-26-00412|JC-26-04181|Al-Faisal|الفيصل|498 2210|Olaya/)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('fits 1280 with nothing spilling sideways', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow).toBeLessThanOrEqual(1)
+    } finally {
+      await context.close()
+    }
+  })
+})
+
+test.describe('PurchaseOrder — mobile', () => {
+  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, PHONE)
+    try {
+      // In OWNS_MOBILE_CHROME: this screen's sub-header is the top of the
+      // viewport, holding the back link and the navigation opener. Counted,
+      // not named.
+      const header = page.locator('header').first()
+      await expect(header).toBeVisible()
+      await expect(header.getByRole('button')).toHaveCount(1)
+      await expect(header.getByRole('link')).toHaveCount(1)
+      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+
+      const mainScrollsY = await page.evaluate(() => {
+        const main = document.querySelector('main')
+        if (!main) return 'no main'
+        const overflowY = getComputedStyle(main).overflowY
+        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
+      })
+      expect(mainScrollsY).toBe(false)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('draws the stage bar, the supplier card and the stock alert', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, PHONE)
+    try {
+      const main = page.locator('main')
+      // The four-segment stage bar stands in for the stepper.
+      await expect(main.locator('[role="progressbar"]')).toBeVisible()
+      await expect(main.locator('select')).toHaveCount(1)
+      await expect(main.locator('section[aria-labelledby="po-below-reorder"] li').first()).toBeVisible()
+      // An ordered part becomes a row with its stepper.
+      await main.locator('section[aria-labelledby="po-below-reorder"] li button').first().click()
+      await expect(main.locator('li [aria-live="polite"]')).toHaveCount(1)
+      await expect(main.locator('li [aria-live="polite"]')).toBeVisible()
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('fits the phone, with nothing spilling sideways', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, PHONE)
+    try {
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow).toBeLessThanOrEqual(1)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('mirrors and themes itself from the seeded session', async ({ browser }, info) => {
+    const { context, page, theme, lang } = await open(browser, info, PHONE)
+    try {
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.dir))
+        .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
+        .toBe(theme === 'dark')
+    } finally {
+      await context.close()
+    }
+  })
+})

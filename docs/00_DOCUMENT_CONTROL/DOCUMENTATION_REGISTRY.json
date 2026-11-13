@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 69043,
-      "lines": 831,
+      "bytes": 69360,
+      "lines": 835,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18152,8 +18152,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 266873,
-      "lines": 641,
+      "bytes": 270887,
+      "lines": 647,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
