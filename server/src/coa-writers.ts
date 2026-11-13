@@ -11,8 +11,11 @@
  *  Refusals, in both languages because an accountant acts on them:
  *   - an account the ledger has used (any `journal_lines` row) is not deleted
  *     — archive it (`deprecated`) instead, as Odoo does;
- *   - its code and its class do not change once it has lines: `account_code`
- *     on the lines and the sign its balance is kept in both depend on them;
+ *   - its code and its class do not change at all, posted to or not:
+ *     `account_code` on the lines and the sign its balance is kept in both
+ *     depend on them, and the next posting will reference whatever they say.
+ *     A move within one class (`expense` → `expense_direct_cost`) is allowed,
+ *     because it leaves the class — and so the trial balance — alone;
  *   - a group that still holds accounts or child groups is not deleted.
  */
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
@@ -49,8 +52,11 @@ const NARROW_LEDGER_SCOPES: ReadonlySet<string> = new Set(['branch', 'own', 'sel
  *    or waits until this transaction has made its change. */
 async function accountHasLines(ctx: WriteContext, accountId: string): Promise<boolean> {
   if (NARROW_LEDGER_SCOPES.has(ctx.principal.scope)) {
-    const en = 'Only a role that sees the whole organization’s ledger can delete an account or change its code or class.'
-    const ar = 'لا يمكن حذف حساب أو تغيير رمزه أو فئته إلا لدور يطّلع على دفتر الأستاذ للمنشأة كلها.'
+    /* Deletion only. The code and class refusals above no longer ask this
+     * question — they are unconditional, so they need no ledger read and
+     * cannot be narrowed by the caller's scope. */
+    const en = 'Only a role that sees the whole organization’s ledger can delete an account.'
+    const ar = 'لا يمكن حذف حساب إلا لدور يطّلع على دفتر الأستاذ للمنشأة كلها.'
     throw new ApiError('forbidden', en, { messages: { en, ar } })
   }
   await ctx.tx
@@ -153,9 +159,13 @@ export const COA_WRITERS: Record<string, Writer> = {
 
       if (typeof value.groupId === 'string') await assertLiveGroup(ctx.tx, value.groupId, 'groupId')
       if (typeof value.parentId === 'string') {
-        if (existing && value.parentId === existing.id) {
-          throw badRequest('An account cannot be its own parent.', 'parentId')
-        }
+        /* No special case for "its own parent". That is the one-step case of
+         * the cycle rule below, which already catches it — `assertNotADescendant`
+         * starts its walk at the proposed parent, so a parent equal to the
+         * account matches on the first step. Keeping a separate check here
+         * meant the same rule answered 400 for a one-step loop and 422 for a
+         * two-step one, so a screen had to handle the identical refusal twice.
+         * One rule, one status, one message. */
         const [parent] = await ctx.tx
           .select({ id: chartOfAccounts.id })
           .from(chartOfAccounts)
@@ -197,20 +207,52 @@ export const COA_WRITERS: Record<string, Writer> = {
         }
       }
 
-      const codeChanges = typeof value.code === 'string' && value.code !== existing.code
-      const classChanges =
+      /* The code and the class are frozen for the life of the account —
+       * always, not only once it carries lines, and with no ledger read taken
+       * to decide it.
+       *
+       * This is the rule `chart_of_accounts_freeze_identity` enforces in the
+       * database (`drizzle/0149`), and that trigger is unconditional for a
+       * reason it states itself: `journal_lines` is FORCE RLS, so a count
+       * taken to ask "has anything been posted here" is filtered by the
+       * caller's own context and can read zero while lines exist. A refusal
+       * that depends on such a count is a refusal that can be wrong. The code
+       * is frozen whether or not anything has been posted yet, because the
+       * next posting will reference it.
+       *
+       * So the writer cannot be the more permissive of the two. Gating these
+       * on `accountHasLines` left two holes, both measured against a database:
+       *
+       *  - a code change on an account with no lines passed this check, and
+       *    then the trigger raised `check_violation` with nothing to translate
+       *    it — the caller got a 500 where the rule wanted a 409;
+       *  - a class move made through `accountType` passed this check AND the
+       *    trigger, and the class really moved. Both triggers are BEFORE
+       *    UPDATE row triggers, and Postgres fires those in alphabetical order
+       *    by name: `chart_of_accounts_freeze_identity` sorts before
+       *    `chart_of_accounts_sync_class`, so the freeze compared `NEW.type`
+       *    while it still held the old class, and the sync then overwrote it.
+       *    The balance moved across the trial balance without a posting, which
+       *    is the exact harm 0149's message names.
+       *
+       * Refusing here, before either trigger runs, closes both. A move WITHIN
+       * a class (`expense` → `expense_direct_cost`) stays allowed: it changes
+       * Odoo's technical type, leaves `type` alone, and so leaves the trial
+       * balance where it is. */
+      if (typeof value.code === 'string' && value.code !== existing.code) {
+        throw bilingual(
+          `An account code cannot be changed (${String(existing.code)}): journal lines reference an account by its code. Retire the account and open a new one.`,
+          `لا يمكن تغيير رمز الحساب (${String(existing.code)}): قيود دفتر اليومية تشير إلى الحساب برمزه. يمكنك إيقاف الحساب وفتح حساب جديد.`,
+        )
+      }
+      if (
         typeof value.accountType === 'string' &&
         accountClassOf(value.accountType as AccountType) !== existing.type
-      if ((codeChanges || classChanges) && (await accountHasLines(ctx, String(existing.id)))) {
-        throw codeChanges
-          ? bilingual(
-              'This account has journal lines; its code cannot change.',
-              'لهذا الحساب قيود في دفتر اليومية؛ لا يمكن تغيير رمزه.',
-            )
-          : bilingual(
-              'This account has journal lines; its type cannot move to another class (asset, liability, equity, income, expense).',
-              'لهذا الحساب قيود في دفتر اليومية؛ لا يمكن نقل نوعه إلى فئة أخرى (أصول، خصوم، حقوق ملكية، إيرادات، مصروفات).',
-            )
+      ) {
+        throw bilingual(
+          `An account class cannot be changed from ${String(existing.type)} to ${accountClassOf(value.accountType as AccountType)}: the balance would move across the trial balance without a posting. Retire the account and open a new one.`,
+          `لا يمكن تغيير فئة الحساب من ${String(existing.type)} إلى ${accountClassOf(value.accountType as AccountType)}: سينتقل الرصيد داخل ميزان المراجعة دون قيد. يمكنك إيقاف الحساب وفتح حساب جديد.`,
+        )
       }
       return value
     },

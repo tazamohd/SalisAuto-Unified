@@ -13,10 +13,13 @@
  *   - a **locked period** stops the ledger — not only a manual entry but every
  *     posting, which is tested through the invoice route rather than claimed,
  *     because that is the whole reason the check lives in the gateway;
- *   - the **chart of accounts is writable** with its identity frozen: `code`
- *     and `type` cannot change on any path, a balance is never accepted from a
- *     client, an account carrying a balance or lines cannot be retired, and the
- *     parent cannot be set to the account itself or to its own descendant;
+ *   - the **chart of accounts is writable** with its identity frozen: the code
+ *     and the five-class `type` cannot change on any path — not through
+ *     `accountType`, not by a direct UPDATE, and not merely once the account
+ *     has lines — while a move within one class is allowed; a balance or a
+ *     class sent by a client is dropped, not stored; an account carrying a
+ *     balance, children or lines cannot be retired; and the parent cannot be
+ *     set to the account itself or to its own descendant;
  *   - the authority split: posting is `accounting:c`, reversing and locking are
  *     `accounting:a`, and a technician holds neither.
  */
@@ -391,16 +394,29 @@ describe('the fiscal period lock', () => {
 
 describe('the chart of accounts, now writable', () => {
   it('opens an account at a zero balance and no children', async () => {
+    /* `accountType`, not `type`: F1-01 (`drizzle/0147`) replaced the
+     * five-class field in the request with Odoo's technical type and derives
+     * the class from it — in `accountClassOf` and again in the
+     * `chart_of_accounts_sync_class()` trigger. A client never sends `type`
+     * (DECISIONS D11), so the response carrying `type: 'Expense'` is the
+     * derivation being checked, not an echo of the input. */
     const res = await call('POST', '/accounting/coa', await h.token('accountant'), {
       code: '6300',
       name: 'Workshop Consumables',
-      type: 'Expense',
+      accountType: 'expense',
     })
     expect(res.status, JSON.stringify(res.body)).toBe(201)
-    expect(res.body).toMatchObject({ code: '6300', name: 'Workshop Consumables', type: 'Expense' })
+    expect(res.body).toMatchObject({
+      code: '6300',
+      name: 'Workshop Consumables',
+      accountType: 'expense',
+      type: 'Expense',
+      balanceHalalas: 0,
+      children: 0,
+    })
   })
 
-  it('accepts a sub-ledger code, refuses prose, an unknown class, and a client-supplied balance', async () => {
+  it('accepts a sub-ledger code, refuses prose and an unknown account type', async () => {
     const token = await h.token('accountant')
     /* A dotted or suffixed sub-ledger code under a parent is how real charts
      * are kept, and this repository's own fixtures already use lettered codes.
@@ -408,44 +424,101 @@ describe('the chart of accounts, now writable', () => {
      * refused both — and the matching database CHECK would have failed the
      * migration on any chart already holding one. */
     expect((await call('POST', '/accounting/coa', token, {
-      code: '6300.01', name: 'Consumables — oils', type: 'Expense',
+      code: '6300.01', name: 'Consumables — oils', accountType: 'expense',
     })).status).toBe(201)
     /* Prose is still refused: a chart whose keys are sentences cannot be
      * sorted into a trial balance. */
     expect((await call('POST', '/accounting/coa', token, {
-      code: 'Cash on hand', name: 'Cash', type: 'Assets',
+      code: 'Cash on hand', name: 'Cash', accountType: 'asset_cash',
     })).status).toBe(400)
-    expect((await call('POST', '/accounting/coa', token, {
-      code: '6301', name: 'Odd', type: 'Asset',
-    })).status).toBe(400)
-    /* `balanceHalalas` is server-owned: it is not in the schema, so a strict
-     * parse refuses the key outright rather than ignoring it. */
-    expect((await call('POST', '/accounting/coa', token, {
-      code: '6302', name: 'Seeded balance', type: 'Expense', balanceHalalas: 50_000_00,
-    })).status).toBe(400)
+    /* The type is one of Odoo's eighteen, so a five-class name is now as
+     * invalid as a misspelling. This assertion used to read `type: 'Asset'`
+     * and pass for the wrong reason — the body was rejected for lacking
+     * `accountType` at all, never reaching the question it claims to ask. */
+    const unknown = await call('POST', '/accounting/coa', token, {
+      code: '6301', name: 'Odd', accountType: 'Assets',
+    })
+    expect(unknown.status).toBe(400)
+    expect(unknown.body).toMatchObject({ error: { field: 'accountType' } })
+  })
+
+  it('never takes a balance or a class from the client — it drops them', async () => {
+    const token = await h.token('accountant')
+    /* Measured, not assumed. `balanceHalalas` and `type` are server-owned and
+     * absent from `accountCreate`, and the parse is not strict, so zod strips
+     * them: the account opens at zero with the class derived from
+     * `accountType`. The older form of this test expected a 400 and would now
+     * fail — it described a strict parse this schema does not do. What matters
+     * is that the client's numbers never reach the column, and that is what is
+     * pinned here. */
+    const seeded = await call('POST', '/accounting/coa', token, {
+      code: '6302', name: 'Seeded balance', accountType: 'expense',
+      balanceHalalas: 50_000_00, type: 'Assets',
+    })
+    expect(seeded.status, JSON.stringify(seeded.body)).toBe(201)
+    expect(seeded.body).toMatchObject({ balanceHalalas: 0, type: 'Expense', accountType: 'expense' })
   })
 
   it('renames an account but never re-codes or re-classes one', async () => {
     const token = await h.token('accountant')
     const created = await call('POST', '/accounting/coa', token, {
-      code: '6310', name: 'Typo Name', type: 'Expense',
+      code: '6310', name: 'Typo Name', accountType: 'expense',
     })
-    expect(created.status).toBe(201)
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+    const id = created.body._id
 
-    const renamed = await call('PATCH', `/accounting/coa/${created.body._id}`, token, {
-      name: 'Corrected Name',
-    })
+    const renamed = await call('PATCH', `/accounting/coa/${id}`, token, { name: 'Corrected Name' })
     expect(renamed.status).toBe(200)
     expect(renamed.body.name).toBe('Corrected Name')
 
-    /* Neither column is in `accountUpdate`, so both are refused at the
-     * boundary. `drizzle/0146`'s trigger is the backstop for any other path. */
-    expect((await call('PATCH', `/accounting/coa/${created.body._id}`, token, {
-      code: '6311',
-    })).status).toBe(400)
-    expect((await call('PATCH', `/accounting/coa/${created.body._id}`, token, {
-      type: 'Assets',
-    })).status).toBe(400)
+    /* `accountUpdate` is `accountCreate.partial()`, so `code` and
+     * `accountType` are both accepted keys now; the refusal is the writer's
+     * rule, not the schema's shape. It is a 409 and it does not depend on the
+     * account having been posted to — this one never has.
+     *
+     * Both of these were 500s before `coa-writers` was aligned with
+     * `drizzle/0149`: the writer only refused an account that already carried
+     * journal lines, so on a fresh account the code change reached the
+     * `chart_of_accounts_freeze_identity` trigger and came back as an
+     * unhandled `check_violation`. */
+    const recode = await call('PATCH', `/accounting/coa/${id}`, token, { code: '6311' })
+    expect(recode.status, JSON.stringify(recode.body)).toBe(409)
+    expect(String(recode.body.error && (recode.body.error as Record<string, unknown>).message))
+      .toMatch(/code cannot be changed/i)
+
+    /* The class move is the one that was silently SUCCEEDING. Both triggers
+     * are BEFORE UPDATE row triggers and Postgres fires those in alphabetical
+     * order, so `chart_of_accounts_freeze_identity` ran before
+     * `chart_of_accounts_sync_class` and compared a `NEW.type` that still held
+     * the old class; the sync then wrote the new one. The account really
+     * changed class, with a balance that would have moved across the trial
+     * balance without a posting. The writer refuses it before either trigger
+     * runs. */
+    const reclass = await call('PATCH', `/accounting/coa/${id}`, token, {
+      accountType: 'asset_current',
+    })
+    expect(reclass.status, JSON.stringify(reclass.body)).toBe(409)
+    expect(String(reclass.body.error && (reclass.body.error as Record<string, unknown>).message))
+      .toMatch(/class cannot be changed/i)
+
+    /* …and the class really did not move. */
+    const reread = await call('GET', `/accounting/coa/${id}`, token)
+    expect(reread.body).toMatchObject({ type: 'Expense', accountType: 'expense', code: '6310' })
+
+    /* A move WITHIN the class is the legitimate case and stays open: Odoo's
+     * technical type changes, the five-class view does not, so the trial
+     * balance is untouched. */
+    const sameClass = await call('PATCH', `/accounting/coa/${id}`, token, {
+      accountType: 'expense_direct_cost',
+    })
+    expect(sameClass.status, JSON.stringify(sameClass.body)).toBe(200)
+    expect(sameClass.body).toMatchObject({ accountType: 'expense_direct_cost', type: 'Expense' })
+
+    /* A stray `type` is stripped rather than refused, as on create, so this
+     * is a no-op and not a back door to the class. */
+    const stray = await call('PATCH', `/accounting/coa/${id}`, token, { type: 'Assets' })
+    expect(stray.status).toBe(200)
+    expect(stray.body).toMatchObject({ type: 'Expense' })
   })
 
   it('refuses the code and class change at the database level too', async () => {
@@ -483,10 +556,10 @@ describe('the chart of accounts, now writable', () => {
   it('refuses a parent that does not exist, the account itself, or its own descendant', async () => {
     const token = await h.token('accountant')
     const parent = await call('POST', '/accounting/coa', token, {
-      code: '6400', name: 'Parent', type: 'Expense',
+      code: '6400', name: 'Parent', accountType: 'expense',
     })
     const child = await call('POST', '/accounting/coa', token, {
-      code: '6410', name: 'Child', type: 'Expense', parentId: parent.body._id,
+      code: '6410', name: 'Child', accountType: 'expense', parentId: parent.body._id,
     })
     expect(child.status, JSON.stringify(child.body)).toBe(201)
 
@@ -512,8 +585,12 @@ describe('the chart of accounts, now writable', () => {
     const token = await h.token('accountant')
 
     const unused = await call('POST', '/accounting/coa', token, {
-      code: '6500', name: 'Never used', type: 'Expense',
+      code: '6500', name: 'Never used', accountType: 'expense',
     })
+    /* Asserted, so that a create which stops working is reported here rather
+     * than as a puzzling 404 from the delete below. That is exactly how this
+     * test failed when the body still carried the pre-F1-01 `type`. */
+    expect(unused.status, JSON.stringify(unused.body)).toBe(201)
     expect((await call('DELETE', `/accounting/coa/${unused.body._id}`, token)).status).toBe(204)
 
     /* An account with postings against it is part of the ledger's history. */
@@ -529,10 +606,10 @@ describe('the chart of accounts, now writable', () => {
 
     /* And one with accounts under it. */
     const parent = await call('POST', '/accounting/coa', token, {
-      code: '6600', name: 'Has children', type: 'Expense',
+      code: '6600', name: 'Has children', accountType: 'expense',
     })
     await call('POST', '/accounting/coa', token, {
-      code: '6610', name: 'Under it', type: 'Expense', parentId: parent.body._id,
+      code: '6610', name: 'Under it', accountType: 'expense', parentId: parent.body._id,
     })
     expect((await call('DELETE', `/accounting/coa/${parent.body._id}`, token)).status).toBe(409)
   })
@@ -540,7 +617,7 @@ describe('the chart of accounts, now writable', () => {
   it('is accounting:c to open and accounting:d to retire — a technician holds neither', async () => {
     const technician = await h.token('technician')
     expect((await call('POST', '/accounting/coa', technician, {
-      code: '6700', name: 'Nope', type: 'Expense',
+      code: '6700', name: 'Nope', accountType: 'expense',
     })).status).toBe(403)
   })
 })
