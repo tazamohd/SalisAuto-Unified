@@ -41,6 +41,10 @@ erDiagram
     varchar status
     varchar source
     varchar source_id FK
+    varchar journal_id FK
+    varchar move_type
+    varchar partner_id FK
+    varchar state
   }
   expenses {
     varchar id PK

@@ -10,6 +10,7 @@ import {
   type TaxReturn,
   type TrialBalance,
 } from '@/data/repository'
+import type { GeneralLedger, GeneralLedgerQuery, TrialBalancePeriod, TrialBalancePeriodQuery } from '@contract'
 
 /** The server-computed financial aggregates (§A10), read through TanStack Query.
  *
@@ -49,6 +50,26 @@ export function useTrialBalance() {
     queryKey: ['finance-report', 'trial-balance'],
     queryFn: () => financeReports!.trialBalance(),
     enabled: financeReports !== null,
+  })
+}
+
+/** `GET /accounting/reports/trial-balance-by-period` — initial, period and end
+ *  balances per account, optionally grouped (finance F1-09, F2). */
+export function useTrialBalanceByPeriod(query: TrialBalancePeriodQuery) {
+  return useQuery<TrialBalancePeriod>({
+    queryKey: ['finance-report', 'trial-balance-by-period', query.from ?? null, query.to ?? null, query.groupLevel ?? 0],
+    queryFn: () => financeReports!.trialBalanceByPeriod(query),
+    enabled: financeReports !== null,
+  })
+}
+
+/** `GET /accounting/reports/general-ledger` — one account's journal items with
+ *  a running balance (finance F1-09, F2). Idle until an account is chosen. */
+export function useGeneralLedger(query: Partial<GeneralLedgerQuery>) {
+  return useQuery<GeneralLedger>({
+    queryKey: ['finance-report', 'general-ledger', query.accountId ?? null, query.from ?? null, query.to ?? null],
+    queryFn: () => financeReports!.generalLedger({ accountId: query.accountId!, from: query.from, to: query.to }),
+    enabled: financeReports !== null && Boolean(query.accountId),
   })
 }
 

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Statement of account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{flex:1 1 220px;max-width:240px;background:#0B1F3B;color:#FFFFFF;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600}
+.side a.on{background:#0A5ED7;color:#FFFFFF}
+.main{flex:999 1 560px;min-width:0;padding:20px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.menu{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #DCE3EC}
+.menu a{min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:600;color:#5B6878;text-decoration:none;border-bottom:2px solid transparent}
+.menu a.on{color:#0B1F3B;border-bottom-color:#0A5ED7}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px 24px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E;white-space:nowrap}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;font:600 14px "Inter","Noto Sans Arabic",sans-serif;cursor:pointer}
+.btn.pri{background:#F97316;border-color:#F97316;color:#1E0D00}
+.filter{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:#E3EEFD;color:#0A4FB8;font-size:13px;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:start;font-size:12px;color:#5B6878;font-weight:600;padding:8px;border-bottom:1px solid #DCE3EC;white-space:nowrap}
+.tbl td{padding:9px 8px;border-bottom:1px solid #DCE3EC;vertical-align:top}
+.num{text-align:end;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.age{flex:1 1 140px;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:13px}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 1040px;">
+  <nav class="side" aria-label="القائمة الرئيسية">
+    <div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px; padding: 8px 12px 20px;">SALIS <span style="color: #0BB3FF;">AUTO</span></div>
+    <a href="Main.dc.html">الرئيسية</a>
+    <a href="JobBilling.dc.html">الورشة</a>
+    <a href="#">القطع والمخزون</a>
+    <a href="#">العملاء والمركبات</a>
+    <a class="on" href="Dashboard.dc.html">المحاسبة<span style="font-size: 11px; font-weight: 400; opacity: 0.8;">Accounting</span></a>
+    <a href="#">الموارد البشرية</a>
+    <a href="#">التقارير</a>
+    <a href="#">الإعدادات</a>
+  </nav>
+  <main class="main">
+    <nav class="menu" aria-label="قائمة المحاسبة">
+      <a href="Dashboard.dc.html">لوحة التحكم · Dashboard</a>
+      <a href="CustomerInvoice.dc.html">العملاء · Customers</a>
+      <a href="VendorBill.dc.html">الموردون · Vendors</a>
+      <a href="BankRec.dc.html">المحاسبة · Accounting</a>
+      <a class="on" href="#">التقارير · Reporting</a>
+      <a href="OdooImport.dc.html">الإعدادات · Configuration</a>
+    </nav>
+
+    <header style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+      <h1 style="margin: 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 26px; line-height: 34px; color: #0B1F3B;">كشف حساب — مؤسسة قطع الخليج<span class="en" style="font-size: 14px;">Statement of account · Partner Ledger · 01 Oct – 04 Nov 2026</span></h1>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn" type="button">PDF</button>
+        <button class="btn" type="button">Excel</button>
+        <button class="btn pri" type="button">إرسال واتساب · Send by WhatsApp</button>
+      </div>
+    </header>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <label style="flex: 1 1 280px; display: flex;"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden;">بحث</span><input type="search" placeholder="بحث في البنود · Search journal items" style="flex: 1; min-height: 44px; border: 1px solid #DCE3EC; border-radius: 8px; padding: 0 12px; font: 400 14px Inter, 'Noto Sans Arabic', sans-serif;"></label>
+      <span class="filter">الشريك: مؤسسة قطع الخليج ✕</span>
+      <span class="filter">الحساب: 2101001 موردين ✕</span>
+      <span class="filter">مرحّلة فقط · Posted ✕</span>
+      <button class="btn" type="button">تجميع حسب · Group by</button>
+      <button class="btn" type="button">المفضلة · Favorites</button>
+    </div>
+
+    <section class="card" style="padding: 8px 16px 16px; overflow-x: auto;">
+      <table class="tbl">
+        <thead><tr><th>التاريخ · Date</th><th>الدفتر · Journal</th><th>المرجع · Ref</th><th>البيان · Label</th><th>الاستحقاق · Due</th><th class="num">مدين · Debit</th><th class="num">دائن · Credit</th><th>المطابقة · Matching</th><th class="num">المتبقي · Residual</th><th class="num">الرصيد · Balance</th></tr></thead>
+        <tbody>
+          <tr style="background: #F3F6FA;"><td colspan="5"><strong>رصيد افتتاحي · Opening balance</strong></td><td class="num"></td><td class="num">16,100.00</td><td><span class="chip b mono">P-1038</span></td><td class="num">0.00</td><td class="num">−16,100.00</td></tr>
+          <tr><td class="mono">05/10/2026</td><td>المشتريات</td><td class="mono">BILL/2026/00201</td><td>قطع فرامل وتعليق</td><td class="mono">03/01/2027</td><td class="num"></td><td class="num">16,215.00</td><td><span class="chip b mono">P-1043</span></td><td class="num">0.00</td><td class="num">−32,315.00</td></tr>
+          <tr><td class="mono">12/10/2026</td><td>الراجحي</td><td class="mono">PBNK1/2026/0144</td><td>سداد تحويل</td><td></td><td class="num">16,100.00</td><td class="num"></td><td><span class="chip b mono">P-1038</span></td><td class="num">0.00</td><td class="num">−16,215.00</td></tr>
+          <tr><td class="mono">20/10/2026</td><td>الراجحي</td><td class="mono">PBNK1/2026/0151</td><td>سداد تحويل</td><td></td><td class="num">16,215.00</td><td class="num"></td><td><span class="chip b mono">P-1043</span></td><td class="num">0.00</td><td class="num">0.00</td></tr>
+          <tr style="background: #FFF0E4;"><td class="mono">26/10/2026</td><td>المشتريات</td><td class="mono">BILL/2026/00214</td><td>زيوت وفلاتر — دفعة أكتوبر</td><td class="mono">24/01/2027</td><td class="num"></td><td class="num">48,300.00</td><td><span class="chip o">غير مطابق · Open</span></td><td class="num">48,300.00</td><td class="num">−48,300.00</td></tr>
+          <tr style="background: #F3F6FA;"><td colspan="5"><strong>رصيد ختامي · Closing balance</strong></td><td class="num"><strong>32,315.00</strong></td><td class="num"><strong>80,615.00</strong></td><td></td><td class="num"><strong>48,300.00</strong></td><td class="num"><strong>−48,300.00</strong></td></tr>
+        </tbody>
+      </table>
+      <p style="margin: 10px 0 0; font-size: 12px; color: #5B6878;">نفس رقم المطابقة = فاتورة وسدادها؛ لا حاجة لفتح كل فاتورة · Same matching number = a bill and the payment that cleared it</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 style="margin: 0; font-size: 16px;">أعمار الديون<span class="en">Aging of the open balance</span></h2>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div class="age" style="border-color: #0A5ED7;"><span>غير مستحق · Not due</span><strong class="mono">48,300.00</strong></div>
+        <div class="age"><span>١–٣٠ يوماً · 1–30</span><strong class="mono">0.00</strong></div>
+        <div class="age"><span>٣١–٦٠ · 31–60</span><strong class="mono">0.00</strong></div>
+        <div class="age"><span>٦١–٩٠ · 61–90</span><strong class="mono">0.00</strong></div>
+        <div class="age"><span>أكثر من ٩٠ · 90+</span><strong class="mono">0.00</strong></div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

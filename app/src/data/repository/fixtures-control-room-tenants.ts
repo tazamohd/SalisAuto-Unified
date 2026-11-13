@@ -17,7 +17,6 @@ import type {
   CrTenantPersonRow,
   CrTenantRow,
   CrTenantSettingRow,
-  CrTicketRow,
 } from './rows-control-room'
 /* ═══════════════════════ Control Room · tenants group ═══════════════════════
  * The demo content of CRTenants, CRTenant, CRBilling and CRPartners
@@ -71,7 +70,7 @@ export interface CrTenantsGroupSeed {
 /** Seeds the group and adds its own records to the shared lists: two tenants
  *  (a trial and a pending sign-up) and one ticket from Al-Wisam. The ids of the
  *  foundation's records are untouched. */
-export function seedTenantsGroup(now: Date, tenants: CrTenantRow[], tickets: CrTicketRow[]): CrTenantsGroupSeed {
+export function seedTenantsGroup(now: Date, tenants: CrTenantRow[]): CrTenantsGroupSeed {
   const MINUTE_MS = 60_000
   const DAY_MS = 24 * 60 * MINUTE_MS
   const at = (offsetMs: number) => new Date(now.getTime() + offsetMs).toISOString()

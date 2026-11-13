@@ -4,7 +4,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { GoodsReceipt, planReceipt } from '@/screens/network/GoodsReceipt'
-import { PartsQuotes, bestQuotation } from '@/screens/network/PartsQuotes'
+import { PartsQuotes } from '@/screens/network/PartsQuotes'
+import { bestQuotation } from '@/screens/network/parts-network/quotations-parts'
 import { PartDetail, suppliersFromLines } from '@/screens/parts/PartDetail'
 import type { ProcurementApi } from '@/screens/network/Procurement'
 import type { MovementApi } from '@/screens/feature/inventory/transport'
@@ -404,11 +405,39 @@ describe('PartsQuotes', () => {
   })
 
   it('bestQuotation prefers covering the quantity, then price, then lead time', () => {
+    const request = { lines: [{ id: 'L1', lineNo: 1, partName: 'Pads', partSku: null, partNumber: null, qty: 4, notes: null }] }
     const q = (code: string, unitPriceHalalas: number, qtyAvailable: number, leadTimeDays: number | null) =>
-      ({ code, unitPriceHalalas, qtyAvailable, leadTimeDays, status: 'pending' }) as PartsNetworkQuotationRow
-    expect(bestQuotation([q('a', 100, 1, 1), q('b', 200, 5, 3), q('c', 200, 5, 1)], 4)?.code).toBe('c')
-    expect(bestQuotation([q('a', 100, 1, 1), q('b', 90, 2, 3)], 4)?.code).toBe('b')
-    expect(bestQuotation([], 1)).toBeUndefined()
+      ({
+        code,
+        leadTimeDays,
+        status: 'pending',
+        lines: [{ id: `${code}-1`, requestLineId: 'L1', unitPriceHalalas, qtyAvailable }],
+      }) as PartsNetworkQuotationRow
+    expect(bestQuotation([q('a', 100, 1, 1), q('b', 200, 5, 3), q('c', 200, 5, 1)], request)?.code).toBe('c')
+    expect(bestQuotation([q('a', 100, 1, 1), q('b', 90, 2, 3)], request)?.code).toBe('b')
+    expect(bestQuotation([], request)).toBeUndefined()
+  })
+
+  it('bestQuotation ranks a quote that prices every line above a cheaper one that leaves a line out', () => {
+    const line = (id: string, qty: number) => ({ id, lineNo: 1, partName: id, partSku: null, partNumber: null, qty, notes: null })
+    const request = { lines: [line('L1', 2), line('L2', 1)] }
+    const partial = {
+      code: 'partial',
+      leadTimeDays: 1,
+      status: 'pending',
+      lines: [{ id: 'p1', requestLineId: 'L1', unitPriceHalalas: 100, qtyAvailable: 2 }],
+    } as PartsNetworkQuotationRow
+    const whole = {
+      code: 'whole',
+      leadTimeDays: 5,
+      status: 'pending',
+      lines: [
+        { id: 'w1', requestLineId: 'L1', unitPriceHalalas: 150, qtyAvailable: 2 },
+        { id: 'w2', requestLineId: 'L2', unitPriceHalalas: 900, qtyAvailable: 1 },
+      ],
+    } as PartsNetworkQuotationRow
+    /* 200 against 1,200: the partial quote is cheaper only because it sells less. */
+    expect(bestQuotation([partial, whole], request)?.code).toBe('whole')
   })
 })
 

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Vendor bill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{flex:1 1 220px;max-width:240px;background:#0B1F3B;color:#FFFFFF;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600}
+.side a.on{background:#0A5ED7;color:#FFFFFF}
+.main{flex:999 1 560px;min-width:0;padding:20px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.menu{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #DCE3EC}
+.menu a{min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:600;color:#5B6878;text-decoration:none;border-bottom:2px solid transparent}
+.menu a.on{color:#0B1F3B;border-bottom-color:#0A5ED7}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px 24px}
+.rail{display:flex;flex-wrap:wrap;gap:8px}
+.step{flex:1 1 110px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box}
+.dot{flex:0 0 26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#E8EEF6;color:#16202E}
+.done .dot{background:#0A5ED7;color:#FFFFFF}
+.cur{background:#FFF0E4;border-color:#F97316}
+.cur .dot{background:#F97316;color:#1E0D00}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E;white-space:nowrap}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.bs{background:#0A5ED7;color:#FFFFFF}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;font:600 14px "Inter","Noto Sans Arabic",sans-serif;cursor:pointer}
+.btn.pri{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn.sec{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;font-size:12px;color:#5B6878;font-weight:600;padding:8px 10px;border-bottom:1px solid #DCE3EC}
+.tbl td{padding:10px;border-bottom:1px solid #DCE3EC;vertical-align:top}
+.num{text-align:end;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.warn{background:#FFF0E4}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;font-size:14px;margin:0}
+.kv dt{font-size:12px;color:#5B6878;font-weight:600}
+.kv dd{margin:2px 0 0;font-weight:600}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 1040px;">
+  <nav class="side" aria-label="القائمة الرئيسية">
+    <div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px; padding: 8px 12px 20px;">SALIS <span style="color: #0BB3FF;">AUTO</span></div>
+    <a href="Main.dc.html">الرئيسية</a>
+    <a href="JobBilling.dc.html">الورشة</a>
+    <a href="#">القطع والمخزون</a>
+    <a href="#">العملاء والمركبات</a>
+    <a class="on" href="Dashboard.dc.html">المحاسبة<span style="font-size: 11px; font-weight: 400; opacity: 0.8;">Accounting</span></a>
+    <a href="#">الموارد البشرية</a>
+    <a href="#">التقارير</a>
+    <a href="#">الإعدادات</a>
+  </nav>
+  <main class="main">
+    <nav class="menu" aria-label="قائمة المحاسبة">
+      <a href="Dashboard.dc.html">لوحة التحكم · Dashboard</a>
+      <a href="CustomerInvoice.dc.html">العملاء · Customers</a>
+      <a class="on" href="#">الموردون · Vendors</a>
+      <a href="BankRec.dc.html">المحاسبة · Accounting</a>
+      <a href="Statement.dc.html">التقارير · Reporting</a>
+      <a href="OdooImport.dc.html">الإعدادات · Configuration</a>
+    </nav>
+    <div style="font-size: 13px; color: #5B6878;">الموردون › فواتير الموردين › <span class="mono">BILL/2026/00227</span></div>
+
+    <header style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+      <h1 style="margin: 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 26px; line-height: 34px; color: #0B1F3B;">فاتورة مورد <span class="mono" style="font-size: 22px;">BILL/2026/00227</span><span class="en" style="font-size: 14px;">Vendor bill · in_invoice · created from <span class="mono">PO-2026-0193</span></span></h1>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn" type="button">طلب موافقة على الفرق · Request approval</button>
+        <button class="btn pri" type="button" disabled style="opacity: 0.55;">ترحيل · Post</button>
+      </div>
+    </header>
+
+    <div class="rail" aria-label="من الشراء إلى السداد">
+      <div class="step done"><span class="dot">✓</span><span>أمر شراء<span class="en">Purchase order</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>استلام المخزن<span class="en">Received</span></span></div>
+      <div class="step cur"><span class="dot">3</span><span>المطابقة الثلاثية<span class="en">3-way match</span></span></div>
+      <div class="step"><span class="dot">4</span><span>مرحّلة<span class="en">Posted</span></span></div>
+      <div class="step"><span class="dot">5</span><span>مدفوعة<span class="en">Paid</span></span></div>
+    </div>
+
+    <section class="card" style="display: flex; flex-direction: column; gap: 16px;">
+      <dl class="kv">
+        <div><dt>المورد · Vendor</dt><dd>مؤسسة قطع الخليج <span class="chip b">معتمد · Authorized</span></dd></div>
+        <div><dt>رقم فاتورة المورد · Vendor ref</dt><dd class="mono" style="font-weight: 500;">GLF-88214</dd></div>
+        <div><dt>شروط السداد · Terms</dt><dd>٩٠ يوماً · 90 days</dd></div>
+        <div><dt>تاريخ الفاتورة · Bill date</dt><dd>٢٤ جمادى الأولى ١٤٤٨ هـ<span class="en">04 Nov 2026</span></dd></div>
+        <div><dt>تاريخ الاستحقاق · Due</dt><dd>٢٥ شعبان ١٤٤٨ هـ<span class="en">02 Feb 2027</span></dd></div>
+        <div><dt>حساب الدائنين · Payable</dt><dd class="mono" style="font-weight: 500;">2101001 موردين</dd></div>
+      </dl>
+    </section>
+
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <h2 style="margin: 0; font-size: 18px;">المطابقة الثلاثية<span class="en">Three-way match · ordered vs received vs billed</span></h2>
+        <span class="chip o">فرقان يحتاجان قراراً · 2 differences to resolve</span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="tbl">
+          <thead><tr><th>الصنف · Part</th><th class="num">مطلوب · Ordered</th><th class="num">مستلم · Received</th><th class="num">مفوتر · Billed</th><th class="num">سعر الأمر · PO price</th><th class="num">سعر الفاتورة · Bill price</th><th>الحالة · Status</th><th class="num">الإجمالي</th></tr></thead>
+          <tbody>
+            <tr><td>فحمات فرامل أمامية<span class="en mono">BP-CAM-21F</span></td><td class="num">20</td><td class="num">20</td><td class="num">20</td><td class="num">300.00</td><td class="num">300.00</td><td><span class="chip b">مطابق · Match</span></td><td class="num">6,000.00</td></tr>
+            <tr class="warn"><td>زيت 5W-30 · 4 لتر<span class="en mono">OIL-5W30-4L</span></td><td class="num">40</td><td class="num">36</td><td class="num">40</td><td class="num">120.00</td><td class="num">120.00</td><td><span class="chip o">٤ غير مستلمة · 4 not received</span></td><td class="num">4,800.00</td></tr>
+            <tr class="warn"><td>فلتر زيت<span class="en mono">OF-TY-90915</span></td><td class="num">50</td><td class="num">50</td><td class="num">50</td><td class="num">25.00</td><td class="num">27.00</td><td><span class="chip o">فرق سعر +2.00 · Price +2.00</span></td><td class="num">1,350.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: flex-start;">
+        <div style="flex: 1 1 360px; background: #F3F6FA; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 20px; color: #5B6878;">
+          <strong style="color: #16202E;">قيد الترحيل · Entry on post</strong><br>
+          <span class="mono">Dr 1104009 بضاعة مستلمة لم تُفوتر · 12,150.00</span><br>
+          <span class="mono">Dr 1107001 ضريبة مدفوعة · 1,822.50</span><br>
+          <span class="mono">Cr 2101001 موردين · 13,972.50</span>
+        </div>
+        <div style="flex: 0 1 360px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; font-size: 14px;">
+          <span>غير شامل الضريبة · Untaxed</span><span class="num">12,150.00</span>
+          <span>ضريبة المدخلات ١٥٪ · Input VAT</span><span class="num">1,822.50</span>
+          <strong>الإجمالي · Total SAR</strong><strong class="num" style="font-size: 18px;">13,972.50</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

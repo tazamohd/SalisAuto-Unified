@@ -87,7 +87,7 @@ describe('CallCenter — demo build', () => {
     const { CallCenter } = await import('@/screens/call-center/CallCenter')
     const { container } = renderWithProviders(<CallCenter />, { role: 'callcenter' })
 
-    expect(screen.getByRole('heading', { name: 'Agent Console' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Call Center' })).toBeInTheDocument()
     expect(screen.getByText('Log a call')).toBeInTheDocument()
     expect(
       screen.getByText('Calls are recorded by the live API. This demo build records nothing.'),

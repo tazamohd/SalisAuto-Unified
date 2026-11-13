@@ -13,6 +13,8 @@ import type { DomainScreens } from '../registry'
 import { InsuranceClaims } from '../insurance/InsuranceClaims'
 // ── Workshop Flow · fleet & insurance ──
 import { ClaimSettlement } from '../insurance/ClaimSettlement'
+import { ClaimDetail } from '../insurance/ClaimDetail'
+import { ClaimSubmit } from '../insurance/ClaimSubmit'
 
 /** The `Insurance-Claims` feature-map screen (route `/insurance-claims`),
  *  graduated from the placeholder to the real workspace. Keyed by the exact
@@ -22,4 +24,8 @@ export const SCREENS: DomainScreens = {
   'Insurance-Claims': InsuranceClaims,
   // ── Workshop Flow · fleet & insurance ──
   'Claim-Settlement': ClaimSettlement,
+  /* PLAN.md §2 class B′: the claim drawer and the «File a claim» modal of
+   * `Insurance-Claims`, carved into their own routes under the canvas names. */
+  ClaimDetail,
+  ClaimSubmit,
 }

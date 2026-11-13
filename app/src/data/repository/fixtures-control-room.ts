@@ -261,7 +261,7 @@ export function seedControlRoom(now: Date = new Date()): CrDemoData {
     help: staffGroup.help,
     requestsGroup,
     // Control Room · tenants group
-    tenantsGroup: seedTenantsGroup(now, tenants, tickets),
+    tenantsGroup: seedTenantsGroup(now, tenants),
     // Control Room · health group
     healthGroup: seedHealthGroup(now),
   }

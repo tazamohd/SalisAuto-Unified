@@ -20,53 +20,23 @@
  *
  *  Idempotent: the journal entry is keyed on the note (`alreadyPosted`), and a
  *  second call is a no-op. The caller must hold the invoice row FOR UPDATE
- *  (lock order: invoice → credit_note → chart_of_accounts → JE sequence;
- *  `db/document-sequences.ts`). */
+ *  (lock order: invoice → credit_note → chart_of_accounts → the INV journal
+ *  sequence; `db/document-sequences.ts`). Posted in the INV journal, the
+ *  invoice's own (Odoo posts a credit note in its invoice's sales journal). */
 import { applyCreditToInvoice } from '@salis/contract/rules'
 import { eq } from 'drizzle-orm'
-import { ulid } from 'ulid'
 import { writeAudit, type AuditInput } from '../audit/audit'
 import { reverseForCreditNote } from '../commissions'
-import { chartOfAccounts, creditNotes, debitNotes, invoices } from '../db/schema'
+import { creditNotes, debitNotes, invoices } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers'
-import { ACCOUNT, alreadyPosted, postJournalEntry } from './posting'
+import { alreadyPosted, postJournalEntry, postedEntryIdOf } from './posting'
+import { documentReceivable, partnerIdFor } from './accounts'
+import { creditNoteLinesForPosting, documentIncomeLines, syncPaymentState } from './document-postings'
+import { matchEntryAgainstEntries } from './reconcile'
 
 type InvoiceRow = typeof invoices.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
-
-/** Customer Refunds Payable. 2300, not 2200: 2200 is Salaries Payable. */
-export const CUSTOMER_REFUNDS_ACCOUNT = {
-  code: '2300',
-  name: 'Customer Refunds Payable',
-  type: 'Liabilities',
-  accountType: 'liability_current',
-} as const
-
-/** Makes sure the organization has account 2300. The chart of accounts exists
- *  only because the seed writes it — after migrations run — so it is created
- *  on first need, org-level, in the caller's transaction. A concurrent first
- *  use or a pre-existing row is a no-op; a soft-deleted 2300 conflicts too,
- *  and `postJournalEntry` then refuses — fail closed, which is right for an
- *  account someone deliberately retired. */
-export async function ensureCustomerRefundsAccount(tx: Tx, principal: Principal): Promise<void> {
-  await tx
-    .insert(chartOfAccounts)
-    .values({
-      id: ulid(),
-      orgId: principal.orgId,
-      branchId: null,
-      code: CUSTOMER_REFUNDS_ACCOUNT.code,
-      name: CUSTOMER_REFUNDS_ACCOUNT.name,
-      type: CUSTOMER_REFUNDS_ACCOUNT.type,
-      accountType: CUSTOMER_REFUNDS_ACCOUNT.accountType,
-      balanceHalalas: 0,
-      childrenCount: 0,
-      createdBy: principal.userId,
-      updatedBy: principal.userId,
-    })
-    .onConflictDoNothing({ target: [chartOfAccounts.orgId, chartOfAccounts.code] })
-}
 
 export interface CreditEffects {
   invoice: InvoiceRow
@@ -127,20 +97,70 @@ export async function applyCreditNoteEffects(
    * receivables for the part that reduced what the customer owed and Cr
    * Customer Refunds Payable for the part already paid, now owed back. A zero
    * line is dropped by postJournalEntry. Dated at the note's tax point. */
-  if (settle.refundableHalalas > 0) await ensureCustomerRefundsAccount(tx, principal)
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
-  await postJournalEntry(tx, principal, {
+  /* F1-05: the partner's id, and the receivable the invoice's issue debited. */
+  const partnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: note.customerId ?? invoice.customerId })
+  const receivable = await documentReceivable(tx, invoice.orgId, 'invoice', invoice.id)
+  const invoiceEntryId = await postedEntryIdOf(tx, 'invoice', invoice.id)
+  const noteEntryId = await postJournalEntry(tx, principal, {
+    journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
     ref: note.code,
     narration: `Credit note ${note.code} against ${invoice.code}`,
     source: 'credit_note',
     sourceId: note.id,
+    /* F1-04: a customer credit note (Odoo `out_refund`) naming the invoice's
+     * own entry as the one it reverses, when that entry exists (an invoice
+     * posted before F1-04 has one too; a legacy invoice with no entry has
+     * none). The receivable credit falls due at the tax point. */
+    moveType: 'out_refund',
+    partnerId,
+    invoiceDate: issuedOn.toISOString().slice(0, 10),
+    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    reversedEntryId: invoiceEntryId,
     lines: [
-      { accountCode: ACCOUNT.revenue, debitHalalas: note.totalHalalas - note.taxHalalas },
-      { accountCode: ACCOUNT.vatPayable, debitHalalas: note.taxHalalas },
-      { accountCode: ACCOUNT.accountsReceivable, creditHalalas: settle.appliedHalalas },
-      { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: settle.refundableHalalas },
+      /* F1-06: the mirror of the invoice's per-line posting. */
+      ...(await documentIncomeLines(tx, principal, {
+        side: 'refund',
+        lines: await creditNoteLinesForPosting(tx, note.orgId, note.id),
+        subtotalHalalas: note.subtotalHalalas,
+        discountHalalas: note.discountHalalas,
+        taxHalalas: note.taxHalalas,
+        offset: 0,
+        fallbackName: `Credit note ${note.code}`,
+      })),
+      {
+        ...receivable,
+        creditHalalas: settle.appliedHalalas,
+        partnerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
+      {
+        role: 'customerRefunds',
+        creditHalalas: settle.refundableHalalas,
+        partnerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
     ],
+  })
+
+  /* F1-07: the note's receivable line is matched against the invoice's, so
+   * both moves' residuals and payment states follow from their lines. */
+  if (invoiceEntryId) await matchEntryAgainstEntries(tx, principal, noteEntryId, [invoiceEntryId])
+  await syncPaymentState(tx, 'invoice', invoice.id, {
+    totalHalalas: invoiceAfter.totalHalalas,
+    paidHalalas: invoiceAfter.paidHalalas,
+    creditAppliedHalalas: invoiceAfter.creditAppliedHalalas,
+  })
+
+  /* The note's own twin, now that its entry exists: what was applied to the
+   * receivable is settled, the rest stays open until it is refunded. */
+  await syncPaymentState(tx, 'credit_note', note.id, {
+    totalHalalas: noteAfter.totalHalalas,
+    paidHalalas: noteAfter.refundedHalalas,
+    creditAppliedHalalas: noteAfter.appliedToReceivableHalalas,
   })
 
   /* CC-07: the credit note reverses accrued commission in proportion, in the
@@ -222,20 +242,66 @@ export async function applyDebitReversalEffects(
     .returning()
   if (!noteAfter || !debitAfter) throw new Error('reversal effects: the note or its debit note vanished under lock')
 
-  if (refundable > 0) await ensureCustomerRefundsAccount(tx, principal)
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
-  await postJournalEntry(tx, principal, {
+  /* F1-05: the partner's id, and the receivable the debit note debited. */
+  const partnerId = await partnerIdFor(tx, {
+    orgId: debitNote.orgId,
+    customerId: note.customerId ?? debitNote.customerId,
+  })
+  const receivable = await documentReceivable(tx, debitNote.orgId, 'debit_note', debitNote.id)
+  const debitEntryId = await postedEntryIdOf(tx, 'debit_note', debitNote.id)
+  const reversalEntryId = await postJournalEntry(tx, principal, {
+    journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
     ref: note.code,
     narration: `Credit note ${note.code} reversing debit note ${debitNote.code}`,
     source: 'credit_note',
     sourceId: note.id,
+    /* F1-04: reverses the debit note's own entry (`out_invoice`). */
+    moveType: 'out_refund',
+    partnerId,
+    invoiceDate: issuedOn.toISOString().slice(0, 10),
+    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    reversedEntryId: debitEntryId,
     lines: [
-      { accountCode: ACCOUNT.revenue, debitHalalas: note.totalHalalas - note.taxHalalas },
-      { accountCode: ACCOUNT.vatPayable, debitHalalas: note.taxHalalas },
-      { accountCode: ACCOUNT.accountsReceivable, creditHalalas: applied },
-      { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: refundable },
+      /* F1-06: the mirror of the invoice's per-line posting. */
+      ...(await documentIncomeLines(tx, principal, {
+        side: 'refund',
+        lines: await creditNoteLinesForPosting(tx, note.orgId, note.id),
+        subtotalHalalas: note.subtotalHalalas,
+        discountHalalas: note.discountHalalas,
+        taxHalalas: note.taxHalalas,
+        offset: 0,
+        fallbackName: `Credit note ${note.code}`,
+      })),
+      {
+        ...receivable,
+        creditHalalas: applied,
+        partnerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
+      {
+        role: 'customerRefunds',
+        creditHalalas: refundable,
+        partnerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
     ],
+  })
+
+  /* F1-07: the note's receivable line is matched against the debit note's. */
+  if (debitEntryId) await matchEntryAgainstEntries(tx, principal, reversalEntryId, [debitEntryId])
+  await syncPaymentState(tx, 'debit_note', debitNote.id, {
+    totalHalalas: debitAfter.totalHalalas,
+    paidHalalas: debitAfter.paidHalalas,
+    creditAppliedHalalas: debitAfter.creditAppliedHalalas,
+  })
+  await syncPaymentState(tx, 'credit_note', note.id, {
+    totalHalalas: noteAfter.totalHalalas,
+    paidHalalas: noteAfter.refundedHalalas,
+    creditAppliedHalalas: noteAfter.appliedToReceivableHalalas,
   })
 
   await writeAudit(tx, {

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Job card billing stage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{flex:1 1 220px;max-width:240px;background:#0B1F3B;color:#FFFFFF;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600}
+.side a.on{background:#0A5ED7;color:#FFFFFF}
+.main{flex:999 1 560px;min-width:0;padding:20px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px 24px}
+.rail{display:flex;flex-wrap:wrap;gap:8px}
+.step{flex:1 1 110px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box}
+.dot{flex:0 0 26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#E8EEF6;color:#16202E}
+.done .dot{background:#0A5ED7;color:#FFFFFF}
+.cur{background:#FFF0E4;border-color:#F97316}
+.cur .dot{background:#F97316;color:#1E0D00}
+.fin{border-style:dashed}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E;white-space:nowrap}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.bs{background:#0A5ED7;color:#FFFFFF}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;font:600 14px "Inter","Noto Sans Arabic",sans-serif;cursor:pointer}
+.btn.pri{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn.sec{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;font-size:12px;color:#5B6878;font-weight:600;padding:8px 10px;border-bottom:1px solid #DCE3EC}
+.tbl td{padding:10px;border-bottom:1px solid #DCE3EC;vertical-align:top}
+.num{text-align:end;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid #DCE3EC;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.opt.sel{border-color:#0A5ED7;background:#E3EEFD}
+.inp{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:0 12px;font:500 15px "JetBrains Mono",monospace;box-sizing:border-box;width:100%}
+.lbl{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:6px}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 1040px;">
+  <nav class="side" aria-label="القائمة الرئيسية">
+    <div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px; padding: 8px 12px 20px;">SALIS <span style="color: #0BB3FF;">AUTO</span></div>
+    <a href="Main.dc.html">الرئيسية</a>
+    <a class="on" href="#">الورشة<span style="font-size: 11px; font-weight: 400; opacity: 0.8;">Workshop</span></a>
+    <a href="#">القطع والمخزون</a>
+    <a href="#">العملاء والمركبات</a>
+    <a href="Dashboard.dc.html">المحاسبة</a>
+    <a href="#">الموارد البشرية</a>
+    <a href="#">التقارير</a>
+    <a href="#">الإعدادات</a>
+  </nav>
+  <main class="main">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #5B6878;">
+      <span>الورشة › أوامر العمل › <span class="mono">JC-2026-04812</span></span>
+      <span style="display: flex; gap: 8px; align-items: center;"><span class="chip">الفرع الرئيسي · Main branch</span><span class="chip o">موافقات ٢ · Approvals 2</span></span>
+    </div>
+
+    <header style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 style="margin: 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 28px; line-height: 36px; color: #0B1F3B;">أمر العمل <span class="mono" style="font-size: 22px;">JC-2026-04812</span><span class="en" style="font-size: 14px;">Job card · Toyota Camry 2021 · plate <span class="mono">4821 ر ط ب</span></span></h1>
+        <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;"><span class="chip">شركة أسطول النخبة · fleet customer</span><span class="chip b">عميل شركات · Corporate</span><span class="chip">شروط السداد: ٣٠ يوماً · 30 days</span></div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn" type="button">طباعة · Print</button>
+        <button class="btn pri" type="button">إصدار الفاتورة · Issue invoice</button>
+      </div>
+    </header>
+
+    <div class="rail" aria-label="مراحل أمر العمل">
+      <div class="step done"><span class="dot">✓</span><span>استقبال<span class="en">Check-in</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>فحص<span class="en">Inspection</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>تقدير<span class="en">Estimate</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>إصلاح<span class="en">Repair</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>الجودة<span class="en">QC · 6/6</span></span></div>
+      <div class="step cur fin"><span class="dot">6</span><span>التسليم والفوترة<span class="en">Delivery &amp; billing</span></span></div>
+      <div class="step fin"><span class="dot">7</span><span>مدفوع / على الحساب<span class="en">Paid / on account</span></span></div>
+      <div class="step fin"><span class="dot">8</span><span>مغلق<span class="en">Closed</span></span></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
+      <section class="card" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <h2 style="margin: 0; font-size: 18px;">الفاتورة<span class="en">Invoice preview · draft until issued</span></h2>
+          <span style="display: flex; gap: 6px;"><span class="chip">مسودة · Draft</span><span class="chip">زاتكا: لم تُرسل · ZATCA not sent</span></span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="tbl">
+            <thead><tr><th>البند · Item</th><th>النوع · Type</th><th class="num">الكمية · Qty</th><th class="num">السعر · Price</th><th class="num">الإجمالي · Amount</th></tr></thead>
+            <tbody>
+              <tr><td>تغيير زيت المحرك<span class="en">Engine oil change</span></td><td><span class="chip b">عمالة · Labour</span></td><td class="num">1</td><td class="num">120.00</td><td class="num">120.00</td></tr>
+              <tr><td>استبدال فحمات الفرامل الأمامية<span class="en">Front brake pads replacement</span></td><td><span class="chip b">عمالة · Labour</span></td><td class="num">1</td><td class="num">250.00</td><td class="num">250.00</td></tr>
+              <tr><td>فحمات فرامل أمامية<span class="en">Front brake pads · <span class="mono">BP-CAM-21F</span></span></td><td><span class="chip">قطع · Parts</span></td><td class="num">1</td><td class="num">420.00</td><td class="num">420.00</td></tr>
+              <tr><td>زيت 5W-30 · 4 لتر<span class="en">Engine oil 5W-30, 4 L</span></td><td><span class="chip">قطع · Parts</span></td><td class="num">1</td><td class="num">180.00</td><td class="num">180.00</td></tr>
+              <tr><td>فلتر زيت<span class="en">Oil filter</span></td><td><span class="chip">قطع · Parts</span></td><td class="num">1</td><td class="num">45.00</td><td class="num">45.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; max-width: 420px; margin-inline-start: auto; font-size: 14px;">
+          <span>المجموع · Subtotal</span><span class="num">1,015.00</span>
+          <span>خصم · Discount</span><span class="num">−50.00</span>
+          <span>ضريبة القيمة المضافة ١٥٪ · VAT 15%</span><span class="num">144.75</span>
+          <strong style="font-size: 16px;">الإجمالي · Total SAR</strong><strong class="num" style="font-size: 18px;">1,109.75</strong>
+        </div>
+        <div style="background: #F3F6FA; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 20px; color: #5B6878;">
+          <strong style="color: #16202E;">ما يحدث في المحاسبة · What the ledger does</strong><br>
+          عند الإصدار: قيد في دفتر المبيعات <span class="mono">INV/2026/00418</span> — مدين عملاء شركات، دائن إيرادات العمالة وإيرادات القطع والضريبة، وتكلفة القطع المباعة من المخزون.<br>
+          On issue: <span class="mono">INV/2026/00418</span> on the Sales journal — Dr corporate receivable; Cr labour revenue, parts revenue, output VAT; parts cost moves from inventory to cost of parts sold.
+        </div>
+      </section>
+
+      <aside style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px;">
+        <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: 18px;">التحصيل<span class="en">Collect payment</span></h2><span class="chip o">غير مدفوعة · Not paid</span></div>
+          <div role="radiogroup" aria-label="طريقة الإقفال" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+            <label class="opt sel"><input type="radio" name="payer" checked> ادفع الآن<span class="en">Pay now</span></label>
+            <label class="opt"><input type="radio" name="payer"> على حساب الأسطول<span class="en">On account</span></label>
+          </div>
+          <label class="lbl">المبلغ · Amount (SAR)<input class="inp" type="text" value="1,109.75"></label>
+          <div class="lbl" style="gap: 8px;">دفتر الدفع · Payment journal
+            <label class="opt sel"><input type="radio" name="journal" checked> مدى / بطاقة<span class="en" style="margin-inline-start: auto;">Mada &amp; cards</span></label>
+            <label class="opt"><input type="radio" name="journal"> نقد — صندوق الفرع<span class="en" style="margin-inline-start: auto;">Cash box</span></label>
+            <label class="opt"><input type="radio" name="journal"> تحويل — بنك الراجحي<span class="en" style="margin-inline-start: auto;">Bank transfer</span></label>
+            <label class="opt" style="opacity: 0.6;"><input type="radio" name="journal" disabled> تمارا / تابي<span class="en" style="margin-inline-start: auto;">BNPL · phase 2</span></label>
+          </div>
+          <label class="lbl">مرجع · Memo<input class="inp" type="text" value="JC-2026-04812" style="font-family: 'JetBrains Mono', monospace;"></label>
+          <button class="btn sec" type="button">تسجيل الدفعة · Register payment</button>
+          <span style="font-size: 12px; color: #5B6878;">يسمح بالدفع الجزئي؛ تتم المطابقة تلقائياً · Partial payment allowed; matched automatically</span>
+        </section>
+
+        <section class="card" style="display: flex; flex-direction: column; gap: 10px;">
+          <h2 style="margin: 0; font-size: 16px;">حد الائتمان<span class="en">Credit limit · fleet account</span></h2>
+          <div style="height: 10px; background: #E8EEF6; border-radius: 999px; overflow: hidden;"><div style="width: 62%; height: 100%; background: #0A5ED7;"></div></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px;"><span>مستخدم · Used <span class="mono">31,040.00</span></span><span>الحد · Limit <span class="mono">50,000.00</span></span></div>
+        </section>
+
+        <section class="card" style="display: flex; flex-direction: column; gap: 8px; border-color: #F97316;">
+          <div style="display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: 16px;">تصريح الخروج<span class="en">Gate pass</span></h2><span class="chip o">بانتظار الدفع · Awaiting payment</span></div>
+          <p style="margin: 0; font-size: 13px; line-height: 20px; color: #5B6878;">يُصدر عند السداد الكامل، أو فوراً عند اختيار «على الحساب» لعملاء الأساطيل والتأمين.<br>Issued on full payment, or at once when "on account" is chosen for fleet and insurer cards.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

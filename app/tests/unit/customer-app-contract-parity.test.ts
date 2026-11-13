@@ -12,8 +12,11 @@ import { IMPORT_COLUMNS, IMPORT_ROW_LIMIT } from '@/data/repository'
 
 describe('import contract parity', () => {
   it('offers exactly the entities and columns the contract accepts', () => {
-    expect(Object.keys(IMPORT_COLUMNS).sort()).toEqual(Object.keys(IMPORT_SPECS).sort())
-    for (const [entity, spec] of Object.entries(IMPORT_SPECS)) {
+    /* The Odoo importers (finance F1-08) have their own screen and are not in
+     * the generic import/export screen's column table. */
+    const generic = Object.entries(IMPORT_SPECS).filter(([entity]) => !entity.startsWith('odoo-'))
+    expect(Object.keys(IMPORT_COLUMNS).sort()).toEqual(generic.map(([entity]) => entity).sort())
+    for (const [entity, spec] of generic) {
       expect(IMPORT_COLUMNS[entity as keyof typeof IMPORT_COLUMNS], entity).toEqual(spec.columns.map((c) => c.name))
     }
   })

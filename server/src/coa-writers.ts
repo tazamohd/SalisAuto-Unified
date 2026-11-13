@@ -13,7 +13,15 @@
  *     — archive it (`deprecated`) instead, as Odoo does;
  *   - its code and its class do not change once it has lines: `account_code`
  *     on the lines and the sign its balance is kept in both depend on them;
+ *   - its code does not change while a live budget names it: `budgets` keeps
+ *     the account code and joins actuals by it, so a rename would silently
+ *     zero that budget's actuals;
  *   - a group that still holds accounts or child groups is not deleted.
+ *
+ *  Each check runs after the account row is locked `FOR UPDATE` — the lock
+ *  `postJournalEntry` takes on the accounts it posts to — so a first posting
+ *  and a delete or rename of the same account serialize instead of the check
+ *  reading "no lines yet" while the posting is about to commit.
  */
 import { and, eq, isNull, ne } from 'drizzle-orm'
 import {
@@ -25,45 +33,35 @@ import {
   narrowestCoveringGroup,
   type AccountType,
 } from '@salis/contract'
-import { accountGroups, chartOfAccounts, journalLines } from './db/schema'
+import { accountGroups, budgets, chartOfAccounts, journalLines } from './db/schema'
 import type { Tx } from './db/tenant'
-import { ApiError, badRequest, conflict } from './http/errors'
-import type { WriteContext, Writer } from './writers'
+import { badRequest, conflict } from './http/errors'
+import type { Writer } from './writers'
 
 const bilingual = (en: string, ar: string) => conflict(en, { en, ar })
 
-/** The scopes `journal_lines`' `r_branch` narrows (`drizzle/0015`). Under
- *  one of these a principal sees only its own branch's lines, so "this
- *  account has no lines" could be true for them and false for the books. */
-const NARROW_LEDGER_SCOPES: ReadonlySet<string> = new Set(['branch', 'own', 'self', 'assigned', 'external'])
+/** Takes the row lock `postJournalEntry` holds while it posts to an account,
+ *  so what follows sees every committed posting and blocks a concurrent one. */
+async function lockAccount(tx: Tx, accountId: string): Promise<void> {
+  await tx.select({ id: chartOfAccounts.id }).from(chartOfAccounts).where(eq(chartOfAccounts.id, accountId)).for('update')
+}
 
-/** Whether the ledger has used this account, decided in a way that cannot be
- *  wrong for the caller or raced by a posting.
- *
- *  - The chart is org-level but the lines are branch-scoped, so a caller who
- *    sees only one branch's lines is refused outright rather than answered
- *    from part of the ledger.
- *  - The account row is locked first (`FOR UPDATE`, the lock
- *    `postJournalEntry` takes on every account it posts to), so a first
- *    posting either committed before this check — and its lines are seen —
- *    or waits until this transaction has made its change. */
-async function accountHasLines(ctx: WriteContext, accountId: string): Promise<boolean> {
-  if (NARROW_LEDGER_SCOPES.has(ctx.principal.scope)) {
-    const en = 'Only a role that sees the whole organization’s ledger can delete an account or change its code or class.'
-    const ar = 'لا يمكن حذف حساب أو تغيير رمزه أو فئته إلا لدور يطّلع على دفتر الأستاذ للمنشأة كلها.'
-    throw new ApiError('forbidden', en, { messages: { en, ar } })
-  }
-  await ctx.tx
-    .select({ id: chartOfAccounts.id })
-    .from(chartOfAccounts)
-    .where(eq(chartOfAccounts.id, accountId))
-    .for('update')
-  const [line] = await ctx.tx
+async function accountHasLines(tx: Tx, accountId: string): Promise<boolean> {
+  const [line] = await tx
     .select({ id: journalLines.id })
     .from(journalLines)
     .where(eq(journalLines.accountId, accountId))
     .limit(1)
   return Boolean(line)
+}
+
+async function accountHasLiveBudget(tx: Tx, accountId: string): Promise<boolean> {
+  const [budget] = await tx
+    .select({ id: budgets.id })
+    .from(budgets)
+    .where(and(eq(budgets.accountId, accountId), isNull(budgets.deletedAt)))
+    .limit(1)
+  return Boolean(budget)
 }
 
 async function assertLiveGroup(tx: Tx, id: string, field: string): Promise<void> {
@@ -123,7 +121,8 @@ export const COA_WRITERS: Record<string, Writer> = {
       const classChanges =
         typeof value.accountType === 'string' &&
         accountClassOf(value.accountType as AccountType) !== existing.type
-      if ((codeChanges || classChanges) && (await accountHasLines(ctx, String(existing.id)))) {
+      if (codeChanges || classChanges) await lockAccount(ctx.tx, String(existing.id))
+      if ((codeChanges || classChanges) && (await accountHasLines(ctx.tx, String(existing.id)))) {
         throw codeChanges
           ? bilingual(
               'This account has journal lines; its code cannot change.',
@@ -134,10 +133,17 @@ export const COA_WRITERS: Record<string, Writer> = {
               'لهذا الحساب قيود في دفتر اليومية؛ لا يمكن نقل نوعه إلى فئة أخرى (أصول، خصوم، حقوق ملكية، إيرادات، مصروفات).',
             )
       }
+      if (codeChanges && (await accountHasLiveBudget(ctx.tx, String(existing.id)))) {
+        throw bilingual(
+          'A budget names this account by its code; the code cannot change while that budget exists.',
+          'توجد موازنة تشير إلى هذا الحساب برمزه؛ لا يمكن تغيير الرمز ما دامت تلك الموازنة قائمة.',
+        )
+      }
       return value
     },
     async beforeDelete(ctx, existing) {
-      if (await accountHasLines(ctx, String(existing.id))) {
+      await lockAccount(ctx.tx, String(existing.id))
+      if (await accountHasLines(ctx.tx, String(existing.id))) {
         throw bilingual(
           'This account has journal lines and cannot be deleted. Archive it instead.',
           'لهذا الحساب قيود في دفتر اليومية ولا يمكن حذفه. يمكنك أرشفته بدلاً من ذلك.',

@@ -1,4 +1,6 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+// Design: project/workshop-flow/CustomerPay.dc.html (the invoice and its payment)
+import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { AppSection } from '@/components/shell/CustomerAppShell'
 import { MonoId } from '@/components/ui/MonoId'
@@ -12,7 +14,9 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { customerWorkApi, type CustomerWorkCard, type CustomerWorkInvoice } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
+import { cn } from '@/lib/cn'
 import { AppNotice, failureText } from './bits'
+import { useCustomerWork } from './work'
 
 /** Customer app · work on my vehicles (Phase 7, customer side).
  *
@@ -72,48 +76,131 @@ function PickupBlock({ card }: { card: CustomerWorkCard }) {
   )
 }
 
-function InvoiceBlock({ invoice }: { invoice: CustomerWorkInvoice }) {
+/** How the board offers to pay (`CustomerPay.dc.html`). Only the counter is
+ *  real. The three online methods are drawn because the customer will look
+ *  for them, and each one answers with the server's own refusal: there is no
+ *  payment provider (G-16, docs/gov-access/online-payment.md), so nothing on
+ *  this screen can take money. */
+const PAY_METHODS = [
+  { id: 'mada', label: 'Mada', note: 'Online', online: true },
+  { id: 'apple-pay', label: 'Apple Pay', note: 'Online', online: true },
+  { id: 'stc-pay', label: 'STC Pay', note: 'Online', online: true },
+  { id: 'counter', label: 'Pay at the counter', note: 'At the workshop', online: false },
+] as const
+
+type PayMethod = (typeof PAY_METHODS)[number]['id']
+
+/** One invoice as the Pay board draws it: the tax-invoice card with the
+ *  server's total, paid and balance, then — while a balance is owed — the
+ *  payment-method choice and its one action.
+ *
+ *  Not drawn, because the customer's work card does not carry them: the
+ *  parts / labour / VAT split, the invoice date, the ZATCA QR and its PDF
+ *  download, and the paid state's receipt number and visit rating. */
+function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice; vehicleLabel: string }) {
   const { t, language } = usePreferences()
+  const [method, setMethod] = useState<PayMethod | null>(null)
   const pay = useMutation({ mutationFn: () => customerWorkApi!.payOnline(invoice.id) })
   const refusal = pay.error as { messages?: { en: string; ar: string }; message?: string } | null
+  const chosen = PAY_METHODS.find((m) => m.id === method)
+  const owed = invoice.balanceHalalas > 0
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3">
-      <div className="flex items-center justify-between gap-2">
-        <MonoId id={invoice.code} />
-        <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
-      </div>
-      <dl className="m-0 grid grid-cols-3 gap-2 text-xs">
-        <div>
-          <dt className="text-muted">{t('Total')}</dt>
-          <dd className="m-0 font-semibold text-heading">
-            <Money sar={fromHalalas(invoice.totalHalalas)} />
-          </dd>
+    <div className="flex flex-col gap-3">
+      <section aria-label={t('Tax invoice')} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="m-0 text-[15px] font-bold text-heading">{t('Tax invoice')}</p>
+            <MonoId id={invoice.code} className="text-[13px] font-normal text-muted" />
+          </div>
+          <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
         </div>
-        <div>
-          <dt className="text-muted">{t('Paid')}</dt>
-          <dd className="m-0 font-semibold text-heading">
-            <Money sar={fromHalalas(invoice.paidHalalas)} />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t('Balance')}</dt>
-          <dd className="m-0 font-semibold text-heading">
-            <Money sar={fromHalalas(invoice.balanceHalalas)} />
-          </dd>
-        </div>
-      </dl>
-      {invoice.balanceHalalas > 0 ? (
-        <>
-          <Button variant="secondary" size="md" onClick={() => pay.mutate()} loading={pay.isPending} disabled={pay.isPending}>
-            <Icon name="CreditCard" size={14} />
-            {t('Pay online')}
-          </Button>
-          {refusal ? (
-            <p role="alert" className="m-0 text-xs text-orange-ink">
-              {refusal.messages?.[language === 'ar' ? 'ar' : 'en'] ?? refusal.message}
+        <p className="m-0 truncate text-xs text-muted">{vehicleLabel}</p>
+        <dl className="m-0 flex flex-col gap-1.5 border-t border-border pt-2 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-muted">{t('Total')}</dt>
+            <dd className="m-0 text-heading">
+              <Money sar={fromHalalas(invoice.totalHalalas)} />
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-muted">{t('Paid')}</dt>
+            <dd className="m-0 text-heading">
+              <Money sar={fromHalalas(invoice.paidHalalas)} />
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+            <dt className="text-[15px] font-bold text-heading">{t('Balance')}</dt>
+            <dd className="m-0 text-xl font-bold text-heading">
+              <Money sar={fromHalalas(invoice.balanceHalalas)} />
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {owed ? (
+        <section aria-labelledby={`pay-${invoice.id}`} className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-4">
+          <h3 id={`pay-${invoice.id}`} className="m-0 text-[15px] font-bold text-heading">
+            {t('Payment method')}
+          </h3>
+          <div role="radiogroup" aria-labelledby={`pay-${invoice.id}`} className="flex flex-col gap-2">
+            {PAY_METHODS.map((m) => {
+              const on = method === m.id
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => {
+                    setMethod(m.id)
+                    pay.reset()
+                  }}
+                  className={cn(
+                    'flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg border px-3 text-start transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
+                    on ? 'border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-card text-body hover:bg-row-hover'
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2',
+                      on ? 'border-salis-blue' : 'border-border'
+                    )}
+                  >
+                    {on ? <span className="h-2.5 w-2.5 rounded-full bg-salis-blue" /> : null}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{t(m.label)}</span>
+                    <span className="block text-xs text-muted">{t(m.note)}</span>
+                  </span>
+                  <Icon name={m.online ? 'CreditCard' : 'Store'} size={16} className="flex-shrink-0 text-muted" />
+                </button>
+              )
+            })}
+          </div>
+
+          {chosen?.online ? (
+            <>
+              <Button variant="primary" size="lg" onClick={() => pay.mutate()} loading={pay.isPending} disabled={pay.isPending}>
+                <Icon name="CreditCard" size={16} />
+                {t('Pay online')}
+              </Button>
+              {refusal ? (
+                <p role="alert" className="m-0 flex items-start gap-2 text-xs text-orange-ink">
+                  <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
+                  <span>{refusal.messages?.[language === 'ar' ? 'ar' : 'en'] ?? refusal.message}</span>
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          {chosen && !chosen.online ? (
+            <p role="status" className="m-0 flex items-start gap-2 rounded-lg bg-blue-tint px-3 py-2.5 text-xs text-blue-ink">
+              <Icon name="Store" size={14} className="mt-0.5 flex-shrink-0" />
+              <span>{t('Pay the balance at the workshop counter. The workshop records your payment there.')}</span>
             </p>
           ) : null}
-        </>
+          {!chosen ? <p className="m-0 text-xs text-muted">{t('Choose how you will pay.')}</p> : null}
+        </section>
       ) : null}
     </div>
   )
@@ -163,7 +250,7 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
       <PickupBlock card={card} />
 
       {card.invoices.map((invoice) => (
-        <InvoiceBlock key={invoice.id} invoice={invoice} />
+        <InvoiceBlock key={invoice.id} invoice={invoice} vehicleLabel={card.vehicleLabel} />
       ))}
     </section>
   )
@@ -171,11 +258,7 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
 
 export function CustomerWorkCards() {
   const { t } = usePreferences()
-  const work = useQuery({
-    queryKey: ['customer-app', 'work'],
-    queryFn: () => customerWorkApi!.list(),
-    enabled: customerWorkApi !== null,
-  })
+  const work = useCustomerWork()
 
   /* A build with no API has no work to show; the orders lists below still
    * render from their own sources, so say nothing rather than a substitute. */

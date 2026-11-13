@@ -151,7 +151,7 @@ export function PricedGroup({
         >
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-label font-semibold text-body">{row.description}</span>
-            <span dir="ltr" className="font-mono text-micro text-muted">
+            <span dir="ltr" className="font-mono text-caption text-muted">
               {formatQuantity(row, quantityKey)}
             </span>
           </span>
@@ -189,7 +189,7 @@ export function PricedGroup({
               <td className="border-b border-border px-6 py-2.5">
                 <span className="block font-semibold text-body">{row.description}</span>
                 {row.descriptionAr ? (
-                  <span className="block text-micro text-muted">{row.descriptionAr}</span>
+                  <span className="block text-caption text-muted">{row.descriptionAr}</span>
                 ) : null}
               </td>
               <td dir="ltr" className="border-b border-border px-3 py-2.5 text-end font-mono">
@@ -277,10 +277,10 @@ export function RecommendedGroup({
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-label font-semibold text-body">{finding.item}</span>
                 {finding.itemAr ? (
-                  <span className="truncate text-micro text-muted">{finding.itemAr}</span>
+                  <span className="truncate text-caption text-muted">{finding.itemAr}</span>
                 ) : null}
               </span>
-              <span className="inline-flex h-6 flex-shrink-0 items-center whitespace-nowrap rounded bg-orange-tint px-2 font-action text-micro font-semibold text-salis-orange-ink">
+              <span className="inline-flex h-6 flex-shrink-0 items-center whitespace-nowrap rounded bg-orange-tint px-2 font-action text-caption font-semibold text-salis-orange-ink">
                 {t(SEVERITY_LABEL[finding.severity] ?? finding.severity)}
               </span>
               {mayRelease ? (

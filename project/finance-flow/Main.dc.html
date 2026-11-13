@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Finance flow map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px 24px}
+.rail{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.step{flex:1 1 120px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box}
+.dot{flex:0 0 26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#E8EEF6;color:#16202E}
+.done .dot{background:#0A5ED7;color:#FFFFFF}
+.cur{background:#FFF0E4;border-color:#F97316}
+.cur .dot{background:#F97316;color:#1E0D00}
+.fin{border-style:dashed}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#16202E;background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:16px 18px;min-height:44px}
+.tile:hover{border-color:#0A5ED7}
+</style>
+</helmet>
+<div dir="rtl" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 24px;">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;">
+    <div>
+      <div style="font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-weight: 700; font-size: 14px; color: #0B1F3B; letter-spacing: 0.04em;">SALIS <span style="color: #0A5ED7;">AUTO</span> · سلس أوتو</div>
+      <h1 style="margin: 8px 0 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; color: #0B1F3B;">كل خطوة مالية مرحلة، مثل الورشة<span class="en" style="font-size: 15px; line-height: 22px;">Every money step is a stage, exactly like the workshop flow</span></h1>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <span class="chip"><span class="dot" style="flex-basis: 18px; height: 18px; font-size: 10px;">·</span>قادمة · Next</span>
+      <span class="chip b">✓ مكتملة · Done</span>
+      <span class="chip o">● الحالية · Current</span>
+    </div>
+  </header>
+
+  <p style="margin: 0; font-size: 15px; line-height: 24px; max-width: 900px;">المستشار والكاشير يعملان من أمر العمل فقط؛ المحاسب يرى نفس المراحل في قائمة المحاسبة بأسماء أودو.<span class="en">Advisers and cashiers work only from the job card; the accountant sees the same stages in the Accounting menu, with Odoo's names.</span></p>
+
+  <section class="card" style="display: flex; flex-direction: column; gap: 12px; border-color: #0A5ED7;">
+    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;"><h2 style="margin: 0; font-size: 18px;">أمر العمل — من الاستقبال إلى الإغلاق<span class="en">Job card — finance continues the workshop rail</span></h2><span class="chip b mono">H3 · C3 · C4 · C7</span></div>
+    <div class="rail">
+      <div class="step done"><span class="dot">✓</span><span>استقبال<span class="en">Check-in</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>فحص<span class="en">Inspection</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>تقدير<span class="en">Estimate</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>إصلاح<span class="en">Repair</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>الجودة<span class="en">QC</span></span></div>
+      <div class="step cur fin"><span class="dot">6</span><span>التسليم والفوترة<span class="en">Delivery &amp; billing</span></span></div>
+      <div class="step fin"><span class="dot">7</span><span>مدفوع / على الحساب<span class="en">Paid / on account</span></span></div>
+      <div class="step fin"><span class="dot">8</span><span>مغلق<span class="en">Closed</span></span></div>
+    </div>
+    <span style="font-size: 12px; color: #5B6878;">الحدود المتقطعة = مراحل مالية جديدة · Dashed border = new finance stages</span>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; gap: 8px;"><h2 style="margin: 0; font-size: 16px;">فاتورة العميل<span class="en">Customer invoice · account.move (out_invoice)</span></h2><span class="chip mono">C1 · C5 · C6</span></div>
+      <div class="rail">
+        <div class="step done"><span class="dot">✓</span><span>مسودة<span class="en">Draft</span></span></div>
+        <div class="step done"><span class="dot">✓</span><span>مرحّلة<span class="en">Posted</span></span></div>
+        <div class="step cur"><span class="dot">3</span><span>زاتكا<span class="en">ZATCA cleared</span></span></div>
+        <div class="step"><span class="dot">4</span><span>مدفوعة<span class="en">Paid</span></span></div>
+      </div>
+    </section>
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; gap: 8px;"><h2 style="margin: 0; font-size: 16px;">فاتورة المورد<span class="en">Vendor bill · purchase to pay</span></h2><span class="chip mono">C9 · C10 · H5</span></div>
+      <div class="rail">
+        <div class="step done"><span class="dot">✓</span><span>أمر شراء<span class="en">PO</span></span></div>
+        <div class="step done"><span class="dot">✓</span><span>استلام<span class="en">Received</span></span></div>
+        <div class="step cur"><span class="dot">3</span><span>مطابقة<span class="en">3-way match</span></span></div>
+        <div class="step"><span class="dot">4</span><span>مرحّلة<span class="en">Posted</span></span></div>
+        <div class="step"><span class="dot">5</span><span>مدفوعة<span class="en">Paid</span></span></div>
+      </div>
+    </section>
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; gap: 8px;"><h2 style="margin: 0; font-size: 16px;">صندوق الفرع اليومي<span class="en">Branch cash box · one session per day</span></h2><span class="chip mono">D1 · D3</span></div>
+      <div class="rail">
+        <div class="step done"><span class="dot">✓</span><span>فتح<span class="en">Open</span></span></div>
+        <div class="step cur"><span class="dot">2</span><span>تحصيل<span class="en">Collecting</span></span></div>
+        <div class="step"><span class="dot">3</span><span>عدّ<span class="en">Count</span></span></div>
+        <div class="step"><span class="dot">4</span><span>إقفال<span class="en">Close</span></span></div>
+        <div class="step"><span class="dot">5</span><span>إيداع<span class="en">Deposited</span></span></div>
+      </div>
+    </section>
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; gap: 8px;"><h2 style="margin: 0; font-size: 16px;">البنك<span class="en">Bank · statement to reconciled</span></h2><span class="chip mono">D4 · D6</span></div>
+      <div class="rail">
+        <div class="step done"><span class="dot">✓</span><span>استيراد<span class="en">Import</span></span></div>
+        <div class="step cur"><span class="dot">2</span><span>مطابقة<span class="en">Match</span></span></div>
+        <div class="step"><span class="dot">3</span><span>ترحيل<span class="en">Post</span></span></div>
+        <div class="step"><span class="dot">4</span><span>مسوّى<span class="en">Reconciled</span></span></div>
+      </div>
+    </section>
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; gap: 8px;"><h2 style="margin: 0; font-size: 16px;">الإقفال الشهري<span class="en">Month close</span></h2><span class="chip mono">F7 · D8 · E8 · E10</span></div>
+      <div class="rail">
+        <div class="step done"><span class="dot">✓</span><span>البنوك<span class="en">Bank rec</span></span></div>
+        <div class="step cur"><span class="dot">2</span><span>الذمم<span class="en">AR / AP</span></span></div>
+        <div class="step"><span class="dot">3</span><span>الإهلاك<span class="en">Accruals</span></span></div>
+        <div class="step"><span class="dot">4</span><span>الضريبة<span class="en">VAT</span></span></div>
+        <div class="step"><span class="dot">5</span><span>قفل<span class="en">Lock</span></span></div>
+      </div>
+    </section>
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; gap: 8px;"><h2 style="margin: 0; font-size: 16px;">الانتقال من أودو<span class="en">Move from Odoo</span></h2><span class="chip mono">G1 – G7</span></div>
+      <div class="rail">
+        <div class="step done"><span class="dot">✓</span><span>رفع<span class="en">Upload</span></span></div>
+        <div class="step done"><span class="dot">✓</span><span>الأعمدة<span class="en">Map</span></span></div>
+        <div class="step cur"><span class="dot">3</span><span>تجربة<span class="en">Dry run</span></span></div>
+        <div class="step"><span class="dot">4</span><span>استيراد<span class="en">Import</span></span></div>
+        <div class="step"><span class="dot">5</span><span>مقارنة<span class="en">Tie-out</span></span></div>
+      </div>
+    </section>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 12px;">
+    <h2 style="margin: 0; font-size: 18px;">الشاشات<span class="en">Screens on this canvas — open one to see it</span></h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+      <a class="tile" href="JobBilling.dc.html"><strong>01 · أمر العمل — الفوترة</strong><span class="en">Job card at billing: invoice, pay, on account, gate pass</span></a>
+      <a class="tile" href="CustomerInvoice.dc.html"><strong>02 · فاتورة العميل</strong><span class="en">Odoo-style invoice form with ZATCA and journal items</span></a>
+      <a class="tile" href="VendorBill.dc.html"><strong>03 · فاتورة المورد</strong><span class="en">Received PO → bill with 3-way match</span></a>
+      <a class="tile" href="PartnerForm.dc.html"><strong>04 · بطاقة الشريك</strong><span class="en">Vendor form: tax, address, terms, bank, approval</span></a>
+      <a class="tile" href="Statement.dc.html"><strong>05 · كشف الحساب</strong><span class="en">Partner ledger with matching and residual</span></a>
+      <a class="tile" href="CashBox.dc.html"><strong>06 · صندوق الفرع</strong><span class="en">Open, collect, count, close the day</span></a>
+      <a class="tile" href="BankRec.dc.html"><strong>07 · تسوية البنك</strong><span class="en">Statement lines matched to payments</span></a>
+      <a class="tile" href="Dashboard.dc.html"><strong>08 · لوحة المحاسبة</strong><span class="en">Journal cards: to collect, to pay, cash, bank</span></a>
+      <a class="tile" href="OdooImport.dc.html"><strong>09 · الاستيراد من أودو</strong><span class="en">Chart of accounts import with dry run</span></a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

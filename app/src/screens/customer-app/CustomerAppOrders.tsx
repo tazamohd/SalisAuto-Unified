@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/CustomerPay.dc.html
 import { useNavigate } from 'react-router'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
 import { Money, moneyText } from '@/components/ui/Money'
@@ -9,10 +10,14 @@ import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { EstimateStatusBadge, InvoiceStatusBadge } from '@/screens/registry/badges'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
-import { AppNotice } from './bits'
+import { AppNotice, AppScreenTitle } from './bits'
 import { CustomerWorkCards } from './CustomerWorkCards'
 
-/** Customer app · My Orders (BLK-013).
+/** Customer app · My Orders (BLK-013) — the Invoices tab, and the screen the
+ *  workshop-flow `CustomerPay` board is ported onto (PLAN.md class C, decided
+ *  at port time): its invoice and payment card is `CustomerWorkCards`' invoice
+ *  block, which already answers "Pay online" with the server's G-16 refusal.
+ *  Online methods stay refused; paying at the counter is the real path.
  *
  *  Was an honest empty state describing a parts e-commerce order that does not
  *  exist. What a workshop customer actually orders is **work on their car**,
@@ -85,7 +90,7 @@ export function CustomerAppOrders() {
   if (jobRows.length === 0 && estimateRows.length === 0 && invoiceRows.length === 0) {
     return (
       <>
-        <AppSection title={t('My Orders')} />
+        <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
         <EmptyState
           icon="Package"
           title="No orders yet"
@@ -98,7 +103,7 @@ export function CustomerAppOrders() {
 
   return (
     <>
-      <AppSection title={t('My Orders')} />
+      <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
 
       <CustomerWorkCards />
 

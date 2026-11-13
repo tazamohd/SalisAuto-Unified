@@ -1,22 +1,37 @@
+// Design: project/workshop-flow/CustomerEstimate.dc.html
 /** Customer approval — the page the customer lands on from the SMS or email
- *  the advisor sent.
+ *  the advisor sent, or from "Review and approve" in the customer app.
+ *
+ *  Drawn to `CustomerEstimate{,.Dark}.dc.html`: one phone column with no app
+ *  shell — a navy title bar carrying the estimate number, the work as cards,
+ *  the price lines, the decision as a radio group, the navy total, and one
+ *  "send" action pinned at the foot. On a wide screen the column centres
+ *  rather than stretching, because the board is the phone.
  *
  *  This is a real authorisation screen, not a theatre of working controls:
  *
  *  - The estimate, its lines and its totals come from `GET /public/estimates/
- *    :token` and nothing else. The browser never recomputes a money value.
- *  - Approving needs three things, in order: a verified OTP challenge, a
- *    captured e-signature (drawn OR typed), and a deliberate action — Approve,
+ *    :token` and nothing else. The browser never recomputes a money value; a
+ *    partial selection is priced by `POST …/quote`.
+ *  - Sending a decision needs three things: a verified OTP challenge, a
+ *    captured e-signature (drawn OR typed), and the decision itself — Approve,
  *    Decline, or Request changes. The server checks all three atomically; the
  *    client surfaces the server's own message when any fails.
  *  - The signature surface is the customer's choice. The same evidence row
  *    records whichever the customer used, so the audit trail is honest about
  *    which surface was used.
  *  - When the SMS provider is unconfigured the OTP step renders the honest
- *    §40 "SMS not connected" state — never a fake success. */
+ *    §40 "SMS not connected" state — never a fake success.
+ *
+ *  Left out of the board, because nothing the link returns holds them: the
+ *  job card number (the link carries the estimate's own code), the inspection
+ *  photo, the measured pad thickness and its gauge, the technician's quoted
+ *  remark and name, the extra time and new ready-by, and the "expected
+ *  invoice total" (the job's whole bill — the link knows only this
+ *  estimate's figures, so the navy total is the selected work's). */
 import { useState, type ReactNode } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -38,6 +53,11 @@ import {
 } from '@/data/repository'
 import { isExternalDependency } from '@/screens/workshop/api'
 
+/** Where the board's back arrow and "Back to tracking" go: the customer app's
+ *  service tracking (`CustomerJob.dc.html`). A visitor from an SMS with no
+ *  customer session is sent to sign in by that route's own guard. */
+const TRACKING_ROUTE = '/customer-app/service-tracking'
+
 /** The declined-job reason codes, mirrored from `declinedJobReasonCategory`
  *  (`packages/contract/src/entities/declined-job.ts`) because this layer does
  *  not depend on `@salis/contract` (see `data/useCollection.ts`). The server
@@ -55,6 +75,8 @@ const DECLINE_REASON_CODES = [
 ] as const
 
 type DeclineReasonCode = (typeof DECLINE_REASON_CODES)[number]['code']
+
+type Decision = PublicSignInput['action']
 
 const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
   critical: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)', label: 'Critical' },
@@ -85,14 +107,13 @@ export function EstimateApproval() {
   const token = params.get('token')
 
   const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set())
+  const [decision, setDecision] = useState<Decision | null>(null)
   const [signatureMode, setSignatureMode] = useState<'drawn' | 'typed'>('drawn')
   const [drawnPath, setDrawnPath] = useState('')
   const [typedName, setTypedName] = useState('')
   const [typedConsent, setTypedConsent] = useState(false)
-  const [declineOpen, setDeclineOpen] = useState(false)
   const [declineReason, setDeclineReason] = useState('')
   const [declineCode, setDeclineCode] = useState<DeclineReasonCode | null>(null)
-  const [changesOpen, setChangesOpen] = useState(false)
   const [changesReason, setChangesReason] = useState('')
   const [challengeId, setChallengeId] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' })
@@ -126,11 +147,21 @@ export function EstimateApproval() {
   })
 
   if (!publicEstimateApi) {
-    return <NotConnectedView />
+    return (
+      <Frame>
+        <Card className="p-6">
+          <EmptyState
+            icon="Link"
+            title={t('Customer approval not connected')}
+            description={t('Connect VITE_API_URL to enable customer-side approval. The screen renders against the API.')}
+          />
+        </Card>
+      </Frame>
+    )
   }
   if (!token) {
     return (
-      <div className="mx-auto max-w-[680px] animate-fade-up p-6 motion-reduce:animate-none">
+      <Frame>
         <Card className="p-6">
           <EmptyState
             icon="Link"
@@ -138,54 +169,36 @@ export function EstimateApproval() {
             description={t('Open the link from your SMS or email. The page needs the token in the URL.')}
           />
         </Card>
-      </div>
+      </Frame>
     )
   }
   if (load.isError) {
-    return <LinkStateError error={load.error} onRetry={() => void load.refetch()} />
+    return (
+      <Frame>
+        <LinkStateError error={load.error} onRetry={() => void load.refetch()} />
+      </Frame>
+    )
   }
 
   const estimate = load.data
   if (!estimate) {
     return (
-      <div className="mx-auto max-w-[1180px] animate-fade-up p-6 motion-reduce:animate-none">
+      <Frame>
         <Loading inline label="Loading estimate..." />
-      </div>
+      </Frame>
     )
   }
 
   if (outcome.kind === 'signed' || estimate.estimate.status === 'approved' || estimate.estimate.status === 'rejected') {
-    return <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} />
+    return (
+      <Frame code={estimate.estimate.code}>
+        <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} />
+      </Frame>
+    )
   }
 
   const included = estimate.lines.filter((line) => !excludedIds.has(line.id))
-
-  function handleSign(action: PublicSignInput['action']) {
-    /* The same two conditions the server's `approvalLinkSign` refine enforces,
-     * so the button is only offered once the request would be accepted. */
-    if (action === 'reject' && (!declineReason.trim() || declineCode === null)) return
-    if (action === 'request_changes' && !changesReason.trim()) return
-
-    if (signatureMode === 'drawn' && !drawnPath) return
-    if (signatureMode === 'typed' && (!typedName.trim() || !typedConsent)) return
-
-    if (!challengeId) return
-
-    const body: PublicSignInput = {
-      action,
-      signatureShape: signatureMode,
-      challengeId,
-      ...(signatureMode === 'drawn' ? { signatureSvgPath: drawnPath } : {}),
-      ...(signatureMode === 'typed' ? { fullName: typedName.trim(), consent: typedConsent } : {}),
-      ...(action === 'approve' ? { acceptedLineIds: included.map((line) => line.id) } : {}),
-      ...(action === 'reject' && declineCode !== null
-        ? { reason: declineReason.trim(), reasonCategory: declineCode }
-        : {}),
-      ...(action === 'request_changes' ? { reason: changesReason.trim() } : {}),
-    }
-
-    sign.mutate(body)
-  }
+  const submitting = outcome.kind === 'submitting'
 
   const allSelected = excludedIds.size === 0
   const totals: PublicQuote | null = allSelected
@@ -200,210 +213,224 @@ export function EstimateApproval() {
 
   const signatureReady =
     signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
-  const approveReady =
-    signatureReady && challengeId !== null && excludedIds.size < estimate.lines.length
+
+  /* The first thing still missing, in the order the customer meets it. The
+   * same conditions the server's `approvalLinkSign` refine enforces, so the
+   * send action is only offered once the request would be accepted. */
+  const missing: string | null =
+    decision === null
+      ? t('Choose approve or decline')
+      : decision === 'approve' && included.length === 0
+        ? t('Select at least one line to approve')
+        : decision === 'reject' && declineCode === null
+          ? t('Pick a reason to continue')
+          : decision === 'reject' && declineReason.trim().length === 0
+            ? t('Add a few words for the workshop')
+            : decision === 'request_changes' && changesReason.trim().length === 0
+              ? t('What would you like changed?')
+              : !signatureReady
+                ? t('Sign above to send your decision')
+                : challengeId === null
+                  ? t('Verify the code sent to your phone')
+                  : null
+
+  function handleSend() {
+    if (missing !== null || decision === null || challengeId === null) return
+
+    const body: PublicSignInput = {
+      action: decision,
+      signatureShape: signatureMode,
+      challengeId,
+      ...(signatureMode === 'drawn' ? { signatureSvgPath: drawnPath } : {}),
+      ...(signatureMode === 'typed' ? { fullName: typedName.trim(), consent: typedConsent } : {}),
+      ...(decision === 'approve' ? { acceptedLineIds: included.map((line) => line.id) } : {}),
+      ...(decision === 'reject' && declineCode !== null
+        ? { reason: declineReason.trim(), reasonCategory: declineCode }
+        : {}),
+      ...(decision === 'request_changes' ? { reason: changesReason.trim() } : {}),
+    }
+
+    sign.mutate(body)
+  }
+
+  const sendLabel = submitting
+    ? t('Saving...')
+    : decision === 'approve'
+      ? !totals
+        ? t('Approve')
+        : allSelected
+          ? `${t('Approve')} · ${formatSar(totals.totalHalalas)}`
+          : `${t('Approve')} ${formatSar(totals.totalHalalas)} of ${formatSar(estimate.estimate.totalHalalas)}`
+      : decision === 'reject'
+        ? t('Send my decline')
+        : decision === 'request_changes'
+          ? t('Send my request')
+          : t('Send decision')
 
   return (
-    <div className="mx-auto flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <Header estimate={estimate} />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_minmax(290px,330px)]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <LinesCard
-            estimate={estimate}
-            excludedIds={excludedIds}
-            onToggleLine={(lineId) =>
-              setExcludedIds((current) => {
-                const next = new Set(current)
-                if (next.has(lineId)) next.delete(lineId)
-                else next.add(lineId)
-                return next
-              })
-            }
-            onSelectAll={() => setExcludedIds(new Set())}
-            onSelectCritical={() =>
-              setExcludedIds(
-                new Set(
-                  estimate.lines.filter((line) => line.urgency !== 'critical').map((line) => line.id),
-                ),
-              )
-            }
-          />
-          <SignatureCard
-            mode={signatureMode}
-            onModeChange={setSignatureMode}
-            onDrawnPathChange={setDrawnPath}
-            typedName={typedName}
-            onTypedNameChange={setTypedName}
-            typedConsent={typedConsent}
-            onTypedConsentChange={setTypedConsent}
-          />
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-3.5">
-          <SummaryCard estimate={estimate} totals={totals} allSelected={allSelected} quoteFailed={quote.isError} />
-
-          <OtpFlow token={token} onReady={setChallengeId} />
-
+    <Frame
+      code={estimate.estimate.code}
+      footer={
+        <>
+          {missing !== null ? <p className="m-0 text-center text-xs text-orange-ink">{missing}</p> : null}
+          {outcome.kind === 'failed' ? (
+            <p
+              role="alert"
+              className="m-0 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5 text-xs text-orange-ink"
+            >
+              {outcome.message}
+            </p>
+          ) : null}
           <Button
             variant="primary"
             size="lg"
             className="w-full"
-            loading={outcome.kind === 'submitting'}
-            disabled={!approveReady || outcome.kind === 'submitting'}
-            onClick={() => handleSign('approve')}
+            loading={submitting}
+            disabled={missing !== null || submitting}
+            onClick={handleSend}
           >
-            <Icon name={outcome.kind === 'submitting' ? 'Loader' : 'CheckCircle2'} size={16} />
-            {outcome.kind === 'submitting'
-              ? t('Saving...')
-              : !totals
-                ? t('Approve')
-                : allSelected
-                  ? `${t('Approve')} · ${formatSar(totals.totalHalalas)}`
-                  : `${t('Approve')} ${formatSar(totals.totalHalalas)} of ${formatSar(estimate.estimate.totalHalalas)}`}
+            {sendLabel}
           </Button>
-          <p className="min-h-[15px] text-center text-xs text-muted">
-            {!signatureReady
-              ? t('Sign above to enable approval')
-              : challengeId === null
-                ? t('Verify the code sent to your phone')
-                : excludedIds.size === estimate.lines.length
-                  ? t('Select at least one line to approve')
-                  : ''}
-          </p>
+        </>
+      }
+    >
+      <EstimateContext estimate={estimate} />
 
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              variant="secondary"
-              size="md"
-              disabled={!signatureReady || !challengeId || outcome.kind === 'submitting'}
-              onClick={() => {
-                setChangesOpen(true)
-                setDeclineOpen(false)
-              }}
-            >
-              <Icon name="MessageSquare" size={13} />
-              {t('Request changes')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              disabled={!signatureReady || !challengeId || outcome.kind === 'submitting'}
-              onClick={() => {
-                setDeclineOpen(true)
-                setChangesOpen(false)
-              }}
-            >
-              <Icon name="X" size={13} />
-              {t('Decline')}
-            </Button>
+      <LinesList
+        estimate={estimate}
+        excludedIds={excludedIds}
+        onToggleLine={(lineId) =>
+          setExcludedIds((current) => {
+            const next = new Set(current)
+            if (next.has(lineId)) next.delete(lineId)
+            else next.add(lineId)
+            return next
+          })
+        }
+        onSelectAll={() => setExcludedIds(new Set())}
+        onSelectCritical={() =>
+          setExcludedIds(
+            new Set(estimate.lines.filter((line) => line.urgency !== 'critical').map((line) => line.id)),
+          )
+        }
+      />
+
+      <PriceCard estimate={estimate} totals={totals} allSelected={allSelected} quoteFailed={quote.isError} />
+
+      <DecisionGroup
+        value={decision}
+        onChange={setDecision}
+        approveAmount={totals ? `+${formatSar(totals.totalHalalas)}` : '…'}
+      />
+
+      {/* Declining takes a reason code and the customer's own words; the send
+        * action stays refused until both are there. */}
+      {decision === 'reject' ? (
+        <Card className="flex flex-col gap-2.5 border-orange-tint-border p-4">
+          <span className="text-[13px] font-semibold text-heading">{t('Why are you declining?')}</span>
+          <ChipGroup label={t('Why are you declining?')}>
+            {DECLINE_REASON_CODES.map((reason) => (
+              <Chip
+                key={reason.code}
+                label={t(reason.label)}
+                selected={declineCode === reason.code}
+                onToggle={() => setDeclineCode(reason.code)}
+              />
+            ))}
+          </ChipGroup>
+          <Input
+            value={declineReason}
+            onChange={(event) => setDeclineReason(event.target.value)}
+            placeholder={t('Tell the workshop a little more')}
+            inputSize="md"
+            aria-label={t('Why are you declining?')}
+          />
+        </Card>
+      ) : null}
+      {decision === 'request_changes' ? (
+        <Card className="flex flex-col gap-2.5 border-blue-tint-border p-4">
+          <span className="text-[13px] font-semibold text-heading">{t('What would you like changed?')}</span>
+          <Input
+            value={changesReason}
+            onChange={(event) => setChangesReason(event.target.value)}
+            placeholder={t('What would you like changed?')}
+            inputSize="md"
+            aria-label={t('What would you like changed?')}
+          />
+        </Card>
+      ) : null}
+
+      {decision === 'approve' || decision === null ? (
+        <section
+          aria-label={t('Total for the selected work')}
+          className="flex items-center justify-between gap-3 rounded-xl bg-salis-navy px-4 py-3.5 text-white"
+        >
+          <span className="flex flex-col">
+            <span className="text-[13px] font-semibold">{t('Total for the selected work')}</span>
+            <span className="text-[11px] text-white/70">{t('incl. VAT')}</span>
+          </span>
+          <span dir="ltr" className="font-mono text-xl font-semibold">
+            {totals ? formatSar(totals.totalHalalas) : '…'}
+          </span>
+        </section>
+      ) : null}
+
+      <SignatureCard
+        mode={signatureMode}
+        onModeChange={setSignatureMode}
+        onDrawnPathChange={setDrawnPath}
+        typedName={typedName}
+        onTypedNameChange={setTypedName}
+        typedConsent={typedConsent}
+        onTypedConsentChange={setTypedConsent}
+      />
+
+      <OtpFlow token={token} onReady={setChallengeId} />
+    </Frame>
+  )
+}
+
+/* ------------------------------------------------------------------ frame */
+
+/** The board's page: a navy title bar with the back arrow and a two-line
+ *  heading, one scrolling column, and an optional action bar pinned at the
+ *  foot. The page is outside every app shell, so it draws its own. */
+function Frame({ code, footer, children }: { code?: string; footer?: ReactNode; children: ReactNode }) {
+  const { t, rtl } = usePreferences()
+  return (
+    <div className="min-h-dvh bg-page text-body">
+      <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">
+        <header className="sticky top-0 z-10 flex items-center gap-2 bg-salis-navy pb-3 pe-4 ps-2 pt-[calc(0.75rem+var(--safe-top,0px))] text-white">
+          <Link
+            to={TRACKING_ROUTE}
+            aria-label={t('Back')}
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-white no-underline hover:text-white hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
+          >
+            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
+          </Link>
+          <h1 className="m-0 flex min-w-0 flex-1 flex-col text-[17px] font-bold">
+            <span className="truncate">{t('Estimate approval')}</span>
+            {code ? (
+              <span dir="ltr" translate="no" className="truncate text-start font-mono text-xs font-normal text-white/70">
+                {code}
+              </span>
+            ) : null}
+          </h1>
+        </header>
+
+        <main className="flex flex-1 animate-fade-up flex-col gap-3.5 p-4 motion-reduce:animate-none">{children}</main>
+
+        {footer ? (
+          <div className="sticky bottom-0 flex flex-col gap-1.5 border-t border-border bg-card px-4 pb-[calc(0.75rem+var(--safe-bottom,0px))] pt-3">
+            {footer}
           </div>
-
-          {/* Declining takes a reason code and the customer's own words, and
-            * only then offers the button that sends it. Pressing Decline used
-            * to reveal this field and nothing else: there was no control that
-            * submitted a reject, so the answer the customer typed never left
-            * the page. */}
-          {declineOpen ? (
-            <Card className="flex flex-col gap-2.5 border-salis-orange/30 p-3">
-              <span className="font-action text-xs font-medium text-heading">
-                {t('Why are you declining?')}
-              </span>
-              <ChipGroup label={t('Why are you declining?')}>
-                {DECLINE_REASON_CODES.map((reason) => (
-                  <Chip
-                    key={reason.code}
-                    label={t(reason.label)}
-                    selected={declineCode === reason.code}
-                    onToggle={() => setDeclineCode(reason.code)}
-                  />
-                ))}
-              </ChipGroup>
-              <Input
-                value={declineReason}
-                onChange={(event) => setDeclineReason(event.target.value)}
-                placeholder={t('Tell the workshop a little more')}
-                inputSize="sm"
-                aria-label={t('Why are you declining?')}
-              />
-              <Button
-                size="md"
-                variant="secondary"
-                className="w-full"
-                disabled={
-                  declineCode === null ||
-                  declineReason.trim().length === 0 ||
-                  outcome.kind === 'submitting'
-                }
-                onClick={() => handleSign('reject')}
-              >
-                <Icon name={outcome.kind === 'submitting' ? 'Loader' : 'X'} size={13} />
-                {t('Send my decline')}
-              </Button>
-              <p className="min-h-[15px] text-xs text-muted">
-                {declineCode === null
-                  ? t('Pick a reason to continue')
-                  : declineReason.trim().length === 0
-                    ? t('Add a few words for the workshop')
-                    : ''}
-              </p>
-            </Card>
-          ) : null}
-          {changesOpen ? (
-            <Card className="flex flex-col gap-2.5 border-salis-blue/30 p-3">
-              <span className="font-action text-xs font-medium text-heading">
-                {t('What would you like changed?')}
-              </span>
-              <Input
-                value={changesReason}
-                onChange={(event) => setChangesReason(event.target.value)}
-                placeholder={t('What would you like changed?')}
-                inputSize="sm"
-                aria-label={t('What would you like changed?')}
-              />
-              <Button
-                size="md"
-                variant="secondary"
-                className="w-full"
-                disabled={changesReason.trim().length === 0 || outcome.kind === 'submitting'}
-                onClick={() => handleSign('request_changes')}
-              >
-                <Icon name={outcome.kind === 'submitting' ? 'Loader' : 'MessageSquare'} size={13} />
-                {t('Send my request')}
-              </Button>
-            </Card>
-          ) : null}
-
-          {outcome.kind === 'failed' ? (
-            <div
-              role="alert"
-              className="rounded-lg border border-salis-orange/30 bg-salis-orange/[.07] p-2.5 text-xs text-orange-ink"
-            >
-              {outcome.message}
-            </div>
-          ) : null}
-        </div>
+        ) : null}
       </div>
     </div>
   )
 }
 
 /* ------------------------------------------------------------------ pieces */
-
-function NotConnectedView() {
-  const { t } = usePreferences()
-  return (
-    <div className="mx-auto max-w-[1180px] animate-fade-up p-6 motion-reduce:animate-none">
-      <Card className="p-6">
-        <EmptyState
-          icon="Link"
-          title={t('Customer approval not connected')}
-          description={t('Connect VITE_API_URL to enable customer-side approval. The screen renders against the API.')}
-        />
-      </Card>
-    </div>
-  )
-}
 
 function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onRetry: () => void }) {
   const { t } = usePreferences()
@@ -418,13 +445,11 @@ function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onR
           : t("Couldn't load this approval")
 
   return (
-    <div className="mx-auto max-w-[1180px] animate-fade-up p-6 motion-reduce:animate-none">
-      <ErrorState
-        title={title}
-        description={error?.message ?? t('The link may have been used or revoked. Ask the advisor to issue a fresh one.')}
-        onRetry={onRetry}
-      />
-    </div>
+    <ErrorState
+      title={title}
+      description={error?.message ?? t('The link may have been used or revoked. Ask the advisor to issue a fresh one.')}
+      onRetry={onRetry}
+    />
   )
 }
 
@@ -448,86 +473,90 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
       : action === 'reject'
         ? t('Your vehicle is scheduled for collection. Nothing has been charged.')
         : t('The advisor will be in touch with a revised estimate.')
-  const icon = action === 'approve' ? 'CheckCircle2' : action === 'reject' ? 'XCircle' : 'MessageSquare'
-  const tone = action === 'approve' ? 'text-salis-blue' : action === 'reject' ? 'text-orange-ink' : 'text-muted'
+  const icon = action === 'approve' ? 'Check' : action === 'reject' ? 'X' : 'MessageSquare'
+  const tone =
+    action === 'approve' ? 'bg-salis-blue text-white' : action === 'reject' ? 'bg-orange-tint text-orange-ink' : 'bg-blue-tint text-blue-ink'
 
   return (
-    <div className="mx-auto max-w-[680px] animate-fade-up p-6 motion-reduce:animate-none">
-      <Card className="p-6">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <span className={`flex h-14 w-14 items-center justify-center rounded-full bg-current/10 ${tone}`}>
-            <Icon name={icon} size={26} />
-          </span>
-          <p className="font-display text-xl font-bold text-heading">{title}</p>
-          <p className="text-[13px] leading-relaxed text-muted">{description}</p>
-          <div className="mt-2 grid w-full grid-cols-2 gap-3 text-start">
-            <Stat label={t('Estimate')} value={estimate.estimate.code} />
-            <Stat label={t('Vehicle')} value={estimate.vehicle.label} />
-            <Stat label={t('Total')} value={<Money sar={total / 100} />} />
-            <Stat label={t('Status')} value={result?.action === 'approve' ? t('Accepted') : t(status)} />
-          </div>
-        </div>
-      </Card>
+    <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 px-2 py-8 text-center">
+      <span className={`flex h-16 w-16 items-center justify-center rounded-full ${tone}`}>
+        <Icon name={icon} size={32} strokeWidth={2.5} />
+      </span>
+      <h2 className="m-0 text-xl font-bold text-heading">{title}</h2>
+      <p className="m-0 text-sm leading-relaxed text-muted">{description}</p>
+      <div className="mt-2 grid w-full grid-cols-2 gap-3 text-start">
+        <Stat label={t('Estimate')} value={<span dir="ltr">{estimate.estimate.code}</span>} />
+        <Stat label={t('Vehicle')} value={estimate.vehicle.label} />
+        <Stat label={t('Total')} value={<Money sar={total / 100} />} />
+        <Stat label={t('Status')} value={result?.action === 'approve' ? t('Accepted') : t(status)} />
+      </div>
+      <Link
+        to={TRACKING_ROUTE}
+        className="mt-3 flex h-12 w-full items-center justify-center rounded-lg border border-salis-blue text-[15px] font-semibold text-link no-underline hover:bg-blue-tint hover:no-underline"
+      >
+        {t('Back to tracking')}
+      </Link>
     </div>
   )
 }
 
 function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-lg bg-inset p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-0.5 text-[13px] font-semibold text-heading">{value}</p>
+    <div className="rounded-lg border border-border bg-card p-3">
+      <p className="m-0 text-xs text-muted">{label}</p>
+      <p className="m-0 mt-0.5 text-[13px] font-semibold text-heading">{value}</p>
     </div>
   )
 }
 
-function Header({ estimate }: { estimate: PublicEstimate }) {
+/** Who and what the estimate is for, and how long the link holds. */
+function EstimateContext({ estimate }: { estimate: PublicEstimate }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4">
-      <div className="min-w-[180px] flex-1">
-        <p className="font-action text-xs font-semibold uppercase tracking-wide text-muted">{t('Estimate')}</p>
-        <p className="mt-1 font-display text-[18px] font-extrabold text-heading" dir="ltr">
-          {estimate.estimate.code}
-        </p>
-        <p className="mt-0.5 text-xs text-muted">
-          {estimate.estimate.validUntil ? (
-            <>
-              {t('Valid until')} <span dir="ltr">{new Date(estimate.estimate.validUntil).toLocaleDateString()}</span>
-              {' · '}
-              <span className="font-semibold text-orange-ink">
-                {estimate.hoursLeft > 0 ? t(`${estimate.hoursLeft} hours left`) : t('Expired')}
-              </span>
-            </>
-          ) : (
-            <span className="font-semibold text-orange-ink">{t('No expiry set')}</span>
-          )}
-        </p>
-        <p className="mt-1 text-xs text-muted">
-          {t('Version')} {estimate.estimate.version}
-          {' · '}
-          {t('Link expires')} <span dir="ltr">{new Date(estimate.expiresAt).toLocaleDateString()}</span>
-        </p>
-      </div>
-      <div className="min-w-[150px]">
-        <p className="font-action text-xs font-semibold uppercase tracking-wide text-muted">{t('Vehicle')}</p>
-        <p className="mt-1 text-[14px] font-bold text-heading">{estimate.vehicle.label}</p>
-        <p className="mt-0.5 font-mono text-xs text-muted" dir="ltr">
-          {estimate.vehicle.plate ?? '—'}
-        </p>
-      </div>
-      <div className="min-w-[150px]">
-        <p className="font-action text-xs font-semibold uppercase tracking-wide text-muted">{t('Advisor')}</p>
-        <p className="mt-1 text-[14px] font-bold text-heading">{estimate.advisor.name}</p>
-        <p className="mt-0.5 font-mono text-xs text-muted" dir="ltr">
-          {estimate.customer.phone ?? '—'}
-        </p>
-      </div>
-    </div>
+    <section
+      aria-label={t('Estimate')}
+      className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted"
+    >
+      <p className="m-0 text-[14px] font-semibold text-heading">
+        {estimate.vehicle.label}
+        {estimate.vehicle.plate ? (
+          <>
+            {' · '}
+            <span dir="ltr" className="font-mono text-xs text-muted">
+              {estimate.vehicle.plate}
+            </span>
+          </>
+        ) : null}
+      </p>
+      <p className="m-0">
+        {t('Advisor')} · <span className="text-body">{estimate.advisor.name}</span>
+      </p>
+      <p className="m-0">
+        {estimate.estimate.validUntil ? (
+          <>
+            {t('Valid until')} <span dir="ltr">{new Date(estimate.estimate.validUntil).toLocaleDateString()}</span>
+            {' · '}
+            <span className="font-semibold text-orange-ink">
+              {estimate.hoursLeft > 0 ? t(`${estimate.hoursLeft} hours left`) : t('Expired')}
+            </span>
+          </>
+        ) : (
+          <span className="font-semibold text-orange-ink">{t('No expiry set')}</span>
+        )}
+      </p>
+      <p className="m-0">
+        {t('Version')} {estimate.estimate.version}
+        {' · '}
+        {t('Link expires')} <span dir="ltr">{new Date(estimate.expiresAt).toLocaleDateString()}</span>
+      </p>
+    </section>
   )
 }
 
-function LinesCard({
+/** The board's item card, once per line: the work, its urgency chip, the
+ *  note, and its price. The tick at the start lets the customer defer a line;
+ *  with more than one line, "Select all" and "Critical only" sit above. */
+function LinesList({
   estimate,
   excludedIds,
   onToggleLine,
@@ -542,80 +571,70 @@ function LinesCard({
 }) {
   const { t, rtl } = usePreferences()
   return (
-    <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between gap-3 border-b border-border p-3.5">
-        <div>
-          <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
-          <p className="mt-0.5 text-xs text-muted">{t('Untick anything you would rather defer to a later visit.')}</p>
+    <>
+      {estimate.lines.length > 1 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="m-0 text-xs text-muted">{t('Untick anything you would rather defer to a later visit.')}</p>
+          <div className="flex gap-1.5">
+            <Button variant="secondary" size="sm" onClick={onSelectAll}>
+              {t('Select all')}
+            </Button>
+            <Button variant="secondary" size="sm" onClick={onSelectCritical} className="text-orange-ink">
+              {t('Critical only')}
+            </Button>
+          </div>
         </div>
-        <div className="flex gap-1.5">
-          <Button variant="outline" size="sm" onClick={onSelectAll}>
-            {t('Select all')}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onSelectCritical}
-            className="text-orange-ink hover:border-salis-orange"
+      ) : null}
+      {estimate.lines.map((line) => {
+        const excluded = excludedIds.has(line.id)
+        const tint = URGENCY_TINT[line.urgency ?? 'advisory'] ?? URGENCY_TINT.advisory
+        const note = rtl && line.noteAr ? line.noteAr : line.note
+        return (
+          <section
+            key={line.id}
+            className={
+              'flex flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-opacity ' +
+              (excluded ? 'opacity-50' : '')
+            }
           >
-            {t('Critical only')}
-          </Button>
-        </div>
-      </div>
-      <ul className="m-0 flex list-none flex-col p-0">
-        {estimate.lines.map((line, index) => {
-          const excluded = excludedIds.has(line.id)
-          const tint = URGENCY_TINT[line.urgency ?? 'advisory'] ?? URGENCY_TINT.advisory
-          return (
-            <li
-              key={line.id}
-              className={
-                'flex items-start gap-3 p-3.5 ' +
-                (index ? 'border-t border-border' : '') +
-                (excluded ? ' opacity-50' : '')
-              }
-            >
+            <div className="flex items-start gap-3">
               <button
                 type="button"
                 aria-label={excluded ? t('Include line') : t('Exclude line')}
                 aria-pressed={!excluded}
                 onClick={() => onToggleLine(line.id)}
                 className={
-                  'mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md transition-all ' +
+                  'mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md transition-colors ' +
                   (excluded
                     ? 'border-[1.5px] border-border-strong bg-inset text-transparent'
                     : 'border-none bg-salis-blue text-white')
                 }
               >
-                {!excluded ? <Icon name="Check" size={12} strokeWidth={3} /> : null}
+                {!excluded ? <Icon name="Check" size={14} strokeWidth={3} /> : null}
               </button>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[13.5px] font-semibold text-heading">
-                    {rtl && line.descriptionAr ? line.descriptionAr : line.description}
-                  </p>
-                  <Badge background={tint.bg} color={tint.fg}>
-                    {t(tint.label)}
-                  </Badge>
-                  {line.kind === 'labour' ? (
-                    <span className="rounded-full bg-muted/[.14] px-1.5 py-0.5 font-action text-xs font-semibold text-muted">
-                      {t('Labour')}
-                    </span>
-                  ) : null}
-                </div>
-                {line.note ? <p className="mt-1 text-xs text-muted">{line.note}</p> : null}
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <h2 className="m-0 text-[17px] font-bold text-heading">
+                  {rtl && line.descriptionAr ? line.descriptionAr : line.description}
+                </h2>
+                {line.kind === 'labour' ? <span className="text-xs text-muted">{t('Labour')}</span> : null}
               </div>
-              <div className="flex-shrink-0 text-end">
-                <Money sar={line.lineTotalHalalas / 100} className="text-[13px] font-bold text-heading" />
-                <p className="mt-0.5 text-xs text-muted">
-                  {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
-                </p>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </Card>
+              <Badge background={tint.bg} color={tint.fg}>
+                {t(tint.label)}
+              </Badge>
+            </div>
+            {note ? (
+              <p className="m-0 rounded-lg bg-page px-3 py-2.5 text-[13px] leading-relaxed text-body">{note}</p>
+            ) : null}
+            <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
+              <span dir="ltr">
+                {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+              </span>
+              <Money sar={line.lineTotalHalalas / 100} className="text-[14px] font-semibold text-heading" />
+            </div>
+          </section>
+        )
+      })}
+    </>
   )
 }
 
@@ -638,14 +657,14 @@ function SignatureCard({
 }) {
   const { t } = usePreferences()
   return (
-    <Card className="p-4">
-      <p className="mb-1 font-display text-[14px] font-bold text-heading">{t('Your signature')}</p>
-      <p className="mb-3 text-xs leading-relaxed text-muted">
+    <Card className="rounded-xl p-4">
+      <p className="m-0 mb-1 text-[15px] font-bold text-heading">{t('Your signature')}</p>
+      <p className="m-0 mb-3 text-xs leading-relaxed text-muted">
         {t(
           'Signing confirms you authorise the ticked work at the price shown. A signed PDF is emailed to you and attached to the job card.',
         )}
       </p>
-      <Tabs value={mode} onChange={(value) => onModeChange(value as 'drawn' | 'typed')} variant="pill" className="mb-3">
+      <Tabs value={mode} onChange={(value) => onModeChange(value as 'drawn' | 'typed')} variant="pill" className="mb-1">
         <TabList>
           <Tab id="drawn">{t('Draw')}</Tab>
           <Tab id="typed">{t('Type')}</Tab>
@@ -667,13 +686,13 @@ function SignatureCard({
                 type="checkbox"
                 checked={typedConsent}
                 onChange={(event) => onTypedConsentChange(event.target.checked)}
-                className="mt-0.5 h-4 w-4 cursor-pointer rounded-sm border-border-strong"
+                className="mt-0.5 h-4 w-4 cursor-pointer rounded-sm border-border-strong accent-salis-blue"
               />
               <span>{t('I confirm my typed name is my legally binding signature.')}</span>
             </label>
             {typedName.trim() ? (
               <p
-                className="rounded-lg bg-card p-3 text-[26px] text-salis-blue"
+                className="m-0 rounded-lg bg-card p-3 text-[26px] text-salis-blue"
                 style={{ fontFamily: "'Brush Script MT', cursive" }}
               >
                 {typedName}
@@ -686,7 +705,10 @@ function SignatureCard({
   )
 }
 
-function SummaryCard({
+/** The board's price lines: what the selection costs before VAT, the VAT, and
+ *  — when lines are deferred — what is being left for later. Every figure is
+ *  the server's. */
+function PriceCard({
   estimate,
   totals,
   allSelected,
@@ -699,59 +721,115 @@ function SummaryCard({
   quoteFailed: boolean
 }) {
   const { t } = usePreferences()
-  const money = (halalas: number | undefined) => (halalas === undefined ? '…' : <Money sar={halalas / 100} />)
+  const money = (halalas: number | undefined) => (halalas === undefined ? '…' : <Money sar={halalas / 100} bare />)
 
   return (
-    <Card className="p-4">
-      <p className="mb-3 font-display text-[14px] font-bold text-heading">{t('Summary')}</p>
+    <section
+      aria-label={t('Price breakdown')}
+      className="flex flex-col gap-2 rounded-xl border border-border bg-card px-4 py-3.5"
+    >
       {quoteFailed ? (
-        <p className="mb-2 text-xs text-orange-ink">{t('The total for this selection could not be calculated. Try again.')}</p>
+        <p role="alert" className="m-0 text-xs text-orange-ink">
+          {t('The total for this selection could not be calculated. Try again.')}
+        </p>
       ) : null}
-      <dl className="m-0 flex list-none flex-col gap-2 p-0 text-xs">
-        <Row label={t('Subtotal')} value={money(totals?.subtotalHalalas)} />
+      <dl className="m-0 flex flex-col gap-2 p-0">
+        <Row label={t('Parts & labour')} value={money(totals?.subtotalHalalas)} strong />
         <Row label={`${t('VAT')} 15%`} value={money(totals?.taxHalalas)} />
         {!allSelected ? (
           <Row
             label={t('Deferred')}
             value={money(totals ? estimate.estimate.totalHalalas - totals.totalHalalas : undefined)}
-            negative
+            deferred
           />
         ) : null}
-        <Row label={t('Total due')} value={money(totals?.totalHalalas)} bold />
       </dl>
       {!allSelected ? (
-        <div className="mt-3 flex items-start gap-2 rounded-lg bg-salis-blue/[.06] p-2.5 text-xs leading-relaxed text-body">
+        <p className="m-0 flex items-start gap-2 rounded-lg bg-blue-tint p-2.5 text-xs leading-relaxed text-body">
           <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-          <p>{t('Deferred items stay on your vehicle record. We will remind you about them at the next service.')}</p>
-        </div>
+          <span>{t('Deferred items stay on your vehicle record. We will remind you about them at the next service.')}</span>
+        </p>
       ) : null}
-    </Card>
+    </section>
   )
 }
 
 function Row({
   label,
   value,
-  bold,
-  negative,
+  strong,
+  deferred,
 }: {
   label: string
   value: ReactNode
-  bold?: boolean
-  negative?: boolean
+  strong?: boolean
+  deferred?: boolean
 }) {
   return (
-    <div className={'flex items-baseline justify-between ' + (bold ? 'border-t border-border pt-2' : '')}>
-      <dt className={'font-medium ' + (bold ? 'text-[13px] font-bold text-heading' : 'text-muted')}>{label}</dt>
-      <dd
-        className={
-          'font-mono ' +
-          (bold ? 'text-[14px] font-bold text-salis-blue' : negative ? 'text-orange-ink' : 'text-heading')
-        }
-      >
+    <div className={'flex items-baseline justify-between gap-3 ' + (strong ? 'text-[14px] text-body' : 'text-[14px] text-muted')}>
+      <dt>{label}</dt>
+      <dd dir="ltr" className={'m-0 font-mono ' + (strong ? 'font-semibold' : '') + (deferred ? ' text-orange-ink' : '')}>
         {value}
       </dd>
     </div>
+  )
+}
+
+/** The board's decision, as native radios drawn as the board's cards: the
+ *  selected one takes the blue tint and a 2px blue border. */
+function DecisionGroup({
+  value,
+  onChange,
+  approveAmount,
+}: {
+  value: Decision | null
+  onChange: (decision: Decision) => void
+  /** The selection's server total, already formatted. */
+  approveAmount: string
+}) {
+  const { t } = usePreferences()
+  const choices: Array<{ id: Decision; title: string; detail: ReactNode }> = [
+    {
+      id: 'approve',
+      title: t('Approve'),
+      detail: (
+        <>
+          <span dir="ltr">{approveAmount}</span> · {t('incl. VAT')}
+        </>
+      ),
+    },
+    { id: 'reject', title: t('Decline for now'), detail: t('Nothing will be charged for this work.') },
+    { id: 'request_changes', title: t('Request changes'), detail: t('Ask the advisor for a revised estimate.') },
+  ]
+  return (
+    <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
+      <legend className="sr-only">{t('Your decision')}</legend>
+      {choices.map((choice) => {
+        const on = value === choice.id
+        return (
+          <label
+            key={choice.id}
+            className={
+              'flex min-h-16 cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 transition-colors ' +
+              (on ? 'border-2 border-salis-blue bg-blue-tint text-blue-ink' : 'border border-border bg-card text-body')
+            }
+          >
+            <input
+              type="radio"
+              name="estimate-decision"
+              value={choice.id}
+              checked={on}
+              onChange={() => onChange(choice.id)}
+              className="h-[22px] w-[22px] flex-shrink-0 cursor-pointer accent-salis-blue"
+            />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
+              <span className="text-[15px] font-semibold">{choice.title}</span>
+              <span className="text-xs opacity-80">{choice.detail}</span>
+            </span>
+          </label>
+        )
+      })}
+    </fieldset>
   )
 }
 
@@ -801,23 +879,29 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
   }
 
   return (
-    <Card className="p-4">
-      <p className="mb-1 font-display text-[13px] font-bold text-heading">{t("Confirm it's you")}</p>
-      <p className="mb-3 text-xs leading-relaxed text-muted">
+    <Card className="rounded-xl p-4">
+      <p className="m-0 mb-1 text-[15px] font-bold text-heading">{t("Confirm it's you")}</p>
+      <p className="m-0 mb-3 text-xs leading-relaxed text-muted">
         {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'verified' || otp.kind === 'rejected'
           ? t('Enter the 6-digit code we sent you.')
           : t('We will send a one-time code to the phone on file.')}
       </p>
 
       {otp.kind === 'idle' || otp.kind === 'requesting' || otp.kind === 'unavailable' || otp.kind === 'error' ? (
-        <Button size="sm" onClick={() => void request()} disabled={otp.kind === 'requesting'} className="w-full">
-          <Icon name="Smartphone" size={13} />
+        <Button
+          variant="secondary"
+          size="md"
+          onClick={() => void request()}
+          disabled={otp.kind === 'requesting'}
+          className="w-full"
+        >
+          <Icon name="Smartphone" size={14} />
           {otp.kind === 'requesting' ? t('Sending...') : t('Send one-time code')}
         </Button>
       ) : null}
 
       {otp.kind === 'sent' ? (
-        <p className="mb-2 text-xs text-muted">
+        <p className="m-0 mb-2 text-xs text-muted">
           {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
         </p>
       ) : null}
@@ -830,25 +914,26 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
             inputMode="numeric"
             aria-label={t('One-time code')}
             placeholder={t('One-time code')}
-            inputSize="sm"
+            inputSize="md"
             className="mb-2 font-mono"
             dir="ltr"
           />
           <Button
-            size="sm"
+            variant="secondary"
+            size="md"
             onClick={() => void verify()}
             disabled={otp.kind === 'verifying' || code.length < 4}
             className="w-full"
           >
-            <Icon name="Check" size={13} />
+            <Icon name="Check" size={14} />
             {otp.kind === 'verifying' ? t('Verifying...') : t('Verify and sign')}
           </Button>
-          {otp.kind === 'rejected' ? <p className="mt-2 text-xs text-orange-ink">{otp.reason}</p> : null}
+          {otp.kind === 'rejected' ? <p className="m-0 mt-2 text-xs text-orange-ink">{otp.reason}</p> : null}
         </>
       ) : null}
 
       {otp.kind === 'verified' ? (
-        <div className="flex items-center gap-2 rounded-lg bg-salis-blue/[.08] p-2.5 text-xs font-semibold text-salis-blue">
+        <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
           <Icon name="CheckCircle" size={14} />
           {t('Verified')}
         </div>
@@ -857,18 +942,18 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
       {otp.kind === 'unavailable' ? (
         <div
           role="note"
-          className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
+          className="mt-2 flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
         >
           <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-orange-ink" />
           <div>
-            <p className="text-xs font-bold text-orange-ink">{t('SMS not connected')}</p>
-            <p className="mt-0.5 text-xs text-body">{otp.message}</p>
+            <p className="m-0 text-xs font-bold text-orange-ink">{t('SMS not connected')}</p>
+            <p className="m-0 mt-0.5 text-xs text-body">{otp.message}</p>
           </div>
         </div>
       ) : null}
 
       {otp.kind === 'error' ? (
-        <p role="alert" className="mt-2 text-xs text-orange-ink">
+        <p role="alert" className="m-0 mt-2 text-xs text-orange-ink">
           {otp.message}
         </p>
       ) : null}

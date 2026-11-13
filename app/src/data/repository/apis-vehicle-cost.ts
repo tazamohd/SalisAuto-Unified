@@ -119,19 +119,24 @@ export interface VehicleCostReport {
   totals: VehicleCostTotals
 }
 
+/** The window, narrowed to one fleet when `fleetId` is set — the server's own
+ *  `fleetId` filter, so the totals are that fleet's rather than the scope's. */
+export type VehicleCostQuery = ReportRange & { fleetId?: string }
+
 export interface VehicleCostApi {
   /** `GET /vehicle-costs` — the per-vehicle rollup, the per-fleet rollup and
    *  the scope totals, all computed by the server over the caller's whole
-   *  scope. */
-  report(range: ReportRange): Promise<VehicleCostReport>
+   *  scope, or over one fleet's vehicles when `fleetId` is given. */
+  report(range: VehicleCostQuery): Promise<VehicleCostReport>
   /** `GET /vehicle-costs/export` — the same figures as a CSV file. */
   exportCsv(range: ReportRange & { scope?: 'vehicles' | 'fleets' }): Promise<string>
 }
 
-function costQuery(range: ReportRange, extra?: string): string {
+function costQuery(range: VehicleCostQuery, extra?: string): string {
   const params = new URLSearchParams()
   if (range.from) params.set('from', range.from)
   if (range.to) params.set('to', range.to)
+  if (range.fleetId) params.set('fleetId', range.fleetId)
   if (extra) params.set('scope', extra)
   const query = params.toString()
   return query ? `?${query}` : ''

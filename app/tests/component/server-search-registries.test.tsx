@@ -204,8 +204,9 @@ describe('DEF-008: the Vehicles status filter narrows every row, not the page', 
     await screen.findByText('DPL 01')
     expect(screen.queryByText('DPL 30')).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: /Filters/ }))
-    await user.click(screen.getByRole('button', { name: 'service' }))
+    /* The status filter is the board's chip row (a radio group), one chip per
+     * vehicle status; «In Service» is `service`. */
+    await user.click(screen.getByRole('radio', { name: /In Service/ }))
     await waitFor(() =>
       expect(h.listCalls).toContainEqual({
         key: 'vehicles',
