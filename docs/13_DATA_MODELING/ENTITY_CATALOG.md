@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-14
 
-282 tables. 271 are tenant-scoped (carry `org_id`) and 275 have row-level security enabled and forced.
+284 tables. 273 are tenant-scoped (carry `org_id`) and 277 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -101,16 +101,18 @@
 | ENT-ACCOUNT-JOURNALS | `account_journals` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-COMPANY-ACCOUNTING-SETTINGS | `company_accounting_settings` | 35 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOURNAL-SEQUENCES | `journal_sequences` | 5 | yes | no | no | no | no | yes | — | 0 |
+| ENT-FISCAL-PERIODS | `fiscal_periods` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOURNAL-ENTRIES | `journal_entries` | 25 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-JOURNAL-LINES | `journal_lines` | 24 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-JOURNAL-ENTRY-PAYMENT-STATE | `journal_entry_payment_state` | 6 | yes | yes | no | no | no | yes | 1 | 0 |
 | ENT-JOURNAL-LINE-RECONCILE-STATE | `journal_line_reconcile_state` | 6 | yes | yes | no | no | no | yes | 1 | 0 |
 | ENT-PAYMENT-TERMS | `payment_terms` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTNERS | `partners` | 45 | yes | yes | yes | yes | yes | yes | 1 | 6 |
+| ENT-YEAR-END-CLOSES | `year_end_closes` | 22 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-BUDGETS | `budgets` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SALES-TARGETS | `sales_targets` | 14 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-EXPENSES | `expenses` | 15 | yes | yes | yes | yes | yes | yes | 1 | 3 |
-| ENT-BANK-STATEMENTS | `bank_statements` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-BANK-STATEMENTS | `bank_statements` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SAVED-REPORTS | `saved_reports` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-POLICIES | `insurance_policies` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-INSURANCE-CLAIMS | `insurance_claims` | 37 | yes | yes | yes | yes | yes | yes | 3 | 0 |

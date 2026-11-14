@@ -18,6 +18,9 @@ import type { ScreenMeta } from '../types'
  *  - `Parts-Catalogue` — the TecDoc parts catalogue boundary: status, the
  *    server's refusal in its own words, the lookup log and a part's
  *    catalogue references. No design source exists for it either.
+ *  - `Close-The-Month` — the month-end checklist (finance F2-11): what is
+ *    unposted, unreconciled, unpaid, the month's VAT, and the close itself.
+ *    No design source exists for it either.
  *  - `ForcePasswordChange` — the only screen a session whose password an
  *    administrator reset may open (OC-05/T13). The design bundle has no
  *    screen for it because the capability did not exist when the bundle was
@@ -110,6 +113,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/parts-catalogue",
     "hasMobile": false,
     "purpose": "Look a part up in the TecDoc catalogue by article, OE or trade number, see the catalogue's status and lookup log, and record a stock part's catalogue references"
+  },
+  {
+    "name": "Close-The-Month",
+    "route": "/close-the-month",
+    "hasMobile": false,
+    "purpose": "Read what is still unposted, unreconciled and unpaid in one month, see the month's VAT return, and close the period"
   },
   {
     "name": "HealthCheckReport",

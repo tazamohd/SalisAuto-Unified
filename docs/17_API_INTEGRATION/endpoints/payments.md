@@ -10,11 +10,11 @@
 
 # API — payments
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12 · 23 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-14 · 23 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | token | — | yes | 5 | `server/src/routes/payables.ts` |
+| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | token | — | yes | 6 | `server/src/routes/payables.ts` |
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | token | — | yes | 3 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | token | — | yes | 4 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/daily-close` | payments:v | token | — | — | 1 | `server/src/routes/daily-close.ts` |

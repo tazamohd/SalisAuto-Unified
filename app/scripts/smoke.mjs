@@ -1508,6 +1508,7 @@ const EXPECTED_TEXT = {
   '/customer-portal/health-check-report': "HealthCheckReport",
   '/canned-jobs': "CannedJobs",
   '/parts-catalogue': "Parts Catalogue",
+  '/close-the-month': "Close the month",
   '/customer-portal/vehicles': "CustomerPortal · Vehicles",
   '/find-a-garage': "PublicPortal · FindGarage",
   '/customer-register': "CustomerRegister",

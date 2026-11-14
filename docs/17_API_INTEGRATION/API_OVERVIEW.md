@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-14
 
-1518 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1531 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **750 of them are generated.** `server/src/registry.ts` describes each of the 137 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 137 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**768 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**781 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -78,7 +78,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 129 | 88 | 41 | 129 |
+| accounting | 142 | 88 | 54 | 141 |
 | admin | 84 | 24 | 60 | 84 |
 | ai | 26 | 12 | 14 | 26 |
 | aiadmin | 16 | 6 | 10 | 16 |

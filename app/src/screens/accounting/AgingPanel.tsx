@@ -25,7 +25,10 @@ import { useAging } from './useFinanceReports'
  *  (orange) and a bucket with nothing in it is muted; nothing in this panel
  *  is drawn in a hue the brand does not have. */
 
-const BUCKET_LABEL: Record<AgingBucket, string> = {
+/** Exported for "Close the month", which names the oldest bucket carrying
+ *  anything: one label per bucket in the product, so "over 90 days" cannot
+ *  come to mean two things on two screens. */
+export const BUCKET_LABEL: Record<AgingBucket, string> = {
   current: 'Not yet due',
   d1_30: '1–30 days overdue',
   d31_60: '31–60 days overdue',
@@ -37,7 +40,7 @@ const sar = (halalas: number) => formatSar(halalas / 100)
 
 /** Overdue buckets are the warning tone; `current` is not overdue, so it is
  *  not warned about. */
-const isOverdue = (bucket: AgingBucket) => bucket !== 'current'
+export const isOverdue = (bucket: AgingBucket) => bucket !== 'current'
 
 interface AgingPanelProps {
   side: AgingSide

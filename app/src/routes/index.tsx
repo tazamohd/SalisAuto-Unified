@@ -392,6 +392,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Liabilities-Management',
     'Equity-Management',
     'Retained-Earnings',
+    'Close-The-Month',
     'Cost-Centers',
     'Loss-Account',
     'Partners-Current-Account',

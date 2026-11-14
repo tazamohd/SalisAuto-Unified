@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-13",
+  "generatedAt": "2026-11-14",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 464,
-    "endpointsInRegistry": 1518,
+    "screensInScopeLedger": 465,
+    "endpointsInRegistry": 1531,
     "excludedScreens": 78,
-    "supportingMvpScreens": 245,
+    "supportingMvpScreens": 246,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 245,
+      "mvpScreensNotOnAJourney": 246,
       "full": 140,
       "reference": 28
     }
@@ -72,6 +72,7 @@
     {
       "capability": "CAP-ACCOUNTING",
       "screens": [
+        "D-Close-The-Month",
         "D-BankReconciliation",
         "D-ChartOfAccounts",
         "D-Expenses",

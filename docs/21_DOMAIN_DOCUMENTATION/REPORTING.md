@@ -12,7 +12,7 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-11-14
 
 ## Purpose and scope
 
@@ -49,7 +49,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/bi/reports/heatmap` | execreports:v | explicit | — | 1 |
 | GET | `/api/v1/bi/reports/kpis` | execreports:v | explicit | — | 1 |
 | GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 1 |
-| GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 2 |
 | GET | `/api/v1/bi/reports/revenue-by-service` | execreports:v | explicit | — | 1 |
 
 ## Business rules

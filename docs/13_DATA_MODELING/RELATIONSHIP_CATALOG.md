@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-14
 
 ## The one thing to read first
 
-Of 844 relationships in the model, **405 are backed by a database foreign key** and **439 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 851 relationships in the model, **410 are backed by a database foreign key** and **441 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -294,6 +294,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-COMPANY-ACCOUNTING-SETTINGS-MADA-CLEARING-ACCOUNT-ID | `company_accounting_settings` | `mada_clearing_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-JOURNAL-SEQUENCES-ORG-ID | `journal_sequences` | `org_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-JOURNAL-SEQUENCES-JOURNAL-ID | `journal_sequences` | `journal_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-FISCAL-PERIODS-ORG-ID | `fiscal_periods` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FISCAL-PERIODS-BRANCH-ID | `fiscal_periods` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-ENTRIES-BRANCH-ID | `journal_entries` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-ENTRIES-JOURNAL-ID | `journal_entries` | `journal_id` | `account_journals` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-JOURNAL-ENTRIES-PARTNER-ID | `journal_entries` | `partner_id` | `partners` | many-to-one | optional | **INFERRED** | yes |
@@ -318,6 +320,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-PARTNERS-PAYMENT-TERM-ID | `partners` | `payment_term_id` | `payment_terms` | many-to-one | optional | DECLARED (FK) | no |
 | REL-PARTNERS-PAYABLE-ACCOUNT-ID | `partners` | `payable_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-PARTNERS-SUPPLIER-PAYMENT-TERM-ID | `partners` | `supplier_payment_term_id` | `payment_terms` | many-to-one | optional | DECLARED (FK) | no |
+| REL-YEAR-END-CLOSES-ORG-ID | `year_end_closes` | `org_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-YEAR-END-CLOSES-BRANCH-ID | `year_end_closes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-YEAR-END-CLOSES-JOURNAL-ENTRY-ID | `year_end_closes` | `journal_entry_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-BUDGETS-ORG-ID | `budgets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-BUDGETS-BRANCH-ID | `budgets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-BUDGETS-ACCOUNT-ID | `budgets` | `account_id` | `chart_of_accounts` | many-to-one | mandatory | **INFERRED** | no |
@@ -328,6 +333,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-BANK-STATEMENTS-ORG-ID | `bank_statements` | `org_id` | `receipts` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-BANK-STATEMENTS-BRANCH-ID | `bank_statements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-BANK-STATEMENTS-MATCHED-RECEIPT-ID | `bank_statements` | `matched_receipt_id` | `receipts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-BANK-STATEMENTS-MATCHED-ACCOUNT-PAYMENT-ID | `bank_statements` | `matched_account_payment_id` | `account_payments` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-BANK-STATEMENTS-MATCHED-JOURNAL-ENTRY-ID | `bank_statements` | `matched_journal_entry_id` | `journal_entries` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-SAVED-REPORTS-ORG-ID | `saved_reports` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-SAVED-REPORTS-BRANCH-ID | `saved_reports` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INSURANCE-POLICIES-ORG-ID | `insurance_policies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
