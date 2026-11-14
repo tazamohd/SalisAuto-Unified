@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-13",
+  "generatedAt": "2026-11-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 464,
-    "screensTotal": 464,
-    "endpointsMapped": 1518,
-    "endpointsTotal": 1518
+    "screensMapped": 465,
+    "screensTotal": 465,
+    "endpointsMapped": 1531,
+    "endpointsTotal": 1531
   },
   "capabilities": [
     {
@@ -1072,7 +1072,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 231,
+      "endpointCount": 244,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1099,8 +1099,11 @@
         "API-POST-ACCOUNTING-EXPENSES-ID-PAY",
         "API-EXPENSES-GETEXPORT",
         "API-JOURNALENTRIES-GET-LIST",
+        "API-POST-ACCOUNTING-JOURNAL-ENTRIES",
         "API-JOURNALENTRIES-GETID",
         "API-GET-ACCOUNTING-JOURNAL-ENTRIES-ID-HISTORY",
+        "API-GET-ACCOUNTING-JOURNAL-ENTRIES-ID-LINES",
+        "API-POST-ACCOUNTING-JOURNAL-ENTRIES-ID-REVERSE",
         "API-JOURNALENTRIES-GETEXPORT",
         "API-ACCOUNTJOURNALS-GET-LIST",
         "API-ACCOUNTJOURNALS-POST-LIST",
@@ -1134,10 +1137,15 @@
         "API-POST-ACCOUNTING-PAYMENTS-ID-CANCEL",
         "API-GET-ACCOUNTING-PAYMENTS-ID-HISTORY",
         "API-ACCOUNTPAYMENTS-GETEXPORT",
+        "API-GET-ACCOUNTING-PERIODS",
+        "API-POST-ACCOUNTING-PERIODS-PERIOD-LOCK",
+        "API-POST-ACCOUNTING-PERIODS-PERIOD-UNLOCK",
         "API-GET-ACCOUNTING-REPORTS-ACCOUNT-ACTIVITY",
+        "API-GET-ACCOUNTING-REPORTS-AGING",
         "API-GET-ACCOUNTING-REPORTS-CASH-FLOW",
         "API-GET-ACCOUNTING-REPORTS-GENERAL-LEDGER",
         "API-GET-ACCOUNTING-REPORTS-NET-INCOME-BY-YEAR",
+        "API-GET-ACCOUNTING-REPORTS-PARTNER-LEDGER",
         "API-GET-ACCOUNTING-REPORTS-STATEMENTS",
         "API-GET-ACCOUNTING-REPORTS-TRIAL-BALANCE",
         "API-GET-ACCOUNTING-REPORTS-TRIAL-BALANCE-BY-PERIOD",
@@ -1166,11 +1174,16 @@
         "API-ACCOUNTTAXES-POSTBULK-DELETE",
         "API-ACCOUNTTAXES-POSTBULK-UPDATE",
         "API-ACCOUNTTAXES-GETEXPORT",
+        "API-POST-ACCOUNTING-YEAR-END-CLOSE",
+        "API-GET-ACCOUNTING-YEAR-END-CLOSES",
         "API-BANKSTATEMENTS-GET-LIST",
         "API-BANKSTATEMENTS-GETID",
         "API-GET-BANK-STATEMENTS-ID-HISTORY",
         "API-POST-BANK-STATEMENTS-ID-MATCH",
         "API-BANKSTATEMENTS-GETEXPORT",
+        "API-POST-BANK-STATEMENTS-IMPORT",
+        "API-GET-BANK-STATEMENTS-MATCH-QUEUE",
+        "API-POST-BANK-STATEMENTS-SYNC",
         "API-GET-BUDGETS",
         "API-POST-BUDGETS",
         "API-PATCH-BUDGETS-ID",
@@ -1306,8 +1319,9 @@
         "API-SAVEDREPORTS-POSTBULK-UPDATE",
         "API-SAVEDREPORTS-GETEXPORT"
       ],
-      "screenCount": 41,
+      "screenCount": 42,
       "screens": [
+        "D-Close-The-Month",
         "D-BankReconciliation",
         "D-ChartOfAccounts",
         "D-Expenses",
@@ -1350,7 +1364,7 @@
         "F-212",
         "F-238"
       ],
-      "dataBackedScreens": 37,
+      "dataBackedScreens": 38,
       "entities": [
         "accountGroups",
         "chartOfAccounts",

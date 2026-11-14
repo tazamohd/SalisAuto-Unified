@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -114,6 +114,7 @@
       "expenses",
       "expiry_alerts",
       "feature_flags",
+      "fiscal_periods",
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
@@ -314,6 +315,7 @@
       "workshop_tool_checkouts",
       "workshop_tool_requests",
       "workshop_tools",
+      "year_end_closes",
       "zatca_egs_units",
       "zatca_submissions"
     ],
@@ -423,6 +425,7 @@
       "expenses",
       "expiry_alerts",
       "feature_flags",
+      "fiscal_periods",
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
@@ -623,6 +626,7 @@
       "workshop_tool_checkouts",
       "workshop_tool_requests",
       "workshop_tools",
+      "year_end_closes",
       "zatca_egs_units",
       "zatca_submissions"
     ],
@@ -9518,6 +9522,78 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0156_parts_catalog.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fiscal_periods",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0157_fiscal_periods.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fiscal_periods",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0157_fiscal_periods.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fiscal_periods",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0157_fiscal_periods.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fiscal_periods",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0157_fiscal_periods.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "year_end_closes",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0158_year_end_close.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "year_end_closes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0158_year_end_close.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "year_end_closes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0158_year_end_close.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "year_end_closes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0158_year_end_close.sql"
       }
     ],
     "triggers": [
@@ -11501,6 +11577,18 @@
         "table": "part_catalog_references",
         "function": "bump_version",
         "file": "server/drizzle/0156_parts_catalog.sql"
+      },
+      {
+        "name": "fiscal_periods_bump_version",
+        "table": "fiscal_periods",
+        "function": "bump_version",
+        "file": "server/drizzle/0157_fiscal_periods.sql"
+      },
+      {
+        "name": "year_end_closes_bump_version",
+        "table": "year_end_closes",
+        "function": "bump_version",
+        "file": "server/drizzle/0158_year_end_close.sql"
       }
     ],
     "contextFunctions": [
@@ -11510,9 +11598,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 271,
-      "rlsEnabled": 307,
-      "forced": 307,
+      "tenantScopedTables": 273,
+      "rlsEnabled": 309,
+      "forced": 309,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11673,7 +11761,11 @@
       "server/drizzle/0153_payments_and_matching.sql",
       "server/drizzle/0154_odoo_external_ids.sql",
       "server/drizzle/0155_parts_network_lines.sql",
-      "server/drizzle/0156_parts_catalog.sql"
+      "server/drizzle/0156_parts_catalog.sql",
+      "server/drizzle/0157_fiscal_periods.sql",
+      "server/drizzle/0158_year_end_close.sql",
+      "server/drizzle/0159_bank_statement_match_targets.sql",
+      "server/drizzle/0160_bank_match_one_use.sql"
     ]
   },
   "authenticationSurface": [

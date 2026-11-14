@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-13",
+  "generatedAt": "2026-11-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 282,
-    "tenantScoped": 271,
-    "branchScoped": 264,
-    "softDelete": 262,
-    "versioned": 264,
-    "audited": 260,
-    "withMoneyColumns": 81,
-    "rlsEnabled": 275,
-    "columns": 5173
+    "entities": 284,
+    "tenantScoped": 273,
+    "branchScoped": 266,
+    "softDelete": 264,
+    "versioned": 266,
+    "audited": 262,
+    "withMoneyColumns": 82,
+    "rlsEnabled": 277,
+    "columns": 5214
   },
   "entities": [
     {
@@ -358,6 +358,7 @@
         "REL-CUSTOMER-FEEDBACK-ORG-ID",
         "REL-CHART-OF-ACCOUNTS-ORG-ID",
         "REL-ACCOUNT-GROUPS-ORG-ID",
+        "REL-FISCAL-PERIODS-ORG-ID",
         "REL-PAYMENT-TERMS-ORG-ID",
         "REL-BUDGETS-ORG-ID",
         "REL-SALES-TARGETS-ORG-ID",
@@ -1490,12 +1491,14 @@
         "REL-ACCOUNT-GROUPS-BRANCH-ID",
         "REL-ACCOUNT-JOURNALS-BRANCH-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-BRANCH-ID",
+        "REL-FISCAL-PERIODS-BRANCH-ID",
         "REL-JOURNAL-ENTRIES-BRANCH-ID",
         "REL-JOURNAL-LINES-BRANCH-ID",
         "REL-JOURNAL-ENTRY-PAYMENT-STATE-BRANCH-ID",
         "REL-JOURNAL-LINE-RECONCILE-STATE-BRANCH-ID",
         "REL-PAYMENT-TERMS-BRANCH-ID",
         "REL-PARTNERS-BRANCH-ID",
+        "REL-YEAR-END-CLOSES-BRANCH-ID",
         "REL-BUDGETS-BRANCH-ID",
         "REL-SALES-TARGETS-BRANCH-ID",
         "REL-EXPENSES-BRANCH-ID",
@@ -16866,6 +16869,7 @@
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+        "TS-SERVER-TESTS-AGING-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
@@ -30162,6 +30166,320 @@
       "tests": []
     },
     {
+      "id": "ENT-FISCAL-PERIODS",
+      "property": "fiscalPeriods",
+      "table": "fiscal_periods",
+      "description": "One accounting month, and whether the ledger may still move inside it (`drizzle/0157`). A row exists only once someone has acted on that month: there is no pre-seeded calendar, because a month nobody has closed is open, and storing twelve rows a year to say so would mean every organization carries a table of facts that are all the default. `GET /accounting/periods` therefore presents a month with no row as `open`, and `readPeriodStatus` in `accounting/periods.ts` is the one place that reads the absence that way. `postJournalEntry` refuses an entry dated into a locked period. That is one lock, not Odoo's two: a second \"advisors may still post\" date answers a question the permission matrix already answers, and two dates that disagree are a support call. Organization-owned, so `branch_id` is null — a period is closed for the books, and the books are not a branch's.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "period",
+          "column": "period",
+          "type": "varchar",
+          "via": null,
+          "length": "7",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'open'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "note",
+          "column": "note",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lockedAt",
+          "column": "locked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lockedBy",
+          "column": "locked_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reopenedAt",
+          "column": "reopened_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reopenedBy",
+          "column": "reopened_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reopenReason",
+          "column": "reopen_reason",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "fiscal_periods_org_period_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "period"
+          ]
+        },
+        {
+          "name": "fiscal_periods_status_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "status",
+            "period"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-FISCAL-PERIODS-ORG-ID",
+        "REL-FISCAL-PERIODS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-JOURNAL-ENTRIES",
       "property": "journalEntries",
       "table": "journal_entries",
@@ -30682,6 +31000,9 @@
         "REL-JOURNAL-LINES-ORG-ID",
         "REL-JOURNAL-LINES-JOURNAL-ENTRY-ID",
         "REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID",
+        "REL-YEAR-END-CLOSES-ORG-ID",
+        "REL-YEAR-END-CLOSES-JOURNAL-ENTRY-ID",
+        "REL-BANK-STATEMENTS-MATCHED-JOURNAL-ENTRY-ID",
         "REL-ACCOUNT-PAYMENTS-MOVE-ID",
         "REL-ACCOUNT-PAYMENTS-REVERSAL-MOVE-ID"
       ],
@@ -32765,11 +33086,440 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-ACCOUNTING-AGING-PANEL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PACK-AA-FINANCE-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-AGING-TEST-TS",
         "TS-SERVER-TESTS-ODOO-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-RECONCILE-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-YEAR-END-CLOSES",
+      "property": "yearEndCloses",
+      "table": "year_end_closes",
+      "description": "One fiscal year an organization has closed, and the entry that closed it (`drizzle/0158`) — finance F2-08. The close entry debits each revenue account by its movement over the year, credits each expense account by its, and carries the net to `3100 Retained Earnings`, so the year's result leaves the P&L accounts and sits in equity. It is posted through `postJournalEntry` like everything else; `source = 'year_end_close'` and `source_id` = this row's id. Two of these columns are the reason the table exists rather than the close being re-derived from its entry: `basis`/`period_from`/`period_to` record the twelve months the close was computed over, which stop being derivable the moment `finance.fiscalYearStartMonth` (D-001) is changed, and `retained_earnings_after_halalas` records where retained earnings stood immediately after the close, which the next posting to `3100` moves. The migration header carries the full argument. One row per (org, fiscal_year), by unique index — that is the one-close- per-year rule, because a close's `source_id` is this row's id and two attempts would carry two different ids. Organization-owned, so `branch_id` is null: a year is closed for the books.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "fiscalYear",
+          "column": "fiscal_year",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "basis",
+          "column": "basis",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "periodFrom",
+          "column": "period_from",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "periodTo",
+          "column": "period_to",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "revenueHalalas",
+          "column": "revenue_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "expenseHalalas",
+          "column": "expense_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "netIncomeHalalas",
+          "column": "net_income_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "retainedEarningsCode",
+          "column": "retained_earnings_code",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "retainedEarningsAfterHalalas",
+          "column": "retained_earnings_after_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "journalEntryId",
+          "column": "journal_entry_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "closedAt",
+          "column": "closed_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "closedBy",
+          "column": "closed_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "note",
+          "column": "note",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "year_end_closes_org_year_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "fiscalYear"
+          ]
+        },
+        {
+          "name": "year_end_closes_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "fiscalYear"
+          ]
+        },
+        {
+          "name": "year_end_closes_entry_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "journalEntryId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "year_end_closes_journal_entry_fk",
+          "columns": [
+            "orgId",
+            "journalEntryId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "journalEntries",
+              "column": "orgId"
+            },
+            {
+              "table": "journalEntries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "journal_entry_id"
+          ],
+          "referencesTable": "journal_entries",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "revenue_halalas",
+        "expense_halalas",
+        "net_income_halalas",
+        "retained_earnings_after_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-YEAR-END-CLOSES-ORG-ID",
+        "REL-YEAR-END-CLOSES-BRANCH-ID",
+        "REL-YEAR-END-CLOSES-JOURNAL-ENTRY-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-BUDGETS",
@@ -34007,6 +34757,36 @@
           "presentational": false
         },
         {
+          "property": "matchedAccountPaymentId",
+          "column": "matched_account_payment_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "matchedJournalEntryId",
+          "column": "matched_journal_entry_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "matchedAt",
           "column": "matched_at",
           "type": "timestamptz",
@@ -34029,6 +34809,22 @@
           "columns": [
             "orgId",
             "matched"
+          ]
+        },
+        {
+          "name": "bank_statements_account_payment_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "matchedAccountPaymentId"
+          ]
+        },
+        {
+          "name": "bank_statements_journal_entry_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "matchedJournalEntryId"
           ]
         }
       ],
@@ -34067,6 +34863,54 @@
           ],
           "referencesTable": "receipts",
           "referencesColumn": "id"
+        },
+        {
+          "name": "bank_statements_account_payment_fk",
+          "columns": [
+            "orgId",
+            "matchedAccountPaymentId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountPayments",
+              "column": "orgId"
+            },
+            {
+              "table": "accountPayments",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "matched_account_payment_id"
+          ],
+          "referencesTable": "account_payments",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "bank_statements_journal_entry_fk",
+          "columns": [
+            "orgId",
+            "matchedJournalEntryId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "journalEntries",
+              "column": "orgId"
+            },
+            {
+              "table": "journalEntries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "matched_journal_entry_id"
+          ],
+          "referencesTable": "journal_entries",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -34084,7 +34928,9 @@
       "relationshipsOut": [
         "REL-BANK-STATEMENTS-ORG-ID",
         "REL-BANK-STATEMENTS-BRANCH-ID",
-        "REL-BANK-STATEMENTS-MATCHED-RECEIPT-ID"
+        "REL-BANK-STATEMENTS-MATCHED-RECEIPT-ID",
+        "REL-BANK-STATEMENTS-MATCHED-ACCOUNT-PAYMENT-ID",
+        "REL-BANK-STATEMENTS-MATCHED-JOURNAL-ENTRY-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -98253,7 +99099,9 @@
         "REL-ACCOUNT-PAYMENTS-MOVE-ID",
         "REL-ACCOUNT-PAYMENTS-REVERSAL-MOVE-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-BANK-STATEMENTS-MATCHED-ACCOUNT-PAYMENT-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },

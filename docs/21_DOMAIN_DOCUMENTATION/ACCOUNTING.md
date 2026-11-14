@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-14
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 41 screens, 231 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 42 screens, 244 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -80,8 +80,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 3 |
 | GET | `/api/v1/accounting/expenses/export` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 5 |
+| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 5 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/journal-entries/:id/lines` | accounting:v | explicit | — | 1 |
+| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | explicit | — | 3 |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journals` | accounting:? | generated | — | 2 |
 | POST | `/api/v1/accounting/journals` | accounting:? | generated | — | 2 |
@@ -90,7 +93,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journals/:id/history` | accounting:v | explicit | — | **0** |
 | POST | `/api/v1/accounting/journals/bulk-update` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/journals/export` | accounting:? | generated | — | **0** |
-| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 1 |
 | POST | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 1 |
 | DELETE | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | generated | — | 1 |
@@ -110,27 +113,32 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/payment-terms/bulk-update` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/payment-terms/export` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/payments` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/payments` | accounting:c | explicit | yes | 6 |
+| POST | `/api/v1/accounting/payments` | accounting:c | explicit | yes | 7 |
 | GET | `/api/v1/accounting/payments/:id` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/payments/:id/cancel` | accounting:e | explicit | yes | 2 |
+| POST | `/api/v1/accounting/payments/:id/cancel` | accounting:e | explicit | yes | 3 |
 | GET | `/api/v1/accounting/payments/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/payments/export` | accounting:? | generated | — | 1 |
-| GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | 3 |
+| GET | `/api/v1/accounting/periods` | accounting:v | explicit | — | 1 |
+| POST | `/api/v1/accounting/periods/:period/lock` | accounting:a | explicit | — | 2 |
+| POST | `/api/v1/accounting/periods/:period/unlock` | accounting:a | explicit | — | 2 |
+| GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | 4 |
+| GET | `/api/v1/accounting/reports/aging` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/reports/general-ledger` | accounting:v | explicit | — | 2 |
-| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 3 |
-| GET | `/api/v1/accounting/reports/statements` | accounting:v | explicit | — | 5 |
+| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 4 |
+| GET | `/api/v1/accounting/reports/partner-ledger` | accounting:v | explicit | — | 3 |
+| GET | `/api/v1/accounting/reports/statements` | accounting:v | explicit | — | 6 |
 | GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 5 |
 | GET | `/api/v1/accounting/reports/trial-balance-by-period` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/settings` | accounting:v | explicit | — | 2 |
 | PATCH | `/api/v1/accounting/settings` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/accounting/supplier-bills` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 5 |
+| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 6 |
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | generated | — | 1 |
 | PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
-| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 5 |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 6 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids` | accounting:? | generated | — | 1 |
@@ -147,11 +155,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/taxes/bulk-delete` | accounting:? | generated | — | **0** |
 | POST | `/api/v1/accounting/taxes/bulk-update` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/taxes/export` | accounting:? | generated | — | 1 |
+| POST | `/api/v1/accounting/year-end-close` | accounting:a | explicit | — | 1 |
+| GET | `/api/v1/accounting/year-end-closes` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/bank-statements` | accounting:? | generated | — | 4 |
-| GET | `/api/v1/bank-statements/:id` | accounting:? | generated | — | 3 |
+| GET | `/api/v1/bank-statements/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/bank-statements/:id/match` | accounting:e | explicit | — | 5 |
+| POST | `/api/v1/bank-statements/:id/match` | accounting:e | explicit | — | 6 |
 | GET | `/api/v1/bank-statements/export` | accounting:? | generated | — | 3 |
+| POST | `/api/v1/bank-statements/import` | — | explicit | — | 2 |
+| GET | `/api/v1/bank-statements/match-queue` | accounting:v | explicit | — | 4 |
+| POST | `/api/v1/bank-statements/sync` | accounting:c | explicit | — | 2 |
 | GET | `/api/v1/budgets` | accounting:v | explicit | — | 1 |
 | POST | `/api/v1/budgets` | accounting:c | explicit | — | 2 |
 | PATCH | `/api/v1/budgets/:id` | accounting:e | explicit | — | 1 |
@@ -418,11 +431,16 @@ stateDiagram-v2
 
 **State set only** — states: `submitted`, `approved`, `rejected`, `withdrawn`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `fiscalPeriodStatus` (ledger)
+
+**State set only** — states: `open`, `locked`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-Close-The-Month | `/close-the-month` | app | yes | yes | yes | yes | verified | yes |
 | D-BankReconciliation | `/bank-reconciliation` | app | yes | yes | yes | yes | verified | yes |
 | D-ChartOfAccounts | `/chart-of-accounts` | app | yes | yes | yes | yes | verified | yes |
 | D-Expenses | `/expenses` | app | yes | yes | yes | yes | verified | yes |
@@ -467,9 +485,9 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 41 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **51 of 231 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **4 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **51 of 244 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
@@ -479,7 +497,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/expenses.ts`, `server/src/routes/payables.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/expenses.ts`, `server/src/routes/ledger.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

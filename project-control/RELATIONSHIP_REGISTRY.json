@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 844,
-    "declared": 405,
-    "inferred": 439,
+    "relationships": 851,
+    "declared": 410,
+    "inferred": 441,
     "orphanReferenceColumns": 123
   },
   "orphanReferences": [
@@ -4619,6 +4619,36 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-FISCAL-PERIODS-ORG-ID",
+      "from": "fiscal_periods",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-FISCAL-PERIODS-BRANCH-ID",
+      "from": "fiscal_periods",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-JOURNAL-ENTRIES-BRANCH-ID",
       "from": "journal_entries",
       "fromColumn": "branch_id",
@@ -4979,6 +5009,51 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-YEAR-END-CLOSES-ORG-ID",
+      "from": "year_end_closes",
+      "fromColumn": "org_id",
+      "to": "journal_entries",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → journal_entries (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-YEAR-END-CLOSES-BRANCH-ID",
+      "from": "year_end_closes",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-YEAR-END-CLOSES-JOURNAL-ENTRY-ID",
+      "from": "year_end_closes",
+      "fromColumn": "journal_entry_id",
+      "to": "journal_entries",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, journal_entry_id) → journal_entries (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-BUDGETS-ORG-ID",
       "from": "budgets",
       "fromColumn": "org_id",
@@ -5126,6 +5201,36 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BANK-STATEMENTS-MATCHED-ACCOUNT-PAYMENT-ID",
+      "from": "bank_statements",
+      "fromColumn": "matched_account_payment_id",
+      "to": "account_payments",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, matched_account_payment_id) → account_payments (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BANK-STATEMENTS-MATCHED-JOURNAL-ENTRY-ID",
+      "from": "bank_statements",
+      "fromColumn": "matched_journal_entry_id",
+      "to": "journal_entries",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, matched_journal_entry_id) → journal_entries (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {

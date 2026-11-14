@@ -4625,4 +4625,59 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The statement line is matched to a book entry.": "تمت مطابقة حركة كشف الحساب بقيد دفتري.",
   "Matching records that this line is that book entry. It posts nothing to the ledger: the receipt, the payment or the journal entry already moved the cash when it happened.":
     "المطابقة تسجّل أن هذه الحركة هي ذلك القيد الدفتري. وهي لا تُرحّل شيئاً إلى الأستاذ العام: فسند القبض أو الدفعة أو قيد اليومية قد حرّك النقدية وقت حدوثه.",
+
+  /* ── Close the month (finance F2-11) ── */
+  "Close the month": "إغلاق الشهر",
+  "No month to close yet": "لا يوجد شهر لإغلاقه بعد",
+  "A month appears here once the ledger has a period to close.":
+    "يظهر الشهر هنا بمجرد أن يكون للأستاذ العام فترة قابلة للإغلاق.",
+  "Month to close": "الشهر المراد إغلاقه",
+  "What is unposted": "ما لم يُرحّل",
+  "What is unreconciled": "ما لم تتم مطابقته",
+  "What is unpaid": "ما لم يُسدَّد",
+  "VAT due": "ضريبة القيمة المضافة المستحقة",
+  "Draft invoices, draft supplier bills and unapproved expenses dated in the month.":
+    "الفواتير المسودة وفواتير المورّدين المسودة والمصروفات غير المعتمدة المؤرخة داخل الشهر.",
+  "Every bank statement line still open, whatever its date — the queue takes no month filter.":
+    "كل حركة في كشف الحساب البنكي لا تزال مفتوحة، أياً كان تاريخها — فقائمة المطابقة لا تقبل تحديد شهر.",
+  "Open invoices and open supplier bills, aged as at the last day of the month.":
+    "الفواتير المفتوحة وفواتير المورّدين المفتوحة، مُعمَّرة حتى آخر يوم من الشهر.",
+  "Output VAT charged less input VAT on posted supplier bills, for the month.":
+    "ضريبة المخرجات المحتسبة مطروحاً منها ضريبة المدخلات على فواتير المورّدين المرحّلة، لهذا الشهر.",
+  "The server has no count of documents that are still drafts for one month, and adding up a page of invoices here would give a total for that page and not for the month. Check the invoice and bill lists for drafts until this is served:":
+    "لا يوفّر الخادم عدداً للمستندات التي لا تزال مسودات في شهر واحد، وجمع صفحة من الفواتير هنا يعطي إجمالي تلك الصفحة لا إجمالي الشهر. راجع قوائم الفواتير وفواتير المورّدين للبحث عن المسودات إلى أن يُخدَّم هذا:",
+  "draft invoices, bills and expenses dated in a period":
+    "الفواتير وفواتير المورّدين والمصروفات المسودة المؤرخة داخل فترة",
+  "Not served yet": "غير مُخدَّم بعد",
+  "Needs the live API": "يتطلب الواجهة الحيّة",
+  "Could not be read": "تعذّرت القراءة",
+  "Reading…": "جارٍ القراءة…",
+  "Reading this step…": "جارٍ قراءة هذه الخطوة…",
+  "This step reads the bank match queue, which needs the live API.":
+    "تقرأ هذه الخطوة قائمة المطابقة البنكية، وهي تتطلب الواجهة الحيّة.",
+  "The bank match queue could not be read.": "تعذّرت قراءة قائمة المطابقة البنكية.",
+  "The aging report could not be read.": "تعذّرت قراءة تقرير التعمير.",
+  "The VAT return could not be read.": "تعذّرت قراءة إقرار ضريبة القيمة المضافة.",
+  "Lines still open": "حركات لا تزال مفتوحة",
+  "Nothing left to match": "لا يتبقى شيء للمطابقة",
+  "Open lines": "الحركات المفتوحة",
+  "Money in, not yet matched": "مبالغ واردة لم تُطابَق بعد",
+  "Money out, not yet matched": "مبالغ صادرة لم تُطابَق بعد",
+  "Owed to the workshop": "مستحق للورشة",
+  "Owed by the workshop": "مستحق على الورشة",
+  "Open documents": "المستندات المفتوحة",
+  "Oldest overdue": "أقدم متأخر",
+  "Nothing overdue": "لا شيء متأخر",
+  "Overdue items": "بنود متأخرة",
+  "Input VAT not recorded": "ضريبة المدخلات غير مُسجَّلة",
+  "Computed by the server": "محتسبة من الخادم",
+  "This month is closed.": "هذا الشهر مُغلق.",
+  "To reopen it, use the periods list on the Accounting screen; a reopening needs a reason.":
+    "لإعادة فتحه، استخدم قائمة الفترات في شاشة المحاسبة؛ وإعادة الفتح تتطلب سبباً.",
+  "Nothing above stops you: an item in dispute is a reason to note, not to wait.":
+    "لا شيء مما سبق يمنعك: البند المتنازع عليه سبب لتدوين ملاحظة لا لانتظاره.",
+  "Closing a month needs accounting authority, which your role does not hold.":
+    "إغلاق الشهر يتطلب صلاحية محاسبية لا يملكها دورك.",
+  "Closing a month reads the ledger periods and the finance reports, which need the live API.":
+    "إغلاق الشهر يقرأ فترات الأستاذ العام والتقارير المالية، وهي تتطلب الواجهة الحيّة.",
 }

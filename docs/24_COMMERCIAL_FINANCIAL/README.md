@@ -9,7 +9,7 @@
 
 # Commercial and financial
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-14
 
 Pricing, revenue and cost model — projections labelled as projections.
 
@@ -23,6 +23,7 @@ _No document has been written in this section yet. Until one is, the material li
 | --- | --- | --- |
 | [`docs/finance/BACKLOG.md`](../finance/BACKLOG.md) | SALIS AUTO — Finance & Accounting backlog (Odoo-style) | `KEEP` |
 | [`docs/finance/DECISIONS.md`](../finance/DECISIONS.md) | Finance build — decisions | `KEEP` |
+| [`docs/finance/outstanding-clearing.md`](../finance/outstanding-clearing.md) | Clearing an outstanding payment onto the bank — open questions | `KEEP` |
 | [`docs/finance/packages/F1-01.md`](../finance/packages/F1-01.md) | F1-01 · Chart of accounts model and groups (A1, A2, A3) | `KEEP` |
 | [`docs/finance/packages/F1-02.md`](../finance/packages/F1-02.md) | F1-02 · Saudi garage template + seed at sign-up (A4, A5) | `KEEP` |
 | [`docs/finance/packages/F1-03.md`](../finance/packages/F1-03.md) | F1-03 · Default accounts, journals, sequences (A6, A7, A8) | `KEEP` |
