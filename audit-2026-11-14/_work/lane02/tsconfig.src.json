@@ -1,0 +1,4 @@
+{ "extends": "../../../server/tsconfig.json",
+  "compilerOptions": { "baseUrl": "../../../server", "typeRoots": ["../../../server/node_modules/@types"] },
+  "include": ["../../../server/src", "../../../server/scripts", "../../../server/tests"],
+  "exclude": ["../../../server/tests/ledger-invariants.test.ts"] }

@@ -1,0 +1,48 @@
+tables total 316 | live 277 | *_ns_retired 39
+tenant tables (org_id column, plus organizations): 306 | live 267
+RLS enabled: 309 | forced: 309 | enabled-not-forced: none
+tenant tables without ENABLE+FORCE: none
+tenant tables with zero policies: none
+tenant tables with no permissive policy keyed on app_org(): impersonation_sessions[p_platform,p_subject_end,p_subject_read,r_external,r_self]
+tables with NO RLS: auth_challenges(org_id:no @0065_integrations_h5:176) message_deliveries(org_id:no @0065_integrations_h5:156) otp_challenges(org_id:no @0000_init:691) plans(org_id:no @0098_plan_catalogue:29) supplier_applications(org_id:no @0000_init:844) system_health(org_id:no @0000_init:878) webhook_events(org_id:no @0065_integrations_h5:145)
+RLS tables without org_id: login_throttle[p_platform,r_external,r_self] organizations[p_self] registration_form_definitions[p_platform,p_read,r_external,r_self] saas_plans[p_platform,p_read,r_external,r_self]
+tenant tables where org_id is NULLABLE: audit_log,garage_applications
+RLS tables lacking r_self: audit_log,idempotency_keys,organizations
+RLS tables lacking r_external: audit_log,idempotency_keys,organizations
+RLS tables with branch_id but no r_branch: audit_log[p_tenant_read,p_tenant_write] branches[p_tenant,r_external,r_self] device_tokens[p_tenant,r_external,r_self,r_user] discount_code_redemptions[p_tenant,r_external,r_self] discount_codes[p_tenant,r_external,r_self] impersonation_sessions[p_platform,p_subject_end,p_subject_read,r_external,r_self] notification_preferences[p_tenant,r_external,r_self,r_user] org_decisions[p_tenant,r_external,r_portal_delete,r_self] part_branch_stock[p_tenant,r_external,r_self] user_login_devices[p_tenant,r_external,r_self,r_user]
+RLS tenant tables with NO branch_id column: document_sequences,garage_applications,idempotency_keys,journal_sequences,subscription_requests,zatca_egs_units,zatca_submissions
+
+permissive policies without tenant context (2 tables):
+   registration_form_definitions → p_read(SELECT) USING (true)
+   saas_plans → p_read(SELECT) USING (true)
+
+policies still calling app_*() bare after the 0078/0086/0107 passes (4 tables, 6 policies):
+   device_tokens → r_user@0071_device_tokens_push:113, r_self@0071_device_tokens_push:122, r_external@0071_device_tokens_push:157
+   parts_network_members → r_external@0069_portal_scopes:329
+   purchase_orders → r_external@0069_portal_scopes:329
+   suppliers → r_external@0069_portal_scopes:329
+
+policy-name sets across RLS tables:
+   248 p_tenant,r_branch,r_external,r_self 
+    26 p_tenant,r_branch,r_external,r_own,r_self 
+    10 p_tenant,r_external,r_self 
+     3 p_tenant,r_branch,r_external,r_owner,r_self ← ai_messages,ai_pending_actions,ai_threads
+     3 p_tenant,r_external,r_self,r_user ← device_tokens,notification_preferences,user_login_devices
+     3 p_tenant,r_branch,r_external,r_external_delete,r_own,r_self ← job_cards,reception_queue_entries,waiting_room_displays
+     2 p_tenant_insert,p_tenant_read,r_branch,r_external,r_self ← ai_outputs,automation_runs
+     2 p_platform,p_read,r_external,r_self ← registration_form_definitions,saas_plans
+     1 p_tenant,r_appointment,r_branch,r_external,r_self ← appointment_reminders
+     1 p_tenant_read,p_tenant_write ← audit_log
+     1 p_tenant,r_branch,r_external,r_not_platform,r_self ← backup_drill_results
+     1 p_tenant ← idempotency_keys
+     1 p_platform,p_subject_end,p_subject_read,r_external,r_self ← impersonation_sessions
+     1 p_platform,r_external,r_self ← login_throttle
+     1 p_tenant,r_external,r_portal_delete,r_self ← org_decisions
+     1 p_tenant,r_branch,r_external,r_org_row_write_del,r_org_row_write_ins,r_org_row_write_upd,r_self ← org_settings
+     1 p_self ← organizations
+     1 p_tenant,r_branch,r_external,r_holder_only,r_self ← payment_tokens
+     1 p_tenant,r_branch,r_external,r_self,r_subject_draft ← performance_reviews
+     1 p_tenant,r_branch,r_external,r_published,r_self ← staff_schedules
+
+policies total 1263 | permissive 316 | restrictive 947
+tables whose RLS comes only from a DO loop: 8

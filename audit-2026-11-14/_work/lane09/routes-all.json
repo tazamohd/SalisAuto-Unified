@@ -1,0 +1,4447 @@
+[
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "GET",
+  "path": "/auth/2fa",
+  "line": 132,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/2fa/enrol",
+  "line": 134,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/2fa/confirm",
+  "line": 147,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/2fa/disable",
+  "line": 157,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/2fa/recovery-codes",
+  "line": 168,
+  "tested": false
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/2fa/verify",
+  "line": 178,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/biometric/enrol",
+  "line": 193,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/biometric/enrol/verify",
+  "line": 205,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/biometric/challenge",
+  "line": 220,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/biometric/punch-challenge",
+  "line": 231,
+  "tested": false
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/biometric/verify",
+  "line": 239,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "GET",
+  "path": "/auth/biometric/credentials",
+  "line": 253,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "DELETE",
+  "path": "/auth/biometric/credentials/:id",
+  "line": 255,
+  "tested": false
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/sso/start",
+  "line": 267,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "POST",
+  "path": "/auth/sso/callback",
+  "line": 277,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "GET",
+  "path": "/admin/sso",
+  "line": 287,
+  "tested": false
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "PUT",
+  "path": "/admin/sso",
+  "line": 293,
+  "tested": true
+ },
+ {
+  "file": "src/auth/factor-routes.ts",
+  "method": "DELETE",
+  "path": "/admin/sso",
+  "line": 310,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/login",
+  "line": 364,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/register",
+  "line": 380,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/refresh",
+  "line": 405,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/logout",
+  "line": 434,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/forgot-password",
+  "line": 450,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/reset-password",
+  "line": 467,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "GET",
+  "path": "/auth/invite/:token",
+  "line": 480,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/invite/:token/accept",
+  "line": 495,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/request-otp",
+  "line": 507,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/verify-otp",
+  "line": 530,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/public/customers/register",
+  "line": 563,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "GET",
+  "path": "/public/garages",
+  "line": 606,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/public/customers/verify-otp",
+  "line": 616,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/public/customers/resend-otp",
+  "line": 626,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "GET",
+  "path": "/auth/providers",
+  "line": 650,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/social/:provider",
+  "line": 671,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "GET",
+  "path": "/auth/me",
+  "line": 679,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "PATCH",
+  "path": "/auth/me",
+  "line": 699,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/change-password",
+  "line": 716,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/delete-account",
+  "line": 743,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/switch-role",
+  "line": 765,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "GET",
+  "path": "/auth/sessions",
+  "line": 781,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "DELETE",
+  "path": "/auth/sessions/:id",
+  "line": 786,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/auth/sessions/revoke-all",
+  "line": 800,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "GET",
+  "path": "/admin/staff",
+  "line": 811,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/admin/staff",
+  "line": 829,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "PATCH",
+  "path": "/admin/staff/:id/expiry",
+  "line": 882,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/admin/staff/:id/reset-password",
+  "line": 931,
+  "tested": true
+ },
+ {
+  "file": "src/auth/routes.ts",
+  "method": "POST",
+  "path": "/customers/:id/portal-access",
+  "line": 977,
+  "tested": true
+ },
+ {
+  "file": "src/routes/access-policy.ts",
+  "method": "GET",
+  "path": "/admin/access-policy",
+  "line": 85,
+  "tested": true
+ },
+ {
+  "file": "src/routes/access-policy.ts",
+  "method": "PATCH",
+  "path": "/admin/access-policy",
+  "line": 112,
+  "tested": true
+ },
+ {
+  "file": "src/routes/access-policy.ts",
+  "method": "GET",
+  "path": "/admin/user-access-grants",
+  "line": 183,
+  "tested": true
+ },
+ {
+  "file": "src/routes/access-policy.ts",
+  "method": "PUT",
+  "path": "/admin/user-access-grants",
+  "line": 217,
+  "tested": true
+ },
+ {
+  "file": "src/routes/access-policy.ts",
+  "method": "DELETE",
+  "path": "/admin/user-access-grants/:id",
+  "line": 286,
+  "tested": true
+ },
+ {
+  "file": "src/routes/accounting-payments.ts",
+  "method": "POST",
+  "path": "/accounting/payments",
+  "line": 266,
+  "tested": true
+ },
+ {
+  "file": "src/routes/accounting-payments.ts",
+  "method": "POST",
+  "path": "/accounting/payments/:id/cancel",
+  "line": 295,
+  "tested": true
+ },
+ {
+  "file": "src/routes/accounting-settings.ts",
+  "method": "GET",
+  "path": "/accounting/settings",
+  "line": 98,
+  "tested": true
+ },
+ {
+  "file": "src/routes/accounting-settings.ts",
+  "method": "PATCH",
+  "path": "/accounting/settings",
+  "line": 104,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai-reports.ts",
+  "method": "GET",
+  "path": "/ai/reports/usage-summary",
+  "line": 61,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/settings",
+  "line": 149,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "PUT",
+  "path": "/ai/settings",
+  "line": 155,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/templates",
+  "line": 167,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/templates",
+  "line": 175,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/outputs",
+  "line": 213,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/assistant/threads",
+  "line": 230,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/assistant/threads",
+  "line": 236,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/assistant/threads/:id",
+  "line": 244,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/assistant/threads/:id/messages",
+  "line": 251,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/assistant/actions/:id/confirm",
+  "line": 260,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/assistant/actions/:id/reject",
+  "line": 267,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/recommend/parts",
+  "line": 276,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/recommend/assignment",
+  "line": 284,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/recommend/schedule",
+  "line": 292,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/predict/maintenance",
+  "line": 303,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/predict/diagnostics",
+  "line": 311,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/predict/inventory",
+  "line": 319,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/explain",
+  "line": 334,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/damage-assessments",
+  "line": 344,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/damage-assessments",
+  "line": 351,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/damage-assessments/:id/discard",
+  "line": 359,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/automation/rules",
+  "line": 368,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/automation/rules",
+  "line": 381,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "PATCH",
+  "path": "/ai/automation/rules/:id",
+  "line": 420,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "DELETE",
+  "path": "/ai/automation/rules/:id",
+  "line": 445,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "POST",
+  "path": "/ai/automation/rules/:id/test",
+  "line": 460,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ai.ts",
+  "method": "GET",
+  "path": "/ai/automation/runs",
+  "line": 468,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-reminders.ts",
+  "method": "GET",
+  "path": "/appointment-reminders",
+  "line": 109,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-reminders.ts",
+  "method": "POST",
+  "path": "/appointments/:id/reminders",
+  "line": 210,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-reminders.ts",
+  "method": "POST",
+  "path": "/appointment-reminders/:id/send",
+  "line": 276,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-series.ts",
+  "method": "POST",
+  "path": "/appointment-series",
+  "line": 205,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-series.ts",
+  "method": "GET",
+  "path": "/appointment-series/:id/occurrences",
+  "line": 395,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-series.ts",
+  "method": "POST",
+  "path": "/appointment-series/:id/occurrences/skip",
+  "line": 446,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-series.ts",
+  "method": "POST",
+  "path": "/appointment-series/:id/occurrences/cancel",
+  "line": 508,
+  "tested": true
+ },
+ {
+  "file": "src/routes/appointment-series.ts",
+  "method": "POST",
+  "path": "/appointment-series/:id/end",
+  "line": 568,
+  "tested": true
+ },
+ {
+  "file": "src/routes/approval-links.ts",
+  "method": "POST",
+  "path": "/estimates/:id/issue-approval-link",
+  "line": 78,
+  "tested": true
+ },
+ {
+  "file": "src/routes/approval-links.ts",
+  "method": "POST",
+  "path": "/estimates/:id/revoke-approval-link",
+  "line": 167,
+  "tested": true
+ },
+ {
+  "file": "src/routes/approvals.ts",
+  "method": "GET",
+  "path": "/approvals",
+  "line": 366,
+  "tested": true
+ },
+ {
+  "file": "src/routes/audit-log.ts",
+  "method": "GET",
+  "path": "/audit-log",
+  "line": 147,
+  "tested": true
+ },
+ {
+  "file": "src/routes/backup-drills.ts",
+  "method": "GET",
+  "path": "/backup/drills",
+  "line": 77,
+  "tested": true
+ },
+ {
+  "file": "src/routes/backup-drills.ts",
+  "method": "POST",
+  "path": "/backup/drills",
+  "line": 102,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bank.ts",
+  "method": "POST",
+  "path": "/bank-statements/:id/match",
+  "line": 42,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bi-reports.ts",
+  "method": "GET",
+  "path": "/bi/reports/overview",
+  "line": 156,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bi-reports.ts",
+  "method": "GET",
+  "path": "/bi/reports/profit",
+  "line": 262,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bi-reports.ts",
+  "method": "GET",
+  "path": "/bi/reports/heatmap",
+  "line": 303,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bi-reports.ts",
+  "method": "GET",
+  "path": "/bi/reports/kpis",
+  "line": 389,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bi-reports.ts",
+  "method": "GET",
+  "path": "/crm/reports/customer-value",
+  "line": 470,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bi-reports.ts",
+  "method": "GET",
+  "path": "/bi/reports/revenue-by-service",
+  "line": 604,
+  "tested": true
+ },
+ {
+  "file": "src/routes/bi-reports.ts",
+  "method": "GET",
+  "path": "/crm/reports/first-visit-conversion",
+  "line": 768,
+  "tested": true
+ },
+ {
+  "file": "src/routes/brand-profile.ts",
+  "method": "GET",
+  "path": "/brand-profile",
+  "line": 86,
+  "tested": true
+ },
+ {
+  "file": "src/routes/brand-profile.ts",
+  "method": "PUT",
+  "path": "/brand-profile",
+  "line": 101,
+  "tested": true
+ },
+ {
+  "file": "src/routes/brand-profile.ts",
+  "method": "PUT",
+  "path": "/brand-profile/branches/:branchId",
+  "line": 168,
+  "tested": true
+ },
+ {
+  "file": "src/routes/branded-documents.ts",
+  "method": "POST",
+  "path": "/branded-documents/preview",
+  "line": 172,
+  "tested": true
+ },
+ {
+  "file": "src/routes/branded-documents.ts",
+  "method": "POST",
+  "path": "/branded-documents",
+  "line": 181,
+  "tested": true
+ },
+ {
+  "file": "src/routes/branded-documents.ts",
+  "method": "GET",
+  "path": "/branded-documents",
+  "line": 230,
+  "tested": true
+ },
+ {
+  "file": "src/routes/branded-documents.ts",
+  "method": "GET",
+  "path": "/branded-documents/:id/file",
+  "line": 269,
+  "tested": true
+ },
+ {
+  "file": "src/routes/branded-documents.ts",
+  "method": "POST",
+  "path": "/branded-documents/:id/send",
+  "line": 282,
+  "tested": true
+ },
+ {
+  "file": "src/routes/budgets.ts",
+  "method": "GET",
+  "path": "/budgets",
+  "line": 198,
+  "tested": true
+ },
+ {
+  "file": "src/routes/budgets.ts",
+  "method": "POST",
+  "path": "/budgets",
+  "line": 285,
+  "tested": true
+ },
+ {
+  "file": "src/routes/budgets.ts",
+  "method": "PATCH",
+  "path": "/budgets/:id",
+  "line": 334,
+  "tested": true
+ },
+ {
+  "file": "src/routes/budgets.ts",
+  "method": "POST",
+  "path": "/budgets/:id/transition",
+  "line": 382,
+  "tested": true
+ },
+ {
+  "file": "src/routes/call-center.ts",
+  "method": "GET",
+  "path": "/call-center/follow-ups",
+  "line": 38,
+  "tested": true
+ },
+ {
+  "file": "src/routes/canned-jobs.ts",
+  "method": "POST",
+  "path": "/canned-jobs",
+  "line": 49,
+  "tested": true
+ },
+ {
+  "file": "src/routes/canned-jobs.ts",
+  "method": "PATCH",
+  "path": "/canned-jobs/:id",
+  "line": 122,
+  "tested": true
+ },
+ {
+  "file": "src/routes/canned-jobs.ts",
+  "method": "GET",
+  "path": "/canned-jobs/:id/lines",
+  "line": 211,
+  "tested": true
+ },
+ {
+  "file": "src/routes/chat.ts",
+  "method": "GET",
+  "path": "/support/chat/threads",
+  "line": 162,
+  "tested": true
+ },
+ {
+  "file": "src/routes/chat.ts",
+  "method": "POST",
+  "path": "/support/chat/threads",
+  "line": 187,
+  "tested": true
+ },
+ {
+  "file": "src/routes/chat.ts",
+  "method": "GET",
+  "path": "/support/chat/threads/:id",
+  "line": 222,
+  "tested": true
+ },
+ {
+  "file": "src/routes/chat.ts",
+  "method": "POST",
+  "path": "/support/chat/threads/:id/messages",
+  "line": 229,
+  "tested": true
+ },
+ {
+  "file": "src/routes/chat.ts",
+  "method": "POST",
+  "path": "/support/chat/threads/:id/status",
+  "line": 252,
+  "tested": true
+ },
+ {
+  "file": "src/routes/chat.ts",
+  "method": "GET",
+  "path": "/portal/chat/threads",
+  "line": 278,
+  "tested": true
+ },
+ {
+  "file": "src/routes/chat.ts",
+  "method": "GET",
+  "path": "/portal/chat/threads/:id",
+  "line": 287,
+  "tested": true
+ },
+ {
+  "file": "src/routes/collections.ts",
+  "method": "GET",
+  "path": "${base}/export",
+  "line": 272,
+  "tested": false
+ },
+ {
+  "file": "src/routes/collections.ts",
+  "method": "GET",
+  "path": "${base}/:id",
+  "line": 389,
+  "tested": false
+ },
+ {
+  "file": "src/routes/collections.ts",
+  "method": "PATCH",
+  "path": "${base}/:id",
+  "line": 463,
+  "tested": false
+ },
+ {
+  "file": "src/routes/collections.ts",
+  "method": "POST",
+  "path": "${base}/bulk-update",
+  "line": 495,
+  "tested": false
+ },
+ {
+  "file": "src/routes/collections.ts",
+  "method": "DELETE",
+  "path": "${base}/:id",
+  "line": 540,
+  "tested": false
+ },
+ {
+  "file": "src/routes/collections.ts",
+  "method": "POST",
+  "path": "${base}/bulk-delete",
+  "line": 570,
+  "tested": false
+ },
+ {
+  "file": "src/routes/commissions.ts",
+  "method": "GET",
+  "path": "/commissions/rules",
+  "line": 71,
+  "tested": false
+ },
+ {
+  "file": "src/routes/commissions.ts",
+  "method": "POST",
+  "path": "/commissions/rules",
+  "line": 84,
+  "tested": false
+ },
+ {
+  "file": "src/routes/commissions.ts",
+  "method": "PATCH",
+  "path": "/commissions/rules/:id",
+  "line": 134,
+  "tested": false
+ },
+ {
+  "file": "src/routes/commissions.ts",
+  "method": "GET",
+  "path": "/commissions/statement",
+  "line": 193,
+  "tested": false
+ },
+ {
+  "file": "src/routes/compliance-reports.ts",
+  "method": "GET",
+  "path": "/compliance/summary",
+  "line": 172,
+  "tested": true
+ },
+ {
+  "file": "src/routes/compliance-reports.ts",
+  "method": "GET",
+  "path": "/quality/summary",
+  "line": 279,
+  "tested": true
+ },
+ {
+  "file": "src/routes/compliance-reports.ts",
+  "method": "GET",
+  "path": "/quality/calibration/status",
+  "line": 318,
+  "tested": true
+ },
+ {
+  "file": "src/routes/compliance-reports.ts",
+  "method": "GET",
+  "path": "/safety/summary",
+  "line": 328,
+  "tested": true
+ },
+ {
+  "file": "src/routes/compliance-reports.ts",
+  "method": "GET",
+  "path": "/contracts/summary",
+  "line": 382,
+  "tested": true
+ },
+ {
+  "file": "src/routes/crm-reports.ts",
+  "method": "GET",
+  "path": "/crm/reports/feedback-summary",
+  "line": 53,
+  "tested": true
+ },
+ {
+  "file": "src/routes/crm.ts",
+  "method": "POST",
+  "path": "/crm/leads/:id/convert",
+  "line": 82,
+  "tested": true
+ },
+ {
+  "file": "src/routes/crm.ts",
+  "method": "POST",
+  "path": "/crm/campaigns/:id/send",
+  "line": 172,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "GET",
+  "path": "/customer-app/wallet",
+  "line": 160,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "POST",
+  "path": "/customer-app/wallet/tokens",
+  "line": 180,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "DELETE",
+  "path": "/customer-app/wallet/tokens/:id",
+  "line": 275,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "GET",
+  "path": "/customer-app/notifications",
+  "line": 324,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "POST",
+  "path": "/customer-app/notifications/:id/read",
+  "line": 351,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "POST",
+  "path": "/customer-app/notifications/read-all",
+  "line": 384,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "POST",
+  "path": "/customer-app/notifications",
+  "line": 409,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "GET",
+  "path": "/customer-app/marketplace",
+  "line": 454,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "PATCH",
+  "path": "/customer-app/catalogue/${segment}/:id",
+  "line": 539,
+  "tested": false
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "GET",
+  "path": "/customer-app/insurance",
+  "line": 580,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-app.ts",
+  "method": "POST",
+  "path": "/customer-app/insurance/incidents",
+  "line": 716,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-notification-preferences.ts",
+  "method": "GET",
+  "path": "/customer-app/notification-preferences",
+  "line": 128,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-notification-preferences.ts",
+  "method": "PUT",
+  "path": "/customer-app/notification-preferences/:channel/:event",
+  "line": 225,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-notification-preferences.ts",
+  "method": "POST",
+  "path": "/customer-app/notification-preferences/marketing-consent",
+  "line": 323,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "GET",
+  "path": "/crm/customer-segments",
+  "line": 112,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "POST",
+  "path": "/crm/customer-segments/preview",
+  "line": 125,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "GET",
+  "path": "/crm/customer-segments/:id",
+  "line": 139,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "POST",
+  "path": "/crm/customer-segments",
+  "line": 156,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "PUT",
+  "path": "/crm/customer-segments/:id",
+  "line": 195,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "DELETE",
+  "path": "/crm/customer-segments/:id",
+  "line": 232,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "GET",
+  "path": "/crm/customer-segments/:id/members",
+  "line": 252,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "POST",
+  "path": "/crm/customer-segments/:id/refresh",
+  "line": 269,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-segments.ts",
+  "method": "GET",
+  "path": "/crm/customer-segments/:id/audience",
+  "line": 294,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-work.ts",
+  "method": "GET",
+  "path": "/customer-app/work",
+  "line": 91,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-work.ts",
+  "method": "POST",
+  "path": "/customer-app/work/:id/approval-link",
+  "line": 194,
+  "tested": true
+ },
+ {
+  "file": "src/routes/customer-work.ts",
+  "method": "POST",
+  "path": "/customer-app/invoices/:id/pay-online",
+  "line": 247,
+  "tested": true
+ },
+ {
+  "file": "src/routes/daily-close.ts",
+  "method": "GET",
+  "path": "/daily-close",
+  "line": 209,
+  "tested": true
+ },
+ {
+  "file": "src/routes/daily-close.ts",
+  "method": "POST",
+  "path": "/daily-close",
+  "line": 226,
+  "tested": true
+ },
+ {
+  "file": "src/routes/dashboard-widgets.ts",
+  "method": "PUT",
+  "path": "/dashboard-widgets/:widgetKey",
+  "line": 37,
+  "tested": true
+ },
+ {
+  "file": "src/routes/data-import.ts",
+  "method": "POST",
+  "path": "/data-import/:entity",
+  "line": 168,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "POST",
+  "path": "/invoices/:id/debit-notes",
+  "line": 229,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "GET",
+  "path": "/debit-notes/:id",
+  "line": 315,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "GET",
+  "path": "/invoices/:id/debit-notes",
+  "line": 325,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "POST",
+  "path": "/debit-notes/:id/issue",
+  "line": 351,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "POST",
+  "path": "/debit-notes/:id/cancel",
+  "line": 480,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "POST",
+  "path": "/debit-notes/:id/payments",
+  "line": 508,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "POST",
+  "path": "/debit-notes/:id/credit-notes",
+  "line": 698,
+  "tested": true
+ },
+ {
+  "file": "src/routes/debit-notes.ts",
+  "method": "GET",
+  "path": "/debit-notes/:id/credit-notes",
+  "line": 792,
+  "tested": true
+ },
+ {
+  "file": "src/routes/declined-jobs-report.ts",
+  "method": "GET",
+  "path": "/reports/declined-jobs",
+  "line": 45,
+  "tested": true
+ },
+ {
+  "file": "src/routes/delivery.ts",
+  "method": "POST",
+  "path": "/job-cards/:id/delivery-signoff",
+  "line": 47,
+  "tested": true
+ },
+ {
+  "file": "src/routes/delivery.ts",
+  "method": "GET",
+  "path": "/delivery-signoffs/:id/signature",
+  "line": 129,
+  "tested": true
+ },
+ {
+  "file": "src/routes/diagnostics-hub.ts",
+  "method": "GET",
+  "path": "/diagnostics/hub-summary",
+  "line": 44,
+  "tested": true
+ },
+ {
+  "file": "src/routes/diagnostics.ts",
+  "method": "GET",
+  "path": "/diagnostics/integrations",
+  "line": 20,
+  "tested": true
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "GET",
+  "path": "/vehicle-documents",
+  "line": 67,
+  "tested": false
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "POST",
+  "path": "/vehicle-documents",
+  "line": 123,
+  "tested": false
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "PATCH",
+  "path": "/vehicle-documents/:id",
+  "line": 192,
+  "tested": false
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "DELETE",
+  "path": "/vehicle-documents/:id",
+  "line": 230,
+  "tested": false
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "GET",
+  "path": "/document-expiries",
+  "line": 255,
+  "tested": true
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "GET",
+  "path": "/document-expiry/settings",
+  "line": 330,
+  "tested": false
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "PUT",
+  "path": "/document-expiry/settings",
+  "line": 344,
+  "tested": true
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "POST",
+  "path": "/document-expiry/sweep",
+  "line": 379,
+  "tested": false
+ },
+ {
+  "file": "src/routes/document-expiry.ts",
+  "method": "POST",
+  "path": "/document-expiries/:id/acknowledge",
+  "line": 393,
+  "tested": false
+ },
+ {
+  "file": "src/routes/document-templates.ts",
+  "method": "POST",
+  "path": "/document-templates/preview",
+  "line": 35,
+  "tested": true
+ },
+ {
+  "file": "src/routes/document-verification.ts",
+  "method": "GET",
+  "path": "/vehicle-driver-documents",
+  "line": 221,
+  "tested": true
+ },
+ {
+  "file": "src/routes/document-verification.ts",
+  "method": "POST",
+  "path": "/vehicle-driver-documents",
+  "line": 292,
+  "tested": true
+ },
+ {
+  "file": "src/routes/document-verification.ts",
+  "method": "POST",
+  "path": "/vehicle-driver-documents/:id/verify",
+  "line": 473,
+  "tested": true
+ },
+ {
+  "file": "src/routes/document-verification.ts",
+  "method": "POST",
+  "path": "/vehicle-driver-documents/:id/verify-official",
+  "line": 482,
+  "tested": true
+ },
+ {
+  "file": "src/routes/documents.ts",
+  "method": "POST",
+  "path": "/documents/upload",
+  "line": 58,
+  "tested": true
+ },
+ {
+  "file": "src/routes/documents.ts",
+  "method": "GET",
+  "path": "/documents/:id/file",
+  "line": 138,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "GET",
+  "path": "/erasure-requests",
+  "line": 320,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "POST",
+  "path": "/erasure-requests",
+  "line": 346,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "GET",
+  "path": "/erasure-requests/:id",
+  "line": 390,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "POST",
+  "path": "/erasure-requests/:id/identify",
+  "line": 417,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "POST",
+  "path": "/erasure-requests/:id/verify-identity",
+  "line": 473,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "POST",
+  "path": "/erasure-requests/:id/verify-identity-official",
+  "line": 508,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "POST",
+  "path": "/erasure-requests/:id/execute",
+  "line": 559,
+  "tested": true
+ },
+ {
+  "file": "src/routes/erasure-requests.ts",
+  "method": "POST",
+  "path": "/erasure-requests/:id/refuse",
+  "line": 614,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimate-otp.ts",
+  "method": "POST",
+  "path": "/estimates/:id/request-approval-otp",
+  "line": 155,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimate-otp.ts",
+  "method": "POST",
+  "path": "/estimates/:id/verify-approval-otp",
+  "line": 212,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimate-videos.ts",
+  "method": "POST",
+  "path": "/estimates/:id/videos",
+  "line": 69,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimate-videos.ts",
+  "method": "GET",
+  "path": "/estimate-videos/:id/file",
+  "line": 131,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimate-videos.ts",
+  "method": "GET",
+  "path": "/video-estimates",
+  "line": 143,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimates.ts",
+  "method": "POST",
+  "path": "/estimates",
+  "line": 44,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimates.ts",
+  "method": "PATCH",
+  "path": "/estimates/:id",
+  "line": 144,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimates.ts",
+  "method": "GET",
+  "path": "/estimates/:id/lines",
+  "line": 229,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimates.ts",
+  "method": "POST",
+  "path": "/estimates/:id/approve",
+  "line": 244,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimates.ts",
+  "method": "POST",
+  "path": "/estimates/:id/reject",
+  "line": 302,
+  "tested": true
+ },
+ {
+  "file": "src/routes/estimates.ts",
+  "method": "POST",
+  "path": "/estimates/:id/lines/:lineId/decline",
+  "line": 373,
+  "tested": true
+ },
+ {
+  "file": "src/routes/expected-duration.ts",
+  "method": "GET",
+  "path": "/jobs/:id/expected-duration",
+  "line": 202,
+  "tested": true
+ },
+ {
+  "file": "src/routes/expected-duration.ts",
+  "method": "PUT",
+  "path": "/jobs/:id/comeback",
+  "line": 238,
+  "tested": true
+ },
+ {
+  "file": "src/routes/expenses.ts",
+  "method": "POST",
+  "path": "/accounting/expenses/:id/approve",
+  "line": 71,
+  "tested": true
+ },
+ {
+  "file": "src/routes/expenses.ts",
+  "method": "POST",
+  "path": "/accounting/expenses/:id/pay",
+  "line": 115,
+  "tested": true
+ },
+ {
+  "file": "src/routes/feature-flags.ts",
+  "method": "GET",
+  "path": "/feature-flags",
+  "line": 112,
+  "tested": true
+ },
+ {
+  "file": "src/routes/feature-flags.ts",
+  "method": "GET",
+  "path": "/admin/feature-flags",
+  "line": 122,
+  "tested": true
+ },
+ {
+  "file": "src/routes/feature-flags.ts",
+  "method": "PUT",
+  "path": "/admin/feature-flags/:key",
+  "line": 141,
+  "tested": true
+ },
+ {
+  "file": "src/routes/feature-flags.ts",
+  "method": "DELETE",
+  "path": "/admin/feature-flags/:key",
+  "line": 212,
+  "tested": true
+ },
+ {
+  "file": "src/routes/finance-reports.ts",
+  "method": "GET",
+  "path": "/invoices/summary",
+  "line": 218,
+  "tested": true
+ },
+ {
+  "file": "src/routes/finance-reports.ts",
+  "method": "GET",
+  "path": "/accounting/tax/return",
+  "line": 326,
+  "tested": true
+ },
+ {
+  "file": "src/routes/finance-reports.ts",
+  "method": "GET",
+  "path": "/accounting/reports/trial-balance",
+  "line": 472,
+  "tested": true
+ },
+ {
+  "file": "src/routes/finance-reports.ts",
+  "method": "GET",
+  "path": "/accounting/reports/net-income-by-year",
+  "line": 627,
+  "tested": true
+ },
+ {
+  "file": "src/routes/finance-statements.ts",
+  "method": "GET",
+  "path": "/accounting/reports/statements",
+  "line": 313,
+  "tested": true
+ },
+ {
+  "file": "src/routes/finance-statements.ts",
+  "method": "GET",
+  "path": "/accounting/reports/cash-flow",
+  "line": 396,
+  "tested": true
+ },
+ {
+  "file": "src/routes/finance-statements.ts",
+  "method": "GET",
+  "path": "/accounting/reports/account-activity",
+  "line": 518,
+  "tested": true
+ },
+ {
+  "file": "src/routes/fleets.ts",
+  "method": "POST",
+  "path": "/fleets/:id/renew",
+  "line": 104,
+  "tested": true
+ },
+ {
+  "file": "src/routes/fleets.ts",
+  "method": "POST",
+  "path": "/fleets/:id/versions",
+  "line": 181,
+  "tested": true
+ },
+ {
+  "file": "src/routes/fleets.ts",
+  "method": "GET",
+  "path": "/fleets/:id/versions",
+  "line": 322,
+  "tested": true
+ },
+ {
+  "file": "src/routes/fleets.ts",
+  "method": "POST",
+  "path": "/fleets/:id/versions/:versionId/decide",
+  "line": 354,
+  "tested": false
+ },
+ {
+  "file": "src/routes/fleets.ts",
+  "method": "GET",
+  "path": "/fleets/:id/metrics",
+  "line": 462,
+  "tested": true
+ },
+ {
+  "file": "src/routes/franchise.ts",
+  "method": "GET",
+  "path": "/franchise/royalty-summary",
+  "line": 82,
+  "tested": true
+ },
+ {
+  "file": "src/routes/fuel-logs.ts",
+  "method": "POST",
+  "path": "/fuel-logs/import",
+  "line": 317,
+  "tested": true
+ },
+ {
+  "file": "src/routes/fuel-logs.ts",
+  "method": "POST",
+  "path": "/fuel-logs",
+  "line": 415,
+  "tested": true
+ },
+ {
+  "file": "src/routes/fuel-logs.ts",
+  "method": "GET",
+  "path": "/fuel-logs/reconciliation",
+  "line": 495,
+  "tested": true
+ },
+ {
+  "file": "src/routes/gate-pass.ts",
+  "method": "POST",
+  "path": "/job-cards/:id/gate-pass",
+  "line": 90,
+  "tested": true
+ },
+ {
+  "file": "src/routes/gate-pass.ts",
+  "method": "POST",
+  "path": "/gate-passes/scan",
+  "line": 200,
+  "tested": true
+ },
+ {
+  "file": "src/routes/gate-pass.ts",
+  "method": "GET",
+  "path": "/portal/customer/job-cards/:id/gate-pass",
+  "line": 269,
+  "tested": true
+ },
+ {
+  "file": "src/routes/health.ts",
+  "method": "GET",
+  "path": "/health",
+  "line": 13,
+  "tested": true
+ },
+ {
+  "file": "src/routes/health.ts",
+  "method": "GET",
+  "path": "/ready",
+  "line": 15,
+  "tested": true
+ },
+ {
+  "file": "src/routes/history.ts",
+  "method": "GET",
+  "path": "/${def.path}/:id/history",
+  "line": 163,
+  "tested": false
+ },
+ {
+  "file": "src/routes/hr-reports.ts",
+  "method": "GET",
+  "path": "/hr/reports/timesheet-summary",
+  "line": 62,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "POST",
+  "path": "/job-cards/:id/inspection-findings",
+  "line": 73,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "POST",
+  "path": "/inspection-findings/:id/media",
+  "line": 131,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "GET",
+  "path": "/inspection-media/:id/file",
+  "line": 196,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "GET",
+  "path": "/inspection-media/:id/url",
+  "line": 214,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "POST",
+  "path": "/inspection-findings/:id/request-check",
+  "line": 236,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "POST",
+  "path": "/inspection-findings/:id/supervisor-decision",
+  "line": 276,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "POST",
+  "path": "/inspection-findings/:id/advisor-release",
+  "line": 308,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "GET",
+  "path": "/inspection-findings/summary",
+  "line": 352,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inspection.ts",
+  "method": "GET",
+  "path": "/jobs/:id/health-check-report",
+  "line": 393,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-claims.ts",
+  "method": "POST",
+  "path": "/insurance-claims",
+  "line": 76,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-claims.ts",
+  "method": "POST",
+  "path": "/insurance-claims/:id/approve",
+  "line": 176,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-claims.ts",
+  "method": "POST",
+  "path": "/insurance-claims/:id/reject",
+  "line": 263,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-claims.ts",
+  "method": "POST",
+  "path": "/insurance-claims/:id/pay",
+  "line": 299,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-incidents",
+  "line": 74,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-incidents/:id/parties",
+  "line": 133,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-incidents/:id/claims",
+  "line": 196,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-incidents/:id/events",
+  "line": 277,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-claims/:id/events",
+  "line": 310,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "GET",
+  "path": "/insurance-claims/:id/case",
+  "line": 344,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-claims/:id/authorize",
+  "line": 505,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-claims/:id/supplements",
+  "line": 612,
+  "tested": true
+ },
+ {
+  "file": "src/routes/insurance-incidents.ts",
+  "method": "POST",
+  "path": "/insurance-supplements/:id/respond",
+  "line": 706,
+  "tested": false
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "GET",
+  "path": "/integration-center",
+  "line": 161,
+  "tested": true
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "GET",
+  "path": "/integration-center/:key",
+  "line": 169,
+  "tested": true
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "GET",
+  "path": "/integration-center/:key/events",
+  "line": 178,
+  "tested": true
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "PUT",
+  "path": "/integration-center/:key/credentials",
+  "line": 190,
+  "tested": true
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "DELETE",
+  "path": "/integration-center/:key/credentials",
+  "line": 204,
+  "tested": false
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "POST",
+  "path": "/integration-center/:key/health-check",
+  "line": 211,
+  "tested": true
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "PUT",
+  "path": "/integration-center/:key/sync",
+  "line": 218,
+  "tested": true
+ },
+ {
+  "file": "src/routes/integration-center.ts",
+  "method": "POST",
+  "path": "/integration-center/:key/sync",
+  "line": 234,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inventory.ts",
+  "method": "POST",
+  "path": "/inventory/:id/movement",
+  "line": 90,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inventory.ts",
+  "method": "POST",
+  "path": "/inventory/:id/reservation",
+  "line": 157,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inventory.ts",
+  "method": "DELETE",
+  "path": "/inventory/:id/reservation",
+  "line": 180,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inventory.ts",
+  "method": "GET",
+  "path": "/inventory/branch-stock",
+  "line": 206,
+  "tested": true
+ },
+ {
+  "file": "src/routes/inventory.ts",
+  "method": "GET",
+  "path": "/inventory/:id/movements",
+  "line": 251,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/invoices",
+  "line": 247,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "PATCH",
+  "path": "/invoices/:id",
+  "line": 367,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/estimates/:id/invoice",
+  "line": 481,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/invoices/:id/issue",
+  "line": 678,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "GET",
+  "path": "/invoices/:id/lines",
+  "line": 927,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/invoices/:id/payments",
+  "line": 943,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "GET",
+  "path": "/invoices/:id/payments",
+  "line": 1004,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/receipts",
+  "line": 1046,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/invoices/:id/credit-notes",
+  "line": 1111,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/credit-notes/:id/issue",
+  "line": 1270,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/credit-notes/:id/cancel",
+  "line": 1474,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "POST",
+  "path": "/credit-notes/:id/refund",
+  "line": 1515,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "GET",
+  "path": "/credit-notes/:id",
+  "line": 1544,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "GET",
+  "path": "/invoices/:id/credit-notes",
+  "line": 1562,
+  "tested": true
+ },
+ {
+  "file": "src/routes/invoices.ts",
+  "method": "GET",
+  "path": "/credit-notes",
+  "line": 1648,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-assignment.ts",
+  "method": "GET",
+  "path": "/jobs/:id/assignment",
+  "line": 207,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-assignment.ts",
+  "method": "POST",
+  "path": "/jobs/:id/assignment/respond",
+  "line": 222,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-assignment.ts",
+  "method": "POST",
+  "path": "/jobs/:id/assignment/answer",
+  "line": 307,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "GET",
+  "path": "/job-timer/current",
+  "line": 304,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "GET",
+  "path": "/job-timer/reasons",
+  "line": 328,
+  "tested": false
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "GET",
+  "path": "/job-timer/settings",
+  "line": 348,
+  "tested": false
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "PUT",
+  "path": "/job-timer/settings",
+  "line": 354,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "POST",
+  "path": "/job-timer/start",
+  "line": 398,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "POST",
+  "path": "/job-timer/pause",
+  "line": 481,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "POST",
+  "path": "/job-timer/resume",
+  "line": 549,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "POST",
+  "path": "/job-timer/stop",
+  "line": 589,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "GET",
+  "path": "/job-timer/pauses/pending",
+  "line": 629,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "POST",
+  "path": "/job-timer/pauses/:id/approve",
+  "line": 657,
+  "tested": false
+ },
+ {
+  "file": "src/routes/job-timer.ts",
+  "method": "POST",
+  "path": "/job-timer/pauses/:id/reject",
+  "line": 697,
+  "tested": false
+ },
+ {
+  "file": "src/routes/job-work-lines.ts",
+  "method": "GET",
+  "path": "/jobs/:id/work-lines",
+  "line": 90,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-work-lines.ts",
+  "method": "POST",
+  "path": "/jobs/:id/work-lines/:lineId/done",
+  "line": 167,
+  "tested": true
+ },
+ {
+  "file": "src/routes/job-work-lines.ts",
+  "method": "POST",
+  "path": "/jobs/:id/work-lines/:lineId/undone",
+  "line": 168,
+  "tested": true
+ },
+ {
+  "file": "src/routes/journal-items.ts",
+  "method": "GET",
+  "path": "/accounting/journal-items/:kind/:id",
+  "line": 125,
+  "tested": true
+ },
+ {
+  "file": "src/routes/leave.ts",
+  "method": "POST",
+  "path": "/leave-requests/:id/approve",
+  "line": 37,
+  "tested": true
+ },
+ {
+  "file": "src/routes/leave.ts",
+  "method": "POST",
+  "path": "/leave-requests/:id/reject",
+  "line": 79,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ledger-reports.ts",
+  "method": "GET",
+  "path": "/accounting/reports/trial-balance-by-period",
+  "line": 70,
+  "tested": true
+ },
+ {
+  "file": "src/routes/ledger-reports.ts",
+  "method": "GET",
+  "path": "/accounting/reports/general-ledger",
+  "line": 204,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "GET",
+  "path": "/crm/loyalty/settings",
+  "line": 292,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "PUT",
+  "path": "/crm/loyalty/settings",
+  "line": 306,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "GET",
+  "path": "/crm/loyalty/summary",
+  "line": 370,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "GET",
+  "path": "/crm/loyalty/members",
+  "line": 404,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "GET",
+  "path": "/crm/loyalty/customers/:customerId",
+  "line": 469,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "POST",
+  "path": "/crm/loyalty/customers/:customerId/entries",
+  "line": 516,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "POST",
+  "path": "/crm/loyalty/entries/:entryId/reverse",
+  "line": 597,
+  "tested": true
+ },
+ {
+  "file": "src/routes/loyalty.ts",
+  "method": "GET",
+  "path": "/portal/loyalty",
+  "line": 633,
+  "tested": true
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "GET",
+  "path": "/maintenance-templates",
+  "line": 145,
+  "tested": true
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "POST",
+  "path": "/maintenance-templates",
+  "line": 159,
+  "tested": true
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "PATCH",
+  "path": "/maintenance-templates/:id",
+  "line": 195,
+  "tested": false
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "PUT",
+  "path": "/vehicles/:id/vehicle-type",
+  "line": 235,
+  "tested": false
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "GET",
+  "path": "/vehicles/:id/maintenance",
+  "line": 264,
+  "tested": true
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "POST",
+  "path": "/vehicles/:id/maintenance",
+  "line": 305,
+  "tested": true
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "POST",
+  "path": "/maintenance-schedules/:id/serviced",
+  "line": 411,
+  "tested": false
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "POST",
+  "path": "/maintenance-schedules/:id/snooze",
+  "line": 429,
+  "tested": false
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "POST",
+  "path": "/maintenance-schedules/:id/unsnooze",
+  "line": 445,
+  "tested": false
+ },
+ {
+  "file": "src/routes/maintenance-schedules.ts",
+  "method": "POST",
+  "path": "/maintenance-schedules/remind",
+  "line": 450,
+  "tested": true
+ },
+ {
+  "file": "src/routes/marketing-automation.ts",
+  "method": "GET",
+  "path": "/crm/automation/rules",
+  "line": 161,
+  "tested": true
+ },
+ {
+  "file": "src/routes/marketing-automation.ts",
+  "method": "POST",
+  "path": "/crm/automation/rules",
+  "line": 198,
+  "tested": true
+ },
+ {
+  "file": "src/routes/marketing-automation.ts",
+  "method": "PATCH",
+  "path": "/crm/automation/rules/:id",
+  "line": 233,
+  "tested": true
+ },
+ {
+  "file": "src/routes/marketing-automation.ts",
+  "method": "GET",
+  "path": "/crm/automation/runs",
+  "line": 269,
+  "tested": true
+ },
+ {
+  "file": "src/routes/marketing-automation.ts",
+  "method": "POST",
+  "path": "/crm/automation/rules/:id/run",
+  "line": 284,
+  "tested": true
+ },
+ {
+  "file": "src/routes/messaging.ts",
+  "method": "POST",
+  "path": "/webhooks/messaging/unifonic",
+  "line": 43,
+  "tested": true
+ },
+ {
+  "file": "src/routes/messaging.ts",
+  "method": "GET",
+  "path": "/crm/campaigns/:id/deliveries",
+  "line": 81,
+  "tested": true
+ },
+ {
+  "file": "src/routes/messaging.ts",
+  "method": "POST",
+  "path": "/receipts/:id/email",
+  "line": 108,
+  "tested": true
+ },
+ {
+  "file": "src/routes/obd.ts",
+  "method": "POST",
+  "path": "/diagnostics/devices/:id/rescan",
+  "line": 97,
+  "tested": true
+ },
+ {
+  "file": "src/routes/obd.ts",
+  "method": "POST",
+  "path": "/diagnostics/devices/:id/clear-codes",
+  "line": 125,
+  "tested": true
+ },
+ {
+  "file": "src/routes/obd.ts",
+  "method": "GET",
+  "path": "/diagnostics/devices/:id/readings",
+  "line": 174,
+  "tested": true
+ },
+ {
+  "file": "src/routes/obd.ts",
+  "method": "GET",
+  "path": "/diagnostics/integrations",
+  "line": 193,
+  "tested": true
+ },
+ {
+  "file": "src/routes/observability.ts",
+  "method": "GET",
+  "path": "/diagnostics/observability",
+  "line": 25,
+  "tested": true
+ },
+ {
+  "file": "src/routes/oem-subscriptions.ts",
+  "method": "GET",
+  "path": "/integrations/oem-subscriptions/summary",
+  "line": 64,
+  "tested": true
+ },
+ {
+  "file": "src/routes/oem-subscriptions.ts",
+  "method": "POST",
+  "path": "/integrations/oem-subscriptions",
+  "line": 122,
+  "tested": true
+ },
+ {
+  "file": "src/routes/oem-subscriptions.ts",
+  "method": "PATCH",
+  "path": "/integrations/oem-subscriptions/:id",
+  "line": 164,
+  "tested": true
+ },
+ {
+  "file": "src/routes/opening-balances.ts",
+  "method": "GET",
+  "path": "/accounting/opening-balances",
+  "line": 166,
+  "tested": false
+ },
+ {
+  "file": "src/routes/opening-balances.ts",
+  "method": "POST",
+  "path": "/accounting/opening-balances",
+  "line": 172,
+  "tested": false
+ },
+ {
+  "file": "src/routes/org-admin.ts",
+  "method": "PATCH",
+  "path": "/organization",
+  "line": 32,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-decisions.ts",
+  "method": "GET",
+  "path": "/org-decisions",
+  "line": 89,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-decisions.ts",
+  "method": "PUT",
+  "path": "/org-decisions/:key",
+  "line": 103,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-decisions.ts",
+  "method": "DELETE",
+  "path": "/org-decisions/:key",
+  "line": 162,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-settings.ts",
+  "method": "GET",
+  "path": "/org-settings/effective",
+  "line": 259,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-settings.ts",
+  "method": "GET",
+  "path": "/org-settings",
+  "line": 297,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-settings.ts",
+  "method": "PATCH",
+  "path": "/org-settings/org",
+  "line": 317,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-settings.ts",
+  "method": "PATCH",
+  "path": "/org-settings/branches/:branchId",
+  "line": 332,
+  "tested": true
+ },
+ {
+  "file": "src/routes/org-settings.ts",
+  "method": "DELETE",
+  "path": "/org-settings/branches/:branchId",
+  "line": 352,
+  "tested": true
+ },
+ {
+  "file": "src/routes/organization.ts",
+  "method": "GET",
+  "path": "/organization",
+  "line": 74,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-requests.ts",
+  "method": "POST",
+  "path": "/portal/technician/part-requests",
+  "line": 170,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-requests.ts",
+  "method": "GET",
+  "path": "/part-requests",
+  "line": 243,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-requests.ts",
+  "method": "POST",
+  "path": "/part-requests/:id/approve",
+  "line": 276,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-requests.ts",
+  "method": "POST",
+  "path": "/part-requests/:id/decline",
+  "line": 305,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-requests.ts",
+  "method": "POST",
+  "path": "/part-requests/:id/issue",
+  "line": 334,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-warranties.ts",
+  "method": "POST",
+  "path": "/job-cards/:id/part-warranties",
+  "line": 145,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-warranties.ts",
+  "method": "POST",
+  "path": "/part-warranties/:id/photos",
+  "line": 232,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-warranties.ts",
+  "method": "POST",
+  "path": "/part-warranties/:id/close",
+  "line": 289,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-warranties.ts",
+  "method": "POST",
+  "path": "/part-warranties/:id/claims",
+  "line": 331,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-warranties.ts",
+  "method": "POST",
+  "path": "/part-warranty-claims/:id/transition",
+  "line": 385,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-warranties.ts",
+  "method": "GET",
+  "path": "/part-warranty-settings",
+  "line": 442,
+  "tested": true
+ },
+ {
+  "file": "src/routes/part-warranties.ts",
+  "method": "PUT",
+  "path": "/part-warranty-settings",
+  "line": 450,
+  "tested": true
+ },
+ {
+  "file": "src/routes/parts-network.ts",
+  "method": "POST",
+  "path": "/parts-network/quotations/:id/accept",
+  "line": 80,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "POST",
+  "path": "/accounting/supplier-bills",
+  "line": 271,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "PATCH",
+  "path": "/accounting/supplier-bills/:id",
+  "line": 313,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "POST",
+  "path": "/accounting/supplier-bills/:id/post",
+  "line": 354,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "POST",
+  "path": "/accounting/supplier-bills/:id/payments",
+  "line": 507,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "GET",
+  "path": "/accounting/supplier-bills/:id/payments",
+  "line": 659,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "GET",
+  "path": "/accounting/supplier-bills/:id/lines",
+  "line": 698,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "POST",
+  "path": "/accounting/supplier-bills/:id/void",
+  "line": 777,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payables.ts",
+  "method": "GET",
+  "path": "/accounting/payables/summary",
+  "line": 894,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payments.ts",
+  "method": "GET",
+  "path": "/payments/gateway",
+  "line": 321,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payments.ts",
+  "method": "POST",
+  "path": "/invoices/:id/checkout",
+  "line": 326,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payments.ts",
+  "method": "POST",
+  "path": "/gateway-payments/:id/confirm",
+  "line": 426,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payments.ts",
+  "method": "GET",
+  "path": "/invoices/:id/gateway-payments",
+  "line": 451,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payments.ts",
+  "method": "POST",
+  "path": "/credit-notes/:id/card-refund",
+  "line": 490,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payments.ts",
+  "method": "GET",
+  "path": "/gateway-payments/:id/refunds",
+  "line": 704,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payments.ts",
+  "method": "POST",
+  "path": "/webhooks/payments/moyasar",
+  "line": 759,
+  "tested": true
+ },
+ {
+  "file": "src/routes/payroll.ts",
+  "method": "POST",
+  "path": "/payroll/runs/:id/post",
+  "line": 50,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "GET",
+  "path": "/pdpl/consent-register",
+  "line": 202,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "POST",
+  "path": "/pdpl/consent-records",
+  "line": 361,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "GET",
+  "path": "/pdpl/settings",
+  "line": 436,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "PATCH",
+  "path": "/pdpl/settings",
+  "line": 463,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "GET",
+  "path": "/pdpl/requests",
+  "line": 529,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "PATCH",
+  "path": "/pdpl/requests/:id",
+  "line": 587,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "GET",
+  "path": "/customer-app/privacy-requests",
+  "line": 650,
+  "tested": true
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "POST",
+  "path": "/customer-app/privacy-requests/:id/withdraw",
+  "line": 698,
+  "tested": false
+ },
+ {
+  "file": "src/routes/pdpl.ts",
+  "method": "POST",
+  "path": "/customer-app/privacy-requests",
+  "line": 751,
+  "tested": true
+ },
+ {
+  "file": "src/routes/performance-reviews.ts",
+  "method": "GET",
+  "path": "/performance-reviews/mine",
+  "line": 76,
+  "tested": true
+ },
+ {
+  "file": "src/routes/performance-reviews.ts",
+  "method": "POST",
+  "path": "/performance-reviews/:id/submit",
+  "line": 113,
+  "tested": true
+ },
+ {
+  "file": "src/routes/performance-reviews.ts",
+  "method": "POST",
+  "path": "/performance-reviews/:id/acknowledge",
+  "line": 177,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform-impersonation.ts",
+  "method": "POST",
+  "path": "/platform/impersonation",
+  "line": 112,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform-impersonation.ts",
+  "method": "GET",
+  "path": "/platform/impersonation",
+  "line": 164,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform-impersonation.ts",
+  "method": "DELETE",
+  "path": "/platform/impersonation/:id",
+  "line": 175,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform-impersonation.ts",
+  "method": "POST",
+  "path": "/auth/impersonation/end",
+  "line": 197,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform.ts",
+  "method": "GET",
+  "path": "/platform/organizations",
+  "line": 332,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform.ts",
+  "method": "GET",
+  "path": "/platform/organizations/:id",
+  "line": 404,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform.ts",
+  "method": "POST",
+  "path": "/platform/organizations/:id/suspend",
+  "line": 485,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform.ts",
+  "method": "POST",
+  "path": "/platform/organizations/:id/activate",
+  "line": 492,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform.ts",
+  "method": "POST",
+  "path": "/platform/organizations/:id/admin-ip-allowlist/disable",
+  "line": 531,
+  "tested": true
+ },
+ {
+  "file": "src/routes/platform.ts",
+  "method": "GET",
+  "path": "/platform/audit",
+  "line": 578,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/customer/profile",
+  "line": 245,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "PATCH",
+  "path": "/portal/customer/profile",
+  "line": 266,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/customer/reminders",
+  "line": 304,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/customer/summary",
+  "line": 386,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/customer/reviews",
+  "line": 465,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "POST",
+  "path": "/portal/customer/reviews",
+  "line": 511,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/customer/messages",
+  "line": 586,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "POST",
+  "path": "/portal/customer/messages",
+  "line": 607,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/crm/portal-messages",
+  "line": 707,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "POST",
+  "path": "/crm/portal-messages",
+  "line": 735,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/technician/parts",
+  "line": 844,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/technician/documentation",
+  "line": 930,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/technician/software",
+  "line": 983,
+  "tested": true
+ },
+ {
+  "file": "src/routes/portal.ts",
+  "method": "GET",
+  "path": "/portal/supplier/overview",
+  "line": 1034,
+  "tested": true
+ },
+ {
+  "file": "src/routes/predictive.ts",
+  "method": "GET",
+  "path": "/predictive/pricing",
+  "line": 111,
+  "tested": true
+ },
+ {
+  "file": "src/routes/predictive.ts",
+  "method": "GET",
+  "path": "/predictive/pricing/:partId/history",
+  "line": 209,
+  "tested": false
+ },
+ {
+  "file": "src/routes/procurement-reports.ts",
+  "method": "GET",
+  "path": "/procurement/tasks",
+  "line": 166,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement-reports.ts",
+  "method": "GET",
+  "path": "/procurement/deliveries",
+  "line": 333,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement-reports.ts",
+  "method": "GET",
+  "path": "/procurement/reports/summary",
+  "line": 494,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement-reports.ts",
+  "method": "GET",
+  "path": "/procurement/reports/price-compare",
+  "line": 637,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement-reports.ts",
+  "method": "GET",
+  "path": "/inventory/reports/availability",
+  "line": 775,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "POST",
+  "path": "/procurement/requisitions",
+  "line": 112,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "PATCH",
+  "path": "/procurement/requisitions/:id",
+  "line": 162,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "POST",
+  "path": "/procurement/requisitions/:id/submit",
+  "line": 204,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "POST",
+  "path": "/procurement/requisitions/:id/approve",
+  "line": 256,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "POST",
+  "path": "/procurement/requisitions/:id/reject",
+  "line": 363,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "GET",
+  "path": "/procurement/requisitions/:id/workflow",
+  "line": 416,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "GET",
+  "path": "/procurement/requisitions/:id/lines",
+  "line": 437,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "POST",
+  "path": "/procurement/purchase-orders",
+  "line": 454,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "PATCH",
+  "path": "/procurement/purchase-orders/:id",
+  "line": 542,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "POST",
+  "path": "/procurement/purchase-orders/:id/approve",
+  "line": 595,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "POST",
+  "path": "/procurement/purchase-orders/:id/receive",
+  "line": 638,
+  "tested": true
+ },
+ {
+  "file": "src/routes/procurement.ts",
+  "method": "GET",
+  "path": "/procurement/purchase-orders/:id/lines",
+  "line": 930,
+  "tested": true
+ },
+ {
+  "file": "src/routes/product-reports.ts",
+  "method": "GET",
+  "path": "/insurance/claims/summary",
+  "line": 36,
+  "tested": true
+ },
+ {
+  "file": "src/routes/product-reports.ts",
+  "method": "GET",
+  "path": "/loans/summary",
+  "line": 94,
+  "tested": true
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "GET",
+  "path": "/discount-codes",
+  "line": 433,
+  "tested": true
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "POST",
+  "path": "/discount-codes",
+  "line": 447,
+  "tested": true
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "PATCH",
+  "path": "/discount-codes/:id",
+  "line": 497,
+  "tested": true
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "POST",
+  "path": "/discount-codes/validate",
+  "line": 541,
+  "tested": true
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "GET",
+  "path": "/discount-codes/:id/redemptions",
+  "line": 580,
+  "tested": true
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "POST",
+  "path": "/estimates/:id/apply-discount-code",
+  "line": 629,
+  "tested": false
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "DELETE",
+  "path": "/estimates/:id/apply-discount-code",
+  "line": 687,
+  "tested": false
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "POST",
+  "path": "/invoices/:id/apply-discount-code",
+  "line": 718,
+  "tested": true
+ },
+ {
+  "file": "src/routes/promotions.ts",
+  "method": "DELETE",
+  "path": "/invoices/:id/apply-discount-code",
+  "line": 779,
+  "tested": false
+ },
+ {
+  "file": "src/routes/public-approval.ts",
+  "method": "POST",
+  "path": "/public/estimates/:token/quote",
+  "line": 204,
+  "tested": true
+ },
+ {
+  "file": "src/routes/public-approval.ts",
+  "method": "GET",
+  "path": "/public/estimates/:token",
+  "line": 246,
+  "tested": true
+ },
+ {
+  "file": "src/routes/public-approval.ts",
+  "method": "POST",
+  "path": "/public/estimates/:token/request-otp",
+  "line": 360,
+  "tested": true
+ },
+ {
+  "file": "src/routes/public-approval.ts",
+  "method": "POST",
+  "path": "/public/estimates/:token/verify-otp",
+  "line": 410,
+  "tested": true
+ },
+ {
+  "file": "src/routes/public-approval.ts",
+  "method": "POST",
+  "path": "/public/estimates/:token/sign",
+  "line": 456,
+  "tested": true
+ },
+ {
+  "file": "src/routes/public-vehicle-history.ts",
+  "method": "GET",
+  "path": "/public/vehicle-history/:token",
+  "line": 54,
+  "tested": true
+ },
+ {
+  "file": "src/routes/public-waiting-room.ts",
+  "method": "GET",
+  "path": "/public/waiting-room/:token",
+  "line": 136,
+  "tested": true
+ },
+ {
+  "file": "src/routes/public.ts",
+  "method": "POST",
+  "path": "/public/leads",
+  "line": 37,
+  "tested": true
+ },
+ {
+  "file": "src/routes/push.ts",
+  "method": "POST",
+  "path": "/devices/push-token",
+  "line": 77,
+  "tested": true
+ },
+ {
+  "file": "src/routes/push.ts",
+  "method": "DELETE",
+  "path": "/devices/push-token",
+  "line": 166,
+  "tested": true
+ },
+ {
+  "file": "src/routes/push.ts",
+  "method": "GET",
+  "path": "/devices/push-tokens",
+  "line": 186,
+  "tested": true
+ },
+ {
+  "file": "src/routes/push.ts",
+  "method": "GET",
+  "path": "/notification-preferences",
+  "line": 196,
+  "tested": true
+ },
+ {
+  "file": "src/routes/push.ts",
+  "method": "PUT",
+  "path": "/notification-preferences/:category",
+  "line": 214,
+  "tested": true
+ },
+ {
+  "file": "src/routes/push.ts",
+  "method": "POST",
+  "path": "/notifications/events",
+  "line": 272,
+  "tested": true
+ },
+ {
+  "file": "src/routes/qc-results.ts",
+  "method": "GET",
+  "path": "/workshop/qc-checklist",
+  "line": 40,
+  "tested": true
+ },
+ {
+  "file": "src/routes/qc-results.ts",
+  "method": "POST",
+  "path": "/jobs/:id/qc-result",
+  "line": 46,
+  "tested": true
+ },
+ {
+  "file": "src/routes/quality-control.ts",
+  "method": "GET",
+  "path": "/workshop/qc/summary",
+  "line": 83,
+  "tested": true
+ },
+ {
+  "file": "src/routes/rbac-matrix.ts",
+  "method": "GET",
+  "path": "/admin/rbac-matrix",
+  "line": 62,
+  "tested": true
+ },
+ {
+  "file": "src/routes/rbac-matrix.ts",
+  "method": "GET",
+  "path": "/admin/rbac-matrix/:module",
+  "line": 70,
+  "tested": false
+ },
+ {
+  "file": "src/routes/rbac-matrix.ts",
+  "method": "GET",
+  "path": "/admin/rbac-matrix/:module/:role",
+  "line": 81,
+  "tested": false
+ },
+ {
+  "file": "src/routes/rbac-matrix.ts",
+  "method": "POST",
+  "path": "/admin/rbac-matrix",
+  "line": 93,
+  "tested": true
+ },
+ {
+  "file": "src/routes/rbac-matrix.ts",
+  "method": "PATCH",
+  "path": "/admin/rbac-matrix/:module/:role",
+  "line": 138,
+  "tested": true
+ },
+ {
+  "file": "src/routes/rbac-matrix.ts",
+  "method": "DELETE",
+  "path": "/admin/rbac-matrix/:module/:role",
+  "line": 178,
+  "tested": false
+ },
+ {
+  "file": "src/routes/rbac-matrix.ts",
+  "method": "POST",
+  "path": "/admin/rbac-matrix/bulk",
+  "line": 214,
+  "tested": false
+ },
+ {
+  "file": "src/routes/referrals.ts",
+  "method": "GET",
+  "path": "/crm/referrals",
+  "line": 90,
+  "tested": true
+ },
+ {
+  "file": "src/routes/referrals.ts",
+  "method": "POST",
+  "path": "/crm/referrals/codes",
+  "line": 208,
+  "tested": true
+ },
+ {
+  "file": "src/routes/referrals.ts",
+  "method": "POST",
+  "path": "/crm/referrals",
+  "line": 272,
+  "tested": true
+ },
+ {
+  "file": "src/routes/referrals.ts",
+  "method": "POST",
+  "path": "/crm/referrals/:id/reward",
+  "line": 333,
+  "tested": true
+ },
+ {
+  "file": "src/routes/referrals.ts",
+  "method": "POST",
+  "path": "/crm/referrals/:id/cancel",
+  "line": 374,
+  "tested": true
+ },
+ {
+  "file": "src/routes/registration.ts",
+  "method": "GET",
+  "path": "/registration/form",
+  "line": 237,
+  "tested": true
+ },
+ {
+  "file": "src/routes/registration.ts",
+  "method": "GET",
+  "path": "/registration",
+  "line": 290,
+  "tested": true
+ },
+ {
+  "file": "src/routes/registration.ts",
+  "method": "POST",
+  "path": "/registration",
+  "line": 316,
+  "tested": true
+ },
+ {
+  "file": "src/routes/registration.ts",
+  "method": "GET",
+  "path": "/platform/registrations",
+  "line": 554,
+  "tested": true
+ },
+ {
+  "file": "src/routes/registration.ts",
+  "method": "GET",
+  "path": "/platform/registrations/:id",
+  "line": 657,
+  "tested": true
+ },
+ {
+  "file": "src/routes/registration.ts",
+  "method": "POST",
+  "path": "/platform/registrations/:id/verification/:state",
+  "line": 691,
+  "tested": true
+ },
+ {
+  "file": "src/routes/registration.ts",
+  "method": "POST",
+  "path": "/platform/registrations/:id/registry-check",
+  "line": 783,
+  "tested": true
+ },
+ {
+  "file": "src/routes/reorder.ts",
+  "method": "GET",
+  "path": "/procurement/reorder/status",
+  "line": 189,
+  "tested": true
+ },
+ {
+  "file": "src/routes/reorder.ts",
+  "method": "POST",
+  "path": "/procurement/reorder/evaluate",
+  "line": 248,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases",
+  "line": 253,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/confirm-references",
+  "line": 315,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/verify-holder",
+  "line": 362,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/consent-otp/request",
+  "line": 409,
+  "tested": false
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/consent-otp/verify",
+  "line": 467,
+  "tested": false
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/consent",
+  "line": 530,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/consent/withdraw",
+  "line": 573,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/verification-complete",
+  "line": 607,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/lines",
+  "line": 644,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/photos",
+  "line": 694,
+  "tested": false
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/photos/:photoId/remove",
+  "line": 748,
+  "tested": false
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "GET",
+  "path": "/repair-case-photos/:id/file",
+  "line": 785,
+  "tested": false
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/submit",
+  "line": 800,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/decision",
+  "line": 845,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/void",
+  "line": 1017,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/start-repair",
+  "line": 1055,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/supplement",
+  "line": 1081,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/finish",
+  "line": 1131,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/signoff-otp/request",
+  "line": 1165,
+  "tested": false
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/signoff",
+  "line": 1216,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/parts-invoice",
+  "line": 1282,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/complete",
+  "line": 1309,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/link-invoices",
+  "line": 1348,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/payments",
+  "line": 1426,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "POST",
+  "path": "/repair-cases/:id/close",
+  "line": 1459,
+  "tested": true
+ },
+ {
+  "file": "src/routes/repair-cases.ts",
+  "method": "GET",
+  "path": "/repair-cases/:id/workspace",
+  "line": 1505,
+  "tested": true
+ },
+ {
+  "file": "src/routes/retention.ts",
+  "method": "GET",
+  "path": "/retention/policies",
+  "line": 231,
+  "tested": true
+ },
+ {
+  "file": "src/routes/retention.ts",
+  "method": "PUT",
+  "path": "/retention/policies/:dataClass",
+  "line": 248,
+  "tested": true
+ },
+ {
+  "file": "src/routes/retention.ts",
+  "method": "GET",
+  "path": "/retention/runs",
+  "line": 368,
+  "tested": true
+ },
+ {
+  "file": "src/routes/retention.ts",
+  "method": "POST",
+  "path": "/retention/runs",
+  "line": 379,
+  "tested": true
+ },
+ {
+  "file": "src/routes/sales-targets.ts",
+  "method": "GET",
+  "path": "/sales-targets",
+  "line": 184,
+  "tested": true
+ },
+ {
+  "file": "src/routes/sales-targets.ts",
+  "method": "POST",
+  "path": "/sales-targets",
+  "line": 234,
+  "tested": true
+ },
+ {
+  "file": "src/routes/sales-targets.ts",
+  "method": "PATCH",
+  "path": "/sales-targets/:id",
+  "line": 274,
+  "tested": true
+ },
+ {
+  "file": "src/routes/sales-targets.ts",
+  "method": "DELETE",
+  "path": "/sales-targets/:id",
+  "line": 323,
+  "tested": true
+ },
+ {
+  "file": "src/routes/security.ts",
+  "method": "GET",
+  "path": "/security/summary",
+  "line": 173,
+  "tested": true
+ },
+ {
+  "file": "src/routes/security.ts",
+  "method": "GET",
+  "path": "/security/admin-ip-allowlist",
+  "line": 237,
+  "tested": true
+ },
+ {
+  "file": "src/routes/security.ts",
+  "method": "PUT",
+  "path": "/security/admin-ip-allowlist",
+  "line": 261,
+  "tested": true
+ },
+ {
+  "file": "src/routes/security.ts",
+  "method": "POST",
+  "path": "/security/admin-ip-allowlist/rules",
+  "line": 332,
+  "tested": true
+ },
+ {
+  "file": "src/routes/security.ts",
+  "method": "DELETE",
+  "path": "/security/admin-ip-allowlist/rules/:id",
+  "line": 387,
+  "tested": true
+ },
+ {
+  "file": "src/routes/service-reminders.ts",
+  "method": "GET",
+  "path": "/service-reminders",
+  "line": 129,
+  "tested": true
+ },
+ {
+  "file": "src/routes/service-reminders.ts",
+  "method": "POST",
+  "path": "/service-reminders",
+  "line": 225,
+  "tested": true
+ },
+ {
+  "file": "src/routes/service-reminders.ts",
+  "method": "POST",
+  "path": "/service-reminders/:id/send",
+  "line": 282,
+  "tested": true
+ },
+ {
+  "file": "src/routes/service-reminders.ts",
+  "method": "PATCH",
+  "path": "/service-reminders/:id/status",
+  "line": 371,
+  "tested": true
+ },
+ {
+  "file": "src/routes/subscription.ts",
+  "method": "GET",
+  "path": "/subscription",
+  "line": 81,
+  "tested": true
+ },
+ {
+  "file": "src/routes/subscription.ts",
+  "method": "POST",
+  "path": "/subscription/requests",
+  "line": 97,
+  "tested": true
+ },
+ {
+  "file": "src/routes/support-reports.ts",
+  "method": "GET",
+  "path": "/support/reports/queue-summary",
+  "line": 51,
+  "tested": true
+ },
+ {
+  "file": "src/routes/system-status.ts",
+  "method": "GET",
+  "path": "/system/status",
+  "line": 34,
+  "tested": true
+ },
+ {
+  "file": "src/routes/technician-leaderboard.ts",
+  "method": "GET",
+  "path": "/reports/technician-leaderboard",
+  "line": 108,
+  "tested": true
+ },
+ {
+  "file": "src/routes/technician-profile.ts",
+  "method": "GET",
+  "path": "/technician-profile/me",
+  "line": 71,
+  "tested": true
+ },
+ {
+  "file": "src/routes/technician-profile.ts",
+  "method": "PATCH",
+  "path": "/technician-profile/me",
+  "line": 91,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "GET",
+  "path": "/time-clock/current",
+  "line": 327,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "POST",
+  "path": "/time-clock/clock-in",
+  "line": 370,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "POST",
+  "path": "/time-clock/clock-out",
+  "line": 433,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "POST",
+  "path": "/time-clock/break/start",
+  "line": 482,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "POST",
+  "path": "/time-clock/break/end",
+  "line": 504,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "POST",
+  "path": "/time-clock/entries/:id/correct",
+  "line": 534,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "POST",
+  "path": "/time-clock/entries/:id/void",
+  "line": 574,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "POST",
+  "path": "/time-clock/entries/:id/location-approval",
+  "line": 613,
+  "tested": false
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "GET",
+  "path": "/time-clock/summary",
+  "line": 661,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "GET",
+  "path": "/time-clock/policy",
+  "line": 772,
+  "tested": true
+ },
+ {
+  "file": "src/routes/time-clock.ts",
+  "method": "PUT",
+  "path": "/time-clock/policy",
+  "line": 784,
+  "tested": true
+ },
+ {
+  "file": "src/routes/towing.ts",
+  "method": "GET",
+  "path": "/towing/summary",
+  "line": 46,
+  "tested": true
+ },
+ {
+  "file": "src/routes/towing.ts",
+  "method": "GET",
+  "path": "/towing/route-plan",
+  "line": 118,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vehicle-costs.ts",
+  "method": "GET",
+  "path": "/vehicle-costs",
+  "line": 763,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vehicle-costs.ts",
+  "method": "GET",
+  "path": "/vehicle-costs/export",
+  "line": 789,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vehicle-health.ts",
+  "method": "GET",
+  "path": "/vehicle-health",
+  "line": 65,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vehicle-history-shares.ts",
+  "method": "POST",
+  "path": "/vehicles/:id/history-shares",
+  "line": 46,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vehicle-history-shares.ts",
+  "method": "GET",
+  "path": "/vehicles/:id/history-shares",
+  "line": 101,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vehicle-history-shares.ts",
+  "method": "POST",
+  "path": "/vehicles/:id/history-shares/:shareId/revoke",
+  "line": 109,
+  "tested": false
+ },
+ {
+  "file": "src/routes/vin.ts",
+  "method": "POST",
+  "path": "/vin/decode",
+  "line": 60,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vin.ts",
+  "method": "GET",
+  "path": "/vin/decodes/summary",
+  "line": 109,
+  "tested": true
+ },
+ {
+  "file": "src/routes/vin.ts",
+  "method": "POST",
+  "path": "/vin/decodes/:id/save-to-vehicle",
+  "line": 147,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "GET",
+  "path": "/workshop/blocked-work",
+  "line": 309,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "POST",
+  "path": "/jobs/:id/holds",
+  "line": 318,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "POST",
+  "path": "/job-holds/:id/release",
+  "line": 390,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "GET",
+  "path": "/reception/queue",
+  "line": 432,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "POST",
+  "path": "/reception/queue",
+  "line": 490,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "POST",
+  "path": "/appointments/:id/arrive",
+  "line": 548,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "POST",
+  "path": "/reception/queue/:id/transition",
+  "line": 616,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "GET",
+  "path": "/waiting-room/displays",
+  "line": 680,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "POST",
+  "path": "/waiting-room/displays",
+  "line": 696,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-floor.ts",
+  "method": "POST",
+  "path": "/waiting-room/displays/:id/revoke",
+  "line": 734,
+  "tested": false
+ },
+ {
+  "file": "src/routes/workshop-ops/loaners.ts",
+  "method": "POST",
+  "path": "/loaners/agreements",
+  "line": 40,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/loaners.ts",
+  "method": "POST",
+  "path": "/loaners/agreements/:id/return",
+  "line": 121,
+  "tested": false
+ },
+ {
+  "file": "src/routes/workshop-ops/loaners.ts",
+  "method": "GET",
+  "path": "/loaners/summary",
+  "line": 194,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/service-bays.ts",
+  "method": "GET",
+  "path": "/workshop/bays/board",
+  "line": 39,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/service-bays.ts",
+  "method": "PUT",
+  "path": "/jobs/:id/bay",
+  "line": 137,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/service-templates.ts",
+  "method": "GET",
+  "path": "/workshop/service-templates/summary",
+  "line": 25,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/tyres.ts",
+  "method": "POST",
+  "path": "/tyres/:id/measurements",
+  "line": 31,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/tyres.ts",
+  "method": "GET",
+  "path": "/vehicles/tyres/summary",
+  "line": 93,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/vehicle-checklists.ts",
+  "method": "POST",
+  "path": "/vehicle-checklists",
+  "line": 55,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/vehicle-checklists.ts",
+  "method": "POST",
+  "path": "/vehicle-checklists/:id/answers",
+  "line": 139,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/vehicle-checklists.ts",
+  "method": "GET",
+  "path": "/workshop/checklists/summary",
+  "line": 195,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/vehicle-storage.ts",
+  "method": "POST",
+  "path": "/vehicle-storage/items",
+  "line": 36,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/vehicle-storage.ts",
+  "method": "POST",
+  "path": "/vehicle-storage/items/:id/release",
+  "line": 144,
+  "tested": false
+ },
+ {
+  "file": "src/routes/workshop-ops/vehicle-storage.ts",
+  "method": "GET",
+  "path": "/vehicle-storage/summary",
+  "line": 180,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/walkarounds.ts",
+  "method": "POST",
+  "path": "/vehicle-walkarounds",
+  "line": 40,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/walkarounds.ts",
+  "method": "POST",
+  "path": "/vehicle-walkarounds/:id/photos",
+  "line": 115,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/walkarounds.ts",
+  "method": "GET",
+  "path": "/workshop/walkarounds/summary",
+  "line": 162,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/workshop-qc.ts",
+  "method": "GET",
+  "path": "/workshop/qc/results",
+  "line": 56,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-ops/workshop-qc.ts",
+  "method": "POST",
+  "path": "/workshop/qc/:jobId/photos",
+  "line": 170,
+  "tested": false
+ },
+ {
+  "file": "src/routes/workshop-ops/workshop-qc.ts",
+  "method": "GET",
+  "path": "/workshop-photos/:id/file",
+  "line": 221,
+  "tested": false
+ },
+ {
+  "file": "src/routes/workshop-ops/workshop-qc.ts",
+  "method": "POST",
+  "path": "/workshop/qc/photos/:id/vision-score",
+  "line": 236,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-reports.ts",
+  "method": "GET",
+  "path": "/reports/workshop",
+  "line": 54,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "GET",
+  "path": "/workshop-tools/summary",
+  "line": 118,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "GET",
+  "path": "/workshop-tools/late-returns",
+  "line": 239,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "GET",
+  "path": "/workshop-tools/maintenance-due",
+  "line": 279,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "POST",
+  "path": "/workshop-tools/:id/checkout",
+  "line": 309,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "POST",
+  "path": "/workshop-tools/:id/return",
+  "line": 435,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "POST",
+  "path": "/workshop-tools/:id/requests",
+  "line": 501,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "POST",
+  "path": "/workshop-tool-requests/:id/${outcome}",
+  "line": 576,
+  "tested": false
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "POST",
+  "path": "/workshop-tool-requests/:id/cancel",
+  "line": 619,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop-tools.ts",
+  "method": "POST",
+  "path": "/workshop-tools/:id/service",
+  "line": 667,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop.ts",
+  "method": "POST",
+  "path": "/jobs/:id/transition",
+  "line": 54,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop.ts",
+  "method": "POST",
+  "path": "/jobs/:id/assign",
+  "line": 202,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop.ts",
+  "method": "GET",
+  "path": "/workshop/check-in-policy",
+  "line": 264,
+  "tested": true
+ },
+ {
+  "file": "src/routes/workshop.ts",
+  "method": "POST",
+  "path": "/appointments/:id/job-card",
+  "line": 304,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "GET",
+  "path": "/zatca/status",
+  "line": 156,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "POST",
+  "path": "/zatca/onboarding/csr",
+  "line": 176,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "POST",
+  "path": "/zatca/onboarding/compliance-csid",
+  "line": 268,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "POST",
+  "path": "/zatca/onboarding/compliance-checks",
+  "line": 310,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "POST",
+  "path": "/zatca/onboarding/production-csid",
+  "line": 363,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "POST",
+  "path": "/zatca/onboarding/revoke",
+  "line": 405,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "GET",
+  "path": "/zatca/chain/verify",
+  "line": 433,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "GET",
+  "path": "/zatca/submissions",
+  "line": 441,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "POST",
+  "path": "/zatca/submissions/drain",
+  "line": 475,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "GET",
+  "path": "/zatca/documents/:type/:id",
+  "line": 486,
+  "tested": true
+ },
+ {
+  "file": "src/routes/zatca.ts",
+  "method": "POST",
+  "path": "/zatca/invoices/:id/cancel",
+  "line": 524,
+  "tested": true
+ }
+]

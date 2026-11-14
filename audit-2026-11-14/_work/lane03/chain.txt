@@ -1,0 +1,32 @@
+journal version undefined dialect undefined | entries 156 | .sql files 156
+idx contiguous from 0: true | tag prefix == idx: true
+files without journal entry: none
+journal entries without file: none
+duplicate numbers: none | duplicate tags: 0
+versions: {"7":156} | breakpoints false: 0
+`when` strictly increasing: false 0020_canned_jobs(1789963839174) >= 0021_campaign_messaging(1789739388709) ; 0089_feature_flags(1795528800003) >= 0090_appointment_series(1795528800002) ; 0090_appointment_series(1795528800002) >= 0091_customer_notification_preferences(1795528800002) ; 0095_commissions(1795615200002) >= 0096_fuel_logs(1795615200000) ; 0137_part_branch_stock(1795615393142) >= 0138_vehicle_history_shares(1792845860435) ; 0138_vehicle_history_shares(1792845860435) >= 0139_service_reminders(1792844468258) ; 0140_board_external_exception(1792977529144) >= 0141_money_stock_reference_integrity(1792912752665) ; 0141_money_stock_reference_integrity(1792912752665) >= 0142_ownership_reference_integrity(1792912752665)
+first/last when: 2026-08-11T16:18:08.999Z 2026-10-30T15:21:40.000Z | entries dated after 2026-11-14: 0077_push_user_fk_restrict=2026-11-15T14:00:00.000Z, 0078_rls_initplan_list_indexes=2026-11-16T14:00:00.000Z, 0079_rbac_matrix=2026-11-17T14:00:00.000Z, 0080_emerging_technologies=2026-11-18T14:00:00.000Z, 0081_next_gen_technologies=2026-11-19T14:00:00.000Z, 0082_quality_control=2026-11-20T14:00:00.000Z, 0083_workflow_builder=2026-11-21T14:00:00.000Z, 0084_rbac_matrix_self_deny=2026-11-22T14:00:00.000Z, 0085_external_deny_new_tables=2026-11-23T14:00:00.000Z, 0086_rls_initplan_new_tables=2026-11-24T14:00:00.000Z, 0087_user_access_policy=2026-11-24T14:00:00.001Z, 0088_saas_plans=2026-11-24T14:00:00.002Z, 0089_feature_flags=2026-11-24T14:00:00.003Z, 0090_appointment_series=2026-11-24T14:00:00.002Z, 0091_customer_notification_preferences=2026-11-24T14:00:00.002Z, 0092_vehicle_driver_documents=2026-11-24T14:00:00.003Z, 0093_attendance_location_biometric=2026-11-25T14:00:00.000Z, 0094_job_timer=2026-11-25T14:00:00.001Z, 0095_commissions=2026-11-25T14:00:00.002Z, 0096_fuel_logs=2026-11-25T14:00:00.000Z, 0097_odometer_readings=2026-11-25T14:00:00.003Z, 0098_plan_catalogue=2026-11-25T14:00:00.004Z, 0099_promotions=2026-11-25T14:00:00.005Z, 0100_fleet_contract_versions=2026-11-25T14:00:00.006Z, 0101_gate_passes=2026-11-25T14:00:00.007Z, 0102_drivers=2026-11-25T14:00:00.008Z, 0103_document_expiry_alerts=2026-11-25T14:00:01.008Z, 0104_retention=2026-11-25T14:00:01.009Z, 0105_erasure_requests=2026-11-25T14:00:01.010Z, 0106_ledger_immutability=2026-11-25T14:00:01.011Z, 0107_rls_initplan_promotions=2026-11-25T14:00:01.012Z, 0108_integration_center=2026-11-25T14:00:01.013Z, 0109_vehicle_parties=2026-11-25T14:00:01.014Z, 0110_admin_ip_allowlist=2026-11-25T14:00:01.015Z, 0111_auth_hardening=2026-11-25T14:00:01.016Z, 0112_impersonation_and_account_expiry=2026-11-25T14:00:01.017Z, 0113_field_encryption=2026-11-25T14:00:01.018Z, 0114_business_registration=2026-11-25T14:00:01.019Z, 0115_vehicle_driver_documents_scope_reads=2026-11-25T14:00:01.020Z, 0116_job_assignment_offers=2026-11-25T14:00:01.136Z, 0117_tool_requests_and_service=2026-11-25T14:00:01.137Z, 0118_expected_duration_kpis=2026-11-25T14:00:01.138Z, 0119_document_expiry_discovery=2026-11-25T14:00:01.139Z, 0120_repair_authorization=2026-11-25T14:01:01.139Z, 0121_job_card_booked_start=2026-11-25T14:01:02.139Z, 0122_sales_targets=2026-11-25T14:01:03.139Z, 0123_repair_case_invoice_uniqueness=2026-11-25T14:02:03.139Z, 0124_workflow_runs=2026-11-25T14:02:03.140Z, 0125_pdpl_consent_and_requests=2026-11-25T14:02:03.141Z, 0126_sales_targets_initplan=2026-11-25T14:02:04.141Z, 0127_rbac_matrix_self_read=2026-11-25T14:02:05.141Z, 0128_brand_profiles=2026-11-25T14:02:06.141Z, 0129_invoice_summary_rollup=2026-11-25T14:02:06.142Z, 0130_customer_segments=2026-11-25T14:02:07.142Z, 0131_inspection_finding_review=2026-11-25T14:02:08.142Z, 0132_job_service_moves=2026-11-25T14:02:09.142Z, 0133_maintenance_schedules=2026-11-25T14:02:10.142Z, 0134_workshop_floor=2026-11-25T14:02:11.142Z, 0135_job_part_requests=2026-11-25T14:02:12.142Z, 0136_customer_part_warranties=2026-11-25T14:02:13.142Z, 0137_part_branch_stock=2026-11-25T14:03:13.142Z
+last 12 whens:
+   0144_qc_checklist_result 2026-10-30T06:20:00.000Z
+   0145_vehicle_history_shares_initplan 2026-10-30T07:20:00.000Z
+   0146_job_cards_release_clause 2026-10-30T08:20:00.000Z
+   0147_coa_odoo_fields 2026-10-30T09:20:00.000Z
+   0148_daily_closes 2026-10-30T09:20:00.001Z
+   0149_journals_settings_sequences 2026-10-30T10:20:00.000Z
+   0150_moves_and_items 2026-10-30T11:20:00.000Z
+   0151_partners_payment_terms 2026-10-30T12:20:00.000Z
+   0152_taxes 2026-10-30T13:20:00.000Z
+   0153_payments_and_matching 2026-10-30T14:20:00.000Z
+   0154_odoo_external_ids 2026-10-30T15:20:00.000Z
+   0155_opening_balance_single_entry 2026-10-30T15:21:40.000Z
+entries whose `when` is a round 100 s value (hand-written): 78
+snapshots: 46 | tip snapshot present: false | newest: 0154_snapshot.json
+migrations without a snapshot: 110 → 1-89, 91-102, 116-117, 131-135, 141, 155
+  UNRESOLVED prevId: 0090_snapshot.json → 8d8ab01e-2f44-4acf-9482-d43d0c694d76
+shared parents: none | duplicate ids: 0
+snapshots nobody descends from (leaves): 0090_snapshot.json, 0154_snapshot.json
+chain order check (prev is the previous file): 0090_snapshot.json←?, 0103_snapshot.json←0000_snapshot.json
+table counts per snapshot: 0000:51 0090:191 0103:216 0104:217 0105:222 0106:223 0107:222 0108:223 0109:224 0110:225 0111:226 0112:227 0113:227 0114:232 0115:232 0118:234 0119:234 0120:238 0121:238 0122:239 0123:239 0124:241 0125:244 0126:244 0127:244 0128:247 0129:248 0130:248 0136:257 0137:258 0138:259 0139:260 0140:260 0142:260 0143:261 0144:261 0145:261 0146:261 0147:262 0148:263 0149:265 0150:267 0151:269 0152:272 0153:275 0154:277
+schema.ts serialisation identical to newest snapshot (0154_snapshot.json): false
+  differs: public.journal_entries
+     indexes journal_entries_opening_balance_uniq ONLY IN schema.ts

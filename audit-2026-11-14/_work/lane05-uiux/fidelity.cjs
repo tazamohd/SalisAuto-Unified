@@ -1,0 +1,11 @@
+const fs=require('fs'),path=require('path');const ROOT=path.resolve(__dirname,'../../..');
+const pairs={CheckIn:'screens/workshop/WorkshopCheckIn.tsx',JobCards:'screens/workshop/JobCards.tsx',JobCardDetail:'screens/workshop/JobCardDetail.tsx',Inspection:'screens/workshop/WorkshopInspection.tsx',Estimate:'screens/workshop/WorkshopEstimate.tsx',Delivery:'screens/workshop/WorkshopDelivery.tsx',Customers:'screens/registry/Customers.tsx',Vehicles:'screens/registry/Vehicles.tsx',Invoices:'screens/finance/Invoices.tsx',PurchaseOrder:'screens/network/ProcurementPurchaseOrder.tsx',Main:'screens/Dashboard.tsx',SignIn:'screens/auth/Login.tsx'};
+function srcWithImports(rel,depth=0,seen=new Set()){const f=path.isAbsolute(rel)?rel:path.join(ROOT,"app/src",rel);if(seen.has(f))return "";seen.add(f);let s=fs.readFileSync(f,'utf8');const dir=path.dirname(f);
+ for(const m of s.matchAll(/from '(\.{1,2}\/[^']+|@\/screens\/[^']+|@\/components\/(?:ui|shell)\/[^']+)'/g)){let p=m[1].startsWith('@/')?path.join(ROOT,'app/src',m[1].slice(2)):path.resolve(dir,m[1]);for(const ext of ['.tsx','.ts','/index.ts','/index.tsx']){if(fs.existsSync(p+ext)){s+=depth<2?srcWithImports(p+ext,depth+1,seen):fs.readFileSync(p+ext,"utf8");break}}}return s}
+for(const [board,rel] of Object.entries(pairs)){
+ const html=fs.readFileSync(path.join(ROOT,'project/workshop-flow',board+'.dc.html'),'utf8').replace(/<helmet>[\s\S]*?<\/helmet>/,'').replace(/<script[\s\S]*?<\/script>/g,'');
+ const texts=new Set();for(const m of html.matchAll(/>([^<>]+)</g)){for(const part of m[1].split(/·|\n/)){const t=part.trim();if(/[A-Za-z]{3}/.test(t)&&!/^[A-Z]{2,4}-\d/.test(t)&&t.length<60)texts.add(t)}}
+ for(const m of html.matchAll(/aria-label="([^"]+)"/g))for(const part of m[1].split('·')){const t=part.trim();if(/[A-Za-z]{3}/.test(t))texts.add('[aria] '+t)}
+ const src=srcWithImports(rel).toLowerCase();const missing=[],found=[];
+ for(const t of texts){const k=t.replace(/^\[aria\] /,'').toLowerCase().replace(/[.:,]+$/,'');(src.includes(k)?found:missing).push(t)}
+ console.log(`\n## ${board} -> ${rel}: board English strings ${texts.size}, present in screen+imports ${found.length}, absent ${missing.length}`);console.log('  ABSENT: '+missing.join(' | '));}
