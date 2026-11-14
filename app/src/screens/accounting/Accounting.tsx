@@ -23,6 +23,7 @@ import { AccountGroupFormModal } from './AccountGroupFormModal'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { buildAccountTree, type TreeNode } from './coa-tree'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
+import { PartnerLedger } from './PartnerLedger'
 import { PeriodLock } from './PeriodLock'
 import { ExpenseFormModal } from './ExpenseFormModal'
 import { DepartmentFormModal } from './DepartmentFormModal'
@@ -476,6 +477,7 @@ export function JournalEntries() {
         />
         {balanceNotice}
         <PeriodLock />
+        <PartnerLedger />
         <DataTable
           caption="Journal entries"
           columns={columns}
@@ -528,6 +530,7 @@ export function JournalEntries() {
       />
 
       <PeriodLock />
+      <PartnerLedger />
       {balanceNotice}
 
       <DataTable
