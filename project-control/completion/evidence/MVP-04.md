@@ -431,6 +431,25 @@ sizes in its new signature UI. **None of MVP-04's routes is in that failure list
 (`/find-a-garage` and `/public-portal/*` are not). The 35 uncommitted files in the tree belong to
 that lane and were left untouched.
 
+### 5.1 Two gates are red on the shared tree, and neither is MVP-04's
+
+The tree moved twice more after the checks above, so the gates were re-run against the tree as it
+stands now (`HEAD` = `7be199e25` plus the lane's snapshot `d053cc6aad`). Two are red. Both were
+traced to a specific commit with a measurement, not to a guess.
+
+| Gate | At MVP-04's snapshot | Now | Attribution (measured) |
+| --- | --- | --- | --- |
+| **entry chunk ≤ 300 kB** (`check-bundle`) | 281.5 kB — **OK** | **345.1 kB — over budget** | The `feature/port-16-boards` lane's signature canvas is imported **statically** (`app/src/components/ui/SignaturePad.tsx:5`, `app/src/components/ui/form/SignatureField.tsx:5`) and therefore lands in the entry chunk: the built `index-wq-Po6Ta.js` contains the `signature-canvas` module. MVP-04's own change is not in that chunk's growth — the Arabic shards are still three lazy chunks (297.8 / 323.7 / 361.6 kB, each under the 375 kB budget) and the `ar-overrides` allowance is still gone. |
+| **Arabic orphan ratchet ≤ 1550** (`ar-coverage.test.ts`) | 1,588 orphans by the same measurement (the suite's own count was under the baseline and the suite passed in the 19:29 run) | **1,607 — over the baseline** | The translation landing in `7be199e25` added ~2,380 override keys (8,820 → 11,197). The orphan count moved from 1,588 to 1,650 **by the same measurement** across that commit — the shard split itself did not move it (identical at `3bb4435306` and `5cee2b7b63`), and the suite was green in the 19:29 run. |
+
+Neither gate was weakened to make it pass: no budget was widened and no ratchet was raised, because
+the honest reading of both is *"another lane's change grew this, and it needs that lane's
+attention"* — the lazy import for the canvas, and the translation keys whose sources have not
+landed yet. **MVP-04's own gates are green**: the 781.7 kB-versus-760 kB failure is resolved with
+no allowance at all, `sites/salisauto/check.mjs` reports zero findings, and the documentation
+checks in this task's scope read zero.
+
+
 ---
 
 ## 6. External action still needed
@@ -461,6 +480,12 @@ that lane and were left untouched.
 4. **The database relay on this host is unreliable** — it accepted the whole migration set and then
    dropped mid-suite. Every database-backed claim in this repository is therefore conditional on
    the host, which is worth a runbook rather than a footnote.
+5. **Two gates are red in the shared tree because of another lane's commits** (§5.1): the entry
+   chunk at 345.1 kB against a 300 kB budget (the new signature canvas is statically imported into
+   the entry), and the Arabic orphan ratchet at 1,607 against a 1,550 baseline (a translation
+   landing added ~2,380 keys, 62 of which have no source yet). Both are that lane's to fix — a
+   lazy import and either the missing sources or a deliberate ratchet review. **They were not
+   silenced here**: no budget was widened and no baseline was raised.
 
 ## 8. Next eligible task
 
@@ -472,3 +497,10 @@ disposition backlog (DOC-04 … DOC-17) is what keeps `docs:check` red.
 
 **Nothing in this task needs an owner decision to continue**, except the two human items in §6 —
 the Arabic review and a host with PostgreSQL for the server suite.
+
+**Two gates belong to the `feature/port-16-boards` lane and are red in the shared tree** (§5.1): the
+entry chunk (345.1 kB against 300 kB — the signature canvas is statically imported into the entry)
+and the Arabic orphan ratchet (1,607 against 1,550 — a translation landing whose keys have no
+sources yet). They are the next thing that lane should look at; the fix for the first is a lazy
+import, and for the second either the missing sources or a deliberate ratchet review. **No budget
+was widened and no ratchet was raised to make either pass.**
