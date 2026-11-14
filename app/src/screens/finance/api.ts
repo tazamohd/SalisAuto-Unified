@@ -381,30 +381,38 @@ export async function createReceipt(
   )
 }
 
-/** Reconciles a bank-statement line to a book entry.
+/** One authenticated call to an endpoint that is an action rather than a
+ *  collection, carrying the caller's token the way `issueInvoice` does.
  *
- *  `POST /bank-statements/:id/match` is an action, not a collection write — the
- *  server marks the line matched, stamps the receipt it was matched to, and
- *  audits it, all idempotently: a replay of a line already reconciled settles to
- *  the same state rather than toggling or double-auditing. Like `issueInvoice`,
- *  it carries the caller's token itself. `receiptId` is optional — a line can be
- *  marked reconciled without pinning a specific receipt. */
-export async function matchStatementLine(
-  lineId: string,
-  receiptId?: string,
+ *  Extracted when finance F2-10 added the import and the match queue: three
+ *  calls against the same host with the same token, the same error envelope
+ *  and the same network failure would otherwise be the same twenty lines three
+ *  times over, and the day the envelope changes is the day two of the three
+ *  stop agreeing with it. */
+async function financeCall(
+  path: string,
+  options: {
+    method: 'GET' | 'POST'
+    body?: unknown
+    /** Statuses whose body is an answer rather than a failure. The import
+     *  answers 422 with its own report — the rows, the valid count and one
+     *  entry per refused line — and throwing that away to raise "request
+     *  failed with status 422" would lose the only part the person needs. */
+    allowStatus?: readonly number[]
+  } = { method: 'GET' },
 ): Promise<unknown> {
-  requireLive('reconcile bank statement lines')
-  const url = `${API_URL.replace(/\/$/, '')}/bank-statements/${encodeURIComponent(lineId)}/match`
-  const headers = new Headers({ accept: 'application/json', 'content-type': 'application/json' })
+  const url = `${API_URL.replace(/\/$/, '')}${path}`
+  const headers = new Headers({ accept: 'application/json' })
+  if (options.body !== undefined) headers.set('content-type', 'application/json')
   const token = readAccessToken()
   if (token) headers.set('authorization', `Bearer ${token}`)
 
   let response: Response
   try {
     response = await fetch(url, {
-      method: 'POST',
+      method: options.method,
       headers,
-      body: JSON.stringify(receiptId ? { receiptId } : {}),
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
       credentials: 'include',
     })
   } catch {
@@ -413,8 +421,130 @@ export async function matchStatementLine(
 
   const text = await response.text()
   const body: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(body, response.status)
+  if (!response.ok && !(options.allowStatus ?? []).includes(response.status)) {
+    throw errorFrom(body, response.status)
+  }
   return body
+}
+
+/** Which book entry a match names. At most one, which is what the contract's
+ *  `bankStatementMatch` and the database's `bank_statements_one_book_side_check`
+ *  both hold; naming none is a line reconciled against nothing, which is what a
+ *  bank fee nobody has posted looks like. */
+export type BankMatchTarget =
+  | { kind: 'receipt'; id: string }
+  | { kind: 'account_payment'; id: string }
+  | { kind: 'journal_entry'; id: string }
+  | { kind: 'none' }
+
+const MATCH_FIELD = {
+  receipt: 'receiptId',
+  account_payment: 'accountPaymentId',
+  journal_entry: 'journalEntryId',
+} as const
+
+/** Reconciles a bank-statement line to a book entry.
+ *
+ *  `POST /bank-statements/:id/match` is an action, not a collection write — the
+ *  server marks the line matched, stamps the book entry it was matched to, and
+ *  audits it, all idempotently: a replay of a line already reconciled settles to
+ *  the same state rather than toggling or double-auditing.
+ *
+ *  The target is optional and, when given, is one of three kinds (finance
+ *  F2-10): a receipt, an `account_payments` payment, or a posted journal entry.
+ *  The caller passes the kind rather than three optional ids, so a screen
+ *  cannot send two by accident and get the contract's refusal. */
+export async function matchStatementLine(
+  lineId: string,
+  target?: BankMatchTarget,
+): Promise<unknown> {
+  requireLive('reconcile bank statement lines')
+  const body =
+    target && target.kind !== 'none' ? { [MATCH_FIELD[target.kind]]: target.id } : {}
+  return financeCall(`/bank-statements/${encodeURIComponent(lineId)}/match`, { method: 'POST', body })
+}
+
+/** One statement line's ranked candidates, as the server scored them. */
+export interface BankMatchSuggestion {
+  id: string
+  kind: 'receipt' | 'account_payment' | 'journal_entry'
+  code: string | null
+  label: string
+  onDate: string
+  amountHalalas: number
+  amount: string
+  reference: string | null
+  score: number
+  confidence: 'high' | 'medium' | 'low'
+  reasons: string[]
+  amountDeltaHalalas: number
+  dayGap: number
+}
+
+export interface BankMatchQueueRow {
+  _id: string
+  statementDate: string
+  description: string
+  reference: string | null
+  bankAccount: string | null
+  amountHalalas: number
+  amount: string
+  direction: 'credit' | 'debit'
+  suggestions: BankMatchSuggestion[]
+}
+
+export interface BankMatchQueue {
+  minScore: number
+  suggestionLimit: number
+  totals: {
+    openCount: number
+    matchedCount: number
+    openCreditHalalas: number
+    openCredit: string
+    openDebitHalalas: number
+    openDebit: string
+  }
+  linesWithSuggestions: number
+  truncated: boolean
+  rows: BankMatchQueueRow[]
+}
+
+/** `GET /bank-statements/match-queue` — the unmatched lines with their ranked
+ *  candidates. The ranking is the server's: the screen prints the score, the
+ *  confidence and the reasons it was given and computes none of them. */
+export async function bankMatchQueue(): Promise<BankMatchQueue> {
+  requireLive('read the bank match queue')
+  return (await financeCall('/bank-statements/match-queue')) as BankMatchQueue
+}
+
+/** What an import did, or would do. `errors` carries one entry per refused
+ *  row, with the line number the person sees in their spreadsheet. */
+export interface BankImportReport {
+  dryRun: boolean
+  rows: number
+  valid: number
+  imported: number
+  errors: { line: number; column: string | null; message: string }[]
+}
+
+/** `POST /bank-statements/import` — the statement as a CSV, in the column set
+ *  the contract publishes (`BANK_STATEMENT_IMPORT_SPEC`).
+ *
+ *  All-or-nothing on the server: one bad row refuses the file and writes no
+ *  line. `dryRun` reports what the file would do and writes nothing, which is
+ *  what the screen shows before anyone commits to it. */
+export async function importBankStatement(input: {
+  csv: string
+  bankAccount?: string
+  dryRun?: boolean
+}): Promise<BankImportReport> {
+  requireLive('import bank statements')
+  const query = input.dryRun ? '?dryRun=true' : ''
+  return (await financeCall(`/bank-statements/import${query}`, {
+    method: 'POST',
+    body: { csv: input.csv, ...(input.bankAccount ? { bankAccount: input.bankAccount } : {}) },
+    allowStatus: [422],
+  })) as BankImportReport
 }
 
 /* ---------------------------------------------------------------- errors */

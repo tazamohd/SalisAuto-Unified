@@ -141,6 +141,26 @@ export const crNumber = z.string().regex(/^\d{10}$/, 'not a CR number')
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD')
 export const isoDateTime = z.string().datetime({ offset: true })
 
+/** A date that is also a real day, not merely four-two-two digits.
+ *
+ *  `isoDate` only checks the shape, so `2026-02-30` and `2026-13-01` pass it
+ *  and reach Postgres, where a `date` column or a range comparison fails with
+ *  a driver error carrying no field and no line number — a 500 on an ordinary
+ *  malformed spreadsheet or a mistyped query, where the person needs to be
+ *  told which value to fix. Refining it in the contract means the refusal
+ *  arrives as that field's own error, before anything touches the database:
+ *  as an `ImportRowError` naming the row for a CSV import, and as the normal
+ *  422 on the query for a report.
+ *
+ *  Round-tripping through UTC is what catches an overflowing day:
+ *  `Date.parse('2026-02-30T00:00:00Z')` succeeds and lands on 2 March, so the
+ *  day only counts as real when writing it back gives the same string. Read as
+ *  UTC midnight so no zone can shift the answer. */
+export const calendarDay = isoDate.refine((value) => {
+  const parsed = Date.parse(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed) && new Date(parsed).toISOString().slice(0, 10) === value
+}, 'expected a real calendar day')
+
 /** Optimistic-concurrency token. A mutation that carries one and loses the race
  *  gets 409 rather than overwriting the winner. */
 export const version = z.number().int().min(0)

@@ -13,7 +13,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
-import { matchStatementLine, writeFailureMessage } from './api'
+import { matchStatementLine, writeFailureMessage, type BankMatchSuggestion, type BankMatchTarget } from './api'
 import type { Receipt, Statement } from './bank-recon-parts'
 import { fromHalalas, toHalalas } from './money'
 
@@ -31,6 +31,35 @@ import { fromHalalas, toHalalas } from './money'
  *  "write off to an account" (the one write is `POST /bank-statements/:id/match`,
  *  to a receipt or to none), and the Dr/Cr preview — a match posts nothing to
  *  the ledger (`server/src/routes/bank.ts`), so the panel says that instead. */
+
+/** What a reconciled line is reconciled *to*, named by kind.
+ *
+ *  `matchKind` is the server's derivation over the three book-side columns
+ *  (`registry.ts`), so the panel never has to guess which of them is set, and a
+ *  line matched to nothing reads as that rather than as a missing receipt. */
+function MatchedTo({
+  line,
+  receiptLabel,
+}: {
+  line: Statement
+  receiptLabel: ReadonlyMap<string, string>
+}) {
+  const { t } = usePreferences()
+  const kind = line.matchKind
+  if (kind === 'receipt' && line.matchedReceiptId) {
+    return (
+      <>
+        {t('Matched to receipt')}{' '}
+        <span dir="ltr" className="font-mono">
+          {receiptLabel.get(String(line.matchedReceiptId)) ?? line.matchedReceiptId}
+        </span>
+      </>
+    )
+  }
+  if (kind === 'account_payment') return <>{t('Matched to a payment')}</>
+  if (kind === 'journal_entry') return <>{t('Matched to a journal entry')}</>
+  return <>{t('Matched with no book entry')}</>
+}
 
 /** A receipt's amount in halalas — the server figure `amountHalalas` when the
  *  API is present, the parsed display string (`"SAR 1,840"`) on the fixtures. */
@@ -176,7 +205,43 @@ export function StatementLinesPanel({
   )
 }
 
-type Choice = { kind: 'receipt'; id: string } | { kind: 'other' } | { kind: 'none' }
+type Choice =
+  | { kind: 'receipt'; id: string }
+  /** A candidate the *server* ranked (finance F2-10): a receipt, an
+   *  `account_payments` payment or a posted journal entry, carried with its
+   *  kind so the match names the right one of the three. */
+  | { kind: 'ranked'; target: BankMatchTarget }
+  | { kind: 'other' }
+  | { kind: 'none' }
+
+/** The three candidate kinds in words, so a reader knows what they are
+ *  accepting without learning the table names. */
+const KIND_LABEL: Record<BankMatchSuggestion['kind'], string> = {
+  receipt: 'Receipt',
+  account_payment: 'Payment',
+  journal_entry: 'Journal entry',
+}
+
+/** Why the server scored a candidate as it did, in words. The screen prints
+ *  the reasons it was given; it recomputes none of them. */
+const REASON_LABEL: Record<string, string> = {
+  amount_exact: 'Same amount',
+  amount_near: 'Amount within one riyal',
+  same_day: 'Same day',
+  within_three_days: 'Within three days',
+  within_seven_days: 'Within a week',
+  reference_exact: 'Same reference',
+  reference_partial: 'Reference overlaps',
+}
+
+/** High and medium are agreement, low is "look at this yourself". Blue for the
+ *  first two, orange with its own word for the last — never colour alone. */
+function ConfidenceChip({ confidence }: { confidence: BankMatchSuggestion['confidence'] }) {
+  const { t } = usePreferences()
+  if (confidence === 'high') return <StatusChip tone="done">{t('Strong match')}</StatusChip>
+  if (confidence === 'medium') return <StatusChip tone="progress">{t('Likely match')}</StatusChip>
+  return <StatusChip tone="attention">{t('Weak match')}</StatusChip>
+}
 
 /** The board's right section: the match for the selected line.
  *
@@ -188,10 +253,19 @@ export function MatchPanel({
   line,
   lines,
   receipts,
+  suggestions = [],
+  minScore,
 }: {
   line: Statement
   lines: readonly Statement[]
   receipts: readonly Receipt[]
+  /** The server's ranked candidates for this line, best first, straight from
+   *  `GET /bank-statements/match-queue`. Empty on the fixtures and whenever
+   *  the queue has not loaded, which is why the receipt options below stay. */
+  suggestions?: readonly BankMatchSuggestion[]
+  /** The ranking's own floor, as the queue reported it — printed so the panel
+   *  explains what it is showing without keeping its own copy of the number. */
+  minScore?: number
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -203,7 +277,13 @@ export function MatchPanel({
   const exact = useMemo(() => suggestionsFor(line, receipts, taken), [line, receipts, taken])
   const [choice, setChoice] = useState<Choice | null>(null)
   const [other, setOther] = useState('')
-  const picked: Choice = choice ?? (exact[0] ? { kind: 'receipt', id: String(exact[0]._id ?? exact[0].id) } : { kind: 'other' })
+  const picked: Choice =
+    choice ??
+    (suggestions[0]
+      ? { kind: 'ranked', target: { kind: suggestions[0].kind, id: suggestions[0].id } }
+      : exact[0]
+        ? { kind: 'receipt', id: String(exact[0]._id ?? exact[0].id) }
+        : { kind: 'other' })
 
   const receiptLabel = useMemo(() => {
     const byKey = new Map<string, string>()
@@ -212,11 +292,12 @@ export function MatchPanel({
   }, [receipts])
 
   const match = useMutation({
-    mutationFn: ({ lineId, receiptId }: { lineId: string; receiptId?: string }) =>
-      matchStatementLine(lineId, receiptId),
+    mutationFn: ({ lineId, target }: { lineId: string; target: BankMatchTarget }) =>
+      matchStatementLine(lineId, target),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: queryKeys.all('bankStatements') })
-      toast.show({ title: t('Reconciled'), description: t('The statement line is matched to a receipt.') })
+      void client.invalidateQueries({ queryKey: ['bank-match-queue'] })
+      toast.show({ title: t('Reconciled'), description: t('The statement line is matched to a book entry.') })
     },
     onError: (err) => {
       toast.show({
@@ -227,8 +308,16 @@ export function MatchPanel({
     },
   })
 
-  const receiptId =
-    picked.kind === 'receipt' ? picked.id : picked.kind === 'other' ? other || undefined : undefined
+  const target: BankMatchTarget =
+    picked.kind === 'ranked'
+      ? picked.target
+      : picked.kind === 'receipt'
+        ? { kind: 'receipt', id: picked.id }
+        : picked.kind === 'other'
+          ? other === ''
+            ? { kind: 'none' }
+            : { kind: 'receipt', id: other }
+          : { kind: 'none' }
   const ready = picked.kind !== 'other' || other !== ''
   const radioName = `match-${key}`
   const optionClass = (on: boolean) =>
@@ -253,22 +342,60 @@ export function MatchPanel({
       {line.matched ? (
         <p role="status" className="m-0 flex items-center gap-1.5 text-copy font-semibold text-salis-blue">
           <Icon name="CheckCircle2" size={16} />
-          {line.matchedReceiptId ? (
-            <>
-              {t('Matched')}{' '}
-              <span dir="ltr" className="font-mono">
-                {receiptLabel.get(String(line.matchedReceiptId)) ?? line.matchedReceiptId}
-              </span>
-            </>
-          ) : (
-            t('Matched with no receipt')
-          )}
+          <MatchedTo line={line} receiptLabel={receiptLabel} />
         </p>
       ) : !mayReconcile ? (
         <p className="m-0 text-copy text-muted">{t('Unreconciled')}</p>
       ) : (
         <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
-          <legend className="sr-only">{t('Receipt to match')}</legend>
+          <legend className="sr-only">{t('Book entry to match')}</legend>
+          {suggestions.map((suggestion) => {
+            const on = picked.kind === 'ranked' && picked.target.kind !== 'none' && picked.target.id === suggestion.id
+            return (
+              <label key={`${suggestion.kind}-${suggestion.id}`} className={optionClass(on)}>
+                <span className="flex min-w-0 items-start gap-2.5">
+                  <input
+                    type="radio"
+                    name={radioName}
+                    checked={on}
+                    onChange={() => setChoice({ kind: 'ranked', target: { kind: suggestion.kind, id: suggestion.id } })}
+                    className="mt-1 accent-salis-blue"
+                  />
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span>
+                      {t(KIND_LABEL[suggestion.kind])}
+                      {suggestion.code ? (
+                        <>
+                          {' '}
+                          <span dir="ltr" className="font-mono">
+                            {suggestion.code}
+                          </span>
+                        </>
+                      ) : null}
+                      {' · '}
+                      <span dir="auto">{suggestion.label}</span>
+                    </span>
+                    <span className="text-label text-muted">
+                      <span dir="ltr" className="font-mono">
+                        {suggestion.onDate}
+                      </span>
+                      {' · '}
+                      <span dir="ltr" className="font-mono">
+                        {suggestion.amount}
+                      </span>
+                      {suggestion.reasons.length > 0 ? (
+                        <>
+                          {' · '}
+                          {suggestion.reasons.map((reason) => t(REASON_LABEL[reason] ?? reason)).join(' · ')}
+                        </>
+                      ) : null}
+                    </span>
+                  </span>
+                </span>
+                <ConfidenceChip confidence={suggestion.confidence} />
+              </label>
+            )
+          })}
           {exact.map((receipt) => {
             const id = String(receipt._id ?? receipt.id)
             const on = picked.kind === 'receipt' && picked.id === id
@@ -353,7 +480,16 @@ export function MatchPanel({
       )}
 
       <p className="m-0 rounded-lg bg-inset px-3.5 py-3 text-label text-muted">
-        {t('Matching records that this line is that receipt. It posts nothing to the ledger: the receipt already recorded the cash when it was taken.')}
+        {t('Matching records that this line is that book entry. It posts nothing to the ledger: the receipt, the payment or the journal entry already moved the cash when it happened.')}
+        {typeof minScore === 'number' ? (
+          <>
+            {' '}
+            {t('Candidates scoring below the floor are not offered at all.')}{' '}
+            <span dir="ltr" className="font-mono">
+              {minScore}
+            </span>
+          </>
+        ) : null}
       </p>
 
       {!line.matched && mayReconcile ? (
@@ -361,7 +497,7 @@ export function MatchPanel({
           <Button
             variant="primary"
             disabled={!ready || match.isPending}
-            onClick={() => match.mutate({ lineId: String(line._id ?? ''), receiptId })}
+            onClick={() => match.mutate({ lineId: String(line._id ?? ''), target })}
           >
             <Icon name="ArrowLeftRight" size={15} />
             {match.isPending ? t('Matching…') : t('Reconcile')}

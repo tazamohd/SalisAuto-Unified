@@ -3623,8 +3623,20 @@ export const bankStatements = pgTable(
     /** 'credit' = deposit into the account, 'debit' = withdrawal. */
     direction: varchar('direction', { length: 8 }).notNull(),
     matched: boolean('matched').notNull().default(false),
-    /** The book entry (receipt) this line was reconciled to, once matched. */
+    /** The book entry this line was reconciled to, once matched. At most one
+     *  of the three is non-null (`bank_statements_one_book_side_check`,
+     *  `drizzle/0159`), and which one it is *is* the match kind — there is no
+     *  `match_kind` column, because a second source of truth for one fact
+     *  invites a row whose kind and reference disagree. All three null on a
+     *  matched line is legal and means "real, in our books nowhere, ticked
+     *  off": a bank fee nobody has posted. */
     matchedReceiptId: varchar('matched_receipt_id', { length: ULID_LENGTH }),
+    /** A payment on account through the Register Payment wizard — named for
+     *  `account_payments` rather than `payments`, which holds the payments
+     *  behind a receipt (`drizzle/0159`). */
+    matchedAccountPaymentId: varchar('matched_account_payment_id', { length: ULID_LENGTH }),
+    /** A direct posting: a bank fee, a standing order, a correction. */
+    matchedJournalEntryId: varchar('matched_journal_entry_id', { length: ULID_LENGTH }),
     matchedAt: timestamp('matched_at', { withTimezone: true }),
   },
   (t) => ({
@@ -3636,6 +3648,21 @@ export const bankStatements = pgTable(
       columns: [t.orgId, t.matchedReceiptId],
       foreignColumns: [receipts.orgId, receipts.id],
     }).onDelete('restrict'),
+    /* The other two book sides (`drizzle/0159`), with the same tenant-scoped
+     * composite discipline: a match names a row in its own organization, and
+     * that row cannot be deleted while a reconciliation points at it. */
+    accountPayment: foreignKey({
+      name: 'bank_statements_account_payment_fk',
+      columns: [t.orgId, t.matchedAccountPaymentId],
+      foreignColumns: [accountPayments.orgId, accountPayments.id],
+    }).onDelete('restrict'),
+    journalEntry: foreignKey({
+      name: 'bank_statements_journal_entry_fk',
+      columns: [t.orgId, t.matchedJournalEntryId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+    byAccountPayment: index('bank_statements_account_payment_idx').on(t.orgId, t.matchedAccountPaymentId),
+    byJournalEntry: index('bank_statements_journal_entry_idx').on(t.orgId, t.matchedJournalEntryId),
   }),
 )
 

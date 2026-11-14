@@ -1645,6 +1645,20 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       direction: row.direction,
       matched: row.matched,
       matchedReceiptId: row.matchedReceiptId,
+      /* The other two book-side targets (finance F2-10, `drizzle/0159`). At
+       * most one of the three is non-null — the database holds that as
+       * `bank_statements_one_book_side_check` — so which one it is *is* the
+       * match kind, and `matchKind` is derived here rather than stored: a
+       * stored copy could disagree with the columns it describes. */
+      matchedAccountPaymentId: row.matchedAccountPaymentId,
+      matchedJournalEntryId: row.matchedJournalEntryId,
+      matchKind: row.matchedReceiptId
+        ? 'receipt'
+        : row.matchedAccountPaymentId
+          ? 'account_payment'
+          : row.matchedJournalEntryId
+            ? 'journal_entry'
+            : 'none',
     }),
   }),
 

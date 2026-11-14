@@ -217,6 +217,14 @@ export interface BankStatementRow extends EntityMeta {
   direction: 'credit' | 'debit'
   matched: boolean
   matchedReceiptId: string | null
+  /** The other two book-side targets a reconciliation can name (finance
+   *  F2-10): an `account_payments` payment and a posted journal entry. At most
+   *  one of the three is set — `bank_statements_one_book_side_check` holds
+   *  that in the database — and `matchKind` is the server's derivation over
+   *  them, so a screen reads one field instead of testing three. */
+  matchedAccountPaymentId: string | null
+  matchedJournalEntryId: string | null
+  matchKind: 'receipt' | 'account_payment' | 'journal_entry' | 'none'
 }
 
 /** A per-device DTC reading, as `GET /diagnostics/readings` presents it
