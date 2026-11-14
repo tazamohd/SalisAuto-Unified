@@ -108,7 +108,7 @@
  *  reconciliation is bookkeeping, and no permission module id was added or
  *  moved for this phase — the RBAC matrix is generated and parity-tested.
  */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import {
   BANK_STATEMENT_IMPORT_SPEC,
@@ -149,9 +149,11 @@ const MODULE = 'accounting'
 
 /** How many unmatched lines one queue read returns, and how many candidates
  *  are offered per line. Bounds, not permissions: a tenant with more open
- *  lines than this gets the oldest first, which is the order an accountant
- *  works a statement in. Five candidates is what fits beside a line on a phone
- *  and is far more than a human compares. */
+ *  lines than this gets the newest first, the order the `bankStatements`
+ *  collection is sorted in and therefore the order the screen's board draws,
+ *  so the page a reader can select from is inside this window. Five candidates
+ *  is what fits beside a line on a phone and is far more than a human
+ *  compares. */
 export const MATCH_QUEUE_LINE_LIMIT = 100
 export const MATCH_QUEUE_SUGGESTION_LIMIT = 5
 
@@ -273,14 +275,21 @@ async function judge(tx: Tx, csv: string, fallbackAccount: string | null): Promi
     reference: string | null
     description: string
   }) =>
-    [
+    /* `JSON.stringify` of the tuple, not the fields joined on a delimiter: a
+     * bank writes whatever it likes in the reference and the narration, `|`
+     * included, and joining on one would make reference `FEE|001` with
+     * description `Monthly charge` the same string as reference `FEE` with
+     * description `001|Monthly charge`. Both pass the import schema, so the
+     * file that carried them would be refused as repeating itself. JSON
+     * escapes the separator out of existence. */
+    JSON.stringify([
       row.bankAccount ?? '',
       row.statementDate,
       row.amountHalalas,
       row.direction,
       row.reference ?? '',
       row.description,
-    ].join('|')
+    ])
 
   /* Already held: read back only the days this file touches, so the check
    * costs one indexed read rather than a scan of every line the organization
@@ -362,10 +371,39 @@ interface Candidate {
  *  Read once for the whole queue rather than once per line: a hundred lines
  *  against three candidate reads is three queries, and the scoring is pure.
  *
- *  **Already-matched rows are excluded**, so one receipt is never offered for
- *  two statement lines. The exclusion is read from `bank_statements` itself —
- *  the three match columns — which makes it exactly as current as the matches
- *  are, with no second table to keep in step.
+ *  **Already-matched rows are excluded in SQL, before the ceiling applies.**
+ *  Each read asks for the oldest `CANDIDATE_LIMIT` rows that are *still
+ *  eligible*, not the oldest rows full stop. Filtering after the limit looked
+ *  equivalent and was not: once a tenant had reconciled its first thousand
+ *  receipts, every read came back with those same thousand rows and discarded
+ *  all of them, so nothing newer was ever suggested again — and with no
+ *  cursor, no later request could reach past them either. The exclusion is
+ *  read from `bank_statements` itself, which makes it exactly as current as
+ *  the matches are, with no second table to keep in step.
+ *
+ *  **A payment is offered only when its own posting put the money on a liquid
+ *  account.** The whole premise of matching without posting is that the book
+ *  entry already moved the bank balance. For a payment that is true only when
+ *  its method cleared immediately: `payment-methods.ts` sends anything else to
+ *  the organization's outstanding receipts/payments account (`1900` / `2900`
+ *  in the seeded chart, both `asset_current`), where it waits for bank
+ *  clearance. Such a payment is `in_process`, and reconciling it to a bank
+ *  line would mark the statement settled while the bank account's book
+ *  balance had not moved at all and the outstanding account stayed dirty. So
+ *  the candidate read joins through `account_payments.move_id` to the posting's
+ *  own `asset_cash` legs and takes the signed figure from them — the same rule
+ *  journal entries already answer to, rather than a second rule derived from
+ *  `payment_type`.
+ *
+ *  **A payment and its own posting are one movement, offered once.**
+ *  `recordAccountPayment` stores the entry it posted in
+ *  `account_payments.move_id`, so a payment that touched cash is reachable
+ *  both as an `account_payment` and as that `journal_entry`. Offered as both,
+ *  one booked movement could settle two different bank lines — match the
+ *  payment on one line, its entry on another, and neither check saw the other.
+ *  The entry read therefore skips any entry that is some live payment's
+ *  `move_id`, and the payment read treats a match on either column as having
+ *  consumed it.
  *
  *  **Only posted journal entries.** A draft entry has moved nothing, so
  *  reconciling a bank line to it would assert that money the books have not
@@ -373,20 +411,6 @@ interface Candidate {
  *  account: an entry that never touched cash cannot be what a bank line is.
  */
 async function loadCandidates(tx: Tx): Promise<Candidate[]> {
-  const taken = await tx
-    .select({
-      receiptId: bankStatements.matchedReceiptId,
-      accountPaymentId: bankStatements.matchedAccountPaymentId,
-      journalEntryId: bankStatements.matchedJournalEntryId,
-    })
-    .from(bankStatements)
-    .where(and(eq(bankStatements.matched, true), isNull(bankStatements.deletedAt)))
-  const used = (pick: (row: (typeof taken)[number]) => string | null) =>
-    new Set(taken.map(pick).filter((id): id is string => Boolean(id)))
-  const usedReceipts = used((row) => row.receiptId)
-  const usedPayments = used((row) => row.accountPaymentId)
-  const usedEntries = used((row) => row.journalEntryId)
-
   const out: Candidate[] = []
 
   const receiptRows = await tx
@@ -399,11 +423,19 @@ async function loadCandidates(tx: Tx): Promise<Candidate[]> {
       amountHalalas: receipts.amountHalalas,
     })
     .from(receipts)
-    .where(isNull(receipts.deletedAt))
+    .where(
+      and(
+        isNull(receipts.deletedAt),
+        sql`not exists (
+          select 1 from bank_statements bs
+           where bs.deleted_at is null
+             and bs.matched_receipt_id = ${receipts.id}
+        )`,
+      ),
+    )
     .orderBy(asc(receipts.receiptDate))
     .limit(CANDIDATE_LIMIT)
   for (const row of receiptRows) {
-    if (usedReceipts.has(row.id)) continue
     out.push({
       id: row.id,
       kind: 'receipt',
@@ -421,42 +453,56 @@ async function loadCandidates(tx: Tx): Promise<Candidate[]> {
 
   /* `account_payments` (finance F1-07): a payment in its own right, with no
    * receipt and often no invoice — a customer paying on account, or the
-   * workshop paying a supplier. Its `payment_type` is the direction, which is
-   * why this is the table the match column points at: `payments`, the older
-   * invoice-settlement row, carries no direction of its own and no org-scoped
-   * unique key for a composite foreign key to land on. */
+   * workshop paying a supplier. Its own posting is joined here (see the
+   * header): the signed figure is the net of that entry's `asset_cash` legs,
+   * so a payment still sitting on an outstanding account is not a candidate at
+   * all, and one that cleared carries the amount the bank actually saw. */
   const paymentRows = (await tx.execute(sql`
     select p.id             as id,
            p.payment_type   as payment_type,
            p.payment_date   as payment_date,
-           p.amount_halalas as amount_halalas,
            p.reference      as reference,
            p.memo           as memo,
-           p.partner_type   as partner_type,
-           pa.name          as partner_name
+           pa.name          as partner_name,
+           coalesce(sum(jl.debit_halalas), 0)::bigint   as debit_halalas,
+           coalesce(sum(jl.credit_halalas), 0)::bigint  as credit_halalas
       from account_payments p
-      left join partners pa on pa.org_id = p.org_id and pa.id = p.partner_id
+      join journal_entries  je on je.org_id = p.org_id  and je.id = p.move_id
+                              and je.deleted_at is null and je.status = 'posted'
+      join journal_lines    jl on jl.org_id = je.org_id and jl.journal_entry_id = je.id
+      join chart_of_accounts a on a.org_id  = jl.org_id and a.id = jl.account_id
+                              and a.account_type = 'asset_cash'
+      left join partners    pa on pa.org_id = p.org_id  and pa.id = p.partner_id
      where p.deleted_at is null
        and p.state in (${sql.join(
          LIVE_PAYMENT_STATES.map((state) => sql`${state}`),
          sql`, `,
        )})
+       and not exists (
+         select 1 from bank_statements bs
+          where bs.deleted_at is null
+            and (bs.matched_account_payment_id = p.id or bs.matched_journal_entry_id = p.move_id)
+       )
+     group by p.id, p.payment_type, p.payment_date, p.reference, p.memo, pa.name
      order by p.payment_date asc
      limit ${CANDIDATE_LIMIT}
   `)) as unknown as {
     id: string
     payment_type: string
     payment_date: string
-    amount_halalas: string | number
     reference: string | null
     memo: string | null
-    partner_type: string
     partner_name: string | null
+    debit_halalas: string | number
+    credit_halalas: string | number
   }[]
   for (const row of paymentRows) {
-    if (usedPayments.has(row.id)) continue
-    const magnitude = Number(row.amount_halalas)
-    const inbound = row.payment_type === 'inbound'
+    /* Net across the posting's cash legs, debit positive: money into a liquid
+     * account is money arriving at the bank. An entry whose liquid legs net to
+     * zero moved cash between two liquid accounts and is no single bank
+     * line — the same exclusion the journal-entry read makes below. */
+    const net = Number(row.debit_halalas) - Number(row.credit_halalas)
+    if (net === 0) continue
     out.push({
       id: row.id,
       kind: 'account_payment',
@@ -464,11 +510,9 @@ async function loadCandidates(tx: Tx): Promise<Candidate[]> {
       label:
         row.memo ??
         row.partner_name ??
-        (inbound ? 'Payment received on account' : 'Payment made on account'),
+        (row.payment_type === 'inbound' ? 'Payment received on account' : 'Payment made on account'),
       onDate: String(row.payment_date),
-      /* Signed: an inbound payment is money arriving, an outbound one is money
-       * leaving. A statement line only sees candidates of its own direction. */
-      amountHalalas: inbound ? magnitude : -magnitude,
+      amountHalalas: net,
       reference: row.reference,
     })
   }
@@ -492,6 +536,14 @@ async function loadCandidates(tx: Tx): Promise<Candidate[]> {
      where je.deleted_at is null
        and je.status = 'posted'
        and a.account_type = 'asset_cash'
+       and not exists (
+         select 1 from account_payments p
+          where p.org_id = je.org_id and p.move_id = je.id and p.deleted_at is null
+       )
+       and not exists (
+         select 1 from bank_statements bs
+          where bs.deleted_at is null and bs.matched_journal_entry_id = je.id
+       )
      group by je.id, je.code, je.entry_date, je.ref, je.narration
      order by je.entry_date asc
      limit ${CANDIDATE_LIMIT}
@@ -505,7 +557,6 @@ async function loadCandidates(tx: Tx): Promise<Candidate[]> {
     credit_halalas: string | number
   }[]
   for (const row of entryRows) {
-    if (usedEntries.has(row.id)) continue
     const debit = Number(row.debit_halalas)
     const credit = Number(row.credit_halalas)
     /* Net across every cash leg, so an entry that both debited and credited
@@ -643,6 +694,35 @@ async function assertMatchTarget(
         'accountPaymentId',
       )
     }
+    /* And the money has to be on a liquid account, not waiting on an
+     * outstanding one. A payment taken by a method that does not clear
+     * immediately posts to the organization's outstanding receipts/payments
+     * account and stays `in_process` until the bank clears it
+     * (`accounting/payment-methods.ts`): its posting moved no bank balance, so
+     * flagging a statement line against it would report the line settled while
+     * the books still showed the money in transit. The settlement entry that
+     * would move it from the outstanding account to the bank is not built
+     * yet — the open questions are written up in
+     * `docs/finance/outstanding-clearing.md` — so the refusal says what is
+     * true rather than stamping the line. */
+    const [cash] = (await tx.execute(sql`
+      select coalesce(sum(jl.debit_halalas), 0)::bigint  as debit_halalas,
+             coalesce(sum(jl.credit_halalas), 0)::bigint as credit_halalas
+        from account_payments p
+        join journal_entries  je on je.org_id = p.org_id  and je.id = p.move_id
+                                and je.deleted_at is null and je.status = 'posted'
+        join journal_lines    jl on jl.org_id = je.org_id and jl.journal_entry_id = je.id
+        join chart_of_accounts a on a.org_id  = jl.org_id and a.id = jl.account_id
+                                and a.account_type = 'asset_cash'
+       where p.id = ${input.accountPaymentId} and p.deleted_at is null
+    `)) as unknown as { debit_halalas: string | number; credit_halalas: string | number }[]
+    const net = Number(cash?.debit_halalas ?? 0) - Number(cash?.credit_halalas ?? 0)
+    if (net === 0) {
+      throw ruleViolated(
+        "That payment's money is not on a bank or cash account yet, so no bank line can be reconciled to it. A payment taken by a method that does not clear immediately posts to the outstanding receipts or payments account and waits there until the bank clears it; reconcile the line to the entry that moves it onto the bank account.",
+        'accountPaymentId',
+      )
+    }
   }
   if (input.journalEntryId) {
     const [row] = await tx
@@ -657,39 +737,123 @@ async function assertMatchTarget(
         'journalEntryId',
       )
     }
+    /* And it must not be a payment's own posting. `recordAccountPayment`
+     * stores the entry it posted in `account_payments.move_id`, so one
+     * movement would otherwise be matchable twice — once as the payment, once
+     * as its entry — and settle two bank lines. The payment is the row an
+     * accountant recognises, so that is the one kind offered; naming its entry
+     * is refused and says which payment to use instead. */
+    const [backing] = await tx
+      .select({ id: accountPayments.id })
+      .from(accountPayments)
+      .where(and(eq(accountPayments.moveId, input.journalEntryId), isNull(accountPayments.deletedAt)))
+      .limit(1)
+    if (backing) {
+      throw ruleViolated(
+        'That journal entry is a payment\u2019s own posting, so it is reconciled as that payment and not as an entry. Match the line to the payment itself — the two are one movement, and matching both would settle two bank lines from one.',
+        'journalEntryId',
+      )
+    }
   }
 }
 
 /** The same book entry cannot settle two statement lines.
  *
- *  Not a unique index, because all three columns are nullable and the
- *  overwhelming majority of rows leave all three null — a partial unique index
- *  per column would be three indexes enforcing a rule that is really one, and
- *  it would have had to be built over every line already imported in every
- *  tenant. Checked here instead, inside the transaction that holds the line
- *  `FOR UPDATE`, which is where the conflicting row would have to be written.
+ *  Two halves, because one of them cannot be done in application code alone.
+ *
+ *  **A shared lock, taken before the read.** The handler holds its own
+ *  statement line `FOR UPDATE`, which stops two requests from matching *that
+ *  line* twice — and does nothing about two requests matching two *different*
+ *  lines to the same payment. Under READ COMMITTED neither transaction can see
+ *  the other's uncommitted row, so both read "not used yet" and both commit.
+ *  The thing they contend for is the book entry, so that is what is locked: an
+ *  advisory lock on the target id, held to the end of the transaction, in the
+ *  style `accounting/periods.ts` uses for the period gate. The organization is
+ *  part of the key, so two tenants never queue behind each other.
+ *
+ *  **And a unique index behind it** (`drizzle/0160`), because an advisory lock
+ *  is a convention: it only works while every writer takes it, and a future
+ *  route that forgets would walk straight past. The three partial indexes cost
+ *  nothing on the overwhelming majority of rows, which leave all three columns
+ *  null. A violation comes back as this same 409 rather than as a constraint
+ *  name.
+ *
+ *  **A payment and its posting are one movement**, so the check for a payment
+ *  also looks at `matched_journal_entry_id` for that payment's `move_id`: the
+ *  two columns are two spellings of the same settlement.
  */
 async function assertNotAlreadyUsed(
   tx: Tx,
   input: { receiptId?: string; accountPaymentId?: string; journalEntryId?: string },
 ): Promise<void> {
-  const column = input.receiptId
-    ? bankStatements.matchedReceiptId
-    : input.accountPaymentId
-      ? bankStatements.matchedAccountPaymentId
-      : input.journalEntryId
-        ? bankStatements.matchedJournalEntryId
-        : null
-  const value = input.receiptId ?? input.accountPaymentId ?? input.journalEntryId
-  if (!column || !value) return
-  const [clash] = await tx
-    .select({ id: bankStatements.id })
-    .from(bankStatements)
-    .where(and(eq(column, value), isNull(bankStatements.deletedAt)))
-    .limit(1)
-  if (clash) {
-    throw conflict('That book entry is already reconciled to another statement line.')
+  const target = input.receiptId ?? input.accountPaymentId ?? input.journalEntryId
+  if (!target) return
+
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(app_org() || ':bank-match:' || ${target}))`)
+
+  if (input.receiptId) {
+    const [clash] = await tx
+      .select({ id: bankStatements.id })
+      .from(bankStatements)
+      .where(and(eq(bankStatements.matchedReceiptId, input.receiptId), isNull(bankStatements.deletedAt)))
+      .limit(1)
+    if (clash) throw conflict('That book entry is already reconciled to another statement line.')
+    return
   }
+
+  if (input.accountPaymentId) {
+    const [payment] = await tx
+      .select({ moveId: accountPayments.moveId })
+      .from(accountPayments)
+      .where(and(eq(accountPayments.id, input.accountPaymentId), isNull(accountPayments.deletedAt)))
+      .limit(1)
+    const [clash] = await tx
+      .select({ id: bankStatements.id })
+      .from(bankStatements)
+      .where(
+        and(
+          isNull(bankStatements.deletedAt),
+          payment?.moveId
+            ? or(
+                eq(bankStatements.matchedAccountPaymentId, input.accountPaymentId),
+                eq(bankStatements.matchedJournalEntryId, payment.moveId),
+              )
+            : eq(bankStatements.matchedAccountPaymentId, input.accountPaymentId),
+        ),
+      )
+      .limit(1)
+    if (clash) throw conflict('That book entry is already reconciled to another statement line.')
+    return
+  }
+
+  if (input.journalEntryId) {
+    const [clash] = await tx
+      .select({ id: bankStatements.id })
+      .from(bankStatements)
+      .where(and(eq(bankStatements.matchedJournalEntryId, input.journalEntryId), isNull(bankStatements.deletedAt)))
+      .limit(1)
+    if (clash) throw conflict('That book entry is already reconciled to another statement line.')
+  }
+}
+
+/** A unique-index violation from `drizzle/0160` as the same 409 the read-side
+ *  check raises. The index is the backstop for two concurrent matches that the
+ *  advisory lock did not serialize; the person's answer is identical either
+ *  way, so the wording is. */
+function asMatchConflict(error: unknown): unknown {
+  /* The driver error arrives wrapped — drizzle re-throws it with the original
+   * as `cause` — which is why `app.ts` walks the chain too rather than reading
+   * `error.code` off the top. */
+  let current: unknown = error
+  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
+    const driver = current as { code?: string; constraint_name?: string; constraint?: string; cause?: unknown }
+    const name = driver.constraint_name ?? driver.constraint ?? ''
+    if (driver.code === '23505' && name.startsWith('bank_statements_matched_')) {
+      return conflict('That book entry is already reconciled to another statement line.')
+    }
+    current = driver.cause
+  }
+  return error
 }
 
 export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void {
@@ -836,7 +1000,7 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
 
   /** `GET /bank-statements/match-queue`
    *
-   *  The unmatched lines, oldest first, each with its ranked suggestions.
+   *  The unmatched lines, newest first, each with its ranked suggestions.
    *
    *  Every figure in `totals` is a server aggregate over **every** line in the
    *  caller's scope, not a sum of the page (§A10) — so the "still to
@@ -868,7 +1032,16 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
         .select()
         .from(bankStatements)
         .where(and(eq(bankStatements.matched, false), isNull(bankStatements.deletedAt)))
-        .orderBy(asc(bankStatements.statementDate))
+        /* Newest first, which is the order `registry.ts` gives the
+         * `bankStatements` collection and therefore the order the screen's
+         * board draws. The two reads have to agree: the board shows one page
+         * of 25 and this window is 100, so while they are sorted the same way
+         * every line a reader can select is inside the window and carries its
+         * suggestions. Sorted opposite ways, an import of more than 125 open
+         * lines put the board's newest 25 and this window's oldest 100 in
+         * disjoint sets, and every selectable line came back with nothing
+         * ranked for it. */
+        .orderBy(desc(bankStatements.statementDate), desc(bankStatements.id))
         .limit(MATCH_QUEUE_LINE_LIMIT)
 
       const candidates = open.length > 0 ? await loadCandidates(tx) : []
@@ -944,18 +1117,22 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
        * holds for all three kinds: each book entry's own posting already moved
        * its cash account when it happened, and a journal entry a line may be
        * matched to is posted by definition. */
-      const [updated] = await tx
-        .update(bankStatements)
-        .set({
-          matched: true,
-          matchedReceiptId: parsed.data.receiptId ?? null,
-          matchedAccountPaymentId: parsed.data.accountPaymentId ?? null,
-          matchedJournalEntryId: parsed.data.journalEntryId ?? null,
-          matchedAt: sql`now()`,
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(bankStatements.id, line.id), eq(bankStatements.version, line.version)))
-        .returning()
+      const write = () =>
+        tx
+          .update(bankStatements)
+          .set({
+            matched: true,
+            matchedReceiptId: parsed.data.receiptId ?? null,
+            matchedAccountPaymentId: parsed.data.accountPaymentId ?? null,
+            matchedJournalEntryId: parsed.data.journalEntryId ?? null,
+            matchedAt: sql`now()`,
+            updatedBy: principal.userId,
+          })
+          .where(and(eq(bankStatements.id, line.id), eq(bankStatements.version, line.version)))
+          .returning()
+      const [updated] = await write().catch((error: unknown) => {
+        throw asMatchConflict(error)
+      })
       if (!updated) throw notFound('Bank statement line')
 
       await writeAudit(tx, {

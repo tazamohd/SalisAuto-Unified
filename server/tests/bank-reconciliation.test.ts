@@ -318,8 +318,11 @@ describe('GET /bank-statements/match-queue', () => {
     expect(body.totals.openCreditHalalas).toBe(Number(totals!.credit))
     expect(body.totals.openDebitHalalas).toBe(Number(totals!.debit))
 
+    /* Newest first, the same order `registry.ts` gives the `bankStatements`
+     * collection — so the page the screen's board draws is inside the window
+     * this queue returns and every selectable line carries its ranking. */
     const dates = body.rows.map((row) => row.statementDate)
-    expect(dates).toEqual([...dates].sort())
+    expect(dates).toEqual([...dates].sort().reverse())
   })
 
   it('offers a receipt to a credit line and never to a debit line', async () => {
@@ -458,11 +461,22 @@ describe('GET /bank-statements/match-queue', () => {
 
 /** A payment on account through the Register Payment wizard, read back so the
  *  fixture's date and amount are the ones the books hold rather than the ones
- *  this file guessed. */
+ *  this file guessed.
+ *
+ *  **The method matters, and `Cash` is the default here for a reason.** Only a
+ *  method line that carries a payment account clears immediately
+ *  (`templates/seed-finance-setup.ts` gives one to the `Cash` line and to no
+ *  other): that payment posts to the journal's own liquid account and is
+ *  `paid`. Every other seeded method — `Bank transfer`, `Cheque`, `Mada` —
+ *  posts to the organization's outstanding receipts/payments account and stays
+ *  `in_process` until the bank clears it, so no bank line can be reconciled to
+ *  it and the route refuses one. The refusal has its own test below; these
+ *  fixtures want a payment whose money really is on the bank account. */
 async function payment(
   paymentType: 'inbound' | 'outbound',
   amountHalalas: number,
   name: string,
+  method = 'Cash',
 ): Promise<{ id: string; amount: number; date: string }> {
   const customer = expectStatus(
     await api('owner').post('/api/v1/customers', undefined, { name, phone: `+966 55 ${700 + amountHalalas % 200} ${1000 + (amountHalalas % 8000)}` }),
@@ -475,7 +489,7 @@ async function payment(
     await api('accountant').post(
       '/api/v1/accounting/payments',
       undefined,
-      { paymentType, partnerId: customer.partnerId, amountHalalas, method: 'Bank transfer' },
+      { paymentType, partnerId: customer.partnerId, amountHalalas, method },
       { headers: { 'idempotency-key': idemKey('f210') } },
     ),
     201,
@@ -659,5 +673,261 @@ describe('bank_statements_one_book_side_check (drizzle/0159)', () => {
       sql`select count(*)::int as n from bank_statements where reference = 'F210-TWO-SIDES'`,
     )
     expect(written!.n).toBe(0)
+  })
+})
+
+/* ====================================== the review round on #277 ============= */
+
+/** Seven findings from the review bot, each verified before it was fixed and
+ *  each pinned here. They fall into three groups: what the importer accepts
+ *  (a date that is not a day, a fingerprint a delimiter can forge), what may
+ *  be offered as a book side (money still on an outstanding account, a payment
+ *  and its own posting counted twice, candidates starved by a ceiling applied
+ *  before the exclusion), and what two accountants can do at the same moment. */
+describe('the import, after the review round', () => {
+  it('refuses a statement date that is not a real calendar day, by row', async () => {
+    const before = await lineCount()
+    const reply = await importCsv(
+      csv([
+        { statementDate: '2026-05-06', description: 'Good row', reference: 'F210-CAL-OK', amountHalalas: 1_000, direction: 'credit' },
+        { statementDate: '2026-02-30', description: 'No such day', reference: 'F210-CAL-BAD', amountHalalas: 2_000, direction: 'credit' },
+        { statementDate: '2026-13-01', description: 'No such month', reference: 'F210-CAL-WORSE', amountHalalas: 3_000, direction: 'debit' },
+      ]),
+    )
+    /* 422 with a row report — not the 500 a date-range error out of the
+     * duplicate read would have produced, which named no row at all. */
+    const body = expectStatus(reply, 422)
+    const errors = body.errors as { line: number; column: string | null; message: string }[]
+    expect(errors.map((e) => e.line)).toEqual([3, 4])
+    expect(errors.every((e) => e.column === 'statementDate')).toBe(true)
+    expect(errors[0]!.message).toContain('calendar day')
+    /* All-or-nothing: the good row did not land either. */
+    expect(await lineCount()).toBe(before)
+  })
+
+  it('does not read a delimiter in a reference as the end of a field', async () => {
+    const before = await lineCount()
+    /* Joined on `|`, these two lines are the same string — reference `FEE|001`
+     * with description `Monthly charge`, and reference `FEE` with description
+     * `001|Monthly charge` — so the file was refused as repeating itself.
+     * They are two different movements and both belong in the books. */
+    const reply = await importCsv(
+      `${BANK_STATEMENT_IMPORT_HEADER}\n` +
+        `2026-05-07,Monthly charge,FEE|001,${ACCOUNT},4_400,debit\n`.replace('4_400', '4400') +
+        `2026-05-07,001|Monthly charge,FEE,${ACCOUNT},4400,debit`,
+    )
+    const body = expectStatus(reply, 201)
+    expect(body.imported).toBe(2)
+    expect(await lineCount()).toBe(before + 2)
+
+    const [held] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from bank_statements
+           where bank_account = ${ACCOUNT} and statement_date = '2026-05-07' and deleted_at is null`,
+    )
+    expect(held!.n).toBe(2)
+  })
+})
+
+describe('what may be offered as a book side, after the review round', () => {
+  it('refuses a payment whose money is still on an outstanding account, and never offers it', async () => {
+    /* `Bank transfer` is not an immediate method in the seeded setup: the
+     * payment posts to outstanding receipts and stays `in_process` until the
+     * bank clears it. Its cash never reached the bank account, so a statement
+     * line reconciled to it would read as settled over books that had not
+     * moved. */
+    const waiting = await payment('inbound', 44_100, 'F2-10 Still Waiting', 'Bank transfer')
+    const [state] = await rows<{ state: string; cash: number }>(sql`
+      select p.state                                                as state,
+             (select count(*)::int from journal_lines jl
+                join chart_of_accounts a on a.org_id = jl.org_id and a.id = jl.account_id
+               where jl.journal_entry_id = p.move_id and a.account_type = 'asset_cash') as cash
+        from account_payments p where p.id = ${waiting.id}
+    `)
+    expect(state!.state).toBe('in_process')
+    expect(state!.cash, 'its posting touched no liquid account').toBe(0)
+
+    expectStatus(
+      await importCsv(
+        csv([
+          { statementDate: waiting.date, description: 'Transfer in', reference: 'F210-OUTSTANDING', amountHalalas: waiting.amount, direction: 'credit' },
+        ]),
+      ),
+      201,
+    )
+    const line = await mine('F210-OUTSTANDING')
+    expect(line.suggestions.some((s) => s.id === waiting.id)).toBe(false)
+
+    const refused = expectStatus(
+      await api('accountant').post('/api/v1/bank-statements/:id/match', { id: line._id }, { accountPaymentId: waiting.id }),
+      422,
+    )
+    expect(refused.error.field).toBe('accountPaymentId')
+    expect(refused.error.message).toContain('outstanding')
+
+    const [after] = await rows<{ matched: boolean }>(
+      sql`select matched from bank_statements where id = ${line._id}`,
+    )
+    expect(after!.matched).toBe(false)
+  })
+
+  it('offers a cleared payment once, not also as its own posting', async () => {
+    const paid = await payment('inbound', 58_800, 'F2-10 One Movement')
+    const [move] = await rows<{ move_id: string }>(
+      sql`select move_id from account_payments where id = ${paid.id}`,
+    )
+    expect(move!.move_id, 'the payment posted an entry').toBeTruthy()
+
+    expectStatus(
+      await importCsv(
+        csv([
+          { statementDate: paid.date, description: 'One movement', reference: 'F210-ONE-MOVEMENT', amountHalalas: paid.amount, direction: 'credit' },
+        ]),
+      ),
+      201,
+    )
+    const line = await mine('F210-ONE-MOVEMENT')
+    /* The payment is offered; the entry it posted is not a second candidate. */
+    expect(line.suggestions.some((s) => s.kind === 'account_payment' && s.id === paid.id)).toBe(true)
+    expect(line.suggestions.some((s) => s.id === move!.move_id)).toBe(false)
+
+    /* And naming that entry directly is refused, with the payment named as
+     * what to use instead — otherwise one booked movement settles two bank
+     * movements. */
+    const refused = expectStatus(
+      await api('accountant').post('/api/v1/bank-statements/:id/match', { id: line._id }, { journalEntryId: move!.move_id }),
+      422,
+    )
+    expect(refused.error.field).toBe('journalEntryId')
+    expect(refused.error.message).toContain('payment')
+
+    expectStatus(
+      await api('accountant').post('/api/v1/bank-statements/:id/match', { id: line._id }, { accountPaymentId: paid.id }),
+      200,
+    )
+  })
+
+  it('bounds the candidate ceiling on eligible rows, not on historical ones', async () => {
+    /* A thousand receipts, every one of them already reconciled, inserted
+     * directly: through the API this would be a thousand round trips for a
+     * fixture whose only job is to fill the ceiling. Then one new receipt,
+     * newer than all of them.
+     *
+     * With the exclusion applied after `limit`, the candidate read returned
+     * these thousand and discarded every one, so the new receipt — and every
+     * receipt a tenant books from then on — was never suggested again.
+     *
+     * The filler dates are deliberately far in the past: the read takes the
+     * oldest `CANDIDATE_LIMIT` rows, so the fillers only fill that window if
+     * every one of them is older than the receipt this test is looking for. */
+    const stamp = ulid().slice(-8)
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`
+        insert into receipts (id, org_id, branch_id, code, receipt_date, customer_name, method, amount_halalas, status)
+        select 'F210CEIL' || ${stamp} || lpad(n::text, 9, '0'), ${SEED.orgId}, ${SEED.mainBranchId},
+               'RC-' || ${stamp} || '-' || lpad(n::text, 4, '0'), date '2020-01-01' + n,
+               'Ceiling filler', 'Cash', 1234, 'cleared'
+          from generate_series(1, 1000) as n
+      `)
+      await tx.execute(sql`
+        insert into bank_statements (id, org_id, branch_id, statement_date, description, reference,
+                                     bank_account, amount_halalas, direction, matched, matched_receipt_id, matched_at)
+        select 'F210CLIN' || ${stamp} || lpad(n::text, 9, '0'), ${SEED.orgId}, ${SEED.mainBranchId},
+               date '2020-01-01' + n, 'Ceiling filler line', 'CEIL-' || ${stamp} || '-' || lpad(n::text, 4, '0'),
+               'F2-10 Ceiling', 1234, 'credit', true,
+               'F210CEIL' || ${stamp} || lpad(n::text, 9, '0'), now()
+          from generate_series(1, 1000) as n
+      `)
+    })
+
+    /* The new receipt goes in the same way, because `POST /receipts` only
+     * writes a receipt against an invoice and this fixture is about the
+     * candidate read, not about invoicing. */
+    const freshId = `F210FRESH${stamp}`
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.execute(sql`
+        insert into receipts (id, org_id, branch_id, code, receipt_date, customer_name, method, amount_halalas, status)
+        values (${freshId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`RC-${stamp}-NEW`}, '2026-08-01',
+                'F2-10 After The Ceiling', 'Cash', 31700, 'cleared')`),
+    )
+
+    expectStatus(
+      await importCsv(
+        csv([
+          { statementDate: '2026-08-01', description: 'After the ceiling', reference: 'F210-CEILING', amountHalalas: 31_700, direction: 'credit' },
+        ]),
+      ),
+      201,
+    )
+    const line = await mine('F210-CEILING')
+    expect(line.suggestions.some((s) => s.kind === 'receipt' && s.id === freshId)).toBe(true)
+  })
+})
+
+describe('two accountants at the same moment', () => {
+  it('lets exactly one of two concurrent matches of the same payment through', async () => {
+    const paid = await payment('inbound', 67_200, 'F2-10 Race')
+    expectStatus(
+      await importCsv(
+        csv([
+          { statementDate: paid.date, description: 'Race one', reference: 'F210-RACE-A', amountHalalas: paid.amount, direction: 'credit' },
+          { statementDate: paid.date, description: 'Race two', reference: 'F210-RACE-B', amountHalalas: paid.amount, direction: 'credit' },
+        ]),
+      ),
+      201,
+    )
+    const a = await mine('F210-RACE-A')
+    const b = await mine('F210-RACE-B')
+
+    /* Both requests in flight at once, against two different lines and one
+     * payment. Each holds only its own line `FOR UPDATE`, so without a lock on
+     * the thing they contend for — the payment — neither sees the other and
+     * both commit, settling two bank movements from one booked movement. */
+    const [first, second] = await Promise.all([
+      api('accountant').post('/api/v1/bank-statements/:id/match', { id: a._id }, { accountPaymentId: paid.id }),
+      api('accountant').post('/api/v1/bank-statements/:id/match', { id: b._id }, { accountPaymentId: paid.id }),
+    ])
+    const statuses = [first.status, second.status].sort()
+    expect(statuses).toEqual([200, 409])
+
+    const [held] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from bank_statements
+           where matched_account_payment_id = ${paid.id} and deleted_at is null`,
+    )
+    expect(held!.n).toBe(1)
+  })
+
+  it('has the database behind the lock, by index name', async () => {
+    const found = await rows<{ indexname: string }>(sql`
+      select indexname from pg_indexes
+       where tablename = 'bank_statements' and indexname like 'bank_statements_matched_%_uidx'
+       order by indexname
+    `)
+    expect(found.map((row) => row.indexname)).toEqual([
+      'bank_statements_matched_account_payment_uidx',
+      'bank_statements_matched_journal_entry_uidx',
+    ])
+
+    /* And it refuses the second row even when nothing takes the lock: two
+     * lines, one entry, written straight past the route. */
+    const entry = await postEntry('2026-06-26', 'F210-INDEX', [
+      { accountCode: '1000', debitHalalas: 9_900 },
+      { accountCode: '4000', creditHalalas: 9_900 },
+    ])
+    const insert = (reference: string) =>
+      withAuthPlane(harness.handle.db, (tx) =>
+        tx.execute(sql`
+          insert into bank_statements (id, org_id, branch_id, statement_date, description, reference,
+                                       bank_account, amount_halalas, direction, matched, matched_journal_entry_id, matched_at)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, '2026-06-26', 'Index backstop', ${reference},
+                  ${ACCOUNT}, 9900, 'credit', true, ${entry}, now())`),
+      )
+    await insert('F210-INDEX-A')
+    const failure = await insert('F210-INDEX-B').then(
+      () => null,
+      (error: unknown) => error,
+    )
+    expect(failure, 'the second row is refused').toBeInstanceOf(Error)
+    const cause = (failure as { cause?: { constraint_name?: string } }).cause
+    expect(cause?.constraint_name ?? String(failure)).toBe('bank_statements_matched_journal_entry_uidx')
   })
 })
