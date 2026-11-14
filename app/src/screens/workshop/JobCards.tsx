@@ -21,7 +21,7 @@ import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
 import { JobCardForm } from './JobCardForm'
 import { jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
 
@@ -71,7 +71,17 @@ export function JobCards() {
   const [params, setParams] = useSearchParams()
   const requestedStage = params.get('stage')
   const stageFilter = RAIL_STAGES.find((stage) => stage.id === requestedStage)?.id
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
+  /* The whole register, not its first page.
+   *
+   *  This screen paginates, exports and counts: the pager says how many cards
+   *  there are, the export is a file of the cards the garage actually has, and
+   *  the header says how many are still open. All three used to be computed
+   *  over one page of the API — 200 rows — so a garage with more job cards
+   *  than that exported a file that was missing the rest, counted the open
+   *  cards of one page as the workshop's open cards, and offered a pager
+   *  whose total was a page size. `useWholeCollection` reads the pages until
+   *  one comes back short, so the numbers are the workshop's. */
+  const { data: jobs = [], isLoading, isError, error, refetch } = useWholeCollection('jobs')
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)

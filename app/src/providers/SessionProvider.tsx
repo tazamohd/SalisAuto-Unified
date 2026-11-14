@@ -503,10 +503,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   /* Effective grants follow the live session. `GET /auth/me` returns the
    * signed-in role's effective permission row (static `PERMS` overlaid by this
    * tenant's `rbac_matrix`), and the checks below read it so the UI hides and
-   * disables by the same table the API enforces. Re-fetched when the role
-   * changes (a role switch issues a new token and flips `user.role`); cleared
-   * whenever the session is not authenticated. A failed fetch leaves the checks
-   * on the static fallback rather than locking the app down. */
+   * disables by the same table the API enforces. Re-fetched when the *account*
+   * or the role changes (a role switch issues a new token and flips
+   * `user.role`); cleared whenever the session is not authenticated. A failed
+   * fetch leaves the checks on the static fallback rather than locking the app
+   * down.
+   *
+   * **The account is a dependency, not only the role.** Two people in one
+   * workshop can hold the same role, and a device handed from one to the
+   * other must not show the first one's grants: the grants belong to the
+   * account, and the server resolves them per account. Keying this on the role
+   * alone left the previous account's grants, flags and impersonation banner
+   * on screen after the switch — the role was unchanged, so nothing refetched.
+   * `user.id` is what names the account, and it changes on every switch. */
   useEffect(() => {
     if (!LIVE) return
     const token = accessTokenRef.current
@@ -532,10 +541,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [status, user?.role])
+  }, [status, user?.id, user?.role])
 
-  /* Feature toggles follow the session the same way grants do. A failed read
-   * is not "everything off": the sidebar stays as the static table shapes it. */
+  /* Feature toggles follow the session the same way grants do — and on the
+   * same key, the account as well as the role, for the same reason. A failed
+   * read is not "everything off": the sidebar stays as the static table
+   * shapes it. */
   useEffect(() => {
     if (!LIVE) return
     const token = accessTokenRef.current
@@ -560,7 +571,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [status, user?.role])
+  }, [status, user?.id, user?.role])
 
   const signIn = useCallback((next: RoleId) => {
     /* Demo mode only. In live mode the role comes from a signed token and this

@@ -8,7 +8,7 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-004 | CRITICAL | 5 rendered capabilities are mock-only | 05 | W2 |
+| BLK-004 | CRITICAL | 6 rendered capabilities are mock-only | 05 | W2 |
 | BLK-013 | HIGH | 2 rendered capabilities have no backend collection yet | 05 | W3 |
 | BLK-012 | HIGH | 3 rendering capabilities are visited but assert nothing | 07 | W2 |
 | BLK-006 | HIGH | 2 built screens owe their designed mobile layout | 18 | W3 |
@@ -29,7 +29,7 @@ Computed from the registry. Every line is a query, not an opinion.
 | Flag | Count | Meaning |
 |---|---|---|
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
-| MOCK_ONLY | 5 | renders, but from fixtures rather than an API |
+| MOCK_ONLY | 6 | renders, but from fixtures rather than an API |
 | NO_CONTENT_ASSERTION | 3 | the route is visited but nothing is asserted about it |
 | DESKTOP_ONLY | 2 | renders on desktop with no mobile treatment |
 | MOBILE_MISSING | 2 | a .Mobile design exists and is not built |

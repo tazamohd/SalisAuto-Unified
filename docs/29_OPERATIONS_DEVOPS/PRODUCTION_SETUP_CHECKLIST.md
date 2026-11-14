@@ -49,13 +49,42 @@ directly from Google, so budget lead time for that contract; and confirm Postgre
 specifically at instance-creation time, since this stack's `pg_dump` and `pg_restore` must
 match the server's major version.
 
-| # | What | Spec that matters | Notes |
-|---|---|---|---|
-| 1 | Linux VM from a CST Category C provider | 2 vCPU / 4 GB, Ubuntu 22.04+, Docker Engine with **compose plugin ≥ 2.23** | In-Kingdom region. The `deploy/staging/` machinery needs a plain VM with root — not a platform-as-a-service |
-| 2 | Managed PostgreSQL **16** | Must be 16 — the client tools' major version has to match the server's | Same in-Kingdom region as the VM |
-| 3 | DNS A record | `api.salisauto.app` → VPS IP (AAAA too if IPv6) | Caddy cannot issue a certificate until it resolves |
-| 4 | Firewall open | **80/tcp, 443/tcp, 443/udp** inbound | Port 80 is needed for the certificate challenge even though traffic is HTTPS |
-| 5 | SMS + email providers | Unifonic (SMS), an in-Kingdom SMTP relay | Without these: no OTP login, no password reset, no staff invites. Unifonic states a CST licence, in-Kingdom hosting, ISO 27001/27017/27018/42001, CSA STAR Level 2 and SOC 2 Type I and II — all self-reported; ask for the residency documentation in writing |
+| # | What | Spec that matters | Indicative monthly cost | Notes |
+|---|---|---|---|---|
+| 1 | Linux VM from a CST Category C provider | 2 vCPU / 4 GB, Ubuntu 22.04+, Docker Engine with **compose plugin ≥ 2.23** | **~$78** on-demand (`e2-standard-2`, 2 vCPU / 8 GB, Dammam). ~$49 on a 1-year commitment, ~$35 on 3 years. `n2-standard-2` is ~$91 | In-Kingdom region. The `deploy/staging/` machinery needs a plain VM with root — not a platform-as-a-service. There is no 2 vCPU / 4 GB shape in the Dammam catalogue, so the 8 GB tier is the realistic floor |
+| 2 | Managed PostgreSQL **16** | Must be 16 — the client tools' major version has to match the server's | **Get a quote.** The only Dammam figure found was ~$411 compute-only for `db-standard-4` (4 vCPU). No 2 vCPU rate was found. Expect the database to cost **more than the VM** | Same in-Kingdom region as the VM |
+| 3 | DNS A record | `api.salisauto.app` → VPS IP (AAAA too if IPv6) | Negligible — part of the domain registration | Caddy cannot issue a certificate until it resolves |
+| 4 | Firewall open | **80/tcp, 443/tcp, 443/udp** inbound | None | Port 80 is needed for the certificate challenge even though traffic is HTTPS |
+| 5 | SMS + email providers | Unifonic (SMS), an in-Kingdom SMTP relay | **SMS: get a quote.** Unifonic publishes no rates — priced per use case, volume and recipient prefix. A third-party comparison benchmarks it at ~SAR 0.056 per message, so 10,000 messages a month is roughly SAR 560 (~$150). **SMTP: get a quote** — not researched | Without these: no OTP login, no password reset, no staff invites. Unifonic states a CST licence, in-Kingdom hosting, ISO 27001/27017/27018/42001, CSA STAR Level 2 and SOC 2 Type I and II — all self-reported; ask for the residency documentation in writing |
+
+### What the in-Kingdom constraint costs
+
+**Dammam is the most expensive Google Cloud region there is** — ranked 42nd of 42 on an
+instance-basket average, about 88% above the cheapest region. The same `e2-standard-2` that
+costs ~$78 a month in Dammam is ~$49 at its global minimum.
+
+Put beside the non-compliant option that was on the table before the constraint — a Hetzner
+or DigitalOcean VPS at €6–12 plus managed PostgreSQL at $15–25, so roughly **$20–40 a month
+all in** — an in-Kingdom deployment is likely to land somewhere around **$300–500 a month**
+once the database and SMS are counted. That is close to an order of magnitude, and it is the
+real price of the residency commitment in the DPA. It is a reasonable price to pay for a
+claim you intend to keep; it is worth knowing before the first invoice rather than after.
+
+Three caveats on every figure above:
+
+- **None of these are quotes.** The compute numbers come from third-party price aggregators,
+  not Google's own pricing page, and some of their pages are months old. The Cloud SQL and
+  SMS figures are weaker still.
+- **List price may not be your price.** A KSA billing address buys Dammam through the
+  reseller **CNTXT**, so the rate on your order form is whatever CNTXT quotes.
+- **Commitment discounts are the main lever.** A 1-year commitment takes the VM from ~$78 to
+  ~$49, and 3 years to ~$35 — worth asking CNTXT about once the deployment is stable, and
+  worth *not* committing to before it is.
+
+Get the real numbers from the
+[Google Cloud pricing calculator](https://cloud.google.com/products/calculator) with
+`me-central2` selected, and from CNTXT and Unifonic directly. Record them here when you have
+them, and replace this section.
 
 
 ### Which APIs you need at the start
@@ -180,7 +209,30 @@ PUBLIC_LEAD_ORG_ID=00000000000000000000000000
 APPROVAL_LINK_URL_BASE=https://salisauto.app/estimate-approval
 APP_PUBLIC_URL=https://salisauto.app
 CORS_ORIGINS=
+
+DATABASE_POOL_MAX=25
+RATE_LIMIT_MAX=1200
 ```
+
+**Sizing those last two.** The shipped defaults were raised to these values on 2026-11-14,
+so you only need the lines above if you want to go further.
+
+- `DATABASE_POOL_MAX` is connections held by **each** API process. Check it against the
+  managed instance's own `max_connections` before raising it again — alert **A-16** watches
+  `instances x DATABASE_POOL_MAX` against that limit, and overshooting swaps a short queue
+  inside the pool for outright refusals at the database. On a small Cloud SQL tier the
+  server's ceiling is lower than you would expect, so check, do not assume.
+- `RATE_LIMIT_MAX` is per minute per `orgId:ip`. Because the key pairs one organization with
+  one address, **a whole workshop behind one office connection shares a single bucket**.
+  Size it as staff count x ~20 requests a minute. It is not the credential defence —
+  `AUTH_RATE_LIMIT_PER_MINUTE` (20) and `LOGIN_RATE_LIMIT_PER_MINUTE` (10) are separate,
+  per-IP and should be left alone.
+
+Neither value has been load-tested. `docs/testing/load-testing-plan.md` (SA-TST-002) is
+approved and specifies k6, but **no k6 script exists in the repository and no run is
+recorded**, so the 25 / 100 / 500 concurrent-user tiers in
+`docs/requirements/non-functional/performance.md` §3.1 are design targets, not measurements.
+Write that script before onboarding past roughly 100 concurrent users.
 
 ```bash
 sudo -u deploy chmod 600 /opt/salis/staging/.env

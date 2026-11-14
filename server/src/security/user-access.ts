@@ -23,9 +23,25 @@
  *  audited with the actor, the target user, the before and the after.
  *
  *  Reads run inside the requesting principal's own RLS transaction, like the
- *  matrix loader, and degrade the same way: a failed read returns the shipped
- *  default rather than deny-all or allow-all. For the policy that default is
- *  `role`/`off`, which is the behaviour that shipped before this file existed.
+ *  matrix loader. The two degrade differently, and both fail closed:
+ *
+ *  - **The policy refuses the request on a failed read.** The shipped default
+ *    is `role`/`off`, and `off` is *unconfined*: a tenant that confined its
+ *    staff to their own branch would, for as long as the read kept failing,
+ *    see that confinement dropped and its staff read the whole organization.
+ *    A restriction that vanishes with the database is not a restriction.
+ *  - **The grants come back empty on a failed read.** No grants rather than no
+ *    access: a failed read must not lock a user out of a product they are
+ *    entitled to under `role`, which is what every tenant runs until it
+ *    chooses otherwise. Under `assigned` this does mean a read failure denies
+ *    everything — that is the honest consequence of a model where silence is
+ *    denial, and it fails closed, which is the right direction for the
+ *    stricter model.
+ *
+ *  Both keep the last answer this process read: the caches below are consulted
+ *  before any read is attempted, so a tenant's own decisions survive a
+ *  database hiccup and only an organization this process has never read
+ *  fails closed.
  */
 import { and, eq, isNull } from 'drizzle-orm'
 import {
@@ -40,6 +56,7 @@ import {
 import { orgAccessPolicy, userAccessGrants } from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
+import { accessPolicyUnavailable } from '../http/errors'
 import type { PermissionMatrix } from './permission-matrix'
 
 export interface AccessPolicy {
@@ -99,8 +116,7 @@ export async function loadAccessPolicy(db: Database, principal: Principal): Prom
         .where(and(eq(orgAccessPolicy.orgId, principal.orgId), isNull(orgAccessPolicy.deletedAt)))
         .limit(1)
       if (!row) return { ...DEFAULT_ACCESS_POLICY }
-      /* Parsed rather than cast: a value outside the enum is a corrupt row, and
-       * the safe reading of a corrupt access policy is the shipped default. */
+      /* Parsed rather than cast: a value outside the enum is a corrupt row. */
       const model = accessModelEnum.safeParse(row.accessModel)
       const confinement = branchConfinementEnum.safeParse(row.branchConfinement)
       /* A stored model this release does not run (`ACTIVE_ACCESS_MODELS`) is
@@ -112,15 +128,39 @@ export async function loadAccessPolicy(db: Database, principal: Principal): Prom
       const stored = model.success ? model.data : DEFAULT_ACCESS_POLICY.accessModel
       return {
         accessModel: isAccessModelActive(stored) ? stored : DEFAULT_ACCESS_POLICY.accessModel,
-        branchConfinement: confinement.success
-          ? confinement.data
-          : DEFAULT_ACCESS_POLICY.branchConfinement,
+        /* A corrupt confinement value reads as `staff`, not as the shipped
+         * `off`. `off` is *unconfined*, so reading a tenant's damaged setting
+         * as the default quietly hands back the whole organization to staff
+         * the tenant had confined to their branch — a restriction that fails
+         * open is not a restriction. `staff` is the restrictive reading that
+         * still leaves the owner able to administer, so the setting can be
+         * corrected from the admin surface rather than locking the tenant out
+         * of its own organization. */
+        branchConfinement: confinement.success ? confinement.data : 'staff',
       }
     })
     policyCache.set(principal.orgId, policy)
     return policy
-  } catch {
-    return { ...DEFAULT_ACCESS_POLICY }
+  } catch (error) {
+    /* Fail closed. The shipped default is `role`/`off`, and `off` is
+     * unconfined: a tenant that confined its staff to their own branch would,
+     * for as long as this read kept failing, see that confinement dropped and
+     * its staff read the whole organization. A restriction that vanishes with
+     * the database is not a restriction, so the request is refused instead —
+     * the same answer the matrix loader gives, and for the same reason.
+     *
+     * The cache is how the tenant's own setting survives the hiccup: the last
+     * policy this process read for the organization is served from it (a hit
+     * returns above, before any read is attempted), and only an organization
+     * this process has never read fails closed. */
+    throw accessPolicyUnavailable(
+      'The access policy for this organization could not be read, so the request was refused.',
+      {
+        en: 'The access policy for this organization could not be read, so the request was refused.',
+        ar: 'تعذّرت قراءة سياسة الوصول لهذه المؤسسة، لذا رُفض الطلب.',
+      },
+      { cause: error instanceof Error ? error.message : String(error) },
+    )
   }
 }
 

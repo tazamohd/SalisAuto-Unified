@@ -87,6 +87,10 @@ export type RepositoryErrorCode =
    *  casting `error.code as string` to compare against a literal outside the
    *  union. */
   | 'external_dependency_unavailable'
+  /** The tenant's access policy could not be read, so the server refused the
+   *  request rather than answer with the authority the policy may have taken
+   *  away. 503 — the same wire code as `packages/contract`'s `ErrorCode`. */
+  | 'access_policy_unavailable'
   | 'internal'
   | 'network'
   | 'unsupported'

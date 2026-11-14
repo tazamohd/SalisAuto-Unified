@@ -190,3 +190,168 @@ This violates the one rule that made the parallel resolution safe: never two wri
 | Unverifiable here | every DB-backed check — no Postgres on this machine |
 
 `REM-T00` is now substantially closed: the two trees are reconciled and the baseline is a single commit. What remains in that card is the owner's — the stash disposition, the preservation records, and `REM-T02`'s lineage reconciliation for any deployed database.
+
+## Baseline re-checked (2026-11-14)
+
+The session paused for about 35 hours while the owner stopped the concurrent writer. What changed:
+
+- **The merge held.** `1cb5057ef4` is still an ancestor of `HEAD`, 32 commits back. Nothing was rewritten and no resolution was lost. The concurrent work built on it.
+- **The second merge is done**, by that other writer: `4a0af7e9a3` brought in `origin/main`'s year-end close and aging, followed by test repairs and three data-defect fixes. `HEAD` is `2e1e8bec37`; the branch is 61 ahead of `origin/main` and 2 behind.
+- **Eight zero-byte files were removed** on the owner's instruction: `a`, `typeof`, `x[1])` at the repository root and `(r`, `input`, `typeof`, `x.screenId`, `x[1])` under `app/`. Their names are fragments of JavaScript expressions, so some command ran with an unquoted `>`. Each was re-verified as zero-byte and untracked immediately before deletion. Three of them were in the root, which this project's `CLAUDE.md` forbids.
+
+### Migration lineage is now healthier than when it was merged
+
+| | At the merge | Now |
+|---|---|---|
+| SQL files / journal entries | 156 / 156 | **160 / 160** |
+| `idx` contiguous | yes | yes |
+| Duplicate `idx` | none | none |
+| Timestamp inversions | **6** (all inherited from `origin/main`) | **0** |
+
+The six inversions recorded as `REM-T15`/`REM-T16` territory have since been fixed. `opening_balance_single_entry`, which this session carried forward as `0155`, is now `0159` — renumbered again by the later merge, with `0155` taken by `parts_network_lines`. That is the correct outcome: migration identity follows the journal, and the journal moved.
+
+**One thing to watch:** `server/drizzle/drafts/0156_rls_gap_tables.sql` is untracked and outside the journal, so it corrupts nothing. But `0156` is already used in the real lineage — the journal reaches `0159` — so promoting that draft needs renumbering to `0160` or later. Dropping it in under its current name would collide.
+
+An untracked `audit-2026-11-14/` also appeared: a ten-part audit with a consolidated report covering product scope, backend, database, frontend, UI/UX, security and architecture. It may already classify cards the repro sweep was told to assess, and should be read before Wave 1 relaunches rather than re-derived.
+
+## The audit found two defects in my merge (2026-11-14)
+
+An eleven-lane review under `audit-2026-11-14/` was run by other sessions at `1f32e00705`, before the later merge. Two of its findings name merge `1cb5057ef4` — this session's work:
+
+1. **A syntax error in `server/tests/ledger-invariants.test.ts:465`, introduced by the merge**, which made the file's 19 ledger tests load as zero. Behind it, 14 further server type errors.
+2. **`server/drizzle/meta/0155_snapshot.json` was missing**, so `check-migrations` failed. The merge appended journal entry `idx 155` and never generated its snapshot.
+
+Both are now fixed — by the other session, not by me. Re-measured at `2e1e8bec37`: `npm run typecheck` in `server/` exits 0, and `check-migrations` reports "160 migrations, journal and files in step, tip snapshot `0159_snapshot.json` present, generate reports no schema changes".
+
+**Why this session missed them, which matters more than the defects.** The merge was reported as verified on the strength of the app: typecheck, twelve of thirteen gates, the site build. The server side was set aside as unverifiable because no Postgres is reachable. That was the wrong boundary. `npm run typecheck` and `npm run check-migrations` in `server/` need no database at all — both were available the whole time and neither was run. "The tests need a database" was allowed to stand in for "the server cannot be checked", and a nine-agent resolution of 18 server test files went in with no compile step over any of it. The honest verification table in this log listed them under "not runnable", which was true of `npm test` and false of these two.
+
+The rule for every future wave: run every check that does not need the database **before** reporting a tree as verified, and keep the "needs a database" list to exactly `npm test`, `audit:rls-coverage`, `rbac-lab` and the RLS behaviour checks.
+
+### What else the audit changes
+
+Its position: "broadly built, foundations sound, neither proven nor shippable; the branch is currently red." Against the orchestration plan this matters in three ways.
+
+- **The repro sweep is redundant.** Lane 01 classified the open items from the 2026-11-10 position — 3 closed, 6 partial, 12 open of 21 — with evidence. Briefing a `code-explorer` to re-derive that would repeat work already done better, which is how Wave 1 burned ~220k tokens the first time.
+- **The backlog's own numbers are suspect.** The audit re-measured the branch at 50 ahead / 13 behind `origin/main` against a briefing that claimed 241 ahead, and found `CONTRACT_REGISTRY.json` listing 24 files against 176, a README claiming `apps-v2/` was removed while 400 files are tracked, and two recorded blockers (BLK-004, BLK-013) false. Lane assignments built on those registries inherit the error.
+- **The priority order is not the dependency graph's.** The audit's first tier is "get the branch green" — server typecheck, the 0155 snapshot, 98 app tests, merge the commits behind, run the server suite against a real database. The 11-wave DAG starts from `REM-T00`. The two orders disagree, and the audit's is grounded in what is currently failing.
+
+## The audit reconciled against the backlog (2026-11-14)
+
+The `audit-2026-11-14/` set is twelve lane reports, ~550 KB. Four read-only agents
+read it; I kept their distilled returns, not the reports. One thing has to be said
+first, because it changes how every number below should be read: **the audit names no
+backlog card.** No `REM-`, `UNF-`, `SAL-`, `FIX-`, `SET-`, `BOARD-`, `API-` or `LIVE-`
+id appears anywhere in it. It invented its own vocabularies (`L01-*`, `D-*`, `DB-*`,
+`R-*`, `BLK-*`, `DEF-*`, `T00`–`T26`, `A1`–`A7`, `B1`–`B8`, `C1`–`C5`, `RB-*`). So the
+reconciliation below is **by subject**, never by id, and anyone who maps it by id will
+map it wrong.
+
+Second thing: the audit ran at `1f32e00705` → `805b98d384`, with 156 migrations and
+tip `0155`. That is **before** the `origin/main` merge. The tree is now at
+`2e1e8bec37` with 160 migrations and tip `0159`. Parts of the audit are therefore
+stale, and I have checked rather than assumed which.
+
+### What the audit found that the backlog already owns
+
+| Audit finding | Severity | Lane | Card | Position |
+|---|---|---|---|---|
+| `loadAccessPolicy` returns DEFAULT policy on any read error; `loadUserGrants` returns no grants (`server/src/security/user-access.ts:122-124,149`) | HIGH | L4 | `REM-T08` | **Confirmed open.** This is verbatim the lane's own subject — "make authorization read failures fail CLOSED". The card was right. |
+| `server/tests/ledger-invariants.test.ts:465` syntax error fails `npm run typecheck` and hides 14 further type errors, 2 in shipped `src` | HIGH | L2 | `REM-T03` | **Confirmed open**, and smaller than feared: 15 errors total, server only. |
+| 30 FKs + 3 CHECKs created `NOT VALID`, zero `VALIDATE CONSTRAINT` anywhere | MEDIUM | L3 | `UNF-019` `UNF-020` | Open. The brief's existing warning — "each relationship gets a disposition first" — is the right handling. |
+| 4 tables outside RLS and in no ADR (`webhook_events`, `message_deliveries`, `auth_challenges`, `plans`) | MEDIUM | L3+L4 | `REM-T02` range | Open. The untracked `server/drizzle/drafts/0156_rls_gap_tables.sql` is the draft fix; its number is already consumed, so it promotes at **0160+**. |
+| 57 dead screen files, two duplicate trees, `SCREEN_REGISTRY.json` a 2026-09-16 artefact | LOW | L0 | `REM-T25` | Open, owner-only — unchanged. |
+| Release gates 18 days stale (4 PASS / 3 FAIL / 7 UNCHECKABLE); restore drill 79 of 156 migrations; golden record carries no SHA | HIGH | L14 | `REM-T26` `SAL-PARITY` | Open and now worse: the drill is 81 migrations behind tip `0159`. |
+| `ControlTracker.tsx:60-92` hard-coded bays/approvals/"+1" fudges, screen unrouted | MEDIUM | L7 | board card | Open. |
+| `Marketplace.tsx:18-24` unrouted, hard-coded priced catalogue, design unregistered | MEDIUM | L13 | `BLK-009` subject | Open. |
+
+### What the audit found that no backlog card covers
+
+These are the reconciliation's actual output. Each is a **new card**, because nothing
+in the 241 was written against it:
+
+| # | Finding | Severity | Lane |
+|---|---|---|---|
+| N-01 | `POST /accounting/opening-balances` omits the required `journal` and always returns 422 "No active journal undefined" (`server/src/routes/opening-balances.ts:214`). No server test covers it; the API registry omits the route. | **HIGH, money path** | L2 |
+| N-02 | The status ladder's Arabic/RTL/tablet/axe/e2e "verified" rungs are derived from the *text of CI files* and from tests merely existing, not from runs (`app/scripts/build-registry.mjs:1320-1404,1478-1517`). | **HIGH** | L14 |
+| N-03 | Mock transports (payments, messaging, email, push, OBD, ZATCA) are accepted with `NODE_ENV=production` (`server/src/integrations/config.ts:38-210`). The server-side twin of `REM-T05`. | MEDIUM | L12 |
+| N-04 | Bearer tokens in URL *paths* are logged; the request serializer strips only the query string (`server/src/logger.ts`). | MEDIUM | L4 |
+| N-05 | Documents always go to local disk even when media uses S3; files are lost on a multi-instance deploy (`server/src/app.ts:1258-1265`, `storage/documents.ts:127`). | MEDIUM | L2 |
+| N-06 | Server errors are English-only at ≥1,209 sites (33 carry `{en,ar}`); the client prints them at 385 sites. L5 owns Arabic but only app-side. | MEDIUM | L2+L5 |
+| N-07 | `CAPABILITY_REGISTRY` omits `D-Supplier-Bill-Detail` and `D-Purchase-Order-Detail` (462 against 464) — the same two screens the concurrent writer added untracked. | LOW | L5 |
+
+### What the audit got wrong, or what has since changed
+
+- **`react-router-dom` is not missing.** The audit's largest single app-test cluster
+  ("7 files, 0 tests collected — missing dependency") does not reproduce. At
+  `2e1e8bec37` exactly one file under `app/` references `react-router-dom`
+  (`vite.config.ts:44`, a dedupe entry), and **254** files import the declared
+  `react-router`. `app/tests/auth-login.test.tsx:2`, the file the audit named, reads
+  `import { Navigate, Route, Routes } from 'react-router'`. The migration to
+  react-router 7 happened after the audit's HEAD. Do not spend a lane on it.
+- **The journal `when` defect is fixed, not fixed-on-paper.** The audit's DB-01 (23
+  out-of-order entries) measured tip `0155`. After the merge the lineage is 160 SQL
+  files / 160 journal entries, idx contiguous 0..159, and **zero** timestamp
+  inversions — down from 6, all of which were inherited from `main`. The *snapshot*
+  half of DB-02 still needs re-checking at tip `0159`.
+- **`BLK-004` (CRITICAL) and `BLK-013` (HIGH) are false**, as the audit itself says:
+  seven screens read real APIs. These are ledger closures, not engineering.
+- **`D-214`..`D-221` are listed both DECIDED and OPEN** in `DECISIONS.md:68-83`.
+  Re-labelling, not work.
+- The audit's own lanes contradict each other on nine items — `DEF-094`, `C5`, `B8`,
+  `B6`, `B3` site counts, `requireStaff` copy counts, typecheck totals, `B4`, and the
+  revoke-demo script's tracked state. Where they disagree I have taken the lane that
+  ran the command over the lane that read the record.
+
+### Three ways this changes the plan
+
+1. **The repro sweep is redundant.** Audit lane 01 already classified the 21 open
+   items of the 2026-11-10 position: 3 closed, 6 changed or partial, 12 open. Wave 1
+   does not need to re-derive that.
+2. **The registry-derived numbers in the backlog are not trustworthy** — and N-02
+   says why at the source. The branch is 50 ahead / 13 behind `origin/main`, not the
+   briefing's 241 ahead; `CONTRACT_REGISTRY.json` lists 24 files against 176.
+3. **The audit's ordering disagrees with the DAG.** It says get the branch green
+   first; the 11-wave plan starts at `REM-T00`. They are reconcilable — `REM-T00` is
+   a preservation record, and `REM-T03` (green server typecheck) is already Wave 1 —
+   but N-01 and N-02 both deserve to move forward, because one is a money path that
+   cannot post and the other invalidates the ladder every other claim rests on.
+
+Wave 1 remains **held** at the owner's instruction until the second writer in this
+checkout has stopped.
+
+### The app suite measured at `2e1e8bec37` (2026-11-14)
+
+Command: `npm test -- --maxWorkers=2` in `app/`, `CI=1`. Real output:
+
+```
+ Test Files  30 failed | 388 passed (418)
+      Tests  99 failed | 6867 passed (6966)
+   Duration  706.20s
+```
+
+The audit reported 98 failures in 46 of 399 files. The **failure count holds** (99);
+the **file count does not** (30, not 46), which is consistent with the react-router
+cluster of 7 files having been resolved after the audit's HEAD while the rest remain.
+
+By kind: 69 `TestingLibraryElementError` (element not found), 22 `AssertionError`,
+6 `Error`, 2 `TypeError`.
+
+Classified causes — several of these are not UI defects and must not be handed to a
+screen lane as if they were:
+
+| Cluster | Files | What it actually is |
+|---|---|---|
+| `workshop-*` (7), `WorkflowStepper`, `workflow-builder-wiring`, `sal-batch-1` | 10 | Element-not-found and text assertions across workshop screens. L7. The largest genuine cluster. |
+| `auth-*` (5) | 5 | Missing validation text, `[data-testid="auth-progress"]`, `[data-testid="lockout-countdown"]`, the "Verification code" label. L8. |
+| "Demo mode" assertions (`portal-kiosk`, `admin-settings`, 2 more sites) | 2 | **Stale tests, not defects.** Demo accounts and demo-password login were deliberately removed in `805b98d384`. The tests assert the removed behaviour. Fix the tests. |
+| `mvp-scope-reconciliation` — `expected 464 to be 466` | 1 | **Registry drift caused by the untracked screens.** Two screen files exist on disk that the registry does not carry — the same pair as N-07 (`D-Supplier-Bill-Detail`, `D-Purchase-Order-Detail`). Not a code defect. |
+| `src/data/ar-coverage.test.ts` — `expected 1607 to be less than or equal to 1550` | 1 | Arabic overrides have grown 57 past their ratchet. L5, and a ratchet decision, not a bug. |
+| `portal-surfaces` — `surfaceFor is not a function` | 1 | **Pre-existing, not merge-induced.** `PortalShell.tsx:339` declares `function surfaceFor(...)` with no `export`; the test imports it as a named export. `surfaceFor` appears exactly twice in that file at HEAD *and* at both merge parents (`9abee5ce1c`, `15e90da36a`), so no `export` was dropped by the merge. |
+| `unit/feature-definitions` — `expected 25 to be greater than 92.5` | 1 | A coverage percentage has collapsed, which usually means a denominator moved. Investigate before treating as a product gap. |
+| `nav-contract`, `jsx-props`, `Sidebar`, `templates`, `compliance-*`, `call-center`, `customer-app-home`, `warranty-management`, `inventory-search` | 9 | Mixed. `Sidebar`/`WorkflowStepper` render nothing (`expected null not to be null`); `templates` finds *multiple* matching elements; `inventory-search` is an RTL `dir` assertion. |
+
+**What I cannot claim:** the total is flat against the audit (99 against 98) but the
+composition changed, so flat totals do not prove the merge introduced no new failure.
+Establishing that needs the suite run at the pre-merge parent, which means checking out
+another commit — not available while a second writer holds this checkout. Recorded as
+unverified rather than assumed either way.

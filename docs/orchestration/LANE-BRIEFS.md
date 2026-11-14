@@ -12,6 +12,53 @@ Check the tools before you spawn: `typescript-reviewer`, `salis-db-guard`, `sali
 
 ---
 
+## Audit reconciliation — 2026-11-14 (read before assigning any wave)
+
+The `audit-2026-11-14/` report set has been read and reconciled against these lanes.
+It names **no card in this backlog** — not one `REM-`, `UNF-`, `SAL-`, `FIX-`, `SET-`,
+`BOARD-`, `API-` or `LIVE-` id. Map it by subject only. Full reconciliation, including
+the nine places its own lanes contradict each other, is in
+[RUN-LOG.md](RUN-LOG.md#the-audit-reconciled-against-the-backlog-2026-11-14).
+
+**Seven findings no card covers.** Add them to the lanes shown; they are not optional
+extras, two of them outrank most of what is already in Wave 1:
+
+| Card | Finding | Severity | Lane |
+|---|---|---|---|
+| `N-01` | `POST /accounting/opening-balances` omits the required `journal` and always 422s "No active journal undefined" (`server/src/routes/opening-balances.ts:214`). No server test; the API registry omits the route. | **HIGH, money path** | L2 |
+| `N-02` | The ladder's Arabic/RTL/tablet/axe/e2e "verified" rungs derive from the *text* of CI files and from tests merely existing, not from runs (`app/scripts/build-registry.mjs:1320-1404,1478-1517`). Every ladder number in this backlog rests on this. | **HIGH** | L14 |
+| `N-03` | Mock transports (payments, messaging, email, push, OBD, ZATCA) accepted with `NODE_ENV=production` (`server/src/integrations/config.ts:38-210`) — the server-side twin of `REM-T05`. | MEDIUM | L12 |
+| `N-04` | Bearer tokens in URL *paths* are logged; the serializer strips only the query string (`server/src/logger.ts`). | MEDIUM | L4 |
+| `N-05` | Documents always written to local disk even when media uses S3; lost on a multi-instance deploy (`server/src/app.ts:1258-1265`, `storage/documents.ts:127`). | MEDIUM | L2 |
+| `N-06` | Server errors English-only at ≥1,209 sites (33 carry `{en,ar}`); the client prints them at 385 sites. L5 owns Arabic app-side only — the server half has no owner. | MEDIUM | L2 + L5 |
+| `N-07` | `CAPABILITY_REGISTRY` omits `D-Supplier-Bill-Detail` and `D-Purchase-Order-Detail` (462 against 464). | LOW | L5 |
+
+**Two corrections to the lane briefs as written:**
+
+- **Do not spend any lane on a missing `react-router-dom`.** The audit's largest
+  app-test cluster does not reproduce at `2e1e8bec37`: one reference under `app/`
+  (`vite.config.ts:44`, a dedupe entry) and **254** files importing the declared
+  `react-router`. The migration to react-router 7 landed after the audit's HEAD.
+- **L3's migration range starts at 0160.** The lineage is now 160 files / 160 journal
+  entries, tip `0159_opening_balance_single_entry`, idx contiguous and with zero
+  timestamp inversions. The untracked `server/drizzle/drafts/0156_rls_gap_tables.sql`
+  has had its number consumed and must be renumbered before promotion.
+
+**Confirmed still open by the audit, with evidence:** `REM-T08` (access policy fails
+open), `REM-T03` (one syntax error at `server/tests/ledger-invariants.test.ts:465`
+hiding 14 further type errors), `UNF-019`/`UNF-020` (30 FKs + 3 CHECKs `NOT VALID`,
+zero `VALIDATE`), `REM-T25` (57 dead screen files), `REM-T26`/`SAL-PARITY` (gates 18
+days stale, restore drill now 81 migrations behind tip).
+
+**Closable by re-labelling, not engineering:** `BLK-004` (CRITICAL) and `BLK-013`
+(HIGH) are false — seven screens read real APIs. `D-214`..`D-221` are listed both
+DECIDED and OPEN in `DECISIONS.md:68-83`.
+
+**Wave 1's repro sweep is redundant.** Audit lane 01 already classified all 21 open
+items of the 2026-11-10 position: 3 closed, 6 changed or partial, 12 open.
+
+---
+
 ## L0 — Baseline & recovery · 6 tasks
 
 `REM-T00`(P0) `UNF-017`(P1) `UNF-018`(P1) `UNF-025`(P1) `UNF-008`(P2) `REM-T25`(P2)

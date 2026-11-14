@@ -16,9 +16,9 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | placeholder | 0 |
 | designed mobile owed | 2 |
 | untested | 0 |
-| mock only | 5 |
+| mock only | 6 |
 | no backend | 2 |
-| data backed | 330 |
+| data backed | 329 |
 | e2e covered | 466 |
 | content asserted | 463 |
 | rendered without assertion | 3 |
@@ -37,7 +37,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
 | crud create | 72 |
-| crud read | 238 |
+| crud read | 237 |
 | crud update | 70 |
 | crud delete | 47 |
 | unregistered designs | 1 |

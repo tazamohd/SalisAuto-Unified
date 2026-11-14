@@ -63,14 +63,30 @@ const schema = z.object({
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   DATABASE_ADMIN_URL: z.string().optional(),
-  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  /** Connections this process holds open. Raised from 10 to 25 (2026-11-14):
+   *  ten connections at a ~120ms query is a ceiling of roughly 80 queries a
+   *  second, and a page view costs several, so 100 concurrent users reached it.
+   *  **This is half of a pair.** Alert A-16 watches instances x DATABASE_POOL_MAX
+   *  against the server's `max_connections`; raising this without raising that
+   *  trades a queue inside the pool for connection refusals at the database. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(25),
 
   JWT_SECRET: z.string().optional(),
   JWT_ISSUER: z.string().default('salis-auto'),
   JWT_AUDIENCE: z.string().default('salis-auto-api'),
 
   CORS_ORIGINS: z.string().default(''),
-  RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(300),
+  /** Requests a minute per `orgId:ip` before 429. Raised from 300 to 1200
+   *  (2026-11-14): the key pairs one org with one address, so a whole workshop
+   *  behind a single NAT'd connection shares one bucket, and 25 staff at a
+   *  normal 15-20 requests a minute each already exceeded 300 — legitimate use
+   *  throttling itself, which reads as the app being broken.
+   *  This is the general authenticated-traffic budget, NOT the credential
+   *  defence: `AUTH_RATE_LIMIT_PER_MINUTE` (20) and `LOGIN_RATE_LIMIT_PER_MINUTE`
+   *  (10) are separate, per-IP, and deliberately untouched.
+   *  The real fix for the NAT case is keying on the authenticated user rather
+   *  than the address; this is a bigger bucket, not that change. */
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(1200),
   /** Which peers may tell this process the client's address (S0-T10).
    *  `request.ip` keys the rate limiter, and is the IP written into the audit
    *  log, the session row and the request log. Trusting `X-Forwarded-For` from

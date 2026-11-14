@@ -94,6 +94,13 @@ export const errorCode = z.enum([
   // response is specific — send them to the change-password screen — and
   // indistinguishable from "you may not open this screen" without it.
   'password_change_required',
+  // The tenant's access policy — its permission matrix, its branch confinement
+  // — could not be read, so the request is refused rather than answered with
+  // the authority the policy may have taken away. 503: the caller is
+  // authenticated, the request is valid, and the same request will succeed
+  // once the policy can be read again. Its own code because a screen must say
+  // "we could not check your access" and not "you are not allowed".
+  'access_policy_unavailable',
   'internal',
 ])
 
@@ -137,6 +144,9 @@ export const HTTP_STATUS_FOR_CODE: Record<ErrorCode, number> = {
   // client should tell the user the feature is unavailable, not that something
   // broke.
   external_dependency_unavailable: 503,
+  // 503 for the same reason: the request is fine, the policy behind it is not
+  // readable right now. 403 would be a lie — nothing was decided.
+  access_policy_unavailable: 503,
   internal: 500,
 }
 

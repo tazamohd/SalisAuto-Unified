@@ -1519,8 +1519,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
     "inNav": true,
     "designSource": "project/Invoices.dc.html",
     "designMobileSource": "project/Invoices.Mobile.dc.html",

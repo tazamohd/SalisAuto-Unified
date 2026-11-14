@@ -11,9 +11,9 @@
     "placeholder": 0,
     "designedMobileOwed": 2,
     "untested": 0,
-    "mockOnly": 5,
+    "mockOnly": 6,
     "noBackend": 2,
-    "dataBacked": 330,
+    "dataBacked": 329,
     "e2eCovered": 466,
     "contentAsserted": 463,
     "renderedWithoutAssertion": 3,
@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 72,
-    "crudRead": 238,
+    "crudRead": 237,
     "crudUpdate": 70,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
@@ -5821,13 +5821,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "invoices"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -5848,11 +5846,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "IMPLEMENTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOCK_ONLY"
+      ]
     },
     {
       "screenId": "D-JobCardDetail",
@@ -5980,7 +5980,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs",
         "technicians"
       ],
       "crud": {

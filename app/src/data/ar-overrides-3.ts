@@ -1878,6 +1878,11 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // link, and the signature pad it uses. House terms: estimate =
   // عرض سعر, approval = اعتماد. VITE_API_URL and PDF stay verbatim.
   "Signature pad": "لوحة التوقيع",
+  // The pad is operable without a pointer, so the instructions that say how
+  // are read by a screen reader when the pad takes focus. Enter and Escape
+  // stay verbatim: they are key names.
+  "Use the arrow keys to move the pen, Enter to place a point, and Escape to clear the signature.":
+    "استخدم مفاتيح الأسهم لتحريك القلم، ومفتاح Enter لوضع نقطة، ومفتاح Escape لمسح التوقيع.",
   "Connect VITE_API_URL to enable customer-side approval. The screen renders against the API.": "اربط VITE_API_URL لتفعيل الاعتماد من جهة العميل. تُعرض الشاشة مقابل الـ API.",
   "Couldn't load this approval": "تعذّر تحميل هذا الاعتماد",
   "Customer approval not connected": "اعتماد العميل غير موصَّل",

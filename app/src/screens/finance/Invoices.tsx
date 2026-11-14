@@ -19,7 +19,7 @@ import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { downloadCsv, toCsv } from '../accounting/reporting'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
@@ -89,8 +89,20 @@ export function Invoices() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
+  /* The whole register, not its first page.
+   *
+   *  Every figure on this screen is a figure over the register: the
+   *  outstanding balance, the overdue and unpaid counts, the export. They
+   *  were computed over the API's default page of 25 invoices, so a garage
+   *  with more invoices than that showed an outstanding balance that was a
+   *  fraction of the truth — a total made from one page, looking like a
+   *  total — and exported a file of 25 invoices from a register of hundreds.
+   *  `useWholeCollection` reads the pages until one comes back short, so the
+   *  figures are the register's, and the screen paginates over the whole set
+   *  rather than over a page of it. */
+  const { data: invoices = [], isLoading, error, refetch } = useWholeCollection('invoices')
   const [query, setQuery] = useState('')
+  const [, setPage] = useState(1)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
@@ -338,9 +350,18 @@ export function Invoices() {
         <AdvancedFilters
           groups={filterGroups}
           active={activeFilters}
-          onSelect={(groupId, value) => setActiveFilters((prev) => [...prev, { groupId, value }])}
-          onRemove={(groupId, value) => setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))}
-          onClear={() => setActiveFilters([])}
+          onSelect={(groupId, value) => {
+            setActiveFilters((prev) => [...prev, { groupId, value }])
+            setPage(1)
+          }}
+          onRemove={(groupId, value) => {
+            setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))
+            setPage(1)
+          }}
+          onClear={() => {
+            setActiveFilters([])
+            setPage(1)
+          }}
         />
       ) : null}
 
@@ -375,7 +396,10 @@ export function Invoices() {
             <ListToolbar>
               <Search
                 value={query}
-                onChange={setQuery}
+                onChange={(value) => {
+                  setQuery(value)
+                  setPage(1)
+                }}
                 placeholder={t('Search invoices...')}
                 className="w-full sm:w-[280px]"
               />
