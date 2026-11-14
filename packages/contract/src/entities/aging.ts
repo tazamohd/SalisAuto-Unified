@@ -31,11 +31,29 @@ export type AgingSide = z.infer<typeof agingSide>
 export const agingBucket = z.enum(AP_AGING_BUCKETS)
 export type AgingBucket = z.infer<typeof agingBucket>
 
+/** A `YYYY-MM-DD` that is also a day that exists.
+ *
+ *  `isoDate` checks the shape and nothing else, so `2026-02-30` passes it,
+ *  reaches the report as a `::date` cast and comes back as a driver error —
+ *  an HTTP 500 where the caller should have had a 400 naming the field. The
+ *  two routes that already guard against it do so with a local `realDate`
+ *  helper (`routes/payables.ts`, `routes/daily-close.ts`) and
+ *  `finance-reports.ts` does it in `parseRange`; a query parsed by this
+ *  entity gets it from the entity instead, so no route has to remember.
+ *
+ *  Round-tripping through UTC is what catches it: `Date.parse` rolls 30
+ *  February forward to 2 March, so a value that comes back different was
+ *  never a real day. Read as UTC midnight so no zone can shift the answer. */
+const calendarDay = isoDate.refine((value) => {
+  const parsed = Date.parse(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed) && new Date(parsed).toISOString().slice(0, 10) === value
+}, 'expected a real calendar day')
+
 export const agingQuery = z.object({
   side: agingSide,
   /** The date the report is taken as of; the server defaults it to its own
    *  Riyadh calendar date rather than the browser's. */
-  asOf: isoDate.optional(),
+  asOf: calendarDay.optional(),
 })
 export type AgingQuery = z.infer<typeof agingQuery>
 
@@ -80,8 +98,8 @@ export const partnerLedgerQuery = z.object({
   /** Inclusive. Lines before `from` are not dropped — they are summed into
    *  `openingBalanceHalalas`, so the running balance is the real one and not a
    *  balance that starts at zero in the middle of a partner's history. */
-  from: isoDate.optional(),
-  to: isoDate.optional(),
+  from: calendarDay.optional(),
+  to: calendarDay.optional(),
   /** One account only, when the partner has movement on more than one
    *  reconcilable account (receivable and payable both). Omitted, every
    *  reconcilable account the partner has lines on is included. */

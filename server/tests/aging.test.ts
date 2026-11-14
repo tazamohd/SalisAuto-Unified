@@ -405,6 +405,85 @@ describe('the partner ledger', () => {
     )
     expect(res.statusCode, res.body).toBe(400)
   })
+
+  it('refuses a from, to or asOf that is not a real calendar day', async () => {
+    const accountant = await harness.token('accountant')
+    const partner = await partnerWithLines()
+    /* `2026-02-30` has the right shape and is not a day. Reaching the report
+     * it becomes a `::date` cast and the driver's error becomes a 500, where
+     * the caller should get a 400 naming the field it got wrong. */
+    for (const query of [`partnerId=${partner.id}&from=2026-02-30`, `partnerId=${partner.id}&to=2026-13-01`]) {
+      const res = await call('GET', `/accounting/reports/partner-ledger?${query}`, accountant)
+      expect(res.statusCode, `${query}: ${res.body}`).toBe(400)
+    }
+    const aged = await call('GET', '/accounting/reports/aging?side=payable&asOf=2026-02-30', accountant)
+    expect(aged.statusCode, aged.body).toBe(400)
+    /* And a real day on the same route still works, so the refusal is about
+     * the date and not about the parameter. */
+    const fine = await call('GET', '/accounting/reports/aging?side=payable&asOf=2026-02-28', accountant)
+    expect(fine.statusCode, fine.body).toBe(200)
+  })
+
+  /* Last in this block on purpose: it posts one more line for the fixture
+   * partner, which the row counts above are taken before. */
+  it('includes lines that carry the legacy supplier id rather than the partner id', async () => {
+    const partner = await partnerWithLines()
+    const before = await ledger(`partnerId=${partner.id}`)
+
+    /* The partner's back-reference. A line posted before F1-05 carries this
+     * id, and `drizzle/0151` kept it on the posted line deliberately — a
+     * posted line is frozen — making it the reader's job to resolve. */
+    const [back] = await rows<{ supplier_id: string | null }>(sql`
+      select supplier_id from partners where org_id = ${SEED.orgId} and id = ${partner.id}`)
+    expect(back?.supplier_id, 'the fixture partner was created from a supplier').toBeTruthy()
+    expect(back!.supplier_id, 'and that id is not the partner id').not.toBe(partner.id)
+
+    const [payable] = await rows<{ id: string; code: string }>(sql`
+      select id, code from chart_of_accounts
+       where org_id = ${SEED.orgId} and deleted_at is null and reconcile and code = '2000' limit 1`)
+    const [cash] = await rows<{ id: string; code: string }>(sql`
+      select id, code from chart_of_accounts
+       where org_id = ${SEED.orgId} and deleted_at is null and code = '1000' limit 1`)
+    expect(payable, 'the seeded chart carries 2000').toBeDefined()
+    expect(cash, 'the seeded chart carries 1000').toBeDefined()
+
+    const entryId = ulid()
+    const legacyLineId = ulid()
+    const AMOUNT = 25_000
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      /* Written directly because no route can produce it: the posting
+       * gateway stamps the partner id, which is the whole point — these
+       * lines predate it. Both legs go in one statement, because the
+       * balance rule is a constraint trigger that fires at statement end. */
+      await tx.execute(sql`
+        insert into journal_entries (id, org_id, branch_id, code, entry_date, status, debit_halalas, credit_halalas)
+        values (${entryId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${'JE-LEGACY-AGING-' + entryId.slice(-6)},
+                '2025-01-15', 'draft', ${AMOUNT}, ${AMOUNT})`)
+      await tx.execute(sql`
+        insert into journal_lines (id, org_id, branch_id, journal_entry_id, account_id, account_code,
+                                   debit_halalas, credit_halalas, sort, partner_id)
+        values (${legacyLineId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${entryId}, ${payable!.id}, ${payable!.code},
+                ${AMOUNT}, 0, 0, ${back!.supplier_id}),
+               (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${entryId}, ${cash!.id}, ${cash!.code},
+                0, ${AMOUNT}, 1, null)`)
+      await tx.execute(sql`update journal_entries set status = 'posted' where id = ${entryId}`)
+    })
+
+    const after = await ledger(`partnerId=${partner.id}`)
+    expect(after.rows.map((row) => row.lineId), 'the legacy line is the partner\'s movement').toContain(legacyLineId)
+    /* A debit on a payable account: the balance moves by the amount, and the
+     * closing balance is the one a settlement would later be judged against.
+     * Before the fix this line was absent from the rows and from the opening
+     * balance alike, so the closing balance was short by exactly it. */
+    expect(after.closingBalanceHalalas).toBe(before.closingBalanceHalalas + AMOUNT)
+    /* It is the oldest line, so it is first and the running balance starts
+     * from it. */
+    expect(after.rows[0]!.lineId).toBe(legacyLineId)
+    expect(after.rows[0]!.balanceHalalas).toBe(AMOUNT)
+    /* No matching state was written for it, which is what a line the engine
+     * has never seen looks like — not an error. */
+    expect(after.rows[0]!.residualHalalas).toBe(0)
+  })
 })
 
 describe('who may read the two reports', () => {

@@ -26,6 +26,13 @@ function choosePartner(label: string, id: string) {
 const aging = vi.hoisted(() => ({ data: null as Record<string, unknown> | null }))
 const ledger = vi.hoisted(() => ({ data: null as Record<string, unknown> | null }))
 const partners = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[] }))
+/** Which collection hook the partner picker reached for. The paged one sends
+ *  no `pageSize`, so a live server answers with its default of 25 and a
+ *  workshop's twenty-sixth partner cannot be chosen at all; the picker has no
+ *  search and no pager to reach past it. Counted rather than asserted on the
+ *  rendered options, because the fixture repository answers both hooks with
+ *  everything and the difference only appears against an API. */
+const reads = vi.hoisted(() => ({ whole: 0, paged: 0 }))
 
 vi.mock('@/screens/accounting/useFinanceReports', () => ({
   useAging: () => ({ data: aging.data, isLoading: false, isError: false, error: null, refetch: () => undefined }),
@@ -36,7 +43,14 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/useCollection')>()
   return {
     ...mod,
-    useCollection: () => ({ data: partners.rows, isLoading: false, isError: false, error: null, refetch: () => undefined }),
+    useCollection: () => {
+      reads.paged += 1
+      return { data: partners.rows, isLoading: false, isError: false, error: null, refetch: () => undefined }
+    },
+    useWholeCollection: () => {
+      reads.whole += 1
+      return { data: partners.rows, isLoading: false, isError: false, error: null, refetch: () => undefined }
+    },
   }
 })
 
@@ -109,6 +123,15 @@ describe('the aging panel', () => {
 })
 
 describe('the partner ledger panel', () => {
+  it('offers every partner, not the first page of them', () => {
+    reads.whole = 0
+    reads.paged = 0
+    partners.rows = [{ _id: 'P1', name: 'Alpha Garage' }]
+    renderWithProviders(<PartnerLedger />)
+    expect(reads.whole, 'the picker reads the whole collection').toBeGreaterThan(0)
+    expect(reads.paged, 'and not one page of it').toBe(0)
+  })
+
   it('asks for a partner before reading anything', () => {
     ledger.data = null
     partners.rows = [{ _id: 'P1', name: 'Late Fleet Co' }]

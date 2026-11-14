@@ -9,7 +9,7 @@ import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
 import type { PartnerLedgerReport } from '@contract'
 import { usePartnerLedger } from './useFinanceReports'
 
@@ -52,7 +52,15 @@ export function PartnerLedger() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
 
-  const { data: partners = [], isLoading: loadingPartners } = useCollection('partners')
+  /* Every partner, not the first page of them. `useCollection` sends no
+   * `pageSize`, so a live server answers with its default of 25 (the demo
+   * fixture answers with everything, which is why the difference is
+   * invisible without an API): a workshop with 200 customers could not open
+   * the ledger for any partner past the twenty-fifth alphabetically, and the
+   * picker has neither a search nor a pager to reach them with.
+   * `useWholeCollection` is what the chart of accounts already uses for the
+   * same reason, and it pages until a page comes back short. */
+  const { data: partners = [], isLoading: loadingPartners } = useWholeCollection('partners')
   const ledger = usePartnerLedger({
     partnerId: partnerId || undefined,
     from: from || undefined,

@@ -255,9 +255,30 @@ export async function partnerLedger(
   tx: Tx,
   input: { partnerId: string; from?: string; to?: string; accountId?: string },
 ): Promise<PartnerLedgerResult> {
+  /* A line posted before F1-05 carries the customer's or the supplier's id,
+   * not the partner's: `drizzle/0151` deliberately left those ids on the
+   * posted lines (a posted line is frozen) and made resolving them the
+   * reader's job, through `partners.customer_id` and `partners.supplier_id`.
+   * `canonicalPartners` in `accounting/reconcile.ts` does it for matching,
+   * and this report reads the same lines, so it has to do it too. Without
+   * it a partner's pre-F1-05 invoice is missing from both the opening
+   * balance and the rows, and the payment that settles it then reads as an
+   * overpayment — a closing balance that is wrong rather than merely
+   * incomplete. */
+  const [back] = await rows<{ customer_id: string | null; supplier_id: string | null }>(
+    tx,
+    sql`select customer_id, supplier_id from partners where id = ${input.partnerId}`,
+  )
+  const partnerIds = [input.partnerId, back?.customer_id, back?.supplier_id].filter(
+    (id): id is string => typeof id === 'string' && id !== '',
+  )
+
   const scope = sql.join(
     [
-      sql`l.partner_id = ${input.partnerId}`,
+      sql`l.partner_id in (${sql.join(
+        partnerIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
       sql`l.deleted_at is null`,
       sql`e.deleted_at is null`,
       sql`e.status = 'posted'`,

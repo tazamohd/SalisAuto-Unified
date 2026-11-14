@@ -95,6 +95,10 @@ const PAYMENT_METHODS = ['Bank transfer', 'Cash', 'Cheque', 'Mada', 'Visa', 'Mas
 const PAGE_SIZE = 25
 const LIST_ROUTE = '/accounts-payable'
 const SUMMARY_KEY = ['payables-summary'] as const
+/** The aging panel's query (`useAging` in `useFinanceReports`), as a prefix:
+ *  it keys on the side and the `asOf` day, and a mutation here invalidates
+ *  whatever the panel is currently showing. */
+const AGING_KEY = ['finance-report', 'aging'] as const
 
 /** Days past due → bucket, with the boundaries of the contract's
  *  `apAgingBucket` (`packages/contract/src/rules/payables.ts`), which the
@@ -468,6 +472,14 @@ function useActionOutcome(onClose: () => void) {
     succeeded(title: string, description: string) {
       void client.invalidateQueries({ queryKey: queryKeys.all('supplierBills') })
       void client.invalidateQueries({ queryKey: SUMMARY_KEY })
+      /* And the supplier aging panel on this same screen, which is its own
+       * query: posting, paying or voiding a bill changes which bucket its
+       * balance sits in, and `App.tsx` neither polls nor refetches on focus,
+       * so without this a bill that was just paid in full keeps showing as
+       * outstanding in the breakdown underneath while the summary strip and
+       * the list above it both update. A key prefix, so both sides' panels
+       * and any `asOf` are reached. */
+      void client.invalidateQueries({ queryKey: AGING_KEY })
       toast.show({ title: t(title), description })
       onClose()
     },
