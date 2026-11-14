@@ -1,43 +1,43 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-14",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 464,
-    "product": 405,
+    "capabilities": 466,
+    "product": 407,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 464,
+    "rendered": 466,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 5,
     "noBackend": 2,
-    "dataBacked": 328,
-    "e2eCovered": 464,
-    "contentAsserted": 461,
+    "dataBacked": 330,
+    "e2eCovered": 466,
+    "contentAsserted": 463,
     "renderedWithoutAssertion": 3,
-    "hasLoadingState": 335,
-    "hasErrorState": 329,
-    "hasEmptyState": 336,
-    "hasSuccessState": 93,
-    "axeSwept": 464,
+    "hasLoadingState": 337,
+    "hasErrorState": 331,
+    "hasEmptyState": 338,
+    "hasSuccessState": 92,
+    "axeSwept": 466,
     "successStateOwed": 0,
-    "tabletVerified": 464,
-    "arabicVerified": 464,
+    "tabletVerified": 466,
+    "arabicVerified": 466,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 74,
-    "crudRead": 237,
-    "crudUpdate": 71,
-    "crudDelete": 48,
+    "crudCreate": 73,
+    "crudRead": 238,
+    "crudUpdate": 70,
+    "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 57,
-    "productionReady": 33
+    "productionReady": 35
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -974,6 +974,83 @@
       "performanceTest": false,
       "inNav": false,
       "status": "TESTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-Parts-Catalogue",
+      "name": "Parts-Catalogue",
+      "title": "Parts-Catalogue",
+      "route": "/parts-catalogue",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "parts",
+      "owner": "10",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Look a part up in the TecDoc catalogue by article, OE or trade number, see the catalogue's status and lookup log, and record a stock part's catalogue references",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "parts-catalog/lookups",
+        "parts-catalog/search",
+        "parts/:id/catalog-references/:id",
+        "status"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5284,8 +5361,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Inventory.dc.html",
-      "designMobileSource": "project/Inventory.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Inventory.dc.html",
+      "designMobileSource": "project/workshop-flow/Inventory.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Spare-parts stock",
@@ -6045,17 +6122,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "journalEntries"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
-        "delete": true
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -8006,15 +8083,15 @@
       "source": [
         "design"
       ],
-      "designSource": "project/PartsNetwork.Quotations.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/PartsQuotes.dc.html",
+      "designMobileSource": "project/workshop-flow/PartsQuotes.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -8025,6 +8102,7 @@
       "dataBacked": true,
       "dataSource": [
         "parts-network/quotations/:id/accept",
+        "partsNetworkMembers",
         "partsNetworkQuotations",
         "partsNetworkRequests"
       ],
@@ -8051,7 +8129,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -8153,15 +8231,15 @@
       "source": [
         "design"
       ],
-      "designSource": "project/PartsNetwork.SendRequest.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/PartsRequest.dc.html",
+      "designMobileSource": "project/workshop-flow/PartsRequest.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -8171,6 +8249,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "parts",
         "partsNetworkMembers"
       ],
       "crud": {
@@ -8196,7 +8275,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -11356,8 +11435,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/PurchaseOrder.dc.html",
-      "designMobileSource": "project/PurchaseOrder.Mobile.dc.html",
+      "designSource": "project/workshop-flow/PurchaseOrder.dc.html",
+      "designMobileSource": "project/workshop-flow/PurchaseOrder.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Purchase order detail",
@@ -13188,7 +13267,8 @@
       "dataSource": [
         "invoiceLines",
         "invoices",
-        "jobs"
+        "jobs",
+        "time-clock/current"
       ],
       "crud": {
         "create": false,
@@ -22413,7 +22493,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22423,7 +22503,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22601,8 +22681,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Suppliers.dc.html",
+      "designMobileSource": "project/workshop-flow/Suppliers.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/068-Suppliers.png",
       "mobileType": "B-responsive",
       "purpose": "Database of vendors and parts suppliers.",
@@ -23943,7 +24023,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "jobs",
+        "time-clock/current"
       ],
       "crud": {
         "create": false,
@@ -33172,6 +33253,79 @@
       "crud": {
         "create": false,
         "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "F-241",
+      "name": "Client-Portal-Approvals",
+      "title": "Client Portal Approvals",
+      "route": "/client-portal-approvals",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": "project/spec-shots/241-Client-Portal-Approvals.png",
+      "mobileType": "B-responsive",
+      "purpose": "Estimates the workshop has sent you, and the way to approve each one with a one-time code.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "estimates"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
         "update": false,
         "delete": false
       },

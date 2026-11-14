@@ -36,8 +36,8 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-vi.mock('@/screens/accounting/ledger-api', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/screens/accounting/ledger-api')>()
+vi.mock('@/screens/accounting/ledger-documents-api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/accounting/ledger-documents-api')>()
   return { ...actual, journalItems: ledger.journalItems, billLines: ledger.billLines }
 })
 

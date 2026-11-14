@@ -118,7 +118,7 @@ function FilterPills({ value, onChange, total }: { value: Filter; onChange: (f: 
           className={cn(
             'h-10 flex-shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright',
             value === o.id
-              ? 'border-sidebar bg-sidebar text-on-navy'
+              ? 'border-sidebar bg-sidebar text-white'
               : 'border-border bg-card text-body',
           )}
         >
@@ -287,7 +287,7 @@ export function CustomerReviews() {
                 /* The phone board draws no overflow control; the tablet gate
                    requires a visible menu button on every app-shell route. */
                 aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
               >
                 <Icon name="MoreHorizontal" size={20} />
               </button>

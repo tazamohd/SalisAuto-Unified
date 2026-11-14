@@ -129,7 +129,7 @@ function MainMobile({ data }: { data: ReturnType<typeof useMainDashboard> }) {
   const openNav = useMobileNav()
   const [searching, setSearching] = useState(false)
   const iconButton =
-    'flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright'
+    'flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright'
   return (
     <>
       <MobileTopHeader

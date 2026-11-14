@@ -40,7 +40,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useRecord } from '@/data/useCollection'
 import { isLive, payablesApi, type SupplierBillRow } from '@/data/repository'
 import { JournalItemsPanel } from './journal-items-panel'
-import { billLines, type BillLine } from './ledger-api'
+import { billLines, type BillLine } from './ledger-documents-api'
 
 const STATUS_LABEL: Record<string, string> = {
   draft: 'Draft',

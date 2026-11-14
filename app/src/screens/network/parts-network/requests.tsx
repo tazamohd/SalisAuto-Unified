@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Form } from '@/components/ui/Form'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -15,7 +14,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { RepositoryError, useCollection, useDelete, useUpdate } from '@/data/useCollection'
 import { rowId } from '../../registry/writes'
-import { NetworkBadge, QuotationFormModal, RequestFields, useRequestForm, type NetworkRequest } from './bits'
+import { NetworkBadge, QuotationFormModal, type NetworkRequest } from './bits'
 import { useNetworkErrors } from './shared'
 
 // ── Dashboard ───────────────────────────────────────────────────────────────
@@ -129,7 +128,7 @@ export function PartsNetworkDashboard() {
               cell: (r: NetworkRequest) => r.code,
               to: (r: NetworkRequest) => `/parts-quotes/${encodeURIComponent(r.code)}`,
             },
-            { header: 'Part', cell: (r: NetworkRequest) => r.partName },
+            { header: 'Part', cell: (r: NetworkRequest) => <PartSummary request={r} /> },
             { header: 'Qty', cell: (r: NetworkRequest) => r.qty },
             { header: 'Urgency', cell: (r: NetworkRequest) => <NetworkBadge dictionary="urgency" value={r.urgency} /> },
             { header: 'Status', cell: (r: NetworkRequest) => <NetworkBadge dictionary="requestStatus" value={r.status} /> },
@@ -248,7 +247,7 @@ export function PartsNetworkRequests() {
       header: 'Part',
       cell: (r) => (
         <div className="flex flex-col gap-0.5">
-          <span className="font-semibold text-heading">{r.partName}</span>
+          <PartSummary request={r} className="font-semibold text-heading" />
           {r.partNumber ? (
             <span className="text-[12px] text-muted" dir="ltr">
               {r.partNumber}
@@ -357,6 +356,7 @@ export function PartsNetworkRequests() {
             />
             <MobileCardRow label={t('Request')}>{r.code}</MobileCardRow>
             <MobileCardRow label={t('Quantity')}>{r.qty}</MobileCardRow>
+            {r.lineCount > 1 ? <MobileCardRow label={t('Part lines')}>{r.lineCount}</MobileCardRow> : null}
             <MobileCardRow label={t('Quotes')}>{r.quotationCount}</MobileCardRow>
           </>
         )}
@@ -377,63 +377,9 @@ export function PartsNetworkRequests() {
 }
 
 // ── Send a request ──────────────────────────────────────────────────────────
-export function PartsNetworkSendRequest() {
-  const { t } = usePreferences()
-  const { can } = useSession()
-  const navigate = useNavigate()
-  const toast = useToast()
-  /* Read through the seam in this screen's own body: the member picker needs the
-   * directory, and it is also what makes this screen data-backed rather than a
-   * form floating above nothing. */
-  const members = useCollection('partsNetworkMembers')
-  const mayCreate = can('network', 'c')
-
-  const { form } = useRequestForm({
-    onDone: (partName) => {
-      toast.show({ title: t('Request sent to the network'), description: partName })
-      navigate('/parts-network/requests')
-    },
-  })
-
-  if (members.isError) {
-    return <ErrorState description={members.error?.message} onRetry={() => void members.refetch()} />
-  }
-
-  return (
-    <>
-      <FeatureHeader
-        icon="Send"
-        title={t('Send Request')}
-        subtitle={t('Ask the network for a price on a part')}
-      />
-
-      <Section title={t('Part Details')}>
-        {mayCreate ? (
-          <Form form={form}>
-            <RequestFields members={members.data ?? []} />
-            <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={form.pending}>
-              {t('Send Request')}
-            </button>
-          </Form>
-        ) : (
-          <ReadOnlyNotice message={t('You may view network requests but not send one.')} />
-        )}
-      </Section>
-
-      <div className="flex justify-end gap-3">
-        <Button variant="outline" size="lg" onClick={() => navigate('/parts-network')}>
-          {t('Back')}
-        </Button>
-        {mayCreate ? (
-          <Button size="lg" onClick={() => form.submit()} disabled={form.pending}>
-            <Icon name="Send" size={16} />
-            {form.pending ? t('Sending...') : t('Send Request')}
-          </Button>
-        ) : null}
-      </div>
-    </>
-  )
-}
+/* Ported to the workshop-flow PartsRequest board in its own file; re-exported
+ * here so every existing import of it from this module keeps working. */
+export { PartsNetworkSendRequest } from './send-request'
 
 // ── Incoming requests ───────────────────────────────────────────────────────
 export function PartsNetworkIncoming() {
@@ -456,7 +402,7 @@ export function PartsNetworkIncoming() {
   const columns: Column<NetworkRequest>[] = [
     { header: 'Request', cell: (r) => <span dir="ltr">{r.code}</span> },
     { header: 'From', cell: (r) => r.memberName ?? t('Unknown member') },
-    { header: 'Part', cell: (r) => r.partName },
+    { header: 'Part', cell: (r) => <PartSummary request={r} /> },
     { header: 'Qty', cell: (r) => r.qty },
     { header: 'Urgency', cell: (r) => <NetworkBadge dictionary="urgency" value={r.urgency} /> },
     { header: 'Status', cell: (r) => <NetworkBadge dictionary="requestStatus" value={r.status} /> },
@@ -507,6 +453,7 @@ export function PartsNetworkIncoming() {
             />
             <MobileCardRow label={t('From')}>{r.memberName ?? t('Unknown member')}</MobileCardRow>
             <MobileCardRow label={t('Quantity')}>{r.qty}</MobileCardRow>
+            {r.lineCount > 1 ? <MobileCardRow label={t('Part lines')}>{r.lineCount}</MobileCardRow> : null}
           </>
         )}
         empty={
@@ -527,5 +474,22 @@ export function PartsNetworkIncoming() {
         />
       ) : null}
     </>
+  )
+}
+
+/** A request's part, as its header summary names it — line 1 — with «+2 more»
+ *  when it carries more part lines. `Qty` beside it is the header's total
+ *  across every line. */
+function PartSummary({ request, className }: { request: NetworkRequest; className?: string }) {
+  const { t } = usePreferences()
+  return (
+    <span className={className}>
+      {request.partName}
+      {request.lineCount > 1 ? (
+        <span className="ms-1.5 text-[12px] font-normal text-muted">
+          {t('+%n more').replace('%n', String(request.lineCount - 1))}
+        </span>
+      ) : null}
+    </span>
   )
 }

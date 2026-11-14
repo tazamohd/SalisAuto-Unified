@@ -63,6 +63,7 @@ import type {
   InsuranceIncidentRow,
   InsuranceProviderRow,
 } from './rows'
+import { shapeOrder, shapeQuotation, shapeRequest } from './parts-network-shape'
 import type {
   CallLogRow,
   ChecklistTemplateRow,
@@ -185,6 +186,7 @@ function refuseWrite(): never {
 /* The test-seeding side door (see `seedFixtureRows`). Keyed by the collection
  * object so the production `Collection` interface carries no test affordance. */
 const seedStores = new WeakMap<object, unknown[]>()
+const seedShapes = new WeakMap<object, (row: unknown) => unknown>()
 
 function listSlice<TRow>(data: TRow[], query: Query) {
   let result = data.slice()
@@ -219,7 +221,14 @@ function listSlice<TRow>(data: TRow[], query: Query) {
  *  `NoWritesNotice`, which says exactly this. Component tests that need rows
  *  arrange them through `seedFixtureRows`, which applies the entity metadata a
  *  live create returns; nothing outside the test harness calls it. */
-function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
+function fixture<TRow>(
+  seed: readonly TRow[],
+  /* Runs over every row `seedFixtureRows` stores — the hook a collection whose
+   * server derives fields from the row uses to present the same shape here
+   * (`parts-network-shape.ts`). Runtime writes refuse (D1), so seeding is the
+   * only path that stores a row, and the only caller. */
+  shape?: (row: TRow) => TRow,
+): Collection<TRow> {
   const data: TRow[] = seed.slice()
 
   const collection: Collection<TRow> = {
@@ -267,6 +276,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
   }
 
   seedStores.set(collection, data as unknown[])
+  if (shape) seedShapes.set(collection, shape as (row: unknown) => unknown)
   return collection
 }
 
@@ -278,7 +288,8 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
 export function seedFixtureRows<TRow>(collection: Collection<TRow>, rows: readonly TRow[]): TRow[] {
   const data = seedStores.get(collection)
   if (!data) throw new Error('seedFixtureRows: not a fixture collection.')
-  const created = rows.map((row) => applyMeta(row, generateId(), 1))
+  const shape = seedShapes.get(collection) as ((row: TRow) => TRow) | undefined
+  const created = rows.map((row) => applyMeta(shape ? shape(row) : row, generateId(), 1))
   data.unshift(...created)
   return created
 }
@@ -402,6 +413,16 @@ export const WAREHOUSE_ZONE_FIXTURE: readonly WarehouseZoneRow[] = [
  *  prototypes showed, so a rebuilt screen can be diffed against its `.dc.html`
  *  original without accounting for different content — and the same rows
  *  `server/scripts/seed.ts` loads, so the API serves them identically. */
+/* Requests are named before the repository so a quotation's shape can read
+ * the request's lines, as the server reads them to total a quotation. */
+const networkRequests = fixture<PartsNetworkRequestRow>([], (row) => shapeRequest(row, generateId))
+
+/** The request a quotation names, or null when it is not in the fixtures. */
+function requestOrNull(requestId: string): PartsNetworkRequestRow | null {
+  const rows = (seedStores.get(networkRequests) ?? []) as (PartsNetworkRequestRow & EntityMeta)[]
+  return rows.find((row) => rowId(row) === requestId || row.id === requestId) ?? null
+}
+
 export const mockRepository: Repository = {
   /* The bundle carries no branches. An empty read-only collection is the
    * honest mock: the fixture repository never invents rows, and the transfer
@@ -571,9 +592,11 @@ export const mockRepository: Repository = {
    * `app/tests/component/parts-network.test.tsx` seeds them through
    * `seedFixtureRows` before rendering. */
   partsNetworkMembers: fixture<PartsNetworkMemberRow>([]),
-  partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
-  partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
-  partsNetworkOrders: fixture<PartsNetworkOrderRow>([]),
+  partsNetworkRequests: networkRequests,
+  partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([], (row) =>
+    shapeQuotation(row, requestOrNull(row.requestId), generateId),
+  ),
+  partsNetworkOrders: fixture<PartsNetworkOrderRow>([], (row) => shapeOrder(row, generateId)),
   receipts: fixture(T.RECEIPTS),
   departments: fixture(T.DEPARTMENTS),
   aiAgents: fixture(T.AI_AGENTS),

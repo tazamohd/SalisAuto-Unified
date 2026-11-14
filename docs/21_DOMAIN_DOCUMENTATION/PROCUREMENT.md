@@ -62,7 +62,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | **0** |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | **0** |
-| GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 9 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 5 |

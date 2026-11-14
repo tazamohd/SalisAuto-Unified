@@ -151,6 +151,12 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'credit_note_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
   { conname: 'debit_note_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
   { conname: 'debit_note_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  // ── Parts network part lines (0155) ──
+  { conname: 'parts_network_request_lines_request_fk', references: 'FOREIGN KEY (org_id, request_id) REFERENCES parts_network_requests(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'parts_network_quotation_lines_quotation_fk', references: 'FOREIGN KEY (org_id, quotation_id) REFERENCES parts_network_quotations(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'parts_network_quotation_lines_request_line_fk', references: 'FOREIGN KEY (org_id, request_line_id) REFERENCES parts_network_request_lines(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'parts_network_order_lines_order_fk', references: 'FOREIGN KEY (org_id, order_id) REFERENCES parts_network_orders(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'parts_network_order_lines_request_line_fk', references: 'FOREIGN KEY (org_id, request_line_id) REFERENCES parts_network_request_lines(org_id, id) ON DELETE RESTRICT' },
 ]
 
 /** The references ADR-009 leaves convention-only **on purpose** — a key on

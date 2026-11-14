@@ -85,7 +85,7 @@ function submissionChip(row: Submission): { label: string; tone: 'blue' | 'tint'
 }
 
 const CHIP_CLASS: Record<'blue' | 'tint' | 'warn', string> = {
-  blue: 'bg-salis-blue text-on-navy',
+  blue: 'bg-salis-blue text-white',
   tint: 'bg-tint-blue text-salis-blue',
   warn: 'bg-tint-orange text-salis-orange-ink',
 }
@@ -179,7 +179,7 @@ export function ZATCASettings() {
                   aria-hidden="true"
                   className={cn(
                     'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full',
-                    done ? 'bg-salis-blue text-on-navy' : 'border-2 border-muted bg-card text-muted'
+                    done ? 'bg-salis-blue text-white' : 'border-2 border-muted bg-card text-muted'
                   )}
                 >
                   {done ? <Icon name="Check" size={14} /> : null}
@@ -349,7 +349,7 @@ export function ZATCASettings() {
                 /* The phone board draws no overflow control; the tablet gate
                    requires a visible menu button, as on the workshop boards. */
                 aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
               >
                 <Icon name="MoreHorizontal" size={20} />
               </button>

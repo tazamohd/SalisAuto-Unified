@@ -240,6 +240,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Parts-Catalogue",
+    "name": "Parts-Catalogue",
+    "title": "Parts-Catalogue",
+    "route": "/parts-catalogue",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "inventory",
+    "category": "PRODUCT",
+    "domain": "parts",
+    "owner": "10",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-HealthCheckReport",
     "name": "HealthCheckReport",
     "title": "HealthCheckReport",
@@ -1387,8 +1406,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Inventory.dc.html",
-    "designMobileSource": "project/Inventory.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Inventory.dc.html",
+    "designMobileSource": "project/workshop-flow/Inventory.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -2126,11 +2145,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/PartsNetwork.Quotations.dc.html",
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/PartsQuotes.dc.html",
+    "designMobileSource": "project/workshop-flow/PartsQuotes.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -2164,11 +2183,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/PartsNetwork.SendRequest.dc.html",
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/PartsRequest.dc.html",
+    "designMobileSource": "project/workshop-flow/PartsRequest.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -3178,8 +3197,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/PurchaseOrder.dc.html",
-    "designMobileSource": "project/PurchaseOrder.Mobile.dc.html",
+    "designSource": "project/workshop-flow/PurchaseOrder.dc.html",
+    "designMobileSource": "project/workshop-flow/PurchaseOrder.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -6144,7 +6163,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
+    "status": "TESTED",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -6204,8 +6223,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Suppliers.dc.html",
+    "designMobileSource": "project/workshop-flow/Suppliers.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/068-Suppliers.png"
   },
   {
@@ -8987,5 +9006,24 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/240-Client-Portal-Privacy-Requests.png"
+  },
+  {
+    "screenId": "F-241",
+    "name": "Client-Portal-Approvals",
+    "title": "Client Portal Approvals",
+    "route": "/client-portal-approvals",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": "project/spec-shots/241-Client-Portal-Approvals.png"
   }
 ]

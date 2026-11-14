@@ -467,3 +467,75 @@ describe('GET /accounting/payments · the generic read-only collection', () => {
     expect((list.json() as { rows: Presented[] }).rows.map((r) => r.partnerName)).not.toContain('AP List')
   })
 })
+
+/* The generic reversal route (`POST /accounting/journal-entries/:id/reverse`,
+ * finance F2-07) is tested in `ledger.test.ts` on manual entries. These two
+ * cases need a partner and a payment, which this file already builds, and they
+ * are about what the route does to an entry some *other* code has already
+ * reversed or has stamped with a counterparty. */
+describe('the generic reversal route meets the payment and partner machinery', () => {
+  it('refuses to reverse a payment entry that cancelling has already mirrored', async () => {
+    const c = await customer('AP Reverse After Cancel')
+    const invoice = await issueInvoice(c.id, 'AP Reverse After Cancel')
+    const res = await wizard({ paymentType: 'inbound', invoiceIds: [invoice._id], method: 'Cash' })
+    expect(res.statusCode, res.body).toBe(201)
+    const presented = res.json() as Presented
+
+    const canceled = await call('POST', `/accounting/payments/${presented._id}/cancel`, await harness.token('accountant'), {}, key())
+    expect(canceled.statusCode, canceled.body).toBe(200)
+
+    /* The cancel's mirror carries `source = 'account_payment_cancel'`, so the
+     * pair the generic route would claim — ('reversal', move id) — is still
+     * free in `journal_entries_source_uniq`. Nothing but the route's own read
+     * of `reversed_entry_id` stands between this and a second credit for the
+     * same money. */
+    const again = await call(
+      'POST',
+      `/accounting/journal-entries/${presented.moveId}/reverse`,
+      await harness.token('owner'),
+      { reason: 'Reverse what cancelling already reversed' },
+    )
+    expect(again.statusCode, again.body).toBe(409)
+    expect(again.body).toContain('already been reversed')
+
+    /* And the ledger is where the cancel left it: one mirror, not two. */
+    const [{ n }] = await rows<{ n: number }>(sql`
+      select count(*)::int as n from journal_entries
+       where reversed_entry_id = ${presented.moveId} and deleted_at is null`)
+    expect(n).toBe(1)
+  })
+
+  it('carries the counterparty onto the mirror, header and lines alike', async () => {
+    const c = await customer('AP Reverse Partner')
+    const invoice = await issueInvoice(c.id, 'AP Reverse Partner')
+    const entryId = await invoiceEntry(invoice._id)
+
+    const reversed = await call(
+      'POST',
+      `/accounting/journal-entries/${entryId}/reverse`,
+      await harness.token('owner'),
+      { reason: 'Issued against the wrong customer' },
+    )
+    expect(reversed.statusCode, reversed.body).toBe(201)
+    const mirrorId = (reversed.json() as { reversal: { _id: string } }).reversal._id
+
+    const [header] = await rows<{ partner_id: string | null }>(sql`
+      select partner_id from journal_entries where id = ${mirrorId}`)
+    expect(header!.partner_id).toBe(c.partnerId)
+
+    /* Every line that named the customer still names them. `on-account.ts`
+     * finds a customer's open items by `journal_lines.partner_id`, so a
+     * receivable reversed without it would stay open on the customer's
+     * account while the account balance said it was cleared. */
+    const original = await rows<{ account_code: string; partner_id: string | null }>(sql`
+      select account_code, partner_id from journal_lines
+       where journal_entry_id = ${entryId} and deleted_at is null order by sort`)
+    const mirror = await rows<{ account_code: string; partner_id: string | null }>(sql`
+      select account_code, partner_id from journal_lines
+       where journal_entry_id = ${mirrorId} and deleted_at is null order by sort`)
+    expect(mirror.map((l) => [l.account_code, l.partner_id])).toEqual(
+      original.map((l) => [l.account_code, l.partner_id]),
+    )
+    expect(mirror.some((l) => l.partner_id === c.partnerId)).toBe(true)
+  })
+})

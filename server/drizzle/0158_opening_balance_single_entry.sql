@@ -27,6 +27,6 @@
 -- policy. No column is added, so there is nothing for `schema.ts` to disagree
 -- with beyond the index declaration it now carries.
 
-CREATE UNIQUE INDEX journal_entries_opening_balance_uniq
+CREATE UNIQUE INDEX IF NOT EXISTS journal_entries_opening_balance_uniq
   ON journal_entries (org_id)
   WHERE source = 'opening_balance' AND deleted_at IS NULL;

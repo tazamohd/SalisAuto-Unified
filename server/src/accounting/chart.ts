@@ -39,26 +39,31 @@ import { ulid } from 'ulid'
 import { and, eq, isNull } from 'drizzle-orm'
 import { chartOfAccounts } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
+import type { AccountType } from '@salis/contract'
 
 export interface BaseAccount {
   code: string
   name: string
   type: 'Assets' | 'Liabilities' | 'Equity' | 'Revenue' | 'Expense'
+  /** The detailed type the five-class `type` is derived from (`account_type`,
+   *  NOT NULL since the finance foundation). The values the garage template
+   *  gives these same codes, so both bootstraps class them alike. */
+  accountType: AccountType
 }
 
 /** The ten accounts a new tenant's books open with. Order is the reading order
  *  of a trial balance: assets, liabilities, equity, revenue, expense. */
 export const BASE_CHART: readonly BaseAccount[] = [
-  { code: '1000', name: 'Cash & Bank', type: 'Assets' },
-  { code: '1100', name: 'Accounts Receivable', type: 'Assets' },
-  { code: '1200', name: 'Inventory', type: 'Assets' },
-  { code: '1300', name: 'Fixed Assets', type: 'Assets' },
-  { code: '2000', name: 'Accounts Payable', type: 'Liabilities' },
-  { code: '2100', name: 'VAT Payable', type: 'Liabilities' },
-  { code: '3000', name: "Owner's Equity", type: 'Equity' },
-  { code: '4000', name: 'Service Revenue', type: 'Revenue' },
-  { code: '5000', name: 'Cost of Services', type: 'Expense' },
-  { code: '6000', name: 'Operating Expenses', type: 'Expense' },
+  { code: '1000', name: 'Cash & Bank', type: 'Assets', accountType: 'asset_cash' },
+  { code: '1100', name: 'Accounts Receivable', type: 'Assets', accountType: 'asset_receivable' },
+  { code: '1200', name: 'Inventory', type: 'Assets', accountType: 'asset_current' },
+  { code: '1300', name: 'Fixed Assets', type: 'Assets', accountType: 'asset_fixed' },
+  { code: '2000', name: 'Accounts Payable', type: 'Liabilities', accountType: 'liability_payable' },
+  { code: '2100', name: 'VAT Payable', type: 'Liabilities', accountType: 'liability_current' },
+  { code: '3000', name: "Owner's Equity", type: 'Equity', accountType: 'equity' },
+  { code: '4000', name: 'Service Revenue', type: 'Revenue', accountType: 'income' },
+  { code: '5000', name: 'Cost of Services', type: 'Expense', accountType: 'expense_direct_cost' },
+  { code: '6000', name: 'Operating Expenses', type: 'Expense', accountType: 'expense' },
 ]
 
 /** Which of the base codes are missing from this tenant's live chart. */
@@ -91,6 +96,7 @@ export async function ensureBaseChart(tx: Tx, principal: Principal): Promise<str
         code: account.code,
         name: account.name,
         type: account.type,
+        accountType: account.accountType,
         balanceHalalas: 0,
         childrenCount: 0,
         parentId: null,

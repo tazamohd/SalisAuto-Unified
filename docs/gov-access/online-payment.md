@@ -18,3 +18,17 @@ name or signing scheme is assumed anywhere in the code.
 6. ZATCA: does an online receipt change anything on the issued invoice (it should not; see G-06), and is a payment reference required on the document?
 7. Customer data: what personal data is sent to the provider, and what does PDPL (G-07) require us to tell the customer?
 8. Relationship to the saved-method wallet (`payment_tokens`, `server/src/integrations/payments.ts`): is a tokenised method reused for a charge, or is a hosted redirect the only flow?
+
+## Control Room · platform subscription billing (2026-11-12)
+
+The Control Room's billing screen (`app/src/screens/control-room/CRBilling.tsx`) is the
+platform charging its own tenants, not a workshop charging a customer. Its «رابط دفع»
+(payment link) and the bulk reminder are display and demo-store actions only: the live
+client answers 501 (`app/src/data/repository/apis-control-room-tenants.ts`,
+`billingAction` / `sendPaymentReminders`), and nothing calls `onlinePaymentProvider()`.
+The card, mada and bank-transfer methods shown on the platform invoices are labels in the
+demo content, not a connection.
+
+9. Is the platform's own subscription collection on the same provider and contract as a workshop's "Pay online", or a separate merchant account held by SALIS?
+10. Does a subscription payment link reuse `OnlinePaymentProvider.createCharge`, or does recurring collection (automatic retries on a saved mada card) need a second port for stored-credential and recurring charges?
+11. Which authority's rules apply to retrying a failed subscription charge (the screen shows three automatic retries in seven days), and what must the tenant be told before each retry?

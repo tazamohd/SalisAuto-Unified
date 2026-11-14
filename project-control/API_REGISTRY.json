@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1511,
+    "endpoints": 1518,
     "generated": 750,
-    "explicit": 761,
+    "explicit": 768,
     "unauthenticated": 35,
-    "withPermissionGuard": 1416,
+    "withPermissionGuard": 1423,
     "withOtherNamedGuard": 21,
     "idempotent": 19,
-    "withTests": 1319
+    "withTests": 1326
   },
   "collections": [
     {
@@ -2523,6 +2523,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -32130,7 +32131,8 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
     {
@@ -32164,7 +32166,8 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
     {
@@ -32241,7 +32244,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
     {
@@ -32313,7 +32317,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
     {
@@ -32847,7 +32852,12 @@
         "TS-APP-E2E-INVENTORY-RECEIVING-SPEC-TS",
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-INVENTORY-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PURCHASEORDER-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
+        "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -32903,7 +32913,12 @@
         "TS-APP-E2E-INVENTORY-RECEIVING-SPEC-TS",
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-INVENTORY-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PURCHASEORDER-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
+        "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
@@ -33642,8 +33657,10 @@
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
@@ -33692,8 +33709,10 @@
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -40313,6 +40332,174 @@
       ]
     },
     {
+      "id": "API-GET-PARTS-CATALOG-LOOKUPS",
+      "method": "GET",
+      "path": "/api/v1/parts-catalog/lookups",
+      "source": "server/src/routes/parts-catalog.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartsCatalogLookupList"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-CATALOG-SEARCH",
+      "method": "GET",
+      "path": "/api/v1/parts-catalog/search",
+      "source": "server/src/routes/parts-catalog.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "integration-center.IntegrationStatusValue",
+        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartsCatalogArticle",
+        "parts-catalog.PartsCatalogLookupKind",
+        "parts-catalog.PartsCatalogSearchResult",
+        "parts-catalog.PartsCatalogSearchType",
+        "parts-catalog.PartsCatalogSource",
+        "parts-catalog.normalizePartNumber",
+        "parts-catalog.partsCatalogSearchQuery"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-CATALOG-STATUS",
+      "method": "GET",
+      "path": "/api/v1/parts-catalog/status",
+      "source": "server/src/routes/parts-catalog.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "integration-center.IntegrationStatusValue",
+        "integration-center.integrationStatus",
+        "parts-catalog.PARTS_CATALOG_CREDENTIAL_KEYS",
+        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartsCatalogStatus"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-CATALOG-VEHICLES-VEHICLEID-ARTICLES",
+      "method": "GET",
+      "path": "/api/v1/parts-catalog/vehicles/:vehicleId/articles",
+      "source": "server/src/routes/parts-catalog.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "integration-center.IntegrationStatusValue",
+        "jobCard.vehicleYear",
+        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartsCatalogArticle",
+        "parts-catalog.PartsCatalogLookupKind",
+        "parts-catalog.PartsCatalogSearchResult",
+        "parts-catalog.PartsCatalogSearchType",
+        "parts-catalog.PartsCatalogSource",
+        "parts-catalog.PartsCatalogVehicleRef",
+        "parts-catalog.PartsCatalogVehicleResult",
+        "parts-catalog.normalizePartNumber",
+        "parts-catalog.partsCatalogVehicleQuery"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+      ]
+    },
+    {
       "id": "API-PARTSNETWORKMEMBERS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/parts-network/members",
@@ -40777,6 +40964,7 @@
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -40832,6 +41020,7 @@
         "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -40933,6 +41122,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
@@ -40983,6 +41173,7 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41163,6 +41354,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
@@ -41190,6 +41382,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41210,7 +41403,10 @@
       "tests": [
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-QUOTATIONS-MOBILE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -41241,6 +41437,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41261,10 +41458,14 @@
       "tests": [
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-QUOTATIONS-MOBILE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41293,6 +41494,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41340,6 +41542,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41360,6 +41563,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41388,6 +41592,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41409,6 +41614,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41439,6 +41645,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "parts-network.AcceptQuotationBody",
         "parts-network.acceptQuotationBody"
       ],
       "capability": "CAP-PLATFORM",
@@ -41446,6 +41653,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
@@ -41505,6 +41713,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41551,6 +41760,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41598,6 +41808,7 @@
         "code",
         "memberName",
         "unitPriceHalalas",
+        "totalHalalas",
         "leadTimeDays",
         "status",
         "createdAt"
@@ -41618,6 +41829,7 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41670,9 +41882,12 @@
       "tests": [
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PURCHASEORDER-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
@@ -41734,11 +41949,14 @@
       "tests": [
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PURCHASEORDER-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41841,6 +42059,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -41893,6 +42112,7 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -42025,6 +42245,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
@@ -42075,8 +42296,122 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-PARTID-CATALOG-REFERENCES",
+      "method": "GET",
+      "path": "/api/v1/parts/:partId/catalog-references",
+      "source": "server/src/routes/parts-catalog.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "parts-catalog.PartCatalogReferenceList"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-PARTID-CATALOG-REFERENCES",
+      "method": "POST",
+      "path": "/api/v1/parts/:partId/catalog-references",
+      "source": "server/src/routes/parts-catalog.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartCatalogReferenceRow",
+        "parts-catalog.PartsCatalogArticle",
+        "parts-catalog.normalizePartNumber",
+        "parts-catalog.partCatalogReferenceInput"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-PARTS-PARTID-CATALOG-REFERENCES-ID",
+      "method": "DELETE",
+      "path": "/api/v1/parts/:partId/catalog-references/:id",
+      "source": "server/src/routes/parts-catalog.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "d",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "d"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartCatalogReferenceRow"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
     {
@@ -42118,6 +42453,8 @@
       "tests": [
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
       ]
     },
@@ -44252,6 +44589,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-TESTS-COMPONENT-ORGANIZATIONS-TEST-TSX",
+        "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS"
       ]
     },
@@ -45216,6 +45554,7 @@
       "contracts": [],
       "capability": "CAP-PROCUREMENT",
       "tests": [
+        "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -48373,6 +48712,7 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
@@ -48413,6 +48753,7 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",

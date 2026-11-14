@@ -1416,5 +1416,11 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "roles": "Customer",
     "group": "Client Portal",
     "screenshot": "spec-shots/240-Client-Portal-Privacy-Requests.png"
+  },
+  "241": {
+    "purpose": "Estimates the workshop has sent you, and the way to approve each one with a one-time code.",
+    "roles": "Customer",
+    "group": "Client Portal",
+    "screenshot": "spec-shots/241-Client-Portal-Approvals.png"
   }
 }

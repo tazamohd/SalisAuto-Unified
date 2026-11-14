@@ -216,6 +216,15 @@ const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
 const OBD_BRIDGE_CREDENTIAL_KEYS = ['OBD_BRIDGE_URL', 'OBD_BRIDGE_TOKEN'] as const
+/** The fields a TecAlliance (TecDoc) catalogue subscription issues, by name.
+ *  Tenant-scoped: the subscription is the workshop's, not the deployment's,
+ *  so the Center seals these per organization. Shared with the parts
+ *  catalogue entity (`parts-catalog.ts`) so the form and the port cannot
+ *  disagree on a field name. What exactly a subscription is issued, and for
+ *  which TecAlliance environment, is an open question in
+ *  `docs/gov-access/tecdoc.md` — these are the two names every published
+ *  description of the catalogue web service agrees on, and nothing more. */
+export const TECDOC_CREDENTIAL_KEYS = ['TECDOC_API_KEY', 'TECDOC_PROVIDER_ID'] as const
 
 /** The catalog.
  *
@@ -326,6 +335,19 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     scope: 'tenant',
     credentialKeys: [],
     hasAdapter: false,
+  },
+  {
+    key: 'tecdoc',
+    nameEn: 'TecDoc parts catalogue (TecAlliance)',
+    nameAr: 'كتالوج قطع الغيار TecDoc (تيك أليانس)',
+    category: 'automotive',
+    icon: 'PackageSearch',
+    /* The workshop's own subscription, sealed per organization. The adapter
+     * reports on the sealed set and the deployment's transport; no live
+     * provider call ships (`server/src/integrations/tecdoc.ts`). */
+    scope: 'tenant',
+    credentialKeys: TECDOC_CREDENTIAL_KEYS,
+    hasAdapter: true,
   },
   {
     key: 'insurer_claims',

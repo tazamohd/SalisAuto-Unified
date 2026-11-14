@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 778,
-    "cases": 8048,
+    "suites": 803,
+    "cases": 8412,
     "byKind": {
-      "INVENTORY_INTEGRITY": 301,
+      "INVENTORY_INTEGRITY": 321,
       "ACCESSIBILITY": 21,
-      "E2E": 616,
+      "E2E": 654,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5885,
+      "UNIT_OR_API": 6191,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -2863,6 +2863,48 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-INVENTORY-SPEC-TS",
+      "file": "app/e2e/quadrants/Inventory.spec.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "browser",
+      "describes": [
+        "Inventory — desktop",
+        "Inventory — mobile"
+      ],
+      "cases": [
+        "Inventory — desktop",
+        "renders the board’s breadcrumb, title, figures, filter and table",
+        "a low-stock figure filters the list",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Inventory — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-auto-reorder",
+          "norm": "parts-auto-reorder"
+        },
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-JOBCARDDETAIL-SPEC-TS",
       "file": "app/e2e/quadrants/JobCardDetail.spec.ts",
       "kind": "E2E",
@@ -3028,6 +3070,75 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
+      "file": "app/e2e/quadrants/PartsQuotes.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "PartsQuotes — desktop",
+        "PartsQuotes — mobile"
+      ],
+      "cases": [
+        "PartsQuotes — desktop",
+        "renders the board’s breadcrumb and title over an honest empty state",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "PartsQuotes — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": null,
+          "path": "/parts-network",
+          "norm": "parts-network"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-PARTSREQUEST-SPEC-TS",
+      "file": "app/e2e/quadrants/PartsRequest.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "PartsRequest — desktop",
+        "PartsRequest — mobile"
+      ],
+      "cases": [
+        "PartsRequest — desktop",
+        "renders the trail, heading, the parts-flow stepper and two sections",
+        "shows the workshop's own stock for a SKU it carries",
+        "adds a part line with its own stock lookup, and removes it again",
+        "fits 1280 with nothing spilling sideways",
+        "PartsRequest — mobile",
+        "owns its chrome: sub-header, stage bar, one scroller, action bar",
+        "keeps the confirm in view, below the scroller",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network/send-request",
+          "norm": "parts-network/send-request"
+        }
+      ],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-PAYROLLPREP-SPEC-TS",
       "file": "app/e2e/quadrants/PayrollPrep.spec.ts",
       "kind": "E2E",
@@ -3088,6 +3199,49 @@
           "method": null,
           "path": "/expenses",
           "norm": "expenses"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-PURCHASEORDER-SPEC-TS",
+      "file": "app/e2e/quadrants/PurchaseOrder.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "PurchaseOrder — desktop",
+        "PurchaseOrder — mobile"
+      ],
+      "cases": [
+        "PurchaseOrder — desktop",
+        "renders the board’s breadcrumb, title, stepper, supplier, lines and summary",
+        "a part ordered from the stock alert becomes a line the stepper moves",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "PurchaseOrder — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "draws the stage bar, the supplier card and the stock alert",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
         }
       ],
       "touchesRoles": [
@@ -3277,6 +3431,49 @@
           "method": null,
           "path": "/staff-directory",
           "norm": "staff-directory"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
+      "file": "app/e2e/quadrants/Suppliers.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Suppliers — desktop",
+        "Suppliers — mobile"
+      ],
+      "cases": [
+        "Suppliers — desktop",
+        "renders the board’s breadcrumb, title, figures and search",
+        "an empty directory shows its empty state, not an empty scorecard",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Suppliers — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "draws the figures and the search in the scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/suppliers",
+          "norm": "suppliers"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
         }
       ],
       "touchesRoles": [
@@ -4883,6 +5080,37 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-CLIENT-PORTAL-APPROVALS-TEST-TSX",
+      "file": "app/tests/client-portal-approvals.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClientPortalApprovals"
+      ],
+      "cases": [
+        "asks the server for sent estimates only",
+        "counts awaiting, signed and lapsed estimates and adds the awaiting totals in halalas",
+        "marks each row with where it stands",
+        "offers approval only on an unsigned, unexpired estimate",
+        "hands approval to the customer one-time-code screen for that estimate",
+        "withholds the counts when the list holds fewer estimates than the server has",
+        "shows no value when an awaiting row carries no server total",
+        "says so when nothing is waiting",
+        "states the approval modes the portal does not offer"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
       "file": "app/tests/client-portal-statement.test.tsx",
       "kind": "UNIT_OR_API",
@@ -5178,8 +5406,13 @@
         "AppShell — mobile"
       ],
       "cases": [
-        "draws the three design groups with each link in both languages",
+        "draws the option B groups with one-line links in the reading language",
         "leads with the Arabic name in an Arabic session",
+        "starts Settings collapsed and toggles a group from its heading",
+        "filters the menu by a link name or a page folded into it",
+        "draws the folded-in pages as tabs and keeps the owning link lit",
+        "draws no tab strip on a record below a tab",
+        "opens the approvals inbox from the header",
         "marks the current route with aria-current and the blue fill",
         "leaves out links the role cannot open",
         "has one orange primary in the header, and it opens check-in",
@@ -5187,11 +5420,13 @@
         "swaps the sidebar for the app bar and the four-tab bar",
         "opens the nav drawer from «المزيد»",
         "titles a nav screen in the app bar and gives a deeper one a back button",
+        "carries the approvals inbox in the drawer, for a role that may open it",
+        "leaves approvals out of the drawer for a role that may not open it",
         "publishes the tab bar height so the Toast stacks above it",
         "lets a screen action bar take the bottom edge, then hands it back",
         "returns to the sidebar when the viewport widens"
       ],
-      "caseCount": 12,
+      "caseCount": 19,
       "touches": [
         {
           "method": null,
@@ -5205,8 +5440,33 @@
         },
         {
           "method": null,
+          "path": "/users-teams",
+          "norm": "users-teams"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
+        {
+          "method": null,
+          "path": "/receipts",
+          "norm": "receipts"
+        },
+        {
+          "method": null,
           "path": "/job-cards/JC-1042",
           "norm": "job-cards/*"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
         },
         {
           "method": null,
@@ -7498,6 +7758,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-QUOTATIONS-MOBILE-TEST-TSX",
+      "file": "app/tests/component/parts-network-quotations-mobile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartsNetworkQuotations — phone"
+      ],
+      "cases": [
+        "draws the sub-header, the cards and the order total in the action bar",
+        "flags a quote that cannot cover the requested quantity",
+        "lists every request line on the phone card, tagging short and unquoted lines"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network",
+          "norm": "parts-network"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        }
+      ],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
       "file": "app/tests/component/parts-network.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7509,7 +7799,8 @@
         "PartsNetworkIncoming (fixture build)",
         "PartsNetworkQuotations (fixture build)",
         "PartsNetworkOrders (fixture build)",
-        "PartsNetworkDashboard and PartsSupplyNetwork (fixture build)"
+        "PartsNetworkDashboard and PartsSupplyNetwork (fixture build)",
+        "Parts network part lines (fixture build)"
       ],
       "cases": [
         "lists the member directory and adds a member through the real write path",
@@ -7520,22 +7811,46 @@
         "shows a read-only notice instead of Send Request for a role without create",
         "sends a request that then appears in My Requests",
         "offers no form at all to a role without network create",
+        "says plainly that confirming records the request and contacts nobody",
+        "shows this workshop's own stock for the SKU typed in Our SKU",
+        "marks a stocked SKU with nothing available as out of stock",
+        "says a SKU this workshop does not stock is not in the inventory",
+        "shows no stock to a role that may request parts but not view inventory",
         "lists an incoming request and opens a quotation prefilled with the asking member",
         "refuses a demo-mode quotation rather than reporting a false success",
         "shows an empty state, not a gap card, when nothing has come in",
         "shows a quotation against its request and rejects it for real",
         "does not offer Accept & Order on the fixtures, and says why",
         "tells a role without approval authority that it cannot place the order",
+        "orders the quotes for the deadline, by price and by member rating",
+        "tags the fastest and cheapest quote and prices the chosen one at the request quantity",
+        "opens the request a link names, by its code",
         "walks an order from placed to shipped to received",
         "hides every lifecycle action from a role without network edit",
         "counts real rows on the dashboard rather than rendering fixed figures",
-        "separates the fulfilment and shipment tabs by direction and status"
+        "separates the fulfilment and shipment tabs by direction and status",
+        "adds, edits and removes part lines, keeps at least one, and sends them all",
+        "refuses a part line with no name and says so",
+        "looks up this workshop's stock for each line's own SKU",
+        "shows a multi-line request with its extra line count in My Requests",
+        "prices a quotation line by line, totals it by the rule and tags short and unquoted lines",
+        "offers a price and an availability input for every request line on the quotation form",
+        "lists every part of a multi-line order with its own quantity on Orders",
+        "lists every part of a multi-line order in the supply network fulfilment tab",
+        "keeps a one-line order as its part and quantity"
       ],
-      "caseCount": 18,
-      "touches": [],
+      "caseCount": 35,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        }
+      ],
       "touchesRoles": [
         "procurement",
         "superadmin",
+        "supplier",
         "manager"
       ]
     },
@@ -7722,13 +8037,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "PurchaseAgentQuotations (fixture build)"
+        "PurchaseAgentQuotations (fixture build)",
+        "a quotation pricing some lines of a several-line request"
       ],
       "cases": [
         "lists a real quotation linked to its real request",
-        "filters by search term"
+        "filters by search term",
+        "PurchaseAgentQuotations names the one later line it prices, and summarises several",
+        "PartsMarketplace names the one later line an offer prices",
+        "names a quote that prices every line by its first part and the rest"
       ],
-      "caseCount": 2,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "procurement"
@@ -8323,6 +8642,55 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
+      "file": "app/tests/component/suppliers-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Suppliers — the board on desktop",
+        "Suppliers — the phone board"
+      ],
+      "cases": [
+        "draws the breadcrumb and the title over the directory",
+        "counts active and inactive from the server’s totals, not the page",
+        "shows payables, overdue bills and lead time from the two server summaries",
+        "lists the directory as a scorecard and selects the first supplier",
+        "a renamed supplier’s report rows are summed onto one supplier, lead time weighted by samples",
+        "a failed performance report shows the tiles as unavailable, never as zero",
+        "opens the selected supplier with its partner’s VAT number and address",
+        "selecting another supplier moves the panel to it",
+        "searches on the server and says when nothing matched",
+        "an empty directory says so",
+        "while the directory loads it says so, and draws no scorecard or empty state",
+        "a failed read offers a retry",
+        "a supplier session reads no cross-supplier report and sees no payables",
+        "heads the page with the active count and drops the performance columns from the rows"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/suppliers",
+          "norm": "suppliers"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        }
+      ],
+      "touchesRoles": [
+        "supplier",
+        "procurement",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SUPPORT-CHAT-DASHBOARD-TEST-TSX",
       "file": "app/tests/component/support-chat-dashboard.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8546,10 +8914,16 @@
       ],
       "cases": [
         "lists real job cards, not fabricated work orders",
-        "renders each row as a reachable action, wired to open a job"
+        "renders each job as a reachable link, wired to open that job"
       ],
       "caseCount": 2,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
       "touchesRoles": [
         "technician"
       ]
@@ -9882,6 +10256,180 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-HEALTH-GROUP-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-health-group-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRHealth",
+        "CRIncident",
+        "CRAnalytics",
+        "CRReleases"
+      ],
+      "cases": [
+        "shows the services, the filter cards and the side panels",
+        "narrows the tab to the lines with an open alert",
+        "opens the e-invoicing incident from its line",
+        "renews the certificate in place, and Undo brings the action back",
+        "reads in Arabic",
+        "opens the incident by its id, with its stage and people",
+        "approves the planned deploy, and Undo puts the step back",
+        "sends update 3 from the drawer, and Undo withdraws it",
+        "says so when no incident has the number",
+        "offers no update for a resolved incident",
+        "marks the largest drop and sends the help message from it, with Undo",
+        "shows feature use and retention on their tabs",
+        "lists the releases with the rules switched on",
+        "approves the scheduled release, and Undo returns it to scheduled",
+        "refuses an all-at-once release while gradual rollout is required",
+        "previews a draft announcement"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/incidents/:id",
+          "norm": "control-room/incidents/*"
+        },
+        {
+          "method": null,
+          "path": "/control-room/incidents/inc-26-031",
+          "norm": "control-room/incidents/inc-26-031"
+        },
+        {
+          "method": null,
+          "path": "/control-room/health",
+          "norm": "control-room/health"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-REQUESTS-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-requests-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRRequests",
+        "CRReview",
+        "CRStates"
+      ],
+      "cases": [
+        "lists the sign-ups tab first, approves a line in place and undoes it from the toast",
+        "switches tabs and filters by the cards",
+        "says the server does not serve the queue yet instead of inventing requests",
+        "reports the registry check as not connected, never as matched",
+        "will not reject on the greeting alone",
+        "approves from the drawer, closes it, and offers Undo",
+        "says a request that is not a sign-up has no review",
+        "shows the nine specimens, and a specimen button says it is a preview"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/requests/:id",
+          "norm": "control-room/requests/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-TENANTS-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-tenants-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room tenants group screens"
+      ],
+      "cases": [
+        "runs on the demo client in the test build",
+        "lists the tenants, links each to its profile, and filters to trials",
+        "narrows to the top-bar search",
+        "gives an at-risk tenant to customer success in place, and Undo brings the action back",
+        "opens a tenant on its tabs and approves the extra branch with Undo",
+        "asks for a reason before pausing a tenant",
+        "says plainly when a tenant does not exist",
+        "filters billing to what is overdue and sends a payment link with Undo",
+        "shows the plans tab with the add-ons line",
+        "creates a partner from the drawer after checking the draft, and Undo removes it"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tenants/:id",
+          "norm": "control-room/tenants/*"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tenants",
+          "norm": "control-room/tenants"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tenants/t-alwisam",
+          "norm": "control-room/tenants/t-alwisam"
+        },
+        {
+          "method": null,
+          "path": "/control-room/billing",
+          "norm": "control-room/billing"
+        },
+        {
+          "method": null,
+          "path": "/control-room/partners",
+          "norm": "control-room/partners"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CONTROL-ROOM-TICKETS-SCREENS-TEST-TSX",
+      "file": "app/tests/control-room-tickets-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRTickets",
+        "CRTicket",
+        "CRComms",
+        "CRWhatsApp"
+      ],
+      "cases": [
+        "lists the tenant tickets, each code linking into its ticket",
+        "takes a line’s step in place, and Undo puts the button back",
+        "shows the individuals under their own tab",
+        "renders in Arabic",
+        "shows the conversation, the ticket and the incident suggestion",
+        "sends a reply that resolves the ticket, and Undo reopens it",
+        "refuses an empty reply in place",
+        "says so for a ticket that does not exist",
+        "publishes a status-page update from its tab, and Undo clears the outcome",
+        "switches a channel off from its toggle",
+        "counts the templates by review state and previews one filled with the sample",
+        "opens a rejected template for resubmission"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tickets/:id",
+          "norm": "control-room/tickets/*"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tickets/tck-26-1842",
+          "norm": "control-room/tickets/tck-26-1842"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tickets",
+          "norm": "control-room/tickets"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-CRM-GAPS-TEST-TS",
       "file": "app/tests/crm-gaps.test.ts",
       "kind": "UNIT_OR_API",
@@ -10978,6 +11526,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-INVENTORY-PORT-TEST-TSX",
+      "file": "app/tests/inventory-port.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "on order, from the availability report",
+        "the board’s toolbar and figures",
+        "at 390px"
+      ],
+      "cases": [
+        "draws no «On order» at all when nothing can say what is on order",
+        "draws none either when the server says the role cannot see orders",
+        "reads every page, chips the parts on order, filters to them, and stops offering Reorder",
+        "narrows the list to one warehouse zone",
+        "says the fixture stock is valued at sell price, because it carries no cost",
+        "shows units on hand instead of a value to a role that may see neither price nor cost",
+        "draws the breadcrumb and the board’s title",
+        "heads the screen with the low and out counts, and keeps the cards tappable"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVENTORY-REPORTS-TEST-TSX",
       "file": "app/tests/inventory-reports.test.tsx",
       "kind": "INVENTORY_INTEGRITY",
@@ -11017,8 +11597,10 @@
       ],
       "cases": [
         "lists every part on Overview, with the stock figures",
-        "shows only the parts below their reorder point on Alerts, worst first",
-        "points to Parts Auto-Reorder for the rules, rather than showing the parts table again",
+        "shows only the parts at or below their reorder point under Low, worst first",
+        "counts the low and out-of-stock parts over the whole list, and filters by them",
+        "sends «Reorder low stock» to Parts Auto-Reorder, where reorder rules draft requisitions",
+        "offers Reorder only on a part that is low, and sends it to the parts network",
         "names the panel the active tab controls, so it is reachable and announced",
         "keeps the search visible on every tab it still filters",
         "prices parts on Pricing, and explains a dataset that carries no cost",
@@ -11053,12 +11635,23 @@
         "renders the screen in Arabic without leaving the tab labels in English",
         "keeps quantities and SKUs pinned LTR so the digits are not reordered",
         "replaces the table with the card list rather than narrowing it",
-        "carries the shortfall onto the alert cards",
+        "carries available against the reorder point onto the cards, with the bar",
         "opens the movement form as a full-screen sheet a thumb can reach",
         "shows the load failure with a retry rather than an empty table"
       ],
-      "caseCount": 40,
-      "touches": [],
+      "caseCount": 42,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-auto-reorder",
+          "norm": "parts-auto-reorder"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/send-request",
+          "norm": "parts-network/send-request"
+        }
+      ],
       "touchesRoles": [
         "parts",
         "technician"
@@ -11453,6 +12046,39 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-PARTS-CATALOGUE-TEST-TSX",
+      "file": "app/tests/parts-catalogue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartsCatalogue"
+      ],
+      "cases": [
+        "shows the status in the server’s words with the missing fields named, and a way to the Integration Center",
+        "renders a refused lookup with the server’s reason, in Arabic when the reader is",
+        "labels a mock answer as one and never reads it as results",
+        "lets a reader without the edit grant see references but not record them"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-catalogue",
+          "norm": "parts-catalogue"
+        },
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "manager",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
       "file": "app/tests/parts-flow-screens.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11480,6 +12106,7 @@
         "keeps Accept disabled and says why without the live server",
         "shows a load error with Retry when the quotations fail",
         "bestQuotation prefers covering the quantity, then price, then lead time",
+        "bestQuotation ranks a quote that prices every line above a cheaper one that leaves a line out",
         "reads the fixture part by SKU with its stock figures",
         "lists movements newest first with the balance each one left",
         "opens the stock ledger dialog from Adjust stock",
@@ -11489,7 +12116,7 @@
         "shows a load error with Retry when the movements fail",
         "suppliersFromLines keeps the most recent price per supplier"
       ],
-      "caseCount": 24,
+      "caseCount": 25,
       "touches": [
         {
           "method": null,
@@ -11881,12 +12508,19 @@
         "surfaces the server self-approval refusal (segregation of duties)",
         "books a receipt within the ordered quantity, addressed by line id, with an idempotency key",
         "routes an over-receipt through explicit approval and flags overReceiptApproved",
+        "on the phone, booking a receipt never also raises the order being composed",
         "an over-receipt that is not approved out loud is never booked",
         "keeps a named field on its control",
         "shows a lifecycle refusal (field 'status') as the form-level line in the server's words"
       ],
-      "caseCount": 29,
-      "touches": [],
+      "caseCount": 30,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        }
+      ],
       "touchesRoles": [
         "procurement",
         "manager"
@@ -12193,6 +12827,50 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
+      "file": "app/tests/purchase-order-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PurchaseOrder — the board on desktop",
+        "PurchaseOrder — the phone board"
+      ],
+      "cases": [
+        "draws the breadcrumb, the title and the parts-flow stepper",
+        "an empty order shows its empty state until a line is added",
+        "the stepper moves a line’s quantity, its amount and the total, and stops at one",
+        "preselects the supplier the Suppliers screen linked with, and shows its contact",
+        "a linked supplier past the list’s first page is read by id and named on the order",
+        "a linked supplier that cannot be read blocks the order instead of saving its id as the name",
+        "while the parts read is in flight it says so, and draws no form",
+        "a failed parts read offers a retry instead of an empty order",
+        "a role that may not raise orders sees the notice and the approvals panel, no form",
+        "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-PUSH-REGISTRATION-TEST-TSX",
@@ -13427,6 +14105,341 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-FOUNDATION-TEST-TS",
+      "file": "app/tests/unit/control-room-foundation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room nav table",
+        "Control Room demo store"
+      ],
+      "cases": [
+        "lists twenty destinations in the five design groups",
+        "gives every destination a unique screen name, a unique route and both languages",
+        "names only icons the registry draws",
+        "points each record screen at a list destination that exists",
+        "has five phone tabs, all of them destinations",
+        "routes only what is listed as routed, and every routed screen has a permission module",
+        "links only to routed destinations, and fills a record id",
+        "lights the parent for a record screen",
+        "computes the home counts from the rows it holds",
+        "takes a decision once, and Undo puts the line back exactly",
+        "refuses an unknown decision as not found",
+        "approves the bulk set in one go and undoes it in one go",
+        "creates a ticket with the next code and the SLA of its priority, and Undo removes it",
+        "refuses a ticket with no subject, and one with no requester unless internal"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room",
+          "norm": "control-room"
+        },
+        {
+          "method": null,
+          "path": "/control-room/incidents/INC-26-031",
+          "norm": "control-room/incidents/INC-26-031"
+        },
+        {
+          "method": null,
+          "path": "/control-room/requests/r1",
+          "norm": "control-room/requests/r1"
+        },
+        {
+          "method": null,
+          "path": "/super-admin",
+          "norm": "super-admin"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-HEALTH-GROUP-TEST-TS",
+      "file": "app/tests/unit/control-room-health-group.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room health group · routing",
+        "Control Room health group · health",
+        "Control Room health group · incident",
+        "Control Room health group · analytics",
+        "Control Room health group · releases",
+        "Control Room health group · live client"
+      ],
+      "cases": [
+        "routes its four screens under the superadmin module",
+        "reads every line, the load and the on-call rota",
+        "renews the certificate once, closing its alert, and Undo puts the line back exactly",
+        "sends the slowest screen to the engineer on call, and adds two queue workers",
+        "refuses an action on a line that offers none, and an unknown line",
+        "reads an incident by id or by code, with its tenants and people resolved",
+        "counts a ticket linked from the home queue among the linked tickets",
+        "approves the planned deploy once, and Undo leaves it waiting again",
+        "creates a follow-up task, and Undo removes it",
+        "sends update 3 to every channel, and Undo restores the incident and the home figures exactly",
+        "leaves the status page alone for an in-app update, and attaches nothing when asked not to",
+        "refuses an empty update, and any update to a resolved incident",
+        "sends the help message to exactly the workshops stopped before a step, and Undo clears it",
+        "refuses the first step, where nobody is stopped",
+        "reports the newest publication as the last deploy",
+        "approves a scheduled release, refuses a published one, and Undo puts it back",
+        "widens a pilot rollout to half the active tenants, once",
+        "takes a feature flag's next step, and Undo restores the flag exactly",
+        "switches a rule and Undo switches it back",
+        "schedules a new release for 11 pm, and Undo removes it",
+        "refuses a release the rules forbid, naming the field",
+        "lets everyone have it at once when gradual rollout is switched off",
+        "times tonight and tomorrow at 11 pm, and tonight after 11 pm rolls to the next day",
+        "answers every read and write as not served, before any request"
+      ],
+      "caseCount": 24,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/incidents/inc-26-031",
+          "norm": "control-room/incidents/inc-26-031"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-REQUESTS-TEST-TS",
+      "file": "app/tests/unit/control-room-requests.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room requests board",
+        "Control Room request actions",
+        "Control Room sign-up review",
+        "Control Room requests group, live and routed"
+      ],
+      "cases": [
+        "pairs every tracking record with a request and fills all five tabs",
+        "counts open requests only, lists soonest SLA first, and keeps money in whole halalas",
+        "offers the bulk suggestion over open, eligible requests and points the shortcut at a reviewable sign-up",
+        "approves a sign-up once — admitting the tenant and closing its home line — and Undo restores everything",
+        "refers a downgrade to customer success and Undo hands it back",
+        "imports a file skipping the rows with no mobile, and counts what it took",
+        "books a migration for Friday 2 am and schedules a translation for Sunday morning",
+        "asking for a document keeps the request undecided but takes it off the open count",
+        "refuses an unknown request as not found",
+        "reads a sign-up with its checks, and refuses a request that is not a sign-up",
+        "never claims an authority matched a number: the CR and the activity point at their unconnected register rows",
+        "approves and activates once, and Undo restores the request, the review and the directory",
+        "will not ask for information or reject without saying what or why",
+        "books the onboarding session for a Sunday at 10, once, and Undo frees it",
+        "says the live server does not serve these yet, rather than inventing rows",
+        "routes the three screens under the superadmin module, the review lighting «الطلبات»",
+        "finds the next weekday strictly after now"
+      ],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/requests",
+          "norm": "control-room/requests"
+        },
+        {
+          "method": null,
+          "path": "/control-room/requests/req-26-0412",
+          "norm": "control-room/requests/req-26-0412"
+        },
+        {
+          "method": null,
+          "path": "/control-room/states",
+          "norm": "control-room/states"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-STAFF-GROUP-TEST-TSX",
+      "file": "app/tests/unit/control-room-staff-group.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room team (demo store)",
+        "Control Room security (demo store)",
+        "Control Room help centre (demo store)",
+        "Control Room staff group (live client)",
+        "Control Room More hub",
+        "Control Room staff group registration",
+        "Control Room staff group screens"
+      ],
+      "cases": [
+        "names every member, shift holder and audit actor from the staff list",
+        "lays the rota end to end over one day, so one slot always covers now",
+        "approves a swap once, and Undo puts it back exactly",
+        "invites only a named company address, once, and Undo withdraws it",
+        "switches a safeguard and back, and refuses to switch off the audit log",
+        "counts the filter cards from the alerts it holds",
+        "takes the one action each alert offers, and Undo restores the alert exactly",
+        "sends the 2FA activation once, and Undo un-sends it",
+        "switches a sign-in policy and Undo switches it back",
+        "publishes a draft only, and Undo makes it a draft again",
+        "gives an outdated article to the reviewer, and Undo takes it back",
+        "drafts a question from the team's last reply, in its section, and Undo removes the draft",
+        "drafts every open question in one go and undoes it in one go",
+        "saves a new article as a draft for review, refusing an empty one, and Undo removes it",
+        "switches a display setting and Undo switches it back",
+        "answers \"not served\" for every read and write until the server has the route",
+        "lists every routed list destination the tab bar does not carry, linked by crHref",
+        "lists nothing the session may not open",
+        "routes the four screens in the Control Room shell, each under the superadmin module",
+        "CRStaff lists the team and approves the swap in place, with Undo",
+        "CRSecurity narrows the list to the high alert from its filter card",
+        "CRHelp shows the recurring questions under their card",
+        "CRMore links to the routed sections, in Arabic too"
+      ],
+      "caseCount": 23,
+      "touches": [],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS",
+      "file": "app/tests/unit/control-room-tenants-group.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Control Room tenants group · routing",
+        "Control Room tenants group · directory",
+        "Control Room tenants group · one tenant",
+        "Control Room tenants group · billing",
+        "Control Room tenants group · partners",
+        "Control Room tenants group · live client"
+      ],
+      "cases": [
+        "routes the four screens, behind the platform module",
+        "links a tenant by id and lights the directory for it",
+        "counts what it lists, and at-risk is the home page churn list",
+        "puts the most urgent chip on each line",
+        "searches by name in either language and by CR number",
+        "distributes every at-risk tenant, decides the home churn line, and Undo puts both back",
+        "assigns one tenant without deciding the churn line while others are left",
+        "logs a call to a trial and undoes it",
+        "refuses an unknown tenant as not found",
+        "flags without a health record from what the row alone says",
+        "reads Al-Wisam with what waits on it",
+        "approves an extra branch: one more branch, the add-on on the MRR, and Undo exactly",
+        "approves a customization as the home queue would, and Undo restores both",
+        "sends a ready reply once, and Undo reopens the ticket",
+        "pauses only with a reason, records it, and Undo resumes",
+        "switches a control on a tenant with no profile yet, and Undo leaves no profile behind",
+        "asks the owner for support access only where the tenant allows it",
+        "agrees with the foundation summary and the home MRR",
+        "sends a payment link to an overdue invoice once, and Undo clears it",
+        "gives the failing tenant to billing and reminds the rest",
+        "approves a refund through its request, so the home queue sees it",
+        "extends a trial by its days, and Undo restores the end date",
+        "reminds every overdue tenant in one go, once",
+        "refuses an unknown billing line as not found",
+        "counts what it lists",
+        "takes the one action each partner waits on, and Undo puts each back",
+        "creates a partner with a referral code, validates the draft, and Undo removes it",
+        "reads the directory from the organizations route and invents nothing it does not serve",
+        "answers not served for what the server has no route for",
+        "suspends through the platform route and Undo activates with the new version"
+      ],
+      "caseCount": 30,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tenants/t-alwisam",
+          "norm": "control-room/tenants/t-alwisam"
+        },
+        {
+          "method": null,
+          "path": "/platform/organizations",
+          "norm": "platform/organizations"
+        },
+        {
+          "method": null,
+          "path": "/suspend",
+          "norm": "suspend"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CONTROL-ROOM-TICKETS-TEST-TS",
+      "file": "app/tests/unit/control-room-tickets.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "tickets board",
+        "ticket detail",
+        "communication centre",
+        "WhatsApp templates",
+        "live client",
+        "tickets group routes"
+      ],
+      "cases": [
+        "lists the foundation tickets and the board’s own, with unique codes",
+        "has five unowned open tickets, as the design’s suggestion says",
+        "undoes every proposed step exactly, and refuses a step taken twice",
+        "links TCK-26-1842 to the open incident and writes the event into the conversation",
+        "approving the refund ticket approves the refund request, and Undo puts it back to pending",
+        "a ticket the home queue already linked offers no link step",
+        "distributes the unowned tickets by skill and undoes it in one go",
+        "spreads by load across the team when distribution by skill is off",
+        "switches a routing rule and Undo switches it back",
+        "reads the design’s conversation for TCK-26-1842, oldest first",
+        "answers a missing ticket as not found",
+        "a reply that resolves adds the reply and the event; Undo removes both and reopens",
+        "an internal note leaves a new ticket new; an empty reply is refused",
+        "links a ticket to an incident once",
+        "counts the incident audience from the incident itself",
+        "undoes each line’s action exactly, and refuses it a second time",
+        "refuses a status update for a component that is working",
+        "queues or schedules an announcement, and Undo removes it",
+        "refuses an empty message, a switched-off channel and a time already past",
+        "holds fourteen templates: eleven approved, two waiting on Meta, one rejected",
+        "adds a new template as waiting on Meta, refuses a bad or taken name, and Undo removes it",
+        "resubmits only a rejected template, and Undo restores the rejection",
+        "answers every tickets-group read and write as not served, with a 501",
+        "routes the four screens under the superadmin module",
+        "links a ticket by its id and lights the list for it"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": null,
+          "path": "/control-room/tickets",
+          "norm": "control-room/tickets"
+        },
+        {
+          "method": null,
+          "path": "/control-room/comms",
+          "norm": "control-room/comms"
+        },
+        {
+          "method": null,
+          "path": "/control-room/whatsapp-templates",
+          "norm": "control-room/whatsapp-templates"
+        },
+        {
+          "method": null,
+          "path": "/control-room/tickets/tck-26-1842",
+          "norm": "control-room/tickets/tck-26-1842"
+        }
+      ],
+      "touchesRoles": [
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-CRM-API-FIXTURE-TEST-TS",
       "file": "app/tests/unit/crm-api-fixture.test.ts",
       "kind": "UNIT_OR_API",
@@ -13562,16 +14575,37 @@
         "design nav"
       ],
       "cases": [
-        "draws the canvas: three groups, six · seven · seven links",
-        "points every link at a registered screen on its own route",
+        "draws option B: ten groups, twenty-seven links",
+        "points every link and tab at a registered screen on its own route",
+        "opens each item on its first tab, and no route belongs to two items",
         "names every link in both languages with a registered icon",
         "lists each stand-in route against the item that uses it",
         "drops links a role cannot open and the groups they empty, as navFor does",
+        "keeps an item whose own page is denied when one of its tabs is allowed",
+        "never takes away a destination a role may open",
+        "drops tabs a role cannot open",
         "drops links whose feature the tenant switched off",
-        "resolves a nested path to the nav item that owns it"
+        "resolves a nested path to the nav item that owns it",
+        "finds the tab a path is on and tells nav roots from records",
+        "matches a menu search against names and folded-in tabs"
       ],
-      "caseCount": 7,
+      "caseCount": 13,
       "touches": [
+        {
+          "method": null,
+          "path": "/floor-board",
+          "norm": "floor-board"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
         {
           "method": null,
           "path": "/job-cards",
@@ -13591,12 +14625,28 @@
           "method": null,
           "path": "/nowhere",
           "norm": "nowhere"
+        },
+        {
+          "method": null,
+          "path": "/call-center/logs",
+          "norm": "call-center/logs"
+        },
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
         }
       ],
       "touchesRoles": [
+        "parts",
         "owner",
         "technician",
-        "customer"
+        "customer",
+        "manager",
+        "advisor",
+        "accountant",
+        "callcenter",
+        "frontdesk"
       ]
     },
     {
@@ -14019,6 +15069,22 @@
         "is refused rather than clamped, which is why an over-large page reads as empty"
       ],
       "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-PARTS-NETWORK-SHAPE-PARITY-TEST-TS",
+      "file": "app/tests/unit/parts-network-shape-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "parts network demo shaping — contract parity"
+      ],
+      "cases": [
+        "summarises a request header as the contract does",
+        "prices a one-line request's line from the single-price form, as the server does"
+      ],
+      "caseCount": 2,
       "touches": [],
       "touchesRoles": []
     },
@@ -29287,6 +30353,25 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-MIGRATION-JOURNAL-TEST-TS",
+      "file": "server/tests/migration-journal.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the journal",
+        "a database upgraded from 0137, then one recorded under the old timestamps"
+      ],
+      "cases": [
+        "gives every entry a `when` above every entry before it",
+        "reads pending through recorded hashes, not their stale timestamps",
+        "applies 0138 onwards to a database that holds 0137",
+        "runs nothing twice on a database that recorded 0138 onwards under their old, low timestamps"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
       "file": "server/tests/money-transitions.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -30593,6 +31678,117 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+      "file": "server/tests/parts-catalog.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the parts catalogue port",
+        "GET /parts-catalog/status",
+        "GET /parts-catalog/search",
+        "GET /parts-catalog/vehicles/:vehicleId/articles",
+        "GET /parts-catalog/lookups",
+        "catalogue references on a part",
+        "the Integration Center entry"
+      ],
+      "cases": [
+        "selects the mock only when asked, and refuses by default",
+        "refuses with the missing credential names, never a value",
+        "the mock lists no article and says it is a mock",
+        "is in the Integration Center catalog as a tenant-scoped entry with an adapter",
+        "normalises part numbers the way the uniqueness rule compares them",
+        "says the deployment is unconfigured and the workshop has saved nothing",
+        "labels the mock transport as a mock and is never configured",
+        "is refused to the portal scopes",
+        "refuses on the unconfigured deployment and writes no lookup row",
+        "validates the query before anything is logged",
+        "on the mock answers with no article, flagged, and logs it as a mock",
+        "a technician may read it; a customer may not",
+        "answers for one of the workshop’s own vehicles, as recorded",
+        "refuses on the unconfigured deployment, and knows no other organization’s vehicle",
+        "lists this organization’s lookups newest first, with the total",
+        "records a typed-in reference, normalised for uniqueness, and audits it",
+        "a reference claims catalogue provenance only for an article a catalogue actually returned",
+        "lists the part’s references, and nothing across the tenant boundary",
+        "holds to the inventory grants",
+        "withdraws a reference with a soft delete, audited",
+        "starts not connected, and a partial credential set names the missing field",
+        "with a complete set: needs_credentials under the unconfigured transport, sandbox under the mock, never live"
+      ],
+      "caseCount": 22,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/parts-catalog/status",
+          "norm": "parts-catalog/status"
+        },
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/search",
+          "norm": "parts-catalog/search"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/vehicles/${vehicleId}/articles",
+          "norm": "parts-catalog/vehicles/*/articles"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/lookups",
+          "norm": "parts-catalog/lookups"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/${partId}/catalog-references",
+          "norm": "parts/*/catalog-references"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/${partId}/catalog-references",
+          "norm": "parts/*/catalog-references"
+        },
+        {
+          "method": "DELETE",
+          "path": "/parts/${partId}/catalog-references/${referenceId}",
+          "norm": "parts/*/catalog-references/*"
+        },
+        {
+          "method": "GET",
+          "path": "/integration-center/tecdoc",
+          "norm": "integration-center/tecdoc"
+        },
+        {
+          "method": "PUT",
+          "path": "/integration-center/tecdoc/credentials",
+          "norm": "integration-center/tecdoc/credentials"
+        },
+        {
+          "method": "POST",
+          "path": "/integration-center/tecdoc/health-check",
+          "norm": "integration-center/tecdoc/health-check"
+        },
+        {
+          "method": "GET",
+          "path": "/integration-center",
+          "norm": "integration-center"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "customer",
+        "supplier",
+        "technician",
+        "manager",
+        "owner",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
       "file": "server/tests/parts-network-accepted-quotation-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -30798,6 +31994,126 @@
         "procurement",
         "parts",
         "owner",
+        "technician",
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
+      "file": "server/tests/parts-network-lines.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a request of several part lines",
+        "a quotation pricing part lines",
+        "accepting a quotation of several lines",
+        "order lines",
+        "the tenant boundary, per line",
+        "the 0155 backfill"
+      ],
+      "cases": [
+        "is written with its lines, and its header is their summary",
+        "still takes the single-part form, as one line",
+        "refuses a request naming no part, and lines sent with the single-part fields",
+        "replaces its lines while no quotation has arrived, and re-summarises the header",
+        "edits a one-line request through the single-part fields, keeping the line",
+        "refuses the single-part fields on a request of several lines",
+        "freezes its lines once a quotation has arrived",
+        "is audited with its lines, on create, update and bulk update",
+        "is refused to a technician, who holds nothing on the network",
+        "prices some lines, and totals min(requested, available) × price over them",
+        "ignores a posted total",
+        "refuses a line that is not the request's, a line priced twice, and a single price on several lines",
+        "reprices its lines while pending, and not once accepted",
+        "orders each priced line at min(requested, available), and the order total is the quote total",
+        "orders the lines and quantities named",
+        "refuses a line quantity above its availability, and nothing moves",
+        "refuses a line the quotation does not price, and a single quantity on several lines",
+        "refuses a quotation with nothing available on any line",
+        "takes no money in the body",
+        "is refused to parts, which may quote and request but not commit the order",
+        "gives a direct order one line, and reprices it with the order",
+        "refuses a quantity edit on an order of several lines, and a status move keeps its total",
+        "a neighbour reads no lines, and cannot price a line of this tenant’s request",
+        "lets the linked supplier price a broadcast request’s lines and read them back",
+        "gives each header-only request, quotation and order the one line its header describes"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests/:id",
+          "norm": "parts-network/requests/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/parts-network/requests/:id",
+          "norm": "parts-network/requests/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests/bulk-update",
+          "norm": "parts-network/requests/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/quotations/:id",
+          "norm": "parts-network/quotations/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/parts-network/quotations/:id",
+          "norm": "parts-network/quotations/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations/:id/accept",
+          "norm": "parts-network/quotations/*/accept"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/orders/:id",
+          "norm": "parts-network/orders/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/deliveries",
+          "norm": "procurement/deliveries"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/parts-network/orders/:id",
+          "norm": "parts-network/orders/*"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "parts",
         "technician",
         "supplier"
       ]

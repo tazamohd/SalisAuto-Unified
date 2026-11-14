@@ -216,6 +216,7 @@ export function registerOpeningBalanceRoutes(app: FastifyInstance, deps: RouteDe
         ref: body.ref ?? null,
         narration: body.narration,
         source: OPENING_BALANCE_SOURCE,
+        journal: 'MISC',
         /* Not the request: a retried request cannot post twice, but neither can
          * a replayed one whose body was edited, because there is only ever one
          * opening entry per tenant. */

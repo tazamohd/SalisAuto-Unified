@@ -39,6 +39,8 @@
 // "Support-Chat-Dashboard": "callcenter"
 // "VAT-Settings" / "ZATCA-Settings" / "Zakat-Settings": "accounting"
 // "Tasks": "crm"
+// "Parts-Catalogue": "inventory" (the TecDoc catalogue screen reads and
+// writes the `inventory` module's own `parts` and their catalogue references)
 // entries in SCREEN_MODULE, were added by
 // hand alongside the matching FIELD_RULES entry in project/gms-data.js (DVHC,
 // Sprint 2, P0; Canned Jobs, build-order item 5; Warranty Management, BLK-004;
@@ -411,6 +413,30 @@
 //   turned away; "portalcustomer" is the module the portal endpoints
 //   enforce, narrowed to the customer's own rows by RLS (app_customer()).
 // ── end S3-1 ──
+//
+// ── Control Room: the platform operator's console ──
+// Hand-applied, same precedent as every pack in this header: "Control-Room"
+// (app/src/screens/control-room/, routed at /control-room) is "superadmin" —
+// the module server/src/security/platform.ts `requirePlatformOperator` checks
+// on every /platform/* route. That module is also held by owner and test in
+// the design matrix; the server refuses both (scope is not `platform`), and so
+// does ControlRoomShell before any Control Room screen renders. No grant in
+// PERMS moves. The other nineteen Control Room screens are added here, with
+// "superadmin" too, in the same change that routes each one.
+// ── end Control Room ──
+//
+// ── Control Room · staff group ──
+// "Control-Room-Staff", "Control-Room-Security", "Control-Room-Help" and
+// "Control-Room-More" are "superadmin", the same rule as "Control-Room", added
+// beside it in SCREEN_MODULE. (No comment inside that literal: the design
+// generator, scripts/port-design-data.mjs, reads it back as JSON.)
+// ── end Control Room · staff group ──
+// ── Control Room · requests group ──
+// "Control-Room-Requests", "Control-Room-Review" and "Control-Room-States"
+// are "superadmin", on the same terms as "Control-Room" above. The entries sit
+// beside it in SCREEN_MODULE with no marker there: port-design-data.mjs reads
+// that literal as JSON, so a comment inside it breaks the generator.
+// ── end Control Room · requests group ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -1212,7 +1238,13 @@ export const RBAC_UNGATED: readonly string[] = [
  * The reasoning lives here, above the literal, and not inside it: the
  * generator reads this object with a plain `JSON.parse` of the braces
  * (`scripts/build-registry.mjs` `pickObject`), so a comment between the
- * entries would fail the build rather than document it. */
+ * entries would fail the build rather than document it.
+ *
+ * "Client-Portal-Approvals" is gated on `portalcustomer` like the client-portal
+ * screens beside it. Its one read is `GET /estimates` (`estimates:v`), and
+ * every role holding `portalcustomer:v` also holds `estimates:v`, so no role
+ * is listed a screen whose read answers 403. Signing goes through
+ * `CustomerApproval`'s one-time-code routes, which check the caller there. */
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -1341,6 +1373,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "ApprovalInbox": "approvals",
   "DeclinedJobs": "estimates",
   "CannedJobs": "estimates",
+  "Parts-Catalogue": "inventory",
   "HealthCheckReport": "jobcards",
   "Warranty-Management": "accounting",
   "Internal-Warehouse": "inventory",
@@ -1415,6 +1448,26 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Goods-Receipt": "procurement",
   "Notification-Settings": "settings",
   "System-Status": "settings",
+  "Control-Room": "superadmin",
+  "Control-Room-Staff": "superadmin",
+  "Control-Room-Security": "superadmin",
+  "Control-Room-Help": "superadmin",
+  "Control-Room-More": "superadmin",
+  "Control-Room-Requests": "superadmin",
+  "Control-Room-Review": "superadmin",
+  "Control-Room-States": "superadmin",
+  "Control-Room-Tickets": "superadmin",
+  "Control-Room-Ticket": "superadmin",
+  "Control-Room-Comms": "superadmin",
+  "Control-Room-WhatsApp": "superadmin",
+  "Control-Room-Tenants": "superadmin",
+  "Control-Room-Tenant": "superadmin",
+  "Control-Room-Billing": "superadmin",
+  "Control-Room-Partners": "superadmin",
+  "Control-Room-Health": "superadmin",
+  "Control-Room-Incident": "superadmin",
+  "Control-Room-Releases": "superadmin",
+  "Control-Room-Analytics": "superadmin",
   "Reception-Queue": "appointments",
   "BookAppointment": "appointments",
   "Computer-Vision-QC": "jobcards",
@@ -1441,6 +1494,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Client-Portal-Review-Chat": "portalcustomer",
   "Client-Portal-Notification-Preferences": "portalcustomer",
   "Client-Portal-Privacy-Requests": "portalcustomer",
+  "Client-Portal-Approvals": "portalcustomer",
   "Customer-App-Booking": "portalcustomer",
   "Customer-App-Vehicles": "portalcustomer",
   "Customer-App-Payments": "portalcustomer",

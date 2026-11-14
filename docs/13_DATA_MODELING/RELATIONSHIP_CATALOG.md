@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 827 relationships in the model, **393 are backed by a database foreign key** and **434 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 844 relationships in the model, **405 are backed by a database foreign key** and **439 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -373,6 +373,17 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-PARTS-NETWORK-ORDERS-BRANCH-ID | `parts_network_orders` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-PARTS-NETWORK-ORDERS-REQUEST-ID | `parts_network_orders` | `request_id` | `parts_network_requests` | many-to-one | optional | DECLARED (FK) | no |
 | REL-PARTS-NETWORK-ORDERS-QUOTATION-ID | `parts_network_orders` | `quotation_id` | `parts_network_quotations` | many-to-one | optional | DECLARED (FK) | no |
+| REL-PARTS-NETWORK-REQUEST-LINES-ORG-ID | `parts_network_request_lines` | `org_id` | `parts_network_requests` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-REQUEST-LINES-BRANCH-ID | `parts_network_request_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-NETWORK-REQUEST-LINES-REQUEST-ID | `parts_network_request_lines` | `request_id` | `parts_network_requests` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-QUOTATION-LINES-ORG-ID | `parts_network_quotation_lines` | `org_id` | `parts_network_quotations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-QUOTATION-LINES-BRANCH-ID | `parts_network_quotation_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-NETWORK-QUOTATION-LINES-QUOTATION-ID | `parts_network_quotation_lines` | `quotation_id` | `parts_network_quotations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-QUOTATION-LINES-REQUEST-LINE-ID | `parts_network_quotation_lines` | `request_line_id` | `parts_network_request_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-ORDER-LINES-ORG-ID | `parts_network_order_lines` | `org_id` | `parts_network_orders` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-ORDER-LINES-BRANCH-ID | `parts_network_order_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-NETWORK-ORDER-LINES-ORDER-ID | `parts_network_order_lines` | `order_id` | `parts_network_orders` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-NETWORK-ORDER-LINES-REQUEST-LINE-ID | `parts_network_order_lines` | `request_line_id` | `parts_network_request_lines` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-EMPLOYEES-ORG-ID | `employees` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-EMPLOYEES-BRANCH-ID | `employees` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-EMPLOYEES-DEPARTMENT-ID | `employees` | `department_id` | `departments` | many-to-one | optional | **INFERRED** | no |
@@ -432,6 +443,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INTEGRATIONS-BRANCH-ID | `integrations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INTEGRATION-EVENTS-ORG-ID | `integration_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INTEGRATION-EVENTS-BRANCH-ID | `integration_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-PARTS-CATALOG-LOOKUPS-ORG-ID | `parts_catalog_lookups` | `org_id` | `vehicles` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-CATALOG-LOOKUPS-BRANCH-ID | `parts_catalog_lookups` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-PARTS-CATALOG-LOOKUPS-VEHICLE-ID | `parts_catalog_lookups` | `vehicle_id` | `vehicles` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-PART-CATALOG-REFERENCES-ORG-ID | `part_catalog_references` | `org_id` | `parts` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PART-CATALOG-REFERENCES-BRANCH-ID | `part_catalog_references` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PART-CATALOG-REFERENCES-PART-ID | `part_catalog_references` | `part_id` | `parts` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-KB-PROCEDURES-ORG-ID | `kb_procedures` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-KB-PROCEDURES-BRANCH-ID | `kb_procedures` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPROVAL-LINES-ORG-ID | `approval_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
@@ -891,6 +908,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `portal_messages` | `author_user_id` |
 | `calibration_records` | `equipment_id` |
 | `integration_events` | `actor_id` |
+| `part_catalog_references` | `article_id` |
 | `ai_messages` | `thread_id` |
 | `ai_messages` | `output_id` |
 | `ai_outputs` | `template_id` |

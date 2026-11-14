@@ -30,7 +30,7 @@ import {
   type JournalDocumentKind,
   type JournalEntry,
   type JournalLine,
-} from './ledger-api'
+} from './ledger-documents-api'
 
 /** One posting's lines, as the ledger read returns them. */
 function EntryBlock({ entry }: { entry: JournalEntry }) {

@@ -36,6 +36,7 @@ import {
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
 import { accountForRole, journalFor, resolveAccounts } from './accounts'
+import { assertPeriodOpen } from './periods'
 import { nextJournalSequenceCode, sequenceYearOf } from './journal-sequences'
 
 /** Which side increases an account, by its class.
@@ -100,9 +101,13 @@ export interface PostingInput {
   ref: string | null
   narration: string
   /** What produced it (`invoice`, `payment`, `goods_receipt`) and that
-   *  document's id, so a posting is traceable back to its event. */
-  source: string
-  sourceId: string
+   *  document's id, so a posting is traceable back to its event. Null on a
+   *  manual journal entry, which is exactly what makes it manual: the column
+   *  has always been nullable and `journal_entries_source_uniq` is partial on
+   *  `source is not null`, so a sourceless entry is outside the one-posting-
+   *  per-event rule rather than colliding with every other sourceless one. */
+  source: string | null
+  sourceId: string | null
   lines: readonly PostingLine[]
   /** Odoo's `move_type`; `'entry'` when omitted. An invoice or refund type
    *  also creates the entry's `journal_entry_payment_state` twin. */
@@ -150,6 +155,13 @@ export async function postJournalEntry(
    * totals; both are exactly what a posting must satisfy. */
   const failure = checkJournalBalanced(lines)
   if (failure) throw ruleViolated(failure.message)
+
+  /* Whether the ledger may still move on this date (finance F2-07). Here
+   * rather than in each route for the reason this whole module exists: one
+   * call site is the only way the rule stays true of routes written later, so
+   * locking January stops an invoice, a payment, a supplier bill and an
+   * expense dated in January, not only a manual entry. */
+  await assertPeriodOpen(tx, { entryDate: input.entryDate })
 
   const resolved = await resolveAccounts(tx, principal)
   const byJournalId = input.journalId
@@ -460,6 +472,12 @@ export async function postOnce(
   principal: Principal,
   input: PostingInput,
 ): Promise<string | null> {
+  /* A sourceless posting — a manual journal entry — names no business event,
+   * so there is no event to have been posted once; `postOnce` is not how one
+   * is written, and this keeps the guard honest rather than inventing a key. */
+  if (input.source === null || input.sourceId === null) {
+    throw ruleViolated('postOnce needs the business event this entry comes from. A sourceless entry is posted through postJournalEntry.')
+  }
   if (await alreadyPosted(tx, input.source, input.sourceId)) return null
   const moves = input.lines.some(
     (line) => (line.debitHalalas ?? 0) !== 0 || (line.creditHalalas ?? 0) !== 0,

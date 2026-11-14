@@ -1242,7 +1242,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pending Deliveries": "التوريدات المعلقة",
   "Supplier active orders": "الطلبات النشطة للمورد",
   "Supplier purchase orders": "أوامر شراء المورد",
-  "Suppliers directory": "دليل الموردين",
   "Charging": "الشحن",
   "Energy sources and utilization": "مصادر الطاقة والاستخدام",
   "Monthly energy performance": "أداء الطاقة الشهري",
@@ -1261,7 +1260,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading your jobs...": "جارٍ تحميل مهامك...",
   "Technician assigned jobs": "المهام المسندة للفني",
   "Repair guides": "أدلة الإصلاح",
-  "Technician assigned work orders": "أوامر العمل المسندة للفني",
   "Connected devices streaming vehicle data": "أجهزة متصلة تبث بيانات المركبات",
   "Data Points": "نقاط البيانات",
   "Last 24h": "آخر 24 ساعة",
@@ -1388,10 +1386,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── screens/accounting/GeneralLedger.tsx ──────────────────────────────────────
   "General ledger entries": "قيود دفتر الأستاذ العام",
-
-  // ── screens/accounting/JournalEntryFormModal.tsx ──────────────────────────────
-  "Debit Account Code": "رمز الحساب المدين",
-  "Credit Account Code": "رمز الحساب الدائن",
 
   // ── screens/accounting/RetainedEarnings.tsx ───────────────────────────────────
   "Loading net income by year...": "جارٍ تحميل صافي الدخل حسب السنة...",
@@ -3048,7 +3042,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No posted journal entry in this period touches a cash account. The cash balance is reconciled below. Choose another period above.": "لا يمسّ أي قيد مرحَّل في هذه الفترة حساب نقدية. رصيد النقدية مُسوًّى أدناه. اختر فترة أخرى من الأعلى.",
   "No equity accounts": "لا توجد حسابات حقوق ملكية",
   "The chart of accounts has no account of type Equity, so there is no owners' capital to list. The balance-sheet check below still reads the whole ledger.": "لا يتضمن دليل الحسابات أي حساب من نوع حقوق الملكية، لذا لا يوجد رأس مال للملاك لعرضه. يظل فحص الميزانية أدناه يقرأ الدفتر كاملًا.",
-  "Parts Auto-Reorder lists the reorder rule for each part and drafts requisitions for the parts that are due.": "تعرض شاشة إعادة طلب قطع الغيار قاعدة إعادة الطلب لكل قطعة وتُعدّ طلبات الشراء للقطع المستحقة.",
 
   // ── Sprint 3 · PR-10: reference gallery demo vocabulary ──
   // Every key below reaches t() by variable from the reference galleries
@@ -4533,4 +4526,81 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Total revenue": "إجمالي الإيرادات",
   "Management view, not audited statements.": "ملخص إداري وليس قوائم مالية مدققة.",
 
+  // ── Design port · technician floor tablet (2026-11) ─────────────────────────
+  // TechJobs / TechJob / TechQC artboards. «فتح المهمة» and the supervisor
+  // note are the artboards' own Arabic.
+  "No jobs here right now.": "لا مهام هنا الآن.",
+  "Open the job": "فتح المهمة",
+  "Back to My Jobs": "رجوع إلى مهامي",
+  "No findings recorded on this job card.": "لا ملاحظات مسجّلة على هذه البطاقة.",
+  "Not added to the estimate until a supervisor approves it.": "لن تُضاف للتقدير حتى يعتمدها المشرف.",
+  "Added to the approved work.": "أُضيفت للبنود المعتمدة.",
+  "passed": "ناجحة",
+  "Supervisor approved": "اعتمدها المشرف",
+  "Supervisor declined": "رفضها المشرف",
+  "Awaiting customer": "بانتظار العميل",
+  "With quality control": "لدى فحص الجودة",
+  "Any item not OK sends the card back to the technician with the reason. A pass needs every item OK.": "أي بند غير سليم يعيد البطاقة للفني مع السبب. الاعتماد يتطلب أن تكون كل البنود سليمة.",
+  // ── finance F2-07 (2026-11): manual journal entries and the period lock ──
+  //
+  // Two vocabulary decisions, because getting them wrong would make the screens
+  // read as something else to an Arabic-speaking accountant:
+  //   · "post" (an entry) is ترحيل, the bookkeeping verb, not حفظ (save) — the
+  //     whole point of the form is that saving and posting are one act.
+  //   · a closed month is مُقفل, the word a Saudi accountant uses of a period
+  //     whose return has been filed.
+  "Post Journal Entry": "ترحيل قيد يومية",
+  "A journal entry is posted as it is saved. Correct a posted entry by reversing it, never by editing it.":
+    "يُرحَّل قيد اليومية بمجرد حفظه. ولتصحيح قيد مُرحَّل اعكسه، ولا تعدّله أبداً.",
+  "Entry date": "تاريخ القيد",
+  "Bank advice number": "رقم إشعار البنك",
+  "What this entry is for": "الغرض من هذا القيد",
+  "Account code": "رمز الحساب",
+  "Accrued rent for June": "إيجار شهر يونيو المستحق",
+  "Line note": "ملاحظة السطر",
+  "Remove this line": "حذف هذا السطر",
+  "Post Entry": "ترحيل القيد",
+  "Posting…": "جارٍ الترحيل…",
+  "Journal entry posted": "تم ترحيل قيد اليومية",
+  "The entry could not be posted.": "تعذّر ترحيل القيد.",
+  // The two failures `ledgerFailureMessage` owns rather than quotes from the
+  // server: a dead session and an unreachable one. They live in a plain
+  // function rather than a component, which is why it takes `t` — an Arabic
+  // session must not be told in English that its session ended.
+  "Your session has ended. Sign in and try again.": "انتهت جلستك. سجّل الدخول وحاول مرة أخرى.",
+  "The server could not be reached. Nothing was posted.":
+    "تعذّر الوصول إلى الخادم. لم يُرحَّل أي شيء.",
+  "Posting to the ledger needs the live API. Nothing can be posted from this build.":
+    "يتطلّب الترحيل إلى الدفتر واجهة برمجة حيّة. لا يمكن ترحيل أي شيء من هذه النسخة.",
+
+  // The running total's three verdicts. They reach `t()` through a variable,
+  // so the static gate cannot see them and only this entry keeps the form's
+  // own refusal from appearing in English on an Arabic page. The first two are
+  // transcribed from the contract rule the server refuses with, so the wording
+  // the user reads is the wording the server would have sent.
+  "A journal entry needs at least two lines.": "يحتاج قيد اليومية إلى سطرين على الأقل.",
+  "Journal entry debits must equal credits.": "يجب أن يتساوى مدين قيد اليومية مع دائنه.",
+  "An amount must be a number, with at most two decimal places.":
+    "يجب أن يكون المبلغ رقماً بخانتين عشريتين على الأكثر.",
+  "Each line with an amount names an account.": "كل سطر يحمل مبلغاً يسمّي حساباً.",
+  "An account code is letters, digits, dots, dashes or underscores.":
+    "رمز الحساب حروف وأرقام ونقاط وشرطات أو شرطات سفلية.",
+
+  // Closing a month. The notice states the reach of the lock, because the
+  // surprising part is that it stops an invoice too, not only a journal entry.
+  "Closing a month": "إقفال الشهر",
+  "A closed month refuses every posting dated into it — an invoice and a payment as much as a journal entry.":
+    "الشهر المُقفل يرفض كل ترحيل بتاريخ يقع داخله — فاتورةً ودفعةً كما يرفض قيد اليومية.",
+  "Close this month": "إقفال هذا الشهر",
+  "Reopen this month": "إعادة فتح هذا الشهر",
+  "Reopen the month": "إعادة فتح الشهر",
+  "Why is this month being reopened?": "ما سبب إعادة فتح هذا الشهر؟",
+  "Supplier bill arrived late": "وصلت فاتورة المورّد متأخرة",
+  "Reopened:": "أُعيد فتحه:",
+  "Reading the accounting periods…": "جارٍ قراءة الفترات المحاسبية…",
+  "The accounting periods could not be read.": "تعذّرت قراءة الفترات المحاسبية.",
+  "The period could not be changed.": "تعذّر تغيير الفترة.",
+  "The server returned no accounting periods.": "لم يُرجع الخادم أي فترات محاسبية.",
+  "Closing and reopening an accounting period needs the live API.":
+    "يتطلّب إقفال الفترة المحاسبية وإعادة فتحها واجهة برمجة حيّة.",
 }

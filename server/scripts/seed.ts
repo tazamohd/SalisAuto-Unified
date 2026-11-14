@@ -15,7 +15,7 @@
  */
 import { and, eq, sql } from 'drizzle-orm'
 import { monotonicFactory } from 'ulid'
-import { parseSarToHalalas, sarToHalalas, minuteOfDay } from '@salis/contract'
+import { parseSarToHalalas, partsNetworkQuotationCoverage, sarToHalalas, minuteOfDay } from '@salis/contract'
 import {
   amortisedInstalmentHalalas,
   buildRepaymentPlan,
@@ -2060,7 +2060,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     status: 'accepted',
     acceptedAt: acceptedQuotationAt,
   })
-  await tx.insert(s.partsNetworkQuotations).values([
+  const networkQuotationRows = [
     row({
       code: 'NQT-0001',
       requestId: brakePadsRequest.id,
@@ -2089,9 +2089,9 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       notes: 'OEM part, next-day from Dammam.',
     }),
     acceptedQuotation,
-  ])
+  ]
 
-  await tx.insert(s.partsNetworkOrders).values([
+  const networkOrderRows = [
     row({
       code: 'NOR-0001',
       requestId: sparkPlugRequest.id,
@@ -2139,7 +2139,67 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       status: 'placed',
       expectedAt: '2026-08-05',
     }),
-  ])
+  ]
+
+  /* Part lines (`drizzle/0155`). Each seeded request asks for one part, so it
+   * has one line carrying the header's part and quantity — the header is the
+   * summary of its lines. Each quotation prices that line, with its total
+   * under the contract's quotation-total rule rather than a literal, and each
+   * order carries one line; NOR-0002 was agreed directly, so its line answers
+   * no request line. */
+  const networkRequestRows = [brakePadsRequest, sparkPlugRequest, airFilterRequest, incomingRequest]
+  const requestLineRows = networkRequestRows.map((request) =>
+    row({
+      requestId: request.id,
+      lineNo: 1,
+      partSku: request.partSku,
+      partName: request.partName,
+      partNumber: request.partNumber,
+      qty: request.qty,
+    }),
+  )
+  const lineOfRequest = new Map(requestLineRows.map((line) => [line.requestId, line]))
+  const requestLineFor = (requestId: string) => {
+    const line = lineOfRequest.get(requestId)
+    if (!line) throw new Error(`seed: request ${requestId} has no part line`)
+    return line
+  }
+  await tx.insert(s.partsNetworkQuotations).values(
+    networkQuotationRows.map((quotation) => {
+      const line = requestLineFor(quotation.requestId)
+      const { totalHalalas } = partsNetworkQuotationCoverage(
+        [line],
+        [{ requestLineId: line.id, unitPriceHalalas: quotation.unitPriceHalalas, qtyAvailable: quotation.qtyAvailable }],
+      )
+      return { ...quotation, totalHalalas }
+    }),
+  )
+  await tx.insert(s.partsNetworkOrders).values(networkOrderRows)
+  await tx.insert(s.partsNetworkRequestLines).values(requestLineRows)
+  await tx.insert(s.partsNetworkQuotationLines).values(
+    networkQuotationRows.map((quotation) =>
+      row({
+        quotationId: quotation.id,
+        requestLineId: requestLineFor(quotation.requestId).id,
+        unitPriceHalalas: quotation.unitPriceHalalas,
+        qtyAvailable: quotation.qtyAvailable,
+      }),
+    ),
+  )
+  await tx.insert(s.partsNetworkOrderLines).values(
+    networkOrderRows.map((order) => {
+      const requestId = (order as { requestId?: string }).requestId
+      return row({
+        orderId: order.id,
+        requestLineId: requestId ? requestLineFor(requestId).id : null,
+        lineNo: 1,
+        partName: order.partName,
+        qty: order.qty,
+        unitPriceHalalas: order.unitPriceHalalas,
+        totalHalalas: order.totalHalalas,
+      })
+    }),
+  )
 
   /* ── BLK-013 pack U: staff scheduling & reviews ──
    *

@@ -294,7 +294,7 @@ export function Settings() {
                   /* The phone board draws no overflow control; the tablet gate
                      requires a visible menu button, as on the workshop boards. */
                   aria-label={t('Open menu')}
-                  className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                  className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
                 >
                   <Icon name="MoreHorizontal" size={20} />
                 </button>

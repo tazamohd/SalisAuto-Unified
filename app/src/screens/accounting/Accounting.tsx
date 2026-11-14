@@ -24,6 +24,7 @@ import { AccountGroupFormModal } from './AccountGroupFormModal'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { buildAccountTree, type TreeNode } from './coa-tree'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
+import { PeriodLock } from './PeriodLock'
 import { ExpenseFormModal } from './ExpenseFormModal'
 import { DepartmentFormModal } from './DepartmentFormModal'
 
@@ -548,7 +549,15 @@ export function JournalEntries() {
             ) : null
           }
         />
-        <JournalEntryFormModal open={creatingEntry} onClose={() => setCreatingEntry(false)} />
+        {/* `onPosted` refetches: a posted entry is in the table and in the
+            debit/credit totals beside it, and both are read from the server,
+            so without this the screen keeps showing the ledger as it was
+            before the entry the user just posted. */}
+        <JournalEntryFormModal
+          open={creatingEntry}
+          onClose={() => setCreatingEntry(false)}
+          onPosted={() => void refetch()}
+        />
         <Input
           type="search"
           value={term}
@@ -558,6 +567,7 @@ export function JournalEntries() {
           inputSize="sm"
         />
         {balanceNotice}
+        <PeriodLock />
         {table}
       </>
     )
@@ -582,8 +592,13 @@ export function JournalEntries() {
           ) : null
         }
       />
-      <JournalEntryFormModal open={creatingEntry} onClose={() => setCreatingEntry(false)} />
+      <JournalEntryFormModal
+        open={creatingEntry}
+        onClose={() => setCreatingEntry(false)}
+        onPosted={() => void refetch()}
+      />
 
+      <PeriodLock />
       {balanceNotice}
 
       {table}
@@ -696,7 +711,7 @@ export function Expenses() {
                    requires a visible menu button on every app-shell route at a
                    phone width, so it is added here as on the stage screens. */
                 aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
               >
                 <Icon name="MoreHorizontal" size={20} />
               </button>

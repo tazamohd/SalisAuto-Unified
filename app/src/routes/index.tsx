@@ -16,6 +16,8 @@ import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
+import { ControlRoomShell } from '@/screens/control-room/ControlRoomShell'
+import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
@@ -245,6 +247,13 @@ const asDomain = (
     Object.entries(screens).map(([name, component]) => [name, { component, shell, ungated }])
   )
 
+// ── Control Room ──
+/** The platform operator's console (`screens/control-room/`): its screen
+ *  names and paths come from the one nav table there, which lists only the
+ *  destinations whose screen is built (`CONTROL_ROOM_ROUTED`). Each is a
+ *  domain screen behind `RequireAccess`, in `ControlRoomShell`. */
+const CONTROL_ROOM_ROUTES = controlRoomRoutes()
+
 /** Every screen's resolved entry — the chrome and gating each route actually
  *  gets. Exported for `tests/unit/route-shells.test.ts`, which compares it
  *  against what the domain barrels declare. */
@@ -346,6 +355,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Barcode-Scanner',
     'Interactive-3D-Parts',
     'Purchase-Orders',
+    'Parts-Catalogue',
     'Parts-Network-Dashboard',
     'Parts-Network-My-Requests',
     'Parts-Network-Incoming-Requests',
@@ -512,6 +522,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'Client-Portal-Notification-Preferences',
       /* ── OC-03: the data subject's own privacy requests ── */
       'Client-Portal-Privacy-Requests',
+      'Client-Portal-Approvals',
       'Technician-Portal-Dashboard', 'Technician-Portal-My-Jobs', 'Technician-Portal-Time-Clock',
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
@@ -652,6 +663,11 @@ export const SCREEN_ENTRIES = composeScreens({
     'Multi-Location-Dashboard',
   ]),
   native: lazyBarrel(() => import('@/screens/domains/native'), ['Native.iOS', 'Native.Android']),
+  'control-room': lazyBarrel(
+    () => import('@/screens/domains/control-room'),
+    CONTROL_ROOM_ROUTES.map((route) => route.name),
+    { shell: ControlRoomShell }
+  ),
   reference: lazyBarrel(() => import('@/screens/domains/reference'), [
     'UI.ListView', 'UI.TableView', 'UI.CardView', 'UI.TimelineView',
     'UI.CalendarView', 'UI.KanbanView', 'UI.MapView', 'UI.Charts',
@@ -905,6 +921,23 @@ export function AppRoutes() {
               key={name}
               path={path}
               element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Control Room ── */}
+        {CONTROL_ROOM_ROUTES.map(({ name, path }) => {
+          const entry = SCREEN_ENTRIES[name]
+          const Screen = entry?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={
+                <RequireAccess screen={name} shell={entry?.shell}>
+                  {Screen ? <Screen /> : null}
+                </RequireAccess>
+              }
             />
           )
         })}

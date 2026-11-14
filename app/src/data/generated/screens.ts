@@ -15,6 +15,9 @@ import type { ScreenMeta } from '../types'
  *    (Sprint 2, P0).
  *  - `CannedJobs` — predefined, priced service packages an advisor can
  *    apply to an estimate (build-order item 5).
+ *  - `Parts-Catalogue` — the TecDoc parts catalogue boundary: status, the
+ *    server's refusal in its own words, the lookup log and a part's
+ *    catalogue references. No design source exists for it either.
  *  - `ForcePasswordChange` — the only screen a session whose password an
  *    administrator reset may open (OC-05/T13). The design bundle has no
  *    screen for it because the capability did not exist when the bundle was
@@ -101,6 +104,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/canned-jobs",
     "hasMobile": false,
     "purpose": "Maintain predefined, priced service packages and apply one to an estimate"
+  },
+  {
+    "name": "Parts-Catalogue",
+    "route": "/parts-catalogue",
+    "hasMobile": false,
+    "purpose": "Look a part up in the TecDoc catalogue by article, OE or trade number, see the catalogue's status and lookup log, and record a stock part's catalogue references"
   },
   {
     "name": "HealthCheckReport",

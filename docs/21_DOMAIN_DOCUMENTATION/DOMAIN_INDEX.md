@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -21,7 +21,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 281 | 31 | 50 of 51 |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 31 | 3 | 5 of 5 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 |
-| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 11 | 66 | 6 | 11 of 11 |
+| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 12 | 73 | 6 | 12 of 12 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 15 | 38 | 4 | 15 of 15 |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 12 | 60 | 4 | 10 of 12 |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 41 | 231 | 29 | 37 of 41 |
@@ -29,7 +29,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 111 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 17 of 18 |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 71 | 7 | 8 of 8 |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 40 | 17 | 0 | 38 of 40 |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 41 | 17 | 0 | 39 of 41 |
 | AI and automation | [CAP-AI](AI.md) | 22 | 42 | 5 | 13 of 22 |
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 247 | 13 | 47 of 56 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 23 | 0 | 3 of 30 |
