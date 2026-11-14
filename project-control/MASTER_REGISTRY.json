@@ -20,7 +20,7 @@
     "hasLoadingState": 337,
     "hasErrorState": 331,
     "hasEmptyState": 338,
-    "hasSuccessState": 92,
+    "hasSuccessState": 91,
     "axeSwept": 466,
     "successStateOwed": 0,
     "tabletVerified": 466,
@@ -31,12 +31,12 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 73,
+    "crudCreate": 72,
     "crudRead": 238,
     "crudUpdate": 70,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 57,
+    "orphanScreenFiles": 63,
     "productionReady": 35
   },
   "unregisteredDesigns": [
@@ -89,8 +89,14 @@
     "src\\screens\\public\\sections\\TrustBand.tsx",
     "src\\screens\\public\\sections\\ValueProposition.tsx",
     "src\\screens\\registry\\registryShared.tsx",
+    "src\\screens\\workshop\\CreateEstimatePanel.tsx",
     "src\\screens\\workshop\\delivery-parts.tsx",
+    "src\\screens\\workshop\\estimate-parts.tsx",
+    "src\\screens\\workshop\\EstimateCustomerPanel.tsx",
+    "src\\screens\\workshop\\inspection-parts.tsx",
+    "src\\screens\\workshop\\job-card-detail-parts.tsx",
     "src\\screens\\workshop\\ScheduleTimeline.tsx",
+    "src\\screens\\workshop\\stage-chrome.tsx",
     "src\\screens\\workshop\\vehicle-catalog\\american.ts",
     "src\\screens\\workshop\\vehicle-catalog\\german.ts",
     "src\\screens\\workshop\\vehicle-catalog\\index.ts",
@@ -16033,18 +16039,16 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "cannedJobs",
-        "customers",
         "estimates",
-        "inspectionFindings",
-        "vehicles"
+        "inspectionFindings"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": false,
         "delete": false
@@ -16118,9 +16122,7 @@
       "dataBacked": true,
       "dataSource": [
         "inspectionFindings",
-        "inspectionMedia",
-        "technicians",
-        "vehicles"
+        "inspectionMedia"
       ],
       "crud": {
         "create": false,
