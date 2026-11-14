@@ -59,6 +59,7 @@ import {
   issueChallenge,
   peekRecoveryToken,
   recoveryToken,
+  splitRecoveryToken,
   verifyChallenge,
   verifyRecoveryToken,
   type OtpChannel,
@@ -1843,10 +1844,59 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `GET /auth/invite/:token` — a read-only look, so the acceptance screen
      *  can show who the invite is for before anyone commits to a password.
-     *  Consumes nothing; only `acceptInvite` does that. */
-    async previewInvite(token: string): Promise<{ name: string; email: string } | null> {
+     *  Consumes nothing; only `acceptInvite` does that.
+     *
+     *  **Why this one counts attempts even though it consumes nothing (S-02).**
+     *  A recovery token is `<challengeId>.<code>`: a ULID nobody can guess, and
+     *  six digits anybody can. Every *consuming* path through that code —
+     *  `acceptInvite`, `resetPassword` — goes through `otp.ts`'s `settle`,
+     *  which counts a wrong guess on `otp_challenges.attempts` and declares the
+     *  row `exhausted` at `OTP_MAX_ATTEMPTS`, under `SELECT … FOR UPDATE` so a
+     *  parallel burst serialises instead of racing the counter. That half of
+     *  the finding was already closed.
+     *
+     *  `peekRecoveryToken` is the exception, and deliberately so: it must not
+     *  burn a live invite merely because the acceptance screen was opened. But
+     *  it is reached from `GET /auth/invite/:token`, which is public
+     *  (`PUBLIC_AUTH_PREFIXES`), and it answers 200-with-a-name on a correct
+     *  code and 404 on a wrong one. That is a free oracle over the six digits:
+     *  guess here, where nothing is counted, and spend the hit at `/accept`
+     *  with all `OTP_MAX_ATTEMPTS` still unused. The only brake was the
+     *  per-minute route limiter, which resets every minute and is keyed on the
+     *  caller's address.
+     *
+     *  So the guesses are counted where the row cannot count them: on
+     *  `LoginThrottle`, the same shared `login_throttle` lockout sign-in uses,
+     *  keyed on the challenge id rather than an email. A correct code settles
+     *  the reservation exactly as a correct password does, so opening one's own
+     *  invite link repeatedly costs nothing.
+     *
+     *  Two consequences, both accepted. The challenge id is a ULID delivered
+     *  only in the link, so locking a particular invite out of *preview* needs
+     *  the link already — and `/accept` keeps working on its own counter, so
+     *  the invitee is never shut out of the thing the link is for. And a
+     *  mistyped link spends the caller's shared IP budget, which is the
+     *  trade-off `LoginThrottle` already documents for sign-in. */
+    async previewInvite(
+      token: string,
+      facts: RequestFacts = {},
+    ): Promise<{ name: string; email: string } | null> {
+      /* Split before reserving: a token with no `.` at all names no challenge,
+       * so counting it would let a caller burn an id's budget without ever
+       * naming that id. */
+      const parts = splitRecoveryToken(token)
+      if (!parts) return null
+      const keys: ThrottleKeys = { account: `invite-preview:${parts.id}`, ip: facts.ip }
+      await throttle.reserve(keys)
+
       const preview = await withAuthPlane(db, (tx) => peekRecoveryToken(tx, token, config, 'invite'))
       if (!preview) return null
+      /* The code was right, so this was not a guess — settled here rather than
+       * after the lookup below, because an invite that is already accepted
+       * (`status <> 'pending'`) answers 404 for a reason that is not a wrong
+       * code and must not be charged as one. */
+      await throttle.succeed(keys)
+
       const [row] = await withAuthPlane(db, async (tx) =>
         tx
           .select({ name: users.name, email: users.email })
@@ -2605,9 +2655,31 @@ export function createAuthService(deps: AuthDeps) {
      *  an account proves the current password through
      *  `POST /auth/change-password`, and an administrator who could hand
      *  themselves a temporary one would have an authenticated path around that
-     *  check — and around the audit trail it leaves. The RLS-scoped update is
-     *  what confines this to the caller's own organization: another tenant's
-     *  user matches no row and gets the same `not_found` an absent one does.
+     *  check — and around the audit trail it leaves.
+     *
+     *  **`org_id = actor.orgId` is not redundant with RLS (S-01).** This
+     *  comment used to say the RLS-scoped update was what confined the reset
+     *  to the caller's own organization. That is true for a *tenant*
+     *  principal and false for the one caller that matters: `p_tenant`
+     *  (`drizzle/0001_rls.sql`) reads
+     *  `app_scope() = 'platform' OR org_id = app_org()`, and `superadmin`
+     *  holds both the `platform` data scope (`ROLE_META`) and `admin:e` — the
+     *  grant this very route requires. So for a platform-scoped caller every
+     *  organization's rows were in scope, and an UPDATE keyed only on
+     *  `users.id` reset *any* user in *any* tenant and handed the plaintext
+     *  back in the response body. `assertNotImpersonating` on the route
+     *  closes the impersonation route to that, not the direct one.
+     *
+     *  This is the same hole, in the same shape, that the reviewer finding on
+     *  #154 closed for the account-expiry endpoint a few hundred lines above:
+     *  "RLS is the floor for a *tenant* principal … so the query has to" say
+     *  which tenant. A platform operator who needs to reset a password in
+     *  another tenant has `/platform/*` and impersonation for it; this is the
+     *  tenant-administration endpoint and it stays inside one tenant.
+     *
+     *  With the predicate, another tenant's user matches no row and gets the
+     *  same `not_found` an absent one does — which is what the route's 404
+     *  comment already promised.
      */
     async resetStaffPassword(
       actor: Principal,
@@ -2622,7 +2694,16 @@ export function createAuthService(deps: AuthDeps) {
         const updated = await tx
           .update(users)
           .set({ passwordHash: hashed, mustChangePassword: true, updatedBy: actor.userId })
-          .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
+          /* `orgId` second, and load-bearing rather than belt-and-braces: see
+           * the S-01 note in this method's comment. RLS does not say "this
+           * tenant" to a platform-scoped caller, so the query has to. */
+          .where(
+            and(
+              eq(users.id, target.userId),
+              eq(users.orgId, actor.orgId),
+              isNull(users.deletedAt),
+            ),
+          )
           .returning({ id: users.id })
         if (updated.length === 0) return null
         const sessionsRevoked = await revokeUserSessions(tx, actor, target.userId)
