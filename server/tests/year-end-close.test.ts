@@ -437,3 +437,155 @@ describe('closing an April-start fiscal year (D-001)', () => {
     expect(await balanceOf(RETAINED), 'and nothing moved').toBe(retainedBefore + NET_HALALAS * 2)
   })
 })
+
+/** What stops a closed year from moving again, and what the reports do with a
+ *  period that contains a close.
+ *
+ *  A close fixes one figure — the year's result, now carried to retained
+ *  earnings and reported by the close register. Three things could still move
+ *  it afterwards, and each is refused or reconciled here:
+ *
+ *   - reopening a month inside the closed year, which the month lock alone
+ *     allows (reopening is a routine accounting act) and which would then let
+ *     an ordinary entry into the year;
+ *   - posting into the year regardless of what its months' own rows say,
+ *     which is where the rule belongs: the posting gateway, not the one route
+ *     that writes `fiscal_periods`;
+ *   - a statement of account that lists the closing entry among its lines
+ *     while leaving it out of its debit and credit totals, so the figures
+ *     printed above and below the table stop meeting.
+ *
+ *  And the close entry's attribution: the amounts are summed over the whole
+ *  organization's ledger, so the entry carries no branch — the same choice
+ *  `fiscal_periods` and `year_end_closes` both make, for the same reason.
+ *
+ *  This block runs after the two above and reads the calendar FY2027 close
+ *  they left behind. The organization's fiscal-year start month is 4 by now,
+ *  which is deliberate: a recorded close covers the months it actually
+ *  covers, whatever the boundary is relabelled to afterwards.
+ */
+describe('a closed year stops moving', () => {
+  /** One month's stored status, with absence read as open — exactly as
+   *  `readPeriodStatus` reads it. */
+  async function statusOf(period: string): Promise<string> {
+    return asOrg(async (tx) => {
+      const rows = (await tx.execute(
+        sql`select status from fiscal_periods where period = ${period} and deleted_at is null`,
+      )) as unknown as { status: string }[]
+      return rows[0]?.status ?? 'open'
+    })
+  }
+
+  it('refuses to reopen a month inside it, and the month stays locked', async () => {
+    const accountant = await h.token('accountant')
+    expect(await statusOf('2027-06'), 'the first block locked every month of 2027').toBe('locked')
+
+    const res = await call('POST', '/accounting/periods/2027-06/unlock', accountant, {
+      reason: 'Supplier sent a late invoice for June',
+    })
+    expect(res.status, JSON.stringify(res.body)).toBe(422)
+    expect(JSON.stringify(res.body)).toContain('FY2027')
+    expect(await statusOf('2027-06'), 'the refusal left the row as it was').toBe('locked')
+  })
+
+  it('refuses an ordinary posting dated inside it, naming the year rather than the month', async () => {
+    const accountant = await h.token('accountant')
+    const retained = await balanceOf(RETAINED)
+
+    const res = await call('POST', '/accounting/journal-entries', accountant, {
+      entryDate: '2027-06-15',
+      narration: 'Late supplier invoice',
+      lines: [
+        { accountCode: EXPENSE, debitHalalas: 50_000 },
+        { accountCode: CASH, creditHalalas: 50_000 },
+      ],
+    })
+    expect(res.status, JSON.stringify(res.body)).toBe(422)
+    /* The year, not "2027-06 is closed": a month inside a closed year cannot
+     * simply be reopened, so the refusal that only names the month would send
+     * the accountant to a door that is also shut. */
+    expect(JSON.stringify(res.body)).toContain('FY2027')
+    expect(await balanceOf(RETAINED), 'and nothing moved').toBe(retained)
+  })
+
+  it('reopens and posts into a month outside every closed year', async () => {
+    const accountant = await h.token('accountant')
+    /* 2026 was locked by the "no trading" test above and is covered by no
+     * close — FY2026 was refused for the overlap, not recorded. So the same
+     * two calls that were refused inside 2027 succeed here, which is what
+     * makes the refusals above about the close and not about locking. */
+    const unlock = await call('POST', '/accounting/periods/2026-06/unlock', accountant, {
+      reason: 'Supplier sent a late invoice for June',
+    })
+    expect(unlock.status, JSON.stringify(unlock.body)).toBe(200)
+
+    const entry = await call('POST', '/accounting/journal-entries', accountant, {
+      entryDate: '2026-06-15',
+      narration: 'Late supplier invoice',
+      lines: [
+        { accountCode: EXPENSE, debitHalalas: 50_000 },
+        { accountCode: CASH, creditHalalas: 50_000 },
+      ],
+    })
+    expect(entry.status, JSON.stringify(entry.body)).toBe(201)
+
+    const relock = await call('POST', '/accounting/periods/2026-06/lock', accountant, {})
+    expect(relock.status, JSON.stringify(relock.body)).toBe(200)
+  })
+
+  it('posts the close as the organization, with no branch on the entry or its lines', async () => {
+    const accountant = await h.token('accountant')
+    const register = await call('GET', '/accounting/year-end-closes', accountant)
+    expect(register.status).toBe(200)
+    const rows = register.body.rows as { fiscalYear: number; journalEntryId: string }[]
+
+    for (const row of rows) {
+      const branches = await asOrg(async (tx) => {
+        const read = (await tx.execute(
+          sql`select e.branch_id as entry_branch,
+                     count(l.id)::int as lines,
+                     count(l.branch_id)::int as lines_with_branch
+                from journal_entries e
+                left join journal_lines l
+                  on l.journal_entry_id = e.id and l.org_id = e.org_id and l.deleted_at is null
+               where e.id = ${row.journalEntryId}
+               group by e.branch_id`,
+        )) as unknown as { entry_branch: string | null; lines: number; lines_with_branch: number }[]
+        return read[0]
+      })
+      /* NULL, which `r_branch` reads as visible to every branch: the figures
+       * are the organization's, and one branch holding the whole
+       * organization's close would leave every other branch's revenue
+       * reading as unclosed. */
+      expect(branches?.entry_branch, `FY${row.fiscalYear} entry`).toBeNull()
+      expect(branches?.lines, `FY${row.fiscalYear} has lines to check`).toBeGreaterThan(0)
+      expect(branches?.lines_with_branch, `FY${row.fiscalYear} lines`).toBe(0)
+    }
+  })
+
+  it('reconciles the statement of account for a period that contains a close', async () => {
+    const accountant = await h.token('accountant')
+    const res = await call('GET', '/accounting/reports/account-activity?type=Equity&from=2027-01-01&to=2027-12-31', accountant)
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    const report = res.body as {
+      totals: { openingHalalas: number; debitHalalas: number; creditHalalas: number; closingHalalas: number }
+      lines: { ref: string | null; creditHalalas: number }[]
+      truncated: boolean
+    }
+
+    /* The closing entry is one of the lines listed, so it has to be one of
+     * the credits totalled. */
+    const closeLine = report.lines.find((line) => line.ref === 'FY2027')
+    expect(closeLine, 'the close is listed among the equity lines').toBeTruthy()
+    expect(closeLine?.creditHalalas).toBe(NET_HALALAS)
+    expect(report.truncated, 'the identity below is only meaningful on a whole period').toBe(false)
+
+    /* Equity's natural side is credit, so the table reads downwards from the
+     * opening balance to the closing one. Before the fix the close was in
+     * `lines` and out of `totals`, and these two differed by exactly it. */
+    expect(report.totals.closingHalalas).toBe(
+      report.totals.openingHalalas + report.totals.creditHalalas - report.totals.debitHalalas,
+    )
+    expect(report.totals.creditHalalas).toBeGreaterThanOrEqual(NET_HALALAS)
+  })
+})

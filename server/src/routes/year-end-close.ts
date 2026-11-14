@@ -74,7 +74,7 @@ import {
   formatSar,
   yearEndCloseCreate,
 } from '@salis/contract'
-import { fiscalYearBounds, fiscalYearOf } from '../accounting/periods'
+import { fiscalYearBounds, fiscalYearOf, holdFiscalYearShut } from '../accounting/periods'
 import { postJournalEntry } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
@@ -278,6 +278,20 @@ export function registerYearEndCloseRoutes(app: FastifyInstance, deps: YearEndCl
       const bounds = fiscalYearBounds(startMonth, input.year)
       await assertNoOverlappingClose(tx, bounds)
 
+      /* The year's gates **before** the ledger is read, not only inside the
+       * posting below. `postJournalEntry` takes them on its way through the
+       * lock exemption, which is too late to protect the sum this route is
+       * about to compute: a posting into the year's last open month that
+       * locked that month and committed in between would be outside the
+       * snapshot read here, while the gateway's check still finds twelve
+       * locked months and accepts. The entry would balance and the register
+       * would record a result the ledger no longer holds. These gates are
+       * `_xact_` locks, so taking them here holds them through the posting,
+       * and the gateway's own call then re-takes locks this transaction
+       * already owns. It also gives the "lock every month first" refusal
+       * before any work. */
+      await holdFiscalYearShut(tx, bounds)
+
       /* `withCarried: false` on purpose. The close moves what the year's
        * postings put into the P&L accounts, and `movementHalalas` is exactly
        * that figure whether carried balances are included or not — including
@@ -323,6 +337,15 @@ export function registerYearEndCloseRoutes(app: FastifyInstance, deps: YearEndCl
         narration: `Year-end close FY${input.year} (${bounds.from} to ${bounds.to})`,
         source: YEAR_END_CLOSE_SOURCE,
         sourceId: closeId,
+        /* The organization's entry, not a branch's: `lines` was summed over
+         * every branch's ledger (`assertOrgWide` above is what makes that
+         * sum the caller's to take), so a NULL `branch_id` is the only
+         * attribution that is true of it — the same reasoning the close row
+         * below and `fiscal_periods` both state. With the closer's branch on
+         * it, a branch-scoped reader would see that one branch carrying the
+         * whole organization's close and every other branch's revenue
+         * standing unclosed. */
+        orgWide: true,
         lines,
       })
 

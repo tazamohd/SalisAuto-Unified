@@ -39,9 +39,9 @@
  *  The check and the posting it guards are one decision, so both sides of the
  *  race hold a gate on the month: see `holdPeriodGate` below.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm'
 import { YEAR_END_CLOSE_SOURCE, periodOf, type FiscalPeriodStatus } from '@salis/contract'
-import { fiscalPeriods } from '../db/schema'
+import { fiscalPeriods, yearEndCloses } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
 import { readOrgDecision } from '../routes/org-decisions'
@@ -163,11 +163,68 @@ export async function assertPeriodOpen(
     await assertCloseMayEnterLockedYear(tx, principal, input.entryDate)
     return
   }
+  /* A month inside a closed fiscal year is shut whatever its own row says —
+   * see `closeCovering`. Checked before the month's own lock so the refusal
+   * names the year and says why it cannot simply be reopened. */
+  const closed = await closeCovering(tx, period)
+  if (closed) {
+    throw ruleViolated(
+      `FY${closed.fiscalYear} (${closed.from} to ${closed.to}) has been closed, so nothing more can be posted into ${period}. The year's result is already carried to retained earnings; posting into it now would leave the close register, retained earnings and the ledger disagreeing, and a second close of the year is refused.`,
+      'entryDate',
+    )
+  }
   if ((await readPeriodStatus(tx, period)) !== 'locked') return
   throw ruleViolated(
     `${period} is closed, so nothing more can be posted into it. Reopen the period to post, or date this entry in an open month.`,
     'entryDate',
   )
+}
+
+/** The recorded year-end close whose fiscal year contains `period`, or null.
+ *
+ *  A close fixes one figure — the year's result, carried to retained earnings
+ *  — and the close register, the equity accounts and the ledger all report it
+ *  afterwards. Anything posted into that year later makes the three disagree,
+ *  and a second close cannot repair it: `assertNoOverlappingClose` refuses
+ *  one, because a month belongs to one closed year only. So a closed year has
+ *  to stop moving, and that takes two refusals rather than one: a month inside
+ *  it may not be reopened (`routes/ledger.ts`), and nothing ordinary may be
+ *  posted into it even where a month in it is somehow open (`assertPeriodOpen`
+ *  above — a row left open by a reopen that predates this rule). Both ask this
+ *  one question.
+ *
+ *  Why the month's own lock is not the answer on its own: locking is a
+ *  reversible decision an accountant makes a month at a time, and reopening
+ *  one is routine. A close is not reversible here — reopening a closed year
+ *  means reversing its closing entry and closing again, and this release
+ *  builds neither (the generic reversal route refuses a closing entry, which
+ *  `tests/year-end-close.test.ts` pins). Until it does, refusing is the
+ *  honest answer: the alternative is a reopen that silently leaves the close
+ *  register reporting a result the ledger no longer holds.
+ *
+ *  Closes span whole fiscal years and a period is a whole month, so a month is
+ *  inside a close exactly when its first day is. */
+export async function closeCovering(
+  tx: Tx,
+  period: string,
+): Promise<{ fiscalYear: number; from: string; to: string } | null> {
+  const firstDay = `${period}-01`
+  const [row] = await tx
+    .select({
+      fiscalYear: yearEndCloses.fiscalYear,
+      from: yearEndCloses.periodFrom,
+      to: yearEndCloses.periodTo,
+    })
+    .from(yearEndCloses)
+    .where(
+      and(
+        isNull(yearEndCloses.deletedAt),
+        lte(yearEndCloses.periodFrom, firstDay),
+        gte(yearEndCloses.periodTo, firstDay),
+      ),
+    )
+    .limit(1)
+  return row ?? null
 }
 
 /** The three conditions of the exemption above, checked in the order that
@@ -192,19 +249,39 @@ async function assertCloseMayEnterLockedYear(
       'entryDate',
     )
   }
-  /* A gate on every month of the year, not only the one the close is dated
-   * into. The condition below is a statement about all twelve, so all twelve
-   * have to stay shut for as long as this transaction runs: without these,
-   * someone reopening March commits between this read and the close's own
-   * posting, and the year closes with a month that can still move under the
-   * figure it carried to retained earnings. The shared side is right here too
-   * — a close does not stop another close, `year_end_closes_org_year_idx`
-   * does, and a reopen takes the exclusive side and so waits. */
+  await holdFiscalYearShut(tx, bounds)
+}
+
+/** Holds a gate on every month of one fiscal year and refuses if any of them
+ *  is open. Returns normally only while all twelve are shut **and** will stay
+ *  shut until the caller's transaction ends.
+ *
+ *  A gate on every month, not only the one a close is dated into: the
+ *  condition is a statement about all twelve, so all twelve have to stay shut
+ *  for as long as the transaction runs. Without them, someone reopening March
+ *  commits between this read and the close's posting, and the year closes
+ *  with a month that can still move under the figure it carried to retained
+ *  earnings. The shared side is right here too — a close does not stop
+ *  another close, `year_end_closes_org_year_idx` does, and a reopen takes the
+ *  exclusive side and so waits.
+ *
+ *  Exported because the gates have to be held before the **ledger read** the
+ *  close carries, not only before the posting: `routes/year-end-close.ts`
+ *  sums the year over `accountLedger` and then posts, and the posting
+ *  gateway's own call to this function is too late to protect that sum. A
+ *  posting that committed into the year's last open month, and locked it, in
+ *  the window between the two would be outside the snapshot the close
+ *  carried while twelve locked months still read back as closable. Calling
+ *  this first closes the window: the gates are `_xact_` locks, so they are
+ *  held from there through the posting, and the later call inside the
+ *  gateway re-takes locks this transaction already holds and re-reads rows
+ *  nothing can have changed. */
+export async function holdFiscalYearShut(tx: Tx, bounds: FiscalYearBounds): Promise<void> {
   for (const month of bounds.months) await holdPeriodGate(tx, month, 'post')
   const open = await openMonthsIn(tx, bounds.months)
   if (open.length > 0) {
     throw ruleViolated(
-      `FY${year} cannot be closed while ${open.join(', ')} ${open.length === 1 ? 'is' : 'are'} still open. Lock every month of the year first — the close carries a figure that can still move until they are shut.`,
+      `FY${bounds.year} cannot be closed while ${open.join(', ')} ${open.length === 1 ? 'is' : 'are'} still open. Lock every month of the year first — the close carries a figure that can still move until they are shut.`,
     )
   }
 }

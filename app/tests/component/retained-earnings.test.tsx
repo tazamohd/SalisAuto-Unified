@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { QueryClient } from '@tanstack/react-query'
 import { renderScreen } from '../helpers/render'
 
 /** F-160 Retained Earnings (BLK-004).
@@ -250,6 +251,32 @@ describe('Retained Earnings', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Close the year$/i }))
     await waitFor(() => expect(calls.closeYear).toHaveLength(1))
     expect(calls.closeYear[0]).toEqual({ year: 2022 })
+  })
+
+  /** A close moves the ledger, so the reports cached beside it are stale the
+   *  moment it succeeds. `App.tsx` gives queries a 60-second stale time and
+   *  no refetch on focus, so without this the register would show the new
+   *  retained earnings next to a trial balance still carrying the closed
+   *  year's revenue — on the same screen. The hooks are mocked here, so what
+   *  is observable is the invalidation itself. */
+  it('invalidates the cached financial reports once the close succeeds', async () => {
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries')
+    try {
+      renderScreen(RetainedEarnings, { role: 'accountant' })
+      const open = await screen.findByRole('button', { name: /Close this fiscal year/i })
+      fireEvent.click(open)
+      fireEvent.click(screen.getByRole('button', { name: /^Close the year$/i }))
+      await waitFor(() => expect(calls.closeYear).toHaveLength(1))
+      await waitFor(() => {
+        const keys = invalidate.mock.calls.map(([filters]) =>
+          JSON.stringify((filters as { queryKey?: unknown } | undefined)?.queryKey ?? null),
+        )
+        expect(keys).toContain(JSON.stringify(['finance-report']))
+        expect(keys).toContain(JSON.stringify(['finance-statement']))
+      })
+    } finally {
+      invalidate.mockRestore()
+    }
   })
 
   it('offers no close to a role without ledger authority', async () => {

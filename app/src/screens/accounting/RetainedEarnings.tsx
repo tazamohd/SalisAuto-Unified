@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Money, formatSar } from '@/components/ui/Money'
 import { Badge } from '@/components/ui/Badge'
@@ -46,6 +47,7 @@ function YearEndClosePanel() {
   const [note, setNote] = useState('')
 
   const mayClose = can('accounting', 'a')
+  const client = useQueryClient()
 
   const load = async () => {
     setFailure(null)
@@ -70,6 +72,14 @@ function YearEndClosePanel() {
       setClosing(null)
       setNote('')
       await load()
+      /* A close moves the ledger, so every cached report of it is stale: the
+       * trial balance and net income by year on this same page, and whatever
+       * statement or ledger report was last visited. `App.tsx` gives queries
+       * a 60-second stale time and no refetch on focus, so nothing refreshes
+       * them on its own — the register would show the new retained earnings
+       * beside a trial balance still carrying the year's revenue. */
+      await client.invalidateQueries({ queryKey: ['finance-report'] })
+      await client.invalidateQueries({ queryKey: ['finance-statement'] })
     } catch (cause) {
       setFailure(ledgerFailureMessage(cause, t('The year could not be closed.'), t))
     } finally {

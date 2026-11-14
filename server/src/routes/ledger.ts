@@ -75,7 +75,7 @@ import {
   periodOf,
 } from '@salis/contract'
 import { postJournalEntry } from '../accounting/posting'
-import { listPeriods, lockPeriodForChange, readPeriodStatus } from '../accounting/periods'
+import { closeCovering, listPeriods, lockPeriodForChange, readPeriodStatus } from '../accounting/periods'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { accountJournals, chartOfAccounts, fiscalPeriods, journalEntries, journalLines } from '../db/schema'
@@ -499,6 +499,24 @@ async function setPeriod(
    * which is what makes the "already closed" refusal below truthful rather
    * than a race that lets the second close through. */
   await lockPeriodForChange(tx, input.period)
+  /* A month inside a closed fiscal year does not reopen. The close carried
+   * that year's result to retained earnings and the close register reports
+   * it; reopening a month in it would let an ordinary entry move the year
+   * underneath both, and a second close of the year is refused (a month
+   * belongs to one closed year only). Reopening a closed year properly means
+   * reversing its closing entry and closing again, which this release does
+   * not build — so the refusal is here rather than a hole left open. Locking
+   * a month inside a closed year is still allowed: it only makes the shut
+   * state explicit on a row that was already covered. */
+  if (input.status === 'open') {
+    const closed = await closeCovering(tx, input.period)
+    if (closed) {
+      throw ruleViolated(
+        `${input.period} is inside FY${closed.fiscalYear} (${closed.from} to ${closed.to}), which has been closed, so it cannot be reopened. The year's result is already carried to retained earnings.`,
+        'period',
+      )
+    }
+  }
   const current = await readPeriodStatus(tx, input.period)
   if (current === input.status) {
     throw conflict(

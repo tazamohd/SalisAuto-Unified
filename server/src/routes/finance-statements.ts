@@ -169,9 +169,24 @@ export interface AccountLedgerRow {
   carriedHalalas: number
   /** Balance as at the day before `from` (natural side). */
   openingHalalas: number
-  /** Posted debits and credits dated inside the period. */
+  /** Posted debits and credits dated inside the period, **excluding the
+   *  year-end close** (see `EXCLUDES_CLOSE`) — the trading pair that goes
+   *  with `movementHalalas`. A trial balance shows these, because a closing
+   *  entry is not something the business did. */
   debitHalalas: number
   creditHalalas: number
+  /** The same two with the close **included**: every posted line dated inside
+   *  the period, which is what a statement of account lists line by line.
+   *
+   *  Both pairs exist because the two questions are different and a report
+   *  that answers one with the other does not add up. `opening + debits -
+   *  credits = closing` holds for this pair and fails for the trading pair in
+   *  any period that contains a close, because `closingHalalas` keeps the
+   *  close in. `GET /accounting/reports/account-activity` lists the close
+   *  among its lines, so it totals these; the trial balance and the period
+   *  statements want the trading pair. */
+  postedDebitHalalas: number
+  postedCreditHalalas: number
   /** Natural-side movement over the period, **excluding the year-end close**
    *  (see `EXCLUDES_CLOSE`): what the business traded, not what the close did
    *  to the account afterwards. */
@@ -250,6 +265,8 @@ export async function accountLedger(
     before_net: number
     period_debit: number
     period_credit: number
+    period_debit_all: number
+    period_credit_all: number
     period_net: number
   }>(tx, sql`
     with posted as (
@@ -281,6 +298,9 @@ export async function accountLedger(
       -- balances and the close is part of the balance.
       coalesce(sum(posted.debit)  filter (where posted.is_inside and posted.is_trading), 0)::bigint  as period_debit,
       coalesce(sum(posted.credit) filter (where posted.is_inside and posted.is_trading), 0)::bigint  as period_credit,
+      -- The same two with the close kept in, for the reports that list it.
+      coalesce(sum(posted.debit)  filter (where posted.is_inside), 0)::bigint                        as period_debit_all,
+      coalesce(sum(posted.credit) filter (where posted.is_inside), 0)::bigint                        as period_credit_all,
       -- The period's net movement with the close INCLUDED, which is what
       -- closingHalalas is built from: a closing balance is a balance, and
       -- after a year is closed its revenue accounts really do stand at zero.
@@ -315,6 +335,8 @@ export async function accountLedger(
       openingHalalas: opening,
       debitHalalas: debit,
       creditHalalas: credit,
+      postedDebitHalalas: num(r.period_debit_all),
+      postedCreditHalalas: num(r.period_credit_all),
       movementHalalas: movement,
       closingHalalas: closing,
     }
@@ -652,11 +674,19 @@ export function registerFinanceStatementRoutes(
         carriedBalancesIncluded: withCarried,
         accounts: ledger,
         /* The class's totals, summed here over every account of the type so
-         * the screen displays them rather than adding its rows up. */
+         * the screen displays them rather than adding its rows up.
+         *
+         * The close-inclusive debit/credit pair, because `lines` below lists
+         * every posted line dated in the period — the closing entry among
+         * them — and its running balance ends at `closingHalalas`. With the
+         * trading pair here, closing a profitable year would put a credit to
+         * retained earnings in the Equity table while the Credits total left
+         * it out, so opening plus net credits would not reach the closing
+         * balance printed underneath. See `AccountLedgerRow`. */
         totals: {
           openingHalalas: ledger.reduce((sum, a) => sum + a.openingHalalas, 0),
-          debitHalalas: ledger.reduce((sum, a) => sum + a.debitHalalas, 0),
-          creditHalalas: ledger.reduce((sum, a) => sum + a.creditHalalas, 0),
+          debitHalalas: ledger.reduce((sum, a) => sum + a.postedDebitHalalas, 0),
+          creditHalalas: ledger.reduce((sum, a) => sum + a.postedCreditHalalas, 0),
           closingHalalas: ledger.reduce((sum, a) => sum + a.closingHalalas, 0),
         },
         lines: activity,
