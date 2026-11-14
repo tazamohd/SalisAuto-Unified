@@ -4533,4 +4533,38 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Why no dividends are shown": "لماذا لا تُعرض توزيعات الأرباح",
   "No dividends or distributions are recorded anywhere in this system, so none are shown and none are estimated — a zero here would read as \"none were paid\" rather than \"none are recorded\". Retained earnings itself comes from the year-end closes above; the table below is the annual net income that feeds them, and a closed year keeps reporting the trading it did.":
     "لا تُسجَّل أي توزيعات أرباح في أي مكان في هذا النظام، لذلك لا تُعرض أي توزيعات ولا تُقدَّر — فالصفر هنا سيُقرأ على أنه \"لم تُوزَّع أرباح\" لا على أنه \"لا تُسجَّل التوزيعات\". أما الأرباح المُبقاة نفسها فتأتي من إقفالات نهاية السنة أعلاه؛ والجدول أدناه هو صافي الربح السنوي الذي يغذّيها، والسنة المُقفلة تبقى تُظهر نشاطها التجاري كما كان.",
+
+  /* ── finance F2-09: aging and the partner ledger ── */
+  "Aging of open invoices": "أعمار الفواتير المستحقة",
+  "By customer": "حسب العميل",
+  "By supplier": "حسب المورّد",
+  "Oldest money first": "الأقدم أولاً",
+  "Loading the aging report…": "جارٍ تحميل تقرير الأعمار…",
+  "Nothing is owed to the workshop": "لا توجد مبالغ مستحقة للورشة",
+  "Nothing is owed by the workshop": "لا توجد مبالغ مستحقة على الورشة",
+  "These are invoices outstanding, not the receivables ledger balance, which also carries receipts not yet matched to an invoice.":
+    "هذه فواتير قائمة، وليست رصيد حساب الذمم المدينة الذي يحمل أيضاً مقبوضات لم تُطابق بعد مع فاتورة.",
+  "Receivable aging by customer": "أعمار الذمم المدينة حسب العميل",
+  "Payable aging by supplier": "أعمار الذمم الدائنة حسب المورّد",
+  "Partner Ledger": "دفتر حساب الشريك",
+  "One customer's or supplier's account, movement by movement":
+    "حساب عميل أو مورّد واحد، حركةً بحركة",
+  "Partner ledger movements": "حركات دفتر حساب الشريك",
+  "Choose a partner": "اختر شريكاً",
+  "Choose a partner to read their account": "اختر شريكاً لقراءة حسابه",
+  "Choose the partner whose account to read": "اختر الشريك الذي تريد قراءة حسابه",
+  "Show movement from this date": "اعرض الحركة من هذا التاريخ",
+  "Show movement up to this date": "اعرض الحركة حتى هذا التاريخ",
+  "A date range does not hide earlier movement: what came before it is carried in as the opening balance.":
+    "تحديد الفترة لا يُخفي الحركة الأقدم: ما قبلها يُدرج كرصيد افتتاحي.",
+  "Opening balance": "الرصيد الافتتاحي",
+  "Closing balance": "الرصيد الختامي",
+  "Still open": "ما زال مفتوحاً",
+  "Movements": "الحركات",
+  "Loading the account statement…": "جارٍ تحميل كشف الحساب…",
+  "No movement on this account in this range": "لا حركة على هذا الحساب في هذه الفترة",
+  "owed to the workshop": "مستحقة للورشة",
+  "owed by the workshop": "مستحقة على الورشة",
+  "settled": "مُسوّى",
+  /* ── end F2-09 ── */
 }

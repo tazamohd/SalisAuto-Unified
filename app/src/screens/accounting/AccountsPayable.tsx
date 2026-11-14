@@ -33,6 +33,7 @@ import {
 } from '@/data/repository'
 import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './payables-api'
 import { AccountingMenu } from './AccountingMenu'
+import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
 
 /* Design: project/finance-flow/VendorBill.dc.html — the bill form opened from
@@ -312,6 +313,11 @@ export function AccountsPayable() {
       {isLive && summary.isError ? (
         <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
       ) : null}
+      {/* The same five buckets the strip above prints, split by supplier
+          (finance F2-09) — so `buckets={false}`: both come from one SQL CASE,
+          and printing the strip twice would only invite the reader to check
+          whether the two agree. */}
+      {isLive ? <AgingPanel side="payable" buckets={false} /> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <Search

@@ -120,6 +120,10 @@ export * from './call-log'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 export * from './supplierBill'
 /* ── end pack S ── */
+
+/* ── finance F2-09: aging and the partner ledger ── */
+export * from './aging'
+/* ── end F2-09 ── */
 /* ── BLK-013 pack T: time & attendance ── */
 export * from './time-clock'
 /* ── end pack T ── */

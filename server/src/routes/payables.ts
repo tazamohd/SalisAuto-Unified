@@ -64,6 +64,7 @@ import {
 } from '@salis/contract'
 import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
 import { documentPayable, partnerFor, partnerIdFor, supplierDocumentPosting } from '../accounting/accounts'
+import { agingBucketCase } from '../accounting/aging'
 import { postOnce, postedEntryIdOf } from '../accounting/posting'
 import { recordAccountPayment } from '../accounting/account-payments'
 import { syncPaymentState } from '../accounting/document-postings'
@@ -814,18 +815,16 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
             from supplier_bills
            where ${open}`,
       )
-      /* The same boundaries as `apAgingBucket` in the contract: days past due
-       * = asOf − due_date; ≤ 0 current, then 1–30, 31–60, 61–90, over 90. */
+      /* The boundaries themselves are `agingBucketCase` in
+       * `accounting/aging.ts` — this summary and the receivables side of the
+       * aging report read the one CASE, so "over 90 days" cannot come to mean
+       * two different things on two screens. It still agrees with
+       * `apAgingBucket` in the contract, and the fixture test below holds the
+       * two together. */
       const grouped = await rows<{ bucket: ApAgingBucket; n: number; balance: string | number }>(
         tx,
         sql`select
-              case
-                when (${asOf}::date - due_date) <= 0  then 'current'
-                when (${asOf}::date - due_date) <= 30 then 'd1_30'
-                when (${asOf}::date - due_date) <= 60 then 'd31_60'
-                when (${asOf}::date - due_date) <= 90 then 'd61_90'
-                else 'd90_plus'
-              end                                                   as bucket,
+              ${agingBucketCase(asOf, sql`due_date`)}               as bucket,
               count(*)::int                                         as n,
               coalesce(sum(gross_halalas - paid_halalas), 0)::bigint as balance
             from supplier_bills

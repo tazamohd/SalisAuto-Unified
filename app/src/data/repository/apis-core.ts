@@ -1,7 +1,16 @@
 import type { EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
 import { apiUrl, request } from './http'
-import type { GeneralLedger, GeneralLedgerQuery, TrialBalancePeriod, TrialBalancePeriodQuery } from '@contract'
+import type {
+  AgingQuery,
+  AgingReport,
+  GeneralLedger,
+  GeneralLedgerQuery,
+  PartnerLedgerQuery,
+  PartnerLedgerReport,
+  TrialBalancePeriod,
+  TrialBalancePeriodQuery,
+} from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. Bespoke
  * live-only APIs: approvals, history, audit log, finance and CRM totals,
@@ -302,6 +311,12 @@ export interface FinanceReportsApi {
   trialBalanceByPeriod(query?: TrialBalancePeriodQuery): Promise<TrialBalancePeriod>
   /** `GET /accounting/reports/general-ledger` (finance F1-09, F2). */
   generalLedger(query: GeneralLedgerQuery): Promise<GeneralLedger>
+  /** `GET /accounting/reports/aging` — the five buckets for one side of the
+   *  ledger, overall and per counterparty (finance F2-09). */
+  aging(query: AgingQuery): Promise<AgingReport>
+  /** `GET /accounting/reports/partner-ledger` — one partner's movement on the
+   *  reconcilable accounts, with a running balance (finance F2-09). */
+  partnerLedger(query: PartnerLedgerQuery): Promise<PartnerLedgerReport>
   netIncomeByYear(query?: ReportRange): Promise<NetIncomeByYear>
 }
 
@@ -351,6 +366,21 @@ export function createFinanceReports(baseUrl: string): FinanceReportsApi {
           accountId: query.accountId,
           from: query.from,
           to: query.to,
+        }),
+      )
+    },
+    async aging(query) {
+      return request<AgingReport>(
+        reportUrl(baseUrl, 'accounting/reports/aging', { side: query.side, asOf: query.asOf }),
+      )
+    },
+    async partnerLedger(query) {
+      return request<PartnerLedgerReport>(
+        reportUrl(baseUrl, 'accounting/reports/partner-ledger', {
+          partnerId: query.partnerId,
+          from: query.from,
+          to: query.to,
+          accountId: query.accountId,
         }),
       )
     },
