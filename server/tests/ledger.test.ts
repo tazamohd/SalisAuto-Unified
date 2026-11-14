@@ -64,22 +64,6 @@ async function call(
   return { status: res.statusCode, body }
 }
 
-/** The database's own refusal, unwrapped.
- *
- *  Drizzle re-throws a PostgreSQL error as `Failed query: …` with the SQL and
- *  the parameters, and puts the server's `RAISE EXCEPTION` message on `cause`.
- *  Matching the wrapper would pass against any failure of that statement, so
- *  these assertions read the cause. */
-async function refusalFrom(run: () => Promise<unknown>): Promise<string> {
-  try {
-    await run()
-  } catch (cause) {
-    const inner = (cause as { cause?: { message?: string } }).cause
-    return inner?.message ?? (cause as Error).message
-  }
-  throw new Error('expected the database to refuse this statement, and it did not')
-}
-
 /** Reads inside a tenant context. `chart_of_accounts` and `journal_entries`
  *  are both FORCE RLS, so a bare `db.execute` sees nothing at all — which
  *  silently reads as a zero balance rather than as an error. Every direct read
