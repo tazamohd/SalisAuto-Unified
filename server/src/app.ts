@@ -42,6 +42,7 @@ import { registerOpeningBalanceRoutes } from './routes/opening-balances'
 /* -- end MVP-27 -- */
 import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
 import { registerLedgerRoutes } from './routes/ledger'
+import { registerYearEndCloseRoutes } from './routes/year-end-close'
 import { registerAccountingPaymentRoutes } from './routes/accounting-payments'
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
@@ -127,6 +128,7 @@ import { registerImpersonationRoutes } from './routes/platform-impersonation'
 /* ── end pack Q ── */
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
+import { registerReceivablesRoutes } from './routes/receivables'
 /* ── end pack S ── */
 /* ── The ledger behind a document: the "Journal Items" tab ── */
 import { registerJournalItemsRoutes } from './routes/journal-items'
@@ -1093,6 +1095,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* -- end MVP-27 -- */
       registerAccountingSettingsRoutes(api, { db: deps.db })
       registerLedgerRoutes(api, { db: deps.db })
+      registerYearEndCloseRoutes(api, { db: deps.db })
       registerAccountingPaymentRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
@@ -1205,6 +1208,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* The ledger behind a document — a customer invoice's or a supplier
        * bill's journal items, with the lines that make them up. */
       registerJournalItemsRoutes(api, { db: deps.db })
+      /* ── finance F2-09: aging and the partner ledger ── */
+      registerReceivablesRoutes(api, { db: deps.db })
+      /* ── end F2-09 ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {

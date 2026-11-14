@@ -4603,4 +4603,70 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The server returned no accounting periods.": "لم يُرجع الخادم أي فترات محاسبية.",
   "Closing and reopening an accounting period needs the live API.":
     "يتطلّب إقفال الفترة المحاسبية وإعادة فتحها واجهة برمجة حيّة.",
+  // ── finance F2-08 · the year-end close (2026-11) ────────────────────────────
+  // RetainedEarnings.tsx. The close is the one posting this product allows into
+  // a closed month, so the Arabic says plainly what it does and what it
+  // requires first — "every month of the year must be closed first" is a
+  // precondition, not a warning. "الأرباح المُبقاة" is the term the rest of the
+  // dictionary already uses for retained earnings.
+  "Closing a year": "إقفال سنة",
+  "A year-end close carries the year\u2019s revenue and expense to retained earnings and leaves the profit-and-loss accounts at zero. Every month of the year must be closed first.":
+    "يَنقل إقفال نهاية السنة إيرادات السنة ومصروفاتها إلى الأرباح المُبقاة ويترك حسابات الأرباح والخسائر على صفر. ويجب إقفال كل شهر من أشهر السنة أولاً.",
+  "Closing a fiscal year posts an entry to the ledger, so it needs the live API.":
+    "يُرحِّل إقفال السنة المالية قيداً إلى دفتر اليومية، لذلك يحتاج إلى الواجهة المباشرة.",
+  "Reading the year-end closes…": "جارٍ قراءة إقفالات نهاية السنة…",
+  "The year-end closes could not be read.": "تعذّرت قراءة إقفالات نهاية السنة.",
+  "The year could not be closed.": "تعذّر إقفال السنة.",
+  "No fiscal year has been closed yet.": "لم تُقفل أي سنة مالية بعد.",
+  "Retained earnings": "الأرباح المُبقاة",
+  "Retained earnings after": "الأرباح المُبقاة بعد الإقفال",
+  // The absence of the account, which is not the same fact as a zero balance.
+  // `3100` is seeded, so an absence is a chart imported without it.
+  "This chart has no retained-earnings account, so there is no balance to show and none is estimated. A year cannot be closed until the account exists.":
+    "لا يحتوي هذا الدليل على حساب للأرباح المُبقاة، لذلك لا يوجد رصيد يُعرض ولا يُقدَّر أي رصيد. ولا يمكن إقفال سنة قبل وجود الحساب.",
+  "No year is ready to close. A year can be closed once it has postings in it and every one of its months is closed.":
+    "لا توجد سنة جاهزة للإقفال. يمكن إقفال السنة بعد أن تحتوي على قيود مُرحَّلة وبعد إقفال كل شهر من أشهرها.",
+  "Close this fiscal year": "إقفال هذه السنة المالية",
+  "Close the year": "إقفال السنة",
+  "A note on this close (optional)": "ملاحظة على هذا الإقفال (اختيارية)",
+  "Audit signed off": "اعتُمدت المراجعة",
+  // What the screen still cannot show, and why. A zero in place of a dividend
+  // would read as "none were paid" rather than "none are recorded".
+  "Why no dividends are shown": "لماذا لا تُعرض توزيعات الأرباح",
+  "No dividends or distributions are recorded anywhere in this system, so none are shown and none are estimated — a zero here would read as \"none were paid\" rather than \"none are recorded\". Retained earnings itself comes from the year-end closes above; the table below is the annual net income that feeds them, and a closed year keeps reporting the trading it did.":
+    "لا تُسجَّل أي توزيعات أرباح في أي مكان في هذا النظام، لذلك لا تُعرض أي توزيعات ولا تُقدَّر — فالصفر هنا سيُقرأ على أنه \"لم تُوزَّع أرباح\" لا على أنه \"لا تُسجَّل التوزيعات\". أما الأرباح المُبقاة نفسها فتأتي من إقفالات نهاية السنة أعلاه؛ والجدول أدناه هو صافي الربح السنوي الذي يغذّيها، والسنة المُقفلة تبقى تُظهر نشاطها التجاري كما كان.",
+
+  /* ── finance F2-09: aging and the partner ledger ── */
+  "Aging of open invoices": "أعمار الفواتير المستحقة",
+  "By customer": "حسب العميل",
+  "By supplier": "حسب المورّد",
+  "Oldest money first": "الأقدم أولاً",
+  "Loading the aging report…": "جارٍ تحميل تقرير الأعمار…",
+  "Nothing is owed to the workshop": "لا توجد مبالغ مستحقة للورشة",
+  "Nothing is owed by the workshop": "لا توجد مبالغ مستحقة على الورشة",
+  "These are invoices outstanding, not the receivables ledger balance, which also carries receipts not yet matched to an invoice.":
+    "هذه فواتير قائمة، وليست رصيد حساب الذمم المدينة الذي يحمل أيضاً مقبوضات لم تُطابق بعد مع فاتورة.",
+  "Receivable aging by customer": "أعمار الذمم المدينة حسب العميل",
+  "Payable aging by supplier": "أعمار الذمم الدائنة حسب المورّد",
+  "Partner Ledger": "دفتر حساب الشريك",
+  "One customer's or supplier's account, movement by movement":
+    "حساب عميل أو مورّد واحد، حركةً بحركة",
+  "Partner ledger movements": "حركات دفتر حساب الشريك",
+  "Choose a partner": "اختر شريكاً",
+  "Choose a partner to read their account": "اختر شريكاً لقراءة حسابه",
+  "Choose the partner whose account to read": "اختر الشريك الذي تريد قراءة حسابه",
+  "Show movement from this date": "اعرض الحركة من هذا التاريخ",
+  "Show movement up to this date": "اعرض الحركة حتى هذا التاريخ",
+  "A date range does not hide earlier movement: what came before it is carried in as the opening balance.":
+    "تحديد الفترة لا يُخفي الحركة الأقدم: ما قبلها يُدرج كرصيد افتتاحي.",
+  "Opening balance": "الرصيد الافتتاحي",
+  "Closing balance": "الرصيد الختامي",
+  "Still open": "ما زال مفتوحاً",
+  "Movements": "الحركات",
+  "Loading the account statement…": "جارٍ تحميل كشف الحساب…",
+  "No movement on this account in this range": "لا حركة على هذا الحساب في هذه الفترة",
+  "owed to the workshop": "مستحقة للورشة",
+  "owed by the workshop": "مستحقة على الورشة",
+  "settled": "مُسوّى",
+  /* ── end F2-09 ── */
 }

@@ -10,7 +10,16 @@ import {
   type TaxReturn,
   type TrialBalance,
 } from '@/data/repository'
-import type { GeneralLedger, GeneralLedgerQuery, TrialBalancePeriod, TrialBalancePeriodQuery } from '@contract'
+import type {
+  AgingQuery,
+  AgingReport,
+  GeneralLedger,
+  GeneralLedgerQuery,
+  PartnerLedgerQuery,
+  PartnerLedgerReport,
+  TrialBalancePeriod,
+  TrialBalancePeriodQuery,
+} from '@contract'
 
 /** The server-computed financial aggregates (§A10), read through TanStack Query.
  *
@@ -70,6 +79,42 @@ export function useGeneralLedger(query: Partial<GeneralLedgerQuery>) {
     queryKey: ['finance-report', 'general-ledger', query.accountId ?? null, query.from ?? null, query.to ?? null],
     queryFn: () => financeReports!.generalLedger({ accountId: query.accountId!, from: query.from, to: query.to }),
     enabled: financeReports !== null && Boolean(query.accountId),
+  })
+}
+
+/** `GET /accounting/reports/aging` — the five aging buckets for one side of
+ *  the ledger, overall and per counterparty (finance F2-09). The as-of date is
+ *  left to the server unless the screen asks for one, so "how late is this"
+ *  is answered in the workshop's own calendar rather than the browser's. */
+export function useAging(query: AgingQuery) {
+  return useQuery<AgingReport>({
+    queryKey: ['finance-report', 'aging', query.side, query.asOf ?? null],
+    queryFn: () => financeReports!.aging(query),
+    enabled: financeReports !== null,
+  })
+}
+
+/** `GET /accounting/reports/partner-ledger` — one partner's movement on the
+ *  reconcilable accounts, with the running balance and the opening balance the
+ *  server computed (finance F2-09). Idle until a partner is chosen. */
+export function usePartnerLedger(query: Partial<PartnerLedgerQuery>) {
+  return useQuery<PartnerLedgerReport>({
+    queryKey: [
+      'finance-report',
+      'partner-ledger',
+      query.partnerId ?? null,
+      query.from ?? null,
+      query.to ?? null,
+      query.accountId ?? null,
+    ],
+    queryFn: () =>
+      financeReports!.partnerLedger({
+        partnerId: query.partnerId!,
+        from: query.from,
+        to: query.to,
+        accountId: query.accountId,
+      }),
+    enabled: financeReports !== null && Boolean(query.partnerId),
   })
 }
 

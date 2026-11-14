@@ -1,4 +1,5 @@
-/** The ledger actions as the accounting screens consume them (finance F2-07).
+/** The ledger actions as the accounting screens consume them (finance F2-07,
+ *  and the year-end close of F2-08).
  *
  *  The transport is `ledgerApi` in `data/repository.ts`. This module adds what
  *  a screen needs around it and a transport has no business holding, following
@@ -56,6 +57,12 @@ export const ledger = {
   },
   periods(months?: number) {
     return require().periods(months)
+  },
+  yearEndCloses() {
+    return require().yearEndCloses()
+  },
+  closeYear(input: { year: number; note?: string }) {
+    return require().closeYear(input)
   },
   lockPeriod(period: string, note?: string) {
     return require().lockPeriod(period, note)

@@ -1109,8 +1109,15 @@
     {
       "idx": 158,
       "version": "7",
+      "when": 1795626193160,
+      "tag": "0158_year_end_close",
+      "breakpoints": true
+    },
+    {
+      "idx": 159,
+      "version": "7",
       "when": 1795708993160,
-      "tag": "0158_opening_balance_single_entry",
+      "tag": "0159_opening_balance_single_entry",
       "breakpoints": true
     }
   ]

@@ -124,6 +124,25 @@ export interface PostingInput {
    *  partly accrued by goods receipts posts only the remainder to payables
    *  but is owed in full. Defaults to that sum. */
   residualHalalas?: number
+  /** True for an entry whose amounts belong to the organization and not to
+   *  any one branch: the entry and its lines are written with a NULL
+   *  `branch_id` rather than the poster's.
+   *
+   *  The year-end close is the one caller (finance F2-08). Its figures are
+   *  summed over the whole organization's ledger, and `r_branch` reads a NULL
+   *  branch as visible to every branch — exactly what `fiscal_periods` and
+   *  `year_end_closes` already do for the same reason, and both say so in
+   *  their own comments. Stamping such an entry with the closer's branch
+   *  would attribute every branch's result to whichever branch the person
+   *  closing happens to be assigned to (accounting authority is
+   *  organization-wide even for a branch-assigned user), and a branch-scoped
+   *  reader would then see one branch carrying the whole organization's close
+   *  while the others show their revenue unclosed.
+   *
+   *  Not a general escape from branch attribution: an ordinary posting is a
+   *  branch's business and is attributed to it. A caller setting this must be
+   *  org-wide — the close route asserts that before it posts. */
+  orgWide?: boolean
 }
 
 /** Posts one balanced journal entry and moves the account balances with it.
@@ -160,8 +179,18 @@ export async function postJournalEntry(
    * rather than in each route for the reason this whole module exists: one
    * call site is the only way the rule stays true of routes written later, so
    * locking January stops an invoice, a payment, a supplier bill and an
-   * expense dated in January, not only a manual entry. */
-  await assertPeriodOpen(tx, { entryDate: input.entryDate })
+   * expense dated in January, not only a manual entry.
+   *
+   * The `source` and the principal go in because the lock has exactly one
+   * exemption — the year-end close (finance F2-08) — and both of its gates
+   * are facts about the posting rather than about the month: which business
+   * event it is, and whether the caller holds `accounting:a`. The exemption
+   * is decided there, not here: this gateway must not know which sources are
+   * special, or every route would be one amendment away from claiming it. */
+  await assertPeriodOpen(tx, principal, {
+    entryDate: input.entryDate,
+    source: input.source ?? null,
+  })
 
   const resolved = await resolveAccounts(tx, principal)
   const byJournalId = input.journalId
@@ -274,10 +303,12 @@ export async function postJournalEntry(
    * frozen from the moment it becomes visible as posted. */
   const moveType: MoveType = input.moveType ?? 'entry'
   const entryId = ulid()
+  /* NULL for an organization-wide entry; see `orgWide` on `PostingInput`. */
+  const entryBranchId = input.orgWide === true ? null : principal.branchId
   await tx.insert(journalEntries).values({
     id: entryId,
     orgId: principal.orgId,
-    branchId: principal.branchId,
+    branchId: entryBranchId,
     journalId: journal.id,
     code: await nextJournalSequenceCode(tx, journal, sequenceYearOf(input.entryDate)),
     entryDate: input.entryDate,
@@ -309,7 +340,7 @@ export async function postJournalEntry(
       return {
         id,
         orgId: principal.orgId,
-        branchId: principal.branchId,
+        branchId: entryBranchId,
         journalEntryId: entryId,
         accountId: account.id,
         accountCode: account.code,
@@ -351,7 +382,10 @@ export async function postJournalEntry(
     await tx.insert(journalLineReconcileState).values(
       reconcilable.map(({ line, id }) => ({
         orgId: principal.orgId,
-        branchId: principal.branchId,
+        /* The twin follows its line: a NULL-branch entry's twin rows are the
+         * organization's too, or a branch-scoped reader would see the line
+         * and not its open amount. */
+        branchId: entryBranchId,
         journalLineId: id,
         amountResidualHalalas: line.debitHalalas - line.creditHalalas,
       })),
@@ -368,7 +402,7 @@ export async function postJournalEntry(
     )
     await tx.insert(journalEntryPaymentState).values({
       orgId: principal.orgId,
-      branchId: principal.branchId,
+      branchId: entryBranchId,
       journalEntryId: entryId,
       paymentState: paymentStateOf(residual, residual),
       amountResidualHalalas: residual,

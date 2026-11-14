@@ -50,6 +50,7 @@ import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { readOrgDecision } from './org-decisions'
 import {
+  EXCLUDES_CLOSE,
   accountLedger,
   classTotals,
   includesCarried,
@@ -99,6 +100,15 @@ async function ledgerSplits(tx: Tx, period: Period) {
       and ${chartOfAccounts.deletedAt} is null
       and ${journalEntries.status} = 'posted'
       and ${chartOfAccounts.type} in ('Revenue', 'Expense')
+      /* The year-end close is left out -- owner decision 2, 2026-11-07. This
+       * module's header claims a revenue figure here equals the Loss
+       * Account's and net-income-by-year's for the same period, and that
+       * claim is only true if all three exclude the close: it zeroes a year's
+       * revenue and expense, so a closed year would otherwise show a flat
+       * zero in every BI chart. The same predicate the other two use, and
+       * accountLedger -- which the totals beside these splits come from --
+       * applies it over its own query. */
+      and ${EXCLUDES_CLOSE}
       and ${inPeriod}`
   const revenue = sql`coalesce(sum(case when ${chartOfAccounts.type} = 'Revenue' then ${journalLines.creditHalalas} - ${journalLines.debitHalalas} else 0 end), 0)::bigint`
   const expense = sql`coalesce(sum(case when ${chartOfAccounts.type} = 'Expense' then ${journalLines.debitHalalas} - ${journalLines.creditHalalas} else 0 end), 0)::bigint`

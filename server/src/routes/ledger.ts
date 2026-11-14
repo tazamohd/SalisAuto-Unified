@@ -65,6 +65,7 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
+  YEAR_END_CLOSE_SOURCE,
   fiscalPeriodKey,
   fiscalPeriodLock,
   fiscalPeriodUnlock,
@@ -74,7 +75,7 @@ import {
   periodOf,
 } from '@salis/contract'
 import { postJournalEntry } from '../accounting/posting'
-import { listPeriods, lockPeriodForChange, readPeriodStatus } from '../accounting/periods'
+import { closeCovering, listPeriods, lockPeriodForChange, readPeriodStatus } from '../accounting/periods'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { accountJournals, chartOfAccounts, fiscalPeriods, journalEntries, journalLines } from '../db/schema'
@@ -342,6 +343,22 @@ export function registerLedgerRoutes(app: FastifyInstance, deps: LedgerDeps): vo
           `${original.code} has already been reversed by ${mirrored.code}. Post a fresh entry rather than reversing it twice.`,
         )
       }
+      /* A year-end close cannot be undone this way, and the reason is not
+       * squeamishness about closes — it is that this route would produce a
+       * wrong ledger. The mirror is dated today, which is in a later fiscal
+       * year than the one being undone, and `reversal` is not a source any
+       * report excludes (`EXCLUDES_CLOSE` in `finance-statements.ts` names
+       * only the close). So the undone year's revenue and expense would
+       * reappear as *this* year's trading in the P&L, the BI charts and
+       * `net-income-by-year`, while retained earnings moved back. Whether a
+       * closed year may be reopened at all is `drizzle/0157`'s open question
+       * for the tax adviser; until it is answered there is deliberately no
+       * un-close path, rather than one that silently misreports two years. */
+      if (original.source === YEAR_END_CLOSE_SOURCE) {
+        throw conflict(
+          `${original.code} is a year-end close and cannot be reversed here: the mirror would be dated in a later fiscal year and would read as that year's trading. Reopening a closed year is not something this product does yet.`,
+        )
+      }
       const lines = await loadLines(tx, original.id)
       if (lines.length === 0) {
         /* An entry with no lines predates `journal_lines` (the header-only
@@ -482,6 +499,24 @@ async function setPeriod(
    * which is what makes the "already closed" refusal below truthful rather
    * than a race that lets the second close through. */
   await lockPeriodForChange(tx, input.period)
+  /* A month inside a closed fiscal year does not reopen. The close carried
+   * that year's result to retained earnings and the close register reports
+   * it; reopening a month in it would let an ordinary entry move the year
+   * underneath both, and a second close of the year is refused (a month
+   * belongs to one closed year only). Reopening a closed year properly means
+   * reversing its closing entry and closing again, which this release does
+   * not build — so the refusal is here rather than a hole left open. Locking
+   * a month inside a closed year is still allowed: it only makes the shut
+   * state explicit on a row that was already covered. */
+  if (input.status === 'open') {
+    const closed = await closeCovering(tx, input.period)
+    if (closed) {
+      throw ruleViolated(
+        `${input.period} is inside FY${closed.fiscalYear} (${closed.from} to ${closed.to}), which has been closed, so it cannot be reopened. The year's result is already carried to retained earnings.`,
+        'period',
+      )
+    }
+  }
   const current = await readPeriodStatus(tx, input.period)
   if (current === input.status) {
     throw conflict(

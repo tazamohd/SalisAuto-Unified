@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { RepositoryError, repository, seedFixtureRows, type Collection, type CollectionKey, type PayablesSummary } from '@/data/repository'
+import { QueryClient } from '@tanstack/react-query'
 import { apAgingBucket, checkBillPaidOn } from '../../../packages/contract/src/rules/payables'
 import { renderWithProviders } from '../helpers/render'
 
@@ -218,6 +219,31 @@ describe('AccountsPayable — live build', () => {
     const [, input, key] = pay.mock.calls[0] as unknown as [string, { amountHalalas: number; method: string }, string]
     expect(input).toMatchObject({ amountHalalas: 100_000, method: 'Bank transfer' })
     expect(key).toMatch(/^bill-pay-.{8,}/)
+  })
+
+  /* The aging panel on the Partner Ledger screen reads its figures under
+   * ['finance-report', 'aging']. Posting or paying a bill here moves exactly
+   * those figures, so the cache entry has to be dropped along with the bill
+   * list and the payables summary — App.tsx holds queries fresh for sixty
+   * seconds and does not refetch on focus, so without this the accountant
+   * sees the pre-post aging for a full minute. */
+  it('drops the cached aging report once an action succeeds', async () => {
+    const created = bill({ id: 'BILL-2031-0106', code: 'BILL-2031-0106', supplierBillNumber: 'GP-783', status: 'draft' })
+    await seed(created)
+    live.isLive = true
+    live.api = { summary: vi.fn(async () => SUMMARY), post: vi.fn(async () => ({ ...created, status: 'posted' })) }
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries')
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Post BILL-2031-0106' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Post bill' }))
+
+    await waitFor(() =>
+      expect(invalidate.mock.calls.some(([arg]) => JSON.stringify(arg) === JSON.stringify({ queryKey: ['finance-report', 'aging'] }))).toBe(true),
+    )
+    invalidate.mockRestore()
   })
 })
 
