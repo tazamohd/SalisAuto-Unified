@@ -3,10 +3,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
-  "Applying...": "جارٍ التطبيق...",
   "Force password change": "تغيير كلمة المرور إلزامي",
   "Job detail": "تفاصيل العمل",
-  "Breadcrumb": "مسار التنقل",
   "Bulk actions": "إجراءات جماعية",
   "Suggestion only": "اقتراح فقط",
   "of target": "من الهدف",
@@ -972,7 +970,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "How is each workshop's data kept separate?": "كيف تُفصل بيانات كل ورشة؟",
   "Every row carries its organisation and its branch, and the database decides who may read it.": "يحمل كل سجل منشأته وفرعه، وقاعدة البيانات هي التي تحدد من يحق له قراءته.",
   "Is there an audit trail?": "هل يوجد سجل تدقيق؟",
-  "Yes. It records who changed what, when, from what, to what, and every refusal too.": "نعم. يسجّل من غيّر ماذا ومتى ومن أي قيمة إلى أي قيمة، وكل رفض أيضاً.",
   "Are Arabic and English both supported?": "هل تُدعم العربية والإنجليزية معاً؟",
   "Yes, Arabic and English, right to left included.": "نعم، العربية والإنجليزية، بما في ذلك الاتجاه من اليمين إلى اليسار.",
   "Bay allocation, technician scheduling and appointment booking": "توزيع مسارات الخدمة وجدولة الفنيين وحجز المواعيد",
@@ -980,7 +977,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Centralised oversight across all your workshop locations": "إشراف مركزي على جميع مواقع ورشتك",
   "Create, assign and track job cards through every repair stage": "أنشئ بطاقات العمل وأسندها وتابعها خلال كل مرحلة من مراحل الإصلاح",
   "Employee records, attendance tracking and salary processing": "سجلات الموظفين وتتبع الحضور ومعالجة الرواتب",
-  "Fault prediction and repair recommendations powered by AI": "توقع الأعطال وتوصيات الإصلاح بدعم من الذكاء الاصطناعي",
   "Inspection & QC": "الفحص ومراقبة الجودة",
   "Job Card Management": "إدارة بطاقات العمل",
   "Lead tracking, follow-ups and customer lifecycle management": "تتبع العملاء المحتملين والمتابعات وإدارة دورة حياة العميل",
@@ -988,7 +984,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Mobile Apps": "تطبيقات الجوال",
   "Multi-branch": "تعدد الفروع",
   "Multi-point inspections with photo evidence and digital checklists": "فحوصات متعددة النقاط مع أدلة مصورة وقوائم تحقق رقمية",
-  "Native technician and customer apps for iOS and Android": "تطبيقات أصلية للفنيين والعملاء على iOS وAndroid",
   "Electronic invoicing built for ZATCA Phase 2, with QR code generation": "فوترة إلكترونية مصمَّمة للمرحلة الثانية من ZATCA مع إنشاء رمز QR",
   "Platform Features": "مزايا المنصة",
   "Profit & loss, balance sheet and cash flow at your fingertips": "الأرباح والخسائر والميزانية العمومية والتدفقات النقدية في متناول يدك",
@@ -4286,7 +4281,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // The posture read. Every string is here because the screen is new; the
   // wording is deliberately about the *distinction* the screen exists to
   // keep — code that ships versus configuration an operator turns on.
-  "Monitoring": "المراقبة",
   "What this deployment can be monitored with": "ما الذي يمكن مراقبة هذا النشر به",
   "Reading the monitoring posture…": "جارٍ قراءة حالة المراقبة…",
   "Could not read the monitoring posture": "تعذّرت قراءة حالة المراقبة",

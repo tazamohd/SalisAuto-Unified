@@ -351,7 +351,7 @@ describe('the ledger and the chart of accounts', () => {
     // The entry it became, the accounts it touched, and what it was worth.
     await waitFor(() => expect(within(dialog).getByText('JE-2026-0042')).toBeInTheDocument())
     expect(within(dialog).getAllByText('1200 · 2000').length).toBeGreaterThan(0)
-    expect(within(dialog).getByText('SAR 150.00')).toBeInTheDocument()
+    expect(within(dialog).getByText('150.00 SAR')).toBeInTheDocument()
   })
 
   it('says a movement that reached nothing reached nothing', async () => {
@@ -821,7 +821,8 @@ describe('adding a part', () => {
   it('sends the price in halalas and creates the part', async () => {
     const user = userEvent.setup()
     const repository = (await import('@/data/repository')).repository
-    const spy = vi.spyOn(repository.parts, 'create')
+    /* The fixture collection refuses writes (D1); the call is observed here. */
+    const spy = vi.spyOn(repository.parts, 'create').mockImplementation(async (input) => input as never)
     renderWithProviders(<Inventory api={null} />, { role: 'parts' })
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 

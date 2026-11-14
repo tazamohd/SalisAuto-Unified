@@ -59,14 +59,14 @@ describe('Donut', () => {
         centerLabel="Assets"
       />
     )
-    expect(screen.getByText('SAR 1,840.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR 276.00')).toBeInTheDocument()
+    expect(screen.getByText('1,840.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('276.00 SAR')).toBeInTheDocument()
   })
 
   it('defaults to money, so a donut that says nothing about its values is a financial one', () => {
     renderWithProviders(
       <Donut segments={[{ label: 'Equity', value: 500 }]} centerValue="500" centerLabel="Equity" />
     )
-    expect(screen.getByText('SAR 500.00')).toBeInTheDocument()
+    expect(screen.getByText('500.00 SAR')).toBeInTheDocument()
   })
 })
