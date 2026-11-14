@@ -1,42 +1,24 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { gotoReady, bodyText } from './helpers'
 
 test.describe('Login flow', () => {
-  test('login page renders with Sign In heading and demo role cards', async ({ page }) => {
+  test('login page renders the credentials form and nothing that fills it', async ({ page }) => {
     await gotoReady(page, '/login')
     await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible()
     await expect(page.locator('#email')).toBeVisible()
     await expect(page.locator('#pw')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible()
     const text = await bodyText(page)
-    expect(text).toContain('Quick access — pick a role')
+    /* The demo role picker and its shared password are gone: an account comes
+     * from registration, and credentials are typed. */
+    expect(text).not.toContain('Quick access — pick a role')
+    expect(await page.locator('#pw').inputValue()).toBe('')
   })
 
-  test('clicking a demo role card fills credentials', async ({ page }) => {
-    await gotoReady(page, '/login')
-    const ownerCard = page.getByRole('button', { name: /Owner/ }).first()
-    await ownerCard.click()
-    const emailValue = await page.locator('#email').inputValue()
-    expect(emailValue).toContain('@')
-    const pwValue = await page.locator('#pw').inputValue()
-    expect(pwValue).toBe('Salis-Demo-2026')
-  })
-
-  test('signing in as owner navigates to dashboard', async ({ page }) => {
-    await gotoReady(page, '/login')
-    await page.getByRole('button', { name: /Owner/ }).first().click()
-    await page.getByRole('button', { name: 'Sign In' }).click()
-    await page.waitForURL('**/dashboard', { timeout: 5000 })
-    expect(page.url()).toContain('/dashboard')
-  })
-
-  test('signing in as technician navigates to technician portal', async ({ page }) => {
-    await gotoReady(page, '/login')
-    await page.getByRole('button', { name: /Technician/ }).first().click()
-    await page.getByRole('button', { name: 'Sign In' }).click()
-    await page.waitForURL('**/technician-portal', { timeout: 5000 })
-    expect(page.url()).toContain('/technician-portal')
-  })
+  /* The three specs that clicked a role card to fill credentials and land on a
+   * dashboard went with that picker. Signing in needs a real server now, so
+   * that journey belongs to the live run (playwright.live.config.ts,
+   * e2e/live/) rather than to this fixture build. */
 
   test('submitting empty form shows error toast', async ({ page }) => {
     await gotoReady(page, '/login')

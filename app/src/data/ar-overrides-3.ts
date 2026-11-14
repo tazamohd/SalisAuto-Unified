@@ -129,6 +129,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The permit’s monthly limits are not recorded, so no quantity is compared against a limit.": "الحدود الشهرية للتصريح غير مسجّلة، لذا لا تُقارن أي كمية بحد.",
   "The person accountable for it.": "الشخص المسؤول عنه.",
   "The records below are real.": "السجلات أدناه حقيقية.",
+  "This build has no API configured, so there is no account to sign in to.": "لا توجد واجهة برمجية مُهيّأة في هذه النسخة، لذا لا يوجد حساب لتسجيل الدخول إليه.",
   "This month by waste type": "هذا الشهر حسب نوع النفايات",
   "Torque Tool": "أداة عزم",
   "Torque wrench 40–200 Nm": "مفتاح عزم 40–200 نيوتن متر",

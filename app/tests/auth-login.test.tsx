@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Login } from '@/screens/auth/Login'
 import { STORAGE_KEYS } from '@/lib/storage'
-import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from './helpers/render'
 
 /** The prototype validated with toasts that vanished before a screen reader
@@ -69,49 +68,12 @@ describe('Login', () => {
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/region-selection')
   })
 
-  it('opens the demo panel on a desktop and folds it on a phone', () => {
-    const { unmount } = mount()
-    const desktopToggle = screen.getByRole('button', { name: 'Explore with a demo role' })
-    expect(desktopToggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText('Quick access — pick a role')).toBeVisible()
-    unmount()
-
-    setViewportWidth(390)
-    mount()
-    const phoneToggle = screen.getByRole('button', { name: 'Explore with a demo role' })
-    expect(phoneToggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText('Quick access — pick a role')).not.toBeVisible()
-  })
-
-  it('fills the credentials from a role card and signs in through the real form', async () => {
-    const user = userEvent.setup()
-    mount()
-    const owner = screen.getAllByRole('button', { name: /Owner/ })[0]!
-    await user.click(owner)
-
-    expect(owner).toHaveAttribute('aria-pressed', 'true')
-    expect(email().value).toContain('@')
-    expect(password().value).toBe('Demo@1234')
-
-    await user.click(screen.getByRole('button', { name: 'Sign In' }))
-    expect(await screen.findByText('Dashboard landed', {}, { timeout: 3000 })).toBeInTheDocument()
-  })
-
-  it('names the reason when the demo password is wrong', async () => {
-    const user = userEvent.setup()
-    mount()
-    await user.click(screen.getAllByRole('button', { name: /Owner/ })[0]!)
-    await user.clear(password())
-    await user.type(password(), 'wrong-password')
-    await user.click(screen.getByRole('button', { name: 'Sign In' }))
-
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Pick a demo role to fill valid credentials.'
-      )
-    )
-    expect(screen.queryByText('Dashboard landed')).not.toBeInTheDocument()
-  })
+  /* The demo panel, the role cards that filled the shared password, and the
+   * "pick a demo role" refusal were removed when the client-side demo
+   * credential path went: an account comes from `POST /auth/register` now, and
+   * sign-in posts to `POST /auth/login`. What replaced those specs lives in
+   * tests/test-account.test.tsx ("sign-in, with the demo credentials gone")
+   * and tests/login-live.test.tsx. */
 
   it('prefills the email a session-expired screen passed along', () => {
     mount('/', { email: 'advisor@salis.example' })
