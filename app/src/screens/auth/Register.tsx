@@ -113,11 +113,11 @@ export function validateRegister(values: {
  *  screen is the fleet, not a workshop's bays. A car owner is not a kind: they
  *  register *at* a garage, from the directory, and the form says so.
  *
- *  It creates the account for real, in both modes. Live, it posts
- *  `/auth/register`. In mock mode there is no server to own any of that, so
- *  the identity is kept in `localStorage` (see `data/demo-accounts.ts`) and
- *  signs in with the shared demo password, which the screen says rather than
- *  implies.
+ *  It creates the account for real: it posts `/auth/register`, and the server
+ *  owns the organization, the branch and the first user. There is no local
+ *  fallback. A build with no API cannot register, and the form says so instead
+ *  of writing an identity into `localStorage` that no server has ever heard
+ *  of.
  *
  *  Either way the form signs the new account in and lands it on its own
  *  destination, because a sign-up that ends by asking you to sign in is two
@@ -127,7 +127,7 @@ export function Register() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
-  const { register, live } = useSession()
+  const { register } = useSession()
   const [busy, setBusy] = useState(false)
 
   const [kind, setKind] = useState<OrganizationKind>('garage')
@@ -172,9 +172,7 @@ export function Register() {
 
     toast.show({
       title: t('Account created'),
-      description: live
-        ? t(KIND_COPY[result.organizationKind].signedIn)
-        : t('Signed in. Your demo account uses the shared demo password.'),
+      description: t(KIND_COPY[result.organizationKind].signedIn),
     })
     navigate(destinationFor(result.role, result.organizationKind), { replace: true })
   }

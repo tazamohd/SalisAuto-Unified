@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
-import { activeDemoAccount } from '@/data/demo-accounts'
 import {
   APPROVALS_ROUTE,
   APPROVALS_SCREEN,
@@ -198,24 +197,20 @@ function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
 /** The branch the session works in.
  *
  *  The session carries a `branchId` but no branch name, and there is no
- *  branch switch on the API yet, so this cannot pretend to switch. It names
- *  the organisation where the demo account recorded one, and opens the
- *  Branches screen for a role that may see it; for any other role it is a
- *  label, not a control that goes nowhere. */
+ *  branch switch on the API yet, so this cannot pretend to switch. It opens
+ *  the Branches screen for a role that may see it; for any other role it is a
+ *  label, not a control that goes nowhere.
+ *
+ *  It used to show an organisation name when the local demo-account directory
+ *  held one. That directory is gone — accounts come from the server now — and
+ *  the session has no organisation name to put here, so it shows none rather
+ *  than one it invented. */
 function BranchSwitcher({ onNavigate }: { onNavigate?: () => void }) {
-  const { canScreen, live } = useSession()
-  const organisation = live ? undefined : activeDemoAccount()?.organizationName?.trim() || undefined
+  const { canScreen } = useSession()
   const body = (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
-        {organisation ? (
-          <>
-            <span className="truncate text-sm font-semibold">{organisation}</span>
-            <Bilingual inline en="Branches" ar="الفروع" className="truncate text-xs" subClassName={SUB_ON_NAVY} />
-          </>
-        ) : (
-          <Bilingual en="Branches" ar="الفروع" subClassName={SUB_ON_NAVY} />
-        )}
+        <Bilingual en="Branches" ar="الفروع" subClassName={SUB_ON_NAVY} />
       </span>
       <Icon name="ChevronDown" size={16} />
     </>

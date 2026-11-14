@@ -14,7 +14,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | external dependency | 31 |
 | rendered | 466 |
 | placeholder | 0 |
-| designed mobile owed | 1 |
+| designed mobile owed | 2 |
 | untested | 0 |
 | mock only | 5 |
 | no backend | 2 |
@@ -48,7 +48,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
-| auth | 30 | 30 | 0 | 0 | 30 |
+| auth | 30 | 30 | 0 | 1 | 30 |
 | app | 340 | 340 | 0 | 1 | 340 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |

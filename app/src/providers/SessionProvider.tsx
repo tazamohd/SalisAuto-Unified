@@ -26,13 +26,11 @@ import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
-import {
-  activeDemoAccount,
-  registerDemoAccount,
-  setActiveDemoAccount,
-  REGISTERED_ROLE,
-  type DemoAccount,
-} from '@/data/demo-accounts'
+/** The role a self-registered account holds: the owner of the organization it
+ *  just created, exactly as the server's `POST /auth/register` decides it. Used
+ *  only as the fallback when the server returns a role this client does not
+ *  know — choosing a role at sign-up would be self-service privilege. */
+const REGISTERED_ROLE: RoleId = 'owner'
 
 /** Who is signed in, and what they may do.
  *
@@ -228,7 +226,7 @@ interface SessionValue {
   /** Demo mode's sign-in. `account` is passed when the identity came from the
    *  registration form rather than a role card, so the shell shows the person's
    *  own name instead of the role's demo persona. */
-  signIn: (role: RoleId, account?: DemoAccount) => void
+  signIn: (role: RoleId) => void
   /** The account's own role, as opposed to the one it is acting as. */
   baseRole: RoleId
   /** May this account act as another role? True only for the `test` account.
@@ -369,11 +367,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const acting = readStored(STORAGE_KEYS.role)
     return isRoleId(acting) ? acting : DEFAULT_ROLE
   })
-
-  /* A registered identity, when this demo session signed up rather than
-   * picking a card. It supplies the name; the role still comes from the
-   * matrix. */
-  const [demoAccount, setDemoAccount] = useState<DemoAccount | null>(() => activeDemoAccount())
 
   const [status, setStatus] = useState<SessionStatus>(LIVE ? 'loading' : 'anonymous')
   const [user, setUser] = useState<SessionUser | null>(null)
@@ -569,7 +562,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [status, user?.role])
 
-  const signIn = useCallback((next: RoleId, account?: DemoAccount) => {
+  const signIn = useCallback((next: RoleId) => {
     /* Demo mode only. In live mode the role comes from a signed token and this
      * is deliberately inert — a role picker that silently overrode a real
      * session would be a privilege-escalation button. */
@@ -580,8 +573,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
      * re-earned by signing in as `test` rather than left over from a previous
      * session. */
     writeStored(BASE_ROLE_KEY, next)
-    setActiveDemoAccount(account ?? null)
-    setDemoAccount(account ?? null)
     setDemoRole(next)
     setDemoBaseRole(next)
     setDemoSignedIn(true)
@@ -590,7 +581,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signInWithPassword = useCallback(
     async (email: string, password: string): Promise<SignInResult> => {
       if (!LIVE) {
-        return { ok: false, message: 'This build has no API configured. Pick a demo role instead.' }
+        return {
+          ok: false,
+          message: 'This build has no API configured, so there is no account to sign in to.',
+        }
       }
       const result = await authFetch('/login', {
         method: 'POST',
@@ -643,8 +637,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     clearStored(STORAGE_KEYS.role)
     clearStored(BASE_ROLE_KEY)
-    setActiveDemoAccount(null)
-    setDemoAccount(null)
     setDemoRole(DEFAULT_ROLE)
     setDemoBaseRole(DEFAULT_ROLE)
     setDemoSignedIn(false)
@@ -786,27 +778,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (input: RegisterInput): Promise<RegisterResult> => {
+      /* Registration is the server's: it creates the organization, its main
+       * branch and the owner, inside one transaction. There is no local
+       * substitute. The directory of `localStorage` identities that used to
+       * stand in here is gone — it stored no password, granted a role the
+       * client chose, and let a build with no API pretend it had accounts. */
       if (!LIVE) {
-        const outcome = registerDemoAccount({
-          name: input.name,
-          email: input.email,
-          organizationName: input.organizationName,
-          organizationKind: input.organizationKind,
-        })
-        if (!outcome.ok) return { ok: false, message: outcome.message, field: outcome.field }
-        /* Signed in immediately, as the live path does: an account created by a
-         * flow that then asks you to sign in separately is two flows. */
-        writeStored(STORAGE_KEYS.role, outcome.account.role)
-        writeStored(BASE_ROLE_KEY, outcome.account.role)
-        setActiveDemoAccount(outcome.account)
-        setDemoAccount(outcome.account)
-        setDemoRole(outcome.account.role)
-        setDemoBaseRole(outcome.account.role)
-        setDemoSignedIn(true)
         return {
-          ok: true,
-          role: outcome.account.role,
-          organizationKind: outcome.account.organizationKind ?? 'garage',
+          ok: false,
+          message: 'This build has no API configured, so no account can be created.',
         }
       }
 
@@ -918,9 +898,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       roleMeta: meta,
       userName: LIVE
         ? (user?.name ?? meta.label)
-        : /* A registered identity keeps its own name while acting under any
-           * role; a role card shows the role's demo persona. */
-          (demoAccount?.name ?? (rtl ? meta.demo.ar : meta.demo.name)),
+        : /* The fixture build has no account behind the picked role, so the
+           * role's own persona is the only name there is. */
+          (rtl ? meta.demo.ar : meta.demo.name),
       roleLabel: rtl ? meta.ar : meta.label,
       signedIn,
       status: LIVE ? status : demoSignedIn ? 'authenticated' : 'anonymous',
@@ -959,7 +939,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     grants,
     flags,
     baseRole,
-    demoAccount,
     switchRole,
     updateProfile,
     changePassword,

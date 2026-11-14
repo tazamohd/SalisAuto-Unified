@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useLocation } from 'react-router'
 import { ORGANIZATION_KINDS, ORGANIZATION_KIND_META, organizationKind } from '@contract'
 import {
   ORGANIZATION_KINDS as APP_ORGANIZATION_KINDS,
@@ -23,7 +22,6 @@ import {
   roleMeta,
 } from '@/data/rbac'
 import { NAV } from '@/data/generated/nav'
-import { clearDemoAccounts, listDemoAccounts } from '@/data/demo-accounts'
 import { useSession } from '@/providers/SessionProvider'
 import { TestRoleBar } from '@/components/shell/TestRoleBar'
 import { REGISTRATION_KIND_COPY, Register } from '@/screens/auth/Register'
@@ -45,6 +43,18 @@ import { renderWithProviders } from './helpers/render'
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'd', 'a', 'x']
 
+/** Renders whether anyone is signed in, so a refusal is observable rather than
+ *  inferred. The acting role is no use for this: `DEFAULT_ROLE` is `owner`, so
+ *  an anonymous fixture session already reads `base:owner`. */
+function SignedInProbe() {
+  const { signedIn, status } = useSession()
+  return (
+    <p>
+      signedIn:{String(signedIn)} status:{status}
+    </p>
+  )
+}
+
 /** Renders the acting role, so a switch is observable rather than inferred. */
 function RoleProbe() {
   const { role, baseRole, canSwitchRole } = useSession()
@@ -57,7 +67,6 @@ function RoleProbe() {
 
 beforeEach(() => {
   window.localStorage.clear()
-  clearDemoAccounts()
 })
 
 describe('the test role in the matrix', () => {
@@ -215,43 +224,26 @@ describe('registration, from scratch', () => {
     await user.click(screen.getByRole('button', { name: 'Register' }))
   }
 
-  it('creates an account and signs it in as the owner of its own workshop', async () => {
+  /* These specs run with no `VITE_API_URL`, which is the suite's configuration
+   * and no longer any deployment's. An account is the server's to create, so
+   * what is asserted here is the client's half: the validation that runs
+   * before the request, and the refusal when there is no server to ask.
+   * The created-account path belongs to `server/tests` and the live e2e run. */
+
+  it('refuses to create an account when no API is configured', async () => {
     const user = userEvent.setup()
     renderWithProviders(
       <>
         <Register />
-        <RoleProbe />
+        <SignedInProbe />
       </>,
       { route: '/register' }
     )
     await fillAndSubmit(user, 'sara@example.sa')
 
-    await waitFor(() => expect(listDemoAccounts()).toHaveLength(1))
-    expect(listDemoAccounts()[0]).toMatchObject({ email: 'sara@example.sa', role: 'owner' })
-    await waitFor(() =>
-      expect(screen.getByText(/acting:owner base:owner switchable:false/)).toBeInTheDocument()
-    )
-  })
-
-  it('refuses an address that already has an account, on the field that owns it', async () => {
-    const user = userEvent.setup()
-    const { unmount } = renderWithProviders(<Register />, { route: '/register' })
-    await fillAndSubmit(user, 'twice@example.sa')
-    await waitFor(() => expect(listDemoAccounts()).toHaveLength(1))
-    unmount()
-
-    renderWithProviders(<Register />, { route: '/register' })
-    await fillAndSubmit(user, 'twice@example.sa')
-    expect(await screen.findByText(/already has an account/)).toBeInTheDocument()
-    expect(listDemoAccounts()).toHaveLength(1)
-  })
-
-  it('will not shadow a seeded demo identity', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<Register />, { route: '/register' })
-    await fillAndSubmit(user, 'owner@salisauto.sa')
-    expect(await screen.findByText(/already has an account/)).toBeInTheDocument()
-    expect(listDemoAccounts()).toHaveLength(0)
+    expect(await screen.findByText(/no API configured/)).toBeInTheDocument()
+    /* Nobody is signed in: the refusal is a refusal, not a half-session. */
+    expect(screen.getByText(/signedIn:/).textContent).toBe('signedIn:false status:anonymous')
   })
 
   it('holds the password to the length the server would demand', async () => {
@@ -265,40 +257,41 @@ describe('registration, from scratch', () => {
     await user.click(screen.getByRole('checkbox'))
     await user.click(screen.getByRole('button', { name: 'Register' }))
 
+    /* Rejected on the field, before any request is attempted — which is why
+     * this one still passes with no server. */
     expect(await screen.findByText(/at least 12 characters/)).toBeInTheDocument()
-    expect(listDemoAccounts()).toHaveLength(0)
-  })
-
-  it('lets the registered account sign in again afterwards', async () => {
-    const user = userEvent.setup()
-    const { unmount } = renderWithProviders(<Register />, { route: '/register' })
-    await fillAndSubmit(user, 'returning@example.sa')
-    await waitFor(() => expect(listDemoAccounts()).toHaveLength(1))
-    unmount()
-    window.localStorage.removeItem(STORAGE_KEYS.role)
-
-    renderWithProviders(
-      <>
-        <Login />
-        <RoleProbe />
-      </>,
-      { route: '/login' }
-    )
-    await user.type(screen.getByLabelText('Email'), 'returning@example.sa')
-    await user.type(screen.getByLabelText('Password'), 'Salis-Demo-2026')
-    await user.click(screen.getByRole('button', { name: 'Sign In' }))
-
-    await waitFor(() =>
-      expect(screen.getByText(/acting:owner base:owner switchable:false/)).toBeInTheDocument()
-    )
   })
 })
 
-/** Where the router is, so a landing can be asserted rather than inferred. */
-function LocationProbe() {
-  const location = useLocation()
-  return <p data-testid="location">{location.pathname}</p>
-}
+describe('sign-in, with the demo credentials gone', () => {
+  it('offers no role cards and no shared password', () => {
+    renderWithProviders(<Login />, { route: '/login' })
+    expect(screen.queryByText(/Quick access/)).toBeNull()
+    expect(screen.queryByText(/shared password/)).toBeNull()
+    /* The one built-in demo address must not be reachable from this screen. */
+    expect(screen.queryByText(/owner@salisauto\.sa/)).toBeNull()
+  })
+
+  it('refuses to sign in when no API is configured', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <>
+        <Login />
+        <SignedInProbe />
+      </>,
+      { route: '/login' }
+    )
+    await user.type(screen.getByLabelText('Email'), 'owner@salisauto.sa')
+    await user.type(screen.getByLabelText('Password'), 'Salis-Demo-2026')
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+
+    expect(await screen.findByText(/no API configured/)).toBeInTheDocument()
+    /* The built-in fixture address and its old shared password get you
+     * nowhere: that credential path is gone, not merely hidden. */
+    expect(screen.getByText(/signedIn:/).textContent).toBe('signedIn:false status:anonymous')
+  })
+})
+
 
 describe('registration, by kind of business', () => {
   async function fillIdentity(user: ReturnType<typeof userEvent.setup>, email: string) {
@@ -345,43 +338,25 @@ describe('registration, by kind of business', () => {
     )
   })
 
-  it('registers a fleet operator as the owner of its own fleet account and lands on the fleet', async () => {
+  /* What the kind changes about the *form* is the client's, and is asserted
+   * here. What it changes about the stored organization is the server's
+   * (`POST /auth/register` echoes the kind it stored), so the round trip is
+   * covered against a real database rather than re-stated against a fixture. */
+  it('asks a fleet operator for its own name, and drops the garage field', async () => {
     const user = userEvent.setup()
-    renderWithProviders(
-      <>
-        <Register />
-        <RoleProbe />
-        <LocationProbe />
-      </>,
-      { route: '/register' }
-    )
+    renderWithProviders(<Register />, { route: '/register' })
     await user.click(screen.getByRole('radio', { name: 'Fleet operator' }))
     expect(screen.getByRole('radio', { name: 'Fleet operator' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.queryByLabelText('Garage name')).toBeNull()
-    await user.type(screen.getByLabelText('Fleet company name'), 'Riyadh Logistics')
-    await fillIdentity(user, 'noura@example.sa')
-    await user.click(screen.getByRole('button', { name: 'Register' }))
-
-    await waitFor(() => expect(listDemoAccounts()).toHaveLength(1))
-    expect(listDemoAccounts()[0]).toMatchObject({
-      email: 'noura@example.sa',
-      role: 'owner',
-      organizationKind: 'fleet',
-      organizationName: 'Riyadh Logistics',
-    })
-    await waitFor(() =>
-      expect(screen.getByText(/acting:owner base:owner switchable:false/)).toBeInTheDocument()
-    )
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/fleet-management'))
+    expect(screen.getByLabelText('Fleet company name')).toBeInTheDocument()
   })
 
-  it('records a garage, the default, when the chooser is left alone', async () => {
+  it('keeps garage as the kind when the chooser is left alone', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Register />, { route: '/register' })
     await fillIdentity(user, 'garage@example.sa')
-    await user.click(screen.getByRole('button', { name: 'Register' }))
-    await waitFor(() => expect(listDemoAccounts()).toHaveLength(1))
-    expect(listDemoAccounts()[0]).toMatchObject({ role: 'owner', organizationKind: 'garage' })
+    expect(screen.getByRole('radio', { name: 'Garage' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByLabelText('Garage name')).toBeInTheDocument()
   })
 
   it('sends an owner to the screen its kind of business exists for', () => {
