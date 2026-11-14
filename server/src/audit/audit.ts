@@ -59,6 +59,11 @@ export type AuditAction =
    *  is the first thing an auditor asks about. */
   | 'lock'
   | 'unlock'
+  /** A fiscal year closed (finance F2-08). Its own action rather than a
+   *  `create` on the register row, because the close is the one posting the
+   *  month lock lets into a locked month: the row names the exemption it used,
+   *  and that is a thing to be able to search the log for. */
+  | 'close'
 
 export interface AuditInput {
   actor: Principal
