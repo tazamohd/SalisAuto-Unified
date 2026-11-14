@@ -33,7 +33,7 @@
  *  rounds.
  */
 import { z } from 'zod'
-import { halalas, isoDate, nonEmpty } from '../primitives'
+import { calendarDay, halalas, nonEmpty } from '../primitives'
 import type { ImportSpec } from './data-import'
 import type { LocalizedMessage } from './document-verification'
 
@@ -45,24 +45,6 @@ import type { LocalizedMessage } from './document-verification'
 export const BANK_STATEMENT_DIRECTIONS = ['credit', 'debit'] as const
 export const bankStatementDirection = z.enum(BANK_STATEMENT_DIRECTIONS)
 export type BankStatementDirection = (typeof BANK_STATEMENT_DIRECTIONS)[number]
-
-/** A date that is the day it claims to be.
- *
- *  `isoDate` checks the shape `YYYY-MM-DD` and nothing else, so `2026-02-30`
- *  and `2026-13-01` pass it. Either one reaches the importer's duplicate read,
- *  which compares it against a PostgreSQL `date` column and raises a
- *  date-range error — a 500 with no line number, on an ordinary malformed
- *  spreadsheet, where the person needs to be told which row to fix. Refining
- *  it here means the refusal arrives as that row's own `ImportRowError`,
- *  before anything touches the database.
- *
- *  Round-tripping through `Date.parse` is what catches an overflowing day:
- *  `Date.parse('2026-02-30T00:00:00Z')` succeeds and lands on 2 March, so the
- *  day only counts as real when writing it back gives the same string. */
-const calendarDay = isoDate.refine((value) => {
-  const parsed = Date.parse(`${value}T00:00:00Z`)
-  return !Number.isNaN(parsed) && new Date(parsed).toISOString().slice(0, 10) === value
-}, 'expected a real calendar day')
 
 /** One line of an imported statement, as the CSV carries it.
  *
