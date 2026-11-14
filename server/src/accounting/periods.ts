@@ -31,12 +31,58 @@
  *
  *  There is no exemption to the month lock. No route may grant itself one —
  *  the gateway is the only caller of this function.
+ *
+ *  The check and the posting it guards are one decision, so both sides of the
+ *  race hold a gate on the month: see `holdPeriodGate` below.
  */
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import { periodOf, type FiscalPeriodStatus } from '@salis/contract'
 import { fiscalPeriods } from '../db/schema'
 import type { Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
+
+/** Holds the month's gate for the rest of the caller's transaction.
+ *
+ *  Without this, reading the lock and acting on it are two steps with a gap
+ *  between them, and under PostgreSQL's default READ COMMITTED a posting that
+ *  read January as open commits happily after January was closed: the close
+ *  and the posting never see each other's uncommitted rows, so neither
+ *  conflicts, and the month ends up shut with an entry that arrived after it
+ *  shut. A trial balance printed from the closed month then stops matching the
+ *  one filed with it, which is the whole thing the lock exists to prevent.
+ *
+ *  Why an advisory lock rather than `SELECT ... FOR UPDATE` or a serializable
+ *  transaction: the overwhelmingly common case is a month with no
+ *  `fiscal_periods` row at all (there is no seeded calendar), and there is no
+ *  row to lock. The gate therefore hangs on the month's *name*, which exists
+ *  whether the row does or not.
+ *
+ *  Why shared for posters and exclusive for the closer: postings into one
+ *  month are concurrent with each other and must stay that way — a workshop
+ *  issues invoices all day, and serializing them behind one lock would be a
+ *  queue at the till. They are only mutually exclusive with the close. So a
+ *  poster takes the shared side, any number at a time, and the close takes the
+ *  exclusive side, which waits for the postings already in flight and makes
+ *  every later one wait for it. Both are `_xact_` locks, released when the
+ *  transaction ends, so nothing has to remember to let go.
+ *
+ *  The key is the organization and the month: `app_org()` is the id
+ *  `withTenant` set for this transaction, so two organizations closing the
+ *  same month never queue behind each other. */
+async function holdPeriodGate(tx: Tx, period: string, mode: 'post' | 'close'): Promise<void> {
+  await tx.execute(
+    mode === 'close'
+      ? sql`select pg_advisory_xact_lock(hashtext(app_org() || ':period:' || ${period}))`
+      : sql`select pg_advisory_xact_lock_shared(hashtext(app_org() || ':period:' || ${period}))`,
+  )
+}
+
+/** Taken by the one writer of `fiscal_periods` before it reads the month it is
+ *  about to close or reopen. Exported because that writer is a route
+ *  (`routes/ledger.ts`) and the gate belongs with the rule, not with it. */
+export async function lockPeriodForChange(tx: Tx, period: string): Promise<void> {
+  await holdPeriodGate(tx, period, 'close')
+}
 
 /** The stored state of one month, with absence read as `open`. */
 export async function readPeriodStatus(
@@ -62,6 +108,9 @@ export async function assertPeriodOpen(
   input: { entryDate: string },
 ): Promise<void> {
   const period = periodOf(input.entryDate)
+  /* Before the read, not after: the gate is what makes the answer still true
+   * when this transaction commits. */
+  await holdPeriodGate(tx, period, 'post')
   if ((await readPeriodStatus(tx, period)) !== 'locked') return
   throw ruleViolated(
     `${period} is closed, so nothing more can be posted into it. Reopen the period to post, or date this entry in an open month.`,

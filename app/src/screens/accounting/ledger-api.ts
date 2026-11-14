@@ -184,11 +184,23 @@ export function totalsOf(lines: readonly DraftLine[]): DraftTotals {
 
 /** What to put in front of the user when an action fails. The server's wording
  *  wins wherever it has any; only the failures it has no sentence for (a dead
- *  session, an unreachable server) get a client one. */
-export function ledgerFailureMessage(error: unknown, fallback: string): string {
+ *  session, an unreachable server) get a client one.
+ *
+ *  `t` is taken rather than assumed, because the two sentences this function
+ *  owns are the only user-facing strings in the accounting screens that are
+ *  not written inside a component, and an Arabic session must not be shown
+ *  English for them. The caller already has `t` from `usePreferences` — it is
+ *  translating `fallback` with it — so passing it costs nothing and is the
+ *  only way a plain function reaches the catalog. */
+export function ledgerFailureMessage(
+  error: unknown,
+  fallback: string,
+  t: (source: string) => string,
+): string {
   if (error instanceof RepositoryError) {
-    if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
-    if (error.code === 'network') return 'The server could not be reached. Nothing was posted.'
+    if (error.code === 'unauthenticated') return t('Your session has ended. Sign in and try again.')
+    if (error.code === 'network') return t('The server could not be reached. Nothing was posted.')
+    /* The server's own message, which is already localized by the API. */
     return error.message || fallback
   }
   return error instanceof Error ? error.message : fallback

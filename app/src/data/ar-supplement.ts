@@ -4461,6 +4461,13 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Posting…": "جارٍ الترحيل…",
   "Journal entry posted": "تم ترحيل قيد اليومية",
   "The entry could not be posted.": "تعذّر ترحيل القيد.",
+  // The two failures `ledgerFailureMessage` owns rather than quotes from the
+  // server: a dead session and an unreachable one. They live in a plain
+  // function rather than a component, which is why it takes `t` — an Arabic
+  // session must not be told in English that its session ended.
+  "Your session has ended. Sign in and try again.": "انتهت جلستك. سجّل الدخول وحاول مرة أخرى.",
+  "The server could not be reached. Nothing was posted.":
+    "تعذّر الوصول إلى الخادم. لم يُرحَّل أي شيء.",
   "Posting to the ledger needs the live API. Nothing can be posted from this build.":
     "يتطلّب الترحيل إلى الدفتر واجهة برمجة حيّة. لا يمكن ترحيل أي شيء من هذه النسخة.",
 

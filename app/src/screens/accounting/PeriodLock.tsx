@@ -58,7 +58,7 @@ export function PeriodLock() {
     try {
       setRows((await ledger.periods(MONTHS)).rows)
     } catch (cause) {
-      setFailure(ledgerFailureMessage(cause, t('The accounting periods could not be read.')))
+      setFailure(ledgerFailureMessage(cause, t('The accounting periods could not be read.'), t))
     }
   }
 
@@ -77,7 +77,7 @@ export function PeriodLock() {
       setReason('')
       await load()
     } catch (cause) {
-      setFailure(ledgerFailureMessage(cause, t('The period could not be changed.')))
+      setFailure(ledgerFailureMessage(cause, t('The period could not be changed.'), t))
     } finally {
       setBusy(null)
     }

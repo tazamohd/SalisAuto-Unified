@@ -137,7 +137,7 @@ export function JournalEntryFormModal({
       reset()
       onClose()
     } catch (cause) {
-      setFailure(ledgerFailureMessage(cause, t('The entry could not be posted.')))
+      setFailure(ledgerFailureMessage(cause, t('The entry could not be posted.'), t))
     } finally {
       setPending(false)
     }

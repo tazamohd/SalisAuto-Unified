@@ -17,9 +17,11 @@ import {
   ACCOUNT_CODE_RE,
   checkBalanced,
   halalasOf,
+  ledgerFailureMessage,
   totalsOf,
   type DraftLine,
 } from '@/screens/accounting/ledger-api'
+import { RepositoryError } from '@/data/repository'
 import { checkJournalBalanced } from '../../packages/contract/src/rules/money'
 import { accountCode } from '../../packages/contract/src/entities/account'
 
@@ -192,5 +194,55 @@ describe('the account code the form accepts is the code the contract accepts', (
     const refusal = accountCode.safeParse('1100 01')
     expect(refusal.success).toBe(false)
     if (!refusal.success) expect(refusal.error.issues[0].message).toBe(ACCOUNT_CODE_MESSAGE)
+  })
+})
+
+
+/** The failure sentences the client owns.
+ *
+ *  Two of the four answers `ledgerFailureMessage` can give are written in this
+ *  repository rather than quoted from the server — a dead session and an
+ *  unreachable one — and they are rendered raw into the period panel and the
+ *  posting form. An Arabic session must not be shown English for them, which
+ *  is the whole reason the function takes `t`, so what is pinned here is that
+ *  both of them go through it. `check-i18n` then guarantees the catalog has
+ *  Arabic for whatever they say.
+ */
+describe('ledgerFailureMessage', () => {
+  /** A translator that reports what it was asked for, so the test can tell a
+   *  translated sentence from a literal that merely looks right. */
+  const seen: string[] = []
+  const t = (source: string) => {
+    seen.push(source)
+    return `[ar] ${source}`
+  }
+
+  it('translates the two sentences it owns', () => {
+    seen.length = 0
+    const dead = ledgerFailureMessage(
+      new RepositoryError('unauthenticated', 'HTTP 401'),
+      'fallback',
+      t,
+    )
+    const offline = ledgerFailureMessage(new RepositoryError('network', 'fetch failed'), 'fallback', t)
+    expect(dead).toBe('[ar] Your session has ended. Sign in and try again.')
+    expect(offline).toBe('[ar] The server could not be reached. Nothing was posted.')
+    expect(seen).toHaveLength(2)
+  })
+
+  it('leaves the server\'s own wording alone, and falls back when there is none', () => {
+    seen.length = 0
+    /* The API localizes its own refusals, so re-translating one would look it
+     * up in the catalog and miss. */
+    expect(
+      ledgerFailureMessage(
+        new RepositoryError('rule_violated', '2019-07 is closed, so nothing more can be posted into it.'),
+        'fallback',
+        t,
+      ),
+    ).toBe('2019-07 is closed, so nothing more can be posted into it.')
+    expect(ledgerFailureMessage(new RepositoryError('conflict', ''), 'fallback', t)).toBe('fallback')
+    expect(ledgerFailureMessage({ not: 'an error' }, 'fallback', t)).toBe('fallback')
+    expect(seen).toHaveLength(0)
   })
 })

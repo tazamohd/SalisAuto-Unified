@@ -457,7 +457,15 @@ export function JournalEntries() {
             ) : null
           }
         />
-        <JournalEntryFormModal open={creatingEntry} onClose={() => setCreatingEntry(false)} />
+        {/* `onPosted` refetches: a posted entry is in the table and in the
+            debit/credit totals beside it, and both are read from the server,
+            so without this the screen keeps showing the ledger as it was
+            before the entry the user just posted. */}
+        <JournalEntryFormModal
+          open={creatingEntry}
+          onClose={() => setCreatingEntry(false)}
+          onPosted={() => void refetch()}
+        />
         <Input
           type="search"
           value={query}
@@ -513,7 +521,11 @@ export function JournalEntries() {
           ) : null
         }
       />
-      <JournalEntryFormModal open={creatingEntry} onClose={() => setCreatingEntry(false)} />
+      <JournalEntryFormModal
+        open={creatingEntry}
+        onClose={() => setCreatingEntry(false)}
+        onPosted={() => void refetch()}
+      />
 
       <PeriodLock />
       {balanceNotice}

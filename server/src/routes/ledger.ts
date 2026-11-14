@@ -74,7 +74,7 @@ import {
   periodOf,
 } from '@salis/contract'
 import { postJournalEntry } from '../accounting/posting'
-import { listPeriods, readPeriodStatus } from '../accounting/periods'
+import { listPeriods, lockPeriodForChange, readPeriodStatus } from '../accounting/periods'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { accountJournals, chartOfAccounts, fiscalPeriods, journalEntries, journalLines } from '../db/schema'
@@ -316,6 +316,32 @@ export function registerLedgerRoutes(app: FastifyInstance, deps: LedgerDeps): vo
           `${original.code} is itself a reversal. Post a fresh entry rather than reversing a reversal.`,
         )
       }
+      /* Already mirrored once, by this route or by another. The database's own
+       * guard is `journal_entries_source_uniq` on (`source`, `source_id`), and
+       * it only catches a second *generic* reversal, because it is keyed on
+       * the pair `('reversal', original.id)`. The other reversals in this
+       * system use their own source — a cancelled payment's mirror is
+       * `('account_payment_cancel', payment.id)` (`account-payments.ts`), a
+       * credit note's is its own — so the pair this route would claim is
+       * still free after one of those, and nothing but this read stands
+       * between a cancelled payment and a second credit for the same money.
+       * `reversed_entry_id` is the one column every mirror sets whatever its
+       * source, which is why the question is asked of it. */
+      const [mirrored] = await tx
+        .select({ code: journalEntries.code })
+        .from(journalEntries)
+        .where(
+          and(
+            eq(journalEntries.reversedEntryId, original.id),
+            isNull(journalEntries.deletedAt),
+          ),
+        )
+        .limit(1)
+      if (mirrored) {
+        throw conflict(
+          `${original.code} has already been reversed by ${mirrored.code}. Post a fresh entry rather than reversing it twice.`,
+        )
+      }
       const lines = await loadLines(tx, original.id)
       if (lines.length === 0) {
         /* An entry with no lines predates `journal_lines` (the header-only
@@ -345,6 +371,13 @@ export function registerLedgerRoutes(app: FastifyInstance, deps: LedgerDeps): vo
          * (`credit-effects.ts`, `account-payments.ts`), and what the registry
          * presents; `source`/`source_id` carry the uniqueness. */
         reversedEntryId: original.id,
+        /* The counterparty travels with the mirror, header and lines alike.
+         * Dropping it would leave the reversal outside every partner-shaped
+         * read — `accounting/on-account.ts` finds a customer's open items by
+         * `journal_lines.partner_id`, so a receivable reversed without it
+         * stays open on the customer's account forever while the account
+         * balance says it was cleared. */
+        partnerId: original.partnerId ?? null,
         /* Each side swapped. Nothing is netted and nothing is re-derived from
          * the header totals: the mirror of a line is that line's own two
          * amounts exchanged, so an entry and its reversal sum to zero per
@@ -354,6 +387,7 @@ export function registerLedgerRoutes(app: FastifyInstance, deps: LedgerDeps): vo
           debitHalalas: count(line.creditHalalas),
           creditHalalas: count(line.debitHalalas),
           narration: line.narration ?? null,
+          partnerId: line.partnerId ?? null,
         })),
       })
 
@@ -441,6 +475,13 @@ async function setPeriod(
     | { period: string; status: 'locked'; note: string | null }
     | { period: string; status: 'open'; reason: string },
 ) {
+  /* The gate every posting into this month also holds, taken exclusively:
+   * it waits for the postings already in flight and makes every later one
+   * wait for this change, so a month cannot shut with an entry arriving
+   * through the gap. It also serializes two people closing the same month,
+   * which is what makes the "already closed" refusal below truthful rather
+   * than a race that lets the second close through. */
+  await lockPeriodForChange(tx, input.period)
   const current = await readPeriodStatus(tx, input.period)
   if (current === input.status) {
     throw conflict(
