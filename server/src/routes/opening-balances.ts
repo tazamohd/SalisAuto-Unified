@@ -61,6 +61,8 @@ import type { RouteDeps } from './collections'
  *  key on the same string, and a typo in one of them would be a second opening
  *  entry nobody notices. */
 export const OPENING_BALANCE_SOURCE = 'opening_balance'
+/** The journal the opening entry is posted in, by code. */
+export const OPENING_BALANCE_JOURNAL = 'MISC'
 
 const DEBIT_NORMAL = new Set(['Assets', 'Expense'])
 
@@ -215,6 +217,10 @@ export function registerOpeningBalanceRoutes(app: FastifyInstance, deps: RouteDe
         entryDate: body.entryDate,
         ref: body.ref ?? null,
         narration: body.narration,
+        /* The general journal: an opening entry is neither a sale, a purchase
+         * nor a bank movement, and `MISC` is where every other non-document
+         * posting already goes (`STOCK_POSTING_JOURNAL`). */
+        journal: OPENING_BALANCE_JOURNAL,
         source: OPENING_BALANCE_SOURCE,
         /* Not the request: a retried request cannot post twice, but neither can
          * a replayed one whose body was edited, because there is only ever one

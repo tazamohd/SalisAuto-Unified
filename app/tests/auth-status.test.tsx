@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AccountLocked, SessionExpired } from '@/screens/auth/StatusScreens'

@@ -37,6 +37,7 @@
  */
 import { ulid } from 'ulid'
 import { and, eq, isNull } from 'drizzle-orm'
+import { DEFAULT_ACCOUNT_TYPE_FOR_CLASS } from '@salis/contract'
 import { chartOfAccounts } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 
@@ -91,6 +92,7 @@ export async function ensureBaseChart(tx: Tx, principal: Principal): Promise<str
         code: account.code,
         name: account.name,
         type: account.type,
+        accountType: DEFAULT_ACCOUNT_TYPE_FOR_CLASS[account.type],
         balanceHalalas: 0,
         childrenCount: 0,
         parentId: null,

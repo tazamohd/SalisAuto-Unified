@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Login } from '@/screens/auth/Login'
