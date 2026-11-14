@@ -160,8 +160,18 @@ export async function postJournalEntry(
    * rather than in each route for the reason this whole module exists: one
    * call site is the only way the rule stays true of routes written later, so
    * locking January stops an invoice, a payment, a supplier bill and an
-   * expense dated in January, not only a manual entry. */
-  await assertPeriodOpen(tx, { entryDate: input.entryDate })
+   * expense dated in January, not only a manual entry.
+   *
+   * The `source` and the principal go in because the lock has exactly one
+   * exemption — the year-end close (finance F2-08) — and both of its gates
+   * are facts about the posting rather than about the month: which business
+   * event it is, and whether the caller holds `accounting:a`. The exemption
+   * is decided there, not here: this gateway must not know which sources are
+   * special, or every route would be one amendment away from claiming it. */
+  await assertPeriodOpen(tx, principal, {
+    entryDate: input.entryDate,
+    source: input.source ?? null,
+  })
 
   const resolved = await resolveAccounts(tx, principal)
   const byJournalId = input.journalId

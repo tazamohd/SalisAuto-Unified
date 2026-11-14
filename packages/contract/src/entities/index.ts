@@ -58,6 +58,8 @@ export * from './partial-reconcile'
 export * from './ledger-report'
 /* -- finance F2-07: manual journal entries, reversals and the period lock -- */
 export * from './ledger'
+/* -- finance F2-08: the year-end close, the one posting exempt from the lock -- */
+export * from './year-end'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'
