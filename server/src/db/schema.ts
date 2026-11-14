@@ -3097,6 +3097,47 @@ export const journalSequences = pgTable(
 )
 /* ── end F1-03 ── */
 
+/** One accounting month, and whether the ledger may still move inside it
+ *  (`drizzle/0157`).
+ *
+ *  A row exists only once someone has acted on that month: there is no
+ *  pre-seeded calendar, because a month nobody has closed is open, and storing
+ *  twelve rows a year to say so would mean every organization carries a table
+ *  of facts that are all the default. `GET /accounting/periods` therefore
+ *  presents a month with no row as `open`, and `readPeriodStatus` in
+ *  `accounting/periods.ts` is the one place that reads the absence that way.
+ *
+ *  `postJournalEntry` refuses an entry dated into a locked period. That is one
+ *  lock, not Odoo's two: a second "advisors may still post" date answers a
+ *  question the permission matrix already answers, and two dates that disagree
+ *  are a support call.
+ *
+ *  Organization-owned, so `branch_id` is null — a period is closed for the
+ *  books, and the books are not a branch's. */
+export const fiscalPeriods = pgTable(
+  'fiscal_periods',
+  {
+    ...tenant,
+    /** `YYYY-MM`. */
+    period: varchar('period', { length: 7 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    note: text('note'),
+    lockedAt: timestamp('locked_at', { withTimezone: true }),
+    lockedBy: varchar('locked_by', { length: ULID_LENGTH }),
+    /** Why the period was reopened, and by whom. Kept on the row rather than
+     *  only in `audit_log` because "this month was reopened on 3 March" is the
+     *  first thing an auditor asks about a figure that moved after a filing,
+     *  and it should be answerable without a log query. */
+    reopenedAt: timestamp('reopened_at', { withTimezone: true }),
+    reopenedBy: varchar('reopened_by', { length: ULID_LENGTH }),
+    reopenReason: text('reopen_reason'),
+  },
+  (t) => ({
+    periodPerOrg: uniqueIndex('fiscal_periods_org_period_idx').on(t.orgId, t.period),
+    byStatus: index('fiscal_periods_status_idx').on(t.orgId, t.status, t.period),
+  }),
+)
+
 /** The general-ledger entry header.
  *
  *  A posted entry is append-only in the database (OC-01, `drizzle/0106`):
