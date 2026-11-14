@@ -2615,7 +2615,22 @@ export function createAuthService(deps: AuthDeps) {
         const updated = await tx
           .update(users)
           .set({ passwordHash: hashed, mustChangePassword: mustChange, updatedBy: actor.userId })
-          .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
+          /* Scoped to the actor's own organization for the same reason
+           * `resetStaffPassword` is (S-01): `p_tenant` admits every
+           * organization to a platform-scoped caller, so RLS alone does not
+           * confine a predicate keyed only on `users.id`. No route reaches
+           * here — provisioning and the suite are the only callers — but it is
+           * one `app.post` away from being reachable, and the refusal message
+           * below has always claimed this scoping ("No such user in this
+           * organization"). Every existing caller already passes a principal
+           * whose org matches the target's. */
+          .where(
+            and(
+              eq(users.id, target.userId),
+              eq(users.orgId, actor.orgId),
+              isNull(users.deletedAt),
+            ),
+          )
           .returning({ id: users.id })
         if (updated.length === 0) {
           throw new AuthFailure('invalid_credentials', 'No such user in this organization.')
