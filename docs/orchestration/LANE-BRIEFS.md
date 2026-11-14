@@ -33,6 +33,33 @@ extras, two of them outrank most of what is already in Wave 1:
 | `N-06` | Server errors English-only at ≥1,209 sites (33 carry `{en,ar}`); the client prints them at 385 sites. L5 owns Arabic app-side only — the server half has no owner. | MEDIUM | L2 + L5 |
 | `N-07` | `CAPABILITY_REGISTRY` omits `D-Supplier-Bill-Detail` and `D-Purchase-Order-Detail` (462 against 464). | LOW | L5 |
 
+> **CORRECTION, same day — the table above was written from unverified audit claims.**
+> I then checked each card against HEAD (`e5c66b03b4`). **Three of the seven survive.**
+> `N-01`'s main fix, `REM-T03` and `REM-T08` were **already closed** by `6cf772c0b6`
+> ("post opening balances to MISC", an ancestor of HEAD): `opening-balances.ts:223`
+> passes `journal`, `server/` typecheck prints 0 errors, and the `user-access.ts:144`
+> catch **throws** rather than returning the default policy. `N-05` and `N-06` are
+> **withdrawn** — both are decisions documented in the code (local-disk scope;
+> bilingual deliberately reserved for gov-access refusals), so the audit broke its own
+> briefing rule 6. `N-03` is overstated: no silent mock fallback exists, only a missing
+> refusal when an operator explicitly sets a mock transport in production.
+>
+> **Still open and worth a lane:** `N-01` residual (the landed fix has no server test
+> and is absent from `API_REGISTRY.json`), `N-04` (`REDACT_PATHS` has no `req.url`
+> entry), `N-07` (both screen names absent from `CAPABILITY_REGISTRY.json`). `N-02` is
+> being measured.
+>
+> **Do not assign any further card from this audit without checking it at HEAD first.**
+> The audit was taken at `1f32e00705`/`805b98d384` and the branch has moved since.
+> Full detail: [RUN-LOG.md](RUN-LOG.md#i-was-wrong-about-the-n-cards-the-audit-is-substantially-stale-2026-11-14).
+
+> **Worktree setup needs three symlinks, not two.** A worktree created inside the main
+> repository has no `packages/contract/node_modules`, so `zod` resolves upward to the
+> root store's different major and typecheck emits ~529 bogus `ZodObject … missing
+> _type, _parse` errors. Add `packages/contract/node_modules` alongside the `app/` and
+> `server/` ones, and treat no first typecheck in a fresh worktree as a baseline until
+> all three exist.
+
 **Two corrections to the lane briefs as written:**
 
 - **Do not spend any lane on a missing `react-router-dom`.** The audit's largest

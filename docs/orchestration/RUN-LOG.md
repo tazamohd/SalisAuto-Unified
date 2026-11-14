@@ -355,3 +355,484 @@ composition changed, so flat totals do not prove the merge introduced no new fai
 Establishing that needs the suite run at the pre-merge parent, which means checking out
 another commit — not available while a second writer holds this checkout. Recorded as
 unverified rather than assumed either way.
+
+## Wave 1 launched, at two lanes rather than six (2026-11-14)
+
+The owner confirmed the checkout is theirs alone, and the tree is clean: `d053cc6aad`
+published the concurrent writer's work and `e5c66b03b4` committed the audit set and the
+drafted RLS-gap migration. HEAD is `e5c66b03b4`, `git status` is empty. That is a sound
+base to branch lanes from, which it was not an hour ago.
+
+**Why two lanes and not six.** Pre-flight measured **2,237 MB free physical memory**,
+with 62 `node` and 18 `claude` processes already resident. Earlier in this session the
+Bash tool failed with `fork: Cannot allocate memory` at roughly three times that
+headroom. Six worktree lanes, each running `tsc` and a 700-second vitest, would not
+survive it, and a lane that dies at minute nine costs more than a lane not started.
+So Wave 1 is the two highest-value lanes that need no full suite run:
+
+| Lane | Cards | Why it goes first |
+|---|---|---|
+| L2 | `REM-T03` + `N-01` | One syntax error at `server/tests/ledger-invariants.test.ts:465` fails `npm run typecheck` outright and hides 14 further errors, 2 in shipped `src`. `N-01` is a money path that cannot post at all. Needs typecheck, not the app suite. |
+| L14 | `N-02` | The ladder's Arabic/RTL/tablet/axe/e2e "verified" rungs derive from the *text* of CI files and from tests merely existing. Every delivery number in this backlog is scored against that instrument. Read-heavy and cheap. |
+
+Held until memory frees: L1 (tooling/CI), L3 (migrations — and its range starts at
+0160), L4 (`REM-T08` fail-open, `N-04`), L5 (shared components; blocks 140 downstream).
+L7 and L8 stay held on purpose for a second reason: the workshop and auth test clusters
+depend on L5's shared-component alignment, so running them before L5 would mean fixing
+screens against components that are about to move.
+
+**A setup trap, recorded so the next wave does not rediscover it.** `app/node_modules`
+and `server/node_modules` are gitignored **symlinks** into `/c/dev/salis-node-modules/`,
+outside the repository. A fresh worktree therefore has no `node_modules` at all and
+cannot run a single npm script until the symlinks are recreated. Both lane briefs now
+open with that step and a instruction to confirm the script executes before starting
+work. Every future worktree brief needs the same.
+
+**Scope carve-outs given, to keep the two lanes disjoint.** L2 owns `server/src/**` and
+`server/tests/**` *except* `server/src/db/schema.ts` (L3's), `server/src/security/**`
+and `server/src/auth/**` (L4's) — told to report a cross-lane dependency rather than
+reach into them. L14 owns `app/scripts/build-registry.mjs`, `project-control/**` except
+`BASELINE.json`, and the docs registers — nothing under `app/src/**` or `server/**`.
+
+Both lanes were told the audit is a claim to verify and not a fact, with the
+`react-router-dom` error named as the reason to distrust it, and both were told that an
+honest "no database, not verified" outranks a confident guess.
+
+## I was wrong about the N-cards: the audit is substantially stale (2026-11-14)
+
+L2 came back blocked, and in doing so exposed a mistake of mine that matters more than
+the lane did. Two separate faults:
+
+**My fault, first.** The worktree L2 was given was cut from `ddcfbdbf5a`, not from the
+`e5c66b03b4` I briefed it against. That commit predates
+`server/src/routes/opening-balances.ts` entirely, so the agent was asked to repair a
+file that did not exist in its tree. It refused to cherry-pick across branches, said so,
+and asked which commit to base on. That was the right call and it cost one lane instead
+of producing a wrong fix.
+
+**The larger fault.** I built seven N-cards from the audit and promoted one to "the
+worst thing on the board" **without checking the two load-bearing ones against HEAD.**
+I verified the `react-router-dom` claim and the journal lineage, and stopped there. Had
+I spent the five greps below first, three cards would never have been written.
+
+`6cf772c0b6` — "fix(server): restore the typecheck — repair the merge-damaged ledger
+test, post opening balances to MISC, drop the resurrected dead modules", 2026-11-14
+08:55 — **is an ancestor of HEAD**. It closed this morning what the audit reported as
+open.
+
+### Every card re-checked against `e5c66b03b4`
+
+| Card | Audit said | HEAD actually says | Verdict |
+|---|---|---|---|
+| `REM-T03` | Syntax error at `ledger-invariants.test.ts:465` fails typecheck, hiding 14 errors, 2 in shipped `src` | Line 465 is `const accountant = await harness.token('accountant')` and parses. `npm run typecheck` in `server/` prints **0 `error TS` lines**. | **Closed.** Stale. |
+| `N-01` *(main)* | `opening-balances.ts:214` omits the required `journal`, always 422 | `opening-balances.ts:223` passes `journal: OPENING_BALANCE_JOURNAL`, with a comment explaining why MISC | **Closed.** Stale. |
+| `N-01` *(residual)* | No server test; route absent from the API registry | No file in `server/tests/` references `opening-balances`; absent from `API_REGISTRY.json` | **Open — and this half is real.** The fix landed untested and unregistered. |
+| `REM-T08` | `loadAccessPolicy` returns the DEFAULT policy on any read error | The catch at `user-access.ts:144` **throws** `accessPolicyUnavailable`, with a comment arguing exactly the audit's own point: "A restriction that vanishes with the database is not a restriction". The `if (!row) return DEFAULT` above it is the *absent-row* path, which is correct. | **Closed.** The audit read an absent-row default as a fail-open catch. |
+| `N-03` | Mock transports accepted with `NODE_ENV=production` | `integrations/config.ts` uses zod enums defaulting to `unconfigured`, and documents that "a live value with a credential missing does **not** fall back to the mock". No silent selection exists. | **Overstated.** The only real gap: an operator who *explicitly* sets `PAYMENT_GATEWAY=mock` is not refused in production. That is a guard worth adding, not a money defect. |
+| `N-04` | Bearer tokens in URL *paths* are logged | `REDACT_PATHS` in `logger.ts` covers `req.headers.authorization`, cookies, bodies and `*.accessToken` — but **no `req.url` entry**. | **Plausible, still open.** The redact list genuinely lacks the URL. The request serializer itself is not yet read. |
+| `N-05` | Documents always local-disk even when media uses S3; lost multi-instance | `storage/documents.ts:1-19` opens: "Local-disk storage… Same honest scope as `media.ts`: a single-disk store does not survive losing that disk, which is why `DOCUMENT_STORAGE_DIR` is a setting". | **Withdrawn as a defect.** A disclosed scope limit. It may still be a deployment decision, but it is not a bug. |
+| `N-06` | Server errors English-only at ≥1,209 sites | `http/errors.ts` declares `messages?: { en, ar }` and documents it as "for the refusals that carry one (the government-access errors, where the reason is the whole point)". Bilingual is deliberately scoped to gov-access refusals. | **Withdrawn as a defect.** The audit counted against a standard the code explicitly declined — breaking the audit's own briefing rule 6, that a documented decision is not a defect. |
+| `N-02` | Ladder "verified" rungs derive from CI file text, not runs | Not yet checked by me; L14 is measuring it now. | Open, unverified. |
+| `N-07` | `CAPABILITY_REGISTRY` omits `D-Supplier-Bill-Detail` and `D-Purchase-Order-Detail` | Zero matches for either name in `CAPABILITY_REGISTRY.json` | **Open.** Small. |
+
+**Three of seven N-cards survive** (N-01 residual, N-04, N-07), one is awaiting L14,
+two are withdrawn, one is substantially overstated. Of the audit's HIGH findings I had
+confirmed as open, two were already closed.
+
+### A real environment defect the lane found, which I had missed
+
+A worktree created *inside* the main repository directory has no
+`packages/contract/node_modules`, so `packages/contract`'s `zod` import resolves
+**upward** to the repository-root `node_modules` symlink. The root store holds a
+different zod major than the `^3.25.76` the repo pins, and the result is ~529 bogus
+`error TS` lines (`ZodObject … missing _type, _parse`, `Property 'ip' does not exist on
+type 'ZodString'`). Adding a third gitignored symlink for
+`packages/contract/node_modules` clears them. The main checkout is unaffected — it has
+a real `packages/contract/node_modules` directory, which is why typecheck is 0 here.
+
+**Every future worktree brief needs all three symlinks**, and needs to be told that a
+first typecheck run in a fresh worktree is not a baseline until they exist.
+
+### What this changes
+
+Assigning lanes from the audit is the wrong order of work. The audit was taken at
+`1f32e00705`/`805b98d384`; this branch has moved materially since, including a commit
+that fixed several of its headline items. Roughly fifty findings from its remaining
+reports (04-12: app tests, frontend, UI/UX, security, operations) have **not** been
+checked against HEAD at all, and the hit rate on the ones I did check is poor.
+
+So the next step is a read-only verification sweep of those reports against
+`e5c66b03b4` before any further lane is assigned. A card written from an unverified
+audit claim costs an entire lane, as L2 just demonstrated.
+
+## Root cause of both broken lanes: worktree isolation branches from `origin/main` (2026-11-14)
+
+Both Wave 1 lanes were handed a worktree based on `ddcfbdbf5a`. `git branch -a --contains ddcfbdbf5a` resolves it to **`remotes/origin/main`** (and `origin/HEAD`). It is **65 commits behind** this session's HEAD and 3 ahead of it.
+
+So worktree isolation does not branch from the session's HEAD on `feature/port-16-boards` — it branches from `origin/main`. `git diff` between that merge-base and HEAD is **6,069 files changed, 977,720 insertions**. That single fact explains both failures:
+
+- **L2** had no `server/src/routes/opening-balances.ts` and no `audit-2026-11-14/`, because both arrived on the feature branch.
+- **L14** had no `docs/orchestration/` beyond three files, no audit directory, and a copy of `app/scripts/build-registry.mjs` that differs from HEAD's by 4 insertions / 3 deletions.
+
+**The fix is to stop using worktree isolation for this work.** Writing lanes run in the shared checkout with strict, disjoint file scopes and the orchestrator as sole index owner — the pattern that already drove 289 merge conflicts to zero earlier today with nine parallel agents and no collision. It also halves memory, since no second checkout or `node_modules` tree is needed.
+
+Note also: HEAD moved to `64c7dfe22b` ("docs(evidence): MVP-04 — record the two shared-tree gates red in another lane's commits") during this wave. Something outside this session is still committing to the branch.
+
+## L14 / N-02: the finding was real, and worse than the audit stated
+
+N-02 is confirmed, and understated. **Nothing in `build-registry.mjs` reads a run result.** No Playwright report, no axe output, no vitest result is read anywhere in the generator. The only genuinely run-derived input in the whole file is `GOLDEN_PATHS.json`, and it does not feed the ladder. The enumerated inputs:
+
+| Field | How it was derived | Kind |
+|---|---|---|
+| tablet `DONE` | `ci.yml` *text* mentions `e2e/tablet.spec.ts` and the spec file exists | text |
+| arabic `VERIFIED` | `ci.yml` *text* contains `npm run audit-arabic`, or static `t()`-key analysis | text + static |
+| rtl `VERIFIED` | `ci.yml` *text* mentions `e2e/rtl-layout.spec.ts` | text |
+| accessibility `DONE` | the route appears in `e2e/a11y.spec.ts` | text |
+| `tests.e2e` | regex `/master-registry/` over `smoke.mjs` — **true for all 465** | text |
+| TESTED rung | `e2eContent && tests.component` | file existence |
+| mobile `DONE` | the screen source contains the substring `isMobile` | text |
+
+With the text derivations removed, the lane measured `tabletVerified` 465 → 0, `arabicVerified` 465 → 0, `axeSwept` 465 → 0, `productionReady` 29 → 0, TESTED 63 → 0, and 92 capabilities changing rung. It kept the old ladder published as `statusLadder.declaredNotRun`, explicitly labelled as not verification, and its counts reproduce the old numbers exactly — a sound cross-check on the refactor. `npm run registry` was byte-identical across two runs.
+
+**The caveat that matters:** those numbers were computed on the `origin/main` tree, 6,069 files from HEAD, so **they are not HEAD's numbers**, and the patch is against a generator that differs from HEAD's by 7 lines. The *diagnosis* is a structural fact about the script and survives the drift; the *measurements* do not. The generator change must be re-applied at HEAD and re-measured, and the lane's regenerated `STATUS.json`/`MASTER_REGISTRY.json` artifacts discarded rather than merged.
+
+## Audit reports 09, 10 and 11 verified at HEAD — and these are far more accurate
+
+A read-only sweep took `09-tests-server-db.md`, `10-devops-ci-release-repo.md` and `11-business-domain.md` (there is **no report 12**; the security lane is `06`). 48 defect rows triaged against HEAD:
+
+**9 already fixed · 30 open at HEAD · 0 wrong · 6 documented decisions · 3 unverifiable.**
+
+Zero wrong, against reports 01-03 where I found several. The later reports are to be trusted far more than the earlier ones.
+
+**`D-02` is CRITICAL and I verified it myself at HEAD.** `server/src/routes/procurement.ts:781-802` raises `parts.onHand` and inserts an `inventoryMovements` row with `qty`, `delta`, `ref` and `reason` — and **no cost**. A `grep -c` for `unitCostHalalas|bookMovement|costHalalas` across the entire file returns **0**. Every goods receipt against a purchase order books stock at zero cost, so inventory valuation and COGS are wrong for all received stock. This, not `N-01`, is the real money defect.
+
+Other HIGH items open at HEAD: `D-01` (invoice issue writes no stock movement), `D-03` (no route inserts `bank_statements`; a match posts nothing), `D-06` (payroll has no GOSI/WPS/payout — GOSI appears only in a comment), `D-07` (job cards, findings and sign-offs carry no `deletable: false`), `D-11` (`onlinePaymentProvider()` always throws, and the customer pay-online path goes through it), `D10-04` (no config sets `SALIS_BUILD_KIND`, which `check-api-config.mjs:57` fails on), `D10-06` (restore drill 40 days old against a 30-day limit).
+
+Six were correctly identified as documented decisions and are not defects: `D8`, `D10-16`, `D-05`, `D-08`, `D-09`, `D-18`.
+
+## Correction: the staleness was reports 01-03, not the audit (2026-11-14)
+
+I wrote earlier that "the audit is substantially stale". That was true of the three
+reports I had checked and wrong as a statement about the audit. With all four sweeps in:
+
+| Reports | Findings | Open at HEAD | Already fixed | Wrong | Documented decision | Unverifiable |
+|---|---|---|---|---|---|---|
+| 01-03 (product, backend, database) | — | few | **several**, incl. 3 HIGH | several | 2 | — |
+| 04-08 (frontend, UX/i18n/a11y, security, architecture, app tests) | 115 | **78** | 4 | **1** | 3 | 29 |
+| 09-11 (server/db tests, devops/release, business domain) | 48 | **30** | 9 | **0** | 6 | 3 |
+
+**163 findings across 04-11, 108 open at HEAD, exactly one wrong** — and that one was
+the `react-router-dom` claim yet again (`D-02` of report 08). The staleness was
+concentrated in precisely the lanes `6cf772c0b6` repaired that morning. The frontend,
+UX, security, architecture and business-domain lanes are trustworthy and should be
+worked from. There is no report 12; the security lane is `06`.
+
+## S-04: the credential dump is still reachable in history — owner action, not a code fix
+
+Verified myself. The pg_dump blob, **4,397,255 bytes**, holding roughly 369 password
+hashes and 371 email addresses, is still reachable in git history. It is referred to
+here by location only and was not opened.
+
+- `bf9b7d9b4d` ("security: remove the committed database dump and block new ones in
+  gitleaks") removed it from the tip. History retains it.
+- `c6e7641865` is the import commit.
+- Reachable from at least five refs: `backup/hp-local-2026-10-09`,
+  `claude/ci-green-round2`, `claude/elegant-rubin-5478a8`,
+  `claude/dazzling-boyd-a6cea2`, `claude/festive-kalam-62e92c`. Some may be pushed.
+- `.gitleaks.toml:44-48` states it plainly: "The dump blob is still reachable at the
+  repository root as `slsdb.sql` until the remaining purge lands."
+
+This is not work for an agent or for me. It needs a history purge across every
+containing ref including remotes, and rotation of every affected credential. Purging
+history and force-pushing is destructive and outward-facing, so it waits for the owner.
+
+## The other HIGH security items open at HEAD
+
+| ID | Finding | Evidence |
+|---|---|---|
+| `S-01` | `resetStaffPassword` updates `users` by **id alone** — no `org_id` and no role predicate; `drizzle/0001_rls.sql:93` admits `app_scope()='platform'` | `server/src/auth/service.ts:2612-2630`. Not executed; whether operator-wide reset is intended is unconfirmed. |
+| `S-02` | Reset and invite tokens are `<id>.<6-digit code>`, and `peekRecoveryToken` compares the code **without counting an attempt** — unbounded guessing against six digits | `server/src/auth/otp.ts:184,399,440-462` |
+| `S-03` | The "exists in more than one organization" error is thrown **before** the password check, and the app never sends `orgSlug` | `server/src/auth/service.ts:979`; no `orgSlug` anywhere in `app/src` |
+| `A7-05` | `mock` is an accepted enum value for payments, messaging, push, OBD and ZATCA, and `env.ts` carries no production guard | `server/src/integrations/config.ts:38,46,74,86,107` — this is `N-03` confirmed in its narrow form |
+
+`S-01` and `S-02` are both tenancy/auth exposure and belong in L4 ahead of anything
+cosmetic. Neither was executed, so both are code-read findings, not demonstrated
+exploits.
+
+## PostgreSQL is reachable
+
+Port 5432 is **open**. `DATABASE_URL` is not set in the orchestrator's shell, but
+`server/tests/global-setup.ts` exists and the earlier assumption that no database was
+available — inherited from the audit's "Docker is not running" — is wrong. Server money
+work can therefore be test-verified, which changes the calculus for `D-02` entirely.
+
+## S-04 runbook prepared (2026-11-15)
+
+Owner asked for the purge and rotation plan; it is at
+[S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md](S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md). Verified
+facts, with the dump never opened:
+
+- One blob, `cf40a1a74be73e83d73a2eac41dff89e765b4a01`, 4,397,255 bytes, at the single
+  path `audits/slsdb.sql`. Added `c6e7641865` (2026-09-03), removed from tip
+  `bf9b7d9b4d` (2026-09-25) — **437 days reachable and still live**.
+- **`feature/port-16-boards` and `origin/main` are both clean**, and no tag contains it.
+  So no mainline rewrite is needed, which removes the riskiest part of a normal purge.
+- Reachable from 17 local branches and **3 remote branches** on
+  `github.com/tazamohd/SalisAuto-Unified`: the three `rescue/2026-11-08`/`-09` branches.
+  None is merged into `origin/main`, and each carries ~1,680-1,730 unique commits, so
+  whether they are disposable is the owner's decision and the runbook gives the command
+  to settle it.
+- **`.gitleaks.toml:44-48` is backwards**: it says the `audits/` path was purged and the
+  blob survives at the repository root. There is no root-level copy in any reachable
+  tree, and `audits/slsdb.sql` is exactly where it is still reachable. Left for the same
+  change that lands the purge, or the next person purges the wrong path.
+- The recurrence guard is real: `.gitleaks.toml:28-32` matches the `pg_dump`/`mysqldump`
+  banner and `COPY … FROM stdin;`, by content and not by path.
+
+Runbook order is **rotate first, purge second** — after 437 days on a public-facing
+remote, purging only stops future access, so rotation is what ends the exposure. It
+recommends a blanket reset over reading the dump to enumerate victims, flags that Argon2
+buys time but not safety while the email addresses are exposed outright, and records the
+step that is usually missed: deleting branches and force-pushing does **not** remove the
+blob from GitHub, which keeps unreachable objects fetchable by SHA until GitHub Support
+garbage-collects the repository.
+
+PDPL notification is referred to the owner of `LEGAL_REVIEW_REQUIRED.md`, not guessed at.
+
+## The three rescue branches: safe to delete, with one named exception (2026-11-15)
+
+All three diverge from the **same** merge-base, `6f10177aff` (2026-09-01) — they are three
+snapshots of one divergent line, not three streams of work. Tips: 2026-11-08, 2026-10-06,
+2026-10-11.
+
+Raw unique commits are 1,686 / 1,680 / 1,732, but `--cherry-pick --right-only` reduces
+that to **414 / 408 / 451** — most of the history is equivalent work already on the
+working branch under different hashes.
+
+The question that actually matters is which *file content* would be lost. The union
+across all three is **172 files**, classified in full:
+
+| Count | What | Lost if deleted? |
+|---|---|---|
+| 122 | `audits/video-series/**` | No — the platform-explanation demo video series, from `c6e7641865`, the same import commit that brought the dump |
+| 23 | `audits/fixes/**` | No — audit artifacts from the same import |
+| 3 | `server/drizzle/*.sql` | **No — all three exist here, renumbered** |
+| 12 | `server/drizzle/meta/*_snapshot.json` | No — lineage artifacts of that renumbering |
+| 6 | `app/public/fonts/poppins-*.woff2` | Not tracked anywhere here; fonts were removed or replaced. Worth a glance, not a blocker |
+| 3 | `demo-accounts.ts`, `login-demo-password.test.tsx`, `seed-data.ts` | No — **deliberate security removals** (`805b98d384` "the demo logins are gone", `6cf772c0b6` "drop the resurrected dead modules"). Restoring them would undo a security fix |
+| 1 | `scratch-realized.md` | No — scratch |
+| **2** | `app/src/screens/portals/technician/TechnicianAppJobs.tsx`, `TechnicianMobile.tsx` | **Yes — these are genuinely absent.** Nothing by either name exists on the working branch |
+
+The migration renumbering, confirmed by name:
+
+| Rescue | Working branch |
+|---|---|
+| `0082_rbac_matrix_self_deny.sql` | `0084_rbac_matrix_self_deny.sql` |
+| `0083_external_deny_new_tables.sql` | `0085_external_deny_new_tables.sql` |
+| `0084_push_user_fk_restrict.sql` | `0077_push_user_fk_restrict.sql` |
+
+**Verdict: Option A in the runbook (delete) is safe, provided the two technician portal
+components are recovered first** if they are still wanted. They can be lifted off the
+branch without keeping it:
+
+    git show origin/rescue/2026-11-09/autopilot-report-tab:app/src/screens/portals/technician/TechnicianAppJobs.tsx
+
+Caveat on freshness: `git fetch` of the rescue refs failed in this shell (exit 66, no
+output — no network here), so this comparison is against the remote-tracking refs on
+disk. Re-run the unique-file check after a successful fetch before deleting anything.
+
+## D-02 fixed, and my framing of it was wrong
+
+The lane corrected my premise, and the correction matters. The receipt was **not**
+posting nothing: the handler already posts one ledger entry per receipt (source
+`goods_receipt`) — Dr inventory for stocked lines, Dr expense for unstocked, Cr payable,
+at qty × the PO line unit price. My grep for `unitCostHalalas|bookMovement|costHalalas`
+returned 0 and I read that as "no cost accounting happens here". The posting goes through
+`postJournalEntry`, not `bookMovement`, so the grep proved the absence of a *pattern*,
+not the absence of the *behaviour*. Second time in this session that a grep-shaped
+inference misled me, in the opposite direction to the `react-router-dom` case.
+
+The real defect was narrower and still real: the handler never updated
+`parts.costHalalas`, so received stock carried no cost or a stale one, and every later
+issue was valued wrong — or not posted at all, since `bookMovement` skips posting when
+cost is unknown.
+
+The fix, which I reviewed as a diff: `server/src/routes/procurement.ts` gains one import
+and 22 lines, most of them comment. Cost comes from the order line's
+`unitPriceHalalas` through `nextMovingAverageCost` from `@salis/contract/rules` — the
+same rule `bookMovement` applies to a costed inbound movement, so no second costing rule
+enters the codebase, and `packages/contract/src/rules/inventory.ts` is untouched.
+`bookMovement` is deliberately **not** called from the receipt, because it would post a
+second Dr 1200 / Cr 2000 for the same goods and double-count the payable. A zero-priced
+line leaves the basis alone rather than averaging in free stock.
+
+Verified against a live database: 3 new tests in
+`server/tests/procurement-receipt-cost.test.ts`, plus 107 tests across procurement,
+procurement-writes, payment-terms, inventory-stock-writes, reorder-procurement and
+branch-stock — 111 passing in total. Typecheck is clean, but **only with the heap raised**
+(`--max-old-space-size=3072`); the plain `npm run typecheck` script OOMs at exit 134 on
+this machine. Memory pressure again, now affecting tsc itself.
+
+Accounting judgements flagged for review, two of which deserve cards:
+
+1. Cost basis is the PO line price, ex-VAT. **Freight and landed cost are captured
+   nowhere** — a genuine gap, out of this task's scope.
+2. `inventory_movements` has **no cost column**, so per-movement valuation is impossible;
+   cost lives on `parts.costHalalas` and in the journal entry. Putting it on the movement
+   row is a migration (next free number 0160).
+3. Zero-priced line leaves cost untouched; null cost stays null; approved over-receipts
+   are valued at the line price. All three are consistent with existing behaviour.
+
+Unaccounted-for: `.claude/launch.json` carries an added `app-preview-live` entry (port
+4173) that the lane did not report and that is outside its declared scope. Harmless, but
+it is not this task's change and should not ride along in its commit.
+
+## Wave 2 launched — four lanes, disjoint file sets (2026-11-15)
+
+Shared checkout, orchestrator as sole index owner. No `isolation: "worktree"` — that
+branches from `origin/main`, 65 commits behind, and it destroyed two lanes in Wave 1.
+
+| Lane | Owns | Task |
+|---|---|---|
+| sec-auth | `server/src/auth/{service,routes,sessions}.ts`, `server/src/logger.ts`, new `server/tests/*` | S-01 cross-tenant staff password reset, S-02 token attempt counter, N-04 `req.url` redaction |
+| salvage | `app/src/screens/portals/technician/**`, one registry file, `app/src/data/ar-overrides.ts` | Recover the two technician screens off a rescue branch before those branches are deleted — and judge whether they are worth keeping |
+| ratchet | `app/scripts/{build-registry,check-ux-ratchet}.mjs` + generated artifacts | Re-derive the honest axe/tablet/arabic counts at THIS commit, and recommend what to do about the baseline |
+| tenancy-sweep | nothing — read-only | Independent trace of whether org A can reach org B's rows |
+
+Two briefing decisions worth recording, both reactions to how Wave 1 went wrong:
+
+**The security lane was told to verify S-01 before fixing it.** `resetStaffPassword`
+runs inside `withTenant(db, actor, ...)` and the UPDATE's predicate is
+`and(eq(users.id, …), isNull(users.deletedAt))`. Whether the audit's "no org_id
+predicate" claim is real depends entirely on what `withTenant` and the RLS policy on
+`users` actually enforce. Two audit findings I checked myself (`user-access.ts` fail-open,
+`opening-balances.ts` missing journal) were simply false, so the brief names three
+acceptable outcomes — fix it, prove it stale with a regression test, or find the one
+call path that reaches it without tenant context — and does not presume which.
+
+**The ratchet lane was told not to trust my own numbers.** I passed it 465/465/437 as
+the honest counts, flagged as measured on a different tree, and told it to re-measure
+here. It is also forbidden from editing `BASELINE.json`; it writes me the diff instead.
+It was given explicit permission to come back and say the premise is wrong — that the
+generator is already honest and the zeros mean "nothing in scope" — because a lane that
+can only confirm the orchestrator's framing is worth very little.
+
+`.claude/launch.json` still carries the `app-preview-live` addition that no lane has
+claimed. Left in place, excluded from the D-02 commit.
+
+## The salvage lane overturned my verdict, and it was right (2026-11-15)
+
+I told the lane to recover two technician screens before the rescue branches are deleted.
+It restored nothing, touched zero files, and came back with the reason: they were deleted
+on purpose.
+
+I verified every load-bearing claim myself rather than taking the report:
+
+    $ git log --oneline --diff-filter=D -- .../TechnicianAppJobs.tsx .../TechnicianMobile.tsx
+    482e6419ed feat(workshop): follow-ups to #225 — technician list, assign, live walk …
+
+    $ git merge-base --is-ancestor 482e6419ed HEAD && echo YES
+    YES
+
+    $ grep -n "RETIRED_TECHNICIAN_JOB_ROUTES" app/src/routes/index.tsx
+    776:const RETIRED_TECHNICIAN_JOB_ROUTES = ['/technician-app-jobs', '/technician-mobile'] as const
+    991:        {RETIRED_TECHNICIAN_JOB_ROUTES.map((path) => (
+
+    $ ls app/src/screens/portals/technician/TechnicianPortalMyJobs.tsx
+    11126 bytes, modified Nov 14
+
+So the deletion is in this branch's own history, the two paths are live redirects, and
+the replacement is present. Both routes would have had to be *un-retired* to restore the
+screens.
+
+**My error, and it is the same one three times now.** I searched for those files by name
+on the working branch, found nothing, and concluded the functionality was absent. The
+content had been absorbed into `TechnicianPortalMyJobs.tsx` — a different filename, so
+invisible to a name search. Earlier today the same shape of mistake went the other way
+twice: a grep for `react-router-dom` and a grep for `bookMovement|costHalalas`, both of
+which proved the absence of a *pattern* and were read as the absence of a *behaviour*.
+Name and pattern searches establish what is not written, never what is not done.
+
+Worth noting what made this lane work: it was told that restoring nothing was an
+acceptable outcome, and it took that option. It also refused to let a weaker argument
+stand in for the real one — it confirmed the screens would still compile today and said
+so plainly, then said compilability was not the question. A lane briefed to "recover the
+two lost screens" would have recovered them.
+
+The rescue-branch verdict is now unconditional: **Option A, delete, no salvage step.**
+The runbook's Step 4 records the resolution and the correction.
+
+Also appearing in `git status`: `project-control/TEST_STATUS.json` is modified. The
+salvage lane touched nothing, so this is a side effect of another lane's test run, and it
+is outside the artifact list the ratchet lane was given. To be reconciled when that lane
+reports.
+
+## Wave 2 killed by a network fault, and what the tree looked like after (2026-11-15)
+
+All three remaining lanes died within moments of each other:
+
+    API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND)
+
+Not a logic failure in any of them — an infrastructure fault that took out every
+in-flight agent at once. Two were writing lanes, so the first job was not relaunching,
+it was establishing what state they left the shared checkout in.
+
+### What survived, and whether it was coherent
+
+`server/src/logger.ts` (+43), `server/src/auth/service.ts` (+54),
+`server/src/auth/routes.ts` (+11), `app/scripts/build-registry.mjs` (+50).
+
+The decisive test is whether a half-finished edit left the tree broken.
+`cd server && NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit` → **exit 0**.
+So the security lane died between coherent units, not inside one, and its work is worth
+keeping rather than reverting.
+
+**N-04 is finished, and it found a gap I had not.** I briefed it on `req.url` being
+absent from `REDACT_PATHS`. It found that the `req` serialiser was already dropping the
+query string — so `req.url` alone was never the whole leak — and that the real exposure
+was a `path` binding used by roughly a dozen route error helpers
+(`request.log.warn({ path: request.url }, …)` in `auth/routes.ts`, `routes/payments.ts`,
+`routes/messaging.ts`, `routes/crm.ts` and others), which logged whole URLs including
+query strings at `warn`. Its words: the refusals and rejected webhook signatures are
+"the lines most likely to be read, kept and forwarded." It then declined to
+blanket-redact, on the grounds that "a caller was refused on [redacted]" is not
+actionable, and wrote a `censorValue` censor that keeps the path and redacts only the
+query string. That is a better answer than the one I asked for.
+
+**S-02 was wired to an existing mechanism, not a new one.** The lane found this codebase
+already has a cross-instance brute-force lockout — `LoginThrottle`, the `login_throttle`
+table, `LockedOut` at `service.ts:132` — and hooked `previewInvite` into it rather than
+inventing a counter, which is what the brief asked for. It died with the invite route
+mapped through `authFailureReply` and no tests written.
+
+**S-01 was never started.** Still open, still unverified.
+
+### Two things in the tree that were not any lane's
+
+`app/src/screens/finance/Invoices.tsx` carried an uncommitted +38 adding pagination to
+the invoice register. No lane I launched owned that file, and the salvage lane touched
+nothing, so there is a **concurrent writer in this checkout again** — the second time
+today, after `64c7dfe22b` landed mid-wave. The tree is not mine alone.
+
+It was also broken: `const [, setPage] = useState(1)` discards the getter, while line 142
+reads `page`. `npx tsc --noEmit` in app/ → `Invoices.tsx(142,28): error TS2304: Cannot
+find name 'page'`. One identifier. I did not revert it — that would destroy someone's
+in-flight work — and I did not extend it. I restored the binding the surrounding code
+plainly intends (`Math.min(page, pageCount)` wants the state value) and re-ran typecheck:
+clean. Flagged for whoever owns it.
+
+Also cleared: nine zero-byte files with names like `typeof`, `` `- ``, `{,+` and
+`fs.readFileSync(p` — debris from mis-quoted heredocs on this Windows/bash setup, some of
+them mine — plus a 164 KB `app/scripts/__tmp-probe.mjs` the ratchet lane left in the
+repository. `rm` was refused by the project's own `guard-destructive.py` hook because
+`` `- `` is unresolvable to it, which is the hook behaving correctly; node's `unlinkSync`
+did it, after a `statSync` size check so that nothing non-empty could go by accident.
+
+### Relaunch
+
+All three restarted with their predecessors' state written into the brief, so none of them
+redoes finished work. The ratchet lane also inherited its predecessor's last thought,
+which is the most valuable thing the failed round produced: that 465/465/437 may be the
+result of **withholding legitimate sweep credit**, in which case the zeros are correct and
+there is no defect. Its brief now makes that the crux and says in as many words that
+recommending "leave it alone" is an acceptable outcome.

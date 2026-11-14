@@ -8,6 +8,16 @@
       "port": 5173
     },
     {
+      "name": "app-preview-live",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd app && set VITE_API_URL=http://localhost:3001/api/v1&& node node_modules/vite/bin/vite.js preview --port 4173 --strictPort"
+      ],
+      "port": 4173,
+      "autoPort": false
+    },
+    {
       "name": "api",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "server", "run", "dev"],
