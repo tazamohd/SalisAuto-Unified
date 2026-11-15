@@ -83,6 +83,10 @@ describe('retired chatbot routes', () => {
         </PreferencesProvider>
       </QueryClientProvider>,
     )
-    await waitFor(() => expect(screen.getByTestId('path').textContent).toBe(assistant))
-  })
+    /* The redirect resolves after the assistant screen's lazy chunk has been
+     * transformed and loaded; under the full parallel suite that transform
+     * takes seconds, so the default one-second waitFor window failed here
+     * under load while passing in isolation. Same assertion, generous window. */
+    await waitFor(() => expect(screen.getByTestId('path').textContent).toBe(assistant), { timeout: 15_000 })
+  }, 20_000)
 })

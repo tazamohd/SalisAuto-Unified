@@ -35,6 +35,17 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
 const PROJECT = path.join(REPO, 'project')
 const CONTROL = path.join(REPO, 'project-control')
+
+/** A path relative to a root, always with forward slashes.
+ *
+ *  Windows writes `src\screens\...` into the committed registry, and the next
+ *  Linux regeneration turns it back into `src/screens/...` — so every
+ *  regeneration on a Windows checkout produced a diff that was not a real
+ *  change, and a Windows agent that committed it would have rewritten every
+ *  path in the file for everyone else. The docs generators already normalise
+ *  (`tools/docs/lib/write.mjs`); this is the same rule applied to the app's
+ *  registry builder, which is where the committed paths come from. */
+const relPath = (root, abs) => path.relative(root, abs).replace(/\\/g, '/')
 const DOCS = path.join(REPO, 'docs')
 
 const read = (p) => fs.readFileSync(p, 'utf8')
@@ -90,7 +101,7 @@ const write = (abs, body) => {
   }
   fs.mkdirSync(path.dirname(abs), { recursive: true })
   fs.writeFileSync(abs, body)
-  return path.relative(REPO, abs)
+  return relPath(REPO, abs)
 }
 /** Generated `.ts` files are JSON literals after the `= `, so this is exact
  *  rather than a regex approximation of the same thing. */
@@ -1449,7 +1460,7 @@ const VITEST_SCREEN_TESTS = (() => {
         const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
         if (rtl) rec.component = true
         else rec.unit = true
-        rec.files.add(path.relative(APP, file))
+        rec.files.add(relPath(APP, file))
         byComponent.set(name, rec)
       }
     }
@@ -2189,9 +2200,9 @@ const { all: screenFiles, reached } = reachableScreenFiles()
  */
 const RETAINED_REFERENCE = [
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
-].map((f) => path.normalize(f))
+]
 
-const unreached = screenFiles.filter((f) => !reached.has(f)).map((f) => path.relative(APP, f))
+const unreached = screenFiles.filter((f) => !reached.has(f)).map((f) => relPath(APP, f))
 const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f))
 const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f))
 
