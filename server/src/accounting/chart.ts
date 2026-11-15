@@ -35,6 +35,7 @@
  *  account holding one of the codes is not resurrected — the same choice
  *  `ensureProvisionedAccounts` makes, because somebody retired it on purpose.
  */
+import { DEFAULT_ACCOUNT_TYPE_FOR_CLASS } from '@salis/contract'
 import { ulid } from 'ulid'
 import { and, eq, isNull } from 'drizzle-orm'
 import { chartOfAccounts } from '../db/schema'
@@ -91,6 +92,10 @@ export async function ensureBaseChart(tx: Tx, principal: Principal): Promise<str
         code: account.code,
         name: account.name,
         type: account.type,
+        /* The Odoo technical type the `chart_of_accounts_sync_class` trigger
+         * (0147) would derive from `type` anyway — the class default, the same
+         * rule the seed's rows were backfilled with. */
+        accountType: DEFAULT_ACCOUNT_TYPE_FOR_CLASS[account.type],
         balanceHalalas: 0,
         childrenCount: 0,
         parentId: null,

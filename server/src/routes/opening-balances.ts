@@ -212,6 +212,9 @@ export function registerOpeningBalanceRoutes(app: FastifyInstance, deps: RouteDe
       }
 
       const entryId = await postJournalEntry(tx, principal, {
+        /* The general journal — an opening entry is not a document posting,
+         * the same choice the expenses and payroll postings make. */
+        journal: 'MISC',
         entryDate: body.entryDate,
         ref: body.ref ?? null,
         narration: body.narration,
