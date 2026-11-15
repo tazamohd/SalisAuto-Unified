@@ -25,9 +25,9 @@
 | No backend collection yet | 2 | 465 |
 | End-to-end covered | 465 | 465 |
 | Content-asserted (not just routed) | 462 | 465 |
-| Has a loading state | 335 | 465 |
-| Has an error state | 329 | 465 |
-| Has an empty state | 336 | 465 |
+| Has a loading state | 336 | 465 |
+| Has an error state | 330 | 465 |
+| Has an empty state | 337 | 465 |
 | Arabic verified | 465 | 465 |
 | RTL hazards | 0 | — |
 | Tablet verified | 465 | 465 |

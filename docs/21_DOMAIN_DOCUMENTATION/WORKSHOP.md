@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-14
 
 ## Purpose and scope
 

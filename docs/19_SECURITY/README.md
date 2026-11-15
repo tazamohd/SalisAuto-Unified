@@ -9,7 +9,7 @@
 
 # Security
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-14
 
 Authentication, authorization, isolation, audit, threat model.
 

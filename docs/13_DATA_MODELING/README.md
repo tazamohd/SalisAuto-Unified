@@ -9,7 +9,7 @@
 
 # Data modelling
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-14
 
 Entity catalogue, data dictionary, relationships, lineage, ownership.
 

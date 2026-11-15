@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-14
 
 ## Purpose and scope
 

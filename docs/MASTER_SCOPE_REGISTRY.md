@@ -22,9 +22,9 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | e2e covered | 465 |
 | content asserted | 462 |
 | rendered without assertion | 3 |
-| has loading state | 335 |
-| has error state | 329 |
-| has empty state | 336 |
+| has loading state | 336 |
+| has error state | 330 |
+| has empty state | 337 |
 | has success state | 91 |
 | axe swept | 465 |
 | success state owed | 0 |

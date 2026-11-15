@@ -12,7 +12,7 @@
 
 # Domain — Public website and acquisition
 
-**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-11-14
 
 ## Purpose and scope
 
