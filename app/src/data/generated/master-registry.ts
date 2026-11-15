@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-12'
+export const REGISTRY_GENERATED_AT = '2026-11-14'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -172,11 +172,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Appointments.dc.html",
     "designMobileSource": "project/Appointments.Mobile.dc.html",
@@ -1019,7 +1016,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/DiagnosticReport.dc.html",
@@ -1500,7 +1497,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/Invoices.dc.html",
@@ -2050,7 +2047,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/PartsNetwork.dc.html",
@@ -2069,7 +2066,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Incoming.dc.html",
@@ -2088,7 +2085,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Members.dc.html",
@@ -2107,7 +2104,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Orders.dc.html",
@@ -2126,7 +2123,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Quotations.dc.html",
@@ -2145,7 +2142,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Requests.dc.html",
@@ -2164,7 +2161,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.SendRequest.dc.html",
@@ -2183,7 +2180,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/PartsSupplyNetwork.dc.html",
@@ -2261,7 +2258,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/ProcurementPortal.Requisitions.dc.html",
@@ -4759,10 +4756,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -4932,10 +4927,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -4953,10 +4946,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -4993,10 +4984,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5014,10 +5003,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5035,10 +5022,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerEstimate.dc.html",
     "designMobileSource": null,
@@ -5057,9 +5042,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5077,11 +5060,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_CONTENT_ASSERTION",
-      "CONTENT_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7455,10 +7435,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7476,10 +7454,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

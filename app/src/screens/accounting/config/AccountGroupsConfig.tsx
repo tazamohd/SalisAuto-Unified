@@ -3,6 +3,7 @@ import { FinanceList } from '@/components/finance/FinanceList'
 import { Button } from '@/components/ui/Button'
 import type { Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
+import { ErrorState } from '@/components/ui/States'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { useFinanceTerms } from '@/lib/finance-terms'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -26,6 +27,10 @@ export function AccountGroupsConfig() {
   const rows = groups.data ?? []
   const [form, setForm] = useState<{ record?: Group } | null>(null)
   const nameOf = (g: Group | undefined) => (g ? (lang === 'ar' && g.nameAr ? g.nameAr : g.name) : '—')
+
+  if (groups.isError) {
+    return <ErrorState description={groups.error?.message} onRetry={() => void groups.refetch()} />
+  }
 
   const columns: Column<Group>[] = [
     { header: term('code'), cell: (g) => `${g.codePrefixStart}–${g.codePrefixEnd}`, code: true },

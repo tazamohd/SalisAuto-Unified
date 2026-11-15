@@ -1,6 +1,8 @@
 // ar-overrides shard 2 of 3 — see ar-overrides.ts for why this is split.
 // Roughly: homepage redesign, technician/inventory wiring, bay terminology.
 export const AR_OVERRIDES_2: Record<string, string> = {
+  "No account roles are configured": "لم يتم تكوين أدوار الحسابات",
+  "There are no rows to export for this report.": "لا توجد صفوف لتصديرها لهذا التقرير.",
   "Raise receipt": "رفع سند قبض",
   "Raised against": "مرفوع مقابل",
   "Raised by Procurement": "رُفع من المشتريات",
@@ -2073,6 +2075,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Invalid odometer reading": "قراءة عداد مسافة غير صالحة",
   "Enter a whole number of kilometres.": "أدخل عددًا صحيحًا من الكيلومترات.",
   "The checklist could not be saved.": "تعذر حفظ قائمة التحقق.",
+  "Your typed name and authorization below are captured as your signature.": "يتم تسجيل اسمك المكتوب وموافقتك أدناه كتوقيعك.",
+  "Or type your full name": "أو اكتب اسمك الكامل",
 
   // Canned Jobs — CannedJobs.tsx / WorkshopEstimate.tsx (build-order item 5)
   "Canned Jobs": "الأعمال الجاهزة",
@@ -3328,6 +3332,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Expected in the drawer": "المتوقع بالدرج",
   "Explain the difference between the counted and the expected cash.": "اكتب سبب الفرق بين النقد المعدود والمتوقع.",
   "Export reports": "تصدير التقارير",
+  "Report export reads every row from the server. This build has no API, so no fixture rows are exported.": "يقرأ تصدير التقارير كل الصفوف من الخادم. لا تتضمن هذه النسخة واجهة برمجية، لذا لا تُصدَّر أي صفوف تجريبية.",
   "For enquiries before a job card is opened": "للاستفسارات قبل فتح بطاقة عمل",
   "Invoice summary": "ملخص الفواتير",
   "Invoices paid": "الفواتير المدفوعة",

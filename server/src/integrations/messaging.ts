@@ -25,6 +25,7 @@ import { and, eq, gt, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { ResendTooSoon } from '../auth/otp'
 import type { Database } from '../db/client'
+import { withControlPlane } from '../db/control-plane'
 import { messageDeliveries } from '../db/schema'
 import { ApiError } from '../http/errors'
 import { MESSAGING_KEYS, WHATSAPP_KEYS, type IntegrationConfig } from './config'
@@ -205,7 +206,7 @@ export function createMessageLedger(db: Database, perNumberPerHour: number): Mes
   return {
     async reserve(input) {
       const hash = recipientHash(input.recipient)
-      return db.transaction(async (tx) => {
+      return withControlPlane(db, async (tx) => {
         /* Serialises the count-then-insert per number, so two concurrent sends
          * to one number cannot both squeeze under the budget. */
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${hash}))`)
@@ -233,35 +234,41 @@ export function createMessageLedger(db: Database, perNumberPerHour: number): Mes
       })
     },
     async markSent(id, providerMessageId) {
-      await db
-        .update(messageDeliveries)
-        .set({ status: 'sent', providerMessageId, updatedAt: new Date() })
-        .where(eq(messageDeliveries.id, id))
+      await withControlPlane(db, (tx) =>
+        tx
+          .update(messageDeliveries)
+          .set({ status: 'sent', providerMessageId, updatedAt: new Date() })
+          .where(eq(messageDeliveries.id, id)),
+      )
     },
     async markFailed(id, error) {
-      await db
-        .update(messageDeliveries)
-        .set({ status: 'failed', error: error.slice(0, 500), updatedAt: new Date() })
-        .where(eq(messageDeliveries.id, id))
+      await withControlPlane(db, (tx) =>
+        tx
+          .update(messageDeliveries)
+          .set({ status: 'failed', error: error.slice(0, 500), updatedAt: new Date() })
+          .where(eq(messageDeliveries.id, id)),
+      )
     },
     async applyReport(provider, providerMessageId, status, error) {
-      const updated = await db
-        .update(messageDeliveries)
-        .set({
-          status,
-          updatedAt: new Date(),
-          ...(status === 'delivered' ? { deliveredAt: new Date() } : {}),
-          ...(error ? { error: error.slice(0, 500) } : {}),
-        })
-        .where(
-          and(
-            eq(messageDeliveries.provider, provider),
-            eq(messageDeliveries.providerMessageId, providerMessageId),
-            /* A late `sent` must not overwrite `delivered`. */
-            status === 'sent' ? eq(messageDeliveries.status, 'queued') : sql`true`,
-          ),
-        )
-        .returning({ id: messageDeliveries.id })
+      const updated = await withControlPlane(db, (tx) =>
+        tx
+          .update(messageDeliveries)
+          .set({
+            status,
+            updatedAt: new Date(),
+            ...(status === 'delivered' ? { deliveredAt: new Date() } : {}),
+            ...(error ? { error: error.slice(0, 500) } : {}),
+          })
+          .where(
+            and(
+              eq(messageDeliveries.provider, provider),
+              eq(messageDeliveries.providerMessageId, providerMessageId),
+              /* A late `sent` must not overwrite `delivered`. */
+              status === 'sent' ? eq(messageDeliveries.status, 'queued') : sql`true`,
+            ),
+          )
+          .returning({ id: messageDeliveries.id }),
+      )
       return updated.length > 0
     },
   }

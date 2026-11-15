@@ -15,6 +15,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
+import { withControlPlane } from '../db/control-plane'
 import { campaigns, customers, invoices, messageDeliveries, organizations, receipts, webhookEvents } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { ApiError, badRequest, notFound, unauthenticated } from '../http/errors'
@@ -60,17 +61,19 @@ export function registerMessagingWebhooks(app: FastifyInstance, deps: MessagingR
      * after: a failure in between is healed by the provider's redelivery
      * instead of being swallowed as a duplicate. */
     const applied = await deps.ledger.applyReport('unifonic', report.providerMessageId, report.status, report.error)
-    const inserted = await deps.db
-      .insert(webhookEvents)
-      .values({
-        id: ulid(),
-        provider: 'unifonic',
-        eventId: `${report.providerMessageId}:${report.raw}`,
-        eventType: `delivery_${report.status}`,
-        outcome: applied ? 'processed' : 'ignored',
-      })
-      .onConflictDoNothing()
-      .returning({ id: webhookEvents.id })
+    const inserted = await withControlPlane(deps.db, (tx) =>
+      tx
+        .insert(webhookEvents)
+        .values({
+          id: ulid(),
+          provider: 'unifonic',
+          eventId: `${report.providerMessageId}:${report.raw}`,
+          eventType: `delivery_${report.status}`,
+          outcome: applied ? 'processed' : 'ignored',
+        })
+        .onConflictDoNothing()
+        .returning({ id: webhookEvents.id }),
+    )
     return reply
       .code(200)
       .send({ received: true, duplicate: inserted.length === 0, outcome: applied ? report.status : 'unmatched' })
@@ -93,13 +96,15 @@ export function registerMessagingRoutes(app: FastifyInstance, deps: MessagingRou
     if (!campaign) throw notFound('Campaign')
     /* `message_deliveries` is not tenant-owned (a sign-in code has no
      * tenant). The isolation is the campaign: it was resolved under RLS just
-     * above, and `campaign_id` is only ever written by that campaign's own
-     * tenant-scoped dispatch. */
-    const rows = await deps.db
-      .select({ status: messageDeliveries.status, count: sql<number>`count(*)::int` })
-      .from(messageDeliveries)
-      .where(eq(messageDeliveries.campaignId, campaign.id))
-      .groupBy(messageDeliveries.status)
+     * above, and only that verified campaign id crosses into the control-plane
+     * read. The platform transaction never re-resolves a caller-supplied id. */
+    const rows = await withControlPlane(deps.db, (tx) =>
+      tx
+        .select({ status: messageDeliveries.status, count: sql<number>`count(*)::int` })
+        .from(messageDeliveries)
+        .where(eq(messageDeliveries.campaignId, campaign.id))
+        .groupBy(messageDeliveries.status),
+    )
     const counts = { queued: 0, sent: 0, delivered: 0, failed: 0 } as Record<string, number>
     for (const row of rows) counts[row.status] = row.count
     return { campaignId: campaign.id, counts, total: rows.reduce((sum, r) => sum + r.count, 0) }

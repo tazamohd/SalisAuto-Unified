@@ -21,7 +21,7 @@ import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
 import { JobCardForm } from './JobCardForm'
 import { jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
 
@@ -71,7 +71,7 @@ export function JobCards() {
   const [params, setParams] = useSearchParams()
   const requestedStage = params.get('stage')
   const stageFilter = RAIL_STAGES.find((stage) => stage.id === requestedStage)?.id
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
+  const { data: jobs = [], isLoading, isError, error, refetch } = useWholeCollection('jobs')
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)

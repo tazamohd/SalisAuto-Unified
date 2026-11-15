@@ -21,6 +21,7 @@ import type { Env } from '../src/env'
 import { customers, users } from '../src/db/schema'
 import { withAuthPlane } from '../src/auth/context'
 import { insertUser, resetDatabase, SEED } from './harness'
+import { rgbaPng } from './helpers/signature-png'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -157,7 +158,9 @@ afterAll(async () => {
   await admin?.close()
 })
 
-const SIGNATURE_BYTES = Buffer.from('not-a-real-png-but-has-bytes-to-store')
+const SIGNATURE_BYTES = rgbaPng(8, 4, (x, y) =>
+  y === 2 && x > 0 && x < 7 ? [20, 80, 160, 255] : [0, 0, 0, 0],
+)
 
 describe('capturing the signature', () => {
   it('lets an advisor capture a signature for a job card', async () => {
@@ -244,6 +247,20 @@ describe('capturing the signature', () => {
       'image/jpeg',
     )
     expect(uploaded.statusCode).toBe(400)
+  })
+
+  it('refuses a blank PNG before storing signature evidence', async () => {
+    const jobId = await freshJobForTech('SIGNOFF-CREATE-BLANK', TECH_USER)
+    const advisor = await token('advisor', ADVISOR)
+    const uploaded = await uploadSignature(
+      `/job-cards/${jobId}/delivery-signoff`,
+      advisor,
+      rgbaPng(8, 4, () => [0, 0, 0, 0]),
+      'signature.png',
+      'image/png',
+    )
+    expect(uploaded.statusCode).toBe(400)
+    expect(uploaded.body).toContain('blank')
   })
 
   it('refuses a role that holds create but not edit on job cards', async () => {

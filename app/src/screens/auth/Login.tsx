@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast'
 import { AuthLayout, BrandMark } from '@/components/shell/AuthLayout'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { destinationFor } from '@/data/rbac'
 
 /** The English sub-line under the Arabic heading (MASTER §3); shown in an
@@ -37,6 +38,7 @@ export function Login() {
   const { signInWithPassword, live } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -89,29 +91,50 @@ export function Login() {
     navigate(destinationFor(result.role), { replace: true })
   }
 
+  const heading = (
+    <div className={cn('flex flex-col', isMobile ? 'gap-3.5' : 'gap-4 p-6 pb-0')}>
+      <div className="flex justify-center">
+        <BrandMark width={isMobile ? 120 : 176} />
+      </div>
+      <div className="text-center">
+        <h2
+          className={cn(
+            'm-0 font-display font-bold text-heading',
+            isMobile ? 'text-[22px] leading-7' : 'text-2xl leading-8',
+          )}
+        >
+          {t('Sign In')}
+        </h2>
+        {rtl ? (
+          <p lang="en" className="m-0 text-xs leading-4 text-muted">
+            {SIGN_IN_EN}
+          </p>
+        ) : null}
+        <p className={cn('text-muted', isMobile ? 'mt-1.5 text-[13px]' : 'mt-2 text-sm')}>
+          {t('Enter your credentials to access your account')}
+        </p>
+      </div>
+    </div>
+  )
+
   return (
     <AuthLayout className="mx-auto max-w-[440px]">
       <div className="grid items-start gap-4" style={{ gridTemplateColumns: '1fr' }}>
-        {/* ── Credentials ─────────────────────────────────────────────── */}
-        <div className="rounded-lg border border-border bg-card">
-          <div className="flex flex-col gap-4 p-6 pb-0">
-            <div className="flex justify-center">
-              <BrandMark />
-            </div>
-            <div className="text-center">
-              <h2 className="m-0 font-display text-2xl font-bold leading-8 text-heading">{t('Sign In')}</h2>
-              {rtl ? (
-                <p lang="en" className="m-0 text-xs leading-4 text-muted">
-                  {SIGN_IN_EN}
-                </p>
-              ) : null}
-              <p className="mt-2 text-sm text-muted">
-                {t('Enter your credentials to access your account')}
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={submit} className="flex flex-col gap-5 p-6">
+        {/* The phone board separates its brand/header from the compact form;
+            desktop keeps both inside one card. The form and its controls are
+            otherwise identical, so no authentication behaviour forks here. */}
+        {isMobile ? heading : null}
+        <div className={cn('rounded-lg', isMobile ? 'border-none bg-transparent' : 'border border-border bg-card')}>
+          {!isMobile ? heading : null}
+          <form
+            onSubmit={submit}
+            className={cn(
+              'flex flex-col',
+              isMobile
+                ? 'gap-[18px] rounded-[14px] border border-border bg-card p-5 shadow-lg'
+                : 'gap-5 p-6',
+            )}
+          >
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="email"

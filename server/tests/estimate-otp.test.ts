@@ -27,6 +27,7 @@ import { SignJWT } from 'jose'
 import type { FastifyInstance } from 'fastify'
 import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
+import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Tx } from '../src/db/tenant'
 import type { Env } from '../src/env'
@@ -133,10 +134,10 @@ function estimateState(id: string): Promise<EstimateState> {
   )
 }
 
-/** Challenges for a destination. `otp_challenges` carries no RLS, so any
- *  context reads it. */
+/** Challenges are platform-scoped authentication material, exactly as the
+ *  production issue and verification paths reach them. */
 async function challengeCount(phone: string): Promise<number> {
-  const row = await asOrg(SEED.orgId, (tx) =>
+  const row = await withAuthPlane(handle.db, (tx) =>
     one<{ n: number }>(tx, sql`select count(*)::int as n from otp_challenges where destination = ${phone}`),
   )
   return row.n
@@ -501,7 +502,7 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
     const issued = await post('/auth/request-otp', { channel: 'sms', destination: phone })
     expect(issued.statusCode, issued.body).toBe(202)
     const code = codes.codeFor(phone) as string
-    const loginChallenge = await asOrg(SEED.orgId, (tx) =>
+    const loginChallenge = await withAuthPlane(handle.db, (tx) =>
       one<{ id: string; channel: string; purpose: string | null }>(
         tx,
         sql`select id, channel, purpose from otp_challenges where destination = ${phone}
@@ -524,7 +525,7 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
   })
 
   it('stores the binding where the application role cannot move it', async () => {
-    const bound = await asOrg(SEED.orgId, (tx) =>
+    const bound = await withAuthPlane(handle.db, (tx) =>
       one<{ id: string; channel: string; purpose: string; subject_id: string }>(
         tx,
         sql`select id, channel, purpose, subject_id from otp_challenges
@@ -538,8 +539,8 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
      * otp_challenges is (attempts, verified_at) only (scripts/migrate.ts). */
     let sqlState: string | undefined
     try {
-      await handle.db.execute(
-        sql`update otp_challenges set subject_id = ${second.estimateId} where id = ${bound.id}`,
+      await withAuthPlane(handle.db, (tx) =>
+        tx.execute(sql`update otp_challenges set subject_id = ${second.estimateId} where id = ${bound.id}`),
       )
     } catch (error) {
       let current: unknown = error

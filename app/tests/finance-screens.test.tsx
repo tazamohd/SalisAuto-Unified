@@ -49,6 +49,13 @@ vi.mock('@/data/useCollection', async () => {
       error: null,
       refetch: () => undefined,
     }),
+    useWholeCollection: (key: string) => ({
+      data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
+      isLoading: false,
+      isError: rows.failing.includes(key),
+      error: null,
+      refetch: () => undefined,
+    }),
     useEntity: (key: string, id?: string) => ({
       data:
         id === undefined

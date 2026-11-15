@@ -6,6 +6,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
+/** Retired spec-only implementation. `screens/domains/parts.ts` routes both
+ *  request route names to `network/PartsNetwork.tsx`; the hard-coded requests
+ *  below are design examples, not a second live capability. */
 interface PartsRequest {
   id: string
   partName: string

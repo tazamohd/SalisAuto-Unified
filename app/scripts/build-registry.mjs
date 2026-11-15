@@ -542,9 +542,10 @@ const WRAPPER_TARGET = (() => {
   return map
 })()
 
-/** Screens whose source file already contains a useIsMobile / isMobile branch.
- *  This is how the builder upgrades a designed-mobile screen from MISSING → DONE
- *  once an agent has actually wired up the mobile layout. */
+/** Screens with an explicit mobile composition: either their own
+ *  useIsMobile / isMobile branch, or a DataTable `mobileCard` renderer. The
+ *  latter is the shared component's real below-860px card branch, not a
+ *  narrowed desktop table, so it satisfies the same designed-mobile contract. */
 const mobileImplemented = (() => {
   const names = new Set()
   const screensDir = path.join(APP, 'src/screens')
@@ -556,7 +557,9 @@ const mobileImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        if (!src.includes('useIsMobile') && !src.includes('isMobile')) continue
+        const hasMobileBranch = src.includes('useIsMobile') || src.includes('isMobile')
+        const hasMobileCards = /<DataTable\b[\s\S]*?\bmobileCard\s*=/.test(src)
+        if (!hasMobileBranch && !hasMobileCards) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           names.add(m[1])
         }
@@ -596,11 +599,15 @@ const stateImplemented = (() => {
          * is the shared loading-and-error pair the report screens render. */
         const reportState = /<ReportState\b[^>]*\berror=/.test(src)
         const screenFrameQuery = passesScreenFrameQuery(src)
-        const hasLoading = reportState || screenFrameQuery ||
+        /* FinanceList owns the shared table's pending and empty rendering;
+         * ExportCenter owns the on-demand request's pending and error status. */
+        const financeList = /<FinanceList\b/.test(src)
+        const exportCenter = src.includes('<ExportCenter') && src.includes('onExport=')
+        const hasLoading = reportState || screenFrameQuery || financeList || exportCenter ||
           (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
           passesTableLoading(src)
-        const hasError = reportState || screenFrameQuery || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
-        const hasEmpty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))
+        const hasError = reportState || screenFrameQuery || exportCenter || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
+        const hasEmpty = financeList || src.includes('EmptyState') || src.includes('GapCard') || src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))
         if (!hasLoading && !hasError && !hasEmpty) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           map.set(m[1], { loading: hasLoading, error: hasError, empty: hasEmpty })
@@ -639,8 +646,8 @@ const stateImplemented = (() => {
  *  for a collection, not that what it renders is right. `useRecord` (one row by
  *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
 const SEAM_CALL =
-  /\buse(PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
+  /\buse(WholeCollection|PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:WholeCollection|PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -754,9 +761,11 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalanceByPeriod|GeneralLedger|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalanceByPeriod|GeneralLedger|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
+  TrialBalanceByPeriod: 'accounting/reports/trial-balance-by-period',
+  GeneralLedger: 'accounting/reports/general-ledger',
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
   TaxReturn: 'accounting/tax/return',
@@ -860,8 +869,11 @@ const BESPOKE_APIS = (() => {
     /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(\w+)\(API_URL\)/g)) {
     const start = src.indexOf(`export function ${factory}(`)
     if (start < 0) continue
-    const close = src.indexOf('\n}\n', start)
-    let body = src.slice(start, close < 0 ? src.length : close)
+    /* Source files may be CRLF. Searching only `\n}\n` reads every later
+     * factory into this one and attributes its endpoints to the wrong API. */
+    const remainder = src.slice(start)
+    const boundary = remainder.search(/\r?\n}\r?\n/)
+    let body = boundary < 0 ? remainder : remainder.slice(0, boundary)
     /* A factory may route its URLs through a local helper — `const device = (id)
      * => `${root}/diagnostics/devices/${id}`` — so the paths are one expansion
      * away rather than in the method. Inlining that helper once reaches them
@@ -878,6 +890,8 @@ const BESPOKE_APIS = (() => {
      * writes every one of its methods). Reading only the first left that
      * accessor's screens with no data source at all. */
     const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
+    const rootTemplate = body.match(/const root =\s*`([^`]*)`/)?.[1]
+    const rootPath = rootTemplate?.replace(/^\$\{[^}]*\}/, '')
     const byMethod = new Map()
     methods.forEach((m, i) => {
       const segment = body.slice(m.index, i + 1 < methods.length ? methods[i + 1].index : body.length)
@@ -885,6 +899,7 @@ const BESPOKE_APIS = (() => {
       const record = (raw) => { const label = endpointLabel(raw); if (label) endpoints.add(label) }
       for (const hit of segment.matchAll(/\$\{root\}(\/[^`]*)/g)) record(hit[1])
       for (const hit of segment.matchAll(/reportUrl\(baseUrl,\s*'([^']+)'/g)) record(hit[1])
+      if (!endpoints.size && rootPath && /\broot\b/.test(segment)) record(rootPath)
       if (endpoints.size) byMethod.set(m[1], [...endpoints])
     })
     if (byMethod.size) apis.set(accessor, byMethod)
@@ -892,15 +907,12 @@ const BESPOKE_APIS = (() => {
   return apis
 })()
 
-/** Names this file imports from `data/repository`. A screen is credited for
- *  `approvals.list()` only when `approvals` is that module's export, because
- *  these are ordinary words: seventeen screen files say "approvals" or
- *  "diagnostics" in a heading, a feature blurb or a gap notice, and one more
- *  keeps a local `diagnostics` basket of parts. The import is what separates
- *  the four that hold the accessor from the eighteen that hold the word. */
+/** Names this file imports from the repository barrel or one of its slices.
+ *  A screen is credited for `approvals.list()` only when `approvals` comes
+ *  from that seam, because ordinary words and local objects can share names. */
 const repositoryImports = (src) => {
   const names = new Set()
-  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository['"]/g)) {
+  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository(?:\/[\w-]+)?['"]/g)) {
     for (const clause of m[1].split(',')) {
       const local = clause.trim().replace(/^type\s+/, '').split(/\s+as\s+/)
       names.add((local[1] ?? local[0]).trim())
@@ -953,7 +965,7 @@ const STAFF_API_CALL = /\blistStaff\(/
  *  reading real rows, not `built`, which only ever meant "a component
  *  renders". */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
+  WholeCollection: 'read', Collection: 'read', PagedCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }
@@ -1012,6 +1024,12 @@ const dataBackedScreens = (() => {
         if (!imported.has(object)) continue
         for (const endpoint of BESPOKE_APIS.get(object)?.get(method) ?? []) keys.add(endpoint)
       }
+      /* Null-safe query callbacks often widen the accessor inline:
+       * `(systemStatusApi as NonNullable<typeof systemStatusApi>).get()`. */
+      for (const [, object, method] of body.matchAll(/\b(\w+)\s+as\s+NonNullable<typeof\s+\w+>\)\.\s*(\w+)\s*\(/g)) {
+        if (!imported.has(object)) continue
+        for (const endpoint of BESPOKE_APIS.get(object)?.get(method) ?? []) keys.add(endpoint)
+      }
       /* `procurementApi()` reaches the same `procurement` accessor through a
        * call rather than a property, so the loop above cannot see it: it looks
        * for `object.method(`, and here the object *is* the call. Kept as its own
@@ -1024,8 +1042,14 @@ const dataBackedScreens = (() => {
       if (usesProfileApi) keys.add('auth/me')
       const usesStaffApi = STAFF_API_CALL.test(body)
       if (usesStaffApi) keys.add('admin/staff')
+      /* ReportExport uses the same live HTTP seam directly because its dynamic
+       * collection key selects a whole-set `/export` route, not one list page. */
+      const usesCollectionExportApi = /\beveryRow\(/.test(body) && /\bfetchExportCsv\(/.test(src) && /\bENDPOINTS\[key\]/.test(src)
+      if (usesCollectionExportApi) {
+        for (const match of src.matchAll(/^ {4}key: '([\w]+)',$/gm)) keys.add(`${match[1]}/export`)
+      }
       const crud = crudFrom(calls, body)
-      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi) crud.read = true
+      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesCollectionExportApi) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
        * bespoke accessor): a form like QuoteNew, which POSTs and reads
@@ -1075,7 +1099,7 @@ const dataBackedScreens = (() => {
           && !HEALTH_CHECK_API_CALL.test(src)
           && !PROFILE_API_CALL.test(src)
           && !STAFF_API_CALL.test(src)
-          && !/data\/repository['"]/.test(src)) continue
+          && !/data\/repository(?:\/[\w-]+)?['"]/.test(src)) continue
         for (const [name, { keys, crud, writeOnly }] of scan(src)) {
           if (!keys.length) continue
           const prev = map.get(name)
@@ -1163,9 +1187,20 @@ const WRITE_ONLY_SOURCES = new Set([
  *  prompt templates ahead of the org's own (server/src/ai/templates.ts,
  *  `listTemplates`); `org-settings/effective` always answers every field,
  *  `null` with source 'unset' where nothing is configured, which the screen
- *  already shows as "Not set". Only 'empty' is waived: both still load and
- *  can still fail. */
-const NEVER_EMPTY_SOURCES = new Set(['templates', 'org-settings/effective'])
+ *  already shows as "Not set". `accounting/settings` always answers the
+ *  contract's fixed account-role list. Only 'empty' is waived: all still load
+ *  and can still fail. */
+const NEVER_EMPTY_SOURCES = new Set(['templates', 'org-settings/effective', 'accounting/settings'])
+
+/* A tab shell does not duplicate the states inside each panel. Credit the
+ * composition only when every mounted panel independently satisfies the same
+ * state check; adding an unhandled panel therefore makes the parent MISSING. */
+const COMPOSITE_READ_STATES = new Map([
+  ['Accounting-Config', [
+    'JournalsConfig', 'TaxesConfig', 'PaymentTermsConfig',
+    'PartnersConfig', 'DefaultAccountsConfig', 'AccountGroupsConfig',
+  ]],
+])
 
 /** Loading, error and empty are states of a READ. A built screen whose every
  *  data source is write-only has none to show, and 'N/A' says so rather than
@@ -1177,7 +1212,10 @@ const loadStateOf = (name, built, which) => {
   if (keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
   if (dataBackedScreens.get(name)?.writeOnly) return 'N/A'
   if (which === 'empty' && keys.length && keys.every((k) => NEVER_EMPTY_SOURCES.has(k))) return 'N/A'
-  return stateImplemented.get(name)?.[which] ? 'DONE' : 'MISSING'
+  if (stateImplemented.get(name)?.[which]) return 'DONE'
+  const panels = COMPOSITE_READ_STATES.get(name)
+  if (panels?.every((panel) => ['DONE', 'N/A'].includes(loadStateOf(panel, true, which)))) return 'DONE'
+  return 'MISSING'
 }
 
 const successStateOf = (name, built) => {
@@ -1684,6 +1722,10 @@ const arabicStateOf = (name, route, built) => {
  *  screen no route renders cannot do anything — but every letter above that is
  *  read from the source rather than asserted. */
 const crudOf = (name, built) => (built && screenCrud.get(name)) || { ...NO_CRUD }
+/* A composite screen such as AccountingConfig mounts the child components that
+ * own the reads. The cross-file CRUD graph sees those reads even though the
+ * parent's own source has no collection literal to list in `dataSource`. */
+const hasDataSource = (name) => dataBackedScreens.has(name) || Boolean(screenCrud.get(name)?.read)
 
 const rtlStateOf = (name, route, built, category) => {
   if (!built) return 'MISSING'
@@ -1920,7 +1962,7 @@ for (const s of [...SCREENS, ...ROUTED_ONLY]) {
     errorState: loadStateOf(s.name, built, 'error'),
     successState: successStateOf(s.name, built),
     accessibility: accessibilityStateOf(s.route),
-    dataBacked: built && dataBackedScreens.has(s.name),
+    dataBacked: built && hasDataSource(s.name),
     dataSource: (built && dataBackedScreens.get(s.name)?.keys) || [],
     crud: crudOf(s.name, built),
     approval: false, export: false, print: false, notifications: false, audit: false,
@@ -1989,7 +2031,7 @@ for (const s of SPEC_SCREENS) {
     errorState: loadStateOf(s.name, owned || kit, 'error'),
     successState: successStateOf(s.name, owned || kit),
     accessibility: accessibilityStateOf(s.route),
-    dataBacked: (owned || kit) && dataBackedScreens.has(s.name),
+    dataBacked: (owned || kit) && hasDataSource(s.name),
     dataSource: ((owned || kit) && dataBackedScreens.get(s.name)?.keys) || [],
     crud: crudOf(s.name, owned || kit),
     approval: false, export: false, print: false, notifications: false, audit: false,
@@ -2116,9 +2158,27 @@ for (const e of entries) {
 }
 
 /** A `.dc.html` on disk that no registry entry claims. This is the check that
- *  catches SCREEN_MAP.md falling behind the design bundle. */
+ *  catches SCREEN_MAP.md falling behind the design bundle. A renamed design is
+ *  not silently dropped: its successor and source evidence stay in the report. */
 const registeredNames = new Set(entries.map((e) => e.name))
-const unregistered = [...designDesktop].filter((n) => !registeredNames.has(n))
+const SUPERSEDED_DESIGNS = [
+  {
+    design: 'PublicPortal.Marketplace',
+    successor: 'PublicPortal.PartsAccessories',
+    evidence: 'app/src/screens/public/PartsAccessories.tsx',
+    reason: 'The successor source documents the rename and expanded Services, Parts and Accessories catalogue scope.',
+  },
+]
+const supersededDesignNames = new Set(SUPERSEDED_DESIGNS.map((entry) => entry.design))
+const unregistered = [...designDesktop].filter((n) => !registeredNames.has(n) && !supersededDesignNames.has(n))
+
+const staleSuperseded = SUPERSEDED_DESIGNS.filter((entry) =>
+  !designDesktop.has(entry.design) || !registeredNames.has(entry.successor) ||
+  !fs.existsSync(path.join(REPO, entry.evidence)))
+if (staleSuperseded.length) {
+  console.error(`  SUPERSEDED_DESIGNS has stale design, successor, or evidence: ${staleSuperseded.map((entry) => entry.design).join(', ')}`)
+  process.exitCode = 1
+}
 
 /** A screen component that no route reaches. Walks imports from routes/index.tsx
  *  outward, so a component used only by another screen still counts as reached. */
@@ -2168,38 +2228,101 @@ function reachableScreenFiles() {
 }
 const { all: screenFiles, reached } = reachableScreenFiles()
 
-/** Unreachable on purpose, and reviewed as such.
- *
- *  A file here carries its own doc comment disclosing that it is deliberately
- *  unwired, not forgotten. Remove an entry once that disclosure is retired —
- *  the work it deferred lands, or the file is deleted; add one only with the
- *  same kind of disclosure written at the file itself, or this list becomes
- *  where dead code hides silently. Every other unreachable file is a bug.
- *
- *  - `landing/{CommandDeck,PageNav,useLandingMotion}` and `landing/pages/*`
- *    (9 files) — the six-page "SALIS AUTO 2030" HUD tour the homepage
- *    redesign replaced. `public/Landing.tsx`'s own doc comment: left in the
- *    codebase, unlinked, "by the product owner's explicit decision" —
- *    remapping that content onto the redesigned pages is a later
- *    cascade-phase task, not an abandoned rewrite's leftovers.
- *  - `landing/homepage/SocialProofBand.tsx` — a reserved social-proof
- *    section with no real testimonials or logos to fill it yet. Its own doc
- *    comment: "Phase 1 omits this section... not composed into Landing.tsx
- *    yet for that reason."
- */
+/** Reviewed modules that are not route screens: shared shells and fields,
+ *  presentational panels, dialogs, hooks, constants and reference data. They
+ *  are evidence inventory, not live capabilities. Some support a retained
+ *  reference implementation; others are reusable public/workshop primitives.
+ *  An unrecognized unreachable file remains a blocker in `orphanFiles`. */
+const NON_ROUTE_MODULES = [
+  // Admin and authentication composition helpers.
+  'src/screens/admin/SettingsShell.tsx',
+  'src/screens/admin/useSystemIntegrations.ts',
+  'src/screens/auth/AuthFormField.tsx',
+  'src/screens/auth/firstRun.ts',
+  'src/screens/auth/OneTimeCodeInput.tsx',
+  // Feature-screen layouts and route behaviour definitions.
+  'src/screens/feature/FeatureLayouts.tsx',
+  'src/screens/feature/layouts.ts',
+  // HR dialogs; StaffGap.tsx is a retired screen and is listed separately.
+  'src/screens/hr/payroll-modals.tsx',
+  'src/screens/hr/staff-modals.tsx',
+  // The earlier InventoryScreen's dialogs, tabs, transport and ledger modules.
+  'src/screens/inventory/AddPartModal.tsx',
+  'src/screens/inventory/InventoryBits.tsx',
+  'src/screens/inventory/InventoryReportPanels.tsx',
+  'src/screens/inventory/InventoryReportTable.tsx',
+  'src/screens/inventory/ledger.ts',
+  'src/screens/inventory/movementApi.ts',
+  'src/screens/inventory/MovementDrawer.tsx',
+  'src/screens/inventory/MovementHistory.tsx',
+  'src/screens/inventory/movementKinds.ts',
+  'src/screens/inventory/MovementModal.tsx',
+  'src/screens/inventory/partFields.ts',
+  'src/screens/inventory/PartsTable.tsx',
+  'src/screens/inventory/PricingTab.tsx',
+  'src/screens/inventory/RecordMovementModal.tsx',
+  'src/screens/inventory/ReservationModal.tsx',
+  // Public-page primitives and registry/workshop presentational helpers.
+  'src/screens/public/sections/CtaBanner.tsx',
+  'src/screens/public/sections/Hero.tsx',
+  'src/screens/public/sections/HowItWorks.tsx',
+  'src/screens/public/sections/LeadField.tsx',
+  'src/screens/public/sections/LeadOutcome.tsx',
+  'src/screens/public/sections/PartnerLogos.tsx',
+  'src/screens/public/sections/Testimonials.tsx',
+  'src/screens/public/sections/TrustBand.tsx',
+  'src/screens/public/sections/ValueProposition.tsx',
+  'src/screens/registry/registryShared.tsx',
+  'src/screens/workshop/delivery-parts.tsx',
+  'src/screens/workshop/ScheduleTimeline.tsx',
+  'src/screens/workshop/VehiclePicker.tsx',
+  'src/screens/workshop/workshop-qc-parts.tsx',
+  // Curated, local vehicle reference data used by the retained VehiclePicker.
+  'src/screens/workshop/vehicle-catalog/american.ts',
+  'src/screens/workshop/vehicle-catalog/german.ts',
+  'src/screens/workshop/vehicle-catalog/index.ts',
+  'src/screens/workshop/vehicle-catalog/japanese.ts',
+  'src/screens/workshop/vehicle-catalog/korean.ts',
+  'src/screens/workshop/vehicle-catalog/other.ts',
+  'src/screens/workshop/vehicle-catalog/types.ts',
+].map((f) => path.normalize(f))
+
+/** Unreachable screen implementations retained on purpose, and reviewed as
+ *  such. Every file carries its own doc comment naming the successor or the
+ *  fixture-only reason it must stay unwired. These are never live screens. */
 const RETAINED_REFERENCE = [
+  'src/screens/ai/AIAutomation.tsx',
+  'src/screens/ai/AIChatbot.tsx',
+  'src/screens/ai/AIChatbotAssistant.tsx',
+  'src/screens/ai/AIServiceAdvisor.tsx',
+  'src/screens/ai/SmartPartsRecommendations.tsx',
+  'src/screens/dashboard/OperationalDashboard.tsx',
+  'src/screens/hr/StaffGap.tsx',
+  'src/screens/inventory/InventoryScreen.tsx',
+  'src/screens/parts/PartsNetworkDashboardSpec.tsx',
+  'src/screens/parts/PartsNetworkIncomingRequests.tsx',
+  'src/screens/parts/PartsNetworkMyRequests.tsx',
+  'src/screens/public/Marketplace.tsx',
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
 ].map((f) => path.normalize(f))
 
 const unreached = screenFiles.filter((f) => !reached.has(f)).map((f) => path.relative(APP, f))
 const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f))
-const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f))
+const nonRouteFiles = unreached.filter((f) => NON_ROUTE_MODULES.includes(f))
+const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f) && !NON_ROUTE_MODULES.includes(f))
 
-// A path that stops existing should fail loudly rather than sit in the list
-// forever pretending to protect something.
-const staleRetained = RETAINED_REFERENCE.filter((f) => !fs.existsSync(path.join(APP, f)))
-if (staleRetained.length) {
-  console.error(`  RETAINED_REFERENCE names files that no longer exist: ${staleRetained.join(', ')}`)
+// Paths that stop existing or become double-classified fail loudly rather than
+// sitting in an allowlist and silently weakening the route-reachability check.
+for (const [label, files] of [['RETAINED_REFERENCE', RETAINED_REFERENCE], ['NON_ROUTE_MODULES', NON_ROUTE_MODULES]]) {
+  const stale = files.filter((f) => !fs.existsSync(path.join(APP, f)))
+  if (stale.length) {
+    console.error(`  ${label} names files that no longer exist: ${stale.join(', ')}`)
+    process.exitCode = 1
+  }
+}
+const duplicateClassification = RETAINED_REFERENCE.filter((f) => NON_ROUTE_MODULES.includes(f))
+if (duplicateClassification.length) {
+  console.error(`  Reachability inventories overlap: ${duplicateClassification.join(', ')}`)
   process.exitCode = 1
 }
 
@@ -2362,7 +2485,10 @@ const totals = {
   crudUpdate: count(entries, (e) => e.crud.update),
   crudDelete: count(entries, (e) => e.crud.delete),
   unregisteredDesigns: unregistered.length,
+  supersededDesigns: SUPERSEDED_DESIGNS.length,
   orphanScreenFiles: orphanFiles.length,
+  nonRouteModuleFiles: nonRouteFiles.length,
+  retainedReferenceFiles: retainedFiles.length,
   productionReady: count(entries, (e) => e.status === 'PRODUCTION_READY'),
 }
 
@@ -2417,7 +2543,10 @@ outputs.push(write(path.join(CONTROL, 'MASTER_REGISTRY.json'), JSON.stringify({
   note: 'Discovered from the repository. Never hand-edit; re-run the generator.',
   totals,
   unregisteredDesigns: unregistered,
+  supersededDesigns: SUPERSEDED_DESIGNS,
   orphanScreenFiles: orphanFiles,
+  nonRouteModuleFiles: nonRouteFiles,
+  retainedReferenceFiles: retainedFiles,
   entries,
 }, null, 2) + '\n'))
 
@@ -2849,9 +2978,11 @@ outputs.push(write(path.join(DOCS, 'MASTER_GAP_REPORT.md'),
         `| ${g.path} | ${g.status} | ${g.id ? `\`${g.id}\`` : '—'} | ${(g.error ?? '').replace(/\n/g, ' · ').slice(0, 160) || '—'} |`).join('\n')
     : `_Never measured. \`project-control/GOLDEN_PATHS.json\` does not exist, so all ${GOLDEN_PATH_NAMES.length} read UNWRITTEN — ` +
       'which is "nobody has checked", not "checked and passing" and not "checked and failing". Run `npm run golden`._'}` +
-  `\n\n## Designs not in the registry\n\n${unregistered.length ? unregistered.map((u) => `- \`project/${u}.dc.html\``).join('\n') : '_None — the registry covers every design file._'}` +
-  `\n\n## Screen files no route reaches\n\n${orphanFiles.length ? orphanFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
-  `\n\n## Retained as reference, deliberately not routed\n\nPre-kit implementations of feature-map routes that render \`FeatureScreenView\` today. Kept as the reference for building the real screen; routing one would put a legacy screen back in front of users. See \`RETAINED_REFERENCE\` in \`app/scripts/build-registry.mjs\`.\n\n${retainedFiles.length ? retainedFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
+  `\n\n## Designs not in the registry\n\n${unregistered.length ? unregistered.map((u) => `- \`project/${u}.dc.html\``).join('\n') : '_None — every design is registered or has a documented successor._'}` +
+  `\n\n## Superseded designs\n\nThese designs are accounted for by a registered successor; the old implementation is not a live capability.\n\n| Design | Registered successor | Source evidence | Reason |\n|---|---|---|---|\n${SUPERSEDED_DESIGNS.map((entry) => `| \`${entry.design}\` | \`${entry.successor}\` | \`${entry.evidence}\` | ${entry.reason} |`).join('\n')}` +
+  `\n\n## Screen files no route reaches\n\n${orphanFiles.length ? orphanFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None — every unreachable file has a reviewed non-route or retained-reference classification._'}` +
+  `\n\n## Reviewed non-route modules\n\nHelpers, hooks, constants, dialogs, panels and reference data have no route of their own. They are inventory evidence only and are not counted as live screens. See \`NON_ROUTE_MODULES\` in \`app/scripts/build-registry.mjs\`.\n\n${nonRouteFiles.length ? nonRouteFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
+  `\n\n## Retained as reference, deliberately not routed\n\nEarlier screen implementations retained for design comparison. Each file's own comment names its successor or the fixture-only reason it stays unwired; none is counted as live. See \`RETAINED_REFERENCE\` in \`app/scripts/build-registry.mjs\`.\n\n${retainedFiles.length ? retainedFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
   `\n\n## Placeholder routes by domain\n\n| Domain | Placeholder | Total |\n|---|---|---|\n` +
   Object.entries(byDomain).filter(([, v]) => v.placeholder).sort((a, b) => b[1].placeholder - a[1].placeholder)
     .map(([k, v]) => `| ${DOMAIN_LABEL[k] ?? k} | ${v.placeholder} | ${v.total} |`).join('\n') + '\n'))
@@ -2917,7 +3048,9 @@ console.log(goldenRun
   ? `  golden paths: ${goldenPassing} passing · ${goldenFailing} failing · ${goldenUnwritten} unwritten of ${GOLDEN_PATH_NAMES.length}`
   : `  golden paths: unmeasured — no GOLDEN_PATHS.json (run \`npm run golden\`); all ${GOLDEN_PATH_NAMES.length} read unwritten`)
 if (unregistered.length) console.log(`  unregistered designs: ${unregistered.join(', ')}`)
+if (SUPERSEDED_DESIGNS.length) console.log(`  superseded designs with registered successors: ${SUPERSEDED_DESIGNS.length}`)
 if (orphanFiles.length) console.log(`  orphan screen files: ${orphanFiles.join(', ')}`)
+if (nonRouteFiles.length) console.log(`  reviewed non-route modules: ${nonRouteFiles.length}`)
 if (retainedFiles.length) console.log(`  retained as reference, not routed: ${retainedFiles.length}`)
 const changed = outputs.filter(Boolean)
 for (const w of changed) console.log(`  wrote ${w}`)

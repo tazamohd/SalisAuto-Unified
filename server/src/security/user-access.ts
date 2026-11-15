@@ -23,9 +23,8 @@
  *  audited with the actor, the target user, the before and the after.
  *
  *  Reads run inside the requesting principal's own RLS transaction, like the
- *  matrix loader, and degrade the same way: a failed read returns the shipped
- *  default rather than deny-all or allow-all. For the policy that default is
- *  `role`/`off`, which is the behaviour that shipped before this file existed.
+ *  matrix loader. A failed read propagates: an unavailable policy store must
+ *  never silently turn into role-only access, missing grants, or no confinement.
  */
 import { and, eq, isNull } from 'drizzle-orm'
 import {
@@ -50,111 +49,59 @@ export interface AccessPolicy {
 /** module → actions, for one user. */
 export type UserGrants = Readonly<Record<string, string>>
 
-/** orgId → policy. Process-local, like the matrix cache beside it. */
-const policyCache = new Map<string, AccessPolicy>()
-/** `orgId:userId` → that user's grants. */
-const grantCache = new Map<string, UserGrants>()
+/* Authorization is deliberately not memoized. Invalidating a process-local
+ * cache after an admin write cannot invalidate its peers, so every API
+ * instance must read the current policy and grants for its next request. */
+export function invalidateAccessPolicy(_orgId?: string): void {}
 
-function grantKey(orgId: string, userId: string): string {
-  return `${orgId}:${userId}`
-}
+export function invalidateUserGrants(_orgId?: string, _userId?: string): void {}
 
-export function invalidateAccessPolicy(orgId?: string): void {
-  if (orgId === undefined) policyCache.clear()
-  else policyCache.delete(orgId)
-}
-
-/** Drop one user's grants, or an org's, or everything.
- *
- *  An org-wide drop is what a policy change needs: switching `access_model`
- *  changes what every stored grant *means*, so every cached answer derived
- *  from one is stale, not just the user whose row moved. */
-export function invalidateUserGrants(orgId?: string, userId?: string): void {
-  if (orgId === undefined) {
-    grantCache.clear()
-    return
-  }
-  if (userId !== undefined) {
-    grantCache.delete(grantKey(orgId, userId))
-    return
-  }
-  for (const key of grantCache.keys()) {
-    if (key.startsWith(`${orgId}:`)) grantCache.delete(key)
-  }
-}
-
-export function clearAccessCachesForTests(): void {
-  policyCache.clear()
-  grantCache.clear()
-}
+export function clearAccessCachesForTests(): void {}
 
 export async function loadAccessPolicy(db: Database, principal: Principal): Promise<AccessPolicy> {
-  const hit = policyCache.get(principal.orgId)
-  if (hit) return hit
-  try {
-    const policy = await withTenant(db, principal, async (tx) => {
-      const [row] = await tx
-        .select()
-        .from(orgAccessPolicy)
-        .where(and(eq(orgAccessPolicy.orgId, principal.orgId), isNull(orgAccessPolicy.deletedAt)))
-        .limit(1)
-      if (!row) return { ...DEFAULT_ACCESS_POLICY }
-      /* Parsed rather than cast: a value outside the enum is a corrupt row, and
-       * the safe reading of a corrupt access policy is the shipped default. */
-      const model = accessModelEnum.safeParse(row.accessModel)
-      const confinement = branchConfinementEnum.safeParse(row.branchConfinement)
-      /* A stored model this release does not run (`ACTIVE_ACCESS_MODELS`) is
-       * read as the shipped default, not as itself: the row is a tenant's
-       * earlier choice and is left in place, but every request from here on
-       * is decided by the role alone. This is the one place the switch is
-       * applied to a *read*, so the auth hook and the IP-allowlist check
-       * cannot disagree about which model is in force. */
-      const stored = model.success ? model.data : DEFAULT_ACCESS_POLICY.accessModel
-      return {
-        accessModel: isAccessModelActive(stored) ? stored : DEFAULT_ACCESS_POLICY.accessModel,
-        branchConfinement: confinement.success
-          ? confinement.data
-          : DEFAULT_ACCESS_POLICY.branchConfinement,
-      }
-    })
-    policyCache.set(principal.orgId, policy)
-    return policy
-  } catch {
-    return { ...DEFAULT_ACCESS_POLICY }
-  }
+  return withTenant(db, principal, async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(orgAccessPolicy)
+      .where(and(eq(orgAccessPolicy.orgId, principal.orgId), isNull(orgAccessPolicy.deletedAt)))
+      .limit(1)
+    if (!row) return { ...DEFAULT_ACCESS_POLICY }
+    /* Parsed rather than cast: a value outside the enum is a corrupt row, and
+     * the safe reading of a corrupt access policy is the shipped default. */
+    const model = accessModelEnum.safeParse(row.accessModel)
+    const confinement = branchConfinementEnum.safeParse(row.branchConfinement)
+    /* A stored model this release does not run (`ACTIVE_ACCESS_MODELS`) is
+     * read as the shipped default, not as itself: the row is a tenant's
+     * earlier choice and is left in place, but every request from here on
+     * is decided by the role alone. This is the one place the switch is
+     * applied to a *read*, so the auth hook and the IP-allowlist check
+     * cannot disagree about which model is in force. */
+    const stored = model.success ? model.data : DEFAULT_ACCESS_POLICY.accessModel
+    return {
+      accessModel: isAccessModelActive(stored) ? stored : DEFAULT_ACCESS_POLICY.accessModel,
+      branchConfinement: confinement.success
+        ? confinement.data
+        : DEFAULT_ACCESS_POLICY.branchConfinement,
+    }
+  })
 }
 
 export async function loadUserGrants(db: Database, principal: Principal): Promise<UserGrants> {
-  const key = grantKey(principal.orgId, principal.userId)
-  const hit = grantCache.get(key)
-  if (hit) return hit
-  try {
-    const grants = await withTenant(db, principal, async (tx) => {
-      const rows = await tx
-        .select()
-        .from(userAccessGrants)
-        .where(
-          and(
-            eq(userAccessGrants.orgId, principal.orgId),
-            eq(userAccessGrants.userId, principal.userId),
-            isNull(userAccessGrants.deletedAt),
-          ),
-        )
-      const out: Record<string, string> = {}
-      for (const row of rows) out[row.module] = row.actions
-      return out
-    })
-    grantCache.set(key, grants)
-    return grants
-  } catch {
-    /* No grants rather than no access: a failed read must not lock a user out
-     * of a product they are entitled to under `role`, which is what every
-     * tenant runs until it chooses otherwise. Under `assigned` this does mean
-     * a read failure denies everything — that is the honest consequence of a
-     * model where silence is denial, and it fails closed, which is the right
-     * direction for the stricter model. */
-    return {}
-  }
+  return withTenant(db, principal, async (tx) => {
+    const rows = await tx
+      .select()
+      .from(userAccessGrants)
+      .where(
+        and(
+          eq(userAccessGrants.orgId, principal.orgId),
+          eq(userAccessGrants.userId, principal.userId),
+          isNull(userAccessGrants.deletedAt),
+        ),
+      )
+    const out: Record<string, string> = {}
+    for (const row of rows) out[row.module] = row.actions
+    return out
+  })
 }
 
 /** The matrix as it applies to *this user*: the tenant matrix with the

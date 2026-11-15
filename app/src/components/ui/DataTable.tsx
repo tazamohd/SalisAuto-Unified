@@ -113,7 +113,7 @@ export function DensityToggle() {
       title={t(label)}
       className="inline-flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded border border-border bg-card text-muted transition-colors hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
     >
-      <Icon name={compact ? 'Rows3' : 'LayoutList'} size={16} />
+      <Icon name={compact ? 'List' : 'LayoutList'} size={16} />
     </button>
   )
 }

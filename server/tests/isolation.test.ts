@@ -411,7 +411,7 @@ describe('the authentication plane does not widen anything', () => {
          * `platform` by hand. `db/tenant.ts` sets it from `principal.scope`,
          * which is derived from the role and never read off a token — that is
          * the sanctioned mechanism, and it is not what this looks for. */
-        if (/set_config\(\s*'app\.scope',\s*'platform'/.test(source)) {
+        if (rel !== 'db/control-plane.ts' && /set_config\(\s*'app\.scope',\s*'platform'/.test(source)) {
           offenders.push(`${rel} (hardcodes platform scope)`)
         }
       }

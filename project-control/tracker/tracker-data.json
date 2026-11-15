@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-14",
   "domains": [
     {
       "id": "workshop",
@@ -21,7 +21,7 @@
           "route": "/appointments",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -57,7 +57,7 @@
           "route": "/diagnostic-report",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -228,7 +228,7 @@
           "route": "/supplier-bill-detail",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -237,7 +237,7 @@
           "route": "/purchase-order-detail",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -595,7 +595,7 @@
           "route": "/parts-network",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -604,7 +604,7 @@
           "route": "/parts-network/incoming",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -613,7 +613,7 @@
           "route": "/parts-network/members",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -622,7 +622,7 @@
           "route": "/parts-network/orders",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -631,7 +631,7 @@
           "route": "/parts-network/quotations",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -640,7 +640,7 @@
           "route": "/parts-network/requests",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -649,7 +649,7 @@
           "route": "/parts-network/send-request",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -658,7 +658,7 @@
           "route": "/parts-supply-network",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -1560,7 +1560,7 @@
           "route": "/call-center/logs",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1632,7 +1632,7 @@
           "route": "/procurement-portal/requisitions",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1650,7 +1650,7 @@
           "route": "/supplier-portal/orders",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },

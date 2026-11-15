@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   DEFAULT_ROLE,
   can,
@@ -20,7 +21,7 @@ import {
   roleMeta,
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
-import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
+import { isOrganizationKind } from '@/data/organization-kinds'
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
@@ -104,91 +105,33 @@ const SWITCHABLE_BASE_ROLE: RoleId = 'test'
  *  session on an expired token. */
 const RENEW_MARGIN_SECONDS = 60
 
-export type SessionStatus = 'loading' | 'anonymous' | 'authenticated' | 'expired'
-
-/** What an attempt to exchange the stored refresh token produced.
- *  `offline` is deliberately not `expired`: they need different behaviour and
- *  collapsing them signs people out on a flaky connection. */
-type RenewOutcome = 'ok' | 'none' | 'offline' | 'expired'
-
-export type SignInResult =
-  | {
-      ok: true
-      role: RoleId
-      /** An administrator reset this account's password, so the server will
-       *  refuse every route but the change-password one until it is replaced
-       *  (OC-05/T13). The caller lands the user on `/force-password-change`
-       *  instead of a dashboard they cannot load. */
-      mustChangePassword: boolean
-    }
-  | { ok: false; message: string }
-
-export interface SessionUser {
-  id: string
-  email: string
-  name: string
-  /** The role in force: the acting role when the account is acting as one. */
-  role: RoleId
-  /** The role the account itself holds. Equal to `role` for every account that
-   *  has never switched. */
-  baseRole?: RoleId
-  orgId: string
-  branchId: string | null
-  /** The account must choose a new password before it may do anything else
-   *  (OC-05/T13). Read from the server on every sign-in, refresh and
-   *  `GET /auth/me`, so it is never stale by more than an access token. */
-  mustChangePassword?: boolean
-}
-
-export type RegisterInput = {
-  name: string
-  email: string
-  password: string
-  phone?: string
-  organizationName?: string
-  /** What is being registered — garage, fleet operator, insurance company,
-   *  spare parts store or supplier. Omitted means garage. Not a role: every
-   *  kind's first account is the `owner` of its own tenant. */
-  organizationKind?: OrganizationKind
-}
-
-export type RegisterResult =
-  | { ok: true; role: RoleId; organizationKind: OrganizationKind }
-  | { ok: false; message: string; field?: string }
-
-export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message: string }
-
-export type UpdateProfileResult = { ok: true } | { ok: false; message: string }
-
-/** `POST /auth/delete-account`. `reason` names the two refusals the screen
- *  words itself (so they are translated): a wrong password, and being the
- *  organization's last owner. Anything else carries the server's message. */
-export type DeleteAccountResult =
-  | { ok: true }
-  | { ok: false; message: string; reason?: 'password' | 'last_owner' }
-
-export type ChangePasswordResult =
-  | { ok: true }
-  | { ok: false; message: string; field?: 'current' | 'next' }
-
-/** What an impersonated session is told about itself — the server's
- *  `impersonation` key on `GET /auth/me` (OC-07).
- *
- *  Null for every ordinary session, which is the shape the banner reads as
- *  "render nothing". It names the operator on purpose: a person whose account
- *  is being driven by platform support is entitled to know who is driving it,
- *  and this is where they find out. */
-export interface SessionImpersonation {
-  id: string
-  actorEmail: string
-  actorName: string
-  reason: string
-  /** ISO-8601. The banner counts down to it, so the window closing is visible
-   *  rather than something the session discovers by being refused. */
-  expiresAt: string
-}
-
-export type EndImpersonationResult = { ok: true } | { ok: false; message: string }
+import type {
+  ChangePasswordResult,
+  DeleteAccountResult,
+  EndImpersonationResult,
+  RegisterInput,
+  RegisterResult,
+  RenewOutcome,
+  SessionImpersonation,
+  SessionStatus,
+  SessionUser,
+  SignInResult,
+  SwitchRoleResult,
+  UpdateProfileResult,
+} from './session-types'
+export type {
+  ChangePasswordResult,
+  DeleteAccountResult,
+  EndImpersonationResult,
+  RegisterInput,
+  RegisterResult,
+  SessionImpersonation,
+  SessionStatus,
+  SessionUser,
+  SignInResult,
+  SwitchRoleResult,
+  UpdateProfileResult,
+} from './session-types'
 
 export interface SessionDevice {
   id: string
@@ -350,6 +293,7 @@ function errorMessage(body: unknown, fallback: string): string {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { rtl } = usePreferences()
+  const queryClient = useQueryClient()
 
   /* Demo mode's role, and live mode's fallback while nobody is signed in. */
   const [demoRole, setDemoRole] = useState<RoleId>(() => {
@@ -384,37 +328,62 @@ export function SessionProvider({ children }: { children: ReactNode }) {
    *  request, and the banner cannot disagree with the entitlements it is shown
    *  beside. Cleared whenever the session is not authenticated. */
   const [impersonation, setImpersonation] = useState<SessionImpersonation | null>(null)
+  const [sessionRevision, setSessionRevision] = useState(0)
 
   /* In memory only, and in a ref rather than state: the repository reads it on
    * every request, and a re-render between a refresh and the next call would
    * otherwise send the stale one. */
   const accessTokenRef = useRef<string | null>(null)
   const renewTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const sessionIdentityRef = useRef('')
+  const impersonationIdentityRef = useRef('none')
 
   useEffect(() => {
     setAccessTokenProvider(() => accessTokenRef.current)
     return () => setAccessTokenProvider(() => null)
   }, [])
 
+  const resetSessionData = useCallback(() => {
+    /* Clear synchronously, before React renders the next identity. Removing
+     * only active queries would leave the previous account in the cache for a
+     * later screen or a failed refetch to expose. */
+    queryClient.clear()
+    sessionIdentityRef.current = ''
+    impersonationIdentityRef.current = 'none'
+    setGrants(null)
+    setFlags(null)
+    setImpersonation(null)
+    setSessionRevision((current) => current + 1)
+  }, [queryClient])
+
   const clearSession = useCallback((next: SessionStatus) => {
+    resetSessionData()
     accessTokenRef.current = null
     if (renewTimer.current) clearTimeout(renewTimer.current)
     renewTimer.current = null
     clearStored(REFRESH_KEY)
     clearStored(REFRESH_MODE_KEY)
     setUser(null)
-    setGrants(null)
-    setImpersonation(null)
     setStatus(next)
-  }, [])
+  }, [resetSessionData])
 
   /* `adopt` schedules the next `renew`, and `renew` calls `adopt`. The timer
    * reaches the current `renew` through a ref, so neither function has to name
    * the other in a dependency array and neither can go stale. */
   const renewRef = useRef<() => Promise<RenewOutcome>>(async () => 'none')
 
-  /** Applies a token pair and schedules the next renewal. */
-  const adopt = useCallback((tokens: TokenResponse) => {
+  /** Applies a token pair and schedules the next renewal. A same-role account,
+   *  tenant or impersonation change is still a new authorization identity. */
+  const adopt = useCallback((tokens: TokenResponse, forceReset = false) => {
+    const nextIdentity = [
+      tokens.user.id,
+      tokens.user.orgId,
+      tokens.user.branchId ?? '',
+      tokens.user.role,
+      tokens.user.baseRole ?? '',
+    ].join(':')
+    if (forceReset || sessionIdentityRef.current !== nextIdentity) resetSessionData()
+    sessionIdentityRef.current = nextIdentity
     accessTokenRef.current = tokens.accessToken
     if (tokens.refreshToken) {
       /* Body transport: unchanged. */
@@ -432,7 +401,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (renewTimer.current) clearTimeout(renewTimer.current)
     const delay = Math.max(5, tokens.expiresIn - RENEW_MARGIN_SECONDS) * 1000
     renewTimer.current = setTimeout(() => void renewRef.current(), delay)
-  }, [])
+  }, [resetSessionData])
 
   /* The refresh in flight in this tab, if any. A ref rather than module state:
    * StrictMode's simulated unmount/remount keeps refs, so its double effect
@@ -500,13 +469,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [renew])
 
-  /* Effective grants follow the live session. `GET /auth/me` returns the
-   * signed-in role's effective permission row (static `PERMS` overlaid by this
-   * tenant's `rbac_matrix`), and the checks below read it so the UI hides and
-   * disables by the same table the API enforces. Re-fetched when the role
-   * changes (a role switch issues a new token and flips `user.role`); cleared
-   * whenever the session is not authenticated. A failed fetch leaves the checks
-   * on the static fallback rather than locking the app down. */
+  /* A new impersonation session can have the same user and role as the previous
+   * one. Its id is therefore part of the cache boundary too. */
+  const impersonationIdentity = status === 'authenticated' ? (impersonation?.id ?? 'none') : 'none'
+  useEffect(() => {
+    if (impersonationIdentityRef.current === impersonationIdentity) return
+    impersonationIdentityRef.current = impersonationIdentity
+    queryClient.clear()
+    setGrants(null)
+    setFlags(null)
+    setSessionRevision((current) => current + 1)
+  }, [impersonationIdentity, queryClient])
+
+  /* Effective grants follow the complete live identity, not just its role.
+   * The revision also makes a forced impersonation adoption refetch when the
+   * subject's user id and role happen to be unchanged. */
   useEffect(() => {
     if (!LIVE) return
     const token = accessTokenRef.current
@@ -532,7 +509,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [status, user?.role])
+  }, [status, sessionRevision])
 
   /* Feature toggles follow the session the same way grants do. A failed read
    * is not "everything off": the sidebar stays as the static table shapes it. */
@@ -560,13 +537,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [status, user?.role])
+  }, [status, sessionRevision])
 
   const signIn = useCallback((next: RoleId) => {
     /* Demo mode only. In live mode the role comes from a signed token and this
      * is deliberately inert — a role picker that silently overrode a real
      * session would be a privilege-escalation button. */
     if (LIVE) return
+    resetSessionData()
     writeStored(STORAGE_KEYS.role, next)
     /* Signing in through a role card makes the account *be* that role: it is
      * not an all-access account acting as one, so the right to switch has to be
@@ -576,7 +554,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setDemoRole(next)
     setDemoBaseRole(next)
     setDemoSignedIn(true)
-  }, [])
+  }, [resetSessionData])
 
   const signInWithPassword = useCallback(
     async (email: string, password: string): Promise<SignInResult> => {
@@ -600,7 +578,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       }
       const tokens = result.body as TokenResponse
-      adopt(tokens)
+      adopt(tokens, true)
       /* `isRoleId` guards the boundary: a role the client does not know is not
        * silently treated as one it does. `roleMeta` fails closed on it either
        * way, and the API decides regardless — this only picks a landing page. */
@@ -635,12 +613,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       clearSession('anonymous')
       return
     }
+    resetSessionData()
     clearStored(STORAGE_KEYS.role)
     clearStored(BASE_ROLE_KEY)
     setDemoRole(DEFAULT_ROLE)
     setDemoBaseRole(DEFAULT_ROLE)
     setDemoSignedIn(false)
-  }, [clearSession])
+  }, [clearSession, resetSessionData])
 
   const reportSessionInvalid = useCallback(() => {
     if (!LIVE) return
@@ -657,6 +636,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
         /* Only the acting role moves. The base role stays `test`, which is what
          * lets the tester come back from a role that could not have got here. */
+        resetSessionData()
         writeStored(STORAGE_KEYS.role, next)
         setDemoRole(next)
         return { ok: true, role: next }
@@ -685,7 +665,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       adopt(tokens)
       return { ok: true, role: isRoleId(tokens.user?.role) ? tokens.user.role : next }
     },
-    [adopt, demoBaseRole, reportSessionInvalid],
+    [adopt, demoBaseRole, reportSessionInvalid, resetSessionData],
   )
 
   const updateProfile = useCallback(
@@ -806,7 +786,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       }
       const tokens = result.body as TokenResponse & { organizationKind?: unknown }
-      adopt(tokens)
+      adopt(tokens, true)
       /* The server echoes the kind it stored (`POST /auth/register`), which is
        * the one the form sent or `garage`; it is read back rather than assumed
        * so the landing screen follows what was actually recorded. */
@@ -885,6 +865,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return { ok: true }
   }, [clearSession])
 
+  const adoptImpersonation = useCallback((tokens: TokenResponse) => {
+    /* A new impersonation session is a cache boundary even when it has the same
+     * subject and role as the token it replaces. */
+    adopt(tokens, true)
+  }, [adopt])
+
   const role: RoleId = LIVE ? (user?.role ?? DEFAULT_ROLE) : demoRole
   const baseRole: RoleId = LIVE
     ? (isRoleId(user?.baseRole) ? user.baseRole : (user?.role ?? DEFAULT_ROLE))
@@ -931,7 +917,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       fieldHidden: (field) => fieldHidden(field, role),
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
       impersonation,
-      adoptImpersonation: adopt,
+      adoptImpersonation,
       endImpersonation,
     }
   }, [
@@ -957,7 +943,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     revokeDevice,
     revokeAllDevices,
     impersonation,
-    adopt,
+    adoptImpersonation,
     endImpersonation,
   ])
 

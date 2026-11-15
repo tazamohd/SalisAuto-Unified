@@ -8,6 +8,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
+/** Retired spec-only implementation. `screens/domains/parts.ts` maps both
+ *  dashboard route names to `network/PartsNetwork.tsx`; its comment identifies
+ *  this file's hard-coded rows as the duplicate it replaced. Not live data. */
 interface NetworkNode {
   name: string
   type: 'Warehouse' | 'Hub' | 'Branch' | 'Supplier'

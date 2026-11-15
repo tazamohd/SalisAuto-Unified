@@ -1,0 +1,194 @@
+{
+  "generatedAt": "2026-11-15",
+  "baseCommit": "805b98d38459cf546873ada65c0cbc16a81849b5",
+  "sourceUnderTest": "Commit 805b98d38459cf546873ada65c0cbc16a81849b5 plus the uncommitted repairs in this worktree; no repaired commit exists",
+  "worktree": ".claude/worktrees/six-priority-20261114",
+  "workingTree": "uncommitted repair changes; concurrent writers were preserved and no staging, commit, reset or stash operation was performed",
+  "environment": {
+    "os": "Windows local client",
+    "node": "v24.21.0",
+    "npm": "11.12.1"
+  },
+  "database": {
+    "available": false,
+    "evidence": "psql, pg_isready, pg_ctl and docker were not found; DATABASE_URL was unavailable and no credentials or secret values were inspected",
+    "consequence": "All PostgreSQL-backed tests, migration execution, RLS/grant enforcement, automation restart recovery and tenant-reference validation remain unverified"
+  },
+  "registerReconciliation": {
+    "status": "regenerated_with_unverified_checks",
+    "sources": [
+      "project-control/BLOCKERS.json",
+      "project-control/RELEASE_GATES.json",
+      "project-control/mvp/MVP_BLOCKERS.json",
+      "project-control/mvp/INTEGRATION_READINESS.json"
+    ],
+    "currentSourceTotals": {
+      "capabilities": 464,
+      "dataBacked": 336,
+      "mockOnly": 0,
+      "noBackend": 0,
+      "generatedBlockersOpen": 0
+    },
+    "releaseGates": {
+      "command": "node project-control/release-gates.mjs --report-only --no-provision",
+      "result": "3 PASS, 4 FAIL, 7 UNCHECKABLE; certifiable=false",
+      "failed": ["RB-09", "RB-10", "RB-11", "RB-12"],
+      "uncheckable": ["RB-03", "RB-04", "RB-05", "RB-06", "RB-07", "RB-08", "RB-14"]
+    },
+    "rule": "Current source and generated registers determine counts. Failed, skipped, stale-provenance and environment-blocked checks are not passes."
+  },
+  "findings": [
+    {
+      "id": "RPR-001",
+      "finding": "Authorization and process-local cache safety",
+      "owner": "repair-agent",
+      "severity": "CRITICAL",
+      "affectedFiles": ["server/src/security/permission-matrix.ts", "server/src/security/user-access.ts", "server/src/security/admin-ip-allowlist.ts", "server/src/auth/service.ts", "server/tests/authorization-fail-closed.test.ts", "server/tests/account-invalidation.test.ts"],
+      "reproduction": "Inject a failed permission, grant, branch-policy or allowlist read; separately revoke access through one API instance and read through another with a warm process-local cache",
+      "test": "Static failure-injection tests plus two-instance invalidation and failed-refetch coverage; HTTP tests require PostgreSQL",
+      "acceptance": "Every failed policy read rejects without restoring grants or widening scope, and no authorization decision is served from stale process-local memoization",
+      "status": "implemented_static_tests_passed_database_tests_unverified"
+    },
+    {
+      "id": "RPR-002",
+      "finding": "React Query session isolation",
+      "owner": "repair-agent",
+      "severity": "CRITICAL",
+      "affectedFiles": ["app/src/providers/SessionProvider.tsx", "app/src/providers/RepositoryProvider.tsx", "app/src/providers/session-types.ts", "app/tests/session-isolation.test.tsx", "app/tests/session-refresh.test.tsx"],
+      "reproduction": "In one tab, populate account A queries, log out, log in as same-role account B, change tenant or impersonation, and force the next refetch to fail",
+      "test": "Component tests inspect cached and rendered data across logout, login, tenant, user and impersonation identity changes, including failed refetch",
+      "acceptance": "No previous identity's query data, grants, flags or impersonation state can render or remain cached for the new identity",
+      "status": "implemented_component_tests_passed"
+    },
+    {
+      "id": "RPR-003",
+      "finding": "Automation event durability",
+      "owner": "repair-agent",
+      "severity": "CRITICAL",
+      "affectedFiles": ["server/src/ai/automation.ts", "server/drizzle/0157_durable_automation_events.sql", "server/tests/ai-automation.test.ts"],
+      "reproduction": "Crash after the triggering write but before in-memory event delivery; restart and deliver the same event more than once",
+      "test": "Database recovery tests prove atomic persistence, restart draining and idempotent duplicate delivery without external providers",
+      "acceptance": "The triggering write is acknowledged only after a durable event exists in the same transaction, and a recoverable worker delivers duplicates safely",
+      "status": "implemented_database_recovery_tests_unverified"
+    },
+    {
+      "id": "RPR-004",
+      "finding": "Accessible and dimension-safe signature flow",
+      "owner": "repair-agent",
+      "severity": "HIGH",
+      "affectedFiles": ["app/src/components/ui/SignaturePad.tsx", "app/src/screens/workshop/WorkshopSignature.tsx", "app/src/lib/signature-image.ts", "app/src/lib/signature-path.ts", "packages/contract/src/entities/approval.ts", "server/src/storage/signature-png.ts", "server/src/routes/delivery-signatures.ts"],
+      "reproduction": "Sign using only a keyboard, rotate or resize after drawing, and submit a blank canvas",
+      "test": "Keyboard interaction, rotation/resize preservation and blank-image rejection tests at client and server boundaries",
+      "acceptance": "A keyboard signing method is available, dimension changes preserve the signature or explicitly invalidate it, and blank images are rejected",
+      "status": "implemented_client_and_png_tests_passed_database_route_tests_unverified"
+    },
+    {
+      "id": "RPR-005",
+      "finding": "Operational list completeness beyond the first page",
+      "owner": "repair-agent",
+      "severity": "HIGH",
+      "affectedFiles": ["app/src/screens/finance/Invoices.tsx", "app/src/screens/workshop/JobCards.tsx", "app/src/data/useCollection.ts", "app/src/data/repository/export.ts", "app/tests/operational-list-pagination.test.tsx"],
+      "reproduction": "Search, count and export datasets containing more than 25 invoices and more than 200 job cards",
+      "test": "Multi-page API and UI tests verify filtered totals and complete exports across every page",
+      "acceptance": "Search, displayed counts and exports use the full filtered dataset rather than only the first API response",
+      "status": "implemented_component_tests_passed_live_api_unverified"
+    },
+    {
+      "id": "RPR-006",
+      "finding": "Verification and system-status blockers",
+      "owner": "repair-agent",
+      "severity": "HIGH",
+      "affectedFiles": ["server/tests/ledger-invariants.test.ts", "server/drizzle/meta/0155_snapshot.json", "server/src/routes/system-status.ts", "server/tests/system-status-failure.test.ts"],
+      "reproduction": "Typecheck the malformed ledger test, validate the journal/snapshot chain, and inject a database failure into system status",
+      "test": "Server typecheck, migration snapshot/check commands and focused system-status failure tests",
+      "acceptance": "The ledger test compiles, journal entry 0155 has a repository-generated snapshot, migration checks pass, and database failure produces ready:false",
+      "status": "implemented_static_tests_passed_database_ledger_test_unverified"
+    },
+    {
+      "id": "RPR-007",
+      "finding": "Database least privilege and tenant-FK validation",
+      "owner": "repair-agent",
+      "severity": "CRITICAL",
+      "affectedFiles": ["server/drizzle/0156_platform_table_rls.sql", "server/scripts/migrate.ts", "server/scripts/validate-tenant-references.ts", "server/src/db/control-plane.ts", "server/tests/control-plane-structure.test.ts", "server/tests/platform-table-privileges.test.ts", "server/tests/tenant-reference-validation.test.ts"],
+      "reproduction": "Read each reviewed non-RLS table as internal, external and unset scopes; attempt unauthorized writes and validate tenant foreign keys when orphans exist",
+      "test": "Static scope-boundary tests plus application-role PostgreSQL privilege, RLS and orphan-validation tests",
+      "acceptance": "Plans and health expose only intended staff reads, platform-only tables deny other scopes, column grants remain narrow, and validation stops with an actionable orphan report",
+      "status": "implemented_static_tests_passed_database_enforcement_unverified"
+    },
+    {
+      "id": "RPR-008",
+      "finding": "Registered product-surface, mobile and reachability gaps",
+      "owner": "repair-agent",
+      "severity": "HIGH",
+      "affectedFiles": ["app/src", "app/tests", "app/scripts/build-registry.mjs", "project-control/MASTER_REGISTRY.json", "project-control/BLOCKERS.json"],
+      "reproduction": "Regenerate classifications and exercise mock-only, no-backend, unasserted, mobile-layout, unregistered and unreachable surfaces; do not treat fixtures as live",
+      "test": "App gates, generated registry/blocker reports, content assertions, 390 px mobile component tests and applicable desktop/mobile journeys",
+      "acceptance": "Current source determines every classification, live surfaces use real APIs or honest unavailable states, named screens have content and accessibility assertions, and remaining unreachable files are accurately reported",
+      "status": "implemented_static_and_component_tests_passed_fresh_browser_journeys_unverified"
+    }
+  ],
+  "verification": [
+    {
+      "workspace": "app",
+      "command": "npm run gates && npm run typecheck && npm test",
+      "result": "Static gates and typecheck passed. Full Vitest run failed: 49 failed / 358 passed files; 107 failed / 6513 passed tests. This run preceded the final Rows3 icon correction; its remaining failures are not claimed fixed."
+    },
+    {
+      "workspace": "app",
+      "command": "npx vitest run tests/session-refresh.test.tsx tests/session-isolation.test.tsx tests/component/signature-pad.test.tsx tests/unit/signature-path.test.ts tests/component/workshop-signature.test.tsx tests/operational-list-pagination.test.tsx tests/finance-screens.test.tsx tests/finance-report-export.test.tsx tests/finance-report-export-api-required.test.tsx tests/repository-provider-live.test.tsx tests/login-mobile.test.tsx tests/appointments-mobile.test.tsx",
+      "result": "12 files and 70 tests passed, including 30-invoice and 225-job-card cases"
+    },
+    {
+      "workspace": "app",
+      "command": "npx vitest run src/components/ui/icon-registry.test.ts && npm run check-icons",
+      "result": "2 tests passed; icon gate passed after replacing unregistered Rows3 with registered List"
+    },
+    {
+      "workspace": "app",
+      "command": "npm run gates && npm run typecheck",
+      "result": "Final rerun passed every static gate and typecheck after the icon correction; registry remained 464 capabilities, 0 placeholders, 0 mobile owed and 0 generated blockers"
+    },
+    {
+      "workspace": "server",
+      "command": "npm run typecheck",
+      "result": "Passed"
+    },
+    {
+      "workspace": "server",
+      "command": "npm run db:snapshot && npm run check-migrations",
+      "result": "Passed; generated 0157_snapshot.json and validated 158 journal/files with no schema drift. No migration was executed against PostgreSQL."
+    },
+    {
+      "workspace": "server",
+      "command": "npx vitest run --config vitest.no-db.config.ts",
+      "result": "5 files and 22 tests passed: authorization-fail-closed, control-plane-structure, signature-png, system-status-failure and tenant-reference-validation. The temporary config was deleted after the run."
+    },
+    {
+      "workspace": "server",
+      "command": "npm test",
+      "result": "Failed before test discovery because DATABASE_URL is required; zero database-backed tests ran"
+    },
+    {
+      "workspace": "server",
+      "command": "npm run db:validate-references",
+      "result": "Failed because DATABASE_URL is required; tenant-reference validation did not run"
+    },
+    {
+      "workspace": "packages/contract",
+      "command": "npm run typecheck && npm test",
+      "result": "Typecheck passed; 22 files and 207 tests passed"
+    },
+    {
+      "workspace": "worktree root",
+      "command": "node project-control/release-gates.mjs --report-only --no-provision",
+      "result": "Completed and regenerated RELEASE_GATES.json: 3 PASS, 4 FAIL, 7 UNCHECKABLE; not certifiable"
+    }
+  ],
+  "notVerified": [
+    "PostgreSQL migration execution, RLS and grant enforcement, constraints, ledger invariants and tenant-reference validation",
+    "Automation crash/restart recovery and duplicate delivery against PostgreSQL",
+    "Signature delivery routes and persistence against PostgreSQL",
+    "Fresh desktop/mobile browser journeys and authorized staging live-data journeys",
+    "External provider production readiness or any real provider transaction"
+  ]
+}

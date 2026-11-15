@@ -108,9 +108,8 @@ function unwrapMapped(value: string): string {
  *  So this resolves the same three reads `app.ts`'s `withAccessContext` does
  *  for every authenticated request, and asks whether any administrative
  *  module is non-empty for this user once they are applied. Each is cached per
- *  organization, and each degrades to the shipped matrix on a failed read, so
- *  a database blip leaves this exactly where the static answer would have been
- *  rather than refusing everyone.
+ *  organization. A failed read propagates, so a database failure cannot make
+ *  the allowlist subject check weaker than the request authorization check.
  *
  *  The platform operator is excluded before any of it, which is the
  *  break-glass path and costs no query.

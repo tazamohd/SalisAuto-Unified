@@ -7,6 +7,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
+/** Retired pre-implementation design reference. Its only data is the hard-coded
+ *  `MOCK_CHATBOTS` / `MOCK_STATS` below, and no registered route imports it.
+ *  Keep it unwired; it is evidence of the old layout, not a live capability. */
 const MOCK_CHATBOTS = [
   { id: 'CB-01', name: 'Service Booking Bot', channel: 'Website', language: 'AR/EN', status: 'Active', conversations: 3420, satisfaction: 92 },
   { id: 'CB-02', name: 'WhatsApp Assistant', channel: 'WhatsApp', language: 'AR/EN', status: 'Active', conversations: 5680, satisfaction: 89 },

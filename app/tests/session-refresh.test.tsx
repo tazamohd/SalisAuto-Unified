@@ -1,6 +1,7 @@
-import { StrictMode } from 'react'
+import { StrictMode, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
 
 /** SessionProvider's refresh exchange: DEF-003 single-flight and the S4-T9
@@ -81,12 +82,15 @@ function Probe({ id }: { id: string }) {
 }
 
 function Tab({ id }: { id: string }) {
+  const [client] = useState(() => new QueryClient())
   return (
-    <PreferencesProvider>
-      <SessionProvider>
-        <Probe id={id} />
-      </SessionProvider>
-    </PreferencesProvider>
+    <QueryClientProvider client={client}>
+      <PreferencesProvider>
+        <SessionProvider>
+          <Probe id={id} />
+        </SessionProvider>
+      </PreferencesProvider>
+    </QueryClientProvider>
   )
 }
 

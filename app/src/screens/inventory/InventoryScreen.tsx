@@ -23,6 +23,11 @@ import { RecordMovementModal } from './RecordMovementModal'
 
 /* ═════════════════════════════════════════════════════════════════ the screen */
 
+/** Retained earlier implementation. The route registry uses
+ *  `feature/Inventory.tsx` and its `feature/inventory/` modules, including the
+ *  branch-stock view this version predates. This screen and its sibling helpers
+ *  stay unwired as reference rather than becoming a second live inventory. */
+
 const TABS = [
   { id: 'overview', label: 'Overview', icon: 'Package' },
   { id: 'alerts', label: 'Alerts', icon: 'AlertTriangle' },

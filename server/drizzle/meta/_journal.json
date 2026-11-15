@@ -1091,6 +1091,20 @@
       "when": 1793373700000,
       "tag": "0155_opening_balance_single_entry",
       "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1793373800000,
+      "tag": "0156_platform_table_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1793373900000,
+      "tag": "0157_durable_automation_events",
+      "breakpoints": true
     }
   ]
 }

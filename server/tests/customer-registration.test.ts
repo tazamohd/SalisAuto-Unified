@@ -108,8 +108,10 @@ beforeEach(async () => {
    * the first until this line existed. The application role deliberately has
    * no DELETE on `otp_challenges` (see `scripts/migrate.ts` and
    * `otp-privileges.test.ts`), so this cleanup runs as the admin role. */
-  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE))
-  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE_AGAIN))
+  await withAuthPlane(admin.db, async (tx) => {
+    await tx.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE))
+    await tx.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE_AGAIN))
+  })
 })
 
 async function accountFor(email: string) {

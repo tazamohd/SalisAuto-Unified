@@ -1,6 +1,8 @@
 {
   "generatedAt": "2026-10-05",
   "generatedBy": "MVP Phase 0 session at HEAD accebabd987090caed5400a704a18554c7d31a36 (feat/rbac-matrix)",
+  "reconciledAt": "2026-11-15",
+  "reconciliation": "Current generated STATUS.json reports 464 capabilities, 336 data-backed, 0 mock-only and 0 no-backend. RELEASE_GATES.json was regenerated as 3 PASS, 4 FAIL, 7 UNCHECKABLE. The historical human integration and concurrent-writer items below remain open or mitigated; original evidence is preserved.",
   "note": "Blockers established by command output in this session. See project-control/mvp/BASELINE_EVIDENCE.md for the evidence behind each. These are MVP-programme blockers and are tracked separately from project-control/BLOCKERS.json, which the generator owns and which currently reads 0 open.",
   "open": 2,
   "closed": 1,
@@ -21,12 +23,12 @@
     },
     {
       "id": "BLK-M02",
-      "title": "main and feat/rbac-matrix have diverged in both directions; integration is an unmade human decision",
+      "title": "origin/main and the repaired HEAD have diverged; integration is an unmade human decision",
       "severity": "P1",
       "class": "INTEGRATION",
       "scope": "MVP_SUPPORTING",
-      "evidence": "git rev-list --left-right --count main...HEAD -> '2 144'. git merge-base --is-ancestor accebabd9 main fails; neither branch contains the other.",
-      "impact": "146 divergent commits. Which tree is the MVP baseline is not derivable from repository evidence, and merging 144 commits into main is not a decision this session should take unilaterally.",
+      "evidence": "Original: git rev-list --left-right --count main...HEAD -> '2 144'; neither branch contained the other. Reconciled 2026-11-15: local main...HEAD -> '0 242', but origin/main...HEAD -> '18 50', and origin/main is not an ancestor of HEAD. The current repairs are also uncommitted and therefore absent from both counts.",
+      "impact": "The local main ref is an ancestor of HEAD, but the current origin/main ref has 18 commits absent from HEAD while HEAD has 50 commits absent from origin/main. The MVP integration baseline and merge remain human decisions.",
       "owner": "human",
       "status": "OPEN",
       "recommendation": "Resolve together with EXT-001 — the merge should be decided against the real origin/main, not a stale local ref."

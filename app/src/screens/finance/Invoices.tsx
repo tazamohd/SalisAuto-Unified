@@ -19,7 +19,7 @@ import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { downloadCsv, toCsv } from '../accounting/reporting'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
@@ -89,7 +89,7 @@ export function Invoices() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
+  const { data: invoices = [], isLoading, error, refetch } = useWholeCollection('invoices')
   const [query, setQuery] = useState('')
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [showFilters, setShowFilters] = useState(false)

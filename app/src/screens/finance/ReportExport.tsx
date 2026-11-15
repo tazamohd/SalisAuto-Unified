@@ -5,16 +5,17 @@ import { ExportCenter, type ExportFormat } from '@/components/ui/ExportCenter'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
-import { API_URL, ENDPOINTS, getAccessToken, repository, type CollectionKey } from '@/data/repository'
-import { MAX_PAGE_SIZE, RepositoryError } from '@/data/useCollection'
+import { API_URL, ENDPOINTS, getAccessToken, type CollectionKey } from '@/data/repository'
+import { RepositoryError } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 import { downloadCsv, parseCsv, toCsv } from '../accounting/reporting'
 
 /** Report export (ReportExport.dc.html) — pick a finance list, pick its
  *  columns, download it.
  *
- *  The rows are the whole list the API exports (or the fixtures, without one), and
- *  every money value is the display string the server formatted, so the file
+ *  The rows are the whole list the API exports, and every money value is the
+ *  display string the server formatted, so the file
  *  carries server figures and no arithmetic made here. CSV only: there is no
  *  Excel or PDF writer in the app, and offering one would be a button that
  *  produces nothing.
@@ -79,27 +80,14 @@ const SOURCES: readonly Source[] = [
 
 /** Every row of the list, not its first page.
  *
- *  With an API the rows come from the collection's own `GET …/export` — the
- *  route that walks the whole scoped set, needs the export (`x`) grant and
- *  writes the audit row a bulk egress must leave (collections.ts). A single
- *  `list()` call would hand back one page of at most `MAX_PAGE_SIZE` rows and
- *  the file would silently stop there. Without an API (the fixture build) the
- *  fixture collection is walked page by page until a short page ends it. */
+ *  Rows come from the collection's own `GET …/export` — the route that walks
+ *  the whole scoped set, needs the export (`x`) grant and writes the audit row
+ *  a bulk egress must leave (collections.ts). The no-API build shows an
+ *  unavailable notice instead of exporting fixture rows. */
 async function everyRow(key: CollectionKey): Promise<readonly Record<string, unknown>[]> {
-  if (API_URL) {
-    const text = await fetchExportCsv(key)
-    const { headers, rows } = parseCsv(text)
-    return rows.map((cells) => Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ''])))
-  }
-  const collection = repository[key] as unknown as {
-    list: (query: { page: number; pageSize: number }) => Promise<{ rows: readonly Record<string, unknown>[] }>
-  }
-  const gathered: Record<string, unknown>[] = []
-  for (let page = 1; ; page += 1) {
-    const result = await collection.list({ page, pageSize: MAX_PAGE_SIZE })
-    gathered.push(...result.rows)
-    if (result.rows.length < MAX_PAGE_SIZE) return gathered
-  }
+  const text = await fetchExportCsv(key)
+  const { headers, rows } = parseCsv(text)
+  return rows.map((cells) => Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ''])))
 }
 
 async function fetchExportCsv(key: CollectionKey): Promise<string> {
@@ -130,10 +118,31 @@ export function ReportExport() {
   const [sourceKey, setSourceKey] = useState<CollectionKey>(SOURCES[0]!.key)
   const source = SOURCES.find((item) => item.key === sourceKey) ?? SOURCES[0]!
 
+  if (!API_URL) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Export reports"
+          titleEn="Export reports"
+          subtitle="Download a finance list as CSV"
+          breadcrumb={[{ label: t('Reports'), to: '/reports' }, { label: t('Export reports') }]}
+        />
+        <ApiRequiredNotice
+          icon="Download"
+          title="This screen needs the live API"
+          description="Report export reads every row from the server. This build has no API, so no fixture rows are exported."
+          endpoint="invoices/export · receipts/export · expenses/export · estimates/export"
+        />
+      </div>
+    )
+  }
+
   async function exportRows(_format: ExportFormat, keys: string[]) {
     if (keys.length === 0) throw new Error(t('Choose at least one column to export.'))
     const fields = source.fields.filter((field) => keys.includes(field.key))
     const rows = await everyRow(source.key)
+    const empty = rows.length === 0
+    if (empty) throw new Error(t('There are no rows to export for this report.'))
     const csv = toCsv(
       fields.map((field) => t(field.label)),
       rows.map((row) => fields.map((field) => row[field.key] ?? '')),

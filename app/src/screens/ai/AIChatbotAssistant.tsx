@@ -8,6 +8,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
+/** Retired pre-implementation design reference. Its conversations and response
+ *  suggestions are hard-coded below and no registered route imports it. Keep
+ *  it unwired rather than presenting those fixtures as customer activity. */
 const MOCK_CONVERSATIONS = [
   { id: 'CONV-001', customer: 'Ahmed Al-Rashid', topic: 'Brake noise complaint', status: 'Active', duration: '4 min', sentiment: 'Neutral', agent: 'AI' },
   { id: 'CONV-002', customer: 'Fatima Hassan', topic: 'Service appointment booking', status: 'Resolved', duration: '2 min', sentiment: 'Positive', agent: 'AI' },

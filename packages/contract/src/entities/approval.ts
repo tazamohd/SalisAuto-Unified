@@ -25,10 +25,34 @@ export const approvalLinkAction = z.enum(['approve', 'reject', 'request_changes'
  *  alongside the row so the trail is honest about which surface was used. */
 export const signatureShape = z.enum(['drawn', 'typed'])
 
-/** A drawn signature is an SVG `d` path. Bounded so a malicious client cannot
- *  push arbitrarily large blobs at the endpoint; the canvas pad keeps paths
- *  short by construction. */
-export const signatureSvgPath = z.string().min(1).max(8_000)
+/** A drawn signature is an SVG `d` path containing real ink. An M-only path
+ * is just a pointer click, not a signature; requiring a non-zero-length L
+ * segment keeps client and server readiness identical. */
+export function hasSignatureStroke(path: string): boolean {
+  const tokens = path.trim().split(/(?=[ML])/).map((token) => token.trim()).filter(Boolean)
+  if (tokens.length < 2 || !tokens[0]?.startsWith('M ')) return false
+  const command = /^([ML])\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))$/
+  let cursor: { x: number; y: number } | null = null
+  let drawn = false
+  for (const token of tokens) {
+    const match = command.exec(token)
+    if (!match) return false
+    const next = { x: Number(match[2]), y: Number(match[3]) }
+    if (!Number.isFinite(next.x) || !Number.isFinite(next.y)) return false
+    if (match[1] === 'M') {
+      cursor = next
+    } else {
+      if (!cursor) return false
+      if (next.x !== cursor.x || next.y !== cursor.y) drawn = true
+      cursor = next
+    }
+  }
+  return drawn
+}
+
+export const signatureSvgPath = z.string().min(1).max(8_000).refine(hasSignatureStroke, {
+  message: 'Draw a signature, not only a point.',
+})
 
 /** A typed full name with a consent acknowledgment. */
 export const signatureTyped = z.object({

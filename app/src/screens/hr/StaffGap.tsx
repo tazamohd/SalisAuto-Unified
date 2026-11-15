@@ -2,18 +2,11 @@ import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { ConnectApi, ProvenanceNote } from './bits'
 
-/** The two HR feature-map screens the backend does not serve yet.
- *
- *  `Staff-Scheduling` and `Staff-Performance-Review` appear on the feature map,
- *  but the HR backend landed employees, payroll, timesheets and leave — there is
- *  no `staffSchedules` or `performanceReviews` collection behind them. Rather than
- *  invent rows (the fake-completion this project gates against) or leave a blank
- *  placeholder route, each is an honest shell that names the missing collection
- *  and points at the screens that *are* built. The `GAP:` test pins the missing
- *  source so this cannot quietly graduate to fake data.
- *
- *  Provenance: feature-map spec + screenshot, no `.dc.html` and no backend.
- */
+/** Retired gap-state implementations, retained only as design reference.
+ *  `screens/domains/hr.ts` now routes these capabilities to the data-backed
+ *  `StaffScheduling.tsx` and `StaffPerformanceReview.tsx`, so this file stays
+ *  deliberately unwired. These shells record the former missing-collection
+ *  states; they no longer describe the routed screens or current backend. */
 
 function GapShell({
   icon,

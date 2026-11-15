@@ -12,6 +12,7 @@
     "db:snapshot": "tsx scripts/snapshot-tip.ts",
     "check-migrations": "node scripts/check-migrations.mjs",
     "db:migrate": "tsx scripts/migrate.ts",
+    "db:validate-references": "tsx scripts/validate-tenant-references.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:passwords": "tsx scripts/set-demo-passwords.ts",
     "db:backfill-finance": "tsx scripts/backfill-finance-setup.ts",

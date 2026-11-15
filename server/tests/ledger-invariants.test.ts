@@ -447,6 +447,7 @@ describe('journal entries: the lines balance', () => {
     const otherAccount = await accountId(SEED.otherOrgId)
     expect(
       await rejectedBy(async (tx) => {
+        const account = id()
         /* The other organization's own parents. The reference keys are
          * tenant-scoped, so the seeded org's account and entry would not
          * satisfy a line written here — which is the point of the test. */
@@ -461,8 +462,8 @@ describe('journal entries: the lines balance', () => {
           insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
                                      debit_halalas, credit_halalas)
           values (${id()}, ${SEED.otherOrgId}, ${entry}, ${otherAccount}, '1000', 250, 0),
-                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${otherAccount}, '4000', 0, 250)`),
-      ),
+                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${otherAccount}, '4000', 0, 250)`)
+      }),
     ).toBeNull()
   })
 

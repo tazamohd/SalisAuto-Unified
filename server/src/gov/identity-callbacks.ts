@@ -36,6 +36,8 @@
  *  `docs/gov-access/identity-verification.md`.
  */
 import { ulid } from 'ulid'
+import type { Database } from '../db/client'
+import { withControlPlane } from '../db/control-plane'
 import { webhookEvents } from '../db/schema'
 import type { Tx } from '../db/tenant'
 import { identityVerifierFor } from './adapters/registry'
@@ -137,7 +139,7 @@ export interface IdentityCallbackAcceptance {
  *  prove it came from the provider, and `GovAccessNotConfigured` when no
  *  asynchronous adapter exists — which is every call today. */
 export async function acceptIdentityCallback(
-  deps: { verifierId: IdentityVerifierId; runInTransaction: <T>(work: (tx: Tx) => Promise<T>) => Promise<T> },
+  deps: { verifierId: IdentityVerifierId; db: Database },
   delivery: IdentityCallbackDelivery,
 ): Promise<IdentityCallbackAcceptance> {
   const verifier = asyncIdentityVerifierFor(deps.verifierId)
@@ -149,7 +151,7 @@ export async function acceptIdentityCallback(
   }
 
   const envelope = verifier.readDelivery(delivery)
-  const fresh = await deps.runInTransaction((tx) =>
+  const fresh = await withControlPlane(deps.db, (tx) =>
     claimIdentityDelivery(tx, {
       deliveryId: envelope.deliveryId,
       eventType: envelope.eventType,

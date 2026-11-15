@@ -36,4 +36,14 @@ describe('WorkshopSignature (fixture build)', () => {
     await user.click(screen.getByText(/I authorize the work described above/))
     expect(screen.getByRole('button', { name: /Confirm Signature/ })).toBeDisabled()
   })
+
+  it('allows a keyboard user to sign with a typed name and authorization', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<WorkshopSignature />, { role: 'advisor' })
+    await screen.findByRole('heading', { name: 'Customer Signature' })
+    await user.click(screen.getByRole('tab', { name: 'Type' }))
+    await user.type(screen.getByRole('textbox', { name: 'Full name' }), 'Ahmed Al-Rashid')
+    await user.click(screen.getByText(/I authorize the work described above/))
+    expect(screen.getByRole('button', { name: /Confirm Signature/ })).toBeEnabled()
+  })
 })

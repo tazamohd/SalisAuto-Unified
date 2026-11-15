@@ -1,11 +1,15 @@
 {
   "generatedAt": "2026-10-06",
-  "summary": "Internal API integration is broad but external provider production readiness is not certified.",
+  "reconciledAt": "2026-11-15",
+  "reconciledSource": "Commit 805b98d38459cf546873ada65c0cbc16a81849b5 plus uncommitted repairs in .claude/worktrees/six-priority-20261114",
+  "summary": "Internal API integration is broad but the full app suite remains red, database-backed gates are unverified, and external provider production readiness is not certified.",
   "internal": {
-    "dataBackedScreens": 306,
+    "dataBackedScreens": 336,
     "mockOnly": 0,
     "noBackend": 0,
-    "backupRestoreGate": "PASS"
+    "backupRestoreGate": "FAIL",
+    "backupRestoreEvidence": "The last recorded restore drill is 40 days old, exceeding the 30-day cadence; no new drill ran in this repair.",
+    "releaseGates": "3 PASS, 4 FAIL, 7 UNCHECKABLE; not certifiable"
   },
   "externalProviders": [
     { "name": "Payment gateway", "status": "UNVERIFIED_FOR_PRODUCTION" },

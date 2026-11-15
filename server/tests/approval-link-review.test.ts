@@ -22,6 +22,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { computeInvoiceTotals } from '@salis/contract/rules'
+import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { approvalLinks, customers, declinedJobs, estimateLines, estimates } from '../src/db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
@@ -65,6 +66,10 @@ afterAll(async () => {
 
 function inSeedOrg<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return withTenant(harness.handle.db, systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test'), fn)
+}
+
+function inAuthPlane<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return withAuthPlane(harness.handle.db, fn)
 }
 
 /** A new phone on the template customer, so no test trips the 60s resend
@@ -243,7 +248,7 @@ describe('finding 2: approval OTPs are bound to their estimate', () => {
     const requested = await pub('POST', link.token, '/request-otp')
     expect(requested.statusCode, requested.body).toBe(202)
     const { challengeId } = requested.json() as { challengeId: string }
-    const [row] = (await inSeedOrg((tx) =>
+    const [row] = (await inAuthPlane((tx) =>
       tx.execute(sql`select channel, purpose, subject_id from otp_challenges where id = ${challengeId}`),
     )) as unknown as { channel: string; purpose: string | null; subject_id: string | null }[]
     expect(row).toEqual({ channel: 'approval', purpose: 'estimate_approval', subject_id: est.id })
@@ -269,7 +274,7 @@ describe('finding 2: approval OTPs are bound to their estimate', () => {
     })
     expect(login.statusCode, login.body).toBe(202)
     const code = transport.codeFor(phone) as string
-    const [loginRow] = (await inSeedOrg((tx) =>
+    const [loginRow] = (await inAuthPlane((tx) =>
       tx.execute(sql`select id from otp_challenges where destination = ${phone} order by created_at desc limit 1`),
     )) as unknown as { id: string }[]
 

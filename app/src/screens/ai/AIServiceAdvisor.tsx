@@ -5,6 +5,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
+/** Retired pre-implementation design reference. Every recommendation and KPI
+ *  is derived from the hard-coded rows below, and no registered route imports
+ *  this file. It remains unwired so those examples cannot become live claims. */
 const MOCK_RECOMMENDATIONS = [
   { id: 'REC-001', vehicle: '2024 Toyota Camry', vin: 'JTDKN3DU5R0...', service: 'Brake Pad Replacement', urgency: 'High', confidence: 96, reason: 'Wear pattern detected at 82% threshold', estimatedCost: 'SAR 450' },
   { id: 'REC-002', vehicle: '2023 Honda Accord', vin: '1HGCV1F34P0...', service: 'Oil Change', urgency: 'Medium', confidence: 92, reason: 'Mileage-based interval reached', estimatedCost: 'SAR 180' },

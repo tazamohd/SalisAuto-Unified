@@ -212,6 +212,7 @@ export function registerOpeningBalanceRoutes(app: FastifyInstance, deps: RouteDe
       }
 
       const entryId = await postJournalEntry(tx, principal, {
+        journal: 'MISC',
         entryDate: body.entryDate,
         ref: body.ref ?? null,
         narration: body.narration,

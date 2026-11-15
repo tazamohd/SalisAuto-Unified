@@ -55,7 +55,13 @@ function pgError(error: unknown): { code?: string; constraint_name?: string; mes
 
 async function asAppRole(statement: ReturnType<typeof sql>): Promise<string | null> {
   try {
-    await app.db.execute(statement)
+    await app.db.transaction(async (tx) => {
+      /* Production reaches this table through withAuthPlane. RLS is an
+       * additional boundary; these cases still test the application role's
+       * table- and column-level grants rather than an unset-scope denial. */
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      await tx.execute(statement)
+    })
     return null
   } catch (error) {
     return pgError(error).code ?? 'unknown'

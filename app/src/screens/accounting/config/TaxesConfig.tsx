@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import type { Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
+import { ErrorState } from '@/components/ui/States'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { useFinanceTerms } from '@/lib/finance-terms'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -26,6 +27,10 @@ export function TaxesConfig() {
   const { term, label, lang } = useFinanceTerms()
   const taxes = useCollection('accountTaxes', { pageSize: 200 })
   const [form, setForm] = useState<{ record?: Tax } | null>(null)
+
+  if (taxes.isError) {
+    return <ErrorState description={taxes.error?.message} onRetry={() => void taxes.refetch()} />
+  }
 
   const amount = (tax: Tax) => (tax.amountType === 'percent' ? `${rateToText(tax.amountBps)} %` : `${(tax.amountBps / 100).toFixed(2)}`)
   const columns: Column<Tax>[] = [

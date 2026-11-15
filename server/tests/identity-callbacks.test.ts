@@ -225,7 +225,7 @@ describe('accepting a provider callback', () => {
     registerIdentityVerifier(fakeAsyncVerifier({ signatureValid: false, envelope: established, spy }))
 
     await expect(
-      acceptIdentityCallback({ verifierId: 'gov_api', runInTransaction }, delivery('{"anything":true}')),
+      acceptIdentityCallback({ verifierId: 'gov_api', db: harness.handle.db }, delivery('{"anything":true}')),
     ).rejects.toThrow(IdentityCallbackSignatureInvalid)
 
     /* The point of the whole split. */
@@ -250,7 +250,7 @@ describe('accepting a provider callback', () => {
     )
 
     const accepted = await acceptIdentityCallback(
-      { verifierId: 'gov_api', runInTransaction },
+      { verifierId: 'gov_api', db: harness.handle.db },
       delivery('{"ok":true}'),
     )
 
@@ -267,8 +267,8 @@ describe('accepting a provider callback', () => {
       fakeAsyncVerifier({ signatureValid: true, envelope: { ...established, deliveryId }, spy }),
     )
 
-    const first = await acceptIdentityCallback({ verifierId: 'gov_api', runInTransaction }, delivery('{"ok":true}'))
-    const second = await acceptIdentityCallback({ verifierId: 'gov_api', runInTransaction }, delivery('{"ok":true}'))
+    const first = await acceptIdentityCallback({ verifierId: 'gov_api', db: harness.handle.db }, delivery('{"ok":true}'))
+    const second = await acceptIdentityCallback({ verifierId: 'gov_api', db: harness.handle.db }, delivery('{"ok":true}'))
 
     expect(first.fresh).toBe(true)
     expect(first.result?.status).toBe('established')
@@ -287,7 +287,7 @@ describe('accepting a provider callback', () => {
       fakeAsyncVerifier({ signatureValid: true, envelope: { ...established, deliveryId }, spy }),
     )
 
-    await acceptIdentityCallback({ verifierId: 'gov_api', runInTransaction }, delivery('{"ok":true}'))
+    await acceptIdentityCallback({ verifierId: 'gov_api', db: harness.handle.db }, delivery('{"ok":true}'))
 
     const [row] = await runInTransaction((tx) =>
       tx
@@ -312,7 +312,7 @@ describe('accepting a provider callback', () => {
     )
 
     const accepted = await acceptIdentityCallback(
-      { verifierId: 'gov_api', runInTransaction },
+      { verifierId: 'gov_api', db: harness.handle.db },
       delivery('{"ok":true}'),
     )
     expect(accepted.providerReference).toBeNull()

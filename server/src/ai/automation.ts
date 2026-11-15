@@ -16,13 +16,14 @@
  *    author as the accountable actor and `source: 'job'` marking it as not a
  *    person's click.
  *
- *  Events are emitted by an `onSend` hook in `app.ts` after a successful
- *  write and evaluated after the response has gone: a slow or failing rule
- *  never delays or fails the request that triggered it. The payload is
+ *  Events are committed to `automation_events` by an `onSend` hook in `app.ts`
+ *  before a successful write is acknowledged. Leased workers evaluate them
+ *  asynchronously and recover pending or expired rows after a restart. A
+ *  unique event/rule run makes action delivery idempotent. The payload is
  *  reloaded from the database, not taken from the response, so conditions
  *  read machine values (`service: 'body_paint'`), never display strings.
  */
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, lt, lte, or } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyBaseLogger } from 'fastify'
 import {
@@ -32,8 +33,10 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
+import { withControlPlane } from '../db/control-plane'
 import {
   appointments,
+  automationEvents,
   automationRules,
   automationRuns,
   crmTasks,
@@ -332,6 +335,7 @@ async function recordRun(
   subjectRef: string | null,
   outcome: string,
   detail: string,
+  eventId: string | null = null,
 ): Promise<string> {
   const id = ulid()
   await tx.insert(automationRuns).values({
@@ -339,6 +343,7 @@ async function recordRun(
     orgId: actor.orgId,
     branchId: actor.branchId,
     ruleId: rule.id,
+    eventId,
     event,
     subjectRef,
     action: rule.action,
@@ -355,30 +360,218 @@ export interface EvaluationSummary {
   outcomes: { ruleId: string; outcome: string; detail: string }[]
 }
 
+const AUTOMATION_LEASE_MS = 30_000
+const AUTOMATION_POLL_MS = 2_000
+
+type AutomationEventRow = typeof automationEvents.$inferSelect
+
+function isDuplicateRun(error: unknown): boolean {
+  const failure = error as { code?: string; constraint?: string }
+  return failure.code === '23505' && failure.constraint === 'automation_runs_event_rule_uniq'
+}
+
 export class AutomationEngine {
   private readonly inflight = new Set<Promise<unknown>>()
+  private pumping: Promise<void> | null = null
+  private timer: ReturnType<typeof setInterval> | null = null
+  private stopped = false
 
   constructor(
     private readonly db: Database,
     private readonly log?: FastifyBaseLogger,
   ) {}
 
-  /** Queues evaluation after the current response. Never throws. */
-  emit(trigger: Principal, event: AutomationEvent, subjectId: string): void {
-    const run = new Promise<void>((resolve) => setImmediate(resolve))
-      .then(() => this.evaluate(trigger, event, subjectId))
-      .catch((error: unknown) => this.log?.error({ err: error, event, subjectId }, 'automation evaluation failed'))
-    this.inflight.add(run)
-    void run.finally(() => this.inflight.delete(run))
+  /** Commits the event without dispatching it. A new engine can recover every
+   * row left by a crashed process, including one that never got to dispatch. */
+  async enqueue(
+    trigger: Principal,
+    event: AutomationEvent,
+    subjectId: string,
+    requestId: string,
+  ): Promise<string> {
+    const id = ulid()
+    const stored: Principal = {
+      userId: trigger.userId,
+      orgId: trigger.orgId,
+      branchId: trigger.branchId,
+      role: trigger.role,
+      scope: trigger.scope,
+      customerId: trigger.customerId ?? null,
+      name: trigger.name,
+    }
+    const writer = { ...stored, scope: 'all' as const }
+    const inserted = await withTenant(this.db, writer, async (tx) => {
+      const rows = await tx
+        .insert(automationEvents)
+        .values({
+          id,
+          orgId: trigger.orgId,
+          branchId: trigger.branchId,
+          requestId,
+          event,
+          subjectId,
+          trigger: stored,
+          createdBy: trigger.userId,
+          updatedBy: trigger.userId,
+        } as never)
+        .onConflictDoNothing({
+          target: [
+            automationEvents.orgId,
+            automationEvents.requestId,
+            automationEvents.event,
+            automationEvents.subjectId,
+          ],
+        })
+        .returning({ id: automationEvents.id })
+      if (rows[0]) return rows[0]
+      const existing = await tx
+        .select({ id: automationEvents.id })
+        .from(automationEvents)
+        .where(
+          and(
+            eq(automationEvents.orgId, trigger.orgId),
+            eq(automationEvents.requestId, requestId),
+            eq(automationEvents.event, event),
+            eq(automationEvents.subjectId, subjectId),
+          ),
+        )
+        .limit(1)
+      return existing[0]
+    })
+    if (!inserted) throw new Error('The automation event could not be persisted.')
+    return inserted.id
   }
 
-  /** Resolves when every queued evaluation has finished. Tests and graceful
-   *  shutdown use it; request handling never waits on it. */
+  /** Persists before the response is acknowledged, then schedules evaluation. */
+  async emit(
+    trigger: Principal,
+    event: AutomationEvent,
+    subjectId: string,
+    requestId: string,
+  ): Promise<string> {
+    const id = await this.enqueue(trigger, event, subjectId, requestId)
+    this.kick()
+    return id
+  }
+
+  /** Starts recovery immediately and keeps polling so another API instance can
+   * recover an event whose original process crashed after committing it. */
+  start(): void {
+    if (this.timer) return
+    this.stopped = false
+    this.kick()
+    this.timer = setInterval(() => this.kick(), AUTOMATION_POLL_MS)
+    this.timer.unref?.()
+  }
+
+  stop(): void {
+    this.stopped = true
+    if (this.timer) clearInterval(this.timer)
+    this.timer = null
+  }
+
+  /** Used by restart/recovery tests and by an operator draining a live queue. */
+  async recover(): Promise<void> {
+    this.kick()
+    await this.drain()
+  }
+
+  /** Resolves when every currently running pump has finished. Events backed off
+   * after an infrastructure failure remain persisted for a later poll. */
   async drain(): Promise<void> {
     while (this.inflight.size > 0) await Promise.allSettled([...this.inflight])
   }
 
-  async evaluate(trigger: Principal, event: AutomationEvent, subjectId: string): Promise<EvaluationSummary> {
+  private kick(): void {
+    if (this.stopped || this.pumping) return
+    const pump = (async () => {
+      while (await this.processNext()) {
+        /* Drain every ready row, then leave polling to the timer. */
+      }
+    })().catch((error: unknown) => {
+      this.log?.error({ err: error }, 'automation queue pump failed')
+    })
+    this.pumping = pump
+    this.inflight.add(pump)
+    void pump.finally(() => {
+      this.inflight.delete(pump)
+      if (this.pumping === pump) this.pumping = null
+    })
+  }
+
+  /** Claims one row with SKIP LOCKED. A lease id prevents an expired worker
+   * from completing or requeueing an event that a replacement now owns. */
+  private async processNext(): Promise<boolean> {
+    const claimed = await withControlPlane(this.db, async (tx) => {
+      const [candidate] = await tx
+        .select()
+        .from(automationEvents)
+        .where(
+          and(
+            isNull(automationEvents.deletedAt),
+            lte(automationEvents.availableAt, new Date()),
+            or(
+              eq(automationEvents.status, 'pending'),
+              and(
+                eq(automationEvents.status, 'processing'),
+                lt(automationEvents.leasedAt, new Date(Date.now() - AUTOMATION_LEASE_MS)),
+              ),
+            ),
+          ),
+        )
+        .orderBy(automationEvents.createdAt, automationEvents.id)
+        .for('update', { skipLocked: true })
+        .limit(1)
+      if (!candidate) return null
+      const [row] = await tx
+        .update(automationEvents)
+        .set({
+          status: 'processing',
+          attempts: candidate.attempts + 1,
+          leasedAt: new Date(),
+          leaseId: ulid(),
+        })
+        .where(eq(automationEvents.id, candidate.id))
+        .returning()
+      return row ?? null
+    })
+    if (!claimed) return false
+    await this.deliver(claimed)
+    return true
+  }
+
+  private async deliver(row: AutomationEventRow): Promise<void> {
+    try {
+      await this.evaluate(row.trigger as Principal, row.event as AutomationEvent, row.subjectId, row.id)
+      await withControlPlane(this.db, (tx) =>
+        tx
+          .update(automationEvents)
+          .set({ status: 'done', completedAt: new Date(), leasedAt: null, leaseId: null })
+          .where(and(eq(automationEvents.id, row.id), eq(automationEvents.leaseId, row.leaseId ?? ''))),
+      )
+    } catch (error) {
+      this.log?.error({ err: error, eventId: row.id }, 'automation event delivery failed; it remains queued')
+      const backoff = Math.min(30_000, 1_000 * 2 ** Math.min(row.attempts, 5))
+      await withControlPlane(this.db, (tx) =>
+        tx
+          .update(automationEvents)
+          .set({
+            status: 'pending',
+            availableAt: new Date(Date.now() + backoff),
+            leasedAt: null,
+            leaseId: null,
+          })
+          .where(and(eq(automationEvents.id, row.id), eq(automationEvents.leaseId, row.leaseId ?? ''))),
+      )
+    }
+  }
+
+  async evaluate(
+    trigger: Principal,
+    event: AutomationEvent,
+    subjectId: string,
+    eventId: string | null = null,
+  ): Promise<EvaluationSummary> {
     const setup = await withTenant(this.db, { ...trigger, scope: 'all' }, async (tx) => {
       const rules = await tx
         .select()
@@ -395,9 +588,16 @@ export class AutomationEngine {
       if (rules.length === 0) return null
       const authors = new Map<string, string | null>()
       for (const rule of rules) authors.set(rule.id, await authorAuthority(tx, trigger.orgId, rule))
+      const prior = eventId
+        ? await tx
+            .select({ ruleId: automationRuns.ruleId, outcome: automationRuns.outcome, detail: automationRuns.detail })
+            .from(automationRuns)
+            .where(and(eq(automationRuns.orgId, trigger.orgId), eq(automationRuns.eventId, eventId)))
+        : []
       return {
         rules,
         authors,
+        prior,
         on: await automationEnabled(tx, trigger.orgId),
         payload: await loadPayload(tx, event, subjectId),
       }
@@ -406,6 +606,11 @@ export class AutomationEngine {
 
     const outcomes: EvaluationSummary['outcomes'] = []
     for (const rule of setup.rules) {
+      const previous = setup.prior.find((run) => run.ruleId === rule.id)
+      if (previous) {
+        outcomes.push({ ruleId: rule.id, outcome: previous.outcome, detail: previous.detail ?? '' })
+        continue
+      }
       const conditions = (Array.isArray(rule.conditions) ? rule.conditions : []) as AutomationCondition[]
       if (!ruleMatches(conditions, setup.payload)) continue
       const authorId = setup.authors.get(rule.id) ?? null
@@ -413,21 +618,22 @@ export class AutomationEngine {
         /* Recorded under the trigger's own identity, since no author can be. */
         const recorder = { ...trigger, scope: 'all' as const }
         const detail = 'The rule’s author no longer holds aiadmin in this organization, so the rule did not run.'
-        await withTenant(this.db, recorder, (tx) => recordRun(tx, recorder, rule, event, subjectId, 'skipped', detail))
+        await withTenant(this.db, recorder, (tx) => recordRun(tx, recorder, rule, event, subjectId, 'skipped', detail, eventId))
         outcomes.push({ ruleId: rule.id, outcome: 'skipped', detail })
         continue
       }
       const actor = automationPrincipal(trigger, rule, authorId, setup.payload)
       /* One transaction per rule: a failing rule rolls back only its own
-       * action, and its failure is still recorded in a second transaction. */
+       * action, and its failure is still recorded in a second transaction. The
+       * unique event/rule run also rolls back a duplicate action on retry. */
       try {
         const result = await withTenant(this.db, actor, async (tx) => {
           if (!setup.on) {
-            await recordRun(tx, actor, rule, event, subjectId, 'killed', 'Automation is switched off for this organization.')
+            await recordRun(tx, actor, rule, event, subjectId, 'killed', 'Automation is switched off for this organization.', eventId)
             return { outcome: 'killed', detail: 'Automation is switched off for this organization.' }
           }
           const done = await performAction(tx, actor, rule, event, setup.payload as Payload)
-          const runId = await recordRun(tx, actor, rule, event, subjectId, done.outcome, done.detail)
+          const runId = await recordRun(tx, actor, rule, event, subjectId, done.outcome, done.detail, eventId)
           if (done.outcome === 'done') {
             await writeAudit(tx, {
               actor,
@@ -443,8 +649,12 @@ export class AutomationEngine {
         })
         outcomes.push({ ruleId: rule.id, outcome: result.outcome, detail: result.detail })
       } catch (error) {
+        if (isDuplicateRun(error)) {
+          outcomes.push({ ruleId: rule.id, outcome: 'skipped', detail: 'This event and rule were already delivered.' })
+          continue
+        }
         const detail = error instanceof Error ? error.message.slice(0, 300) : 'failed'
-        await withTenant(this.db, actor, (tx) => recordRun(tx, actor, rule, event, subjectId, 'failed', detail))
+        await withTenant(this.db, actor, (tx) => recordRun(tx, actor, rule, event, subjectId, 'failed', detail, eventId))
         outcomes.push({ ruleId: rule.id, outcome: 'failed', detail })
       }
     }

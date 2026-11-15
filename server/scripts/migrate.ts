@@ -27,6 +27,26 @@ function appRoleFrom(url: string): { role: string; password: string | null } {
   }
 }
 
+type MigrationDb = ReturnType<typeof drizzle>
+
+/** Identifiers come from fixed migration arrays or the configured role name. */
+function identifier(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`
+}
+
+/** PostgreSQL grants and revokes are idempotent; keep each privilege decision
+ *  in one named list instead of repeating slightly different statements. */
+async function revokeOnTables(
+  db: MigrationDb,
+  role: string,
+  privileges: string,
+  tables: readonly string[],
+): Promise<void> {
+  for (const table of tables) {
+    await db.execute(sql.raw(`revoke ${privileges} on ${identifier(table)} from ${identifier(role)}`))
+  }
+}
+
 export async function runMigrations(options: { reset?: boolean } = {}): Promise<void> {
   const config = loadEnv()
   /* `--reset` drops the public schema — every tenant's data. `npm run db:reset`
@@ -64,23 +84,30 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       }
       /* Deliberately no BYPASSRLS and no superuser: the whole point of the
        * separate role is that policies apply to it. */
-      await db.execute(sql.raw(`grant usage on schema public to "${role}"`))
+      await db.execute(sql.raw(`grant usage on schema public to ${identifier(role)}`))
       await db.execute(
-        sql.raw(`grant select, insert, update, delete on all tables in schema public to "${role}"`),
+        sql.raw(`grant select, insert, update, delete on all tables in schema public to ${identifier(role)}`),
       )
-      await db.execute(sql.raw(`grant usage, select on all sequences in schema public to "${role}"`))
+      await db.execute(sql.raw(`grant usage, select on all sequences in schema public to ${identifier(role)}`))
       await db.execute(
         sql.raw(
-          `alter default privileges in schema public grant select, insert, update, delete on tables to "${role}"`,
+          `alter default privileges in schema public grant select, insert, update, delete on tables to ${identifier(role)}`,
         ),
       )
-      /* The audit log is append-only even for the application role. The trigger
-       * enforces it too; this makes the intent visible in the grant table. */
-      await db.execute(sql.raw(`revoke update, delete on audit_log from "${role}"`))
-      /* The AI output log and the automation run log are append-only for the
-       * same reason (drizzle/0041): the record of what a model said, or what an
-       * automation did, is not something the application may rewrite. */
-      await db.execute(sql.raw(`revoke update, delete on ai_outputs, automation_runs from "${role}"`))
+
+      /* Evidence and event logs are append-only. Their statement triggers are
+       * the enforcement; these revokes make the same intent visible in the
+       * grant table. Consent changes and ledger corrections are new rows. */
+      await revokeOnTables(db, role, 'update, delete', [
+        'audit_log',
+        'ai_outputs',
+        'automation_runs',
+        'loyalty_entries',
+        'chat_messages',
+        'marketing_automation_runs',
+        'marketing_consent_records',
+        'retention_erasures',
+      ])
 
       /* `otp_challenges` holds live authentication material, so the blanket
        * grant above is too wide for it. The narrowing below is derived from
@@ -94,65 +121,22 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
        *            sweep. Revoked. If a retention job is added later it needs
        *            this back, deliberately and with its own reason.
        *
-       * The database audit recommended `REVOKE UPDATE, DELETE`. **Revoking
-       * UPDATE would have been a security regression, not a hardening.** Both
-       * of the OTP protections are writes to this table: the attempt counter
-       * that caps brute force (`set({ attempts })`) and the consumption that
-       * stops replay (`set({ verifiedAt })`). Without UPDATE a wrong code
-       * cannot be counted, so a six-digit code becomes unlimited guesses, and a
-       * correct code cannot be consumed, so it works forever. The recommendation
-       * was written against the grant table rather than the code.
-       *
-       * Column-level UPDATE is the real least privilege here, and it is tighter
-       * than the audit asked for: with it, a compromised application role can
-       * count an attempt and consume a challenge, and cannot rewrite
-       * `code_hash`, push out `expires_at`, or redirect `destination` — the
-       * three writes that would turn this table into a way in. */
-      await db.execute(sql.raw(`revoke update, delete on otp_challenges from "${role}"`))
+       * Revoking table-level UPDATE completely would break both OTP security
+       * properties: counting attempts caps brute force, and stamping
+       * `verified_at` stops replay. Column-level UPDATE is tighter without
+       * removing either protection: the application role cannot rewrite
+       * `code_hash`, extend `expires_at`, or redirect `destination`. */
+      await revokeOnTables(db, role, 'update, delete', ['otp_challenges'])
       await db.execute(
-        sql.raw(`grant update (attempts, verified_at) on otp_challenges to "${role}"`),
+        sql.raw(`grant update (attempts, verified_at) on otp_challenges to ${identifier(role)}`),
       )
 
-      // ── BLK-013 wave 2 · pack AG ──
-      /* The loyalty points ledger, chat messages and the automation run log are
-       * append-only, on the same footing as the audit log: statement-level
-       * triggers in `drizzle/0043_crm_loyalty.sql` refuse UPDATE, DELETE and
-       * TRUNCATE for everyone, and this makes the intent visible in the grant
-       * table too. No code path updates or deletes any of the three — a
-       * correction to the ledger is a new `reversal` or `adjust` entry. */
-      for (const table of ['loyalty_entries', 'chat_messages', 'marketing_automation_runs']) {
-        await db.execute(sql.raw(`revoke update, delete on ${table} from "${role}"`))
-      }
-      /* MM-08: the marketing-consent record is PDPL evidence, so it is
-       * append-only on the same footing as the audit log — a consent that could
-       * be rewritten evidences nothing. Statement-level triggers in
-       * `drizzle/0091_customer_notification_preferences.sql` refuse UPDATE,
-       * DELETE and TRUNCATE; this makes the intent visible in the grant table
-       * too. A change of mind is a NEW record, never an edit of the old one. */
-      await db.execute(sql.raw(`revoke update, delete on marketing_consent_records from "${role}"`))
-
-      /* V5-04: the retention ledger is both the proof that a row was erased
-       * and the archive of what it held, so it is append-only on the same
-       * footing as the audit log — a ledger that can be edited is not evidence
-       * that anything was erased, and an archive that can be edited is not an
-       * archive. Triggers in `drizzle/0104_retention.sql` refuse UPDATE,
-       * DELETE and TRUNCATE for every role including the owner; this makes the
-       * intent visible in the grant table too. The job only ever inserts. */
-      await db.execute(sql.raw(`revoke update, delete on retention_erasures from "${role}"`))
-
-      /* DEF-012: the invoice summary rollup is derived data whose only writer
-       * is the SECURITY DEFINER statement trigger on `invoices`
-       * (`drizzle/0129_invoice_summary_rollup.sql`). A direct write by the
-       * application role could only make the dashboard totals disagree with
-       * the invoices, so it holds SELECT and nothing else. */
-      await db.execute(sql.raw(`revoke insert, update, delete on invoice_summary_rollup from "${role}"`))
-
-      /* 2030-XBS: each branch's share of a part's stock is written only by
-       * `part_branch_stock_apply()` and the opening-stock trigger
-       * (`drizzle/0137_part_branch_stock.sql`), under the part's row lock. A
-       * direct write could put stock on a shelf without the movement that
-       * explains it. */
-      await db.execute(sql.raw(`revoke insert, update, delete on part_branch_stock from "${role}"`))
+      /* Derived stock and invoice totals are written only by their SECURITY
+       * DEFINER triggers, never directly by application code. */
+      await revokeOnTables(db, role, 'insert, update, delete', [
+        'invoice_summary_rollup',
+        'part_branch_stock',
+      ])
     }
   } finally {
     await client.end({ timeout: 5 })

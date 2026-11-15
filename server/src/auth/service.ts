@@ -613,10 +613,10 @@ export const ADMIN_IP_REFUSAL =
  *  Called where a session is minted — `openSession` (login, second factor,
  *  passkey, SSO, registration, role switch) and `refresh` — so the list holds
  *  the front door and the way back in alike. An access token already issued
- *  outlives the move by its own fifteen minutes and no longer; that is the
- *  same bound `assertOrganizationActive` accepts for a suspended tenant, and
- *  it is accepted here for the same reason: a database read on every one of
- *  the hundred-odd tenant routes would buy a quarter of an hour.
+ *  outlives a move to a non-allowed network by its own fifteen minutes and no
+ *  longer. Account and tenant state are stricter: `app.ts` re-reads both on
+ *  every authenticated request, so deletion, deactivation and suspension are
+ *  immediate rather than bounded by token expiry.
  *
  *  **Which users.** `isAllowlistSubject` — anyone holding an administrative
  *  module in the matrix *as this tenant has customized it*, minus the platform

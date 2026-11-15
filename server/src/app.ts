@@ -14,7 +14,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { and, eq, isNull } from 'drizzle-orm'
 import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
 import { ApiError, accountExpired as accountExpiredError, unauthenticated } from './http/errors'
-import { impersonationSessions, users } from './db/schema'
+import { impersonationSessions, organizations, users } from './db/schema'
 import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
@@ -590,54 +590,45 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    *  (`security/permission-matrix.ts`), how much authority this user's own
    *  grants carry, and whether their role is confined to its branch
    *  (`security/user-access.ts`). Each is a cached, RLS-scoped read per org.
+   *  Read failures propagate: none of these controls may degrade to broader
+   *  static permissions, missing grants, or disabled branch confinement. */
+  /** Revalidates the account and tenant behind every authenticated request.
    *
-   *  Every one of them degrades to the shipped behaviour on a failed read —
-   *  static `PERMS`, no grants, no confinement — rather than to deny-all or
-   *  allow-all, so a database blip narrows nobody's product and widens nobody's
-   *  authority. The one exception is stated where it lives: under the
-   *  `assigned` model, no grants means no access, which is the honest
-   *  consequence of a model where silence is denial. */
-  /** Refuses a request from an account that has passed its expiry (OC-07).
-   *
-   *  This is the "enforced on live sessions" half of time-limited accounts.
-   *  `auth/service.ts` stops an expired account at login and at every refresh,
-   *  which bounds a lapsed account to the lifetime of the access token it was
-   *  already holding — up to `ACCESS_TOKEN_TTL_MINUTES`. For an account whose
-   *  end date was decided in advance that bound is invisible, because
-   *  `signAccessToken` caps the token's own `exp` to the expiry. What is left
-   *  is the case an administrator actually cares about: an expiry moved to
-   *  *now*, mid-shift, on a session already open. This closes it.
-   *
-   *  One indexed primary-key read per authenticated request, and deliberately
-   *  **not** cached: a cached expiry is an expiry that keeps working after it
-   *  was brought forward, which is the one thing this check exists to prevent.
-   *  Nor is it caught and degraded the way the three reads below are — a
-   *  failed read here propagates as a 500. Degrading to "allow" would make the
-   *  check optional in exactly the conditions an attacker would arrange, and
-   *  degrading to "deny" would take a whole deployment down over one query;
-   *  since every handler downstream needs the same database anyway, failing
-   *  loudly costs nothing real and says what happened.
-   *
-   *  `organizations.status` is deliberately not read here. A suspended
-   *  tenant's live access tokens staying valid until they expire is pack Q's
-   *  own recorded decision, left open rather than changed in passing by this
-   *  task. */
+   *  The uncached read makes deletion, deactivation, expiry and tenant suspension
+   *  effective immediately, rather than when the access token happens to expire.
+   *  A missing row and every non-active state fail closed with the same 401 used
+   *  for any other credential that is no longer valid; expiry retains its specific
+   *  error so the client does not suggest that signing in again will help. */
   const assertAccountLive = async (principal: Principal): Promise<void> => {
     const [row] = await withTenant(deps.db, principal, (tx) =>
       tx
-        .select({ expiresAt: users.expiresAt })
+        .select({
+          userStatus: users.status,
+          expiresAt: users.expiresAt,
+          organizationStatus: organizations.status,
+          organizationDeletedAt: organizations.deletedAt,
+        })
         .from(users)
-        .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+        .innerJoin(organizations, eq(organizations.id, users.orgId))
+        .where(
+          and(
+            eq(users.id, principal.userId),
+            eq(users.orgId, principal.orgId),
+            isNull(users.deletedAt),
+          ),
+        )
         .limit(1),
     )
-    /* No row is not this check's business: a token whose user is gone is
-     * handled where it always was — `/auth/me` answers "not signed in" and a
-     * tenant read returns nothing — and inventing a refusal here would change
-     * the behaviour of an unrelated case. */
-    if (row && accountExpired(row.expiresAt)) {
+    if (!row || row.userStatus !== 'active') {
+      throw unauthenticated('This account is no longer active.')
+    }
+    if (accountExpired(row.expiresAt)) {
       throw accountExpiredError(
         'This account has reached its end date. Ask an administrator to extend it.',
       )
+    }
+    if (row.organizationDeletedAt || row.organizationStatus !== 'active') {
+      throw unauthenticated('This organization is no longer active.')
     }
   }
 
@@ -678,10 +669,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         .where(eq(impersonationSessions.id, active.id))
         .limit(1),
     )
-    /* A missing row fails closed, unlike the account check above. There the
-     * absence is an unrelated case with its own handling; here the row *is*
-     * the authority, and a token naming an authority that cannot be found is
-     * not one this server would honour. */
+    /* Like the account check above, a missing row fails closed: the session
+     * row is the authority for an impersonation, and a token naming an
+     * authority that cannot be found is not one this server would honour. */
     if (!row || row.endedAt || row.expiresAt.getTime() <= Date.now()) {
       throw unauthenticated('That impersonation has ended.')
     }
@@ -816,16 +806,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const modelClient = deps.modelClient ?? anthropicModelClient(aiConfig.apiKey)
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
-  /* Evaluations queued after a response must finish before the pool closes,
-   * or they are lost without a run record and die on a closed connection. */
+  automation.start()
+  /* Stop polling first, then finish already leased work. Anything not finished
+   * remains persisted and is recovered by this or another API instance. */
   app.addHook('onClose', async () => {
+    automation.stop()
     await automation.drain()
   })
 
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
-    /* AI3: a successful write that is an automation event is queued for
-     * evaluation after this response. Never awaited, never able to fail it. */
+    /* AI3: persist a successful write's event before acknowledging the write.
+     * Evaluation remains asynchronous, but a queue-write failure fails the
+     * response rather than silently discarding the event. */
     if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
       const trigger = AUTOMATION_TRIGGERS.find(
         (t) => t.method === request.method && t.url === request.routeOptions.url,
@@ -844,7 +837,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
             subjectId = undefined
           }
         }
-        if (subjectId) automation.emit(request.principal, trigger.event, subjectId)
+        if (subjectId) await automation.emit(request.principal, trigger.event, subjectId, request.id)
       }
     }
     return payload

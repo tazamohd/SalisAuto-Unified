@@ -1,11 +1,14 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
+import { typedSignatureDataUrl } from '@/lib/signature-image'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from '../Icon'
+import { Input } from '../Input'
 
-/** A canvas-based signature pad. Shows a bordered drawing area where the user can
- *  sign with pointer events. Has a "Clear" button. Stores the result as a data
- *  URL string. If empty, shows placeholder text. */
+/** Pointer drawing plus a keyboard-accessible typed alternative. A click does
+ * not produce a signature: only actual pointer movement commits the PNG. The
+ * backing bitmap has fixed dimensions, so responsive CSS scales it without
+ * erasing the captured value. */
 export function SignatureField({
   id,
   name,
@@ -28,6 +31,8 @@ export function SignatureField({
   const { t } = usePreferences()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawingRef = useRef(false)
+  const movedRef = useRef(false)
+  const [typedName, setTypedName] = useState('')
 
   function pointFrom(event: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current
@@ -46,9 +51,9 @@ export function SignatureField({
     if (!context || !point) return
     event.currentTarget.setPointerCapture(event.pointerId)
     drawingRef.current = true
+    movedRef.current = false
     const computed = getComputedStyle(canvasRef.current!)
-    context.strokeStyle =
-      computed.getPropertyValue('--salis-blue').trim() || computed.getPropertyValue('color')
+    context.strokeStyle = computed.color
     context.lineWidth = 2.5
     context.lineCap = 'round'
     context.lineJoin = 'round'
@@ -57,31 +62,42 @@ export function SignatureField({
   }
 
   function move(event: React.PointerEvent<HTMLCanvasElement>) {
-    if (!drawingRef.current) return
+    if (!drawingRef.current || disabled) return
     const context = canvasRef.current?.getContext('2d')
     const point = pointFrom(event)
     if (!context || !point) return
     context.lineTo(point.x, point.y)
     context.stroke()
+    movedRef.current = true
   }
 
   function end() {
     if (!drawingRef.current) return
     drawingRef.current = false
     const canvas = canvasRef.current
-    if (canvas) {
+    if (canvas && movedRef.current) {
+      setTypedName('')
       onChange(canvas.toDataURL('image/png'))
       onBlur()
     }
+    movedRef.current = false
   }
 
   function clear() {
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
-    if (!canvas || !context) return
-    context.clearRect(0, 0, canvas.width, canvas.height)
+    if (canvas && context) context.clearRect(0, 0, canvas.width, canvas.height)
+    setTypedName('')
     onChange('')
     onBlur()
+  }
+
+  function typeName(next: string) {
+    setTypedName(next)
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d')
+    if (canvas && context) context.clearRect(0, 0, canvas.width, canvas.height)
+    onChange(typedSignatureDataUrl(next))
   }
 
   return (
@@ -95,6 +111,7 @@ export function SignatureField({
           onPointerDown={start}
           onPointerMove={move}
           onPointerUp={end}
+          onPointerCancel={end}
           onPointerLeave={end}
           aria-label={name}
           aria-invalid={invalid || undefined}
@@ -113,6 +130,19 @@ export function SignatureField({
           </div>
         )}
       </div>
+      <Input
+        type="text"
+        value={typedName}
+        onChange={(event) => typeName(event.target.value)}
+        onBlur={onBlur}
+        disabled={disabled}
+        invalid={invalid}
+        maxLength={200}
+        autoComplete="name"
+        aria-label={t('Or type your full name')}
+        aria-describedby={describedBy}
+        placeholder={t('Or type your full name')}
+      />
       <button
         type="button"
         onClick={clear}

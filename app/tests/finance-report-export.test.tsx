@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderScreen } from './helpers/render'
+
+vi.mock('@/data/repository', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data/repository')>()),
+  API_URL: 'https://api.test',
+}))
 
 /** `ReportExport` (finance/ReportExport.tsx).
  *

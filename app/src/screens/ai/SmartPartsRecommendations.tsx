@@ -5,6 +5,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
+/** Retained design reference, not a live screen. `screens/domains/ai.ts` maps
+ *  the capability to the API-backed implementation in `ai/Recommenders.tsx`;
+ *  this older fixture-driven version must not be routed as live data. */
 const MOCK_RECOMMENDATIONS = [
   { id: 'SPR-001', partName: 'Brake Pad Set (Front)', partNo: 'BP-TY-4421', vehicle: '2024 Toyota Camry', reason: 'Wear sensor triggered', confidence: 97, price: 'SAR 285', inStock: true, priority: 'High' },
   { id: 'SPR-002', partName: 'Oil Filter', partNo: 'OF-HN-2201', vehicle: '2023 Honda Accord', reason: 'Scheduled maintenance due', confidence: 95, price: 'SAR 45', inStock: true, priority: 'Medium' },

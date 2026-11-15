@@ -3,6 +3,7 @@ import { CUSTOMER_KINDS, PARTNER_KINDS } from '@contract'
 import { FinanceForm } from '@/components/finance/FinanceForm'
 import { FinanceList } from '@/components/finance/FinanceList'
 import type { Column } from '@/components/ui/DataTable'
+import { ErrorState } from '@/components/ui/States'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { useFinanceTerms } from '@/lib/finance-terms'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -22,6 +23,10 @@ export function PartnersConfig() {
   const partners = useCollection('partners', { pageSize: 200 })
   const [open, setOpen] = useState<Partner | null>(null)
   const kind = (p: Partner) => label(PARTNER_KINDS, p.kind)
+
+  if (partners.isError) {
+    return <ErrorState description={partners.error?.message} onRetry={() => void partners.refetch()} />
+  }
 
   const columns: Column<Partner>[] = [
     { header: term('name'), cell: (p) => (lang === 'ar' && p.nameAr ? p.nameAr : p.name) },

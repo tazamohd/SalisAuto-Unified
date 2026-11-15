@@ -7,6 +7,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 
+/** Retained design reference, not a live screen. `screens/domains/ai.ts` maps
+ *  `AI-Automation` to `admin/AutomationRules.tsx`; this older fixture-driven
+ *  implementation must not be routed or counted as a live capability. */
 const MOCK_RULES = [
   { id: 'AUT-001', name: 'Auto-Schedule Follow-Up', trigger: 'Job Completed', action: 'Send SMS after 3 days', status: 'Active', executions: 1245, lastRun: '2026-08-17 14:32' },
   { id: 'AUT-002', name: 'Low Inventory Alert', trigger: 'Stock < Min Level', action: 'Notify procurement team', status: 'Active', executions: 342, lastRun: '2026-08-17 09:15' },

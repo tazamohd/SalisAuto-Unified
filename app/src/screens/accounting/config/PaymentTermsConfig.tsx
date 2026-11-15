@@ -5,6 +5,7 @@ import { FinanceList } from '@/components/finance/FinanceList'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Input } from '@/components/ui/Input'
+import { ErrorState } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { useFinanceTerms } from '@/lib/finance-terms'
@@ -22,6 +23,10 @@ export function PaymentTermsConfig() {
   const { term, lang } = useFinanceTerms()
   const terms = useCollection('paymentTerms', { pageSize: 200 })
   const [editing, setEditing] = useState<Term | null>(null)
+
+  if (terms.isError) {
+    return <ErrorState description={terms.error?.message} onRetry={() => void terms.refetch()} />
+  }
 
   const columns: Column<Term>[] = [
     { header: term('name'), cell: (p) => (lang === 'ar' && p.nameAr ? p.nameAr : p.name) },

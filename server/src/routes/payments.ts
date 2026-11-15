@@ -29,8 +29,9 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
+import { withControlPlane } from '../db/control-plane'
 import { gatewayPayments, gatewayRefunds, invoices, webhookEvents } from '../db/schema'
-import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
+import { applyTenantContext, systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { ApiError, badRequest, conflict, notFound, ruleViolated, unauthenticated } from '../http/errors'
 import { metaOf, principalOf, type RequestMeta } from '../http/context'
 import type { PaymentGateway, GatewayPaymentView } from '../integrations/payments'
@@ -784,7 +785,7 @@ export function registerPaymentWebhooks(app: FastifyInstance, deps: PaymentRoute
     if (!relevant || !orgId || !gatewayPaymentId) {
       /* Not ours to act on (a refund notice, a payment opened elsewhere on the
        * same Moyasar account). Recorded so a redelivery is recognised. */
-      const fresh = await deps.db.transaction((tx) => record(tx as unknown as Tx, 'ignored'))
+      const fresh = await withControlPlane(deps.db, (tx) => record(tx, 'ignored'))
       return reply.code(200).send({ received: true, duplicate: !fresh, outcome: 'ignored' })
     }
 
@@ -799,7 +800,7 @@ export function registerPaymentWebhooks(app: FastifyInstance, deps: PaymentRoute
       (current.providerRef === event.providerRef || current.providerRef === event.providerInvoiceRef)
     if (!current || !matches) {
       request.log.warn({ eventId: event.eventId }, 'payment webhook names a checkout this API did not open')
-      const fresh = await deps.db.transaction((tx) => record(tx as unknown as Tx, 'ignored'))
+      const fresh = await withControlPlane(deps.db, (tx) => record(tx, 'ignored'))
       return reply.code(200).send({ received: true, duplicate: !fresh, outcome: 'ignored' })
     }
 
@@ -813,8 +814,12 @@ export function registerPaymentWebhooks(app: FastifyInstance, deps: PaymentRoute
       branchId: current.branchId,
       name: 'payment webhook',
     }
-    const result = await withTenant(deps.db, probe, async (tx) => {
+    /* Claim the platform-owned event, then apply the verified tenant context
+     * on the SAME transaction. Splitting these into two connections would let
+     * a committed event claim hide a rolled-back payment capture. */
+    const result = await withControlPlane(deps.db, async (tx) => {
       if (!(await record(tx, 'processed'))) return null
+      await applyTenantContext(tx, probe)
       return applyGatewayView(tx, actor, current.id, view, { source: 'job', requestId: request.id, ip: request.ip })
     })
     if (!result) return reply.code(200).send({ received: true, duplicate: true })

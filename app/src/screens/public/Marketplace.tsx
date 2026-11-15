@@ -4,7 +4,11 @@ import { usePageMeta } from './usePageMeta'
 import { SectionIntro } from './sections/SectionIntro'
 import { TINT_WASH, type Tint } from './sections/tints'
 
-/** PublicPortal.Marketplace — `project/PublicPortal.Marketplace.dc.html`.
+/** Retired predecessor of `PublicPortal.PartsAccessories`. The successor's own
+ *  source comment documents the rename and wider catalogue scope. This file
+ *  remains an unrouted design reference; its hard-coded products are not live.
+ *
+ *  PublicPortal.Marketplace — `project/PublicPortal.Marketplace.dc.html`.
  *
  *  A four-column showcase of catalogue items: gradient tile, part name, mono
  *  brand-blue price pinned LTR. Purchasing lives in the authenticated customer

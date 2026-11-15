@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge'
 import type { Column } from '@/components/ui/DataTable'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
+import { ErrorState } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { useFinanceTerms } from '@/lib/finance-terms'
@@ -28,6 +29,10 @@ export function JournalsConfig() {
   const accountLabel = (id: string | null) => {
     const account = accounts.find((a) => rowId(a) === id)
     return account ? `${account.code} · ${account.name}` : '—'
+  }
+
+  if (journals.isError) {
+    return <ErrorState description={journals.error?.message} onRetry={() => void journals.refetch()} />
   }
 
   const columns: Column<Journal>[] = [

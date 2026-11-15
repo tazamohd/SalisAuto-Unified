@@ -13,6 +13,7 @@ import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { ROLE_META, type RoleId } from '@salis/contract'
 import { buildApp, type AppDeps } from '../src/app'
+import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { loadEnv, loadDotEnvFile, type Env } from '../src/env'
 import { runMigrations } from '../scripts/migrate'
@@ -170,10 +171,31 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
     handle,
     env,
     async token(role, overrides = {}) {
+      const orgId = overrides.orgId ?? SEED.orgId
+      const branchId = overrides.branchId === undefined ? SEED.mainBranchId : overrides.branchId
+      const subject = overrides.sub ?? (
+        orgId === SEED.orgId
+          ? principalId(role)
+          : `${principalId(role).slice(0, 20)}${orgId.slice(-6)}`
+      )
+      /* Access tokens are revalidated against a live user row on every request.
+       * Give fixture principals the same storage backing as a real signed-in
+       * user, without overwriting a row a test deliberately disabled or deleted.
+       * A nonexistent organization gets no row, so its token is still refused. */
+      await withAuthPlane(handle.db, async (tx) => {
+        await tx.execute(sql`
+          insert into users (id, org_id, branch_id, email, name, role)
+          select ${subject}, ${orgId},
+                 (select id from branches where id = ${branchId} and org_id = ${orgId}),
+                 ${`${subject.toLowerCase()}@fixture.test`}, ${overrides.name ?? `${role} tester`}, ${role}
+           where exists (select 1 from organizations where id = ${orgId})
+          on conflict (id) do nothing
+        `)
+      })
       return new SignJWT({
         role,
-        org_id: overrides.orgId ?? SEED.orgId,
-        branch_id: overrides.branchId === undefined ? SEED.mainBranchId : overrides.branchId,
+        org_id: orgId,
+        branch_id: branchId,
         name: overrides.name ?? `${role} tester`,
         ...(overrides.customerId ? { customer_id: overrides.customerId } : {}),
         /* Deliberately claims the widest scope. The server derives scope from
@@ -182,7 +204,7 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
         scope: 'platform',
       })
         .setProtectedHeader({ alg: 'HS256' })
-        .setSubject(overrides.sub ?? principalId(role))
+        .setSubject(subject)
         .setIssuer(env.JWT_ISSUER)
         .setAudience(env.JWT_AUDIENCE)
         .setIssuedAt()

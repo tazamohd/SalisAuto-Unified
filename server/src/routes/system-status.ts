@@ -36,12 +36,21 @@ export function registerSystemStatusRoutes(app: FastifyInstance, deps: { db: Dat
     requireStaff(principal)
     requirePermission(principal, 'settings', 'v')
 
-    let ready = true
     try {
       await deps.db.execute(sql`select 1`)
     } catch (error) {
       app.log.error({ err: error }, 'system status: database probe failed')
-      ready = false
+      /* A failed probe makes every remaining source unavailable. Returning the
+       * contracted unhealthy snapshot keeps the board explicit; continuing into
+       * withTenant would turn the intended `ready: false` answer into a 500. */
+      return {
+        checkedAt: new Date().toISOString(),
+        database: { ready: false },
+        health: null,
+        retention: null,
+        backupDrill: null,
+        integrations: { total: 0, healthy: 0, failing: 0, unchecked: 0 },
+      }
     }
 
     return withTenant(deps.db, principal, async (tx) => {
@@ -65,7 +74,7 @@ export function registerSystemStatusRoutes(app: FastifyInstance, deps: { db: Dat
 
       return {
         checkedAt: new Date().toISOString(),
-        database: { ready },
+        database: { ready: true },
         health: sample
           ? {
               sampledAt: iso(sample.ts),

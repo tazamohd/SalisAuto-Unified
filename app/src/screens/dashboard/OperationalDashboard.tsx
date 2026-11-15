@@ -23,6 +23,10 @@ import { ExpiryAlertsCard } from './ExpiryAlertsCard'
 type Job = RowOf<'jobs'>
 type Appointment = RowOf<'appointments'>
 
+/** Retained earlier implementation. `Dashboard.tsx` dispatches unrestricted
+ *  roles to `MainDashboard.tsx`, which owns the routed desktop/mobile board;
+ *  this file is deliberately not routed and remains reference only. */
+
 /** How many active job cards the dashboard lists before «الكل · All». */
 const ACTIVE_ROWS = 6
 

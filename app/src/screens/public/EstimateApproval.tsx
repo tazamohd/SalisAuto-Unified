@@ -52,6 +52,7 @@ import {
   type PublicSignResult,
 } from '@/data/repository'
 import { isExternalDependency } from '@/screens/workshop/api'
+import { hasSignatureStroke } from '@/lib/signature-path'
 
 /** Where the board's back arrow and "Back to tracking" go: the customer app's
  *  service tracking (`CustomerJob.dc.html`). A visitor from an SMS with no
@@ -212,7 +213,7 @@ export function EstimateApproval() {
       : { subtotalHalalas: 0, taxHalalas: 0, totalHalalas: 0 }
 
   const signatureReady =
-    signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
+    signatureMode === 'drawn' ? hasSignatureStroke(drawnPath) : typedName.trim().length > 0 && typedConsent
 
   /* The first thing still missing, in the order the customer meets it. The
    * same conditions the server's `approvalLinkSign` refine enforces, so the

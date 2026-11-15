@@ -125,9 +125,9 @@ const quantity = (name: string) => numeric(name, { precision: 12, scale: 3, mode
  *  a numeric ceiling for `checkLimit`) and nothing more; real packaging is a
  *  business decision that will edit these rows in place, not a schema change.
  *
- *  Platform-owned, not tenant-owned: no `org_id`, no RLS — the catalogue is
- *  the same for every tenant, is not secret, and only platform operators
- *  write it (through the database; no plan CRUD route exists). */
+ *  Platform-owned, not tenant-owned: no `org_id`. Internal staff read the
+ *  catalogue through RLS; only platform operators write it (through the
+ *  database; no plan CRUD route exists). */
 export const plans = pgTable('plans', {
   id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
   /** The string `organizations.plan` carries — `starter`, `growth`, … */
@@ -5026,6 +5026,8 @@ export const automationRules = pgTable('automation_rules', {
 export const automationRuns = pgTable('automation_runs', {
   ...tenant,
   ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
+  /** Durable event that produced this run. Null for legacy rows and dry runs. */
+  eventId: varchar('event_id', { length: ULID_LENGTH }),
   event: varchar('event', { length: 48 }).notNull(),
   subjectRef: varchar('subject_ref', { length: 64 }),
   action: varchar('action', { length: 16 }).notNull(),
@@ -5033,6 +5035,30 @@ export const automationRuns = pgTable('automation_runs', {
   detail: text('detail'),
 }, (t) => ({
   byCreated: index('automation_runs_org_created_idx').on(t.orgId, t.createdAt),
+  oncePerEventRule: uniqueIndex('automation_runs_event_rule_uniq')
+    .on(t.orgId, t.eventId, t.ruleId)
+    .where(sql`${t.eventId} is not null`),
+}))
+
+/** A successful write's durable automation event. The row is committed before
+ * the HTTP response is acknowledged; workers lease it across restarts. */
+export const automationEvents = pgTable('automation_events', {
+  ...tenant,
+  requestId: varchar('request_id', { length: 100 }).notNull(),
+  event: varchar('event', { length: 48 }).notNull(),
+  subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+  /** Verified identity needed to reload the subject and audit the action. */
+  trigger: jsonb('trigger').notNull(),
+  status: varchar('status', { length: 16 }).notNull().default('pending'),
+  attempts: integer('attempts').notNull().default(0),
+  availableAt: timestamp('available_at', { withTimezone: true }).notNull().defaultNow(),
+  leasedAt: timestamp('leased_at', { withTimezone: true }),
+  leaseId: varchar('lease_id', { length: ULID_LENGTH }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+}, (t) => ({
+  oncePerRequestEvent: uniqueIndex('automation_events_request_event_uniq')
+    .on(t.orgId, t.requestId, t.event, t.subjectId),
+  ready: index('automation_events_ready_idx').on(t.status, t.availableAt, t.createdAt),
 }))
 
 /** An advisory damage draft. Never an estimate; never money totals. */
@@ -6092,6 +6118,7 @@ export const TENANT_TABLES = [
   'ai_pending_actions',
   'automation_rules',
   'automation_runs',
+  'automation_events',
   'damage_assessments',
   /* ── NS7 insurance cases ── */
   'insurance_incidents',

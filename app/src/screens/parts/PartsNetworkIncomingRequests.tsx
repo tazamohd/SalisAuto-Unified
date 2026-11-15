@@ -5,6 +5,9 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 
+/** Retired spec-only implementation. `screens/domains/parts.ts` routes the
+ *  incoming-request capability to `network/PartsNetwork.tsx` instead of these
+ *  hard-coded rows. Keep this reference unwired and out of live inventory. */
 interface IncomingRequest {
   id: string
   requestor: string

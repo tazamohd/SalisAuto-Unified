@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Button } from './Button'
 import { Icon } from './Icon'
+import { hasSignatureStroke, parseSignaturePath } from '@/lib/signature-path'
 import { useT } from '@/providers/PreferencesProvider'
 
 export interface SignaturePadProps {
@@ -19,23 +20,10 @@ interface Point {
   y: number
 }
 
-/** A drawing surface that captures finger / mouse / pen input and emits an
- *  SVG path string. The path is the only output: the server stores it as the
- *  customer's signature, and the customer signs again rather than the canvas
- *  carrying state the parent cannot read.
- *
- *  Why SVG `d` and not a base64 PNG:
- *    - `d` is text. Two signatures that look the same produce the same string
- *      modulo tiny jitter; a PNG would be larger and noisier.
- *    - The schema caps the path at 8 KB; a single continuous stroke stays well
- *      under that even with sensible precision.
- *    - The drawing is replayable — a future "show me what they signed" surface
- *      renders the SVG path on a `<path d={…}>`. A PNG cannot be re-rendered
- *      losslessly.
- *
- *  Pointer events are used over mouse + touch in parallel: one handler covers
- *  finger, stylus, and mouse, and the same `setPointerCapture` keeps the
- *  stroke alive when the pointer leaves the canvas mid-line. */
+/** A drawing surface that emits a replayable SVG path. Pointer-down alone is
+ * not ink: the first real movement emits M + L together. A backing-store size
+ * change erases a canvas, so it also clears the path and tells the parent that
+ * the customer must sign again. */
 export function SignaturePad({
   onChange,
   hint = 'Tap or click to sign',
@@ -45,99 +33,85 @@ export function SignaturePad({
 }: SignaturePadProps) {
   const t = useT()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const lastPoint = useRef<Point | null>(null)
+  const strokeStarted = useRef(false)
+  const pathRef = useRef('')
   const [isDrawing, setIsDrawing] = useState(false)
-  const [path, setPath] = useState<string>('')
+  const [path, setPath] = useState('')
   const [hasInk, setHasInk] = useState(false)
+  pathRef.current = path
 
-  /** Convert a raw canvas-relative point into a stringified `L x y` segment,
-   *  or the initial `M x y`. Coordinates are rounded to one decimal — finer
-   *  precision does not survive screen rendering and bloats the path. */
-  const fmt = (p: Point): string => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`
-
-  const appendSegment = useCallback(
-    (next: string) => {
-      setPath((current) => {
-        const updated = current ? `${current} ${next}` : next
-        onChange(updated)
-        return updated
-      })
-    },
-    [onChange],
-  )
+  const fmt = (point: Point): string => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`
 
   const drawSegment = useCallback((from: Point, to: Point) => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    const context = canvas.getContext('2d')
+    if (!context) return
     try {
-      ctx.lineCap = 'round'
-      ctx.lineJoin = 'round'
-      ctx.lineWidth = 2.2
-      /* The canvas carries `text-salis-blue`, so its computed `color` is the
-       * brand token resolved by the cascade — including whichever theme is
-       * active. A 2D context cannot read a CSS variable itself, and spelling
-       * the hex here as a fallback would fork the palette in a file the token
-       * gate cannot keep honest. */
-      ctx.strokeStyle = getComputedStyle(canvas).color
-      ctx.beginPath()
-      ctx.moveTo(from.x, from.y)
-      ctx.lineTo(to.x, to.y)
-      ctx.stroke()
+      context.lineCap = 'round'
+      context.lineJoin = 'round'
+      context.lineWidth = 2.2
+      context.strokeStyle = getComputedStyle(canvas).color
+      context.beginPath()
+      context.moveTo(from.x, from.y)
+      context.lineTo(to.x, to.y)
+      context.stroke()
     } catch {
       /* Synthetic context under jsdom. The path is still captured. */
     }
   }, [])
 
-  /** Reset the canvas backing store to match its on-screen size at devicePixelRatio.
-   *  Called on mount, on resize, and after clear — the standard canvas setup
-   *  dance that keeps strokes from looking pixelated on retina displays. */
   const resetCanvas = useCallback(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const dpr = window.devicePixelRatio || 1
     const rect = canvas.getBoundingClientRect()
-    canvas.width = Math.round(rect.width * dpr)
-    canvas.height = Math.round(rect.height * dpr)
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    /* jsdom returns a `CanvasRenderingContext2D` whose `setTransform` /
-     * `clearRect` are no-ops without the `canvas` npm package. The component
-     * still works under jsdom — the strokes are not rendered, but the path
-     * is captured correctly because `appendSegment` does not depend on the
-     * 2D context. */
-    try {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.clearRect(0, 0, rect.width, rect.height)
-    } catch {
-      /* Synthetic context — fine. */
+    const width = Math.round(rect.width * dpr)
+    const height = Math.round(rect.height * dpr)
+    const dimensionsChanged = canvas.width !== width || canvas.height !== height
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (context) {
+      try {
+        context.setTransform(dpr, 0, 0, dpr, 0, 0)
+        context.clearRect(0, 0, rect.width, rect.height)
+      } catch {
+        /* Synthetic context — fine. */
+      }
     }
-  }, [])
+    if (dimensionsChanged && pathRef.current) {
+      pathRef.current = ''
+      lastPoint.current = null
+      strokeStarted.current = false
+      setIsDrawing(false)
+      setPath('')
+      setHasInk(false)
+      onChange('')
+    }
+  }, [onChange])
 
   useEffect(() => {
     resetCanvas()
-    const handleResize = () => resetCanvas()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    window.addEventListener('resize', resetCanvas)
+    return () => window.removeEventListener('resize', resetCanvas)
   }, [resetCanvas])
 
-  /** Replay the captured path after a clear-then-undo, so clearing then signing
-   *  again produces one continuous stroke rather than two disjoint ones. */
+  /* Replay valid vector commands after a resize that did not change the
+   * backing-store dimensions, and after every captured segment. */
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || !path) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    const commands = parseSignaturePath(path)
+    if (!commands) return
     resetCanvas()
-    const tokens = path.split(/(?=[ML])/).filter(Boolean)
     let cursor: Point | null = null
-    for (const token of tokens) {
-      const parts = token.trim().split(/\s+/).map(Number)
-      if (parts[0] === undefined || Number.isNaN(parts[0])) continue
-      if (parts[0] === 'M'.charCodeAt(0)) {
-        cursor = { x: parts[1] ?? 0, y: parts[2] ?? 0 }
-      } else if (parts[0] === 'L'.charCodeAt(0) && cursor) {
-        const next = { x: parts[1] ?? 0, y: parts[2] ?? 0 }
+    for (const item of commands) {
+      if (item.command === 'M') {
+        cursor = item
+      } else if (cursor) {
+        const next = { x: item.x, y: item.y }
         drawSegment(cursor, next)
         cursor = next
       }
@@ -157,45 +131,52 @@ export function SignaturePad({
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (disabled) return
     event.preventDefault()
-    /* `setPointerCapture` is on real browsers and on jsdom's pointer-event
-     * polyfill; both can be absent under synthetic test environments. The
-     * capture just keeps the stroke alive when the pointer leaves the
-     * canvas — the test environment fires `pointerup` directly, so skipping
-     * the capture here is fine. */
     if (typeof canvasRef.current?.setPointerCapture === 'function') {
       canvasRef.current.setPointerCapture(event.pointerId)
     }
-    const point = pointFromEvent(event)
+    lastPoint.current = pointFromEvent(event)
+    strokeStarted.current = false
     setIsDrawing(true)
-    setHasInk(true)
-    appendSegment(`M ${fmt(point)}`)
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!isDrawing || disabled) return
-    const point = pointFromEvent(event)
-    drawSegment(lastPoint.current ?? point, point)
-    lastPoint.current = point
-    appendSegment(`L ${fmt(point)}`)
+    const from = lastPoint.current
+    const to = pointFromEvent(event)
+    if (!from || (from.x === to.x && from.y === to.y)) return
+    drawSegment(from, to)
+    const startsStroke = !strokeStarted.current
+    strokeStarted.current = true
+    setPath((current) => {
+      const segment = startsStroke ? `M ${fmt(from)} L ${fmt(to)}` : `L ${fmt(to)}`
+      const updated = current ? `${current} ${segment}` : segment
+      onChange(updated)
+      return updated
+    })
+    lastPoint.current = to
+    setHasInk(true)
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!isDrawing) return
     setIsDrawing(false)
     lastPoint.current = null
+    strokeStarted.current = false
     if (typeof canvasRef.current?.releasePointerCapture === 'function') {
       canvasRef.current.releasePointerCapture(event.pointerId)
     }
   }
 
   function handleClear() {
+    lastPoint.current = null
+    strokeStarted.current = false
+    pathRef.current = ''
+    setIsDrawing(false)
     setPath('')
     setHasInk(false)
     resetCanvas()
     onChange('')
   }
-
-  const lastPoint = useRef<Point | null>(null)
 
   return (
     <div className={className}>
@@ -204,7 +185,7 @@ export function SignaturePad({
           'relative overflow-hidden rounded-xl border border-dashed bg-inset ' +
           (disabled ? 'cursor-not-allowed opacity-60' : 'cursor-crosshair') +
           ' ' +
-          (hasInk ? 'border-salis-blue' : 'border-border-strong')
+          (hasInk && hasSignatureStroke(path) ? 'border-salis-blue' : 'border-border-strong')
         }
         style={{ height }}
       >

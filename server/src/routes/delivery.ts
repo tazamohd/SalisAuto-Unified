@@ -25,6 +25,7 @@ import { collectionByKey } from '../registry'
 import { findOne } from '../query'
 import { requirePermission } from '../security/permissions'
 import type { MediaStore } from '../storage/media'
+import { assertSignaturePng } from '../storage/signature-png'
 import { presentRow, type RouteDeps } from './collections'
 
 export interface DeliveryRouteDeps extends RouteDeps {
@@ -62,6 +63,7 @@ export function registerDeliveryRoutes(app: FastifyInstance, deps: DeliveryRoute
         'file',
       )
     }
+    assertSignaturePng(bytes)
 
     const created = await withTenant(deps.db, principal, async (tx) => {
       /* Under the caller's own RLS: a job card not visible to them (wrong

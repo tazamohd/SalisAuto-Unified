@@ -4,7 +4,7 @@ import { ACCOUNT_ROLES, accountRoleSettingKey, type AccountRole } from '@contrac
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Select } from '@/components/ui/Select'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { accountingSettingsApi, RepositoryError } from '@/data/repository'
 import { useCollection } from '@/data/useCollection'
@@ -98,7 +98,13 @@ export function DefaultAccountsConfig() {
 
   return (
     <div className="flex flex-col gap-4">
-      <DataTable caption="Default accounts" columns={columns} rows={current.roles} rowKey={(r) => r.role} />
+      <DataTable
+        caption="Default accounts"
+        columns={columns}
+        rows={current.roles}
+        rowKey={(r) => r.role}
+        empty={<EmptyState icon="Settings" title={t('No account roles are configured')} />}
+      />
       {mayEdit ? (
         <div className="flex justify-end">
           <Button onClick={() => save.mutate(changed)} disabled={Object.keys(changed).length === 0 || save.isPending}>

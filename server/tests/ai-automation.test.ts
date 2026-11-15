@@ -4,7 +4,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { auditLog, automationRuns, jobCards, notifications, parts, requisitions, users } from '../src/db/schema'
+import { auditLog, automationEvents, automationRuns, jobCards, notifications, parts, requisitions, users } from '../src/db/schema'
+import { AutomationEngine } from '../src/ai/automation'
+import type { Principal } from '../src/db/tenant'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -141,6 +143,56 @@ describe('with automation on', () => {
     )
     expect(trail).toHaveLength(1)
     expect(trail[0]).toMatchObject({ source: 'job', actorId: OWNER_SUB })
+  })
+
+  it('persists before acknowledgement, recovers after restart, and does not duplicate delivery', async () => {
+    const ruleId = await rule({
+      name: 'Durable recovery',
+      event: 'job.created',
+      conditions: [{ field: 'service', op: 'eq', value: 'repair' }],
+      action: 'notify',
+      actionParams: { title: 'Recovered job', message: 'Recovered {{customerName}}' },
+      enabled: true,
+    })
+    harness.app.automation.stop()
+    try {
+      const jobId = await createJob('repair', 'Restart Customer')
+      const queued = await withAuthPlane(harness.handle.db, (tx) =>
+        tx.select().from(automationEvents).where(eq(automationEvents.subjectId, jobId)),
+      )
+      expect(queued).toHaveLength(1)
+      expect(queued[0]?.status).toBe('pending')
+      expect(await runsFor(ruleId)).toHaveLength(0)
+
+      /* The original dispatcher is stopped. A new engine represents the
+       * replacement process reading the same committed queue. */
+      const replacement = new AutomationEngine(harness.handle.db)
+      await replacement.recover()
+      const [delivered] = await withAuthPlane(harness.handle.db, (tx) =>
+        tx.select().from(automationEvents).where(eq(automationEvents.id, queued[0]!.id)),
+      )
+      expect(delivered?.status).toBe('done')
+      expect((await runsFor(ruleId)).map((run) => run.outcome)).toEqual(['done'])
+
+      /* Re-enqueueing the same request and explicitly redelivering the event
+       * must not file a second notification or automation run. */
+      const duplicateId = await replacement.enqueue(
+        delivered!.trigger as Principal,
+        'job.created',
+        jobId,
+        delivered!.requestId,
+      )
+      expect(duplicateId).toBe(delivered!.id)
+      await replacement.recover()
+      await replacement.evaluate(delivered!.trigger as Principal, 'job.created', jobId, delivered!.id)
+      const filed = await withAuthPlane(harness.handle.db, (tx) =>
+        tx.select().from(notifications).where(eq(notifications.message, 'Recovered Restart Customer')),
+      )
+      expect(filed).toHaveLength(1)
+      expect(await runsFor(ruleId)).toHaveLength(1)
+    } finally {
+      harness.app.automation.start()
+    }
   })
 
   it('assigns an unassigned job card to the recommended technician', async () => {

@@ -1,13 +1,14 @@
-/** DB-backed permission matrix, with static `PERMS` as the canonical fallback.
+/** DB-backed permission matrix, with static `PERMS` as the default cells.
  *
  *  The static matrix in `@salis/contract` decides what a role may do when the
  *  tenant has not overridden a cell. `rbac_matrix` stores per-org overrides
  *  written through the admin Roles & Permissions screen. Authorization reads
  *  the merged result: static defaults, overlaid by that org's active cells.
  *
- *  Soft-deleted cells do not authorize. Cache is keyed by `orgId` and
- *  invalidated after every matrix write, so Org A's overrides never affect
- *  Org B and a write takes effect on the next request.
+ *  Soft-deleted cells do not authorize. Every request reloads the matrix:
+ *  process-local invalidation cannot reach another API instance, and a warm
+ *  revoked grant is still a grant. Organization confinement is enforced by
+ *  `withTenant` and row-level security on every read.
  *
  *  Every load runs inside `withTenant`, so row-level security confines the
  *  read to the principal's organization even when the query is otherwise
@@ -25,18 +26,11 @@ export type PermissionMatrix = Readonly<Record<string, Readonly<Record<string, s
 
 const staticMatrix = PERMS as unknown as PermissionMatrix
 
-/** orgId → last loaded matrix. Process-local; tests clear it explicitly. */
-const cache = new Map<string, PermissionMatrix>()
+/* Retained as compatibility hooks for admin writers and older tests. There is
+ * no cache to invalidate: every authorization read goes to PostgreSQL. */
+export function clearPermissionMatrixCacheForTests(): void {}
 
-export function clearPermissionMatrixCacheForTests(): void {
-  cache.clear()
-}
-
-/** Drop the cached matrix for one org (or all, when `orgId` is omitted). */
-export function invalidatePermissionMatrix(orgId?: string): void {
-  if (orgId === undefined) cache.clear()
-  else cache.delete(orgId)
-}
+export function invalidatePermissionMatrix(_orgId?: string): void {}
 
 function overlay(
   base: PermissionMatrix,
@@ -57,33 +51,20 @@ function matrixGranted(matrix: PermissionMatrix, module: string, action: GrantAc
   return (matrix[module]?.[role] ?? '').includes(action)
 }
 
-/** Load the effective matrix for `principal`'s org, from cache or the DB.
+/** Load the effective matrix for `principal`'s org from PostgreSQL.
  *
  *  Empty table ⇒ pure static `PERMS`. Rows overlay cell-by-cell: a stored
  *  action string replaces the static grant for that (module, role) only.
- *
- *  A failed read (table missing, RLS surprise, connection blip) degrades to
- *  static `PERMS` rather than throwing: authorization falls back to the
- *  shipped table instead of deny-all or allow-all. The failure is not cached,
- *  so the next request retries the DB. */
+ *  Database errors propagate; static defaults describe an empty policy table,
+ *  never an unreadable one. */
 export async function loadPermissionMatrix(db: Database, principal: Principal): Promise<PermissionMatrix> {
-  const key = principal.orgId
-  const hit = cache.get(key)
-  if (hit) return hit
-
-  try {
-    const matrix = await withTenant(db, principal, async (tx) => {
-      const rows = await tx
-        .select()
-        .from(rbacMatrix)
-        .where(and(eq(rbacMatrix.orgId, principal.orgId), isNull(rbacMatrix.deletedAt)))
-      return overlay(staticMatrix, rows)
-    })
-    cache.set(key, matrix)
-    return matrix
-  } catch {
-    return staticMatrix
-  }
+  return withTenant(db, principal, async (tx) => {
+    const rows = await tx
+      .select()
+      .from(rbacMatrix)
+      .where(and(eq(rbacMatrix.orgId, principal.orgId), isNull(rbacMatrix.deletedAt)))
+    return overlay(staticMatrix, rows)
+  })
 }
 
 /** The action letters `role` holds on `module` for this principal's org. */

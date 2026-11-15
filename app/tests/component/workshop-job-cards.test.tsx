@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { repository } from '@/data/repository'
 import { JobCards } from '@/screens/workshop/JobCards'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
@@ -42,6 +43,16 @@ describe('JobCards — New Job Card', () => {
   })
 
   it('creates a job card when valid fields are submitted', async () => {
+    const create = vi.spyOn(repository.jobs, 'create').mockResolvedValue({
+      _id: 'job-created',
+      id: 'JC-CREATED',
+      cust: 'Ahmed Al-Rashid',
+      veh: 'Toyota Camry 2022',
+      svc: 'maintenance',
+      pr: 'medium',
+      st: 'pending',
+      stage: 'checkin',
+    } as never)
     const user = userEvent.setup()
     const { container } = renderWithProviders(<JobCards />, { role: 'owner' })
     await user.click(await screen.findByRole('button', { name: /New Job Card/ }))
