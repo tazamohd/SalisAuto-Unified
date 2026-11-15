@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Icon } from '@/components/ui/Icon'
@@ -128,7 +129,16 @@ export function SparePartsList() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader icon="Wrench" title={t('Spare Parts')} subtitle={t('Parts catalog')} />
-        <Search value={search} onChange={setSearch} placeholder={t('Search parts...')} className="w-full sm:w-[260px]" compact />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Link
+            to="/parts-catalogue"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-salis-blue underline-offset-2 hover:underline"
+          >
+            <Icon name="PackageSearch" size={14} aria-hidden />
+            {t('Open the parts catalogue')}
+          </Link>
+          <Search value={search} onChange={setSearch} placeholder={t('Search parts...')} className="w-full sm:w-[260px]" compact />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">

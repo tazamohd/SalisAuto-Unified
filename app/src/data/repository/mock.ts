@@ -1,5 +1,14 @@
 import type { RepairCaseRow } from './rows-repair-cases'
-import type { AccountGroupRow, AccountRow } from './rows-accounts'
+import type {
+  AccountGroupRow,
+  AccountPaymentRow,
+  AccountRow,
+  AccountJournalRow,
+  AccountTaxRow,
+  PartnerRow,
+  PaymentMethodLineRow,
+  PaymentTermRow,
+} from './rows-accounts'
 import * as T from '../generated/tables'
 import type {
   CalibrationEquipmentRow,
@@ -54,6 +63,7 @@ import type {
   InsuranceIncidentRow,
   InsuranceProviderRow,
 } from './rows'
+import { shapeOrder, shapeQuotation, shapeRequest } from './parts-network-shape'
 import type {
   CallLogRow,
   ChecklistTemplateRow,
@@ -187,7 +197,13 @@ function listSlice<TRow>(data: TRow[], query: Query) {
  *  copy — data resets on reload, which is honest: no fake persistence, no
  *  silent data loss. This lets every screen with mutation hooks work in demo
  *  mode without a backend. */
-function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
+/** `shape`, when given, runs over every row a write stores — the hook a
+ *  collection whose server derives fields from the row uses to present the
+ *  same shape in demo mode (`parts-network-shape.ts`). */
+function fixture<TRow>(
+  seed: readonly TRow[],
+  shape: (row: TRow) => TRow | Promise<TRow> = (row) => row,
+): Collection<TRow> {
   const data: TRow[] = seed.slice()
 
   const idempotencyLog = new Map<string, TRow | TRow[] | void>()
@@ -214,7 +230,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
         return idempotencyLog.get(options.idempotencyKey) as TRow
       }
       const id = generateId()
-      const created = applyMeta(input as TRow, id, 1)
+      const created = applyMeta(await shape(input as TRow), id, 1)
       data.unshift(created)
       if (options?.idempotencyKey) idempotencyLog.set(options.idempotencyKey, created)
       return created
@@ -229,8 +245,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
         throw new RepositoryError('version_conflict', 'Record was modified by another user.')
       }
       const updated = {
-        ...existing,
-        ...patch,
+        ...(await shape({ ...existing, ...patch })),
         _id: existing._id ?? id,
         _version: (existing._version ?? 0) + 1,
         _updatedAt: new Date().toISOString(),
@@ -249,7 +264,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
       const results: TRow[] = []
       for (const input of inputs) {
         const id = generateId()
-        const created = applyMeta(input as TRow, id, 1)
+        const created = applyMeta(await shape(input as TRow), id, 1)
         data.unshift(created)
         results.push(created)
       }
@@ -263,8 +278,7 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
         if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
         const existing = data[idx] as TRow & EntityMeta
         const updated = {
-          ...existing,
-          ...patch,
+          ...(await shape({ ...existing, ...patch })),
           _id: existing._id ?? id,
           _version: (existing._version ?? 0) + 1,
           _updatedAt: new Date().toISOString(),
@@ -391,6 +405,20 @@ export const WAREHOUSE_ZONE_FIXTURE: readonly WarehouseZoneRow[] = [
  *  prototypes showed, so a rebuilt screen can be diffed against its `.dc.html`
  *  original without accounting for different content — and the same rows
  *  `server/scripts/seed.ts` loads, so the API serves them identically. */
+/* Requests are named before the repository so a quotation's shape can read
+ * the request's lines, as the server reads them to total a quotation. */
+const networkRequests = fixture<PartsNetworkRequestRow>([], (row) => shapeRequest(row, generateId))
+
+/** The request a quotation names, or null when it is not in the fixtures. */
+async function requestOrNull(requestId: string): Promise<PartsNetworkRequestRow | null> {
+  try {
+    return await networkRequests.get(requestId)
+  } catch (cause) {
+    if (cause instanceof RepositoryError && cause.code === 'not_found') return null
+    throw cause
+  }
+}
+
 export const mockRepository: Repository = {
   /* The bundle carries no branches. An empty read-only collection is the
    * honest mock: the fixture repository never invents rows, and the transfer
@@ -471,6 +499,16 @@ export const mockRepository: Repository = {
   chartOfAccounts: fixture<AccountRow>(T.ACCOUNTS_COA),
   /* Finance F1-01: no design fixture — groups are created by the accountant. */
   accountGroups: fixture<AccountGroupRow>([]),
+  /* finance F1-05: no design fixture for either. */
+  paymentTerms: fixture<PaymentTermRow>([]),
+  /* finance F1-09: no design fixture; journals come from the server. */
+  accountJournals: fixture<AccountJournalRow>([]),
+  /* finance F1-06: no design fixture; the organization's taxes come from the server. */
+  accountTaxes: fixture<AccountTaxRow>([]),
+  partners: fixture<PartnerRow>([]),
+  /* finance F1-07: no design fixture; method lines and payments come from the server. */
+  paymentMethodLines: fixture<PaymentMethodLineRow>([]),
+  accountPayments: fixture<AccountPaymentRow>([]),
   journalEntries: fixture(T.JOURNAL_ENTRIES),
   expenses: fixture(T.EXPENSES_DATA),
   /* No design fixture for either report-source table (F-028). An empty
@@ -551,9 +589,11 @@ export const mockRepository: Repository = {
    * `repository.partsNetworkRequests.create(...)` and friends before
    * rendering — the same write path a live deployment uses. */
   partsNetworkMembers: fixture<PartsNetworkMemberRow>([]),
-  partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
-  partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
-  partsNetworkOrders: fixture<PartsNetworkOrderRow>([]),
+  partsNetworkRequests: networkRequests,
+  partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([], async (row) =>
+    shapeQuotation(row, await requestOrNull(row.requestId), generateId),
+  ),
+  partsNetworkOrders: fixture<PartsNetworkOrderRow>([], (row) => shapeOrder(row, generateId)),
   receipts: fixture(T.RECEIPTS),
   departments: fixture(T.DEPARTMENTS),
   aiAgents: fixture(T.AI_AGENTS),

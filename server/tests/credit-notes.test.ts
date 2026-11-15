@@ -80,9 +80,12 @@ async function entriesFor(source: string, sourceId: string): Promise<Entry[]> {
       id: head.id,
       debit: Number(head.debit_halalas),
       credit: Number(head.credit_halalas),
-      lines: new Map(
-        lines.map((l) => [l.account_code, { debit: Number(l.debit_halalas), credit: Number(l.credit_halalas) }]),
-      ),
+      /* F1-06: a document posts one income line per document line, so several lines can share an account. */
+      lines: lines.reduce((acc, l) => {
+        const prev = acc.get(l.account_code) ?? { debit: 0, credit: 0 }
+        acc.set(l.account_code, { debit: prev.debit + Number(l.debit_halalas), credit: prev.credit + Number(l.credit_halalas) })
+        return acc
+      }, new Map<string, { debit: number; credit: number }>()),
     })
   }
   return out
@@ -197,7 +200,7 @@ describe('partial and full credit on an unpaid invoice', () => {
 
     const before = {
       ar: await accountBalance('1100'),
-      revenue: await accountBalance('4000'),
+      revenue: await accountBalance('4100'),
       vat: await accountBalance('2100'),
     }
 
@@ -231,13 +234,16 @@ describe('partial and full credit on an unpaid invoice', () => {
     const [entry, ...extra] = await entriesFor('credit_note', cn._id)
     expect(extra).toHaveLength(0)
     expect(entry!.debit).toBe(entry!.credit)
-    expect(entry!.lines.get('4000')).toEqual({ debit: 3658 - 477, credit: 0 })
+    /* The credited line is a part line, so its income reverses on the parts account (F1-06 per-line posting). */
+    expect(entry!.lines.get('4100')).toEqual({ debit: 3333, credit: 0 })
+    /* The invoice discount's share of that line reverses on the discount account: 3333 − 152 = 3181 net. */
+    expect(entry!.lines.get('4900')).toEqual({ debit: 0, credit: 152 })
     expect(entry!.lines.get('2100')).toEqual({ debit: 477, credit: 0 })
     expect(entry!.lines.get('1100')).toEqual({ debit: 0, credit: 3658 })
     expect(entry!.lines.has('2300')).toBe(false)
 
     expect(await accountBalance('1100')).toBe(before.ar - 3658)
-    expect(await accountBalance('4000')).toBe(before.revenue - (3658 - 477))
+    expect(await accountBalance('4100')).toBe(before.revenue - 3333)
     expect(await accountBalance('2100')).toBe(before.vat - 477)
 
     const audit = await rows<{ action: string; entity: string }>(

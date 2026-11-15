@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-14
 
 The API surface, per domain, generated from the routers.
 
@@ -74,8 +74,10 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/gov-access/admin-ip-allowlist.md`](../gov-access/admin-ip-allowlist.md) | OC-06 — administrator IP allowlist: open questions | `KEEP` |
 | [`docs/gov-access/auth-device-history.md`](../gov-access/auth-device-history.md) | Sign-in device history — open questions | `KEEP` |
+| [`docs/gov-access/bank-feed.md`](../gov-access/bank-feed.md) | Live bank feed — open questions | `KEEP` |
 | [`docs/gov-access/branded-documents.md`](../gov-access/branded-documents.md) | Branded documents and ZATCA — open questions (V5-02) | `KEEP` |
 | [`docs/gov-access/commercial-registry.md`](../gov-access/commercial-registry.md) | Commercial registry / licence check — open questions | `KEEP` |
+| [`docs/gov-access/control-room-signup-review.md`](../gov-access/control-room-signup-review.md) | Control Room sign-up review — open questions | `KEEP` |
 | [`docs/gov-access/customer-segments.md`](../gov-access/customer-segments.md) | Customer segments and marketing consent — open questions (V5-SEG) | `KEEP` |
 | [`docs/gov-access/document-expiry.md`](../gov-access/document-expiry.md) | Document expiry alerts (MM-02) — open questions | `KEEP` |
 | [`docs/gov-access/driver-licence-and-iqama.md`](../gov-access/driver-licence-and-iqama.md) | Driver licence and residence permit — open questions | `KEEP` |
@@ -97,13 +99,16 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/pdpl-attendance-location.md`](../gov-access/pdpl-attendance-location.md) | PDPL and the attendance punch (CC-05) | `KEEP` |
 | [`docs/gov-access/pdpl-consent-requests.md`](../gov-access/pdpl-consent-requests.md) | PDPL consent register and access/correction requests — open questions | `KEEP` |
 | [`docs/gov-access/pdpl-retention.md`](../gov-access/pdpl-retention.md) | PDPL data retention — open questions | `KEEP` |
+| [`docs/gov-access/platform-integration-health.md`](../gov-access/platform-integration-health.md) | Platform integration health (Control Room · health group) | `KEEP` |
 | [`docs/gov-access/REGISTER.md`](../gov-access/REGISTER.md) | Government access register | `KEEP` |
 | [`docs/gov-access/store-tax-invoices.md`](../gov-access/store-tax-invoices.md) | Tax invoices for store orders — ZATCA, and the Salla order link | `KEEP` |
 | [`docs/gov-access/tam-unidentified-service.md`](../gov-access/tam-unidentified-service.md) | "TAM" — named in the V5-22 brief, not identifiable from this repository | `KEEP` |
 | [`docs/gov-access/taqdeer-damage-estimates.md`](../gov-access/taqdeer-damage-estimates.md) | Taqdeer — damage estimates and repair-cost assessment | `KEEP` |
+| [`docs/gov-access/tecdoc.md`](../gov-access/tecdoc.md) | TecDoc parts catalogue (TecAlliance) — open questions | `KEEP` |
 | [`docs/gov-access/telephony.md`](../gov-access/telephony.md) | Inbound telephony / CTI — open questions | `KEEP` |
 | [`docs/gov-access/tool-calibration.md`](../gov-access/tool-calibration.md) | Tool calibration and metrology — open questions (G-08) | `KEEP` |
 | [`docs/gov-access/vehicle-driver-documents.md`](../gov-access/vehicle-driver-documents.md) | Vehicle and driver documents — open questions for an official source | `KEEP` |
+| [`docs/gov-access/whatsapp-template-review.md`](../gov-access/whatsapp-template-review.md) | WhatsApp template review, announcements and ticket conversations (Control Room) | `KEEP` |
 | [`docs/gov-access/workshop-floor-pdpl.md`](../gov-access/workshop-floor-pdpl.md) | Workshop floor (CC-10): open PDPL questions | `KEEP` |
 | [`docs/gov-access/zatca-tax-mode.md`](../gov-access/zatca-tax-mode.md) | ZATCA tax mode and readiness — what is decided, what is built, what is blocked | `KEEP` |
 | [`docs/INTEGRATIONS.md`](../INTEGRATIONS.md) | Integrations | `KEEP` |

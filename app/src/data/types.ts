@@ -96,6 +96,9 @@ export interface NavItem {
   screen: string | null
   /** Router path, or null when the design had no destination. */
   route: string | null
+  /** The Odoo tab an Accounting item sits under (finance F1-09, H1): a
+   *  `FINANCE_GLOSSARY` key. Absent everywhere else. */
+  section?: string
 }
 
 export interface NavGroup {

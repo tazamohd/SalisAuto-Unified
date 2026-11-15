@@ -115,6 +115,9 @@ export interface WorkflowStepperProps {
   flow?: WorkflowFlow
   /** Destination per stage key, overriding the flow's default routes. */
   hrefs?: Partial<Record<string, string>>
+  /** The rail's accessible name, an English source string. A finance
+   *  document's status rail (F1-09 `FinanceForm`) names itself "Status". */
+  label?: string
   className?: string
 }
 
@@ -123,7 +126,7 @@ export interface WorkflowStepperProps {
  *  that turns blue behind a finished stage. Steps wrap instead of scrolling, so
  *  the rail never hides a stage off-screen on a narrow card. Only colours
  *  transition, and `motion-reduce` turns that off. */
-export function WorkflowStepper({ current, stages, flow = 'job', hrefs, className }: WorkflowStepperProps) {
+export function WorkflowStepper({ current, stages, flow = 'job', hrefs, label, className }: WorkflowStepperProps) {
   const { t, rtl } = usePreferences()
   const [params] = useSearchParams()
   /* Every job-stage screen reads the card from `?id=` (`useJobStage`), so a
@@ -145,7 +148,7 @@ export function WorkflowStepper({ current, stages, flow = 'job', hrefs, classNam
 
   return (
     <nav
-      aria-label={stages ? t('Workflow') : NAV_LABEL[flow]}
+      aria-label={label ? t(label) : stages ? t('Workflow') : NAV_LABEL[flow]}
       className={cn('w-full rounded-xl border border-border bg-card px-6 py-5', className)}
     >
       <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">

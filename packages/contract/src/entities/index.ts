@@ -26,6 +26,7 @@ export * from './department'
 export * from './feedback'
 export * from './public'
 export * from './bankStatement'
+export * from './bank-reconciliation'
 export * from './savedReport'
 export * from './insurance'
 export * from './loan'
@@ -45,6 +46,21 @@ export * from './org-decisions'
 export * from './budget'
 /* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
 export * from './account'
+export * from './finance-template'
+export * from './journal'
+export * from './move'
+export * from './partner'
+export * from './payment-term'
+export * from './tax'
+export * from './payment-method-line'
+export * from './account-payment'
+export * from './partial-reconcile'
+/* -- finance F1-09: trial balance by period and the General Ledger -- */
+export * from './ledger-report'
+/* -- finance F2-07: manual journal entries, reversals and the period lock -- */
+export * from './ledger'
+/* -- finance F2-08: the year-end close, the one posting exempt from the lock -- */
+export * from './year-end'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'
@@ -54,6 +70,7 @@ export * from './ai'
 // ── BLK-013 wave 2 · pack AH1 ──
 export * from './csv'
 export * from './data-import'
+export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'
 export * from './customer-work'
@@ -104,6 +121,10 @@ export * from './call-log'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 export * from './supplierBill'
 /* ── end pack S ── */
+
+/* ── finance F2-09: aging and the partner ledger ── */
+export * from './aging'
+/* ── end F2-09 ── */
 /* ── BLK-013 pack T: time & attendance ── */
 export * from './time-clock'
 /* ── end pack T ── */
@@ -146,6 +167,7 @@ export * from './registration'
 /* -- end V5-01 -- */
 /* -- V5-03: the Integration Center's one status model -- */
 export * from './integration-center'
+export * from './parts-catalog'
 /* -- end V5-03 -- */
 /* -- V5-04: data retention policies and the data-class taxonomy -- */
 export * from './retention'

@@ -1,15 +1,24 @@
+// Design: project/workshop-flow/Inventory.dc.html
 import { useCallback, useMemo, useState } from 'react'
-import { FeatureHeader, Section, StatRow, TabBar, type Stat } from '@/components/shell/FeatureScreen'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { Link } from 'react-router'
+import { Section, TabBar } from '@/components/shell/FeatureScreen'
+import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { Button } from '@/components/ui/Button'
+import { ScanButton } from '@/components/ui/CameraCapture'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
+import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { formatSar } from '@/components/ui/Money'
-import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
-import { useCollection } from '@/data/useCollection'
+import { Input } from '@/components/ui/Input'
+import { Money } from '@/components/ui/Money'
+import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
+import { procurementInsights } from '@/data/repository'
+import { usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { type Part, reservedOf, priceHalalasOf } from './inventory/part-row'
+import { type Part, costHalalasOf, priceHalalasOf } from './inventory/part-row'
 import {
   type BranchStockApi,
   type MovementApi,
@@ -18,9 +27,27 @@ import {
   httpMovementApi,
 } from './inventory/transport'
 import { BranchStockTab } from './inventory/branch-stock'
-import { OverviewTab, AlertsTab, AutoReorderTab, PricingTab } from './inventory/tabs'
+import { PricingTab } from './inventory/tabs'
 import { LedgerTab } from './inventory/ledger-views'
 import { PartLedgerModal, AddPartModal } from './inventory/part-modals'
+import {
+  type AvailabilityReader,
+  type StockFilter,
+  AvailabilityCell,
+  LINK_PRIMARY,
+  LINK_SECONDARY,
+  LevelChip,
+  OnOrderChip,
+  PartCard,
+  ReorderLink,
+  STOCK_FILTERS,
+  StockFigures,
+  byShortfall,
+  matchesFilter,
+  stockLevel,
+  useOnOrder,
+  useOpenOrders,
+} from './inventory/stock-list'
 
 /* The ledger arithmetic, the transport, the tabs and the dialogs live in
  * `./inventory/`; this path keeps exporting everything it always did. */
@@ -47,45 +74,81 @@ export { MOVEMENT_KINDS } from './inventory/movement-modal'
 
 /* ═════════════════════════════════════════════════════════════════ the screen */
 
-const TABS = [
+/** The board draws one view, the stock list. The others are the screen's own
+ *  working views and stay: each has its own content (branch shelves, the
+ *  transfer ledger, pricing, the reconciling audit), and none of them is
+ *  anything the board replaces. The old Alerts and Auto-Reorder tabs are gone:
+ *  Alerts is the board's «Low» filter now, and Auto-Reorder only pointed at
+ *  Parts Auto-Reorder, which «Reorder low stock» now opens. */
+const VIEWS = [
   { id: 'overview', label: 'Overview', icon: 'Package' },
   { id: 'branches', label: 'By Branch', icon: 'Warehouse' },
-  { id: 'alerts', label: 'Alerts', icon: 'AlertTriangle' },
-  { id: 'reorder', label: 'Auto-Reorder', icon: 'Settings' },
   { id: 'transfers', label: 'Transfers', icon: 'ArrowLeftRight' },
   { id: 'pricing', label: 'Pricing', icon: 'TrendingUp' },
   { id: 'audit', label: 'Audit', icon: 'History' },
 ] as const
 
-/** Inventory & parts management.
+/** A part not yet put away in any warehouse zone. */
+const NO_ZONE = '__none__'
+
+/** Inventory & parts (`Inventory`, `/inventory`), drawn to the workshop-flow
+ *  board `Inventory{,.Mobile}.dc.html`.
  *
- *  Six tabs that all rendered the same table were a named piece of technical
- *  debt: the screen said "Transfers" and showed the parts list, so a reader had
- *  no way to tell a tab with nothing behind it from a tab that was lying. Each
- *  one now carries its own content, and the two that have nothing behind them
- *  yet say exactly that and why.
+ *  Desktop, in a `max-w-[1240px]` column: breadcrumb and the session's branch
+ *  scope, the title with «Receive goods», «Add part» and the one orange
+ *  action «Reorder low stock», the four figures, the level filter, then the
+ *  stock table — part and SKU, bin, available against the reorder point with
+ *  its bar, unit cost, level, and «Reorder» on a low part. Phone:
+ *  `MobileSubHeader` (back, title, low and out counts) over one scroller —
+ *  views, search, filter, cards — over `MobileActionBar`. `/inventory` is in
+ *  `OWNS_MOBILE_CHROME`.
+ *
+ *  Every part is read (`useWholeCollection`), not the first page: the figures
+ *  and the filter counts are over the whole stock, and the search and the
+ *  filters narrow it in the browser because the list holds all of it. Before
+ *  the port this read only the API's default first page, so a shop with more
+ *  than 25 parts saw totals for 25. The SKU count under the title is the
+ *  server's own total.
  *
  *  Stock quantity is never written from here. It changes only through
  *  `POST /inventory/:id/movement`, which locks the part row, applies the §A11
  *  invariant and appends to the ledger — so on-hand is a consequence of the
- *  movements, not a field a screen can set.
+ *  movements, not a field a screen can set. A row opens that part's ledger.
  *
- *  The reference screenshot tints "In Stock" green. Blue here — green is
- *  forbidden brand-wide (handoff README §7), and blue already carries positive
- *  state everywhere else in this app.
+ *  «On order» — the chip, the filter and its count — is live-only: the
+ *  units still to arrive come from the availability report, which counts them
+ *  only for a role with procurement access. Without either, none is drawn.
  *
- *  `api` and `branchStockApi` are injected only by tests. Production renders
- *  `<Inventory />` and gets the real transports. */
+ *  Not drawn because nothing serves them (recorded in WAVE-0): the category
+ *  column and filter, the OEM-number and vehicle search, «3 needed by open
+ *  jobs», the last-count date, the branch name and the forecasting
+ *  suggestion strip.
+ *
+ *  `api`, `branchStockApi` and `insights` are injected only by tests.
+ *  Production renders `<Inventory />` and gets the real transports. */
 export function Inventory({
   api,
   branchStockApi,
-}: { api?: MovementApi | null; branchStockApi?: BranchStockApi | null } = {}) {
+  insights,
+}: {
+  api?: MovementApi | null
+  branchStockApi?: BranchStockApi | null
+  insights?: AvailabilityReader | null
+} = {}) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { can, fieldHidden, user } = useSession()
-  const { data: parts = [], isLoading, isError, refetch } = useCollection('parts')
-  const [tab, setTab] = useState<string>(TABS[0].id)
+  const openNav = useMobileNav()
+  const { can, canScreen, fieldHidden, user } = useSession()
+  const { data: parts = [], isLoading, isError, refetch } = useWholeCollection('parts')
+  // The headline SKU count is the server's own total for a one-row page, as
+  // the customer and vehicle registers count theirs: it stays right even past
+  // the whole-list read's page cap, and says «+» when the server stopped
+  // counting at its ceiling.
+  const counted = usePagedCollection('parts', { pageSize: 1 })
+  const [view, setView] = useState<string>(VIEWS[0].id)
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<StockFilter>('all')
+  const [zone, setZone] = useState('')
   // The open dialog is remembered by SKU, not by row. Holding the row would
   // pin the quantity it had when it was opened, and every figure in the dialog
   // — the projection, the running balances, the reconciliation — is derived
@@ -106,20 +169,19 @@ export function Inventory({
 
   const mayEdit = can('inventory', 'e')
   const mayCreate = can('inventory', 'c')
+  const mayReceive = canScreen('Purchase-Orders')
+  const mayReorder = canScreen('Parts-Auto-Reorder')
+  const mayRequest = canScreen('PartsNetwork.SendRequest')
+  const ordersVisible = can('procurement', 'v')
+  const orders = useOpenOrders(ordersVisible)
+  const onOrder = useOnOrder(insights === undefined ? procurementInsights : insights, ordersVisible)
+  const onOrderOf = (part: Part) => onOrder?.get(part.sku) ?? 0
   // Purchase price is hidden from advisors, technicians, QC, front desk and
   // call centre (FIELD_RULES), so the price column drops out entirely for them
   // rather than showing a column of dashes.
   const hidePrice = fieldHidden('Supplier purchase price')
   const hideCost = fieldHidden('Part cost / margin')
-
-  const lowStock = useMemo(
-    () =>
-      parts
-        .filter((part) => part.stock <= part.reorder)
-        .slice()
-        .sort((a, b) => b.reorder - b.stock - (a.reorder - a.stock)),
-    [parts]
-  )
+  const showCost = !hideCost && parts.some((part) => costHalalasOf(part) !== null)
 
   const searched = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -129,45 +191,161 @@ export function Inventory({
     )
   }, [parts, query])
 
-  // A dataset that carries no reservations says so. Summing it to zero would
-  // claim that nothing is committed, which is a different statement from
-  // not knowing.
-  const knowsReserved = parts.some((part) => reservedOf(part) !== null)
+  const zones = useMemo(
+    () => [...new Set(parts.map((part) => part.zoneCode).filter((code): code is string => !!code))].sort(),
+    [parts]
+  )
+  const anyUnzoned = parts.some((part) => !part.zoneCode)
 
-  const stats: Stat[] = [
-    { label: 'Total Parts', value: parts.length, caption: 'Active items', highlight: true },
-    {
-      label: 'Low Stock Alerts',
-      value: lowStock.length,
-      caption: 'Requires attention',
-      tone: 'warning',
-    },
-    {
-      label: 'Reserved Units',
-      value: knowsReserved ? parts.reduce((sum, part) => sum + (reservedOf(part) ?? 0), 0) : '—',
-      caption: knowsReserved ? 'Committed to open jobs' : 'Not recorded in this dataset',
-      tone: 'info',
-    },
-    hidePrice
-      ? {
-          label: 'Units On Hand',
-          value: parts.reduce((sum, part) => sum + part.stock, 0),
-          caption: 'Across every tracked part',
-        }
-      : {
-          label: 'Stock Value',
-          value: formatSar(
-            parts.reduce((sum, part) => sum + priceHalalasOf(part) * part.stock, 0) / 100,
-            { bare: true }
-          ),
-          caption: 'On hand at sell price',
-        },
-  ]
+  const listed = useMemo(() => {
+    const rows = searched.filter(
+      (part) =>
+        matchesFilter(part, filter, onOrder) &&
+        (zone === '' || (zone === NO_ZONE ? !part.zoneCode : part.zoneCode === zone))
+    )
+    return filter === 'all' ? rows : rows.slice().sort(byShortfall)
+  }, [searched, filter, zone, onOrder])
+
+  const counts: Record<StockFilter, number> = {
+    all: parts.length,
+    low: parts.filter((part) => matchesFilter(part, 'low')).length,
+    out: parts.filter((part) => matchesFilter(part, 'out')).length,
+    onOrder: parts.filter((part) => matchesFilter(part, 'onOrder', onOrder)).length,
+  }
+  const filters = STOCK_FILTERS.filter(([key]) => key !== 'onOrder' || onOrder !== null)
 
   const ledgerPart = parts.find((part) => part.sku === ledgerSku) ?? null
   const openLedger = useCallback((part: Part) => setLedgerSku(part.sku), [])
+  const narrowed = query.trim() !== '' || filter !== 'all' || zone !== ''
 
-  const body = isError ? (
+  const columns: Column<Part>[] = [
+    {
+      header: 'Part',
+      cell: (part) => (
+        <span className="flex flex-col">
+          {/* Plain text, not the board's part-detail link: the row opens the
+              part's stock ledger, which links on to `/parts/:id` itself. A
+              link here would take the row's main target away from it. The
+              name goes through `t()` as the table's plain text cells do, so a
+              fixture part reads in Arabic; a real part's name passes through. */}
+          <span className="font-semibold text-heading">{t(part.name)}</span>
+          <span dir="ltr" className="text-start font-mono text-xs text-muted rtl:text-end">
+            {part.sku}
+          </span>
+        </span>
+      ),
+    },
+    {
+      header: 'Bin',
+      cell: (part) =>
+        part.zoneCode ? (
+          <span dir="ltr" className="font-mono text-[13px]">
+            {part.zoneCode}
+          </span>
+        ) : (
+          <span className="text-[13px] text-muted">{t('Not put away')}</span>
+        ),
+    },
+    { header: 'Available / reorder point', cell: (part) => <AvailabilityCell part={part} /> },
+    ...(showCost
+      ? [
+          {
+            header: 'Unit cost',
+            align: 'end' as const,
+            cell: (part: Part) => {
+              const cost = costHalalasOf(part)
+              return cost === null ? <span className="text-muted">—</span> : <Money sar={cost / 100} />
+            },
+          },
+        ]
+      : hidePrice
+        ? []
+        : [
+            {
+              header: 'Price',
+              align: 'end' as const,
+              cell: (part: Part) => <Money sar={priceHalalasOf(part) / 100} />,
+            },
+          ]),
+    {
+      header: 'Status',
+      cell: (part) => (
+        <span className="flex flex-wrap items-center gap-1">
+          <LevelChip part={part} />
+          {onOrderOf(part) > 0 ? <OnOrderChip qty={onOrderOf(part)} /> : null}
+        </span>
+      ),
+    },
+    ...(mayRequest
+      ? [
+          {
+            header: 'Action',
+            className: 'text-end',
+            // A part already on order is not offered again, as on the board.
+            cell: (part: Part) =>
+              stockLevel(part) === 'ok' || onOrderOf(part) > 0 ? null : <ReorderLink part={part} />,
+          },
+        ]
+      : []),
+  ]
+
+  const addPart = mayCreate ? (
+    <Button variant="outline" size={isMobile ? 'lg' : 'md'} onClick={() => setCreating(true)}>
+      <Icon name="Plus" size={16} />
+      {t('Add Part')}
+    </Button>
+  ) : null
+
+  const receiveGoods = mayReceive ? (
+    <Link to="/purchase-orders" className={isMobile ? `${LINK_PRIMARY} w-full` : LINK_SECONDARY}>
+      <Icon name="PackageCheck" size={16} />
+      {t('Receive goods')}
+    </Link>
+  ) : null
+
+  const toolbar = (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('Part name or SKU')}
+          aria-label={t('Search parts')}
+          className="min-w-0 flex-[1_1_320px]"
+        />
+        <ScanButton kind="part" onCode={(code) => setQuery(code)} className="h-11 w-11" />
+        {zones.length > 0 ? (
+          <Select
+            value={zone}
+            onChange={(event) => setZone(event.target.value)}
+            aria-label={t('Location')}
+            className="w-full sm:w-auto"
+          >
+            <option value="">{t('All locations')}</option>
+            {zones.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
+            {anyUnzoned ? <option value={NO_ZONE}>{t('Not put away')}</option> : null}
+          </Select>
+        ) : null}
+      </div>
+      <ChipGroup label={t('Filter by stock level')} className="flex-nowrap overflow-x-auto">
+        {filters.map(([key, label]) => (
+          <Chip
+            key={key}
+            label={`${t(label)} (${counts[key].toLocaleString('en-US')})`}
+            selected={filter === key}
+            onToggle={() => setFilter(key)}
+          />
+        ))}
+      </ChipGroup>
+    </div>
+  )
+
+  const stockList = isError ? (
     <Section title={t('Inventory Summary')}>
       <ErrorState
         title={t("Couldn't load the parts list")}
@@ -175,126 +353,109 @@ export function Inventory({
         onRetry={() => void refetch()}
       />
     </Section>
-  ) : tab === 'branches' ? (
-    <BranchStockTab
-      api={branchStock}
-      movements={movements}
-      unavailable={unavailable ?? movementUnavailableReason()}
-      mayEdit={mayEdit}
-    />
-  ) : tab === 'alerts' ? (
-    <AlertsTab
-      parts={lowStock}
-      loading={isLoading}
-      mayEdit={mayEdit}
-      onReceive={openLedger}
-    />
-  ) : tab === 'reorder' ? (
-    <AutoReorderTab candidates={lowStock.length} />
-  ) : tab === 'transfers' ? (
-    <LedgerTab
-      parts={parts}
-      loading={isLoading}
-      api={movements}
-      unavailable={unavailable}
-      only={['transfer']}
-      title={t('Stock Transfers')}
-      subtitle={t('Movements between branches, newest last, for the part you select.')}
-      emptyTitle={t('No transfers recorded')}
-      emptyDescription={t('This part has never been transferred between branches.')}
-    />
-  ) : tab === 'pricing' ? (
-    <PricingTab
-      parts={searched}
-      loading={isLoading}
-      hidePrice={hidePrice}
-      hideCost={hideCost}
-      query={query}
-      onQuery={setQuery}
-    />
-  ) : tab === 'audit' ? (
-    <LedgerTab
-      parts={parts}
-      loading={isLoading}
-      api={movements}
-      unavailable={unavailable}
-      title={t('Stock Movement Audit')}
-      subtitle={t('Every movement recorded against the part you select, with the balance it left behind.')}
-      emptyTitle={t('No movements recorded')}
-      emptyDescription={t('Nothing has moved this part\'s stock since it was opened.')}
-      reconcile
-    />
   ) : (
-    <OverviewTab
-      parts={searched}
-      loading={isLoading}
-      hidePrice={hidePrice}
-      query={query}
-      onQuery={setQuery}
-      onOpen={openLedger}
-    />
-  )
-
-  if (isMobile) {
-    return (
-      <>
-        <MobilePageHeader icon="Package" title={t('Inventory & Parts')} />
-        <TabBar tabs={TABS} value={tab} onChange={setTab} />
-        <StatRow stats={stats} />
-        <div role="tabpanel" tabIndex={0}
-          aria-label={t(TABS.find((entry) => entry.id === tab)?.label ?? 'Overview')}
-          className="flex flex-col gap-4 focus-visible:outline-none">
-          {body}
-        </div>
-        {creating ? <AddPartModal onClose={() => setCreating(false)} /> : null}
-        {ledgerPart ? (
-          <PartLedgerModal part={ledgerPart} api={movements} unavailable={unavailable}
-            mayEdit={mayEdit} onClose={() => setLedgerSku(null)} />
-        ) : null}
-      </>
-    )
-  }
-
-  return (
     <>
-      <FeatureHeader
-        icon="Package"
-        title={t('Inventory & Parts Management')}
-        subtitle={t('Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers')}
-        actions={
-          mayCreate ? (
-            <Button onClick={() => setCreating(true)}>
-              <Icon name="Plus" size={16} />
-              {t('Add Part')}
-            </Button>
-          ) : undefined
+      {isMobile ? toolbar : null}
+      <DataTable
+        caption="Current stock levels by part"
+        columns={columns}
+        rows={listed}
+        rowKey={(part) => part.sku}
+        loading={isLoading}
+        minWidth={960}
+        onRowClick={openLedger}
+        toolbar={isMobile ? undefined : toolbar}
+        mobileCard={(part) => <PartCard part={part} onOrderQty={onOrderOf(part)} />}
+        empty={
+          narrowed ? (
+            <EmptyState
+              icon="SearchX"
+              title="No parts match"
+              description="Try the SKU, or request the part from the parts network."
+              action={
+                mayRequest ? (
+                  <Link to="/parts-network/send-request" className={LINK_SECONDARY}>
+                    <Icon name="Send" size={16} />
+                    {t('Request from network')}
+                  </Link>
+                ) : undefined
+              }
+            />
+          ) : (
+            <EmptyState
+              icon="Package"
+              title="No parts tracked yet"
+              description="Add parts to start tracking stock."
+              action={isMobile ? undefined : addPart}
+            />
+          )
         }
       />
+    </>
+  )
 
-      <BranchScope branchId={user?.branchId ?? null} />
-      <TabBar tabs={TABS} value={tab} onChange={setTab} />
-      <StatRow stats={stats} />
+  const body =
+    view === 'branches' ? (
+      <BranchStockTab
+        api={branchStock}
+        movements={movements}
+        unavailable={unavailable ?? movementUnavailableReason()}
+        mayEdit={mayEdit}
+      />
+    ) : view === 'transfers' ? (
+      <LedgerTab
+        parts={parts}
+        loading={isLoading}
+        api={movements}
+        unavailable={unavailable}
+        only={['transfer']}
+        title={t('Stock Transfers')}
+        subtitle={t('Movements between branches, newest last, for the part you select.')}
+        emptyTitle={t('No transfers recorded')}
+        emptyDescription={t('This part has never been transferred between branches.')}
+      />
+    ) : view === 'pricing' ? (
+      <PricingTab
+        parts={searched}
+        loading={isLoading}
+        hidePrice={hidePrice}
+        hideCost={hideCost}
+        query={query}
+        onQuery={setQuery}
+      />
+    ) : view === 'audit' ? (
+      <LedgerTab
+        parts={parts}
+        loading={isLoading}
+        api={movements}
+        unavailable={unavailable}
+        title={t('Stock Movement Audit')}
+        subtitle={t('Every movement recorded against the part you select, with the balance it left behind.')}
+        emptyTitle={t('No movements recorded')}
+        emptyDescription={t('Nothing has moved this part\'s stock since it was opened.')}
+        reconcile
+      />
+    ) : (
+      stockList
+    )
 
-      {mayEdit ? null : (
-        <ReadOnlyNotice
-          message={t('Read-only — your role can view stock but not record movements.')}
-        />
-      )}
+  /* The view switcher is a `tablist` whose panel is rendered here, so the
+     panel says what it is and can be reached with a keyboard rather than being
+     an anonymous region that follows a set of buttons. */
+  const panel = (
+    <div
+      role="tabpanel"
+      tabIndex={0}
+      aria-label={t(VIEWS.find((entry) => entry.id === view)?.label ?? 'Overview')}
+      className={isMobile ? 'flex flex-col gap-3 focus-visible:outline-none' : 'flex flex-col gap-6 focus-visible:outline-none'}
+    >
+      {body}
+    </div>
+  )
 
-      {/* The tab bar is a `tablist` whose panel is rendered here, so the panel
-          says what it is and can be reached with a keyboard rather than being
-          an anonymous region that follows a set of buttons. */}
-      <div
-        role="tabpanel"
-        tabIndex={0}
-        aria-label={t(TABS.find((entry) => entry.id === tab)?.label ?? 'Overview')}
-        className="flex flex-col gap-6 focus-visible:outline-none"
-      >
-        {body}
-      </div>
-
+  const modals = (
+    <>
       {creating ? <AddPartModal onClose={() => setCreating(false)} /> : null}
-
       {ledgerPart ? (
         <PartLedgerModal
           part={ledgerPart}
@@ -306,25 +467,145 @@ export function Inventory({
       ) : null}
     </>
   )
+
+  const readOnly = mayEdit ? null : (
+    <ReadOnlyNotice message={t('Read-only — your role can view stock but not record movements.')} />
+  )
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileSubHeader
+          backTo="/dashboard"
+          title={t('Inventory')}
+          subtitle={
+            isLoading || isError ? undefined : (
+              <>
+                <span dir="ltr" className="font-mono">
+                  {counts.low.toLocaleString('en-US')}
+                </span>{' '}
+                {t('Low')}
+                {' · '}
+                <span dir="ltr" className="font-mono">
+                  {counts.out.toLocaleString('en-US')}
+                </span>{' '}
+                {t('Out of stock')}
+              </>
+            )
+          }
+          action={
+            openNav ? (
+              <button
+                type="button"
+                onClick={openNav}
+                /* The phone board draws its own tab bar's «More»; the shell's
+                   drawer is reached from here instead, as on the other ported
+                   screens — the tablet gate requires a visible menu button on
+                   every app-shell route at a phone width. */
+                aria-label={t('Open menu')}
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name="MoreHorizontal" size={20} />
+              </button>
+            ) : null
+          }
+        />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          <TabBar tabs={VIEWS} value={view} onChange={setView} />
+          {readOnly}
+          {panel}
+        </div>
+        {receiveGoods || addPart ? (
+          <MobileActionBar primary={receiveGoods ?? addPart} secondary={receiveGoods ? addPart : undefined} />
+        ) : null}
+        {modals}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <div className="flex w-full max-w-[1240px] flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <nav aria-label={t('Breadcrumb')} className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
+            <Link to="/dashboard" className="text-muted no-underline hover:text-salis-blue">
+              {t('Dashboard')}
+            </Link>
+            <span aria-hidden>/</span>
+            <span aria-current="page" className="truncate font-semibold text-heading">
+              {t('Inventory')}
+            </span>
+          </nav>
+          <BranchScope branchId={user?.branchId ?? null} />
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="m-0 font-display text-[34px] font-bold leading-10 text-heading">{t('Inventory & Parts')}</h1>
+            <span className="text-[15px] text-muted">
+              {isLoading || isError ? (
+                t('Inventory')
+              ) : (
+                <>
+                  <span dir="ltr" className="font-mono">
+                    {counted.data
+                      ? `${counted.data.page.total.toLocaleString('en-US')}${counted.data.page.totalIsLowerBound ? '+' : ''}`
+                      : parts.length.toLocaleString('en-US')}
+                  </span>{' '}
+                  {t('SKUs')}
+                </>
+              )}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {receiveGoods}
+            {addPart}
+            {mayReorder ? (
+              <Link to="/parts-auto-reorder" className={LINK_PRIMARY}>
+                {t('Reorder low stock')}
+              </Link>
+            ) : null}
+          </div>
+        </div>
+
+        {isError ? null : (
+          <StockFigures
+            parts={parts}
+            hidePrice={hidePrice}
+            hideCost={hideCost}
+            filter={filter}
+            onFilter={(next) => {
+              setFilter(next)
+              setView('overview')
+            }}
+            orders={orders}
+            ordersVisible={ordersVisible}
+          />
+        )}
+
+        <TabBar tabs={VIEWS} value={view} onChange={setView} />
+        {readOnly}
+        {panel}
+      </div>
+      {modals}
+    </>
+  )
 }
 
 /** Which stock these numbers are.
  *
- *  The design puts a branch dropdown here. It cannot be one: reads are scoped
- *  by row-level security to the branch in the caller's token, so a client-side
- *  picker could only ever re-label the same rows — and the three branch names
- *  the prototype offered exist nowhere in the system. Nothing lists branches
- *  either: `branches` is a table with no collection and no endpoint. So this
- *  states the scope instead of pretending to change it. */
+ *  The design puts the store's name here. It cannot: reads are scoped by
+ *  row-level security to the branch in the caller's token, and nothing lists
+ *  branches by name — `branches` is a table with no collection and no
+ *  endpoint. So this states the scope instead of naming a store. */
 function BranchScope({ branchId }: { branchId: string | null }) {
   const { t } = usePreferences()
   return (
-    <p className="flex flex-wrap items-center gap-2 rounded border border-border bg-inset px-3 py-2 text-[13px] text-body">
-      <Icon name="Warehouse" size={15} className="flex-shrink-0 text-muted" />
+    <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted">
+      <Icon name="Warehouse" size={15} className="flex-shrink-0" />
       {branchId ? (
         <>
           {t('Stock for the branch this session belongs to.')}
-          <span dir="ltr" className="font-mono text-xs text-muted">
+          <span dir="ltr" className="font-mono text-xs">
             {branchId}
           </span>
         </>

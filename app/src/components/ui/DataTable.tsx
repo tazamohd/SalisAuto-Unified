@@ -184,7 +184,18 @@ export function DataTable<TRow>({
       )
     }
     if (!rows.length) {
-      return withToolbar(<Card className="p-6">{emptyNode}</Card>)
+      /* The footer stays, as it does on desktop: it can carry totals that
+       * hold even when no row matches (a statement's closing balance). */
+      return withToolbar(
+        footer ? (
+          <div className="flex flex-col gap-3">
+            <Card className="p-6">{emptyNode}</Card>
+            {footer}
+          </div>
+        ) : (
+          <Card className="p-6">{emptyNode}</Card>
+        ),
+      )
     }
     return withToolbar(
       <MobileList>

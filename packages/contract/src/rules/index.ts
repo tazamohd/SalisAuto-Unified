@@ -11,6 +11,10 @@ export * from './transitions'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 export * from './payables'
 /* ── end pack S ── */
+
+/* ── finance F2-10: bank statement import and the match queue ── */
+export * from './bank-reconciliation'
+/* ── end F2-10 ── */
 /* ── BLK-013 pack T: time & attendance ── */
 export * from './time-clock'
 /* ── end pack T ── */
@@ -34,3 +38,6 @@ export * from './technician-kpis'
 /* ── BLK-013 pack W: labour economics (v5.0 WS1) ── */
 export * from './labour'
 /* ── end pack W ── */
+export * from './document-lines'
+/* Finance F1-07: matching (payments over open items) and payment state. */
+export * from './matching'

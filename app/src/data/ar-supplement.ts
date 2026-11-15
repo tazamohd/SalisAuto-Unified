@@ -1242,7 +1242,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pending Deliveries": "التوريدات المعلقة",
   "Supplier active orders": "الطلبات النشطة للمورد",
   "Supplier purchase orders": "أوامر شراء المورد",
-  "Suppliers directory": "دليل الموردين",
   "Charging": "الشحن",
   "Energy sources and utilization": "مصادر الطاقة والاستخدام",
   "Monthly energy performance": "أداء الطاقة الشهري",
@@ -1251,7 +1250,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "call": "مكالمة",
   "meeting": "اجتماع",
   "task": "مهمة",
-  "An organization-specific rate override would be stored per tenant. There is no tax-config collection on the server yet, so the rate is the single central value for every tenant.": "يُخزَّن تعديل النسبة الخاص بكل منشأة لكل مستأجر. لا توجد مجموعة إعدادات ضريبية على الخادم بعد، لذا فالنسبة قيمة مركزية واحدة لجميع المستأجرين.",
   "Parts lookup results": "نتائج البحث عن القطع",
   "Drivetrain": "نظام نقل الحركة",
   "EV / Hybrid": "كهربائية / هجينة",
@@ -1262,7 +1260,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading your jobs...": "جارٍ تحميل مهامك...",
   "Technician assigned jobs": "المهام المسندة للفني",
   "Repair guides": "أدلة الإصلاح",
-  "Technician assigned work orders": "أوامر العمل المسندة للفني",
   "Connected devices streaming vehicle data": "أجهزة متصلة تبث بيانات المركبات",
   "Data Points": "نقاط البيانات",
   "Last 24h": "آخر 24 ساعة",
@@ -1389,10 +1386,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── screens/accounting/GeneralLedger.tsx ──────────────────────────────────────
   "General ledger entries": "قيود دفتر الأستاذ العام",
-
-  // ── screens/accounting/JournalEntryFormModal.tsx ──────────────────────────────
-  "Debit Account Code": "رمز الحساب المدين",
-  "Credit Account Code": "رمز الحساب الدائن",
 
   // ── screens/accounting/RetainedEarnings.tsx ───────────────────────────────────
   "Loading net income by year...": "جارٍ تحميل صافي الدخل حسب السنة...",
@@ -2650,7 +2643,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No providers yet": "لا يوجد مزوّدون بعد",
   "Incident (optional)": "الحادث (اختياري)",
   "No linked incident": "بدون حادث مرتبط",
-  "Filing against": "تقديم ضد",
   "No incidents are recorded. File without a link, or record one on the Incidents tab.":
     "لا توجد حوادث مسجّلة. قدّم بدون ربط، أو سجّل حادثًا من تبويب الحوادث.",
   "No claims yet": "لا توجد مطالبات بعد",
@@ -3039,7 +3031,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No posted journal entry in this period touches a cash account. The cash balance is reconciled below. Choose another period above.": "لا يمسّ أي قيد مرحَّل في هذه الفترة حساب نقدية. رصيد النقدية مُسوًّى أدناه. اختر فترة أخرى من الأعلى.",
   "No equity accounts": "لا توجد حسابات حقوق ملكية",
   "The chart of accounts has no account of type Equity, so there is no owners' capital to list. The balance-sheet check below still reads the whole ledger.": "لا يتضمن دليل الحسابات أي حساب من نوع حقوق الملكية، لذا لا يوجد رأس مال للملاك لعرضه. يظل فحص الميزانية أدناه يقرأ الدفتر كاملًا.",
-  "Parts Auto-Reorder lists the reorder rule for each part and drafts requisitions for the parts that are due.": "تعرض شاشة إعادة طلب قطع الغيار قاعدة إعادة الطلب لكل قطعة وتُعدّ طلبات الشراء للقطع المستحقة.",
 
   // ── Sprint 3 · PR-10: reference gallery demo vocabulary ──
   // Every key below reaches t() by variable from the reference galleries
@@ -3374,7 +3365,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Add a walk-in": "إضافة عميل حضر دون موعد",
   "Add to queue": "إضافة إلى الطابور",
   "Bookings still expected": "حجوزات لم تصل بعد",
-  "Bookings still expected today": "حجوزات اليوم التي لم تصل بعد",
   "Called": "تمت المناداة",
   "Copy link": "نسخ الرابط",
   "Could not read the displays": "تعذّرت قراءة شاشات العرض",
@@ -3382,7 +3372,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Create display link": "إنشاء رابط عرض",
   "Customer name": "اسم العميل",
   "Display name": "اسم الشاشة",
-  "Every booking for today has arrived or been closed.": "وصلت جميع حجوزات اليوم أو أُغلقت.",
   "Mark arrived": "تسجيل الوصول",
   "Nobody is waiting": "لا أحد بالانتظار",
   "Open this link on the lobby screen. It is shown only once.": "افتح هذا الرابط على شاشة صالة الانتظار. لا يُعرض إلا مرة واحدة.",
@@ -3398,7 +3387,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Call to counter": "المناداة إلى الكاونتر",
   "Back to waiting": "إعادة إلى الانتظار",
   "Waited": "انتظر",
-  "Waiting order": "ترتيب الانتظار",
   "Waiting-room displays": "شاشات صالة الانتظار",
   "Walk-ins and arrivals appear here in the order they came in.": "يظهر الحاضرون دون موعد والواصلون هنا بترتيب حضورهم.",
   "Walk-ins, arrivals and the waiting order": "الحضور دون موعد والوصول وترتيب الانتظار",
@@ -4436,4 +4424,260 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Total revenue": "إجمالي الإيرادات",
   "Management view, not audited statements.": "ملخص إداري وليس قوائم مالية مدققة.",
 
+  // ── Design port · technician floor tablet (2026-11) ─────────────────────────
+  // TechJobs / TechJob / TechQC artboards. «فتح المهمة» and the supervisor
+  // note are the artboards' own Arabic.
+  "No jobs here right now.": "لا مهام هنا الآن.",
+  "Open the job": "فتح المهمة",
+  "Back to My Jobs": "رجوع إلى مهامي",
+  "No findings recorded on this job card.": "لا ملاحظات مسجّلة على هذه البطاقة.",
+  "Not added to the estimate until a supervisor approves it.": "لن تُضاف للتقدير حتى يعتمدها المشرف.",
+  "Added to the approved work.": "أُضيفت للبنود المعتمدة.",
+  "passed": "ناجحة",
+  "Supervisor approved": "اعتمدها المشرف",
+  "Supervisor declined": "رفضها المشرف",
+  "Awaiting customer": "بانتظار العميل",
+  "With quality control": "لدى فحص الجودة",
+  "Any item not OK sends the card back to the technician with the reason. A pass needs every item OK.": "أي بند غير سليم يعيد البطاقة للفني مع السبب. الاعتماد يتطلب أن تكون كل البنود سليمة.",
+  // ── finance F2-07 (2026-11): manual journal entries and the period lock ──
+  //
+  // Two vocabulary decisions, because getting them wrong would make the screens
+  // read as something else to an Arabic-speaking accountant:
+  //   · "post" (an entry) is ترحيل, the bookkeeping verb, not حفظ (save) — the
+  //     whole point of the form is that saving and posting are one act.
+  //   · a closed month is مُقفل, the word a Saudi accountant uses of a period
+  //     whose return has been filed.
+  "Post Journal Entry": "ترحيل قيد يومية",
+  "A journal entry is posted as it is saved. Correct a posted entry by reversing it, never by editing it.":
+    "يُرحَّل قيد اليومية بمجرد حفظه. ولتصحيح قيد مُرحَّل اعكسه، ولا تعدّله أبداً.",
+  "Entry date": "تاريخ القيد",
+  "Bank advice number": "رقم إشعار البنك",
+  "What this entry is for": "الغرض من هذا القيد",
+  "Account code": "رمز الحساب",
+  "Accrued rent for June": "إيجار شهر يونيو المستحق",
+  "Line note": "ملاحظة السطر",
+  "Remove this line": "حذف هذا السطر",
+  "Post Entry": "ترحيل القيد",
+  "Posting…": "جارٍ الترحيل…",
+  "Journal entry posted": "تم ترحيل قيد اليومية",
+  "The entry could not be posted.": "تعذّر ترحيل القيد.",
+  // The two failures `ledgerFailureMessage` owns rather than quotes from the
+  // server: a dead session and an unreachable one. They live in a plain
+  // function rather than a component, which is why it takes `t` — an Arabic
+  // session must not be told in English that its session ended.
+  "Your session has ended. Sign in and try again.": "انتهت جلستك. سجّل الدخول وحاول مرة أخرى.",
+  "The server could not be reached. Nothing was posted.":
+    "تعذّر الوصول إلى الخادم. لم يُرحَّل أي شيء.",
+  "Posting to the ledger needs the live API. Nothing can be posted from this build.":
+    "يتطلّب الترحيل إلى الدفتر واجهة برمجة حيّة. لا يمكن ترحيل أي شيء من هذه النسخة.",
+
+  // The running total's three verdicts. They reach `t()` through a variable,
+  // so the static gate cannot see them and only this entry keeps the form's
+  // own refusal from appearing in English on an Arabic page. The first two are
+  // transcribed from the contract rule the server refuses with, so the wording
+  // the user reads is the wording the server would have sent.
+  "A journal entry needs at least two lines.": "يحتاج قيد اليومية إلى سطرين على الأقل.",
+  "Journal entry debits must equal credits.": "يجب أن يتساوى مدين قيد اليومية مع دائنه.",
+  "An amount must be a number, with at most two decimal places.":
+    "يجب أن يكون المبلغ رقماً بخانتين عشريتين على الأكثر.",
+  "Each line with an amount names an account.": "كل سطر يحمل مبلغاً يسمّي حساباً.",
+  "An account code is letters, digits, dots, dashes or underscores.":
+    "رمز الحساب حروف وأرقام ونقاط وشرطات أو شرطات سفلية.",
+
+  // Closing a month. The notice states the reach of the lock, because the
+  // surprising part is that it stops an invoice too, not only a journal entry.
+  "Closing a month": "إقفال الشهر",
+  "A closed month refuses every posting dated into it — an invoice and a payment as much as a journal entry.":
+    "الشهر المُقفل يرفض كل ترحيل بتاريخ يقع داخله — فاتورةً ودفعةً كما يرفض قيد اليومية.",
+  "Close this month": "إقفال هذا الشهر",
+  "Reopen this month": "إعادة فتح هذا الشهر",
+  "Reopen the month": "إعادة فتح الشهر",
+  "Why is this month being reopened?": "ما سبب إعادة فتح هذا الشهر؟",
+  "Supplier bill arrived late": "وصلت فاتورة المورّد متأخرة",
+  "Reopened:": "أُعيد فتحه:",
+  "Reading the accounting periods…": "جارٍ قراءة الفترات المحاسبية…",
+  "The accounting periods could not be read.": "تعذّرت قراءة الفترات المحاسبية.",
+  "The period could not be changed.": "تعذّر تغيير الفترة.",
+  "The server returned no accounting periods.": "لم يُرجع الخادم أي فترات محاسبية.",
+  "Closing and reopening an accounting period needs the live API.":
+    "يتطلّب إقفال الفترة المحاسبية وإعادة فتحها واجهة برمجة حيّة.",
+  // ── finance F2-08 · the year-end close (2026-11) ────────────────────────────
+  // RetainedEarnings.tsx. The close is the one posting this product allows into
+  // a closed month, so the Arabic says plainly what it does and what it
+  // requires first — "every month of the year must be closed first" is a
+  // precondition, not a warning. "الأرباح المُبقاة" is the term the rest of the
+  // dictionary already uses for retained earnings.
+  "Closing a year": "إقفال سنة",
+  "A year-end close carries the year\u2019s revenue and expense to retained earnings and leaves the profit-and-loss accounts at zero. Every month of the year must be closed first.":
+    "يَنقل إقفال نهاية السنة إيرادات السنة ومصروفاتها إلى الأرباح المُبقاة ويترك حسابات الأرباح والخسائر على صفر. ويجب إقفال كل شهر من أشهر السنة أولاً.",
+  "Closing a fiscal year posts an entry to the ledger, so it needs the live API.":
+    "يُرحِّل إقفال السنة المالية قيداً إلى دفتر اليومية، لذلك يحتاج إلى الواجهة المباشرة.",
+  "Reading the year-end closes…": "جارٍ قراءة إقفالات نهاية السنة…",
+  "The year-end closes could not be read.": "تعذّرت قراءة إقفالات نهاية السنة.",
+  "The year could not be closed.": "تعذّر إقفال السنة.",
+  "No fiscal year has been closed yet.": "لم تُقفل أي سنة مالية بعد.",
+  "Retained earnings": "الأرباح المُبقاة",
+  "Retained earnings after": "الأرباح المُبقاة بعد الإقفال",
+  // The absence of the account, which is not the same fact as a zero balance.
+  // `3100` is seeded, so an absence is a chart imported without it.
+  "This chart has no retained-earnings account, so there is no balance to show and none is estimated. A year cannot be closed until the account exists.":
+    "لا يحتوي هذا الدليل على حساب للأرباح المُبقاة، لذلك لا يوجد رصيد يُعرض ولا يُقدَّر أي رصيد. ولا يمكن إقفال سنة قبل وجود الحساب.",
+  "No year is ready to close. A year can be closed once it has postings in it and every one of its months is closed.":
+    "لا توجد سنة جاهزة للإقفال. يمكن إقفال السنة بعد أن تحتوي على قيود مُرحَّلة وبعد إقفال كل شهر من أشهرها.",
+  "Close this fiscal year": "إقفال هذه السنة المالية",
+  "Close the year": "إقفال السنة",
+  "A note on this close (optional)": "ملاحظة على هذا الإقفال (اختيارية)",
+  "Audit signed off": "اعتُمدت المراجعة",
+  // What the screen still cannot show, and why. A zero in place of a dividend
+  // would read as "none were paid" rather than "none are recorded".
+  "Why no dividends are shown": "لماذا لا تُعرض توزيعات الأرباح",
+  "No dividends or distributions are recorded anywhere in this system, so none are shown and none are estimated — a zero here would read as \"none were paid\" rather than \"none are recorded\". Retained earnings itself comes from the year-end closes above; the table below is the annual net income that feeds them, and a closed year keeps reporting the trading it did.":
+    "لا تُسجَّل أي توزيعات أرباح في أي مكان في هذا النظام، لذلك لا تُعرض أي توزيعات ولا تُقدَّر — فالصفر هنا سيُقرأ على أنه \"لم تُوزَّع أرباح\" لا على أنه \"لا تُسجَّل التوزيعات\". أما الأرباح المُبقاة نفسها فتأتي من إقفالات نهاية السنة أعلاه؛ والجدول أدناه هو صافي الربح السنوي الذي يغذّيها، والسنة المُقفلة تبقى تُظهر نشاطها التجاري كما كان.",
+
+  /* ── finance F2-09: aging and the partner ledger ── */
+  "Aging of open invoices": "أعمار الفواتير المستحقة",
+  "By customer": "حسب العميل",
+  "By supplier": "حسب المورّد",
+  "Oldest money first": "الأقدم أولاً",
+  "Loading the aging report…": "جارٍ تحميل تقرير الأعمار…",
+  "Nothing is owed to the workshop": "لا توجد مبالغ مستحقة للورشة",
+  "Nothing is owed by the workshop": "لا توجد مبالغ مستحقة على الورشة",
+  "These are invoices outstanding, not the receivables ledger balance, which also carries receipts not yet matched to an invoice.":
+    "هذه فواتير قائمة، وليست رصيد حساب الذمم المدينة الذي يحمل أيضاً مقبوضات لم تُطابق بعد مع فاتورة.",
+  "Receivable aging by customer": "أعمار الذمم المدينة حسب العميل",
+  "Payable aging by supplier": "أعمار الذمم الدائنة حسب المورّد",
+  "Partner Ledger": "دفتر حساب الشريك",
+  "One customer's or supplier's account, movement by movement":
+    "حساب عميل أو مورّد واحد، حركةً بحركة",
+  "Partner ledger movements": "حركات دفتر حساب الشريك",
+  "Choose a partner": "اختر شريكاً",
+  "Choose a partner to read their account": "اختر شريكاً لقراءة حسابه",
+  "Choose the partner whose account to read": "اختر الشريك الذي تريد قراءة حسابه",
+  "Show movement from this date": "اعرض الحركة من هذا التاريخ",
+  "Show movement up to this date": "اعرض الحركة حتى هذا التاريخ",
+  "A date range does not hide earlier movement: what came before it is carried in as the opening balance.":
+    "تحديد الفترة لا يُخفي الحركة الأقدم: ما قبلها يُدرج كرصيد افتتاحي.",
+  "Opening balance": "الرصيد الافتتاحي",
+  "Closing balance": "الرصيد الختامي",
+  "Still open": "ما زال مفتوحاً",
+  "Movements": "الحركات",
+  "Loading the account statement…": "جارٍ تحميل كشف الحساب…",
+  "No movement on this account in this range": "لا حركة على هذا الحساب في هذه الفترة",
+  "owed to the workshop": "مستحقة للورشة",
+  "owed by the workshop": "مستحقة على الورشة",
+  "settled": "مُسوّى",
+  /* ── end F2-09 ── */
+  // ── Bank statement import and ranked reconciliation (finance F2-10) ─────────
+  // The import panel (`screens/finance/BankImportSection.tsx`), the ranked
+  // candidates on the match panel, and the kinds a match can name. «مطابقة»
+  // is the word the reconciliation screen already uses, kept for both.
+  "Import a statement": "استيراد كشف حساب",
+  "The CSV your bank exports, in these columns": "ملف CSV الذي يصدّره مصرفك، بهذه الأعمدة",
+  "No bank feed is connected, so lines are not fetched automatically. Import the statement your bank exports instead.":
+    "لا توجد تغذية مصرفية مرتبطة، لذلك لا تُجلب الحركات تلقائياً. استورد كشف الحساب الذي يصدّره مصرفك بدلاً من ذلك.",
+  "Bank account": "الحساب المصرفي",
+  "As it appears on the statement": "كما يظهر في كشف الحساب",
+  "Download the template": "تنزيل القالب",
+  "Choose a file": "اختر ملفاً",
+  "From the file": "من الملف",
+  "Or paste the rows here": "أو الصق الحركات هنا",
+  "Statement rows as CSV": "حركات كشف الحساب بصيغة CSV",
+  "Check the file": "تحقّق من الملف",
+  "Checking…": "جارٍ التحقق…",
+  "Importing a statement needs the accountant role.": "استيراد كشف الحساب يتطلب دور المحاسب.",
+  "Importing a statement needs the bank-statement service, which the fixtures do not carry.":
+    "استيراد كشف الحساب يتطلب خدمة كشوف الحساب المصرفية، وهي غير متوفرة في البيانات التجريبية.",
+  "Hide the import": "إخفاء الاستيراد",
+  "Could not read the file": "تعذّر قراءة الملف",
+  "Could not import the statement": "تعذّر استيراد كشف الحساب",
+  "The file was not accepted. Nothing was saved.": "لم يُقبل الملف. لم يُحفظ أي شيء.",
+  "Statement imported": "تم استيراد كشف الحساب",
+  "Statement imported.": "تم استيراد كشف الحساب.",
+  "The lines are on the bank side, ready to match.": "الحركات الآن في الجانب المصرفي، جاهزة للمطابقة.",
+  "The file is ready to import.": "الملف جاهز للاستيراد.",
+  "The file was refused. Nothing was imported.": "رُفض الملف. لم يُستورد أي شيء.",
+  "rows read": "حركة مقروءة",
+  "rows in order": "حركة سليمة",
+  "written": "حركة مكتوبة",
+  // The server's own row refusals, passed through `t()` by line number.
+  "this statement line is already imported": "هذه الحركة مستوردة مسبقاً",
+  "this statement line is already in the file": "هذه الحركة مكرّرة في الملف نفسه",
+  "name the bank account, either in this column or once for the whole file":
+    "حدّد الحساب المصرفي، إمّا في هذا العمود أو مرة واحدة للملف كله",
+  // The ranked candidates: the kinds, the confidence words, and the reasons the
+  // server gives for a score. Nothing here is recomputed in the browser.
+  "Book entry to match": "القيد الدفتري للمطابقة",
+  "Journal entry": "قيد يومية",
+  "Strong match": "تطابق قوي",
+  "Likely match": "تطابق مرجّح",
+  "Weak match": "تطابق ضعيف",
+  "Amount within one riyal": "المبلغ بفارق ريال واحد",
+  "Same day": "اليوم نفسه",
+  "Within three days": "خلال ثلاثة أيام",
+  "Within a week": "خلال أسبوع",
+  "Same reference": "المرجع نفسه",
+  "Reference overlaps": "المرجع متقارب",
+  "Candidates scoring below the floor are not offered at all.": "المرشحون الذين تقل درجتهم عن الحد الأدنى لا يُعرضون أصلاً.",
+  "Matched to receipt": "مطابق لسند القبض",
+  "Matched to a payment": "مطابق لدفعة",
+  "Matched to a journal entry": "مطابق لقيد يومية",
+  "Matched with no book entry": "مطابق دون قيد دفتري",
+  "The statement line is matched to a book entry.": "تمت مطابقة حركة كشف الحساب بقيد دفتري.",
+  "Matching records that this line is that book entry. It posts nothing to the ledger: the receipt, the payment or the journal entry already moved the cash when it happened.":
+    "المطابقة تسجّل أن هذه الحركة هي ذلك القيد الدفتري. وهي لا تُرحّل شيئاً إلى الأستاذ العام: فسند القبض أو الدفعة أو قيد اليومية قد حرّك النقدية وقت حدوثه.",
+
+  /* ── Close the month (finance F2-11) ── */
+  "Close the month": "إغلاق الشهر",
+  "No month to close yet": "لا يوجد شهر لإغلاقه بعد",
+  "A month appears here once the ledger has a period to close.":
+    "يظهر الشهر هنا بمجرد أن يكون للأستاذ العام فترة قابلة للإغلاق.",
+  "Month to close": "الشهر المراد إغلاقه",
+  "What is unposted": "ما لم يُرحّل",
+  "What is unreconciled": "ما لم تتم مطابقته",
+  "What is unpaid": "ما لم يُسدَّد",
+  "VAT due": "ضريبة القيمة المضافة المستحقة",
+  "Draft invoices, draft supplier bills and unapproved expenses dated in the month.":
+    "الفواتير المسودة وفواتير المورّدين المسودة والمصروفات غير المعتمدة المؤرخة داخل الشهر.",
+  "Every bank statement line still open, whatever its date — the queue takes no month filter.":
+    "كل حركة في كشف الحساب البنكي لا تزال مفتوحة، أياً كان تاريخها — فقائمة المطابقة لا تقبل تحديد شهر.",
+  "Open invoices and open supplier bills, aged as at the last day of the month.":
+    "الفواتير المفتوحة وفواتير المورّدين المفتوحة، مُعمَّرة حتى آخر يوم من الشهر.",
+  "Output VAT charged less input VAT on posted supplier bills, for the month.":
+    "ضريبة المخرجات المحتسبة مطروحاً منها ضريبة المدخلات على فواتير المورّدين المرحّلة، لهذا الشهر.",
+  "The server has no count of documents that are still drafts for one month, and adding up a page of invoices here would give a total for that page and not for the month. Check the invoice and bill lists for drafts until this is served:":
+    "لا يوفّر الخادم عدداً للمستندات التي لا تزال مسودات في شهر واحد، وجمع صفحة من الفواتير هنا يعطي إجمالي تلك الصفحة لا إجمالي الشهر. راجع قوائم الفواتير وفواتير المورّدين للبحث عن المسودات إلى أن يُخدَّم هذا:",
+  "draft invoices, bills and expenses dated in a period":
+    "الفواتير وفواتير المورّدين والمصروفات المسودة المؤرخة داخل فترة",
+  "Not served yet": "غير مُخدَّم بعد",
+  "Needs the live API": "يتطلب الواجهة الحيّة",
+  "Could not be read": "تعذّرت القراءة",
+  "Reading…": "جارٍ القراءة…",
+  "Reading this step…": "جارٍ قراءة هذه الخطوة…",
+  "This step reads the bank match queue, which needs the live API.":
+    "تقرأ هذه الخطوة قائمة المطابقة البنكية، وهي تتطلب الواجهة الحيّة.",
+  "The bank match queue could not be read.": "تعذّرت قراءة قائمة المطابقة البنكية.",
+  "The aging report could not be read.": "تعذّرت قراءة تقرير التعمير.",
+  "The VAT return could not be read.": "تعذّرت قراءة إقرار ضريبة القيمة المضافة.",
+  "Lines still open": "حركات لا تزال مفتوحة",
+  "Nothing left to match": "لا يتبقى شيء للمطابقة",
+  "Open lines": "الحركات المفتوحة",
+  "Money in, not yet matched": "مبالغ واردة لم تُطابَق بعد",
+  "Money out, not yet matched": "مبالغ صادرة لم تُطابَق بعد",
+  "Owed to the workshop": "مستحق للورشة",
+  "Owed by the workshop": "مستحق على الورشة",
+  "Open documents": "المستندات المفتوحة",
+  "Oldest overdue": "أقدم متأخر",
+  "Nothing overdue": "لا شيء متأخر",
+  "Overdue items": "بنود متأخرة",
+  "Input VAT not recorded": "ضريبة المدخلات غير مُسجَّلة",
+  "Computed by the server": "محتسبة من الخادم",
+  "This month is closed.": "هذا الشهر مُغلق.",
+  "To reopen it, use the periods list on the Accounting screen; a reopening needs a reason.":
+    "لإعادة فتحه، استخدم قائمة الفترات في شاشة المحاسبة؛ وإعادة الفتح تتطلب سبباً.",
+  "Nothing above stops you: an item in dispute is a reason to note, not to wait.":
+    "لا شيء مما سبق يمنعك: البند المتنازع عليه سبب لتدوين ملاحظة لا لانتظاره.",
+  "Closing a month needs accounting authority, which your role does not hold.":
+    "إغلاق الشهر يتطلب صلاحية محاسبية لا يملكها دورك.",
+  "Closing a month reads the ledger periods and the finance reports, which need the live API.":
+    "إغلاق الشهر يقرأ فترات الأستاذ العام والتقارير المالية، وهي تتطلب الواجهة الحيّة.",
 }

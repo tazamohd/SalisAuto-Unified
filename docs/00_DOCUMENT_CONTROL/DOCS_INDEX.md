@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-11-07 · 2067 documents, 266 in the numbered architecture
+**Sources as of:** 2026-11-08 · 2081 documents, 266 in the numbered architecture
 
 ## Start here
 
@@ -22,7 +22,7 @@ An executive or an agent should be able to understand the state of this project 
 | [Business capability map](../07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md) | What the product does, by capability |
 | [Master architecture](../14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md) | How it is built, current versus target |
 | [Requirements traceability](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Objective → capability → API → test, and where the chain breaks |
-| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 1456-endpoint surface and its cross-cutting contract |
+| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 1531-endpoint surface and its cross-cutting contract |
 | [RBAC matrix](../19_SECURITY/RBAC_MATRIX.md) | Who may do what, and the six-letter grant alphabet |
 | [Production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) | What still blocks a release |
 
@@ -68,7 +68,7 @@ An executive or an agent should be able to understand the state of this project 
 
 ## Documents outside the numbered architecture
 
-1801 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
+1815 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
 
 | Folder | Documents |
 | --- | --- |
@@ -77,13 +77,14 @@ An executive or an agent should be able to understand the state of this project 
 | `docs/marketing/` | 46 |
 | `docs/mermaid/` | 46 |
 | `docs/(root)/` | 45 |
+| `docs/gov-access/` | 39 |
 | `docs/system/` | 37 |
-| `docs/gov-access/` | 34 |
 | `docs/enablement/` | 33 |
 | `docs/knowledge-base/` | 32 |
 | `docs/ADR/` | 23 |
 | `docs/requirements/` | 19 |
 | `docs/unification/` | 16 |
+| `docs/finance/` | 14 |
 | `docs/training/` | 14 |
 | `docs/user-documentation/` | 14 |
 | `docs/management/` | 13 |
@@ -91,7 +92,6 @@ An executive or an agent should be able to understand the state of this project 
 | `docs/legal/` | 7 |
 | `docs/departments/` | 6 |
 | `docs/developer/` | 6 |
-| `docs/finance/` | 5 |
 | `docs/customer/` | 4 |
 | `docs/testing/` | 4 |
 | `docs/orchestration/` | 3 |
@@ -107,13 +107,13 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 
 | Registry | Holds | Generated from |
 | --- | --- | --- |
-| `project-control/ENTITY_REGISTRY.json` | 263 tables with every column | `server/src/db/schema.ts` |
-| `project-control/RELATIONSHIP_REGISTRY.json` | 741 relationships, declared versus inferred | `server/src/db/schema.ts` |
-| `project-control/API_REGISTRY.json` | 1456 endpoints with guards and scopes | the route files |
+| `project-control/ENTITY_REGISTRY.json` | 284 tables with every column | `server/src/db/schema.ts` |
+| `project-control/RELATIONSHIP_REGISTRY.json` | 851 relationships, declared versus inferred | `server/src/db/schema.ts` |
+| `project-control/API_REGISTRY.json` | 1531 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 570 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
-| `project-control/BUSINESS_RULES.json` | 123 rules, each naming its function | `packages/contract/src/rules/*.ts` |
-| `project-control/STATE_MACHINE_REGISTRY.json` | 104 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 719 suites, 7617 cases | the spec files |
+| `project-control/BUSINESS_RULES.json` | 135 rules, each naming its function | `packages/contract/src/rules/*.ts` |
+| `project-control/STATE_MACHINE_REGISTRY.json` | 105 lifecycles | `packages/contract/src/entities/*.ts` |
+| `project-control/TEST_REGISTRY.json` | 815 suites, 8560 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
-| `project-control/MASTER_REGISTRY.json` | 439 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |
+| `project-control/MASTER_REGISTRY.json` | 465 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

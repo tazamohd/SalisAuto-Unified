@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
+import type { Crumb } from '@/components/ui/BreadcrumbNav'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
@@ -92,6 +93,8 @@ export function StageHeader({
   job,
   meta,
   showPlate = true,
+  breadcrumb,
+  rail,
   className,
 }: {
   stage: WorkshopStage
@@ -104,6 +107,12 @@ export function StageHeader({
   meta?: ReactNode
   /** False where the screen's own vehicle panel already shows the plate. */
   showPlate?: boolean
+  /** Desktop trail above the title, in place of the back link — the delivery
+   *  desk's «الورشة › أوامر العمل › JC-…» (`JobBilling.dc.html`). */
+  breadcrumb?: readonly Crumb[]
+  /** Desktop rail in place of the six-stage stepper, for a stage whose board
+   *  continues the rail past the workshop (delivery into billing). */
+  rail?: ReactNode
   className?: string
 }) {
   const { t, rtl } = usePreferences()
@@ -117,14 +126,19 @@ export function StageHeader({
     <div className={cn('flex flex-col gap-4', className)}>
       {isMobile ? (
         <StageProgressBar current={n} total={total} className="px-0 py-0" />
-      ) : (
+      ) : breadcrumb ? null : (
         <BackLink to="/job-cards" label="Back to Job Cards" />
       )}
-      <PageHeader title={title} titleEn={titleEn} compact={isMobile}>
+      <PageHeader
+        title={title}
+        titleEn={titleEn}
+        compact={isMobile}
+        breadcrumb={isMobile ? undefined : breadcrumb}
+      >
         {meta}
       </PageHeader>
       {job ? <JobIdentity job={job} screenStage={stage} showPlate={showPlate} /> : null}
-      {isMobile ? null : <WorkflowStepper current={stage} />}
+      {isMobile ? null : (rail ?? <WorkflowStepper current={stage} />)}
     </div>
   )
 }

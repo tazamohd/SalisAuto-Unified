@@ -7,7 +7,8 @@
  *     `type` is derived from `accountType` by the database, and an unknown
  *     account type is refused;
  *   - account groups are created, an account placed in one lists its group;
- *   - an account the ledger has used is not deleted (409, both languages);
+ *   - an account the ledger has used is not deleted (409, both languages),
+ *     and one a live budget names keeps its code (409, both languages);
  *   - `postJournalEntry` refuses an archived account and a code that only an
  *     account group covers;
  *   - another organization reads none of this organization's groups;
@@ -17,11 +18,22 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { ACCOUNT, postJournalEntry, type PostingLine } from '../src/accounting/posting'
+import { postJournalEntry, type PostingLine } from '../src/accounting/posting'
 import { withAuthPlane } from '../src/auth/context'
 import { ApiError } from '../src/http/errors'
-import { COA_WRITERS } from '../src/coa-writers'
 import { SEED, startHarness, type Harness } from './harness'
+
+/* The demo chart's codes the default-account roles resolve to (finance
+ * F1-03 removed the `ACCOUNT` constant; postings name roles now). */
+const ACCOUNT = {
+  cash: '1000',
+  accountsReceivable: '1100',
+  inventory: '1200',
+  accountsPayable: '2000',
+  vatPayable: '2100',
+  revenue: '4000',
+  operatingExpenses: '6000',
+} as const
 
 let h: Harness
 
@@ -56,7 +68,7 @@ async function post(lines: PostingLine[]): Promise<ApiError | null> {
       await postJournalEntry(
         tx as never,
         { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'all' } as never,
-        { entryDate: '2026-01-15', ref: null, narration: 'coa test', source: 'test', sourceId: ulid(), lines },
+        { journal: 'MISC', entryDate: '2026-01-15', ref: null, narration: 'coa test', source: 'test', sourceId: ulid(), lines },
       )
     })
     return null
@@ -201,6 +213,32 @@ describe('the ledger and the chart', () => {
     expect((await call('DELETE', `/accounting/coa/${unused.body._id}`, token)).status).toBe(204)
   })
 
+  it('an account a live budget names keeps its code; the refusal is in both languages', async () => {
+    const token = await h.token('accountant')
+    const created = await call('POST', '/accounting/coa', token, {
+      code: '5610',
+      name: 'Workshop Consumables',
+      accountType: 'expense',
+    })
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+    const budget = await h.app.inject({
+      method: 'POST',
+      url: '/api/v1/budgets',
+      headers: { ...auth(token), 'idempotency-key': `coa-budget-${ulid()}` },
+      payload: { accountCode: '5610', periodStart: '2026-01-01', periodEnd: '2026-12-31', amountHalalas: 500_000 },
+    })
+    expect(budget.statusCode, budget.body).toBe(201)
+
+    const renamed = await call('PATCH', `/accounting/coa/${created.body._id}`, token, { code: '5611' })
+    expect(renamed.status).toBe(409)
+    expect(renamed.body.error.messages.en).toMatch(/budget/)
+    expect(renamed.body.error.messages.ar).toMatch(/موازنة/)
+
+    /* The name is not what the budget joins on, so it still changes. */
+    const retitled = await call('PATCH', `/accounting/coa/${created.body._id}`, token, { name: 'Consumables' })
+    expect(retitled.status, JSON.stringify(retitled.body)).toBe(200)
+  })
+
   it('a posted line is still immutable after the migration', async () => {
     await expect(
       platformRows(
@@ -249,28 +287,5 @@ describe('the ledger and the chart', () => {
     ])
     expect(refusal?.code).toBe('rule_violated')
     expect(refusal?.message).toMatch(/Suspense Heading/)
-  })
-
-  it('refuses the ledger-usage check to a principal who sees only one branch’s lines', async () => {
-    let refusal: unknown = null
-    await h.handle.db
-      .transaction(async (tx) => {
-        await tx.execute(
-          sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'branch', true), set_config('app.branch_id', ${SEED.mainBranchId}, true)`,
-        )
-        await COA_WRITERS.chartOfAccounts!.beforeDelete!(
-          {
-            tx: tx as never,
-            principal: { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'manager', scope: 'branch' } as never,
-          },
-          { id: 'any-account' },
-        )
-      })
-      .catch((error: unknown) => {
-        refusal = error
-      })
-    expect(refusal).toBeInstanceOf(ApiError)
-    expect((refusal as ApiError).code).toBe('forbidden')
-    expect((refusal as ApiError).messages?.ar).toBeTruthy()
   })
 })

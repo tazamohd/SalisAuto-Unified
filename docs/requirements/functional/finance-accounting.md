@@ -66,14 +66,18 @@ draft → issued → paid
 
 ### 2.3 VAT Calculation
 
-Saudi Arabia mandates 15% VAT:
+Saudi Arabia mandates 15% VAT. VAT is charged on the **discounted net**, not on the subtotal (`computeInvoiceTotals`, `packages/contract/src/rules/money.ts`):
 
 ```
-tax_halalas = subtotal_halalas * 15 / 100
-total_halalas = subtotal_halalas + tax_halalas - discount_halalas
+discount_halalas = min(max(discount_halalas, 0), subtotal_halalas)
+net_halalas      = subtotal_halalas - discount_halalas
+tax_halalas      = round_half_up(net_halalas * vat_rate_bps / 10000)   -- vat_rate_bps = 1500
+total_halalas    = net_halalas + tax_halalas
 ```
 
-VAT is computed at the invoice level, never per line. This simplifies rounding and matches ZATCA reporting requirements.
+The subtotal is the exact sum of `qty × unit price` over the lines, rounded half-up once; the tax is rounded half-up once on the net. Neither is rounded per line, so a long invoice does not drift. When an invoice carries several taxes (finance F1-06), the header tax is still this one figure, and the posting splits it across the taxes by their share of the base, one tax line per tax.
+
+_Corrected in finance F1-09 (H7): this section used to compute `subtotal × 15 / 100` and then subtract the discount, which taxed the discount; the code has always taxed the discounted net._
 
 ### 2.4 ZATCA Phase 2 E-Invoicing
 

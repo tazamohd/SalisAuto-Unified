@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-14
 
-Every column of every table, 4820 in total.
+Every column of every table, 5214 in total.
 
 ## `organizations`
 
@@ -1405,10 +1405,13 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
 | `canned_job_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
+| `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
 
 ## `payments`
@@ -1577,10 +1580,13 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `sort` | integer | NOT NULL | — | 0 | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
+| `credit_note_lines_tax_idx` | no | orgId, taxId |
 | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
 | `credit_note_lines_once_per_debit_line_idx` | yes | creditNoteId, debitNoteLineId |
@@ -1690,10 +1696,13 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_lines_tax_idx` | no | orgId, taxId |
 | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 
 ## `debit_note_payments`
@@ -2245,6 +2254,125 @@ Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of account
 | `account_groups_org_range_idx` | yes | orgId, codePrefixStart, codePrefixEnd |
 | `account_groups_org_parent_idx` | no | orgId, parentId |
 
+## `account_journals`
+
+Odoo's `account.journal`. Every posting is made in one, and its entries are numbered from the journal's own gapless sequence per year (`journalSequences`). A cash journal is a branch's cash box and may carry `branchId`; every other type is the organization's (`account_journals_branch_only_cash` CHECK, SQL only). The account columns are same-org references to the chart.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(8) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `type` | varchar(16) | NOT NULL | — | — | — |
+| `default_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `suspense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `profit_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `loss_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_journals_org_code_idx` | yes | orgId, code |
+| `account_journals_org_id_key` | yes | orgId, id |
+| `account_journals_org_type_branch_idx` | no | orgId, type, branchId |
+
+## `company_accounting_settings`
+
+The organization's default accounts, by the role the posting rules give them (`ACCOUNT_ROLES` in the contract; `resolveAccounts` reads it). One row per organization, org-level (`company_accounting_settings_org_level` CHECK). A NULL role is unmapped and a posting that needs it is refused — never posted to a literal code. `fiscalLockDate` is read from F2-07.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `receivable_individual_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `receivable_corporate_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `payable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_labour_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_parts_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `expense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `discount_allowed_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `suspense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `outstanding_receipts_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `outstanding_payments_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `cash_difference_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `exchange_difference_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `output_vat_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `input_vat_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_refunds_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `goods_received_not_billed_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `inventory_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurance_claims_receivable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurance_settlements_held_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `salaries_payable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `payroll_deductions_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `salaries_expense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `cash_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `bank_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `mada_clearing_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `fiscal_lock_date` | date | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `company_accounting_settings_org_idx` | yes | orgId |
+
+## `journal_sequences`
+
+The next number of a journal's entries in one year. Advanced only by `nextJournalSequenceCode` inside the posting's transaction, so a rolled-back posting returns its number. RLS is org-only, like `documentSequences`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `journal_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `year` | integer | NOT NULL | — | — | — |
+| `next_number` | integer | NOT NULL | — | 1 | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+## `fiscal_periods`
+
+One accounting month, and whether the ledger may still move inside it (`drizzle/0157`). A row exists only once someone has acted on that month: there is no pre-seeded calendar, because a month nobody has closed is open, and storing twelve rows a year to say so would mean every organization carries a table of facts that are all the default. `GET /accounting/periods` therefore presents a month with no row as `open`, and `readPeriodStatus` in `accounting/periods.ts` is the one place that reads the absence that way. `postJournalEntry` refuses an entry dated into a locked period. That is one lock, not Odoo's two: a second "advisors may still post" date answers a question the permission matrix already answers, and two dates that disagree are a support call. Organization-owned, so `branch_id` is null — a period is closed for the books, and the books are not a branch's.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `period` | varchar(7) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+| `note` | text | nullable | — | — | — |
+| `locked_at` | timestamptz | nullable | — | — | — |
+| `locked_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `reopened_at` | timestamptz | nullable | — | — | — |
+| `reopened_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `reopen_reason` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fiscal_periods_org_period_idx` | yes | orgId, period |
+| `fiscal_periods_status_idx` | no | orgId, status, period |
+
 ## `journal_entries`
 
 The general-ledger entry header. A posted entry is append-only in the database (OC-01, `drizzle/0106`): triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on this table and on `journal_lines`. A correction is a new, reversing entry — which is already the only correction `accounting/credit-effects.ts` makes. A draft entry is ordinary editable data; `journal_lines_balanced` (`drizzle/0031`) is the rule that governs it.
@@ -2269,10 +2397,19 @@ The general-ledger entry header. A posted entry is append-only in the database (
 | `status` | varchar(16) | NOT NULL | — | 'draft' | — |
 | `source` | varchar(32) | nullable | — | — | — |
 | `source_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `move_type` | varchar(16) | NOT NULL | — | 'entry' | — |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `state` | varchar(8) | nullable | — | — | — |
+| `invoice_date` | date | nullable | — | — | — |
+| `invoice_date_due` | date | nullable | — | — | — |
+| `reversed_entry_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `journal_entries_org_partner_idx` | no | orgId, partnerId |
 | `journal_org_code_idx` | yes | orgId, code |
+| `journal_entries_org_journal_date_idx` | no | orgId, journalId, entryDate |
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 | `journal_entries_org_id_key` | yes | orgId, id |
@@ -2299,11 +2436,177 @@ The lines that make a journal entry double-entry (DF-001, DF-003). `journal_entr
 | `credit_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `narration` | text | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `name` | varchar(200) | nullable | — | — | — |
+| `date_maturity` | date | nullable | — | — | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `tax_base_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `analytic_distribution` | jsonb | nullable | — | — | — |
+| `part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `quantity` | numeric | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `journal_lines_org_id_key` | yes | orgId, id |
 | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines_account_idx` | no | orgId, accountId |
+| `journal_lines_tax_idx` | no | orgId, taxId |
+
+## `journal_entry_payment_state`
+
+The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/0150`): Odoo keeps `payment_state` and `amount_residual` on the move; here they live beside it because a posted `journal_entries` row refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every entry whose `move_type` is not `entry`; F1-07's matching updates it. No `tenant` spread: it has no id, soft-delete or version of its own.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_entry_id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `payment_state` | varchar(12) | NOT NULL | — | 'not_paid' | — |
+| `amount_residual_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `journal_entry_payment_state_org_state_idx` | no | orgId, paymentState |
+
+## `journal_line_reconcile_state`
+
+The mutable twin of a frozen journal line on a reconcilable account (finance F1-04, `drizzle/0150`): Odoo's `amount_residual` and `matching_number`. Created by `postJournalEntry` with residual = debit − credit; F1-07's matching engine is the only writer after that.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_line_id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `amount_residual_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `matching_number` | varchar(16) | nullable | — | — | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `journal_line_reconcile_state_org_matching_idx` | no | orgId, matchingNumber |
+
+## `payment_terms`
+
+Odoo's `account.payment.term`. Org-level (`payment_terms_org_level` CHECK, SQL only). `lines` is the contract's `paymentTermLines`: an array of `{ valueType, valueHalalas?, percent?, days, endOfMonth }` with exactly one balance line; `computeDueDate` reads it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `lines` | jsonb | NOT NULL | — | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `payment_terms_org_name_idx` | yes | orgId, name |
+| `payment_terms_org_id_key` | yes | orgId, id |
+
+## `partners`
+
+Odoo's `res.partner`: the one counterparty table. Org-level (`partners_org_level` CHECK, SQL only). Every customer and supplier has exactly one partner (`customerId` / `supplierId`), created and kept in step by the `partners_sync_from_customer` / `_supplier` triggers; the partner owns the accounting fields neither table has. Archived with `active`, never deleted.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `is_company` | boolean | NOT NULL | — | false | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `ref` | varchar(32) | nullable | — | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vat_number` | varchar(15) | nullable | — | — | — |
+| `cr_number` | varchar(10) | nullable | — | — | — |
+| `email` | varchar(254) | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `website` | varchar(254) | nullable | — | — | — |
+| `lang` | varchar(2) | nullable | — | — | — |
+| `building_number` | varchar(4) | nullable | — | — | — |
+| `street` | varchar(200) | nullable | — | — | — |
+| `street_ar` | varchar(200) | nullable | — | — | — |
+| `district` | varchar(200) | nullable | — | — | — |
+| `district_ar` | varchar(200) | nullable | — | — | — |
+| `city` | varchar(200) | nullable | — | — | — |
+| `city_ar` | varchar(200) | nullable | — | — | — |
+| `postal_code` | varchar(5) | nullable | — | — | — |
+| `additional_number` | varchar(4) | nullable | — | — | — |
+| `unit_number` | varchar(16) | nullable | — | — | — |
+| `short_address` | varchar(8) | nullable | — | — | — |
+| `customer_kind` | varchar(16) | NOT NULL | — | 'individual' | — |
+| `receivable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `credit_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `payment_term_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `payable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_payment_term_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `bank_name` | varchar(200) | nullable | — | — | — |
+| `iban` | varchar(24) | nullable | — | — | — |
+| `customer_rank` | integer | NOT NULL | — | 0 | — |
+| `supplier_rank` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partners_org_id_key` | yes | orgId, id |
+| `partners_org_customer_idx` | yes | orgId, customerId |
+| `partners_org_supplier_idx` | yes | orgId, supplierId |
+| `partners_org_ref_idx` | yes | orgId, ref |
+| `partners_org_kind_idx` | no | orgId, kind |
+| `partners_org_vat_idx` | no | orgId, vatNumber |
+
+## `year_end_closes`
+
+One fiscal year an organization has closed, and the entry that closed it (`drizzle/0158`) — finance F2-08. The close entry debits each revenue account by its movement over the year, credits each expense account by its, and carries the net to `3100 Retained Earnings`, so the year's result leaves the P&L accounts and sits in equity. It is posted through `postJournalEntry` like everything else; `source = 'year_end_close'` and `source_id` = this row's id. Two of these columns are the reason the table exists rather than the close being re-derived from its entry: `basis`/`period_from`/`period_to` record the twelve months the close was computed over, which stop being derivable the moment `finance.fiscalYearStartMonth` (D-001) is changed, and `retained_earnings_after_halalas` records where retained earnings stood immediately after the close, which the next posting to `3100` moves. The migration header carries the full argument. One row per (org, fiscal_year), by unique index — that is the one-close- per-year rule, because a close's `source_id` is this row's id and two attempts would carry two different ids. Organization-owned, so `branch_id` is null: a year is closed for the books.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `fiscal_year` | integer | NOT NULL | — | — | — |
+| `basis` | varchar(16) | NOT NULL | — | — | — |
+| `period_from` | date | NOT NULL | — | — | — |
+| `period_to` | date | NOT NULL | — | — | — |
+| `revenue_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `expense_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `net_income_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `retained_earnings_code` | varchar(24) | NOT NULL | — | — | — |
+| `retained_earnings_after_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `journal_entry_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `closed_at` | timestamptz | NOT NULL | — | now() | — |
+| `closed_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `year_end_closes_org_year_idx` | yes | orgId, fiscalYear |
+| `year_end_closes_org_idx` | no | orgId, fiscalYear |
+| `year_end_closes_entry_idx` | no | orgId, journalEntryId |
 
 ## `budgets`
 
@@ -2413,11 +2716,15 @@ Bank statement lines (F-028). The *bank* side of a reconciliation — one row pe
 | `direction` | varchar(8) | NOT NULL | — | — | — |
 | `matched` | boolean | NOT NULL | — | false | — |
 | `matched_receipt_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `matched_account_payment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `matched_journal_entry_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `matched_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `bank_statements_org_idx` | no | orgId, matched |
+| `bank_statements_account_payment_idx` | no | orgId, matchedAccountPaymentId |
+| `bank_statements_journal_entry_idx` | no | orgId, matchedJournalEntryId |
 
 ## `saved_reports`
 
@@ -2863,6 +3170,7 @@ An offer against a request. Accepting one is the domain's single real invariant 
 | `member_name` | varchar(200) | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `qty_available` | integer | NOT NULL | — | 0 | — |
+| `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `lead_time_days` | integer | nullable | — | — | — |
 | `condition` | varchar(16) | NOT NULL | — | 'new' | — |
 | `warranty_months` | integer | nullable | — | — | — |
@@ -2914,6 +3222,90 @@ An accepted quotation, become an order. `direction` mirrors the request's: `outb
 | --- | --- | --- |
 | `parts_network_orders_org_code_idx` | yes | orgId, code |
 | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_orders_org_id_key` | yes | orgId, id |
+
+## `parts_network_request_lines`
+
+The part lines of a network request (`drizzle/0155`). A request asks for 1..N parts; the request row's `partSku`, `partName`, `partNumber` are line 1's, and its `qty` is the sum across lines, kept by the writer so every reader of the header (the supplier portal, the procurement task lists) still reads a true summary. Lines change only while no quotation has arrived: after that they are what the quotations priced.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `line_no` | integer | NOT NULL | — | — | — |
+| `part_sku` | varchar(64) | nullable | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `part_number` | varchar(64) | nullable | — | — | — |
+| `qty` | integer | NOT NULL | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_network_request_lines_request_idx` | no | orgId, requestId, lineNo |
+| `parts_network_request_lines_request_line_no_idx` | yes | requestId, lineNo |
+| `parts_network_request_lines_org_id_key` | yes | orgId, id |
+
+## `parts_network_quotation_lines`
+
+One request line as a quotation prices it (`drizzle/0155`). A quotation may leave out lines its member cannot supply, but prices at least one, and never the same line twice. There is no counter-offer: a price is the member's, entered once and editable only while the quote is pending.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `quotation_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `request_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `qty_available` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_network_quotation_lines_quotation_idx` | no | orgId, quotationId |
+| `parts_network_quotation_lines_request_line_idx` | no | orgId, requestLineId |
+| `parts_network_quotation_lines_quotation_line_idx` | yes | quotationId, requestLineId |
+
+## `parts_network_order_lines`
+
+What an order bought, line by line (`drizzle/0155`). Raised from the accepted quotation's lines by the accept route, or one line for an order agreed directly. `requestLineId` is null for that direct order, which answers no request. `totalHalalas` is `qty × unitPriceHalalas`, computed by the server.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `order_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `request_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `line_no` | integer | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `qty` | integer | NOT NULL | — | — | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_network_order_lines_order_idx` | no | orgId, orderId, lineNo |
+| `parts_network_order_lines_request_line_idx` | no | orgId, requestLineId |
 
 ## `employees`
 
@@ -3572,6 +3964,69 @@ The audit trail behind an integration's status (V5-03, drizzle/0106). Append-onl
 | --- | --- | --- |
 | `integration_events_org_idx` | no | orgId, branchId |
 | `integration_events_provider_idx` | no | orgId, providerKey, occurredAt |
+
+## `parts_catalog_lookups`
+
+The parts-catalogue lookup log (TecDoc, `drizzle/0156`). One row per question a workshop asked the catalogue — a search by article, OE or trade number, or the articles for one of its vehicles — with how many articles came back and from which transport. `mock` is on the row because the only transport this build ships is the mock, and a log that could not say so would read like a catalogue had been consulted. `articles` is a bounded cache of the answer: the requirements ask for responses to be cached to spare the subscription, so a repeated question within `expires_at` is served from here. The row outlives the cache; a purge nulls `articles` and `expires_at` and keeps the record of the ask. No credential and no provider error body is ever stored here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `provider_key` | varchar(64) | NOT NULL | — | — | — |
+| `kind` | varchar(32) | NOT NULL | — | — | — |
+| `search_type` | varchar(24) | nullable | — | — | — |
+| `query` | varchar(160) | NOT NULL | — | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `result_count` | integer | NOT NULL | — | 0 | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `mock` | boolean | NOT NULL | — | — | — |
+| `fetched_at` | timestamptz | NOT NULL | — | now() | — |
+| `expires_at` | timestamptz | nullable | — | — | — |
+| `articles` | jsonb | nullable | — | — | — |
+| `requested_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_catalog_lookups_org_idx` | no | orgId, branchId, fetchedAt |
+| `parts_catalog_lookups_vehicle_idx` | no | orgId, vehicleId |
+
+## `part_catalog_references`
+
+Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article number and the OE numbers it replaces, recorded against one of the workshop's own `parts` rows. A parts clerk types these in today (`source = 'manual'`); a catalogue answer saves them tomorrow (`catalog`, with the provider's `article_id`). Either way they are the workshop's data and need no subscription to read or write. The normalised article number is what the partial unique index compares, so "34 11 6 794 300" and "34116794300" cannot both be live on one part; the typed form is kept for display.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `part_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `provider_key` | varchar(64) | NOT NULL | — | — | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `brand_name` | varchar(120) | NOT NULL | — | — | — |
+| `article_number` | varchar(80) | NOT NULL | — | — | — |
+| `article_number_normalized` | varchar(80) | NOT NULL | — | — | — |
+| `oe_numbers` | jsonb | NOT NULL | — | [] | — |
+| `article_id` | varchar(64) | nullable | ref (no constraint) | — | — |
+| `note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `part_catalog_references_part_idx` | no | orgId, partId |
+| `part_catalog_references_live_idx` | yes | orgId, partId, articleNumberNormalized |
 
 ## `kb_procedures`
 
@@ -7703,3 +8158,214 @@ A data subject's access, correction or erasure request. `dueOn` and `responseDay
 | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
 | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
 | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |
+
+## `account_taxes`
+
+Odoo's `account.tax` (finance F1-06, `drizzle/0152`): org-level (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for a `percent` tax and halalas for a `fixed` one. `treatment` is the stored e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived with `active`; deletable only while no line names it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(16) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `type_tax_use` | varchar(16) | NOT NULL | — | — | — |
+| `amount_type` | varchar(16) | NOT NULL | — | 'percent' | — |
+| `amount_bps` | bigint | NOT NULL | — | — | — |
+| `treatment` | varchar(16) | NOT NULL | — | — | — |
+| `account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `refund_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `price_include` | boolean | NOT NULL | — | false | — |
+| `sequence` | integer | NOT NULL | — | 0 | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_taxes_org_code_idx` | yes | orgId, code |
+| `account_taxes_org_use_idx` | no | orgId, typeTaxUse |
+| `account_taxes_org_id_key` | yes | orgId, id |
+
+## `tax_grids`
+
+The boxes of the VAT return a tax reports into (Odoo's tax tags, simplified). Org-level. Read-only through the API.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+| `sign` | smallint | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `tax_grids_org_code_idx` | yes | orgId, code |
+| `tax_grids_org_id_key` | yes | orgId, id |
+
+## `account_tax_grids`
+
+Which grid a tax reports into on an invoice or a refund, as a base or as a tax amount (Odoo's repartition lines, simplified). Org-level.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `tax_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `grid_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `applies_to` | varchar(8) | NOT NULL | — | — | — |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_tax_grids_unique_idx` | yes | orgId, taxId, gridId, appliesTo, kind |
+| `account_tax_grids_grid_idx` | no | orgId, gridId |
+
+## `payment_method_lines`
+
+Odoo's `account.payment.method.line`: how money of one method moves through one journal in one direction. `paymentAccountId` NULL means the outstanding account of the direction (`outstandingReceipts` / `outstandingPayments`); the cash lines name the journal's own account. A line with a branch wins over the organization's for the same journal, method and direction (`r_branch` as on `journal_entries`). CHECKs on `payment_type` and `method_code` are SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `journal_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `method_code` | varchar(32) | NOT NULL | — | — | — |
+| `payment_type` | varchar(16) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `payment_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `sequence` | integer | NOT NULL | — | 10 | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `payment_method_lines_org_id_key` | yes | orgId, id |
+| `payment_method_lines_org_level_unique_idx` | yes | orgId, journalId, methodCode, paymentType |
+| `payment_method_lines_branch_unique_idx` | yes | orgId, journalId, methodCode, paymentType, branchId |
+| `payment_method_lines_org_method_idx` | no | orgId, methodCode, paymentType |
+
+## `account_payments`
+
+Odoo's `account.payment`. Written by the Register Payment wizard and by every counter route that moves money (`source` / `source_id` name the legacy row it mirrors, convention only). `moveId` is its own entry; `reversalMoveId` the entry that reversed it on cancel. The payment's money never changes after it is written: a mistake is cancelled (reversed) and registered again. CHECKs on the enums and `amount_halalas > 0` are SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `payment_type` | varchar(16) | NOT NULL | — | — | — |
+| `partner_type` | varchar(16) | NOT NULL | — | — | — |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `payment_method_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `payment_date` | date | NOT NULL | — | — | — |
+| `memo` | text | nullable | — | — | — |
+| `reference` | varchar(64) | nullable | — | — | — |
+| `state` | varchar(16) | NOT NULL | — | 'in_process' | — |
+| `move_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `reversal_move_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `source` | varchar(32) | nullable | — | — | — |
+| `source_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_payments_org_id_key` | yes | orgId, id |
+| `account_payments_org_partner_idx` | no | orgId, partnerId |
+| `account_payments_org_journal_idx` | no | orgId, journalId |
+| `account_payments_org_state_idx` | no | orgId, state |
+| `account_payments_org_date_idx` | no | orgId, paymentDate |
+| `account_payments_org_move_idx` | no | orgId, moveId |
+| `account_payments_org_source_idx` | no | orgId, source, sourceId |
+
+## `journal_line_partial_reconciles`
+
+Odoo's `account.partial.reconcile`: `amountHalalas` of a debit line matched against the same amount of a credit line. `fullReconcileNumber` is the group's matching number once every line of it has nothing left open (Odoo's `account.full.reconcile`). Written and deleted only by `accounting/reconcile.ts`. CHECKs (`amount_halalas > 0`, two distinct lines) are SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `debit_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `credit_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `full_reconcile_number` | varchar(16) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `journal_line_partial_reconciles_org_id_key` | yes | orgId, id |
+| `journal_line_partial_reconciles_debit_idx` | no | orgId, debitLineId |
+| `journal_line_partial_reconciles_credit_idx` | no | orgId, creditLineId |
+| `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |
+
+## `odoo_external_ids`
+
+Odoo's `ir.model.data` for the Odoo import: which record of ours an Odoo export row (its `id` column) made, so a second run of the same file updates rows and never duplicates them. Org-level (`odoo_external_ids_org_level` CHECK, SQL only, as are the `model`, `salis_table` and model↔table CHECKs). `salisId` is polymorphic — one of four tables, named by `salisTable` — so it has no foreign key; the same id is also written to the record's own `odoo_external_id` column.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `model` | varchar(32) | NOT NULL | — | — | — |
+| `odoo_xml_id` | varchar(128) | NOT NULL | ref (no constraint) | — | — |
+| `salis_table` | varchar(32) | NOT NULL | — | — | — |
+| `salis_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `odoo_external_ids_org_xml_idx` | yes | orgId, model, odooXmlId |
+| `odoo_external_ids_org_record_idx` | yes | orgId, salisTable, salisId |

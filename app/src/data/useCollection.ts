@@ -118,34 +118,36 @@ export function usePagedCollection<K extends CollectionKey>(key: K, query?: Quer
   })
 }
 
-/** Every row of a collection, read page by page at `MAX_PAGE_SIZE`.
- *
- *  For a screen whose figures are only right over the whole set — the chart of
- *  accounts tree sums every account into its group (finance F1-01) — where one
- *  page would silently leave accounts out of a total. It stops at the first
- *  short page, or after `maxPages` pages so a runaway collection cannot hold the
- *  screen open. Cached under the collection's `[key]` prefix, so a write that
- *  invalidates the collection refreshes it too. */
+/** Every row of a collection, for the few screens that compute over the whole
+ *  set rather than show a page — the chart of accounts rolls each group's
+ *  balance up from every account beneath it, and a total made from page 1
+ *  alone would be wrong without looking wrong. Reads pages of `MAX_PAGE_SIZE`
+ *  one after another until a page comes back short. It does not trust the
+ *  envelope's `totalPages`: the server stops counting at its count ceiling
+ *  and marks the total `totalIsLowerBound`, so a collection past the ceiling
+ *  would end early. `maxPages` stops a runaway collection holding the screen
+ *  open. The cache key stays under `[key]`, so invalidating the collection
+ *  reaches it. */
 export function useWholeCollection<K extends CollectionKey>(
   key: K,
-  query?: Omit<Query, 'page' | 'pageSize'>,
-  { maxPages = 50 }: { maxPages?: number } = {},
+  query?: Query,
+  opts?: ListOptions & { maxPages?: number },
 ) {
+  const base: Query = { ...(query ?? {}), pageSize: MAX_PAGE_SIZE }
+  const maxPages = opts?.maxPages ?? 50
   return useQuery<readonly RowOf<K>[], RepositoryError>({
-    queryKey: [...queryKeys.list(key, query as Query | undefined), 'whole'],
+    queryKey: [key, base, 'whole'] as const,
     queryFn: async () => {
+      const collection = repository[key] as Collection<RowOf<K>>
       const rows: RowOf<K>[] = []
       for (let page = 1; page <= maxPages; page += 1) {
-        const paged = (await (repository[key] as Collection<RowOf<K>>).list({
-          ...(query ?? {}),
-          page,
-          pageSize: MAX_PAGE_SIZE,
-        } as Query)) as Paged<RowOf<K>>
-        rows.push(...paged.rows)
-        if (paged.rows.length < MAX_PAGE_SIZE) break
+        const next = (await collection.list({ ...base, page })) as Paged<RowOf<K>>
+        rows.push(...next.rows)
+        if (next.rows.length < MAX_PAGE_SIZE) break
       }
       return rows
     },
+    enabled: opts?.enabled ?? true,
   })
 }
 

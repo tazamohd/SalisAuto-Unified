@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { useInvoicesSummary } from './useFinanceReports'
+import { AgingPanel } from './AgingPanel'
 
 /** Accounts Receivable — outstanding customer invoices, read live from
  *  `invoices`. This used to be six hand-written rows.
@@ -28,7 +29,13 @@ import { useInvoicesSummary } from './useFinanceReports'
  *  values are draft/issued/paid, never "overdue"; that word only ever
  *  existed in the old fixture. So the KPI row shows the real
  *  `outstandingHalalas` total plus the real per-status counts, and does not
- *  invent a current/overdue split. */
+ *  invent a current/overdue split.
+ *
+ *  The aging below it (finance F2-09) is the cross-row answer the summary
+ *  could not give: `GET /accounting/reports/aging` buckets every open invoice
+ *  in SQL and splits it by customer, as of the server's own calendar date. The
+ *  per-row "days overdue" column stays — it is one row's own arithmetic — but
+ *  the totals are the server's. */
 
 type InvoiceRow = RowOf<'invoices'> & {
   customerName?: string
@@ -147,6 +154,8 @@ export function AccountsReceivable() {
         )}
         empty={<EmptyState icon="FileText" title={t('No outstanding invoices')} />}
       />
+
+      <AgingPanel side="receivable" />
     </div>
   )
 }

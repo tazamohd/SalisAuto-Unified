@@ -21,6 +21,7 @@ import {
   createHrReports,
   type HrReportsApi,
 } from './apis-lifecycle'
+import { type AccountingSettingsApi, createAccountingSettingsApi } from './apis-accounting-settings'
 
 /* One slice of `../repository.ts`, the module every importer uses. The choice
  * of backend (`API_URL`, `repository`) and the first live-only accessors. */
@@ -50,6 +51,12 @@ export const repository: Repository = httpRepository ?? mockRepository
  *  screen reads it when `isLive`, and shows the §A10 gap notice otherwise. */
 export const financeReports: FinanceReportsApi | null = API_URL
   ? createFinanceReports(API_URL)
+  : null
+
+/** The default-accounts settings (finance F1-03, screen F1-09), live only
+ *  against the API: on the fixtures there is no organization to configure. */
+export const accountingSettingsApi: AccountingSettingsApi | null = API_URL
+  ? createAccountingSettingsApi(API_URL)
   : null
 
 /** The customer-review totals (§A10), live only against the API. Null on the

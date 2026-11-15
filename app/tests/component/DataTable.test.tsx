@@ -164,6 +164,12 @@ describe('DataTable — mobile card layout', () => {
     expect(screen.getAllByText('Customer')).toHaveLength(JOBS.length)
   })
 
+  it('keeps the footer when no row matches, as the desktop table does', () => {
+    setViewportWidth(390)
+    renderWithProviders(table([], { footer: <TableFooter summary="Closing balance 9,999.00 SAR" /> }))
+    expect(screen.getByText('Closing balance 9,999.00 SAR')).toBeInTheDocument()
+  })
+
   it('keeps the table when the screen gave no card design', () => {
     setViewportWidth(390)
     renderWithProviders(

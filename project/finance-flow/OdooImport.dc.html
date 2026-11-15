@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Import from Odoo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{flex:1 1 220px;max-width:240px;background:#0B1F3B;color:#FFFFFF;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600}
+.side a.on{background:#0A5ED7;color:#FFFFFF}
+.main{flex:999 1 560px;min-width:0;padding:20px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.menu{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #DCE3EC}
+.menu a{min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:600;color:#5B6878;text-decoration:none;border-bottom:2px solid transparent}
+.menu a.on{color:#0B1F3B;border-bottom-color:#0A5ED7}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px 24px}
+.rail{display:flex;flex-wrap:wrap;gap:8px}
+.step{flex:1 1 110px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box}
+.dot{flex:0 0 26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#E8EEF6;color:#16202E}
+.done .dot{background:#0A5ED7;color:#FFFFFF}
+.cur{background:#FFF0E4;border-color:#F97316}
+.cur .dot{background:#F97316;color:#1E0D00}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E;white-space:nowrap}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;font:600 14px "Inter","Noto Sans Arabic",sans-serif;cursor:pointer}
+.btn.pri{background:#F97316;border-color:#F97316;color:#1E0D00}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:start;font-size:12px;color:#5B6878;font-weight:600;padding:8px;border-bottom:1px solid #DCE3EC}
+.tbl td{padding:8px;border-bottom:1px solid #DCE3EC;vertical-align:top}
+.num{text-align:end;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.kpi{flex:1 1 150px;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #DCE3EC;border-radius:12px;background:#FFFFFF;font-size:13px}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 1040px;">
+  <nav class="side" aria-label="القائمة الرئيسية">
+    <div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px; padding: 8px 12px 20px;">SALIS <span style="color: #0BB3FF;">AUTO</span></div>
+    <a href="Main.dc.html">الرئيسية</a>
+    <a href="JobBilling.dc.html">الورشة</a>
+    <a href="#">القطع والمخزون</a>
+    <a href="#">العملاء والمركبات</a>
+    <a class="on" href="Dashboard.dc.html">المحاسبة<span style="font-size: 11px; font-weight: 400; opacity: 0.8;">Accounting</span></a>
+    <a href="#">الموارد البشرية</a>
+    <a href="#">التقارير</a>
+    <a href="#">الإعدادات</a>
+  </nav>
+  <main class="main">
+    <nav class="menu" aria-label="قائمة المحاسبة">
+      <a href="Dashboard.dc.html">لوحة التحكم · Dashboard</a>
+      <a href="CustomerInvoice.dc.html">العملاء · Customers</a>
+      <a href="VendorBill.dc.html">الموردون · Vendors</a>
+      <a href="BankRec.dc.html">المحاسبة · Accounting</a>
+      <a href="Statement.dc.html">التقارير · Reporting</a>
+      <a class="on" href="#">الإعدادات · Configuration</a>
+    </nav>
+    <header style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+      <h1 style="margin: 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 26px; line-height: 34px; color: #0B1F3B;">استيراد دليل الحسابات من أودو<span class="en" style="font-size: 14px;">Import chart of accounts from Odoo · the export file is used as-is</span></h1>
+      <div style="display: flex; gap: 8px;"><button class="btn" type="button">تنزيل تقرير التجربة · Dry-run report</button><button class="btn pri" type="button">استيراد ١٨١ · Import 181</button></div>
+    </header>
+
+    <div class="rail" aria-label="مراحل الاستيراد">
+      <div class="step done"><span class="dot">✓</span><span>رفع الملف<span class="en mono">Account_account.account.xlsx</span></span></div>
+      <div class="step done"><span class="dot">✓</span><span>مطابقة الأعمدة<span class="en">Columns mapped · 5 of 5</span></span></div>
+      <div class="step cur"><span class="dot">3</span><span>تجربة بدون حفظ<span class="en">Dry run</span></span></div>
+      <div class="step"><span class="dot">4</span><span>استيراد<span class="en">Import</span></span></div>
+      <div class="step"><span class="dot">5</span><span>مقارنة الأرصدة<span class="en">Tie-out vs Odoo</span></span></div>
+    </div>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <div class="kpi"><span>صفوف الملف · Rows</span><strong class="num" style="font-size: 20px;">186</strong></div>
+      <div class="kpi"><span>حسابات · Accounts</span><strong class="num" style="font-size: 20px;">133</strong></div>
+      <div class="kpi"><span>مجموعات (من View) · Groups</span><strong class="num" style="font-size: 20px;">48</strong></div>
+      <div class="kpi" style="border-color: #F97316;"><span>تحتاج قراراً · Need a decision</span><strong class="num" style="font-size: 20px; color: #A84A0C;">5 + 3</strong></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
+      <section class="card" style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 10px;">
+        <h2 style="margin: 0; font-size: 16px;">مطابقة الأعمدة والأنواع<span class="en">Column and type mapping</span></h2>
+        <table class="tbl">
+          <thead><tr><th>عمود أودو · Odoo column</th><th>حقل سلس · SALIS field</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">Code</td><td class="mono">code</td></tr>
+            <tr><td class="mono">Account Name</td><td class="mono">name_ar · name</td></tr>
+            <tr><td class="mono">Type</td><td class="mono">account_type</td></tr>
+            <tr><td class="mono">Allow Reconciliation</td><td class="mono">reconcile</td></tr>
+            <tr><td class="mono">Account Currency</td><td class="mono">currency</td></tr>
+          </tbody>
+        </table>
+        <table class="tbl">
+          <thead><tr><th>نوع أودو · Odoo type</th><th>النوع في سلس</th><th class="num">العدد</th></tr></thead>
+          <tbody>
+            <tr><td>Expenses</td><td class="mono">expense</td><td class="num">51</td></tr>
+            <tr><td>View</td><td>مجموعة حسابات · <span class="mono">account.group</span></td><td class="num">48</td></tr>
+            <tr><td>Fixed Assets</td><td class="mono">asset_fixed</td><td class="num">21</td></tr>
+            <tr><td>Current Assets</td><td class="mono">asset_current</td><td class="num">18</td></tr>
+            <tr><td>Current Liabilities</td><td class="mono">liability_current</td><td class="num">11</td></tr>
+            <tr><td>Depreciation</td><td class="mono">expense_depreciation</td><td class="num">8</td></tr>
+            <tr><td>Bank and Cash</td><td class="mono">asset_cash</td><td class="num">7</td></tr>
+            <tr><td>Receivable · Payable · Equity · Income · …</td><td>٨ أنواع أخرى · 8 more types</td><td class="num">22</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 10px;">
+        <h2 style="margin: 0; font-size: 16px;">نتائج التجربة<span class="en">Dry-run findings · nothing is saved yet</span></h2>
+        <table class="tbl">
+          <thead><tr><th>الحساب</th><th>الملاحظة · Finding</th><th>الإجراء · Action</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">101002 · 102011 · 201002 · 400001 · 500001</td><td>حسابات أودو الافتراضية «zzzz»<span class="en">Odoo default accounts marked zzzz</span></td><td><span class="chip o">أرشفة · Archive</span></td></tr>
+            <tr><td class="mono">1105001</td><td>نوعه التزام لكنه تحت الأصول<span class="en">Liability type under assets</span></td><td><span class="chip o">مراجعة · Review</span></td></tr>
+            <tr><td class="mono">1201009 · 1204001</td><td>اسم مكرر «مشاريع تحت التنفيذ»<span class="en">Duplicate name</span></td><td><span class="chip">استيراد كما هو · Keep</span></td></tr>
+            <tr><td class="mono">4202</td><td>حساب ترحيل بمستوى مجموعة<span class="en">Posting account at group level</span></td><td><span class="chip">استيراد كما هو · Keep</span></td></tr>
+          </tbody>
+        </table>
+        <p style="margin: 0; font-size: 12px; line-height: 18px; color: #5B6878;">كل حساب يحفظ معرّفه في أودو، فإعادة الاستيراد تحدّث ولا تكرر · Each account keeps its Odoo external ID, so a re-run updates instead of duplicating</p>
+        <p style="margin: 0; font-size: 13px; font-weight: 600;">التالي: جهات الاتصال ← الأرصدة الافتتاحية ← البنود المفتوحة ← المخزون<span class="en">Next: contacts → opening balances → open items → stock</span></p>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

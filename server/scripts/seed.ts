@@ -15,7 +15,7 @@
  */
 import { and, eq, sql } from 'drizzle-orm'
 import { monotonicFactory } from 'ulid'
-import { parseSarToHalalas, sarToHalalas, minuteOfDay } from '@salis/contract'
+import { parseSarToHalalas, partsNetworkQuotationCoverage, sarToHalalas, minuteOfDay } from '@salis/contract'
 import {
   amortisedInstalmentHalalas,
   buildRepaymentPlan,
@@ -28,6 +28,13 @@ import * as T from '../../app/src/data/generated/tables'
 import { createDb } from '../src/db/client'
 import * as s from '../src/db/schema'
 import { seedAccountType } from './seed-chart'
+import { seedPaymentMethodLines, seedPaymentTerms, seedTemplateJournals, seedTemplateTaxes } from '../src/accounting/templates/seed-finance-setup'
+import {
+  SA_GARAGE_JOURNALS,
+  SA_GARAGE_PAYMENT_METHOD_LINES,
+  SA_GARAGE_TAXES,
+  SA_GARAGE_TAX_GRIDS,
+} from '../src/accounting/templates/sa-garage'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { parseDisplayDate, parseKilometres } from '../src/present'
 import type { Tx } from '../src/db/tenant'
@@ -104,6 +111,29 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  branches back the read-only directory a transfer destination is picked
    *  from (F-017). */
   branches: 2,
+  /** Finance F1-03: no design fixture for journals. The seed opens the
+   *  template's journals — INV, BILL, BNK1, MADA, MISC and one cash journal
+   *  per branch (CSH1 Riyadh Main, CSH2 Jeddah). */
+  accountJournals: 7,
+  /** Finance F1-05: the template's six payment terms (Immediate, 15/30/60/90
+   *  days, end of month). */
+  paymentTerms: 6,
+  /** Finance F1-06: the template's five taxes (15% sale, zero-rated, exempt,
+   *  15% purchase, out of scope) and its six VAT-return grids. */
+  accountTaxes: SA_GARAGE_TAXES.length,
+  taxGrids: SA_GARAGE_TAX_GRIDS.length,
+  /** Finance F1-07: the template's payment method lines on the seeded
+   * journals — cash in and out on each branch's cash journal (CSH1, CSH2),
+   * Mada, Visa, Mastercard and credit card in on MADA, and bank transfer and
+   * cheque in and out on BNK1. */
+  paymentMethodLines: SA_GARAGE_PAYMENT_METHOD_LINES.reduce(
+    (sum, line) => sum + (SA_GARAGE_JOURNALS.find((j) => j.code === line.journalCode)?.perBranch ? 2 : 1),
+    0,
+  ),
+  /** Finance F1-05: one partner per customer and per supplier, made by the
+   *  `customers` / `suppliers` sync triggers as the seed inserts them — the
+   *  fixture's customers and the two seeded suppliers. */
+  partners: T.CUSTOMERS.length + 2,
   /** Bank statement lines the design's reconciliation screen had nothing to
    *  match against — the bank side is new (F-028). */
   bankStatements: 5,
@@ -2030,7 +2060,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     status: 'accepted',
     acceptedAt: acceptedQuotationAt,
   })
-  await tx.insert(s.partsNetworkQuotations).values([
+  const networkQuotationRows = [
     row({
       code: 'NQT-0001',
       requestId: brakePadsRequest.id,
@@ -2059,9 +2089,9 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       notes: 'OEM part, next-day from Dammam.',
     }),
     acceptedQuotation,
-  ])
+  ]
 
-  await tx.insert(s.partsNetworkOrders).values([
+  const networkOrderRows = [
     row({
       code: 'NOR-0001',
       requestId: sparkPlugRequest.id,
@@ -2109,7 +2139,67 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       status: 'placed',
       expectedAt: '2026-08-05',
     }),
-  ])
+  ]
+
+  /* Part lines (`drizzle/0155`). Each seeded request asks for one part, so it
+   * has one line carrying the header's part and quantity — the header is the
+   * summary of its lines. Each quotation prices that line, with its total
+   * under the contract's quotation-total rule rather than a literal, and each
+   * order carries one line; NOR-0002 was agreed directly, so its line answers
+   * no request line. */
+  const networkRequestRows = [brakePadsRequest, sparkPlugRequest, airFilterRequest, incomingRequest]
+  const requestLineRows = networkRequestRows.map((request) =>
+    row({
+      requestId: request.id,
+      lineNo: 1,
+      partSku: request.partSku,
+      partName: request.partName,
+      partNumber: request.partNumber,
+      qty: request.qty,
+    }),
+  )
+  const lineOfRequest = new Map(requestLineRows.map((line) => [line.requestId, line]))
+  const requestLineFor = (requestId: string) => {
+    const line = lineOfRequest.get(requestId)
+    if (!line) throw new Error(`seed: request ${requestId} has no part line`)
+    return line
+  }
+  await tx.insert(s.partsNetworkQuotations).values(
+    networkQuotationRows.map((quotation) => {
+      const line = requestLineFor(quotation.requestId)
+      const { totalHalalas } = partsNetworkQuotationCoverage(
+        [line],
+        [{ requestLineId: line.id, unitPriceHalalas: quotation.unitPriceHalalas, qtyAvailable: quotation.qtyAvailable }],
+      )
+      return { ...quotation, totalHalalas }
+    }),
+  )
+  await tx.insert(s.partsNetworkOrders).values(networkOrderRows)
+  await tx.insert(s.partsNetworkRequestLines).values(requestLineRows)
+  await tx.insert(s.partsNetworkQuotationLines).values(
+    networkQuotationRows.map((quotation) =>
+      row({
+        quotationId: quotation.id,
+        requestLineId: requestLineFor(quotation.requestId).id,
+        unitPriceHalalas: quotation.unitPriceHalalas,
+        qtyAvailable: quotation.qtyAvailable,
+      }),
+    ),
+  )
+  await tx.insert(s.partsNetworkOrderLines).values(
+    networkOrderRows.map((order) => {
+      const requestId = (order as { requestId?: string }).requestId
+      return row({
+        orderId: order.id,
+        requestLineId: requestId ? requestLineFor(requestId).id : null,
+        lineNo: 1,
+        partName: order.partName,
+        qty: order.qty,
+        unitPriceHalalas: order.unitPriceHalalas,
+        totalHalalas: order.totalHalalas,
+      })
+    }),
+  )
 
   /* ── BLK-013 pack U: staff scheduling & reviews ──
    *
@@ -2313,6 +2403,30 @@ export async function seedAll(tx: Tx): Promise<void> {
   ])
 
   await seed(tx, SEED.orgId, SEED.mainBranchId)
+
+  /* Finance F1-03: the template's journals for each demo organization (the
+   * cash journal once per branch). Only the journals: the demo keeps its
+   * fixture chart (seed-fidelity compares it row by row), and its
+   * default-account settings row is left to `resolveAccounts`, which seeds the
+   * template's accounts and settings on the organization's first posting — a
+   * settings row written now could map only the fixture's few codes, and the
+   * first payroll or insurance posting would then be refused for an unmapped
+   * role. */
+  await seedTemplateJournals(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedTemplateJournals(tx, { orgId: SEED.otherOrgId, userId: null })
+  /* Finance F1-05: the template's payment terms, so a customer or supplier
+   * can be given one before the organization's first posting. */
+  await seedPaymentTerms(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedPaymentTerms(tx, { orgId: SEED.otherOrgId, userId: null })
+  /* Finance F1-06: the template's taxes and VAT-return grids, so an invoice
+   * line can name a tax from the first issue. */
+  await seedTemplateTaxes(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedTemplateTaxes(tx, { orgId: SEED.otherOrgId, userId: null })
+  /* Finance F1-07: the template's payment method lines, so the counter and
+   * the Register Payment wizard find a journal and an account for every
+   * method from the first payment. */
+  await seedPaymentMethodLines(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedPaymentMethodLines(tx, { orgId: SEED.otherOrgId, userId: null })
 
   /* Link the portal logins to the customer they are. This runs after `seed()`
    * because the `customers` rows do not exist until it has, and a portal login

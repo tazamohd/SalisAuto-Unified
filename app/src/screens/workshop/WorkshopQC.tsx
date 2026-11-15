@@ -212,8 +212,13 @@ export function WorkshopQC() {
         titleEn="Quality Check"
         job={job}
         meta={
-          <span dir="ltr" className="font-mono text-sm font-semibold text-heading">
-            {answered}/{qcItems.length}
+          /* The artboard's «٥ من ٦ ناجحة»: items passed, not merely answered —
+           * a pass needs all of them. */
+          <span className="flex items-baseline gap-1.5 text-sm text-muted">
+            <span dir="ltr" className="font-mono text-base font-semibold text-heading">
+              {done}/{qcItems.length}
+            </span>
+            {t('passed')}
           </span>
         }
       />
@@ -445,6 +450,7 @@ export function WorkshopQC() {
       ) : null}
 
       <StageActions
+        note={atQc ? t('Any item not OK sends the card back to the technician with the reason. A pass needs every item OK.') : null}
         secondary={
           atQc ? (
             <Button

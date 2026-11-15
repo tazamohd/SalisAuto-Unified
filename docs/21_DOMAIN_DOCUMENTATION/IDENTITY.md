@@ -46,7 +46,7 @@ _No entity is owned exclusively by this domain._
 | PATCH | `/api/v1/auth/me` | — | explicit | — | 5 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/refresh` | — | explicit | — | 14 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 3 |

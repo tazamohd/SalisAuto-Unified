@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Accounting dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA;color:#16202E;font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.en{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{flex:1 1 220px;max-width:240px;background:#0B1F3B;color:#FFFFFF;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600}
+.side a.on{background:#0A5ED7;color:#FFFFFF}
+.main{flex:999 1 560px;min-width:0;padding:20px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.menu{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #DCE3EC}
+.menu a{min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:600;color:#5B6878;text-decoration:none;border-bottom:2px solid transparent}
+.menu a.on{color:#0B1F3B;border-bottom-color:#0A5ED7}
+.jc{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#E8EEF6;color:#16202E;white-space:nowrap}
+.chip.b{background:#E3EEFD;color:#0A4FB8}
+.chip.o{background:#FFF0E4;color:#A84A0C}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;font:600 14px "Inter","Noto Sans Arabic",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn.sec{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.step{flex:1 1 110px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #DCE3EC;border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:600;min-height:44px;box-sizing:border-box}
+.dot{flex:0 0 24px;height:24px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#E8EEF6;color:#16202E}
+.done .dot{background:#0A5ED7;color:#FFFFFF}
+.cur{background:#FFF0E4;border-color:#F97316}
+.cur .dot{background:#F97316;color:#1E0D00}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 1040px;">
+  <nav class="side" aria-label="القائمة الرئيسية">
+    <div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px; padding: 8px 12px 20px;">SALIS <span style="color: #0BB3FF;">AUTO</span></div>
+    <a href="Main.dc.html">الرئيسية</a>
+    <a href="JobBilling.dc.html">الورشة</a>
+    <a href="#">القطع والمخزون</a>
+    <a href="#">العملاء والمركبات</a>
+    <a class="on" href="#">المحاسبة<span style="font-size: 11px; font-weight: 400; opacity: 0.8;">Accounting</span></a>
+    <a href="#">الموارد البشرية</a>
+    <a href="#">التقارير</a>
+    <a href="#">الإعدادات</a>
+  </nav>
+  <main class="main">
+    <nav class="menu" aria-label="قائمة المحاسبة">
+      <a class="on" href="#">لوحة التحكم · Dashboard</a>
+      <a href="CustomerInvoice.dc.html">العملاء · Customers</a>
+      <a href="VendorBill.dc.html">الموردون · Vendors</a>
+      <a href="BankRec.dc.html">المحاسبة · Accounting</a>
+      <a href="Statement.dc.html">التقارير · Reporting</a>
+      <a href="OdooImport.dc.html">الإعدادات · Configuration</a>
+    </nav>
+    <header style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+      <h1 style="margin: 0; font-family: Montserrat, 'Noto Sans Arabic', sans-serif; font-size: 26px; line-height: 34px; color: #0B1F3B;">لوحة المحاسبة<span class="en" style="font-size: 14px;">Accounting dashboard · one card per journal · all branches</span></h1>
+      <span class="chip">الأربعاء ٢٤ جمادى الأولى ١٤٤٨ · Wed 04 Nov 2026</span>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
+      <section class="jc">
+        <div class="row"><h2 style="margin: 0; font-size: 16px;">فواتير العملاء<span class="en">Customer invoices · INV</span></h2><span class="chip">مبيعات · Sales</span></div>
+        <div class="row"><span>للتحصيل · To collect (38)</span><strong class="num">142,300.50</strong></div>
+        <div class="row"><span style="color: #A84A0C;">متأخرة · Overdue (7)</span><strong class="num" style="color: #A84A0C;">21,480.00</strong></div>
+        <div class="row"><span>على الحساب اليوم · On account today</span><span class="num">2</span></div>
+        <div style="display: flex; gap: 8px;"><a class="btn sec" href="CustomerInvoice.dc.html">الفواتير · Invoices</a><a class="btn" href="Statement.dc.html">أعمار الديون · Aging</a></div>
+      </section>
+      <section class="jc">
+        <div class="row"><h2 style="margin: 0; font-size: 16px;">فواتير الموردين<span class="en">Vendor bills · BILL</span></h2><span class="chip">مشتريات · Purchase</span></div>
+        <div class="row"><span>للسداد · To pay (12)</span><strong class="num">96,240.00</strong></div>
+        <div class="row"><span style="color: #A84A0C;">تحتاج مطابقة · Match issues (1)</span><strong class="num" style="color: #A84A0C;">13,972.50</strong></div>
+        <div class="row"><span>مستحقة هذا الأسبوع · Due this week</span><span class="num">18,400.00</span></div>
+        <div style="display: flex; gap: 8px;"><a class="btn sec" href="VendorBill.dc.html">الفواتير · Bills</a><a class="btn" href="#">دفعة سداد · Payment run</a></div>
+      </section>
+      <section class="jc" style="border-color: #F97316;">
+        <div class="row"><h2 style="margin: 0; font-size: 16px;">بنك الراجحي<span class="en">Bank · BNK1</span></h2><span class="chip">بنك · Bank</span></div>
+        <div class="row"><span>رصيد الدفتر · Ledger</span><strong class="num">181,578.80</strong></div>
+        <div class="row"><span>آخر كشف · Last statement</span><span class="num">184,206.80</span></div>
+        <div class="row"><span style="color: #A84A0C;">بنود للتسوية · To reconcile (3)</span><strong class="num" style="color: #A84A0C;">2,628.00</strong></div>
+        <div style="display: flex; gap: 8px;"><a class="btn pri" href="BankRec.dc.html">تسوية · Reconcile</a></div>
+      </section>
+      <section class="jc">
+        <div class="row"><h2 style="margin: 0; font-size: 16px;">مدى والبطاقات<span class="en">Mada &amp; cards · clearing</span></h2><span class="chip">بنك · Bank</span></div>
+        <div class="row"><span>بانتظار التسوية · Awaiting payout</span><strong class="num">6,240.00</strong></div>
+        <div class="row"><span>عمولات الشهر · Fees this month</span><span class="num">412.30</span></div>
+      </section>
+      <section class="jc">
+        <div class="row"><h2 style="margin: 0; font-size: 16px;">صناديق الفروع<span class="en">Branch cash boxes · CSH</span></h2><span class="chip">نقد · Cash</span></div>
+        <div class="row"><span>الفرع الرئيسي · Main <span class="chip o">مفتوح · Open</span></span><span class="num">2,745.50</span></div>
+        <div class="row"><span>الفرع الثاني · Branch 2 <span class="chip b">مقفل · Closed</span></span><span class="num">0.00</span></div>
+        <div style="display: flex; gap: 8px;"><a class="btn" href="CashBox.dc.html">الجلسات · Sessions</a></div>
+      </section>
+      <section class="jc">
+        <div class="row"><h2 style="margin: 0; font-size: 16px;">قيود متنوعة<span class="en">Miscellaneous · MISC</span></h2><span class="chip">عام · General</span></div>
+        <div class="row"><span>مسودات بانتظار الموافقة · Drafts to approve</span><span class="num">4</span></div>
+        <div class="row"><span>قيود الإهلاك القادمة · Depreciation due</span><span class="num">30/11</span></div>
+        <div style="display: flex; gap: 8px;"><a class="btn" href="#">القيود · Entries</a></div>
+      </section>
+    </div>
+
+    <section class="jc">
+      <div class="row"><h2 style="margin: 0; font-size: 16px;">إقفال أكتوبر ٢٠٢٦<span class="en">October 2026 close</span></h2><span class="chip o">٢ من ٥ · 2 of 5</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <div class="step done"><span class="dot">✓</span><span>تسوية البنوك<span class="en">Bank rec</span></span></div>
+        <div class="step done"><span class="dot">✓</span><span>مراجعة الذمم<span class="en">AR / AP review</span></span></div>
+        <div class="step cur"><span class="dot">3</span><span>الاستحقاقات والإهلاك<span class="en">Accruals &amp; depreciation</span></span></div>
+        <div class="step"><span class="dot">4</span><span>إقرار الضريبة<span class="en">VAT return</span></span></div>
+        <div class="step"><span class="dot">5</span><span>قفل الفترة<span class="en">Lock date</span></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

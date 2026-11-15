@@ -241,6 +241,16 @@ describe('live: statements screens display the server totals', () => {
     expect(screen.getByText('9,999.00 SAR')).toBeInTheDocument()
   })
 
+  it('Partners’ Current Account search narrows the lines, never the server totals', async () => {
+    live.statements = api()
+    const { PartnersCurrentAccount } = await import('@/screens/accounting/PartnersCurrentAccount')
+    renderWithProviders(<PartnersCurrentAccount />, { role: 'accountant' })
+    fireEvent.change(await screen.findByLabelText('Search journal items'), { target: { value: 'no such line' } })
+    expect(await screen.findByText('No line matches the search.')).toBeInTheDocument()
+    expect(screen.queryByText('Owner contribution')).toBeNull()
+    expect(screen.getByText('9,999.00 SAR')).toBeInTheDocument()
+  })
+
   it('Cash Flow states the method, reconciles, and invents no activity split', async () => {
     live.statements = api()
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')

@@ -16,6 +16,8 @@ import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
+import { ControlRoomShell } from '@/screens/control-room/ControlRoomShell'
+import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
@@ -160,7 +162,7 @@ const APP_SCREENS: Record<string, ComponentType> = {
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
   Payments: lazyNamed(() => import('@/screens/finance/Payments'), 'Payments'),
   Inventory: lazyNamed(() => import('@/screens/feature/Inventory'), 'Inventory'),
-  Customers: lazyNamed(() => import('@/screens/registry/Registries'), 'Customers'),
+  Customers: lazyNamed(() => import('@/screens/registry/Customers'), 'Customers'),
   Vehicles: lazyNamed(() => import('@/screens/registry/Registries'), 'Vehicles'),
   Estimates: lazyNamed(() => import('@/screens/registry/Registries'), 'Estimates'),
   Technicians: lazyNamed(() => import('@/screens/registry/Registries'), 'Technicians'),
@@ -245,6 +247,14 @@ const asDomain = (
     Object.entries(screens).map(([name, component]) => [name, { component, shell, ungated }])
   )
 
+// ── Control Room ──
+/** The platform operator's console (`screens/control-room/`): its screen
+ *  names and paths come from the one nav table there, which lists only the
+ *  destinations whose screen is built (`CONTROL_ROOM_ROUTED`). Each is a
+ *  domain screen behind `RequireAccess`, in `ControlRoomShell`. */
+const CONTROL_ROOM_ROUTES = controlRoomRoutes()
+// ── end Control Room ──
+
 /** Every screen's resolved entry — the chrome and gating each route actually
  *  gets. Exported for `tests/unit/route-shells.test.ts`, which compares it
  *  against what the domain barrels declare. */
@@ -313,12 +323,16 @@ export const SCREEN_ENTRIES = composeScreens({
     'Blocked-Work',
     'Reception-Queue',
     'Floor-Board',
+    'BookAppointment',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
     'VehicleDetail',
     'CustomerFeedback',
     'FleetContract',
+    'FleetPlan',
+    'FleetInvoice',
+    'NewCustomer',
     'LeadDetail',
     'CRMCalendar',
     'Customers-List',
@@ -341,6 +355,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Barcode-Scanner',
     'Interactive-3D-Parts',
     'Purchase-Orders',
+    'Parts-Catalogue',
     'Parts-Network-Dashboard',
     'Parts-Network-My-Requests',
     'Parts-Network-Incoming-Requests',
@@ -377,6 +392,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Liabilities-Management',
     'Equity-Management',
     'Retained-Earnings',
+    'Close-The-Month',
     'Cost-Centers',
     'Loss-Account',
     'Partners-Current-Account',
@@ -387,6 +403,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    'Odoo-Import',
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
@@ -395,11 +412,14 @@ export const SCREEN_ENTRIES = composeScreens({
     'Quote-New',
     'Daily-Close',
     'Report-Export',
+    'Accounting-Dashboard',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',
     // ── Workshop Flow · fleet & insurance ──
     'Claim-Settlement',
+    'ClaimDetail',
+    'ClaimSubmit',
   ]),
   // ── MM-01: the driver master record ──
   drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
@@ -497,6 +517,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'Client-Portal-Notification-Preferences',
       /* ── OC-03: the data subject's own privacy requests ── */
       'Client-Portal-Privacy-Requests',
+      'Client-Portal-Approvals',
       'Technician-Portal-Dashboard', 'Technician-Portal-My-Jobs', 'Technician-Portal-Time-Clock',
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
@@ -637,6 +658,12 @@ export const SCREEN_ENTRIES = composeScreens({
     'Multi-Location-Dashboard',
   ]),
   native: lazyBarrel(() => import('@/screens/domains/native'), ['Native.iOS', 'Native.Android']),
+  // ── Control Room ──
+  'control-room': lazyBarrel(
+    () => import('@/screens/domains/control-room'),
+    CONTROL_ROOM_ROUTES.map((route) => route.name),
+    { shell: ControlRoomShell }
+  ),
   reference: lazyBarrel(() => import('@/screens/domains/reference'), [
     'UI.ListView', 'UI.TableView', 'UI.CardView', 'UI.TimelineView',
     'UI.CalendarView', 'UI.KanbanView', 'UI.MapView', 'UI.Charts',
@@ -655,16 +682,36 @@ export const SCREEN_ENTRIES = composeScreens({
 const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
+  /* BookAppointment.dc.html: the booking form as a page of its own. */
+  { name: 'BookAppointment', path: '/book-appointment' },
   { name: 'Floor-Board', path: '/floor-board' },
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */
   { name: 'GatePass', path: '/gate-pass' },
+  /* Finance F1-08, screen 09: no design or feature-map entry of its own. */
+  { name: 'Odoo-Import', path: '/accounting/configuration/import-odoo' },
+  /* Finance F1-09 (H6): the Configuration tab's landing page. */
+  { name: 'Accounting-Config', path: '/accounting/configuration' },
 ] as const
 
 // ── Workshop Flow · fleet & insurance ──
 /** Staff screens with no design or feature-map entry of their own, routed like
  *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
-const FLEET_INSURANCE_ROUTES = [{ name: 'Claim-Settlement', path: '/claims/settlements' }] as const
+const FLEET_INSURANCE_ROUTES = [
+  { name: 'Claim-Settlement', path: '/claims/settlements' },
+  /* The claim's own page (`?id=`) and the new-claim form, carved out of the
+   * drawer and modal of `/insurance-claims` (PLAN.md §2, class B′). */
+  { name: 'ClaimDetail', path: '/claims/detail' },
+  { name: 'ClaimSubmit', path: '/claims/new' },
+  /* The fleet account's two pages (FleetPlan, FleetInvoice boards), both
+   * keyed by `?id=` like `/fleet-contract`. */
+  { name: 'FleetPlan', path: '/fleet-plan' },
+  { name: 'FleetInvoice', path: '/fleet-invoice' },
+  /* The new customer & vehicle page (NewCustomer board), carved out of the
+   * customer and vehicle modals `Customers` opens (PLAN.md §2, class B′). A
+   * `crm` screen like the two fleet pages above, routed the same way. */
+  { name: 'NewCustomer', path: '/customers/new' },
+] as const
 
 // ── Workshop Flow · finance ──
 /** Finance screens with no feature-map entry of their own, routed like
@@ -676,6 +723,7 @@ const FINANCE_ROUTES = [
   { name: 'Quote-New', path: '/quotes/new' },
   { name: 'Daily-Close', path: '/daily-close' },
   { name: 'Report-Export', path: '/report-export' },
+  { name: 'Accounting-Dashboard', path: '/accounting' },
 ] as const
 // ── end Workshop Flow · finance ──
 
@@ -861,6 +909,23 @@ export function AppRoutes() {
               key={name}
               path={path}
               element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Control Room ── */}
+        {CONTROL_ROOM_ROUTES.map(({ name, path }) => {
+          const entry = SCREEN_ENTRIES[name]
+          const Screen = entry?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={
+                <RequireAccess screen={name} shell={entry?.shell}>
+                  {Screen ? <Screen /> : null}
+                </RequireAccess>
+              }
             />
           )
         })}

@@ -39,7 +39,8 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { ACCOUNT } from '../accounting/posting'
+import { YEAR_END_CLOSE_SOURCE } from '@salis/contract'
+import { readRoleAccounts } from '../accounting/accounts'
 import type { Database } from '../db/client'
 import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
@@ -168,12 +169,30 @@ export interface AccountLedgerRow {
   carriedHalalas: number
   /** Balance as at the day before `from` (natural side). */
   openingHalalas: number
-  /** Posted debits and credits dated inside the period. */
+  /** Posted debits and credits dated inside the period, **excluding the
+   *  year-end close** (see `EXCLUDES_CLOSE`) — the trading pair that goes
+   *  with `movementHalalas`. A trial balance shows these, because a closing
+   *  entry is not something the business did. */
   debitHalalas: number
   creditHalalas: number
-  /** Natural-side movement over the period. */
+  /** The same two with the close **included**: every posted line dated inside
+   *  the period, which is what a statement of account lists line by line.
+   *
+   *  Both pairs exist because the two questions are different and a report
+   *  that answers one with the other does not add up. `opening + debits -
+   *  credits = closing` holds for this pair and fails for the trading pair in
+   *  any period that contains a close, because `closingHalalas` keeps the
+   *  close in. `GET /accounting/reports/account-activity` lists the close
+   *  among its lines, so it totals these; the trial balance and the period
+   *  statements want the trading pair. */
+  postedDebitHalalas: number
+  postedCreditHalalas: number
+  /** Natural-side movement over the period, **excluding the year-end close**
+   *  (see `EXCLUDES_CLOSE`): what the business traded, not what the close did
+   *  to the account afterwards. */
   movementHalalas: number
-  /** Balance as at `to` (natural side). opening + movement. */
+  /** Balance as at `to` (natural side), **including the year-end close** — so
+   *  this is `opening + movement` only in a period with no close in it. */
   closingHalalas: number
 }
 
@@ -181,6 +200,41 @@ export interface AccountLedgerRow {
 export function includesCarried(principal: Principal): boolean {
   return principal.scope === 'all' || principal.scope === 'org' || principal.scope === 'platform'
 }
+
+/** The year-end close, excluded from a period's *trading* figures and kept in
+ *  its balances — owner decision 2, 2026-11-07 (finance F2-08).
+ *
+ *  Once FY2025 is closed, its revenue and expense accounts have been zeroed by
+ *  a single entry dated 31 December 2025. A report that summed the lines dated
+ *  in 2025 would therefore report revenue 0, expense 0, net income 0 — true of
+ *  the ledger and useless to the reader, who asked what the business did in
+ *  2025.
+ *
+ *  So `movementHalalas` and the period's `debitHalalas`/`creditHalalas` leave
+ *  the close out, and `openingHalalas`/`closingHalalas` keep it in. That split
+ *  is not a convenience, it is required in both directions:
+ *
+ *   - **out of movement**, or a closed year reports no trading, and
+ *     `movementCheck` on `GET …/statements` (assets against liabilities,
+ *     equity and net income) would see an equity movement with no matching
+ *     net income and report an imbalance that is not one;
+ *   - **into closing**, or `unclosedEarnings` on the balance sheet
+ *     (closing revenue − closing expense) would still carry the closed year's
+ *     result *and* retained earnings would carry it too — the same profit
+ *     counted twice on the claims side.
+ *
+ *  Equity's movement excludes it for the same reason as revenue's: the close's
+ *  credit to retained earnings is not equity the period raised. With both
+ *  sides of the close out of `movement`, `movementCheck` stays zero.
+ *
+ *  Exported because two other reports must make the same exclusion over their
+ *  own queries — `ledgerSplits` in `bi-reports.ts` and
+ *  `GET /accounting/reports/net-income-by-year` — and a second spelling of the
+ *  predicate is a third report that quietly disagrees with these two. Every
+ *  user joins `journal_entries`, which is the only thing this fragment needs
+ *  of its query.
+ */
+export const EXCLUDES_CLOSE = sql`${journalEntries.source} is distinct from ${YEAR_END_CLOSE_SOURCE}`
 
 /** Posted-line date predicates for a period, as SQL booleans over `entry_date`. */
 function periodPredicates(period: { from: string | null; to: string | null }) {
@@ -211,6 +265,9 @@ export async function accountLedger(
     before_net: number
     period_debit: number
     period_credit: number
+    period_debit_all: number
+    period_credit_all: number
+    period_net: number
   }>(tx, sql`
     with posted as (
       select ${journalLines.orgId} as org_id,
@@ -219,7 +276,8 @@ export async function accountLedger(
              ${journalLines.creditHalalas} as credit,
              ${p.before} as is_before,
              ${p.upTo} as is_up_to,
-             ${p.inside} as is_inside
+             ${p.inside} as is_inside,
+             ${EXCLUDES_CLOSE} as is_trading
         from ${journalLines}
         join ${journalEntries}
           on ${journalEntries.id} = ${journalLines.journalEntryId}
@@ -235,8 +293,18 @@ export async function accountLedger(
       ${chartOfAccounts.balanceHalalas}    as stored,
       coalesce(sum(posted.debit - posted.credit), 0)::bigint                                   as all_net,
       coalesce(sum(posted.debit - posted.credit) filter (where posted.is_before), 0)::bigint   as before_net,
-      coalesce(sum(posted.debit)  filter (where posted.is_inside), 0)::bigint                  as period_debit,
-      coalesce(sum(posted.credit) filter (where posted.is_inside), 0)::bigint                  as period_credit
+      -- is_trading excludes the year-end close; see EXCLUDES_CLOSE above.
+      -- all_net and before_net deliberately include it, because they are
+      -- balances and the close is part of the balance.
+      coalesce(sum(posted.debit)  filter (where posted.is_inside and posted.is_trading), 0)::bigint  as period_debit,
+      coalesce(sum(posted.credit) filter (where posted.is_inside and posted.is_trading), 0)::bigint  as period_credit,
+      -- The same two with the close kept in, for the reports that list it.
+      coalesce(sum(posted.debit)  filter (where posted.is_inside), 0)::bigint                        as period_debit_all,
+      coalesce(sum(posted.credit) filter (where posted.is_inside), 0)::bigint                        as period_credit_all,
+      -- The period's net movement with the close INCLUDED, which is what
+      -- closingHalalas is built from: a closing balance is a balance, and
+      -- after a year is closed its revenue accounts really do stand at zero.
+      coalesce(sum(posted.debit - posted.credit) filter (where posted.is_inside), 0)::bigint         as period_net
     from ${chartOfAccounts}
     left join posted
       on posted.org_id = ${chartOfAccounts.orgId}
@@ -252,7 +320,13 @@ export async function accountLedger(
     const opening = carried + natural(r.type, num(r.before_net))
     const debit = num(r.period_debit)
     const credit = num(r.period_credit)
+    /* Trading only — the close is out of these three (EXCLUDES_CLOSE). */
     const movement = natural(r.type, debit - credit)
+    /* Balances keep it in, so `closing` is the account's actual position at
+     * `to` and not its position with one entry wished away. The two differ by
+     * exactly the close, which is why `opening + movement` is deliberately
+     * NOT how `closing` is computed. */
+    const closing = opening + natural(r.type, num(r.period_net))
     return {
       code: r.code,
       name: r.name,
@@ -261,8 +335,10 @@ export async function accountLedger(
       openingHalalas: opening,
       debitHalalas: debit,
       creditHalalas: credit,
+      postedDebitHalalas: num(r.period_debit_all),
+      postedCreditHalalas: num(r.period_credit_all),
       movementHalalas: movement,
-      closingHalalas: opening + movement,
+      closingHalalas: closing,
     }
   })
 }
@@ -367,16 +443,24 @@ export function registerFinanceStatementRoutes(
           differenceHalalas: movementDifference,
           balanced: movementDifference === 0,
         },
-        /* Nothing in the schema closes a period into equity or records a
-         * dividend, so earnings stay "unclosed" and are shown beside equity. */
-        periodClosesTracked: false,
+        /* True since finance F2-08: `year_end_closes` records a closed fiscal
+         * year and `3100 Retained Earnings` carries its result, so earnings
+         * that are still shown as "unclosed" beside equity are genuinely
+         * unclosed rather than unrecordable. A closed year's result has left
+         * `unclosedEarnings` and sits in `classes.Equity` — which is only
+         * true because `closingHalalas` keeps the close in while
+         * `movementHalalas` leaves it out (see `EXCLUDES_CLOSE`).
+         * Dividends remain unmodelled; nothing here claims otherwise. */
+        periodClosesTracked: true,
       }
     })
   })
 
   /* ------------------------------------ GET /accounting/reports/cash-flow
    * A direct-method cash-flow statement. The cash accounts are the ones the
-   * posting rules post cash to (`ACCOUNT.cash` in `accounting/posting.ts`).
+   * posting rules move money through: the `cash`, `bank` and `madaClearing`
+   * roles of the organization's default accounts (finance F1-03, Odoo's
+   * liquidity accounts). An organization with none mapped reports no flow.
    * For every posted entry in the period that touches a cash account, each of
    * its *other* lines is a counter-movement: a credit to a counter account is
    * cash in, a debit is cash out. Because every entry balances, the counter
@@ -398,12 +482,17 @@ export function registerFinanceStatementRoutes(
     return withTenant(deps.db, principal, async (tx) => {
       const period = await resolvePeriod(tx, principal, request)
       const withCarried = includesCarried(principal)
-      const cashCodes: string[] = [ACCOUNT.cash]
+      const roleAccounts = await readRoleAccounts(tx, principal.orgId)
+      const cashCodes: string[] = [
+        ...new Set([roleAccounts.cash, roleAccounts.bank, roleAccounts.madaClearing].flatMap((a) => (a ? [a.code] : []))),
+      ]
       const p = periodPredicates(period)
-      const cashList = sql.join(
-        cashCodes.map((c) => sql`${c}`),
-        sql`, `,
-      )
+      const cashList = cashCodes.length
+        ? sql.join(
+            cashCodes.map((c) => sql`${c}`),
+            sql`, `,
+          )
+        : sql`null`
 
       const counter = await rows<{
         code: string
@@ -585,11 +674,19 @@ export function registerFinanceStatementRoutes(
         carriedBalancesIncluded: withCarried,
         accounts: ledger,
         /* The class's totals, summed here over every account of the type so
-         * the screen displays them rather than adding its rows up. */
+         * the screen displays them rather than adding its rows up.
+         *
+         * The close-inclusive debit/credit pair, because `lines` below lists
+         * every posted line dated in the period — the closing entry among
+         * them — and its running balance ends at `closingHalalas`. With the
+         * trading pair here, closing a profitable year would put a credit to
+         * retained earnings in the Equity table while the Credits total left
+         * it out, so opening plus net credits would not reach the closing
+         * balance printed underneath. See `AccountLedgerRow`. */
         totals: {
           openingHalalas: ledger.reduce((sum, a) => sum + a.openingHalalas, 0),
-          debitHalalas: ledger.reduce((sum, a) => sum + a.debitHalalas, 0),
-          creditHalalas: ledger.reduce((sum, a) => sum + a.creditHalalas, 0),
+          debitHalalas: ledger.reduce((sum, a) => sum + a.postedDebitHalalas, 0),
+          creditHalalas: ledger.reduce((sum, a) => sum + a.postedCreditHalalas, 0),
           closingHalalas: ledger.reduce((sum, a) => sum + a.closingHalalas, 0),
         },
         lines: activity,

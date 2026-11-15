@@ -12,7 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, type RowOf } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
-import { matchStatementLine, writeFailureMessage } from './api'
+import { matchStatementLine, writeFailureMessage, type BankMatchTarget } from './api'
 import { fromHalalas } from './money'
 
 /** The panels of the BankRecon boards (`project/workshop-flow/BankRecon*.dc.html`).
@@ -67,10 +67,14 @@ export function UnmatchedPanel({
 
   const match = useMutation({
     mutationFn: ({ lineId, receiptId }: { lineId: string; receiptId?: string }) =>
-      matchStatementLine(lineId, receiptId),
+      matchStatementLine(
+        lineId,
+        (receiptId ? { kind: 'receipt', id: receiptId } : { kind: 'none' }) satisfies BankMatchTarget,
+      ),
     onSuccess: (_data, { lineId, receiptId }) => {
       setResolved((prev) => ({ ...prev, [lineId]: receiptId ?? null }))
       void client.invalidateQueries({ queryKey: queryKeys.all('bankStatements') })
+      void client.invalidateQueries({ queryKey: ['bank-match-queue'] })
       toast.show({ title: t('Reconciled'), description: t('The statement line is matched to a receipt.') })
     },
     onError: (err) => {

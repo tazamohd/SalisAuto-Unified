@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PurchaseAgentQuotations } from '@/screens/portals/purchase/PurchaseAgentQuotations'
+import { PartsMarketplace } from '@/screens/parts/PartsMarketplace'
 import { repository, type PartsNetworkQuotationRow, type PartsNetworkRequestRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
@@ -85,5 +86,73 @@ describe('PurchaseAgentQuotations (fixture build)', () => {
 
     await user.type(screen.getByPlaceholderText('Search quotations...'), 'zzz-no-such-quotation')
     expect(await screen.findByText('No quotations yet')).toBeInTheDocument()
+  })
+})
+
+/* A quotation may price only some lines of a several-line request (migration
+ * 0155). Its price and availability are then that line's, so the part named
+ * beside them must be that line's part — not the request header's line 1. */
+async function threeLineRequest(prefix: string) {
+  return seedRequest({
+    partName: 'ignored',
+    lines: [
+      { partName: `${prefix} Rotors`, qty: 4 },
+      { partName: `${prefix} Clips`, qty: 2 },
+      { partName: `${prefix} Sensor`, qty: 1 },
+    ] as PartsNetworkRequestRow['lines'],
+  })
+}
+
+const priced = (lines: [string, number, number][]) =>
+  lines.map(([requestLineId, unitPriceHalalas, qtyAvailable]) => ({ requestLineId, unitPriceHalalas, qtyAvailable })) as PartsNetworkQuotationRow['lines']
+
+describe('a quotation pricing some lines of a several-line request', () => {
+  it('PurchaseAgentQuotations names the one later line it prices, and summarises several', async () => {
+    const request = await threeLineRequest('Agent Later')
+    const [rotors, clips, sensor] = request.lines.map((l) => l.id) as [string, string, string]
+    await seedQuotation({ memberName: 'Clips Only Vendor', requestId: request._id, lines: priced([[clips, 2_500, 2]]) })
+    await seedQuotation({
+      memberName: 'Two Lines Vendor',
+      requestId: request._id,
+      lines: priced([[sensor, 30_000, 1], [rotors, 12_000, 4]]),
+    })
+
+    renderWithProviders(<PurchaseAgentQuotations />, { role: 'procurement' })
+
+    const single = (await screen.findByText('Clips Only Vendor')).closest('tr')!
+    expect(within(single).getByText('Agent Later Clips · 1 of 3 lines priced')).toBeInTheDocument()
+    expect(within(single).queryByText(/Agent Later Rotors/)).toBeNull()
+    expect(within(single).getByText('25 SAR')).toBeInTheDocument()
+
+    /* Ordered by request line, whatever order the quote listed them in. */
+    const several = screen.getByText('Two Lines Vendor').closest('tr')!
+    expect(within(several).getByText('Agent Later Rotors +1 more · 2 of 3 lines priced')).toBeInTheDocument()
+  })
+
+  it('PartsMarketplace names the one later line an offer prices', async () => {
+    const request = await threeLineRequest('Market Later')
+    const sensor = request.lines[2]!.id
+    await seedQuotation({ memberName: 'Sensor Only Vendor', requestId: request._id, lines: priced([[sensor, 30_000, 1]]) })
+
+    renderWithProviders(<PartsMarketplace />, { role: 'procurement' })
+
+    const row = (await screen.findByText('Sensor Only Vendor')).closest('tr')!
+    expect(within(row).getByText('Market Later Sensor · 1 of 3 lines priced')).toBeInTheDocument()
+    expect(within(row).queryByText(/Market Later Rotors/)).toBeNull()
+  })
+
+  it('names a quote that prices every line by its first part and the rest', async () => {
+    const request = await threeLineRequest('Agent Whole')
+    const [rotors, clips, sensor] = request.lines.map((l) => l.id) as [string, string, string]
+    await seedQuotation({
+      memberName: 'Every Line Vendor',
+      requestId: request._id,
+      lines: priced([[rotors, 12_000, 4], [clips, 2_500, 2], [sensor, 30_000, 1]]),
+    })
+
+    renderWithProviders(<PurchaseAgentQuotations />, { role: 'procurement' })
+
+    const row = (await screen.findByText('Every Line Vendor')).closest('tr')!
+    expect(within(row).getByText('Agent Whole Rotors +2 more')).toBeInTheDocument()
   })
 })

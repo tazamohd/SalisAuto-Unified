@@ -285,8 +285,9 @@ describe('the Integration Center (V5-03)', () => {
         expect(row.credentialsPresent).toBe(false)
         expect(row.health).toBeNull()
       }
-      /* And the honest headline: four adapters, not thirty. */
-      expect(body.withAdapter).toBe(4)
+      /* And the honest headline: five adapters, not thirty-one — the three
+       * reference adapters, the TecDoc catalogue one and the Odoo one. */
+      expect(body.withAdapter).toBe(5)
       const zatca = body.integrations.find((row: { providerKey: string }) => row.providerKey === 'zatca')
       expect(zatca.hasAdapter).toBe(true)
       expect(zatca.unavailableReason).toBeNull()

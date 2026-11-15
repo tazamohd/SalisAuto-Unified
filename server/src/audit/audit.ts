@@ -50,6 +50,20 @@ export type AuditAction =
   /** One bulk import (BLK-013 wave 2, pack AH): the batch as one row, beside
    *  the per-record `create` rows it made (each with `source: 'import'`). */
   | 'import'
+  /** The mirror of a posted journal entry, logged against the original
+   *  (finance F2-07). `delete` would be wrong: nothing was removed, and the
+   *  original is append-only in the database. */
+  | 'reverse'
+  /** An accounting month closed, and one reopened (finance F2-07). The
+   *  reopening carries its reason, because a figure that moves after a filing
+   *  is the first thing an auditor asks about. */
+  | 'lock'
+  | 'unlock'
+  /** A fiscal year closed (finance F2-08). Its own action rather than a
+   *  `create` on the register row, because the close is the one posting the
+   *  month lock lets into a locked month: the row names the exemption it used,
+   *  and that is a thing to be able to search the log for. */
+  | 'close'
 
 export interface AuditInput {
   actor: Principal

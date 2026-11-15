@@ -171,7 +171,7 @@ export async function listRows(
     .offset(offset)) as unknown as Record<string, unknown>[]
 
   return {
-    rows,
+    rows: def.augment ? await def.augment(tx, rows) : rows,
     page: {
       page: query.page,
       pageSize: query.pageSize,
@@ -218,5 +218,9 @@ export async function findOne(
     .limit(1)) as unknown as Record<string, unknown>[]
 
   if (!row) throw notFound(def.entity.replace(/_/g, ' '))
+  if (def.augment) {
+    const [augmented] = await def.augment(tx, [row])
+    if (augmented) return augmented
+  }
   return row
 }

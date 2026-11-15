@@ -458,3 +458,88 @@ export function canImpersonate(role: RoleId, act: Action = 'c'): boolean {
   return ROLE_META[role].scope === 'platform' && can('impersonation', act, role)
 }
 /* ── end OC-07 ── */
+
+/* ── finance F1-09: Odoo's accounting groups, derived from the matrix ── */
+/** Odoo's four accounting access groups, with English and Arabic labels.
+ *
+ *  - **Billing** (`account.group_account_invoice`): issues invoices and takes
+ *    payments at the counter; never sees journal entries. Advisers and front
+ *    desk cashiers.
+ *  - **Accountant** (`account.group_account_user`): full accounting — journal
+ *    entries, matching, the Register Payment wizard, reports.
+ *  - **Adviser** (`account.group_account_manager`): an accountant who also
+ *    holds settings, so lock dates (F2-07) and the accounting configuration.
+ *  - **Auditor** (`account.group_account_readonly`): reads the ledger and the
+ *    reports and writes no journal entry. A role's invoicing and counter
+ *    payments are its own cells (`financeCapabilitiesOf`), so an owner or a
+ *    manager is an Auditor of the ledger who can still invoice.
+ *
+ *  These are not new rows of `PERMS`: `rbac-parity.test.ts` pins the role list
+ *  and the matrix to the design bundle, and a second matrix would drift from
+ *  the first. A role's finance group is **derived** from the cells it already
+ *  holds (`financeRoleOf`), the way `isAdministrativeRole` is, so a cell
+ *  opened later moves the role into its group without anybody editing a list. */
+export const FINANCE_ROLES = [
+  { value: 'billing', en: 'Billing', ar: 'الفوترة' },
+  { value: 'accountant', en: 'Accountant', ar: 'محاسب' },
+  { value: 'adviser', en: 'Adviser', ar: 'مستشار' },
+  { value: 'auditor', en: 'Auditor', ar: 'مدقق' },
+] as const
+export type FinanceRole = (typeof FINANCE_ROLES)[number]['value']
+
+export interface FinanceCapabilities {
+  /** Issue invoices (`invoices:c`). */
+  invoice: boolean
+  /** Take a payment against an invoice (`payments:c`, the counter route). */
+  registerPayment: boolean
+  /** Journal entries, journal items, the chart and the ledger reports:
+   *  `write` with `accounting:c` and `accounting:e`, `read` with
+   *  `accounting:v`. */
+  journalEntries: 'none' | 'read' | 'write'
+  /** Lock dates and the accounting configuration pages (`settings:e`). */
+  settings: boolean
+}
+
+/** What a role can do in finance, read from its matrix cells. Computed, not
+ *  listed, so it cannot disagree with `can()`. */
+export function financeCapabilitiesOf(role: RoleId): FinanceCapabilities {
+  return {
+    invoice: can('invoices', 'c', role),
+    registerPayment: can('payments', 'c', role),
+    journalEntries:
+      can('accounting', 'c', role) && can('accounting', 'e', role) ? 'write' : can('accounting', 'v', role) ? 'read' : 'none',
+    settings: can('settings', 'e', role),
+  }
+}
+
+/** The ledger access that defines each finance group, Odoo's split. Only
+ *  this is fixed per group: a role's other finance cells (invoicing, counter
+ *  payments, settings) come from the matrix through `financeCapabilitiesOf`,
+ *  so an owner who reads the ledger and also invoices is an Auditor of the
+ *  ledger who can still invoice. `packages/contract/test/ledger-report.test.ts`
+ *  checks every role's computed access against its group here. */
+export const FINANCE_GROUP_LEDGER: Readonly<Record<FinanceRole, { journalEntries: FinanceCapabilities['journalEntries']; settings?: boolean }>> = {
+  billing: { journalEntries: 'none' },
+  accountant: { journalEntries: 'write', settings: false },
+  adviser: { journalEntries: 'write', settings: true },
+  auditor: { journalEntries: 'read' },
+}
+
+/** The finance group a role belongs to, or null when it has no finance access.
+ *  Read in this order: write access to the ledger (`accounting:c` and `e`)
+ *  makes an accountant, and an adviser when the role also edits settings;
+ *  read-only ledger access (`accounting:v`) makes an auditor; no ledger access
+ *  but invoicing or counter payments makes billing. */
+export function financeRoleOf(role: RoleId): FinanceRole | null {
+  const ledgerWrite = can('accounting', 'c', role) && can('accounting', 'e', role)
+  if (ledgerWrite) return can('settings', 'e', role) ? 'adviser' : 'accountant'
+  if (can('accounting', 'v', role)) return 'auditor'
+  if (can('invoices', 'c', role) || can('payments', 'c', role)) return 'billing'
+  return null
+}
+
+/** The roles of each finance group, derived. */
+export function rolesOfFinanceGroup(group: FinanceRole): RoleId[] {
+  return ROLE_IDS.filter((r) => financeRoleOf(r) === group)
+}
+/* ── end finance F1-09 ── */

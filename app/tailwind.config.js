@@ -85,6 +85,20 @@ export default {
         arabic: 'var(--font-arabic)',
         mono: 'var(--font-mono)',
       },
+      // The design system's text styles (workshop-flow ds tokens.json `type`),
+      // each as one utility that carries its leading and weight with it.
+      // `title-xl`/`title-md` are the design's Display styles (h1/h2 tokens);
+      // `copy` is its `body` style, named so because `text-body` is the body
+      // text colour. Values live in tokens/typography.css, not here.
+      fontSize: {
+        'title-xl': ['var(--text-h1-size)', { lineHeight: 'var(--text-h1-leading)', fontWeight: 'var(--text-h1-weight)' }],
+        'title-md': ['var(--text-h2-size)', { lineHeight: 'var(--text-h2-leading)', fontWeight: 'var(--text-h2-weight)' }],
+        'title-sm': ['var(--text-h3-size)', { lineHeight: 'var(--text-h3-leading)', fontWeight: 'var(--text-h3-weight)' }],
+        copy: ['var(--text-body-size)', { lineHeight: 'var(--text-body-leading)' }],
+        label: ['var(--text-label-size)', { lineHeight: 'var(--text-label-leading)', fontWeight: 'var(--text-label-weight)' }],
+        caption: ['var(--text-caption-size)', { lineHeight: 'var(--text-caption-leading)' }],
+        id: ['var(--text-id-size)', { lineHeight: 'var(--text-id-leading)', fontWeight: 'var(--text-id-weight)' }],
+      },
       // Tailwind 4 shifted the named scales down one step (v3 `sm` -> v4 `xs`,
       // v3 blur/backdrop-blur `sm` 4px -> 8px). Pinning `sm` keeps the v3 size
       // for the existing `rounded-sm` / `backdrop-blur-sm` call sites.

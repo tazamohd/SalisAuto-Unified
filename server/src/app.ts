@@ -35,7 +35,12 @@ import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
+import { registerLedgerReportRoutes } from './routes/ledger-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
+import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
+import { registerLedgerRoutes } from './routes/ledger'
+import { registerYearEndCloseRoutes } from './routes/year-end-close'
+import { registerAccountingPaymentRoutes } from './routes/accounting-payments'
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
@@ -105,6 +110,7 @@ import { registerDocumentExpiryRoutes } from './routes/document-expiry'
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
 /* ── V5-03: the Integration Center ── */
 import { registerIntegrationCenterRoutes } from './routes/integration-center'
+import { registerPartsCatalogRoutes } from './routes/parts-catalog'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -119,6 +125,7 @@ import { registerImpersonationRoutes } from './routes/platform-impersonation'
 /* ── end pack Q ── */
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
+import { registerReceivablesRoutes } from './routes/receivables'
 /* ── end pack S ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { registerTimeClockRoutes } from './routes/time-clock'
@@ -187,6 +194,7 @@ import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 // ── MVP-12 · Quality Control (F-045) ──
 import { registerQualityControlRoutes } from './routes/quality-control'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
+import { partsCatalogFor, partsCatalogStatus, type PartsCatalog } from './integrations/tecdoc'
 import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
@@ -409,6 +417,9 @@ export interface AppDeps {
    *  it comes from `VISION_QC_TRANSPORT`, whose default refuses rather than
    *  inventing a defect score (§40). */
   visionScorer?: VisionScorer
+  /** The TecDoc parts catalogue transport. Defaults to `TECDOC_TRANSPORT`'s
+   *  choice — `unconfigured` refuses, `mock` lists nothing and says so. */
+  partsCatalog?: PartsCatalog
   /** Overrides the model provider. Only the test suite passes one (a scripted
    *  mock); otherwise the client is built from `ANTHROPIC_API_KEY`, and with
    *  no key every model call answers 503 (docs/AI_GOVERNANCE.md §3.5). */
@@ -533,6 +544,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * overrides them with a mock rather than the app pretending they are live. */
   const integrationConfig = deps.integrationConfig ?? loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
+  const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
   const unifonic = integrationConfig.messagingConfigured ? unifonicClient(integrationConfig) : null
   const messagingTransport =
@@ -1051,7 +1063,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
+      registerLedgerReportRoutes(api, { db: deps.db })
       registerFinanceStatementRoutes(api, { db: deps.db })
+      registerAccountingSettingsRoutes(api, { db: deps.db })
+      registerLedgerRoutes(api, { db: deps.db })
+      registerYearEndCloseRoutes(api, { db: deps.db })
+      registerAccountingPaymentRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
@@ -1113,6 +1130,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           paymentsStatus(integrationConfig, paymentGateway),
           emailStatus(integrationConfig, emailSender),
           storageStatus(integrationConfig, mediaStore),
+          partsCatalogStatus(partsCatalog),
         ],
       })
       registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
@@ -1159,6 +1177,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack S: accounts payable & refunds ── */
       registerPayablesRoutes(api, { db: deps.db })
       /* ── end pack S ── */
+      /* ── finance F2-09: aging and the partner ledger ── */
+      registerReceivablesRoutes(api, { db: deps.db })
+      /* ── end F2-09 ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {
@@ -1210,6 +1231,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         gateway: paymentGateway,
         messaging: messagingTransport,
       })
+      /* ── TecDoc parts catalogue: the port's boundary, the lookup log and a
+       * part's catalogue references. The workshop's credentials live in the
+       * Center (key `tecdoc`); no live adapter ships. */
+      registerPartsCatalogRoutes(api, { db: deps.db, catalog: partsCatalog, config: integrationConfig })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })
