@@ -12,7 +12,7 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-15
 
 ## Purpose and scope
 

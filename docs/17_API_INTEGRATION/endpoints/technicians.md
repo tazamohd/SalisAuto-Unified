@@ -10,7 +10,7 @@
 
 # API — technicians
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14 · 13 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-15 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

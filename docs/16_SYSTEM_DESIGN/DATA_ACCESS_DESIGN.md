@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-15
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 

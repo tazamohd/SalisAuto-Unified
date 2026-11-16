@@ -9,7 +9,7 @@
 
 # System design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-15
 
 High- and low-level design of each cross-cutting mechanism.
 

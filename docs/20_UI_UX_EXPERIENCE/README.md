@@ -9,7 +9,7 @@
 
 # UI and UX
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-15
 
 Information architecture, screen registry, states, accessibility, Arabic and RTL.
 

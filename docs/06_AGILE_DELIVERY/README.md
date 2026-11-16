@@ -9,7 +9,7 @@
 
 # Agile delivery
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-15
 
 Epics, features, stories, acceptance criteria, definition of done.
 

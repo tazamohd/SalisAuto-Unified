@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-15
 
 ## Purpose and scope
 

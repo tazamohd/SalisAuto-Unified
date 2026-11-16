@@ -8,7 +8,7 @@
 
 # INSURANCE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-15 · 2 tables
 
 ### INSURANCE
 

@@ -9,7 +9,7 @@
 
 # Business capability map
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14 · 18 capabilities
+**Status:** GENERATED · **Sources as of:** 2026-11-15 · 18 capabilities
 
 ## How capabilities are defined here
 
