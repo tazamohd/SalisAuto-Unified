@@ -80,6 +80,28 @@ function withoutStamp(text) {
     .replace(/("generatedAt": ")\d{4}-\d{2}-\d{2}(")/g, '$1<stamp>$2')
 }
 
+/** CRLF and LF, spelled without escape sequences so no editor or patch tool
+ *  can turn them into literal control characters. */
+const CRLF = String.fromCharCode(13, 10)
+const LF = String.fromCharCode(10)
+
+/** Line endings belong to the checkout, not to the document.
+ *
+ *  The generator writes LF. A file committed from a Windows checkout holds
+ *  CRLF, and the CI checkout hands the generator that CRLF file: the two are
+ *  the same document with different bytes. Comparing them byte for byte made
+ *  every generated file look changed on a CI run — 148 files of pure CRLF,
+ *  reported as drift, on a tree that `git diff` calls clean.
+ *
+ *  So the comparison is on the text with the endings normalised, and a file
+ *  whose content has not changed keeps the endings it already had instead of
+ *  being rewritten for the sake of them. */
+function sameText(a, b) {
+  if (a === b) return true
+  const norm = (s) => s.split(CRLF).join(LF)
+  return norm(a) === norm(b)
+}
+
 export function write(absPath, content) {
   mkdirSync(dirname(absPath), { recursive: true })
   const normalised = content.endsWith('\n') ? content : `${content}\n`
@@ -91,11 +113,11 @@ export function write(absPath, content) {
   }
   const rel = relative(P.root, absPath).replace(/\\/g, '/')
   assertSingleOwner(rel)
-  if (previous === normalised) {
+  if (previous !== null && sameText(previous, normalised)) {
     written.push({ path: rel, changed: false })
     return false
   }
-  if (previous !== null && withoutStamp(previous) === withoutStamp(normalised)) {
+  if (previous !== null && sameText(withoutStamp(previous), withoutStamp(normalised))) {
     written.push({ path: rel, changed: false })
     return false
   }
