@@ -49,6 +49,15 @@ vi.mock('@/data/useCollection', async () => {
       error: null,
       refetch: () => undefined,
     }),
+    /* The invoice register reads the whole collection at once (it totals
+     * every row), through the same rows as `useCollection`. */
+    useWholeCollection: (key: string) => ({
+      data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
+      isLoading: false,
+      isError: rows.failing.includes(key),
+      error: rows.failing.includes(key) ? new Error(`${key} unavailable`) : null,
+      refetch: () => undefined,
+    }),
     useEntity: (key: string, id?: string) => ({
       data:
         id === undefined

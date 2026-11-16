@@ -73,10 +73,11 @@ describe('Templates', () => {
     })
     const { Templates } = await import('@/screens/admin/Templates')
     renderWithProviders(<Templates />, { role: 'owner' })
-    const name = await screen.findByText('Plain reminder')
-    expect(name).toBeInTheDocument()
-    /* No `placeholders` key at all: the row's own cell reads the em dash. */
-    expect(name.closest('tr')?.textContent).toContain('—')
+    /* The screen lists templates beside the selected one's detail, so the
+     * name shows in the list and as the detail heading. */
+    expect(await screen.findByRole('heading', { level: 2, name: 'Plain reminder' })).toBeInTheDocument()
+    /* No `placeholders` key at all: the detail says so instead of crashing. */
+    expect(screen.getByText('This template uses no placeholders.')).toBeInTheDocument()
   })
 
   it('offers no create button to a role that may only view', async () => {
