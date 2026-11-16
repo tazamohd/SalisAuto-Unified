@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9111,
+    "cases": 9112,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6755,
+      "UNIT_OR_API": 6756,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -5778,14 +5778,13 @@
       ],
       "cases": [
         "says which step this is and keeps the smoke heading",
-        "refuses to continue past an empty organisation name",
-        "drafts what is typed and says so",
+        "checks the shape of the commercial registration and VAT numbers",
         "advances with the values and comes back to them",
-        "reopens where the draft left off",
-        "has real switches on the preferences step",
-        "finishes on the dashboard and forgets the draft"
+        "has real toggles for the working days",
+        "reviews what was entered and says it was not stored",
+        "finishes on the dashboard"
       ],
-      "caseCount": 7,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -5811,14 +5810,16 @@
         "Splash"
       ],
       "cases": [
-        "counts down in mono mm:ss, pinned LTR, with a polite announcement",
-        "is live, not a static fifteen minutes",
+        "counts down the server lock time in mono mm:ss, pinned LTR, with a polite announcement",
+        "is live, not a static number",
+        "says sign-in is open again once the lock runs out",
+        "invents no unlock time it was not given",
         "shows the address the session belonged to and hands it to Login",
         "says nothing about an address it was not given",
         "animates by default",
         "skips the animation under reduced motion but still moves on after the same wait"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
