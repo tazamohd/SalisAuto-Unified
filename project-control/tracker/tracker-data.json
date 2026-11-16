@@ -1099,6 +1099,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "Close-The-Month",
+          "route": "/close-the-month",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "HealthCheckReport",
           "route": "/customer-portal/health-check-report",
           "status": "built",
@@ -4345,8 +4354,8 @@
     }
   ],
   "totals": {
-    "total": 470,
-    "built": 470,
+    "total": 471,
+    "built": 471,
     "designedMobile": 114
   }
 }

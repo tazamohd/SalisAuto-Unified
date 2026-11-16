@@ -4793,6 +4793,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "matched_account_payment_id": {
+          "name": "matched_account_payment_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "matched_journal_entry_id": {
+          "name": "matched_journal_entry_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "matched_at": {
           "name": "matched_at",
           "type": "timestamp with time zone",
@@ -4812,6 +4824,48 @@
             },
             {
               "expression": "matched",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "bank_statements_account_payment_idx": {
+          "name": "bank_statements_account_payment_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "matched_account_payment_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "bank_statements_journal_entry_idx": {
+          "name": "bank_statements_journal_entry_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "matched_journal_entry_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4844,6 +4898,36 @@
           "columnsFrom": [
             "org_id",
             "matched_receipt_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_statements_account_payment_fk": {
+          "name": "bank_statements_account_payment_fk",
+          "tableFrom": "bank_statements",
+          "tableTo": "account_payments",
+          "columnsFrom": [
+            "org_id",
+            "matched_account_payment_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_statements_journal_entry_fk": {
+          "name": "bank_statements_journal_entry_fk",
+          "tableFrom": "bank_statements",
+          "tableTo": "journal_entries",
+          "columnsFrom": [
+            "org_id",
+            "matched_journal_entry_id"
           ],
           "columnsTo": [
             "org_id",
@@ -27236,22 +27320,6 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "journal_entries_opening_balance_uniq": {
-          "name": "journal_entries_opening_balance_uniq",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"journal_entries\".\"source\" = 'opening_balance' and \"journal_entries\".\"deleted_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -54662,6 +54730,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0ee049d9-baef-409f-8c3c-84d42768437e",
+  "id": "f40d7b06-4d07-462b-b94c-536cd0cf108e",
   "prevId": "12a96071-0de7-4ae6-8da6-c0deb8a5e307"
 }

@@ -8,28 +8,28 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 470 |
-| product | 411 |
+| capabilities | 471 |
+| product | 412 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 470 |
+| rendered | 471 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 346 |
-| e2e covered | 470 |
-| content asserted | 467 |
+| data backed | 347 |
+| e2e covered | 471 |
+| content asserted | 468 |
 | rendered without assertion | 3 |
-| has loading state | 346 |
-| has error state | 350 |
-| has empty state | 353 |
+| has loading state | 347 |
+| has error state | 351 |
+| has empty state | 354 |
 | has success state | 91 |
-| axe swept | 470 |
+| axe swept | 471 |
 | success state owed | 0 |
-| tablet verified | 470 |
-| arabic verified | 470 |
+| tablet verified | 471 |
+| arabic verified | 471 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -49,7 +49,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 344 | 344 | 0 | 0 | 344 |
+| app | 345 | 345 | 0 | 0 | 345 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -63,7 +63,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Domain | Agent | Group | Progress | Rendering | Total |
 |---|---|---|---|---|---|
 | Auth & onboarding | 06 | G3 | `████████████████████` 100% | 30 | 30 |
-| Administration | 25 | G9 | `████████████████████` 100% | 26 | 26 |
+| Administration | 25 | G9 | `████████████████████` 100% | 27 | 27 |
 | AI & automation | 15 | G9 | `████████████████████` 100% | 11 | 11 |
 | Workshop & Mini ERP | 08 | G5 | `████████████████████` 100% | 48 | 48 |
 | Parts & inventory | 10 | G6 | `████████████████████` 100% | 11 | 11 |
@@ -81,7 +81,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Module | Capabilities | Rendering |
 |---|---|---|
-| accounting | 38 | 38 |
+| accounting | 39 | 39 |
 | admin | 10 | 10 |
 | ai | 16 | 16 |
 | aiadmin | 6 | 6 |

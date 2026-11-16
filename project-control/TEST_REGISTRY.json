@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-13",
+  "generatedAt": "2026-11-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 803,
-    "cases": 8412,
+    "suites": 812,
+    "cases": 8531,
     "byKind": {
       "INVENTORY_INTEGRITY": 321,
       "ACCESSIBILITY": 21,
       "E2E": 654,
-      "FINANCIAL_INTEGRITY": 491,
+      "FINANCIAL_INTEGRITY": 493,
       "SECURITY": 327,
-      "UNIT_OR_API": 6191,
+      "UNIT_OR_API": 6308,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -4691,6 +4691,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ACCOUNTING-AGING-PANEL-TEST-TSX",
+      "file": "app/tests/accounting-aging-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the aging panel",
+        "the partner ledger panel"
+      ],
+      "cases": [
+        "prints the server buckets, its as-of date, and its per-partner split",
+        "renders the server order as given, without re-ranking the partners",
+        "says nothing is owed, in Arabic, when the report is empty",
+        "offers every partner, not the first page of them",
+        "asks for a partner before reading anything",
+        "prints the server running balance rather than walking the rows itself",
+        "names the direction of the balance in words, in Arabic"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-ACCOUNTING-GAP-REPORTS-TEST-TSX",
       "file": "app/tests/accounting-gap-reports.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4944,6 +4966,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-BANK-IMPORT-SECTION-TEST-TSX",
+      "file": "app/tests/bank-import-section.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BankImportSection"
+      ],
+      "cases": [
+        "publishes the accepted column set rather than guessing at a bank’s own layout",
+        "says no feed is connected, because none is",
+        "checks a file without writing it, carrying the account typed once for the file",
+        "writes the file when the import is asked for",
+        "calls a refused file refused, with the spreadsheet line of every bad row",
+        "reads only for a role without accounting:c, and offers no import control",
+        "renders in Arabic, the refusal included"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-BANK-RECON-MATCH-TEST-TSX",
       "file": "app/tests/bank-recon-match.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4958,11 +5004,14 @@
         "collects the receipts lines are already matched to",
         "shows the counts, not a sum, and puts the rail on Match while a line is open",
         "marks the open line suggested and pre-selects the same-amount receipt",
-        "sends no receipt when the reader chooses \"no receipt\"",
+        "sends no book entry when the reader chooses \"no receipt\"",
         "shows a matched line as matched, with no reconcile action",
+        "offers the server\\u2019s ranked candidates, with their reasons, and sends the right kind",
+        "names what a matched line is matched to, by kind",
+        "reveals the import panel from the header, and only on a live build",
         "keeps the workshop-flow phone composition below the breakpoint"
       ],
-      "caseCount": 8,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -5132,6 +5181,26 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-CLOSE-MONTH-TEST-TS",
+      "file": "app/tests/close-month.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "monthBounds",
+        "defaultPeriod"
+      ],
+      "cases": [
+        "ends a month on its real last day, leap years included",
+        "refuses text that is not a month",
+        "opens on the first open month after the current one",
+        "skips a month that is already closed",
+        "falls back to the only open month, then to the first row, then to null"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPLIANCE-TAX-SCREENS-TEST-TSX",
       "file": "app/tests/compliance-tax-screens.test.tsx",
       "kind": "UNIT_OR_API",
@@ -5288,11 +5357,12 @@
         "shows an approval_required refusal in the server's own words",
         "disables Post above the reported ceiling, with the ceiling in its reason",
         "records a payment with an idempotency key, defaulting to the balance",
+        "drops the cached aging report once an action succeeds",
         "sets min/max on the date input, refuses before and after with a message, allows both ends",
         "paidOnProblem (screen) agrees with the contract checkBillPaidOn",
         "on every boundary"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -5873,6 +5943,32 @@
       "touches": [],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CLOSE-THE-MONTH-TEST-TSX",
+      "file": "app/tests/component/close-the-month.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CloseTheMonth"
+      ],
+      "cases": [
+        "asks each endpoint about the chosen month and shows only what came back",
+        "names the oldest overdue bucket with the label the aging panel uses",
+        "says nothing is overdue in words when every overdue bucket is empty",
+        "does not print zero for a VAT net the server could not compute",
+        "names the endpoint the unposted step wants rather than showing a number",
+        "flags an open queue and a clear one in words, not by colour alone",
+        "closes the selected month with one tap, then reloads the periods",
+        "offers no close on a month that is already closed",
+        "offers no close to a role without accounting authority"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "manager"
       ]
     },
     {
@@ -8184,14 +8280,23 @@
         "shows the server figures, not a client re-sum",
         "never renders any of the fabricated balances, net income or dividends",
         "offers no dividends column and no growth figure",
-        "states why no retained-earnings balance is shown",
+        "states that dividends are not recorded, and no longer claims the other two are missing",
+        "shows the retained-earnings balance and the closes that produced it",
+        "says the chart has no such account rather than showing a zero balance",
+        "sends only the year the server offered — never a figure",
+        "invalidates the cached financial reports once the close succeeds",
+        "offers no close to a role without ledger authority",
+        "refuses honestly, rather than pretending, on a build with no ledger API",
         "labels the cumulative figure as undated rather than as a fiscal year",
         "renders an empty state, not a zero-filled history, when the ledger has no postings",
         "keeps the honest aggregate gap on a build with no API"
       ],
-      "caseCount": 8,
+      "caseCount": 14,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "accountant",
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ROUTELOADER-TEST-TSX",
@@ -11757,6 +11862,36 @@
       "touchesRoles": [
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-LEDGER-BALANCE-TEST-TS",
+      "file": "app/tests/ledger-balance.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the transcribed balance rule",
+        "parsing an amount as typed",
+        "the running total under the form",
+        "the account code the form accepts is the code the contract accepts",
+        "ledgerFailureMessage"
+      ],
+      "cases": [
+        "agrees with the contract on ${testCase.name}",
+        "reads a blank side as zero and accepts the format it displays back",
+        "refuses anything that is not an amount, rather than reading it as zero",
+        "ignores a blank row, so an empty third line does not unbalance two that agree",
+        "names the imbalance, and the malformed amount, rather than enabling the post",
+        "names a line that carries an amount but no account, which the submission would drop",
+        "refuses an account code the chart could not hold, in the contract\\'s own words",
+        "refuses a single line, which is what the server would say too",
+        "agrees on ${JSON.stringify(code)}",
+        "carries the contract\\'s own wording, so the two refusals read alike",
+        "translates the two sentences it owns",
+        "leaves the server\\'s own wording alone, and falls back when there is none"
+      ],
+      "caseCount": 12,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-LOGIN-DEMO-PASSWORD-TEST-TSX",
@@ -16081,7 +16216,8 @@
         "a counter payment is an account payment",
         "POST /accounting/payments · the Register Payment wizard",
         "POST /accounting/payments/:id/cancel",
-        "GET /accounting/payments · the generic read-only collection"
+        "GET /accounting/payments · the generic read-only collection",
+        "the generic reversal route meets the payment and partner machinery"
       ],
       "cases": [
         "cash is immediate: paid, Dr the cash journal’s account, and matched against the invoice with one number",
@@ -16098,9 +16234,11 @@
         "reopens an invoice the counter finished: part by the wizard, the rest at the counter, the wizard part cancelled",
         "refuses to cancel a counter payment: it is corrected on its document",
         "lists and reads payments with an id and a version, and takes no generic write",
-        "serves nothing of another organization"
+        "serves nothing of another organization",
+        "refuses to reverse a payment entry that cancelling has already mirrored",
+        "carries the counterparty onto the mirror, header and lines alike"
       ],
-      "caseCount": 15,
+      "caseCount": 17,
       "touches": [
         {
           "method": "POST",
@@ -16156,6 +16294,11 @@
           "method": "DELETE",
           "path": "/accounting/payments/${found[0]!._id}",
           "norm": "accounting/payments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${presented.moveId}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
         }
       ],
       "touchesRoles": [
@@ -16783,6 +16926,80 @@
         "superadmin",
         "manager",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AGING-TEST-TS",
+      "file": "server/tests/aging.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the aging report, receivable side",
+        "the aging report, payable side",
+        "the partner ledger",
+        "who may read the two reports"
+      ],
+      "cases": [
+        "buckets every open invoice exactly where the contract rule puts it",
+        "places each boundary invoice in its own bucket, one day either side",
+        "ages the balance, not the total, and leaves draft and paid invoices out",
+        "keeps a walk-in its own partner row and adds the partners up to the total",
+        "puts the worst-aged partner first",
+        "matches the payables summary to the halala, because both read one CASE",
+        "walks the running balance from the opening balance to the closing one",
+        "reads oldest first, and keeps that order stable between reads",
+        "carries earlier movement as the opening balance rather than starting at zero",
+        "reads the residual from the matching engine, not from the amounts",
+        "refuses a partner from nowhere, and an account that carries no partner position",
+        "refuses a from later than its to",
+        "refuses a from, to or asOf that is not a real calendar day",
+        "includes lines that carry the legacy supplier id rather than the partner id",
+        "refuses a Billing role both, and lets an Auditor read them",
+        "refuses a side it does not have"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/reports/aging",
+          "norm": "accounting/reports/aging"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payables/summary",
+          "norm": "accounting/payables/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bills[0]}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/partner-ledger",
+          "norm": "accounting/reports/partner-ledger"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "frontdesk",
+        "manager"
       ]
     },
     {
@@ -18585,6 +18802,97 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
+      "file": "server/tests/bank-reconciliation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /bank-statements/import",
+        "POST /bank-statements/sync",
+        "GET /bank-statements/match-queue",
+        "POST /bank-statements/:id/match",
+        "bank_statements_one_book_side_check (drizzle/0159)",
+        "the import, after the review round",
+        "what may be offered as a book side, after the review round",
+        "two accountants at the same moment"
+      ],
+      "cases": [
+        "refuses an unknown column by name, and names the accepted set",
+        "dry-runs on accounting:v alone, writing nothing, where the write needs accounting:c",
+        "writes every line of a good file, and takes the account once for the whole file",
+        "refuses a line it already holds, and a line the file repeats, writing nothing either way",
+        "refuses a bad row without writing the good ones, and refuses a header with no lines",
+        "refuses with 503 in both languages, because no bank feed is configured",
+        "needs accounting:c, like the import it stands in for",
+        "carries the ranking floor, the candidate ceiling and org-wide totals",
+        "offers a receipt to a credit line and never to a debit line",
+        "offers an inbound payment to a credit line and an outbound one to a debit line",
+        "offers a posted journal entry on its cash direction, and never a draft one",
+        "stops offering a book entry once a line holds it",
+        "records a payment and a posted entry, posts nothing, and replays as a no-op",
+        "refuses two book entries at once, a draft entry, and an entry another line holds",
+        "refuses a payment that moved no money, and a target no row holds",
+        "is the accountant’s write: the owner and the front desk cannot reconcile",
+        "refuses a row naming two book sides, whatever writes it",
+        "refuses a statement date that is not a real calendar day, by row",
+        "does not read a delimiter in a reference as the end of a field",
+        "refuses a payment whose money is still on an outstanding account, and never offers it",
+        "offers a cleared payment once, not also as its own posting",
+        "bounds the candidate ceiling on eligible rows, not on historical ones",
+        "lets exactly one of two concurrent matches of the same payment through",
+        "has the database behind the lock, by index name"
+      ],
+      "caseCount": 24,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/bank-statements/import",
+          "norm": "bank-statements/import"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/bank-statements/match-queue",
+          "norm": "bank-statements/match-queue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/bank-statements/sync",
+          "norm": "bank-statements/sync"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/bank-statements/:id/match",
+          "norm": "bank-statements/*/match"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/partners/:id",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/payments/:id/cancel",
+          "norm": "accounting/payments/*/cancel"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "frontdesk",
+        "test"
       ]
     },
     {
@@ -29115,6 +29423,98 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-LEDGER-TEST-TS",
+      "file": "server/tests/ledger.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "posting a manual journal entry",
+        "reversing an entry",
+        "the fiscal period lock"
+      ],
+      "cases": [
+        "posts on creation, reads its lines back, and moves both balances on their natural side",
+        "serves the lines again, by code as well as by id",
+        "refuses an unbalanced entry, a single line, a two-sided line and an unknown account — and writes nothing",
+        "is accounting:c — a technician cannot post one",
+        "posts the mirror of every line and returns both balances to where they were",
+        "reverses an entry once, and refuses to reverse a reversal",
+        "needs a reason, and is accounting:a — an accountant has it, a technician does not",
+        "lists months with no stored row as open",
+        "locks a month, then refuses every posting dated into it — a manual entry and an invoice alike",
+        "refuses a second lock, reopens only with a reason, and lets the month be posted into again",
+        "refuses a period that is not a month, and is accounting:a"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries/${created.body._id}/lines",
+          "norm": "accounting/journal-entries/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${created.body._id}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/periods",
+          "norm": "accounting/periods"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2019-07/lock",
+          "norm": "accounting/periods/2019-07/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice.body._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2019-09/lock",
+          "norm": "accounting/periods/2019-09/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2019-09/unlock",
+          "norm": "accounting/periods/2019-09/unlock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2019-13/lock",
+          "norm": "accounting/periods/2019-13/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/not-a-month/lock",
+          "norm": "accounting/periods/not-a-month/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2020-01/lock",
+          "norm": "accounting/periods/2020-01/lock"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "technician",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
       "file": "server/tests/lifecycle-transitions.test.ts",
       "kind": "UNIT_OR_API",
@@ -30730,7 +31130,7 @@
       ],
       "cases": [
         "reports no years at all when the ledger has no postings",
-        "says retained earnings, dividends and period closes are not tracked",
+        "says what is tracked and what still is not",
         "computes revenue less expense for the year an entry is dated in",
         "nets a contra posting off rather than counting it as income",
         "ignores a draft entry, so a draft-only year is not reported",
@@ -42008,6 +42408,107 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS",
+      "file": "server/tests/year-end-close.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "closing a calendar fiscal year",
+        "closing an April-start fiscal year (D-001)",
+        "a closed year stops moving"
+      ],
+      "cases": [
+        "posts a year of trading, which the reports show as trading",
+        "refuses the close while any month of the year is still open, naming them",
+        "takes ledger authority: a manager holding neither accounting:a nor :c is refused",
+        "posts the close into the locked year, dated its last day, and carries the net to 3100",
+        "refuses a second close of the same year, and the posting rolls back with it",
+        "refuses to reverse the close through the generic reversal route",
+        "keeps reporting the year it closed — net income by year, the P&L and BI alike",
+        "serves the register, the retained-earnings balance and what is closable next",
+        "refuses a year with no trading in it rather than posting an empty close",
+        "runs 1 April to 31 March, needs both calendar years locked, and closes on 31 March",
+        "refuses a year whose months are already inside a closed year",
+        "refuses to reopen a month inside it, and the month stays locked",
+        "refuses an ordinary posting dated inside it, naming the year rather than the month",
+        "reopens and posts into a month outside every closed year",
+        "posts the close as the organization, with no branch on the entry or its lines",
+        "reconciles the statement of account for a period that contains a close"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${month}/lock",
+          "norm": "accounting/periods/*/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/statements",
+          "norm": "accounting/reports/statements"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/year-end-close",
+          "norm": "accounting/year-end-close"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/year-end-closes",
+          "norm": "accounting/year-end-closes"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${entryId}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/net-income-by-year",
+          "norm": "accounting/reports/net-income-by-year"
+        },
+        {
+          "method": "GET",
+          "path": "/bi/reports/profit",
+          "norm": "bi/reports/profit"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/finance.fiscalYearStartMonth",
+          "norm": "org-decisions/finance.fiscalYearStartMonth"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2027-06/unlock",
+          "norm": "accounting/periods/2027-06/unlock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2026-06/unlock",
+          "norm": "accounting/periods/2026-06/unlock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/2026-06/lock",
+          "norm": "accounting/periods/2026-06/lock"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/account-activity",
+          "norm": "accounting/reports/account-activity"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-ZATCA-CHAIN-MIGRATION-TEST-TS",

@@ -19,7 +19,7 @@
  *  rewrite of the other. */
 import { z } from 'zod'
 import { AP_AGING_BUCKETS } from './supplierBill'
-import { isoDate, ulid } from '../primitives'
+import { calendarDay, isoDate, ulid } from '../primitives'
 
 /** Which side of the ledger an aging report covers: money owed *to* the
  *  workshop (customer invoices) or *by* it (supplier bills). */
@@ -30,24 +30,6 @@ export type AgingSide = z.infer<typeof agingSide>
  *  of it, so a change there reaches this report and its screens. */
 export const agingBucket = z.enum(AP_AGING_BUCKETS)
 export type AgingBucket = z.infer<typeof agingBucket>
-
-/** A `YYYY-MM-DD` that is also a day that exists.
- *
- *  `isoDate` checks the shape and nothing else, so `2026-02-30` passes it,
- *  reaches the report as a `::date` cast and comes back as a driver error —
- *  an HTTP 500 where the caller should have had a 400 naming the field. The
- *  two routes that already guard against it do so with a local `realDate`
- *  helper (`routes/payables.ts`, `routes/daily-close.ts`) and
- *  `finance-reports.ts` does it in `parseRange`; a query parsed by this
- *  entity gets it from the entity instead, so no route has to remember.
- *
- *  Round-tripping through UTC is what catches it: `Date.parse` rolls 30
- *  February forward to 2 March, so a value that comes back different was
- *  never a real day. Read as UTC midnight so no zone can shift the answer. */
-const calendarDay = isoDate.refine((value) => {
-  const parsed = Date.parse(`${value}T00:00:00Z`)
-  return !Number.isNaN(parsed) && new Date(parsed).toISOString().slice(0, 10) === value
-}, 'expected a real calendar day')
 
 export const agingQuery = z.object({
   side: agingSide,

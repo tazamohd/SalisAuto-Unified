@@ -3453,7 +3453,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Another receipt": "إيصال آخر",
   "Choose a receipt": "اختر إيصالًا",
   "Match the selected line": "مطابقة البند المحدد",
-  "Matching records that this line is that receipt. It posts nothing to the ledger: the receipt already recorded the cash when it was taken.": "المطابقة تسجّل أن هذا البند هو ذلك الإيصال، ولا تُرحّل شيئًا إلى الدفتر: فقد سجّل الإيصال النقد عند استلامه.",
   "No match": "بدون مطابقة",
   "Pick a line to match it": "اختر بندًا لمطابقته",
   "Same amount": "المبلغ نفسه",

@@ -8,7 +8,7 @@
 
 # ACCOUNTING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-14 · 5 tables
 
 ### ACCOUNTING
 
@@ -65,6 +65,8 @@ erDiagram
     varchar direction
     boolean matched
     varchar matched_receipt_id FK
+    varchar matched_account_payment_id FK
+    varchar matched_journal_entry_id FK
     timestamptz matched_at
   }
   saved_reports {
@@ -74,6 +76,7 @@ erDiagram
     varchar owner_name
     jsonb definition
   }
+  journal_entries |o--o{ bank_statements : "matched_journal_entry_id"
 ```
 
 

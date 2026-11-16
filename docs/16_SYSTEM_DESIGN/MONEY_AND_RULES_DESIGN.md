@@ -8,11 +8,11 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Sources as of:** 2026-11-14
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 81 tables carry money; 145 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 82 tables carry money; 149 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 
@@ -40,6 +40,13 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-APPROVALS-checkQcIndependence | A technician cannot pass QC on a repair they performed. | GUARD | approvals | `approvals.ts` |
 | BR-APPROVALS-checkSelfApproval | The approver must not be the submitter — the first and most-broken SOD pair, and the one that lets a single person move money on their own say-so. | GUARD | approvals | `approvals.ts` |
 | BR-APPROVALS-SOD_PAIRS | The declared conflicting-duty pairs, exposed so a screen can explain one. | CONSTANT | approvals | `approvals.ts` |
+| BR-BANK-RECONCILIATION-BANK_MATCH_AMOUNT_TOLERANCE_HALALAS | How far an amount may be out and still count as near: SAR 1.00. A bank fee deducted from a transfer, or a rounding a counterparty applied, lands inside this; a different payment does not. | CONSTANT | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-BANK-RECONCILIATION-BANK_MATCH_DATE_WINDOW_DAYS | How far a date may be out and still score at all. A card settlement batch or a weekend transfer lands inside a week; beyond that the agreement is coincidence. | CONSTANT | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-BANK-RECONCILIATION-BANK_MATCH_MIN_SCORE | Below this the candidate is not shown. An exact amount alone clears it (60); a near amount needs the date or the reference to agree as well. A candidate that only happens to be from the same week is noise. | CONSTANT | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-BANK-RECONCILIATION-BANK_MATCH_REASONS | Why a candidate scored what it did. One per signal that contributed, in weight order, so a screen prints them as given. | CONSTANT | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-BANK-RECONCILIATION-bankDayGap | Whole days between two `YYYY-MM-DD` dates, or null when either is not one. Read as UTC midnights, so no daylight-saving shift anywhere can make a same-day match read as one day apart — the same reasoning as `apAgingBucket`'s `daysBetween` in `rules/payables.ts`. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-BANK-RECONCILIATION-normaliseBankReference | A reference as it compares: upper case, letters and digits only. Banks write the same reference as `TRF-2026/0041`, `TRF 2026 0041` and `trf20260041` on three different statements of the same account. Comparing the raw strings would read those as three different references, which is how a correct match gets scored as a coincidence. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-BANK-RECONCILIATION-scoreBankMatch | Ranks one candidate against one statement line. Deterministic and total: every input produces a score, including inputs that agree on nothing (score 0, `suggestable` false). An unparseable date scores no date points rather than throwing — the date came out of a database column, and a report that refused to rank would be less useful than one that ranked on the amount alone and said so by omitting the reason. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
 | BR-COMMISSIONS-commissionAmountHalalas | The commission a rule earns on a base amount. Non-negative; a percentage of zero is zero, and a fixed rule returns its fixed amount whatever the base. | HELPER | commissions | `commissions.ts` |
 | BR-COMMISSIONS-commissionBaseHalalas | The value a rule's `base` reads from the invoice context. `total` is net of discount and excludes VAT, so a commission never pays on collected tax. | HELPER | commissions | `commissions.ts` |
 | BR-COMMISSIONS-commissionReversalHalalas | The amount to reverse from one accrued commission line when a credit note credits `reversedBaseHalalas` of the line's own base. Proportional, half-up, and never larger than the original accrual, so rounding cannot invent pay. `invoiceFullyCredited` exists for the one case a proportion cannot express. A fixed-amount rule pays its amount whatever the base, so an accrual can sit on a base of zero — a labour-based fixed rule on a parts-only invoice. Its credited base is then zero too, which is indistinguishable from "nothing was credited" from the ratio alone, and the employee kept commission on a cancelled invoice. The caller knows which it is, so it says. | HELPER | commissions | `commissions.ts` |
@@ -185,4 +192,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-44 of 104 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+45 of 105 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.

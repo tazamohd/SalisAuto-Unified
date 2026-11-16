@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-14
 
-PostgreSQL, accessed through Drizzle ORM. 282 tables, 5173 columns, 157 migrations.
+PostgreSQL, accessed through Drizzle ORM. 284 tables, 5214 columns, 161 migrations.
 
 ## Migrations
 
@@ -173,24 +173,28 @@ PostgreSQL, accessed through Drizzle ORM. 282 tables, 5173 columns, 157 migratio
 | `server/drizzle/0154_odoo_external_ids.sql` | — |
 | `server/drizzle/0155_parts_network_lines.sql` | — |
 | `server/drizzle/0156_parts_catalog.sql` | — |
+| `server/drizzle/0157_fiscal_periods.sql` | — |
+| `server/drizzle/0158_year_end_close.sql` | — |
+| `server/drizzle/0159_bank_statement_match_targets.sql` | — |
+| `server/drizzle/0160_bank_match_one_use.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 307 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 307 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 309 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 309 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 307 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 309 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 262 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 81 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 264 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 82 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **405 of 844** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 439 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **410 of 851** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 441 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -362,6 +366,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `account_journals` | `account_journals_org_id_key` | yes | orgId, id |
 | `account_journals` | `account_journals_org_type_branch_idx` | no | orgId, type, branchId |
 | `company_accounting_settings` | `company_accounting_settings_org_idx` | yes | orgId |
+| `fiscal_periods` | `fiscal_periods_org_period_idx` | yes | orgId, period |
+| `fiscal_periods` | `fiscal_periods_status_idx` | no | orgId, status, period |
 | `journal_entries` | `journal_entries_org_partner_idx` | no | orgId, partnerId |
 | `journal_entries` | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_entries_org_journal_date_idx` | no | orgId, journalId, entryDate |
@@ -382,12 +388,17 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `partners` | `partners_org_ref_idx` | yes | orgId, ref |
 | `partners` | `partners_org_kind_idx` | no | orgId, kind |
 | `partners` | `partners_org_vat_idx` | no | orgId, vatNumber |
+| `year_end_closes` | `year_end_closes_org_year_idx` | yes | orgId, fiscalYear |
+| `year_end_closes` | `year_end_closes_org_idx` | no | orgId, fiscalYear |
+| `year_end_closes` | `year_end_closes_entry_idx` | no | orgId, journalEntryId |
 | `budgets` | `budgets_org_code_idx` | yes | orgId, code |
 | `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
 | `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |
 | `sales_targets` | `sales_targets_org_period_idx` | yes | orgId, periodStart, periodEnd |
 | `expenses` | `expenses_org_code_idx` | yes | orgId, code |
 | `bank_statements` | `bank_statements_org_idx` | no | orgId, matched |
+| `bank_statements` | `bank_statements_account_payment_idx` | no | orgId, matchedAccountPaymentId |
+| `bank_statements` | `bank_statements_journal_entry_idx` | no | orgId, matchedJournalEntryId |
 | `saved_reports` | `saved_reports_org_idx` | no | orgId, createdBy |
 | `insurance_policies` | `insurance_policies_org_number_idx` | yes | orgId, policyNumber |
 | `insurance_policies` | `insurance_policies_org_idx` | no | orgId, branchId, status |

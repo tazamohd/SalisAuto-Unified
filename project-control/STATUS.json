@@ -1,28 +1,28 @@
 {
   "generatedAt": "2026-11-16",
   "totals": {
-    "capabilities": 470,
-    "product": 411,
+    "capabilities": 471,
+    "product": 412,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 470,
+    "rendered": 471,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 346,
-    "e2eCovered": 470,
-    "contentAsserted": 467,
+    "dataBacked": 347,
+    "e2eCovered": 471,
+    "contentAsserted": 468,
     "renderedWithoutAssertion": 3,
-    "hasLoadingState": 346,
-    "hasErrorState": 350,
-    "hasEmptyState": 353,
+    "hasLoadingState": 347,
+    "hasErrorState": 351,
+    "hasEmptyState": 354,
     "hasSuccessState": 91,
-    "axeSwept": 470,
+    "axeSwept": 471,
     "successStateOwed": 0,
-    "tabletVerified": 470,
-    "arabicVerified": 470,
+    "tabletVerified": 471,
+    "arabicVerified": 471,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -43,7 +43,7 @@
       "DISCOVERED": 0,
       "IMPLEMENTED": 69,
       "DATA_BACKED": 38,
-      "TESTED": 38,
+      "TESTED": 39,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 266,
       "BLOCKED": 31,
@@ -72,12 +72,12 @@
       "dataBacked": 3
     },
     "app": {
-      "total": 344,
-      "rendered": 344,
+      "total": 345,
+      "rendered": 345,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 344,
-      "dataBacked": 317
+      "e2e": 345,
+      "dataBacked": 318
     },
     "call-center": {
       "total": 2,
@@ -146,12 +146,12 @@
       "dataBacked": 3
     },
     "admin": {
-      "total": 26,
-      "rendered": 26,
+      "total": 27,
+      "rendered": 27,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 26,
-      "dataBacked": 22
+      "e2e": 27,
+      "dataBacked": 23
     },
     "ai": {
       "total": 11,
@@ -315,6 +315,14 @@
       "e2e": 13,
       "dataBacked": 13
     },
+    "accounting": {
+      "total": 39,
+      "rendered": 39,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 39,
+      "dataBacked": 38
+    },
     "jobcards": {
       "total": 32,
       "rendered": 32,
@@ -338,14 +346,6 @@
       "mobileOwed": 0,
       "e2e": 5,
       "dataBacked": 5
-    },
-    "accounting": {
-      "total": 38,
-      "rendered": 38,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 38,
-      "dataBacked": 37
     },
     "execreports": {
       "total": 11,

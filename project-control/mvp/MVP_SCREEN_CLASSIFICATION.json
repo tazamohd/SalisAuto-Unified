@@ -11,10 +11,10 @@
     }
   },
   "totals": {
-    "screens": 470,
-    "endpoints": 1518,
+    "screens": 471,
+    "endpoints": 1531,
     "byDeliveryClass": {
-      "DONE": 370,
+      "DONE": 371,
       "NEEDS OWNERSHIP FIX": 38,
       "MVP GAP": 3,
       "POST-MVP": 28,
@@ -22,7 +22,7 @@
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 301,
+      "MVP": 302,
       "FULL": 141,
       "REFERENCE": 28
     },
@@ -33,7 +33,7 @@
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
       "CAP-INVENTORY": 13,
-      "CAP-ACCOUNTING": 42,
+      "CAP-ACCOUNTING": 43,
       "CAP-REPORTING": 18,
       "CAP-CRM": 31,
       "CAP-CUSTOMERAPP": 11,
@@ -48,7 +48,7 @@
     },
     "bySurface": {
       "auth": 30,
-      "app": 344,
+      "app": 345,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -60,13 +60,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 470,
-      "attributed": 470,
+      "total": 471,
+      "attributed": 471,
       "ok": true
     },
     "endpoints": {
-      "total": 1518,
-      "attributed": 1518,
+      "total": 1531,
+      "attributed": 1531,
       "ok": true
     },
     "surfaces": [
@@ -354,6 +354,22 @@
       "domain": "parts",
       "accountAbilityOwner": "10",
       "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Close-The-Month",
+      "capability": "CAP-ACCOUNTING",
+      "surface": "app",
+      "module": "accounting",
+      "route": "/close-the-month",
+      "domain": "admin",
+      "accountAbilityOwner": "—",
+      "repoStatus": "TESTED",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
@@ -4311,7 +4327,7 @@
       "route": "/report-export",
       "domain": "workshop",
       "accountAbilityOwner": "08",
-      "repoStatus": "TESTED",
+      "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "FULL",

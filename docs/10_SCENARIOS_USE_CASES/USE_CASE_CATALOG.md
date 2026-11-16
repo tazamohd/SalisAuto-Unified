@@ -11,24 +11,29 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-14
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-361 behavioural use cases.
+368 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-POST-ACCOUNTING-EXPENSES-ID-APPROVE | POST /accounting/expenses/:id/approve | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/expenses.ts` |
 | UC-POST-ACCOUNTING-EXPENSES-ID-PAY | POST /accounting/expenses/:id/pay | accountant, test | accounting:e | — | — | — | — | `server/src/routes/expenses.ts` |
+| UC-POST-ACCOUNTING-JOURNAL-ENTRIES | POST /accounting/journal-entries | accountant, test | accounting:c | — | — | — | yes | `server/src/routes/ledger.ts` |
+| UC-POST-ACCOUNTING-JOURNAL-ENTRIES-ID-REVERSE | POST /accounting/journal-entries/:id/reverse | owner, accountant, test | accounting:a | — | — | — | yes | `server/src/routes/ledger.ts` |
 | UC-POST-ACCOUNTING-PAYMENTS | POST /accounting/payments | accountant, test | accounting:c | — | yes | — | yes | `server/src/routes/accounting-payments.ts` |
 | UC-POST-ACCOUNTING-PAYMENTS-ID-CANCEL | POST /accounting/payments/:id/cancel | accountant, test | accounting:e | — | yes | — | — | `server/src/routes/accounting-payments.ts` |
+| UC-POST-ACCOUNTING-PERIODS-PERIOD-LOCK | POST /accounting/periods/:period/lock | owner, accountant, test | accounting:a | — | — | — | yes | `server/src/routes/ledger.ts` |
+| UC-POST-ACCOUNTING-PERIODS-PERIOD-UNLOCK | POST /accounting/periods/:period/unlock | owner, accountant, test | accounting:a | — | — | — | yes | `server/src/routes/ledger.ts` |
 | UC-PATCH-ACCOUNTING-SETTINGS | PATCH /accounting/settings | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/accounting-settings.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS | POST /accounting/supplier-bills | accountant, test | accounting:c | — | yes | — | yes | `server/src/routes/payables.ts` |
 | UC-PATCH-ACCOUNTING-SUPPLIER-BILLS-ID | PATCH /accounting/supplier-bills/:id | accountant, test | accounting:e | — | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS | POST /accounting/supplier-bills/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | yes | yes | — | yes | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST | POST /accounting/supplier-bills/:id/post | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID | POST /accounting/supplier-bills/:id/void | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | yes | `server/src/routes/payables.ts` |
+| UC-POST-ACCOUNTING-YEAR-END-CLOSE | POST /accounting/year-end-close | owner, accountant, test | accounting:a | — | — | — | yes | `server/src/routes/year-end-close.ts` |
 | UC-PATCH-ADMIN-ACCESS-POLICY | PATCH /admin/access-policy | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/access-policy.ts` |
 | UC-DELETE-ADMIN-FEATURE-FLAGS-KEY | DELETE /admin/feature-flags/:key | owner, superadmin, test | admin:d | — | — | — | yes | `server/src/routes/feature-flags.ts` |
 | UC-POST-ADMIN-RBAC-MATRIX | POST /admin/rbac-matrix | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
@@ -92,6 +97,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-AUTH-VERIFY-OTP | POST /auth/verify-otp | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-BACKUP-DRILLS | POST /backup/drills | owner, superadmin, test | superadmin:c | — | — | — | yes | `server/src/routes/backup-drills.ts` |
 | UC-POST-BANK-STATEMENTS-ID-MATCH | POST /bank-statements/:id/match | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/bank.ts` |
+| UC-POST-BANK-STATEMENTS-IMPORT | POST /bank-statements/import | — | public / auth | — | — | — | yes | `server/src/routes/bank.ts` |
+| UC-POST-BANK-STATEMENTS-SYNC | POST /bank-statements/sync | accountant, test | accounting:c | — | — | — | — | `server/src/routes/bank.ts` |
 | UC-POST-BRANDED-DOCUMENTS | POST /branded-documents | — | (dynamic: MODULE_FOR_KIND[input.kind]):c | — | — | — | yes | `server/src/routes/branded-documents.ts` |
 | UC-POST-BRANDED-DOCUMENTS-ID-SEND | POST /branded-documents/:id/send | — | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | — | — | — | yes | `server/src/routes/branded-documents.ts` |
 | UC-POST-BRANDED-DOCUMENTS-PREVIEW | POST /branded-documents/preview | — | (dynamic: MODULE_FOR_KIND[input.kind]):v | — | — | — | yes | `server/src/routes/branded-documents.ts` |

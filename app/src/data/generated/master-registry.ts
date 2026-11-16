@@ -256,6 +256,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Close-The-Month",
+    "name": "Close-The-Month",
+    "title": "Close-The-Month",
+    "route": "/close-the-month",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "accounting",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "TESTED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-HealthCheckReport",
     "name": "HealthCheckReport",
     "title": "HealthCheckReport",

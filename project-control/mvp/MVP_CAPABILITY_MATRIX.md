@@ -6,13 +6,13 @@ Generated: 2026-11-16 from `project-control/MASTER_REGISTRY.json` (generator: `a
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 370 | 78.7% |
+| DONE | 371 | 78.8% |
 | NEEDS OWNERSHIP FIX | 38 | 8.1% |
 | MVP GAP | 3 | 0.6% |
 | EXTERNAL DEPENDENCY | 7 | 1.5% |
-| POST-MVP | 28 | 6.0% |
+| POST-MVP | 28 | 5.9% |
 | FUTURE | 24 | 5.1% |
-| **TOTAL** | **470** | 100% |
+| **TOTAL** | **471** | 100% |
 
 ## Scope classes
 
@@ -20,15 +20,15 @@ The three words the owner is asked to accept. `MVP` is a step of a frozen journe
 
 | Scope class | Screens | Share |
 |---|---:|---:|
-| MVP | 301 | 64.0% |
-| FULL | 141 | 30.0% |
-| REFERENCE | 28 | 6.0% |
+| MVP | 302 | 64.1% |
+| FULL | 141 | 29.9% |
+| REFERENCE | 28 | 5.9% |
 
 Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
-| PRODUCTION_READY | 265 | DONE |
+| PRODUCTION_READY | 266 | DONE |
 | TESTED | 39 | DONE |
 | DATA_BACKED | 38 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 69 | DONE (auth content) or MVP GAP |
@@ -43,7 +43,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 | Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |
 |---|---|---|---|---:|---:|---:|
-| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 41 | 41 | 231 |
+| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 42 | 42 | 244 |
 | CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 | CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 470 of 470 attributed. Endpoints: 1518 of 1518. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 471 of 471 attributed. Endpoints: 1531 of 1531. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|
