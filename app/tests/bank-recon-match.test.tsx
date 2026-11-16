@@ -17,7 +17,20 @@ const rows = vi.hoisted(() => ({
   receipts: [] as Record<string, unknown>[],
   bankStatements: [] as Record<string, unknown>[],
 }))
-const api = vi.hoisted(() => ({ match: vi.fn(async () => ({})) }))
+const api = vi.hoisted(() => ({
+  match: vi.fn(async () => ({})),
+  /** `GET /bank-statements/match-queue`. Empty by default, so the cases that
+   *  predate finance F2-10 exercise exactly what they did before: the
+   *  same-amount receipt options the browser derives. */
+  queue: vi.fn(async () => ({
+    minScore: 40,
+    suggestionLimit: 5,
+    totals: { openCount: 0, matchedCount: 0, openCreditHalalas: 0, openCredit: '0.00 SAR', openDebitHalalas: 0, openDebit: '0.00 SAR' },
+    linesWithSuggestions: 0,
+    truncated: false,
+    rows: [] as unknown[],
+  })),
+}))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -45,7 +58,7 @@ vi.mock('@/data/useCollection', async () => {
 
 vi.mock('@/screens/finance/api', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/screens/finance/api')>()
-  return { ...mod, matchStatementLine: api.match }
+  return { ...mod, matchStatementLine: api.match, bankMatchQueue: api.queue }
 })
 
 function line(over: Partial<Statement> = {}): Statement {
@@ -60,6 +73,9 @@ function line(over: Partial<Statement> = {}): Statement {
     direction: 'credit',
     matched: false,
     matchedReceiptId: null,
+    matchedAccountPaymentId: null,
+    matchedJournalEntryId: null,
+    matchKind: 'none',
     ...over,
   } as Statement
 }
@@ -98,6 +114,7 @@ describe('BankReconciliation — finance-flow desktop', () => {
   beforeEach(() => {
     flags.live = true
     api.match.mockClear()
+    api.queue.mockClear()
     setViewportWidth(1280)
     rows.receipts = [receipt()]
     rows.bankStatements = [
@@ -128,23 +145,102 @@ describe('BankReconciliation — finance-flow desktop', () => {
     expect(screen.getByText('Suggested')).toBeInTheDocument()
     expect(screen.getByText('Same amount')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^Reconcile$/ }))
-    await waitFor(() => expect(api.match).toHaveBeenCalledWith('L1', 'R1'))
+    await waitFor(() => expect(api.match).toHaveBeenCalledWith('L1', { kind: 'receipt', id: 'R1' }))
   })
 
-  it('sends no receipt when the reader chooses "no receipt"', async () => {
+  it('sends no book entry when the reader chooses "no receipt"', async () => {
     const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
     renderScreen(BankReconciliation, { role: 'accountant' })
     fireEvent.click(screen.getByRole('radio', { name: /No receipt/ }))
     fireEvent.click(screen.getByRole('button', { name: /^Reconcile$/ }))
-    await waitFor(() => expect(api.match).toHaveBeenCalledWith('L1', undefined))
+    await waitFor(() => expect(api.match).toHaveBeenCalledWith('L1', { kind: 'none' }))
   })
 
   it('shows a matched line as matched, with no reconcile action', async () => {
     const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
     renderScreen(BankReconciliation, { role: 'accountant' })
     fireEvent.click(screen.getByRole('button', { name: /Bank fee/ }))
-    expect(screen.getByText('Matched with no receipt')).toBeInTheDocument()
+    expect(screen.getByText('Matched with no book entry')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Reconcile$/ })).not.toBeInTheDocument()
+  })
+
+  it('offers the server\u2019s ranked candidates, with their reasons, and sends the right kind', async () => {
+    api.queue.mockResolvedValue({
+      minScore: 40,
+      suggestionLimit: 5,
+      totals: { openCount: 1, matchedCount: 1, openCreditHalalas: 984_000, openCredit: '9,840.00 SAR', openDebitHalalas: 0, openDebit: '0.00 SAR' },
+      linesWithSuggestions: 1,
+      truncated: false,
+      rows: [
+        {
+          _id: 'L1',
+          statementDate: '2026-11-02',
+          description: 'Incoming transfer',
+          reference: 'REF-1',
+          bankAccount: 'Main',
+          amountHalalas: 984_000,
+          amount: '9,840.00 SAR',
+          direction: 'credit',
+          suggestions: [
+            {
+              id: 'P7',
+              kind: 'account_payment',
+              code: null,
+              label: 'Fleet Co on account',
+              onDate: '2026-11-02',
+              amountHalalas: 984_000,
+              amount: '9,840.00 SAR',
+              reference: 'REF-1',
+              score: 100,
+              confidence: 'high',
+              reasons: ['amount_exact', 'same_day', 'reference_exact'],
+              amountDeltaHalalas: 0,
+              dayGap: 0,
+            },
+          ],
+        },
+      ],
+    } as never)
+
+    const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
+    renderScreen(BankReconciliation, { role: 'accountant' })
+
+    /* The server's wording, not a browser re-derivation: the kind, the
+     * confidence and each reason it gave. */
+    const ranked = await screen.findByRole('radio', { name: /Fleet Co on account/ })
+    expect(ranked).toBeChecked()
+    expect(screen.getByText('Strong match')).toBeInTheDocument()
+    expect(screen.getByText(/Same amount · Same day · Same reference/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Reconcile$/ }))
+    await waitFor(() => expect(api.match).toHaveBeenCalledWith('L1', { kind: 'account_payment', id: 'P7' }))
+  })
+
+  it('names what a matched line is matched to, by kind', async () => {
+    rows.bankStatements = [
+      line({ _id: 'L5', reference: 'REF-5', description: 'Supplier payment', direction: 'debit', matched: true, matchKind: 'journal_entry', matchedJournalEntryId: 'JE7' }),
+    ]
+    const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
+    renderScreen(BankReconciliation, { role: 'accountant' })
+    expect(screen.getByText('Matched to a journal entry')).toBeInTheDocument()
+  })
+
+  it('reveals the import panel from the header, and only on a live build', async () => {
+    const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
+    const view = renderScreen(BankReconciliation, { role: 'accountant' })
+    expect(screen.queryByText('Import a statement')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Import statement' }))
+    expect(screen.getByText('Import a statement')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'No bank feed is connected, so lines are not fetched automatically. Import the statement your bank exports instead.',
+      ),
+    ).toBeInTheDocument()
+
+    view.unmount()
+    flags.live = false
+    renderScreen(BankReconciliation, { role: 'accountant' })
+    expect(screen.getByRole('button', { name: 'Import statement' })).toBeDisabled()
   })
 
   it('keeps the workshop-flow phone composition below the breakpoint', async () => {

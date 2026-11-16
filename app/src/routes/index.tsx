@@ -1,24 +1,17 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import type { ComponentType } from 'react'
-import { SCREENS } from '@/data/generated/screens'
-import { SPEC_SCREENS } from '@/data/generated/spec-screens'
+import { useRouteTables } from './routeTables'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
-import {
-  composeScreens,
-  entryOf,
-  type DomainScreens,
-  type ScreenEntry,
-  type Shell,
-} from '@/screens/registry'
+import { composeScreens, type DomainScreens, type Shell } from '@/screens/registry'
 import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
-import { ControlRoomShell } from '@/screens/control-room/ControlRoomShell'
 import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
+import { lazyBarrel, lazyNamed } from './lazyScreens'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -35,44 +28,21 @@ import { FeatureScreenRoute } from './FeatureScreenRoute'
  *  barrel needs a line here to route; that coupling is the price of splitting a
  *  file whose imports are the whole product. */
 
-/** Wrap a named module export in `React.lazy`. Repeated calls with the same
- *  import specifier resolve to one chunk, so a module that exports several
- *  screens is split once, not per screen. */
-function lazyNamed(
-  load: () => Promise<Record<string, unknown>>,
-  name: string
-): ComponentType {
-  return lazy(async () => ({ default: (await load())[name] as ComponentType }))
-}
+/** The Control Room's chrome loads with the area, not with the entry chunk. */
+const ControlRoomShellChunk = lazy(() =>
+  import('@/screens/control-room/ControlRoomShell').then((m) => ({ default: m.ControlRoomShell }))
+)
+const ControlRoomShell: Shell = ({ children }) => (
+  <Suspense fallback={<RouteLoader />}>
+    <ControlRoomShellChunk>{children}</ControlRoomShellChunk>
+  </Suspense>
+)
 
 /** Lazy on purpose: `FeatureScreenRoute` already imports it dynamically, and a
  *  second static import here pinned it into the entry chunk and defeated that. */
 const PendingScreen = lazy(() =>
   import('@/screens/PendingScreen').then((m) => ({ default: m.PendingScreen }))
 )
-
-type BarrelModule = { SCREENS: DomainScreens }
-
-/** Turn a domain barrel into lazy entries: each named screen becomes a chunk
- *  that pulls the barrel on first render, and `meta` carries the sync chrome the
- *  router needs before the chunk lands (a portal/public shell, or `ungated`). */
-function lazyBarrel(
-  load: () => Promise<BarrelModule>,
-  names: readonly string[],
-  meta: Omit<ScreenEntry, 'component'> = {}
-): DomainScreens {
-  return Object.fromEntries(
-    names.map((name) => [
-      name,
-      {
-        ...meta,
-        component: lazy(async () => ({
-          default: entryOf((await load()).SCREENS[name]).component,
-        })),
-      },
-    ])
-  )
-}
 
 // Print views — lazy loaded, rendered without the app shell.
 const InvoicePrint = lazyNamed(
@@ -392,6 +362,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Liabilities-Management',
     'Equity-Management',
     'Retained-Earnings',
+    'Close-The-Month',
     'Cost-Centers',
     'Loss-Account',
     'Partners-Current-Account',
@@ -767,20 +738,28 @@ const PARTS_FLOW_ROUTES = [
 ] as const
 // ── end Workshop Flow · parts ──
 
-/** The one assistant surface, and the retired routes that redirect to it. */
-const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
 
 /** The technician's one job list, and the two retired lists that redirect to it. */
 const TECHNICIAN_JOBS_ROUTE = '/technician-portal-my-jobs'
 const RETIRED_TECHNICIAN_JOB_ROUTES = ['/technician-app-jobs', '/technician-mobile'] as const
 
+/** One boundary for the whole table: the route tables and each lazy screen
+ *  suspend here to the linear loading bar until their chunk lands. */
 export function AppRoutes() {
   return (
-    // One boundary for the whole table: a lazy screen suspends here to the
-    // linear loading bar, never to a heavier stand-in, until its chunk lands.
     <ErrorBoundary>
-    <Suspense fallback={<RouteLoader />}>
+      <Suspense fallback={<RouteLoader />}>
+        <AppRouteTable />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+
+function AppRouteTable() {
+  const { SCREENS, SPEC_SCREENS } = useRouteTables()
+  const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
+  return (
       <Routes>
         <Route path="/" element={<Navigate to="/public-portal/landing" replace />} />
 
@@ -993,7 +972,5 @@ export function AppRoutes() {
         ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>
-    </Suspense>
-    </ErrorBoundary>
   )
 }

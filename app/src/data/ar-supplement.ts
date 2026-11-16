@@ -4663,4 +4663,117 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "owed by the workshop": "مستحقة على الورشة",
   "settled": "مُسوّى",
   /* ── end F2-09 ── */
+  // ── Bank statement import and ranked reconciliation (finance F2-10) ─────────
+  // The import panel (`screens/finance/BankImportSection.tsx`), the ranked
+  // candidates on the match panel, and the kinds a match can name. «مطابقة»
+  // is the word the reconciliation screen already uses, kept for both.
+  "Import a statement": "استيراد كشف حساب",
+  "The CSV your bank exports, in these columns": "ملف CSV الذي يصدّره مصرفك، بهذه الأعمدة",
+  "No bank feed is connected, so lines are not fetched automatically. Import the statement your bank exports instead.":
+    "لا توجد تغذية مصرفية مرتبطة، لذلك لا تُجلب الحركات تلقائياً. استورد كشف الحساب الذي يصدّره مصرفك بدلاً من ذلك.",
+  "Bank account": "الحساب المصرفي",
+  "As it appears on the statement": "كما يظهر في كشف الحساب",
+  "Download the template": "تنزيل القالب",
+  "Choose a file": "اختر ملفاً",
+  "From the file": "من الملف",
+  "Or paste the rows here": "أو الصق الحركات هنا",
+  "Statement rows as CSV": "حركات كشف الحساب بصيغة CSV",
+  "Check the file": "تحقّق من الملف",
+  "Checking…": "جارٍ التحقق…",
+  "Importing a statement needs the accountant role.": "استيراد كشف الحساب يتطلب دور المحاسب.",
+  "Importing a statement needs the bank-statement service, which the fixtures do not carry.":
+    "استيراد كشف الحساب يتطلب خدمة كشوف الحساب المصرفية، وهي غير متوفرة في البيانات التجريبية.",
+  "Hide the import": "إخفاء الاستيراد",
+  "Could not read the file": "تعذّر قراءة الملف",
+  "Could not import the statement": "تعذّر استيراد كشف الحساب",
+  "The file was not accepted. Nothing was saved.": "لم يُقبل الملف. لم يُحفظ أي شيء.",
+  "Statement imported": "تم استيراد كشف الحساب",
+  "Statement imported.": "تم استيراد كشف الحساب.",
+  "The lines are on the bank side, ready to match.": "الحركات الآن في الجانب المصرفي، جاهزة للمطابقة.",
+  "The file is ready to import.": "الملف جاهز للاستيراد.",
+  "The file was refused. Nothing was imported.": "رُفض الملف. لم يُستورد أي شيء.",
+  "rows read": "حركة مقروءة",
+  "rows in order": "حركة سليمة",
+  "written": "حركة مكتوبة",
+  // The server's own row refusals, passed through `t()` by line number.
+  "this statement line is already imported": "هذه الحركة مستوردة مسبقاً",
+  "this statement line is already in the file": "هذه الحركة مكرّرة في الملف نفسه",
+  "name the bank account, either in this column or once for the whole file":
+    "حدّد الحساب المصرفي، إمّا في هذا العمود أو مرة واحدة للملف كله",
+  // The ranked candidates: the kinds, the confidence words, and the reasons the
+  // server gives for a score. Nothing here is recomputed in the browser.
+  "Book entry to match": "القيد الدفتري للمطابقة",
+  "Journal entry": "قيد يومية",
+  "Strong match": "تطابق قوي",
+  "Likely match": "تطابق مرجّح",
+  "Weak match": "تطابق ضعيف",
+  "Amount within one riyal": "المبلغ بفارق ريال واحد",
+  "Same day": "اليوم نفسه",
+  "Within three days": "خلال ثلاثة أيام",
+  "Within a week": "خلال أسبوع",
+  "Same reference": "المرجع نفسه",
+  "Reference overlaps": "المرجع متقارب",
+  "Candidates scoring below the floor are not offered at all.": "المرشحون الذين تقل درجتهم عن الحد الأدنى لا يُعرضون أصلاً.",
+  "Matched to receipt": "مطابق لسند القبض",
+  "Matched to a payment": "مطابق لدفعة",
+  "Matched to a journal entry": "مطابق لقيد يومية",
+  "Matched with no book entry": "مطابق دون قيد دفتري",
+  "The statement line is matched to a book entry.": "تمت مطابقة حركة كشف الحساب بقيد دفتري.",
+  "Matching records that this line is that book entry. It posts nothing to the ledger: the receipt, the payment or the journal entry already moved the cash when it happened.":
+    "المطابقة تسجّل أن هذه الحركة هي ذلك القيد الدفتري. وهي لا تُرحّل شيئاً إلى الأستاذ العام: فسند القبض أو الدفعة أو قيد اليومية قد حرّك النقدية وقت حدوثه.",
+
+  /* ── Close the month (finance F2-11) ── */
+  "Close the month": "إغلاق الشهر",
+  "No month to close yet": "لا يوجد شهر لإغلاقه بعد",
+  "A month appears here once the ledger has a period to close.":
+    "يظهر الشهر هنا بمجرد أن يكون للأستاذ العام فترة قابلة للإغلاق.",
+  "Month to close": "الشهر المراد إغلاقه",
+  "What is unposted": "ما لم يُرحّل",
+  "What is unreconciled": "ما لم تتم مطابقته",
+  "What is unpaid": "ما لم يُسدَّد",
+  "VAT due": "ضريبة القيمة المضافة المستحقة",
+  "Draft invoices, draft supplier bills and unapproved expenses dated in the month.":
+    "الفواتير المسودة وفواتير المورّدين المسودة والمصروفات غير المعتمدة المؤرخة داخل الشهر.",
+  "Every bank statement line still open, whatever its date — the queue takes no month filter.":
+    "كل حركة في كشف الحساب البنكي لا تزال مفتوحة، أياً كان تاريخها — فقائمة المطابقة لا تقبل تحديد شهر.",
+  "Open invoices and open supplier bills, aged as at the last day of the month.":
+    "الفواتير المفتوحة وفواتير المورّدين المفتوحة، مُعمَّرة حتى آخر يوم من الشهر.",
+  "Output VAT charged less input VAT on posted supplier bills, for the month.":
+    "ضريبة المخرجات المحتسبة مطروحاً منها ضريبة المدخلات على فواتير المورّدين المرحّلة، لهذا الشهر.",
+  "The server has no count of documents that are still drafts for one month, and adding up a page of invoices here would give a total for that page and not for the month. Check the invoice and bill lists for drafts until this is served:":
+    "لا يوفّر الخادم عدداً للمستندات التي لا تزال مسودات في شهر واحد، وجمع صفحة من الفواتير هنا يعطي إجمالي تلك الصفحة لا إجمالي الشهر. راجع قوائم الفواتير وفواتير المورّدين للبحث عن المسودات إلى أن يُخدَّم هذا:",
+  "draft invoices, bills and expenses dated in a period":
+    "الفواتير وفواتير المورّدين والمصروفات المسودة المؤرخة داخل فترة",
+  "Not served yet": "غير مُخدَّم بعد",
+  "Needs the live API": "يتطلب الواجهة الحيّة",
+  "Could not be read": "تعذّرت القراءة",
+  "Reading…": "جارٍ القراءة…",
+  "Reading this step…": "جارٍ قراءة هذه الخطوة…",
+  "This step reads the bank match queue, which needs the live API.":
+    "تقرأ هذه الخطوة قائمة المطابقة البنكية، وهي تتطلب الواجهة الحيّة.",
+  "The bank match queue could not be read.": "تعذّرت قراءة قائمة المطابقة البنكية.",
+  "The aging report could not be read.": "تعذّرت قراءة تقرير التعمير.",
+  "The VAT return could not be read.": "تعذّرت قراءة إقرار ضريبة القيمة المضافة.",
+  "Lines still open": "حركات لا تزال مفتوحة",
+  "Nothing left to match": "لا يتبقى شيء للمطابقة",
+  "Open lines": "الحركات المفتوحة",
+  "Money in, not yet matched": "مبالغ واردة لم تُطابَق بعد",
+  "Money out, not yet matched": "مبالغ صادرة لم تُطابَق بعد",
+  "Owed to the workshop": "مستحق للورشة",
+  "Owed by the workshop": "مستحق على الورشة",
+  "Open documents": "المستندات المفتوحة",
+  "Oldest overdue": "أقدم متأخر",
+  "Nothing overdue": "لا شيء متأخر",
+  "Overdue items": "بنود متأخرة",
+  "Input VAT not recorded": "ضريبة المدخلات غير مُسجَّلة",
+  "Computed by the server": "محتسبة من الخادم",
+  "This month is closed.": "هذا الشهر مُغلق.",
+  "To reopen it, use the periods list on the Accounting screen; a reopening needs a reason.":
+    "لإعادة فتحه، استخدم قائمة الفترات في شاشة المحاسبة؛ وإعادة الفتح تتطلب سبباً.",
+  "Nothing above stops you: an item in dispute is a reason to note, not to wait.":
+    "لا شيء مما سبق يمنعك: البند المتنازع عليه سبب لتدوين ملاحظة لا لانتظاره.",
+  "Closing a month needs accounting authority, which your role does not hold.":
+    "إغلاق الشهر يتطلب صلاحية محاسبية لا يملكها دورك.",
+  "Closing a month reads the ledger periods and the finance reports, which need the live API.":
+    "إغلاق الشهر يقرأ فترات الأستاذ العام والتقارير المالية، وهي تتطلب الواجهة الحيّة.",
 }

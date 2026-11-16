@@ -39,6 +39,7 @@ import { AssetsManagement } from '../accounting/AssetsManagement'
 import { LiabilitiesManagement } from '../accounting/LiabilitiesManagement'
 import { EquityManagement } from '../accounting/EquityManagement'
 import { RetainedEarnings } from '../accounting/RetainedEarnings'
+import { CloseTheMonth } from '../accounting/CloseTheMonth'
 import { CostCenters } from '../accounting/CostCenters'
 import { LossAccount } from '../accounting/LossAccount'
 import { PartnersCurrentAccount } from '../accounting/PartnersCurrentAccount'
@@ -92,6 +93,9 @@ export const SCREENS: DomainScreens = {
   'Liabilities-Management': LiabilitiesManagement,
   'Equity-Management': EquityManagement,
   'Retained-Earnings': RetainedEarnings,
+  /* Finance F2-11 — the month-end checklist over the period, aging, match-queue
+   * and tax-return endpoints the earlier finance slices shipped. */
+  'Close-The-Month': CloseTheMonth,
   'Cost-Centers': CostCenters,
   'Loss-Account': LossAccount,
   'Partners-Current-Account': PartnersCurrentAccount,

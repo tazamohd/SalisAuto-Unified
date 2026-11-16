@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-14
 
-Every column of every table, 5173 in total.
+Every column of every table, 5214 in total.
 
 ## `organizations`
 
@@ -2344,6 +2344,35 @@ The next number of a journal's entries in one year. Advanced only by `nextJourna
 | `next_number` | integer | NOT NULL | — | 1 | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 
+## `fiscal_periods`
+
+One accounting month, and whether the ledger may still move inside it (`drizzle/0157`). A row exists only once someone has acted on that month: there is no pre-seeded calendar, because a month nobody has closed is open, and storing twelve rows a year to say so would mean every organization carries a table of facts that are all the default. `GET /accounting/periods` therefore presents a month with no row as `open`, and `readPeriodStatus` in `accounting/periods.ts` is the one place that reads the absence that way. `postJournalEntry` refuses an entry dated into a locked period. That is one lock, not Odoo's two: a second "advisors may still post" date answers a question the permission matrix already answers, and two dates that disagree are a support call. Organization-owned, so `branch_id` is null — a period is closed for the books, and the books are not a branch's.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `period` | varchar(7) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+| `note` | text | nullable | — | — | — |
+| `locked_at` | timestamptz | nullable | — | — | — |
+| `locked_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `reopened_at` | timestamptz | nullable | — | — | — |
+| `reopened_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `reopen_reason` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fiscal_periods_org_period_idx` | yes | orgId, period |
+| `fiscal_periods_status_idx` | no | orgId, status, period |
+
 ## `journal_entries`
 
 The general-ledger entry header. A posted entry is append-only in the database (OC-01, `drizzle/0106`): triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on this table and on `journal_lines`. A correction is a new, reversing entry — which is already the only correction `accounting/credit-effects.ts` makes. A draft entry is ordinary editable data; `journal_lines_balanced` (`drizzle/0031`) is the rule that governs it.
@@ -2544,6 +2573,41 @@ Odoo's `res.partner`: the one counterparty table. Org-level (`partners_org_level
 | `partners_org_kind_idx` | no | orgId, kind |
 | `partners_org_vat_idx` | no | orgId, vatNumber |
 
+## `year_end_closes`
+
+One fiscal year an organization has closed, and the entry that closed it (`drizzle/0158`) — finance F2-08. The close entry debits each revenue account by its movement over the year, credits each expense account by its, and carries the net to `3100 Retained Earnings`, so the year's result leaves the P&L accounts and sits in equity. It is posted through `postJournalEntry` like everything else; `source = 'year_end_close'` and `source_id` = this row's id. Two of these columns are the reason the table exists rather than the close being re-derived from its entry: `basis`/`period_from`/`period_to` record the twelve months the close was computed over, which stop being derivable the moment `finance.fiscalYearStartMonth` (D-001) is changed, and `retained_earnings_after_halalas` records where retained earnings stood immediately after the close, which the next posting to `3100` moves. The migration header carries the full argument. One row per (org, fiscal_year), by unique index — that is the one-close- per-year rule, because a close's `source_id` is this row's id and two attempts would carry two different ids. Organization-owned, so `branch_id` is null: a year is closed for the books.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `fiscal_year` | integer | NOT NULL | — | — | — |
+| `basis` | varchar(16) | NOT NULL | — | — | — |
+| `period_from` | date | NOT NULL | — | — | — |
+| `period_to` | date | NOT NULL | — | — | — |
+| `revenue_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `expense_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `net_income_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `retained_earnings_code` | varchar(24) | NOT NULL | — | — | — |
+| `retained_earnings_after_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `journal_entry_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `closed_at` | timestamptz | NOT NULL | — | now() | — |
+| `closed_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `year_end_closes_org_year_idx` | yes | orgId, fiscalYear |
+| `year_end_closes_org_idx` | no | orgId, fiscalYear |
+| `year_end_closes_entry_idx` | no | orgId, journalEntryId |
+
 ## `budgets`
 
 A planned amount for one account over one period (BLK-013 wave 2, pack AA, `drizzle/0067_budgets.sql`). Only the plan is stored: the actual it is compared against is derived from posted `journal_lines` on the same account and period, every time it is read. `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted → approved → closed, with submitted → draft to return one), enforced by `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching `*By` columns are written by the transition, never accepted from a client. Organization-owned, so `branch_id` is null.
@@ -2652,11 +2716,15 @@ Bank statement lines (F-028). The *bank* side of a reconciliation — one row pe
 | `direction` | varchar(8) | NOT NULL | — | — | — |
 | `matched` | boolean | NOT NULL | — | false | — |
 | `matched_receipt_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `matched_account_payment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `matched_journal_entry_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `matched_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `bank_statements_org_idx` | no | orgId, matched |
+| `bank_statements_account_payment_idx` | no | orgId, matchedAccountPaymentId |
+| `bank_statements_journal_entry_idx` | no | orgId, matchedJournalEntryId |
 
 ## `saved_reports`
 

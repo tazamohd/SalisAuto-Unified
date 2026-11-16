@@ -37,6 +37,11 @@ export const AGGREGATE_GAP = {
    *  has no period closes, so no endpoint can return a retained-earnings
    *  balance and this one does not pretend to (F-160). */
   netIncome: 'GET /accounting/reports/net-income-by-year (revenue less expense per fiscal year, posted entries only)',
+  /** What is still a draft in one month — the first question "Close the month"
+   *  asks. No endpoint counts it: the invoice, bill and expense lists are
+   *  paginated reads, so a browser that counted the drafts on the page it holds
+   *  would be reporting a page and calling it the month. */
+  unposted: 'GET /accounting/unposted (draft invoices, bills and expenses dated in a period)',
 } as const
 
 /* --------------------------------------------------------------- date range */

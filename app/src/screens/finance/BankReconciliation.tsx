@@ -1,5 +1,6 @@
 // Design: project/finance-flow/BankRec.dc.html
 import { useMemo, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
@@ -33,6 +34,8 @@ import {
   type Statement,
 } from './bank-recon-parts'
 import { lineKey, MatchPanel, receiptHalalas, StatementLinesPanel } from './bank-recon-match'
+import { BankImportSection } from './BankImportSection'
+import { bankMatchQueue } from './api'
 import { fromHalalas } from './money'
 
 /** Bank reconciliation.
@@ -65,7 +68,17 @@ import { fromHalalas } from './money'
  *
  *  The board's three balances (statement ending, ledger, difference) are
  *  counts here — lines, matched, still to reconcile: the server returns no
- *  balance for a statement, and the browser does not add money up. */
+ *  balance for a statement, and the browser does not add money up.
+ *
+ *  Finance F2-10 made two of the board's stages real. **Import** is
+ *  `POST /bank-statements/import` behind the header's button
+ *  (`BankImportSection`), where it used to be a disabled control whose title
+ *  said the service was not built; there is still no live feed, and the panel
+ *  says so (register row G-21). **Match** now also carries the server's ranked
+ *  candidates from `GET /bank-statements/match-queue` — a receipt, an
+ *  `account_payments` payment or a posted journal entry, each with the score,
+ *  the confidence and the reasons the server gave it. The screen prints that
+ *  ranking and computes none of it. */
 
 /** The board's rail. "Post" needs no step of its own on this server: a match
  *  posts nothing, because the receipt already posted the cash when it was
@@ -105,6 +118,16 @@ export function BankReconciliation() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+
+  /* The server's ranking for the open lines. Its own query key, not a
+   * collection's: the queue is a computed read, and the two writes that change
+   * it (an import and a match) invalidate this key by name. */
+  const matchQueue = useQuery({
+    queryKey: ['bank-match-queue'],
+    queryFn: bankMatchQueue,
+    enabled: isLive,
+  })
 
   const rows = useMemo(
     () =>
@@ -144,6 +167,7 @@ export function BankReconciliation() {
   if (isMobile) {
     return (
       <MobileLayout statements={statementRows} actions={actions}>
+        {isLive ? <BankImportSection /> : null}
         {isLive ? (
           <UnmatchedPanel
             lines={statementRows}
@@ -204,20 +228,34 @@ export function BankReconciliation() {
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="md"
-            disabled
-            title={t('Importing a statement needs the bank-statement service, which is not built yet.')}
-          >
-            <Icon name="Upload" size={15} />
-            {t('Import statement')}
-          </Button>
+          {isLive ? (
+            <Button
+              variant="secondary"
+              size="md"
+              aria-expanded={importing}
+              onClick={() => setImporting((on) => !on)}
+            >
+              <Icon name="Upload" size={15} />
+              {importing ? t('Hide the import') : t('Import statement')}
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              size="md"
+              disabled
+              title={t('Importing a statement needs the bank-statement service, which the fixtures do not carry.')}
+            >
+              <Icon name="Upload" size={15} />
+              {t('Import statement')}
+            </Button>
+          )}
           {actions}
         </div>
       </header>
 
       <WorkflowStepper stages={REC_STAGES} current={recStage(isLive, statementRows)} />
+
+      {isLive && importing ? <BankImportSection /> : null}
 
       <div className="flex flex-wrap gap-3">
         <RecCount
@@ -241,7 +279,16 @@ export function BankReconciliation() {
             onRetry={() => void statements.refetch()}
           />
           {selectedLine ? (
-            <MatchPanel key={lineKey(selectedLine)} line={selectedLine} lines={statementRows} receipts={rows} />
+            <MatchPanel
+              key={lineKey(selectedLine)}
+              line={selectedLine}
+              lines={statementRows}
+              receipts={rows}
+              suggestions={
+                matchQueue.data?.rows.find((row) => row._id === String(selectedLine._id ?? ''))?.suggestions ?? []
+              }
+              minScore={matchQueue.data?.minScore}
+            />
           ) : null}
         </div>
       ) : (

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-14",
+  "generatedAt": "2026-11-16",
   "domains": [
     {
       "id": "workshop",
@@ -1056,6 +1056,15 @@
         {
           "name": "CannedJobs",
           "route": "/canned-jobs",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Close-The-Month",
+          "route": "/close-the-month",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -4309,8 +4318,8 @@
     }
   ],
   "totals": {
-    "total": 466,
-    "built": 466,
+    "total": 467,
+    "built": 467,
     "designedMobile": 114
   }
 }
