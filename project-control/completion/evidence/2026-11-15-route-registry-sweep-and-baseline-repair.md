@@ -325,6 +325,33 @@ handlers use, not a table-name prefix"* fails on **pristine `origin/main`** too
 it does not block the merge, but it is a real red test on `main` — and it is the
 kind of thing the four-week CI outage was hiding.
 
+### The job that stays red: the bundle budget, and it is red on `main` too
+
+`Typecheck, build and gates` fails at its last step, `npm run check-bundle`:
+the entry chunk is **346.6 kB raw / 95.3 kB gzip** against a 300 kB entry budget.
+**Pre-existing on `main`, and proven rather than assumed**: a clean worktree at
+`origin/main`, built with the same `SALIS_BUILD_KIND=test` the workflow sets,
+produces a **byte-identical bundle** (same chunk hashes, same 346.6 kB entry
+chunk) and fails the same check. The gate has not run since CI went down on
+2026-10-19, so the entry grew past the budget unnoticed.
+
+`app/scripts/check-bundle.mjs` states the remedy itself: the entry budget "may
+fall, never rise", and the answer for a chunk that legitimately needs more room
+is to **shard it, not widen the gate**. The entry was ~248 kB when that comment
+was written. **This branch does not attempt that fix** — splitting the entry
+chunk is its own task and its own review; it is recorded so the red job is not
+read as a regression from this work.
+
+### The CI state of PR #280 (2026-11-16, head `3d2512e26`)
+
+Green: Backup and restore drill · Contract: Typecheck and tests · **Documentation
+matches the implementation** · **Live E2E (browser + API + PostgreSQL)** · Lockfiles
+install · Secrets and dependencies · Security: Licence audit · Server: Typecheck ·
+legacy/salis-gms: Typecheck, test and build.
+Red: `Typecheck, build and gates` — the bundle budget above, pre-existing.
+Still running at the time of writing: `Server / Unit Tests` (the long one) and the
+`Collect & Post Results` aggregator.
+
 ## 11. Next eligible
 
 With SET-009's baseline work done and the route sweep closed, the next agent-executable
