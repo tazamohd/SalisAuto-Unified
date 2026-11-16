@@ -17,7 +17,7 @@
     "renderedWithoutAssertion": 3,
     "hasLoadingState": 337,
     "hasErrorState": 331,
-    "hasEmptyState": 338,
+    "hasEmptyState": 342,
     "hasSuccessState": 91,
     "axeSwept": 467,
     "successStateOwed": 0,
@@ -34,7 +34,7 @@
     "crudUpdate": 70,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 63,
+    "orphanScreenFiles": 62,
     "productionReady": 35
   },
   "statusLadder": {

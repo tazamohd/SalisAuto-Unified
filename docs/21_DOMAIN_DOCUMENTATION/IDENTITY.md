@@ -72,9 +72,9 @@ _No lifecycle in the contract belongs to this domain._
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
-| D-BiometricSetup | `/biometric-setup` | auth | **mock** | — | — | — | verified | yes |
+| D-BiometricSetup | `/biometric-setup` | auth | **mock** | — | — | yes | verified | yes |
 | D-CookiePolicy | `/cookie-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-CreatePIN | `/create-pin` | auth | **mock** | — | — | — | verified | yes |
+| D-CreatePIN | `/create-pin` | auth | **mock** | — | — | yes | verified | yes |
 | D-CustomerRegister | `/customer-register` | auth | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
 | D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
@@ -85,7 +85,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
 | D-Onboarding | `/onboarding` | auth | **mock** | — | — | — | verified | yes |
 | D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | verified | yes |
-| D-OTPVerification | `/otpverification` | auth | **mock** | — | — | — | verified | yes |
+| D-OTPVerification | `/otpverification` | auth | **mock** | — | — | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-ProfileCompletion | `/profile-completion` | auth | yes | yes | yes | yes | verified | yes |
 | D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | verified | yes |
@@ -97,7 +97,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
 | D-SSOLogin | `/ssologin` | auth | **mock** | — | — | — | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
-| D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | — | verified | yes |
+| D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | yes | verified | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
 | D-WorkspaceSelection | `/workspace-selection` | auth | yes | yes | yes | yes | verified | yes |

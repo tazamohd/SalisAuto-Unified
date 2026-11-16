@@ -6,6 +6,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import { BrandLogo } from '@/components/shell/BrandLogo'
+import { AuthProgress, FIRST_RUN_STEPS } from '@/components/shell/AuthLayout'
 
 /** City picker. The choice scopes which branch a customer signs up against —
  *  `POST /public/customers/register` carries it alongside `garageId`
@@ -31,6 +32,7 @@ export function RegionSelection() {
       </div>
 
       <div className={`relative z-[1] flex w-full animate-fade-up motion-reduce:animate-none flex-col ${isMobile ? 'max-w-full gap-4 p-3' : 'max-w-[420px] gap-5 p-4'}`}>
+        <AuthProgress step={FIRST_RUN_STEPS.region} />
         <div className="text-center">
           <BrandLogo
             className={`mx-auto h-auto ${isMobile ? 'w-[80px]' : 'w-[100px]'}`}

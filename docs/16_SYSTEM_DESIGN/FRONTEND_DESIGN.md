@@ -35,7 +35,7 @@ Four states a data-backed screen needs, and the counts that have them:
 | --- | --- | --- |
 | Loading | 337 of 467 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
 | Error | 331 of 467 | A failed fetch with no error state is a blank screen the user cannot act on |
-| Empty | 338 of 467 | Zero rows is a normal state and needs its own design, not a table with no rows |
+| Empty | 342 of 467 | Zero rows is a normal state and needs its own design, not a table with no rows |
 | Permission | enforced by `RequireAccess` | A screen a role may not see must not render and then fail; it must not be reachable |
 
 The gap is real: a fixture-backed screen has no fetch to fail, so it needs no loading or error state — which is exactly why those counts will have to rise as the remaining screens are connected.

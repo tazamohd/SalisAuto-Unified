@@ -530,7 +530,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 16260,
+      "bytes": 16221,
       "lines": 130,
       "type": "GENERATED",
       "archived": false,
@@ -1806,7 +1806,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/IDENTITY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6412,
+      "bytes": 6420,
       "lines": 120,
       "type": "GENERATED",
       "archived": false,
@@ -3918,8 +3918,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 7878,
-      "lines": 156,
+      "bytes": 7832,
+      "lines": 155,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

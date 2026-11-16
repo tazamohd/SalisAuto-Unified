@@ -13,7 +13,7 @@ Computed from the registry. Every line is a query, not an opinion.
 | BLK-012 | HIGH | 3 rendering capabilities are visited but assert nothing | 07 | W2 |
 | BLK-006 | HIGH | 2 built screens owe their designed mobile layout | 18 | W3 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
-| BLK-010 | MEDIUM | 63 screen files are unreachable from any route | 02 | W0 |
+| BLK-010 | MEDIUM | 62 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -86,7 +86,6 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 - `app/src/screens/ai/AIServiceAdvisor.tsx`
 - `app/src/screens/ai/SmartPartsRecommendations.tsx`
 - `app/src/screens/auth/AuthFormField.tsx`
-- `app/src/screens/auth/OneTimeCodeInput.tsx`
 - `app/src/screens/auth/firstRun.ts`
 - `app/src/screens/dashboard/OperationalDashboard.tsx`
 - `app/src/screens/feature/FeatureLayouts.tsx`

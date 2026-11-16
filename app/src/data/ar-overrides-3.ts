@@ -5075,4 +5075,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Automatic Reordering": "إعادة الطلب التلقائية",
   "Rules that raise a purchase order when stock crosses its reorder point.": "قواعد تُصدر أمر شراء عندما يتجاوز المخزون حد إعادة الطلب.",
   "Low stock alerts": "تنبيهات انخفاض المخزون",
+  "Try again in": "أعد المحاولة خلال",
+  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+  "Resend available in": "إعادة الإرسال متاحة خلال",
+  "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
 }
