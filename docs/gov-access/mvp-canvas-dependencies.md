@@ -82,10 +82,13 @@ Where we stop: `app/src/components/ui/GarageMap.tsx`. It loads tiles from `tile.
 
 ## 11. MVP-X8 — SSO and social sign-in
 
-Where we stop: `server/src/auth/providers.ts`. It defines the `SsoAdapter` and `SocialAdapter` interfaces, and no adapter is configured.
+Where we stop, enterprise SSO: nowhere in our own code — it is built. `server/src/auth/sso.ts` (`createSsoService`, wired in `server/src/auth/index.ts`) runs OIDC discovery, the PKCE authorization request and the callback behind `POST /auth/sso/start` and `POST /auth/sso/callback` (`server/src/auth/factor-routes.ts`). It reaches the identity provider's discovery, token and JWKS endpoints once a deployment issuer (`SSO_ISSUER_URL` and the rest of `SSO_KEYS`) is set or an organization names its own issuer. What is missing is a configured identity provider, not an integration; do not build a second one.
 
-- Which identity providers are in MVP scope, if any?
-- Does a social sign-in create a customer account, a staff account, or both?
+Where we stop, social sign-in: `server/src/auth/providers.ts`, where `unconfiguredSocial` implements `SocialAdapter` by refusing with `ProviderNotConfigured`.
+
+- Which enterprise identity providers will customers bring, and is the deployment-level issuer used at all, or only per-organization ones?
+- Which social providers are in MVP scope, if any?
+- Does a social sign-in create a customer account, a staff account, or both? (SSO never creates an account; it signs into one that already exists in the organization.)
 
 ## 12. MVP-X9 — Outbound email and push
 
