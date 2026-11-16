@@ -199,7 +199,7 @@ what is on this tree instead.
 | **(d)** S-05 + S-06: a record created through the UI reads back after reload, from the database, with its id | Only proven in the live suite against a local API + local PostgreSQL (`app/e2e/live/`, run via `playwright.live.config.ts`), never in production |
 | **(e)** `GET /diagnostics/integrations` reports no provider as `mock`, and every provider the runbook's step 14 set live reports configured | No production instance exists; the mock's own status is `configured: false` by design (MVP-18) |
 
-**Verdict: NOT PROVEN.** The code path is data-backed (PR-04: 312 of 441 screens wired, 0 mock-only),
+**Verdict: NOT PROVEN.** The code path is data-backed (PR-04 when this pack was written: 312 wired of the then 441 screens, 0 mock-only; the current figure is in the [screen registry](../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md)),
 but the deployed artefact is a fixture build — the acceptance sentence is about production evidence, not
 about code.
 

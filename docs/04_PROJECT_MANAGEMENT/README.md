@@ -39,6 +39,12 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/management/risk-management-plan.md`](../management/risk-management-plan.md) | SALIS AUTO -- Risk Management Plan | `MOVE` |
 | [`docs/MASTER_AGENT_OWNERSHIP.md`](../MASTER_AGENT_OWNERSHIP.md) | SALIS AUTO — Agent Ownership | `MOVE` |
 | [`docs/MASTER_SCOPE_REGISTRY.md`](../MASTER_SCOPE_REGISTRY.md) | SALIS AUTO — Scope Registry | `MOVE` |
+| [`docs/orchestration/AGENT-GUIDE.md`](../orchestration/AGENT-GUIDE.md) | Agent guide — read this before you touch a file | `KEEP` |
+| [`docs/orchestration/ASSIGNMENTS.md`](../orchestration/ASSIGNMENTS.md) | Assignment matrix — 241 tasks | `KEEP` |
+| [`docs/orchestration/DECISION-GATES.md`](../orchestration/DECISION-GATES.md) | Decision gates — work no agent can close | `KEEP` |
+| [`docs/orchestration/LANE-BRIEFS.md`](../orchestration/LANE-BRIEFS.md) | Lane briefs | `KEEP` |
+| [`docs/orchestration/README.md`](../orchestration/README.md) | SALIS AUTO — backlog orchestration plan | `KEEP` |
+| [`docs/orchestration/RUN-LOG.md`](../orchestration/RUN-LOG.md) | Run log | `KEEP` |
 | [`docs/project-management/change-management.md`](../project-management/change-management.md) | SALIS AUTO -- Change Management Plan | `MOVE` |
 | [`docs/project-management/governance-framework.md`](../project-management/governance-framework.md) | SALIS AUTO -- Governance Framework | `MOVE` |
 | [`docs/project-management/pmp/communication-plan.md`](../project-management/pmp/communication-plan.md) | SALIS AUTO -- Communication Plan | `MOVE` |

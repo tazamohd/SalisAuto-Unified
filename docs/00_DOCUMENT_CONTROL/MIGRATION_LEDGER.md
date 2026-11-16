@@ -16,15 +16,15 @@ Every one of the 1856 documents outside the numbered architecture, with its disp
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 275 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 300 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
-| `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
+| `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
-| `REGENERATE` | 3 | States facts a generator now derives. Superseded by the generated document. |
-| `UPDATE` | 6 | Right destination, stale content. Rewrite against the implementation, then move. |
-| `ARCHIVE` | 1248 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
+| `REGENERATE` | 4 | States facts a generator now derives. Superseded by the generated document. |
+| `UPDATE` | 7 | Right destination, stale content. Rewrite against the implementation, then move. |
+| `ARCHIVE` | 1257 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
 | `DELETE_DUPLICATE` | 0 | Byte-equal or near-equal copy of a surviving document. |
-| _unclassified_ | 38 | Must be zero. |
+| _unclassified_ | 0 | Must be zero. |
 
 Already executed and still in the tree as a pointer: 1. Already moved to `99_ARCHIVE/`: see [ARCHIVE_LOG.md](../99_ARCHIVE/ARCHIVE_LOG.md).
 
@@ -1302,17 +1302,17 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
 | [`2026-10-20.md`](../2026-10-20.md) | 2026-10-20.md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) editor daily note; nothing to migrate. |
-| [`2026-10-25.md`](../2026-10-25.md) | 2026-10-25.md | **UNCLASSIFIED** | — | — |
-| [`A11Y_AUDIT.md`](../A11Y_AUDIT.md) | Accessibility Audit — SALIS AUTO ERP | **UNCLASSIFIED** | — | — |
+| [`2026-10-25.md`](../2026-10-25.md) | 2026-10-25.md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) editor daily note; nothing to migrate. |
+| [`A11Y_AUDIT.md`](../A11Y_AUDIT.md) | Accessibility Audit — SALIS AUTO ERP | `UPDATE` | `20_UI_UX_EXPERIENCE` | Static accessibility pass over the shared UI; re-check against the axe sweeps before citing. |
 | [`AI_GOVERNANCE.md`](../AI_GOVERNANCE.md) | AI Governance | `MOVE` | `26_LEGAL_COMPLIANCE` | Governance of AI features — a compliance concern. |
 | [`AI_PROJECT_HANDOFF.md`](../AI_PROJECT_HANDOFF.md) | SALIS AUTO AI Project Handoff | `KEEP` | `00_DOCUMENT_CONTROL` | AI-facing operating map over the generated registries. Orientation prose, not derived fact — when it and a registry disagree, the registry wins. |
-| [`api.md`](../api.md) | SALIS AUTO — API Reference | **UNCLASSIFIED** | — | — |
-| [`architecture.md`](../architecture.md) | SALIS AUTO — Architecture Overview | **UNCLASSIFIED** | — | — |
+| [`api.md`](../api.md) | SALIS AUTO — API Reference | `REGENERATE` | `17_API_INTEGRATION/API_OVERVIEW.md` | Hand-written endpoint reference; the endpoint catalogue is generated from the routes. |
+| [`architecture.md`](../architecture.md) | SALIS AUTO — Architecture Overview | `MERGE` | `14_SOLUTION_ARCHITECTURE` | Architecture overview overlapping the numbered solution architecture; fold what it adds. |
 | [`BACKUP_RESTORE.md`](../BACKUP_RESTORE.md) | Backup and Restore | `MOVE` | `29_OPERATIONS_DEVOPS` | Backup and restore procedure. |
 | [`brand-guidelines.md`](../brand-guidelines.md) | SALIS AUTO — Brand Guidelines | `KEEP` | `20_UI_UX_EXPERIENCE` | Brand rules, paired with brand-kit/ and the HTML brand boards. |
-| [`certification-report.md`](../certification-report.md) | SALIS AUTO — W5 Certification Report | **UNCLASSIFIED** | — | — |
+| [`certification-report.md`](../certification-report.md) | SALIS AUTO — W5 Certification Report | `ARCHIVE` | `99_ARCHIVE` | W5 certification report dated 2026-08-29; point-in-time by nature. |
 | [`components.md`](../components.md) | SALIS AUTO — Component Reference | `UPDATE` | `20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md` | Overlaps the generated screen registry; keep the rationale worth keeping. |
-| [`Customer Testimonials..md`](../Customer%20Testimonials..md) | Customer Testimonials..md | **UNCLASSIFIED** | — | — |
+| [`Customer Testimonials..md`](../Customer%20Testimonials..md) | Customer Testimonials..md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) editor note; nothing to migrate. |
 | [`DATA_MODEL.md`](../DATA_MODEL.md) | Data Model | `MERGE` | `13_DATA_MODELING/ENTITY_CATALOG.md` | Keep the modelling rationale; the table facts are generated. |
 | [`DATABASE.md`](../DATABASE.md) | Database | `MERGE` | `18_DATABASE/DATABASE_DESIGN.md` | Keep the design rationale; drop the transcribed schema. |
 | [`DEPLOYMENT.md`](../DEPLOYMENT.md) | Deployment | `MERGE` | `29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md` | Overlaps the numbered environments and deployment document. |
@@ -1321,7 +1321,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`DISASTER_RECOVERY.md`](../DISASTER_RECOVERY.md) | Disaster Recovery | `MOVE` | `29_OPERATIONS_DEVOPS` | Disaster recovery. |
 | [`DOCS_INDEX.md`](../DOCS_INDEX.md) | Engineering Documentation Index | `MERGE` | `00_DOCUMENT_CONTROL/DOCS_INDEX.md` | Older engineering index; fold any link the generated index lacks, then archive. |
 | [`DOCUMENTATION_MIGRATION_MANIFEST.md`](../DOCUMENTATION_MIGRATION_MANIFEST.md) | SALIS AUTO — Documentation Migration Manifest | `KEEP` | `00_DOCUMENT_CONTROL` | The migration plan in prose; this file is the same plan per document. |
-| [`documentation-index.md`](../documentation-index.md) | SALIS AUTO -- Documentation Index | **UNCLASSIFIED** | — | — |
+| [`documentation-index.md`](../documentation-index.md) | SALIS AUTO -- Documentation Index | `MERGE` | `00_DOCUMENT_CONTROL/DOCS_INDEX.md` | Older hand-kept index; fold any link the generated index lacks, then archive. |
 | [`domains.md`](../domains.md) | SALIS AUTO — Domain Reference | `UPDATE` | `21_DOMAIN_DOCUMENTATION` | Overlaps the generated domain documents; keep the rationale worth keeping. |
 | [`ERROR_HANDLING.md`](../ERROR_HANDLING.md) | Error Handling | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
 | [`FILES_STORAGE.md`](../FILES_STORAGE.md) | Files and Storage | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
@@ -1342,18 +1342,18 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`NOTIFICATIONS.md`](../NOTIFICATIONS.md) | Notifications and Message Delivery | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
 | [`OBSERVABILITY.md`](../OBSERVABILITY.md) | Observability | `MERGE` | `29_OPERATIONS_DEVOPS/OBSERVABILITY.md` | Same title and subject as the numbered document. |
 | [`OPERATIONS.md`](../OPERATIONS.md) | Operations | `MOVE` | `29_OPERATIONS_DEVOPS` | Operations guide. |
-| [`performance-report.md`](../performance-report.md) | SALIS AUTO — Performance Audit Report | **UNCLASSIFIED** | — | — |
-| [`pr48-reconciliation.md`](../pr48-reconciliation.md) | PR #48 reconciliation — create-forms work vs. the parallel CRUD effort | **UNCLASSIFIED** | — | — |
-| [`registry-audit.md`](../registry-audit.md) | SALIS AUTO — Screen Registry Audit | **UNCLASSIFIED** | — | — |
-| [`release-blockers.md`](../release-blockers.md) | SALIS AUTO — Release Blocker Checklist | **UNCLASSIFIED** | — | — |
+| [`performance-report.md`](../performance-report.md) | SALIS AUTO — Performance Audit Report | `ARCHIVE` | `99_ARCHIVE` | Performance audit dated 2026-08-29; point-in-time by nature. |
+| [`pr48-reconciliation.md`](../pr48-reconciliation.md) | PR #48 reconciliation — create-forms work vs. the parallel CRUD effort | `ARCHIVE` | `99_ARCHIVE` | Record of what became of the closed PR #48; historical by nature. |
+| [`registry-audit.md`](../registry-audit.md) | SALIS AUTO — Screen Registry Audit | `ARCHIVE` | `99_ARCHIVE` | W5 screen-registry audit dated 2026-08-29; superseded by the generated registry. |
+| [`release-blockers.md`](../release-blockers.md) | SALIS AUTO — Release Blocker Checklist | `ARCHIVE` | `99_ARCHIVE` | W5 blocker checklist dated 2026-08-29; the live register is BLOCKERS.json. |
 | [`REPO_DIVERGENCE_REPORT.md`](../REPO_DIVERGENCE_REPORT.md) | SALIS AUTO — Repository Divergence Report | `ARCHIVE` | `99_ARCHIVE` | Generated 2026-09-16 by app/scripts/compare-repos.mjs for the consolidation; a point-in-time comparison. |
 | [`REPO_MERGE_PLAN.md`](../REPO_MERGE_PLAN.md) | SALIS AUTO — Repository Merge Plan | `ARCHIVE` | `99_ARCHIVE` | Repository consolidation plan; the consolidation is done, historical by nature like unification/. |
 | [`SALIS_AUTO_EXECUTION_PLAN.md`](../SALIS_AUTO_EXECUTION_PLAN.md) | SALIS AUTO — Master Rebuild & Production Execution Plan | `MOVE` | `05_PLANNING` | Execution plan. |
 | [`SALIS_AUTO_MASTER_MATRIX.md`](../SALIS_AUTO_MASTER_MATRIX.md) | SALIS AUTO — Master Capability Matrix | `UPDATE` | `07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md` | Hand-kept capability matrix overlapping the generated capability map; keep only what the generator cannot derive. |
 | [`SALIS_V5_BUILD_PLAN.md`](../SALIS_V5_BUILD_PLAN.md) | SALIS AUTO — v5.0 Build Plan | `KEEP` | `05_PLANNING` | The v5.0 build plan the task programme runs against. |
 | [`SALIS_V5_HANDOFF.md`](../SALIS_V5_HANDOFF.md) | SALIS AUTO v5.0 — Session Handoff | `KEEP` | `04_PROJECT_MANAGEMENT` | v5.0 session handoff; a working record beside salis/. |
-| [`salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md`](../salis-auto_yt_video_overview_1920x1080_en_v01.mp4,%20_ar_v01.mp4.md) | salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md | **UNCLASSIFIED** | — | — |
-| [`security-report.md`](../security-report.md) | SALIS AUTO — Security Audit Report | **UNCLASSIFIED** | — | — |
+| [`salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md`](../salis-auto_yt_video_overview_1920x1080_en_v01.mp4,%20_ar_v01.mp4.md) | salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) editor note named after a video; nothing to migrate. |
+| [`security-report.md`](../security-report.md) | SALIS AUTO — Security Audit Report | `ARCHIVE` | `99_ARCHIVE` | Security audit dated 2026-08-29; point-in-time by nature. |
 | [`SECURITY.md`](../SECURITY.md) | Security | `KEEP` | `19_SECURITY` | Engineering entry point rescued from docs/docs/ (manifest §3); indexed from the security section. |
 | [`server-request-lifecycle.sequence.json`](../server-request-lifecycle.sequence.json) | server-request-lifecycle.sequence.json | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Diagram source for server-request-lifecycle.html. |
 | [`STATE_MACHINES.md`](../STATE_MACHINES.md) | State Machines | `REGENERATE` | `12_UML_BPMN_MODELS/STATE_MACHINES.md` | Lifecycles are generated from the contract entities. |
@@ -1776,16 +1776,16 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
-| [`orchestration/AGENT-GUIDE.md`](../orchestration/AGENT-GUIDE.md) | Agent guide — read this before you touch a file | **UNCLASSIFIED** | — | — |
+| [`orchestration/AGENT-GUIDE.md`](../orchestration/AGENT-GUIDE.md) | Agent guide — read this before you touch a file | `KEEP` | `04_PROJECT_MANAGEMENT` | Live orchestration plan for the merged backlog (agent guide, assignments, decision gates, lane briefs, append-only run log); working records the agents write to by path. |
 | [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` | `29_OPERATIONS_DEVOPS` | Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture. |
-| [`orchestration/ASSIGNMENTS.md`](../orchestration/ASSIGNMENTS.md) | Assignment matrix — 241 tasks | **UNCLASSIFIED** | — | — |
-| [`orchestration/DECISION-GATES.md`](../orchestration/DECISION-GATES.md) | Decision gates — work no agent can close | **UNCLASSIFIED** | — | — |
+| [`orchestration/ASSIGNMENTS.md`](../orchestration/ASSIGNMENTS.md) | Assignment matrix — 241 tasks | `KEEP` | `04_PROJECT_MANAGEMENT` | Live orchestration plan for the merged backlog (agent guide, assignments, decision gates, lane briefs, append-only run log); working records the agents write to by path. |
+| [`orchestration/DECISION-GATES.md`](../orchestration/DECISION-GATES.md) | Decision gates — work no agent can close | `KEEP` | `04_PROJECT_MANAGEMENT` | Live orchestration plan for the merged backlog (agent guide, assignments, decision gates, lane briefs, append-only run log); working records the agents write to by path. |
 | [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` | `99_ARCHIVE` | A dated (2026-10-03) snapshot of the registries, used once to pick fleet work; point-in-time by nature. |
-| [`orchestration/LANE-BRIEFS.md`](../orchestration/LANE-BRIEFS.md) | Lane briefs | **UNCLASSIFIED** | — | — |
+| [`orchestration/LANE-BRIEFS.md`](../orchestration/LANE-BRIEFS.md) | Lane briefs | `KEEP` | `04_PROJECT_MANAGEMENT` | Live orchestration plan for the merged backlog (agent guide, assignments, decision gates, lane briefs, append-only run log); working records the agents write to by path. |
 | [`orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` | `99_ARCHIVE` | Owner decision dated 2026-10-12 to park the fleet; a point-in-time record, not a living document. |
-| [`orchestration/README.md`](../orchestration/README.md) | SALIS AUTO — backlog orchestration plan | **UNCLASSIFIED** | — | — |
-| [`orchestration/RUN-LOG.md`](../orchestration/RUN-LOG.md) | Run log | **UNCLASSIFIED** | — | — |
-| [`orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md`](../orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md) | S-04 — the committed database dump: purge and rotation runbook | **UNCLASSIFIED** | — | — |
+| [`orchestration/README.md`](../orchestration/README.md) | SALIS AUTO — backlog orchestration plan | `KEEP` | `04_PROJECT_MANAGEMENT` | Live orchestration plan for the merged backlog (agent guide, assignments, decision gates, lane briefs, append-only run log); working records the agents write to by path. |
+| [`orchestration/RUN-LOG.md`](../orchestration/RUN-LOG.md) | Run log | `KEEP` | `04_PROJECT_MANAGEMENT` | Live orchestration plan for the merged backlog (agent guide, assignments, decision gates, lane briefs, append-only run log); working records the agents write to by path. |
+| [`orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md`](../orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md) | S-04 — the committed database dump: purge and rotation runbook | `KEEP` | `29_OPERATIONS_DEVOPS` | Purge-and-rotation runbook for the committed database dump (S-04); an owner-run procedure, indexed from operations. |
 
 ### `docs/project-management/agile/`
 
@@ -2094,24 +2094,24 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
-| [`tasks/00-SHARED-RULES.md`](../tasks/00-SHARED-RULES.md) | Shared rules and source governance | **UNCLASSIFIED** | — | — |
-| [`tasks/01-repository-baseline-and-recovery.md`](../tasks/01-repository-baseline-and-recovery.md) | 01 — Repository baseline & recovery | **UNCLASSIFIED** | — | — |
-| [`tasks/02-engineering-ci-and-test-foundations.md`](../tasks/02-engineering-ci-and-test-foundations.md) | 02 — Engineering, CI & test foundations | **UNCLASSIFIED** | — | — |
-| [`tasks/03-database-migrations-and-contracts.md`](../tasks/03-database-migrations-and-contracts.md) | 03 — Database, migrations & contracts | **UNCLASSIFIED** | — | — |
-| [`tasks/04-security-permissions-and-isolation.md`](../tasks/04-security-permissions-and-isolation.md) | 04 — Security, permissions & isolation | **UNCLASSIFIED** | — | — |
-| [`tasks/05-design-system-navigation-and-localization.md`](../tasks/05-design-system-navigation-and-localization.md) | 05 — Design system, navigation & localization | **UNCLASSIFIED** | — | — |
-| [`tasks/06-data-provenance-and-demo-policy.md`](../tasks/06-data-provenance-and-demo-policy.md) | 06 — Data provenance & demo-write policy | **UNCLASSIFIED** | — | — |
-| [`tasks/07-workshop-jobs-and-approvals.md`](../tasks/07-workshop-jobs-and-approvals.md) | 07 — Workshop, jobs & approvals | **UNCLASSIFIED** | — | — |
-| [`tasks/08-customers-vehicles-and-crm.md`](../tasks/08-customers-vehicles-and-crm.md) | 08 — Customers, vehicles & CRM | **UNCLASSIFIED** | — | — |
-| [`tasks/09-inventory-procurement-and-suppliers.md`](../tasks/09-inventory-procurement-and-suppliers.md) | 09 — Inventory, procurement & suppliers | **UNCLASSIFIED** | — | — |
-| [`tasks/10-finance-dashboards-and-reporting.md`](../tasks/10-finance-dashboards-and-reporting.md) | 10 — Finance, dashboards & reporting | **UNCLASSIFIED** | — | — |
-| [`tasks/11-administration-hr-and-templates.md`](../tasks/11-administration-hr-and-templates.md) | 11 — Administration, HR & templates | **UNCLASSIFIED** | — | — |
-| [`tasks/12-ai-automation-and-integrations.md`](../tasks/12-ai-automation-and-integrations.md) | 12 — AI, automation & integrations | **UNCLASSIFIED** | — | — |
-| [`tasks/13-public-content-legal-and-compliance.md`](../tasks/13-public-content-legal-and-compliance.md) | 13 — Public content, legal & compliance | **UNCLASSIFIED** | — | — |
-| [`tasks/14-qa-operations-documentation-and-release.md`](../tasks/14-qa-operations-documentation-and-release.md) | 14 — QA, operations, documentation & release | **UNCLASSIFIED** | — | — |
-| [`tasks/MANIFEST.json`](../tasks/MANIFEST.json) | MANIFEST.json | **UNCLASSIFIED** | — | — |
-| [`tasks/README.md`](../tasks/README.md) | SALIS AUTO — sectioned task backlog | **UNCLASSIFIED** | — | — |
-| [`tasks/SALIS-AUTO-Grouped-Backlog.md`](../tasks/SALIS-AUTO-Grouped-Backlog.md) | SALIS AUTO — grouped task backlog | **UNCLASSIFIED** | — | — |
+| [`tasks/00-SHARED-RULES.md`](../tasks/00-SHARED-RULES.md) | Shared rules and source governance | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/01-repository-baseline-and-recovery.md`](../tasks/01-repository-baseline-and-recovery.md) | 01 — Repository baseline & recovery | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/02-engineering-ci-and-test-foundations.md`](../tasks/02-engineering-ci-and-test-foundations.md) | 02 — Engineering, CI & test foundations | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/03-database-migrations-and-contracts.md`](../tasks/03-database-migrations-and-contracts.md) | 03 — Database, migrations & contracts | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/04-security-permissions-and-isolation.md`](../tasks/04-security-permissions-and-isolation.md) | 04 — Security, permissions & isolation | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/05-design-system-navigation-and-localization.md`](../tasks/05-design-system-navigation-and-localization.md) | 05 — Design system, navigation & localization | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/06-data-provenance-and-demo-policy.md`](../tasks/06-data-provenance-and-demo-policy.md) | 06 — Data provenance & demo-write policy | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/07-workshop-jobs-and-approvals.md`](../tasks/07-workshop-jobs-and-approvals.md) | 07 — Workshop, jobs & approvals | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/08-customers-vehicles-and-crm.md`](../tasks/08-customers-vehicles-and-crm.md) | 08 — Customers, vehicles & CRM | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/09-inventory-procurement-and-suppliers.md`](../tasks/09-inventory-procurement-and-suppliers.md) | 09 — Inventory, procurement & suppliers | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/10-finance-dashboards-and-reporting.md`](../tasks/10-finance-dashboards-and-reporting.md) | 10 — Finance, dashboards & reporting | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/11-administration-hr-and-templates.md`](../tasks/11-administration-hr-and-templates.md) | 11 — Administration, HR & templates | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/12-ai-automation-and-integrations.md`](../tasks/12-ai-automation-and-integrations.md) | 12 — AI, automation & integrations | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/13-public-content-legal-and-compliance.md`](../tasks/13-public-content-legal-and-compliance.md) | 13 — Public content, legal & compliance | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/14-qa-operations-documentation-and-release.md`](../tasks/14-qa-operations-documentation-and-release.md) | 14 — QA, operations, documentation & release | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/MANIFEST.json`](../tasks/MANIFEST.json) | MANIFEST.json | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/README.md`](../tasks/README.md) | SALIS AUTO — sectioned task backlog | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
+| [`tasks/SALIS-AUTO-Grouped-Backlog.md`](../tasks/SALIS-AUTO-Grouped-Backlog.md) | SALIS AUTO — grouped task backlog | `KEEP` | `06_AGILE_DELIVERY` | The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery. |
 
 ### `docs/testing/`
 
