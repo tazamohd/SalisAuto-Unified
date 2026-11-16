@@ -15,7 +15,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, usePagedCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCollection, usePagedCollection, useCreate, useUpdate, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow } from '@/data/repository'
 import type { RowOf } from '@/data/useCollection'
@@ -212,6 +212,7 @@ export function StaffDirectory() {
         <EmployeeDetail
           employee={selected}
           department={(selected.departmentId && deptName.get(selected.departmentId)) || null}
+          canEdit={can('hr', 'e', role)}
           onClose={() => setSelected(null)}
         />
       ) : null}
@@ -235,12 +236,34 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function EmployeeDetail({
   employee,
   department,
+  canEdit,
   onClose,
 }: {
   employee: EmployeeRow
   department: string | null
+  canEdit: boolean
   onClose: () => void
 }) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const update = useUpdate('employees')
+  const [status, setStatus] = useState<EmployeeRow['status']>(employee.status)
+  const dirty = status !== employee.status
+
+  async function save() {
+    try {
+      await update.mutateAsync({ id: employee._id ?? '', patch: { status } })
+      toast.show({ title: t('Employee updated'), description: employee.name })
+      onClose()
+    } catch (cause) {
+      toast.show({
+        title: t('Could not update the employee'),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        error: true,
+      })
+    }
+  }
+
   return (
     <Modal
       open
@@ -249,6 +272,18 @@ function EmployeeDetail({
       icon="User"
       title={employee.name}
       meta={<StatusPill value={employee.status} />}
+      footer={
+        canEdit ? (
+          <>
+            <Button variant="subtle" size="lg" onClick={onClose} disabled={update.isPending}>
+              {t('Cancel')}
+            </Button>
+            <Button size="lg" onClick={() => void save()} disabled={!dirty || update.isPending}>
+              {t(update.isPending ? 'Saving...' : 'Save')}
+            </Button>
+          </>
+        ) : undefined
+      }
     >
       <div className="flex flex-col divide-y divide-border">
         <div className="pb-1">
@@ -271,6 +306,30 @@ function EmployeeDetail({
             <Pay halalas={employee.salaryHalalas} className="font-bold" />
           </Row>
         </div>
+        {canEdit ? (
+          <div className="flex flex-col gap-1.5 pt-3">
+            <label htmlFor="emp-status" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+              {t('Status')}
+            </label>
+            <Select
+              id="emp-status"
+              value={status}
+              disabled={update.isPending}
+              onChange={(e) => setStatus(e.target.value as EmployeeRow['status'])}
+              aria-label={t('Status')}
+              className="h-11 w-full bg-inset px-3.5 font-action text-sm"
+            >
+              {STATUSES.map((v) => (
+                <option key={v} value={v}>
+                  {t(v.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()))}
+                </option>
+              ))}
+            </Select>
+            {status === 'terminated' ? (
+              <p className="text-[12px] text-muted">{t('A terminated employee cannot be scheduled.')}</p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </Modal>
   )

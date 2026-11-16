@@ -193,7 +193,7 @@ export function WorkflowStepper({ current, stages, flow = 'job', hrefs, label, c
                   {primary}
                 </span>
                 {secondary ? (
-                  <span lang={rtl ? 'en' : 'ar'} className="text-xs text-muted">
+                  <span aria-hidden="true" lang={rtl ? 'en' : 'ar'} className="text-xs text-muted">
                     {secondary}
                   </span>
                 ) : null}

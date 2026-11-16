@@ -79,3 +79,48 @@ export function arabicStateFrom({ translated, uncovered, dynamic }) {
   if (dynamic) return 'PARTIAL'
   return translated ? 'VERIFIED' : 'MISSING'
 }
+
+/** The screen's own mobile branch: it asks the breakpoint itself. */
+const OWN_MOBILE_BRANCH = /\buseIsMobile\b|\bisMobile\b/
+
+/** A shared frame that draws the mobile page itself.
+ *
+ *  `OpsPage` (app/src/screens/workshop-ops/OpsKit.tsx) branches on
+ *  `useIsMobile()` and renders `MobilePageHeader` under 860px; a screen that
+ *  renders it has a phone layout whether or not the word "isMobile" appears
+ *  in its own file. The same is true of a screen that renders
+ *  `MobilePageHeader` itself. */
+const SHARED_MOBILE_FRAME = /<(?:OpsPage|MobilePageHeader)\b/
+
+/** The data table's own mobile form.
+ *
+ *  `DataTable` (app/src/components/ui/DataTable.tsx) asks `useIsMobile()`
+ *  itself and, when the screen passes a `mobileCard`, renders that card list
+ *  instead of the table under 860px. A screen that passes one therefore has a
+ *  mobile layout for its content. */
+const MOBILE_CARD = /<MobileCard(?:Header|Row)\b|\bmobileCard\s*=/
+
+/** Whether one screen file has a mobile layout.
+ *
+ *  The registry's `mobile` field used to be cleared by a single test: the file
+ *  contains the word "isMobile". That is true for a screen that branches on
+ *  the breakpoint itself and false for a screen that renders a shared frame
+ *  which does the branching — so the workshop-ops screens, which all render
+ *  `OpsPage`, and the list screens, which all pass a `mobileCard` to the table,
+ *  were reported as having no mobile layout however much they had done. The
+ *  same defect the builder already documents for a thin wrapper: the
+ *  measurement read where the code lives rather than what it does.
+ *
+ *  This is deliberately generous in one direction only. It credits a screen
+ *  that asks the breakpoint, one that renders a frame that asks it, and one
+ *  whose table asks it — and nothing else. A screen with none of the three is
+ *  still reported as having no mobile layout. */
+export function hasMobileLayout(src) {
+  /* Comments first: a screen that only *talks* about a mobile layout has not
+   * got one, and the old word-search credited a comment. */
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ')
+  if (OWN_MOBILE_BRANCH.test(code)) return true
+  if (SHARED_MOBILE_FRAME.test(code)) return true
+  if (MOBILE_CARD.test(code)) return true
+  return false
+}

@@ -1,9 +1,13 @@
+// Design: project/workshop-flow/RevenueReport.dc.html
+// Design (phone): project/workshop-flow/RevenueReport.Mobile.dc.html
 import { useMemo, useState } from 'react'
-import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { BillingPhoneFrame } from '@/screens/finance/billing-phone-parts'
 import { Input } from '@/components/ui/Input'
 import { Money, formatSar } from '@/components/ui/Money'
 import { BarList } from '@/components/ui/Charts'
@@ -125,8 +129,8 @@ export function SalesReports() {
 
   if (isMobile) {
     return (
-      <>
-        <MobilePageHeader icon="TrendingUp" title={t('Sales Reports')} />
+      /* `/sales-reports` is in `OWNS_MOBILE_CHROME` (RevenueReport.Mobile). */
+      <BillingPhoneFrame backTo="/reports" title="Sales Reports">
         {isLive ? (
           <SalesSummaryPanel from={from} to={to} status={status === 'all' ? undefined : status} />
         ) : (
@@ -165,17 +169,18 @@ export function SalesReports() {
           )}
           <ServerScopeNote />
         </Section>
-      </>
+      </BillingPhoneFrame>
     )
   }
 
   return (
     <>
-      <FeatureHeader
-        icon="TrendingUp"
-        title={t('Sales Reports')}
-        subtitle={t('Revenue, VAT and receivable by invoice')}
-        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
+      <PageHeader
+        title="Sales Reports"
+        titleEn="Sales reports"
+        subtitle="Revenue, VAT and receivable by invoice"
+        breadcrumb={[{ label: 'Reports', to: '/reports' }, { label: 'Sales Reports' }]}
+        secondaryActions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
       />
 
       {isLive ? (

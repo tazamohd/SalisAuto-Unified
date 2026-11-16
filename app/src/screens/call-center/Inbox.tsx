@@ -1,3 +1,5 @@
+// Design: project/workshop-flow/Inbox.dc.html
+// Design: project/workshop-flow/Inbox.Mobile.dc.html
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'

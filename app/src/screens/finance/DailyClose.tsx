@@ -15,7 +15,6 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import {
   dailyCloseApi,
   dailyCloseKey,
@@ -26,11 +25,14 @@ import { formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
+import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
 import { newIdempotencyKey, writeFailureMessage } from './api'
+import { BillingPhoneFrame } from './billing-phone-parts'
 import { fromHalalas, toHalalas } from './money'
 
-/** Design: project/finance-flow/CashBox.dc.html
+// Design: project/workshop-flow/DailyClose.dc.html
+// Design (phone): project/workshop-flow/DailyClose.Mobile.dc.html
+/** Also drawn on project/finance-flow/CashBox.dc.html
  *
  *  Daily close — the branch cash box, one session per business day.
  *
@@ -97,6 +99,7 @@ type Header = (meta?: string, primary?: ReactNode) => ReactNode
 
 export function DailyClose() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [date, setDate] = useState<string | undefined>(undefined)
 
   const day = useQuery({
@@ -109,10 +112,10 @@ export function DailyClose() {
     <>
       <AccountingMenu active="accounting" />
       <PageHeader
-        title="Branch cash box"
-        titleEn="Branch cash box"
+        title="Daily close"
+        titleEn="Daily close"
         subtitle="One session per business day: count the drawer against the day's payments, then close it."
-        breadcrumb={[{ label: 'Accounting', to: ACCOUNTING_DASHBOARD_ROUTE }, { label: 'Daily close' }]}
+        breadcrumb={[{ label: 'Invoices', to: '/invoices' }, { label: 'Daily close' }]}
         primaryAction={primary}
       >
         <DatePill date={meta ? `${meta}T12:00:00` : undefined} />
@@ -120,43 +123,49 @@ export function DailyClose() {
     </>
   )
 
-  if (!dailyCloseApi) {
-    return (
+  /* The phone draws its own sub-header and one scroller (DailyClose.Mobile). */
+  const framed = (body: ReactNode, meta?: string) =>
+    isMobile ? (
+      <BillingPhoneFrame backTo="/invoices" title="Daily close" subtitle={meta}>
+        {body}
+      </BillingPhoneFrame>
+    ) : (
       <div className="flex flex-col gap-6">
-        {header()}
+        {header(meta)}
+        {body}
+      </div>
+    )
+
+  if (!dailyCloseApi) {
+    return framed(
         <Card padded>
           <p className="m-0 flex items-start gap-2 text-sm text-body">
             <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-muted" />
             {t("The daily close sums the day's payments on the server. Set VITE_API_URL to run it against the API.")}
           </p>
-        </Card>
-      </div>
+        </Card>,
     )
   }
 
   if (day.isLoading) {
-    return (
-      <div className="flex flex-col gap-6">
-        {header(date)}
-        <Card padded>
-          <Loading label={t("Loading the day's payments...")} />
-        </Card>
-      </div>
+    return framed(
+      <Card padded>
+        <Loading label={t("Loading the day's payments...")} />
+      </Card>,
+      date,
     )
   }
 
   if (day.error || !day.data) {
-    return (
-      <div className="flex flex-col gap-6">
-        {header(date)}
+    return framed(
         <Card padded>
           <ErrorState
             title={t("Couldn't load this")}
             description={day.error ? writeFailureMessage(day.error, t("The day's payments could not be read.")) : undefined}
             onRetry={() => void day.refetch()}
           />
-        </Card>
-      </div>
+        </Card>,
+      date,
     )
   }
 
@@ -369,10 +378,15 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
       </Button>
     ) : null
 
-  return (
-    <div className="flex flex-col gap-6">
-      {header(view.businessDate, isMobile ? undefined : primary)}
-      {picker}
+  const body = (
+    <>
+      <section aria-label={t('Collected today')} className="flex flex-col gap-1">
+        <span className="text-sm text-muted">{t('Collected today')}</span>
+        <Money
+          halalas={view.expected.cashHalalas + view.expected.cardHalalas + view.expected.transferHalalas + view.expected.otherHalalas}
+          className="font-mono text-[32px] font-semibold text-heading"
+        />
+      </section>
 
       <div className="flex flex-col gap-2">
         <WorkflowStepper stages={SESSION_STAGES} current={stage} />
@@ -580,14 +594,35 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
         <div className="flex min-w-0 flex-[1_1_300px] flex-col">{varianceCard}</div>
       </div>
 
-      {mayWrite && isMobile && primary ? (
-        <BottomActionBar
-          secondary={{ label: t('Save count'), icon: 'Save', onClick: () => void save('open'), disabled: saving !== null }}
-        >
-          {primary}
-        </BottomActionBar>
-      ) : null}
+    </>
+  )
+
+  if (isMobile) {
+    return (
+      <BillingPhoneFrame
+        backTo="/invoices"
+        title="Daily close"
+        subtitle={view.businessDate}
+        primary={mayWrite ? primary : null}
+        secondary={
+          mayWrite && !closed ? (
+            <Button variant="secondary" size="lg" disabled={saving !== null} loading={saving === 'open'} onClick={() => void save('open')}>
+              {t('Save count')}
+            </Button>
+          ) : null
+        }
+      >
+        {picker}
+        {body}
+      </BillingPhoneFrame>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {header(view.businessDate, primary)}
+      {picker}
+      {body}
     </div>
   )
 }
-

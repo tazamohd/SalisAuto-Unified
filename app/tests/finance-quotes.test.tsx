@@ -53,7 +53,10 @@ describe('Quotes', () => {
 
     const link = await screen.findByRole('link', { name: 'EST-26-00412' })
     expect(link).toHaveAttribute('href', `/estimate-detail?id=01EST2600412`)
-    expect(screen.getByText('EST-26-00413')).toBeInTheDocument()
+    // The board opens on its Open pill: a decided quote waits behind All.
+    expect(screen.queryByText('EST-26-00413')).toBeNull()
+    await userEvent.setup().click(screen.getByRole('radio', { name: /^All/ }))
+    expect(await screen.findByText('EST-26-00413')).toBeInTheDocument()
     // On a job card: an estimate, not a quote.
     expect(screen.queryByText('EST-26-00415')).toBeNull()
   })

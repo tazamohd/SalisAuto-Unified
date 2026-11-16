@@ -114,7 +114,7 @@ export function SupplierPortalOrders() {
 
       {/* Orders table */}
       {orders.isLoading ? (
-        <Loading label="Loading orders..." />
+        <Loading label={t('Loading orders...')} />
       ) : orders.isError ? (
         <ErrorState description={orders.error?.message} onRetry={() => void orders.refetch()} />
       ) : (

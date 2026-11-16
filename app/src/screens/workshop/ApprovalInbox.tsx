@@ -1,4 +1,7 @@
+// Design: project/workshop-flow/Approvals.dc.html
+// Design: project/workshop-flow/Approvals.Mobile.dc.html
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Button } from '@/components/ui/Button'
@@ -12,7 +15,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { useModal } from '@/components/ui/Modal'
+import { Input } from '@/components/ui/Input'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
@@ -57,24 +60,6 @@ interface InboxItem {
    *  their own pending state, which the server has already filtered on. */
   mayApprove: boolean
   mayReject: boolean
-}
-
-/** What each source is called, so the copy names the document in front of the
- *  user rather than always saying "estimate".
- *
- *  Each entry is a **whole** translatable string, not a noun to be concatenated
- *  into a sentence. Translating a verb phrase and its object separately and
- *  joining them happens to read correctly in English and Arabic, and would not
- *  survive a third language. These are still reached through a dynamic lookup,
- *  which `check-i18n` cannot follow — it only sees literal keys — so every
- *  value below is in `ar-overrides.ts`, checked by hand rather than by the
- *  gate. (The scanner reads comments too: spelling a key out in prose here
- *  would report it as an untranslated string.) */
-const KIND_REJECT_TITLE: Record<ApprovalItem['kind'], string> = {
-  estimate: 'Reject estimate?',
-  requisition: 'Reject requisition?',
-  purchase_order: 'Reject purchase order?',
-  insurance_claim: 'Reject insurance claim?',
 }
 
 /** The badge on the row. */
@@ -134,10 +119,14 @@ export function ApprovalInbox() {
   const isMobile = useIsMobile()
   useMobileAppBar({ title: t('Approval Inbox') })
   const toast = useToast()
-  const { confirm } = useModal()
   const client = useQueryClient()
   const [filter, setFilter] = useState<'all' | 'overLimit'>('all')
   const [busy, setBusy] = useState<string | null>(null)
+  /* The row whose rejection is being written, and the reasons typed so far.
+   * The board draws the reason beside the decision and refuses a reject
+   * without one; the server requires it too. */
+  const [rejecting, setRejecting] = useState<string | null>(null)
+  const [reasons, setReasons] = useState<Record<string, string>>({})
 
   const clientCeiling = approvalLimit(role)
 
@@ -229,35 +218,22 @@ export function ApprovalInbox() {
       ? queue[0].ceilingHalalas / 100
       : clientCeiling
 
-  async function decide(item: InboxItem, action: 'approve' | 'reject') {
+  async function decide(item: InboxItem, action: 'approve' | 'reject', reason = '') {
     const { key, rejectPath } = item
-    if (action === 'reject') {
-      /* A source with no reject route never offers the button; this guard keeps
-       * that true if the two ever drift. */
-      if (!rejectPath) return
-      const reason = await confirm({
-        title: KIND_REJECT_TITLE[item.kind],
-        description: `${item.reference} — ${item.party}. ${t('The raiser is notified. This cannot be undone.')}`,
-        icon: 'X',
-        confirmLabel: 'Reject',
-        destructive: true,
-        variant: 'lifecycle',
-      })
-      if (!reason) return
-    }
+    /* A source with no reject route never offers the button; this guard keeps
+     * that true if the two ever drift. */
+    if (action === 'reject' && !rejectPath) return
     setBusy(key)
     try {
       if (action === 'approve') {
         await approveQueueItem(item.approvePath)
         toast.show({ title: t('Approved'), description: `${item.reference} · ${formatSar(item.amountSar)}` })
       } else {
-        // The server requires a reason; the confirmation is the intent, and the
-        // reason is recorded server-side. A dedicated reason field is a future
-        // refinement — noted in the gaps test.
-        /* Non-null by the guard above: `action === 'reject'` returns early when
-         * the source has no reject route. */
-        await rejectQueueItem(rejectPath!, 'Rejected from the approval inbox.')
+        /* Non-null by the guard above. The reason is the one typed on the row
+         * and is recorded server-side with the rejection. */
+        await rejectQueueItem(rejectPath!, reason.trim())
         toast.show({ title: t('Rejected'), description: `${item.reference}`, error: true })
+        setRejecting(null)
       }
       void client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
       if (approvals) void client.invalidateQueries({ queryKey: ['approvals', 'queue'] })
@@ -281,6 +257,15 @@ export function ApprovalInbox() {
       subtitle="Everything waiting on your signature"
       compact={isMobile}
       breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Approval Inbox' }]}
+      secondaryActions={
+        <Link
+          to="/notification-settings"
+          className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:bg-row-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+        >
+          <Icon name="Bell" size={16} />
+          {t('Notification settings')}
+        </Link>
+      }
     />
   )
 
@@ -345,6 +330,13 @@ export function ApprovalInbox() {
         </div>
       </div>
 
+      <h2 id="approvals-waiting" className="m-0 text-base font-bold text-heading">
+        {t('Waiting on you')}
+        <span className="ms-2 text-xs font-normal text-muted" dir="ltr">
+          {queue.length}
+        </span>
+      </h2>
+
       <ChipGroup label={t('Filter')}>
         <Chip label={t('All')} selected={filter === 'all'} onToggle={() => setFilter('all')} />
         <Chip label={t('Above my limit')} selected={filter === 'overLimit'} onToggle={() => setFilter('overLimit')} />
@@ -407,6 +399,37 @@ export function ApprovalInbox() {
                     {item.subject ? (
                       <p className="m-0 mt-0.5 text-xs text-muted">{item.subject}</p>
                     ) : null}
+                    {/* The board's «why this needs you» line. The queue knows
+                        the caller's ceiling and nothing finer, so that is the
+                        reason stated; the rule text the board paints per
+                        document type is not data the server holds. */}
+                    <p className="m-0 mt-1 text-xs font-semibold text-orange-ink">
+                      {t('My ceiling')}:{' '}
+                      <span dir="ltr">{ceiling === null ? t('Unlimited') : formatSar(ceiling)}</span>
+                    </p>
+                    {rejecting === item.key ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <Input
+                          value={reasons[item.key] ?? ''}
+                          onChange={(e) => setReasons((r) => ({ ...r, [item.key]: e.target.value }))}
+                          aria-label={t('Reason')}
+                          placeholder={t('Reason for rejection (required)')}
+                          className="min-w-0 flex-1"
+                        />
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="text-orange-ink"
+                          disabled={isBusy || (reasons[item.key] ?? '').trim().length < 3}
+                          onClick={() => void decide(item, 'reject', reasons[item.key] ?? '')}
+                        >
+                          {t('Reject')}
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setRejecting(null)}>
+                          {t('Cancel')}
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
                   <div className="min-w-[96px] flex-shrink-0 text-end">
                     <Money sar={item.amountSar} className="text-sm font-semibold text-heading" />
@@ -430,8 +453,8 @@ export function ApprovalInbox() {
                         variant="secondary"
                         size="sm"
                         className="text-orange-ink"
-                        onClick={() => void decide(item, 'reject')}
-                        disabled={isBusy}
+                        onClick={() => setRejecting(item.key)}
+                        disabled={isBusy || rejecting === item.key}
                       >
                         {t('Reject')}
                       </Button>

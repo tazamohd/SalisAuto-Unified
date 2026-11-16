@@ -21,6 +21,7 @@ export function Checklist({
   onToggle,
   dual,
   statusLabels,
+  disabled,
 }: {
   items: readonly ChecklistItem[]
   checked: Readonly<Record<string, boolean>>
@@ -34,6 +35,10 @@ export function Checklist({
    *  already says, so it renders outside the `<label>` — a screen reader is
    *  told a row is checked once, not twice. */
   statusLabels?: { on: string; off: string }
+  /** Set for a stage or role that cannot record an answer. The checkboxes stay
+   *  visible — the checklist is what the gate is judging — but they refuse
+   *  input rather than pretending a tick means anything. */
+  disabled?: boolean
 }) {
   const { t, rtl, ar } = usePreferences()
 
@@ -46,10 +51,11 @@ export function Checklist({
             key={item.label}
             className="flex items-center gap-2.5 border-b border-border py-2.5 last:border-b-0"
           >
-            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+            <label className={cn('flex min-w-0 flex-1 items-center gap-2.5', disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer')}>
               <input
                 type="checkbox"
                 checked={on}
+                disabled={disabled}
                 onChange={() => onToggle(item.label)}
                 className="peer sr-only"
               />

@@ -1,69 +1,26 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { KioskCheckIn } from '@/screens/portals/KioskCheckIn'
 import { renderWithProviders } from './helpers/render'
 
-/** The kiosk against the in-memory repository: the whole flow works without
- *  an API (the old `!isLive` disabling is gone, the "Demo mode" chip says why),
- *  the keypad types into the phone field, and an untouched screen resets. */
+/** The fixture kiosk is explicitly read-only (D1): identification can be typed,
+ *  but neither lookup nor a successful, unsaved ticket is offered. */
 describe('KioskCheckIn', () => {
-  it('checks a walk-in through to a ticket in demo mode', async () => {
+  it('keeps fixture check-in read-only instead of issuing an unsaved ticket', async () => {
     const user = userEvent.setup()
     renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'owner' })
 
     expect(screen.getByRole('heading', { name: 'Self Check-In' })).toBeInTheDocument()
-    expect(screen.getByText('Demo mode')).toBeInTheDocument()
+    expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Find My Vehicle/ })).toBeDisabled()
 
-    const find = screen.getByRole('button', { name: /Find My Vehicle/ })
-    expect(find).toBeDisabled()
-
-    // The keypad types into the phone field.
-    await user.click(screen.getByRole('button', { name: '5' }))
-    await user.click(screen.getByRole('button', { name: '0' }))
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.type(screen.getByLabelText('Phone Number'), '0501234567')
     const phone = screen.getByLabelText('Phone Number')
-    expect(phone).toHaveValue('5')
-    expect(phone).toHaveAttribute('inputmode', 'tel')
-    expect(screen.getByLabelText('License Plate')).toHaveAttribute('autocapitalize', 'characters')
-
-    await user.click(find)
-    await user.click(await screen.findByRole('button', { name: /Toyota Camry 2023/ }))
-    await user.click(await screen.findByRole('radio', { name: 'Oil Change' }))
-    await user.click(screen.getByRole('button', { name: /Confirm Check-In/ }))
-
-    expect(await screen.findByText('Check-In Complete')).toBeInTheDocument()
-    // No server promised a wait, so none is invented.
-    expect(screen.getByText("We'll call you")).toBeInTheDocument()
-    expect(screen.queryByText(/15/)).toBeNull()
-  })
-
-  describe('idle reset', () => {
-    beforeEach(() => {
-      vi.useFakeTimers({ shouldAdvanceTime: true })
-    })
-    afterEach(() => {
-      vi.useRealTimers()
-    })
-
-    it('announces the countdown and clears the flow after a minute untouched', async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-      renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'owner' })
-
-      await user.type(screen.getByLabelText('Phone Number'), '0501234567')
-      await user.click(screen.getByRole('button', { name: /Find My Vehicle/ }))
-      expect(await screen.findByText('Select Your Vehicle')).toBeInTheDocument()
-
-      await act(async () => {
-        vi.advanceTimersByTime(50_000)
-      })
-      expect(screen.getByText(/Screen resets in/)).toBeInTheDocument()
-
-      await act(async () => {
-        vi.advanceTimersByTime(12_000)
-      })
-      expect(screen.getByText('Identify Yourself')).toBeInTheDocument()
-      expect(screen.getByLabelText('Phone Number')).toHaveValue('')
-    })
+    expect(phone).toHaveValue('0501234567')
+    expect(phone).toHaveAttribute('type', 'tel')
+    expect(screen.getByLabelText('License Plate')).toHaveAttribute('type', 'text')
+    expect(screen.getByRole('button', { name: /Find My Vehicle/ })).toBeDisabled()
+    expect(screen.queryByText('Check-In Complete')).toBeNull()
   })
 })

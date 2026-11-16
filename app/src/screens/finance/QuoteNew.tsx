@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/QuoteNew.dc.html (desktop), project/workshop-flow/QuoteNew.Mobile.dc.html (phone)
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -11,7 +12,7 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
-import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { PhoneFrame } from './finance-phone-parts'
 import { isLive } from '@/data/repository'
 import { useCreate, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -124,24 +125,25 @@ export function QuoteNew() {
   }
 
   const save = (
-    <Button variant="primary" size="lg" loading={saving} onClick={() => void submit()} className={isMobile ? 'flex-1' : undefined}>
+    <Button variant="primary" size="lg" loading={saving} onClick={() => void submit()} className={isMobile ? 'w-full' : undefined}>
       {t('Save quote')}
     </Button>
   )
+  /* The board's blocked-send reason, shown before the press: the first thing
+   * a save would refuse, in the words the validation already uses. */
+  const hint = !customerName.trim()
+    ? t('Enter the customer name.')
+    : preview.totalHalalas === 0
+      ? t('Enter the unit price, e.g. 250.00.')
+      : null
   const invalid = (id: string) => issues.some((issue) => issue.fieldId === id)
 
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Quick quote"
-        titleEn="Quick quote"
-        subtitle="A price for the customer before the car is checked in"
-        breadcrumb={[{ label: t('Quotations'), to: '/quotes' }, { label: t('Quick quote') }]}
-      />
+  const body = (
+    <>
       <ValidationSummary issues={issues} />
 
-      <div className="flex flex-wrap gap-6">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+      <div className={isMobile ? 'flex flex-col gap-4' : 'flex flex-wrap gap-6'}>
+        <div className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-[999_1_560px] flex-col gap-6'}>
           <Card padded className="flex flex-col gap-4">
             <Bilingual en="Customer" as="h2" className="font-display text-xl font-bold text-heading" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -215,7 +217,7 @@ export function QuoteNew() {
           </Card>
         </div>
 
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+        <aside className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-[1_1_320px] flex-col gap-4'}>
           <Card padded className="flex flex-col gap-3" aria-label={t('Quote total')}>
             <div className="flex items-center justify-between gap-2">
               <Bilingual en="Quote total" as="h2" className="font-display text-xl font-bold text-heading" />
@@ -230,6 +232,12 @@ export function QuoteNew() {
               <span className="font-semibold text-heading">{t('Total')}</span>
               <Money halalas={preview.totalHalalas} className="text-xl font-bold text-heading" />
             </div>
+            {validUntil ? (
+              <p className="m-0 text-xs text-muted">
+                {t('Valid until')} <span dir="ltr" className="font-mono">{validUntil}</span>
+              </p>
+            ) : null}
+            {hint ? <p className="m-0 text-xs font-semibold text-orange-ink">{hint}</p> : null}
             <p className="m-0 text-xs text-muted">{t('A preview. The server prices the quote when it is saved.')}</p>
             {!isLive ? (
               <p className="m-0 text-xs text-muted">{t('Writes need the API. Set VITE_API_URL to save a real quote.')}</p>
@@ -239,11 +247,27 @@ export function QuoteNew() {
         </aside>
       </div>
 
-      {isMobile ? (
-        <BottomActionBar secondary={{ label: t('Add line'), icon: 'Plus', onClick: () => setLines((current) => [...current, blankLine()]) }}>
-          {save}
-        </BottomActionBar>
-      ) : null}
+    </>
+  )
+
+  /* Phone: the board's sub-header over one scroller over the action bar. */
+  if (isMobile) {
+    return (
+      <PhoneFrame backTo="/quotes" title="Quick quote" action={save}>
+        {body}
+      </PhoneFrame>
+    )
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+      <PageHeader
+        title="Quick quote"
+        titleEn="Quick quote"
+        subtitle="A price for the customer before the car is checked in"
+        breadcrumb={[{ label: t('Quotations'), to: '/quotes' }, { label: t('Quick quote') }]}
+      />
+      {body}
     </div>
   )
 }

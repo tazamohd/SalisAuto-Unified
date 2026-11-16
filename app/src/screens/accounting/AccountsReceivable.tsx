@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+// Design: project/workshop-flow/Receivables.dc.html
+// Design (phone): project/workshop-flow/Receivables.Mobile.dc.html
+import { useMemo, useState, type ReactNode } from 'react'
 import { formatSar } from '@/components/ui/Money'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
@@ -8,10 +10,13 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { BillingPhoneFrame } from '@/screens/finance/billing-phone-parts'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
-import { useInvoicesSummary } from './useFinanceReports'
-import { AgingPanel } from './AgingPanel'
+import type { AgingBucket } from '@contract'
+import { useAging, useInvoicesSummary } from './useFinanceReports'
+import { AgingBoard, CustomerBalances } from './AccountsReceivable-parts'
 
 /** Accounts Receivable — outstanding customer invoices, read live from
  *  `invoices`. This used to be six hand-written rows.
@@ -65,8 +70,11 @@ function daysOverdue(dueDate: string): number {
 
 export function AccountsReceivable() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { data: invoices = [], isLoading, isError, error, refetch } = useCollection('invoices')
   const summary = useInvoicesSummary({})
+  const aging = useAging({ side: 'receivable' })
+  const [bucket, setBucket] = useState<AgingBucket | ''>('')
   const [filter, setFilter] = useState<'all' | 'current' | 'overdue'>('all')
 
   const rows = useMemo(
@@ -108,12 +116,37 @@ export function AccountsReceivable() {
     ) },
   ]
 
-  if (isLoading) return <Loading label={t('Loading receivables…')} />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  /* `/accounts-receivable` is in `OWNS_MOBILE_CHROME` (Receivables.Mobile): the
+   * phone gets the screen's own sub-header and one scroller. */
+  const phone = (body: ReactNode) => (
+    <BillingPhoneFrame
+      backTo="/invoices"
+      title="Receivables"
+      subtitle={s ? <span dir="ltr">{formatSar(fromHalalas(s.outstandingHalalas))}</span> : undefined}
+    >
+      {body}
+    </BillingPhoneFrame>
+  )
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader title="Accounts Receivable" titleEn="Accounts receivable" subtitle="Who owes the garage, and for how long" breadcrumb={[{ label: t('Accounting'), to: '/accounting' }, { label: t('Accounts Receivable') }]} />
+  if (isLoading) return isMobile ? phone(<Loading label={t('Loading receivables…')} />) : <Loading label={t('Loading receivables…')} />
+  if (isError) {
+    const failed = <ErrorState description={error?.message} onRetry={() => void refetch()} />
+    return isMobile ? phone(failed) : failed
+  }
+
+  const page = (
+    <>
+      {isMobile ? null : <PageHeader title="Receivables" titleEn="Receivables" subtitle="Who owes the garage, and for how long" breadcrumb={[{ label: 'Invoices', to: '/invoices' }, { label: 'Receivables' }]}>
+        <div className="flex flex-col items-end">
+          <span className="text-sm text-muted">{t('Total outstanding')}</span>
+          <span className="font-mono text-[28px] font-semibold text-heading">
+            {s ? formatSar(fromHalalas(s.outstandingHalalas)) : '—'}
+          </span>
+        </div>
+      </PageHeader>}
+
+      <AgingBoard aging={aging} selected={bucket} onSelect={setBucket} />
+      <CustomerBalances report={aging.data} selected={bucket} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
@@ -154,8 +187,9 @@ export function AccountsReceivable() {
         )}
         empty={<EmptyState icon="FileText" title={t('No outstanding invoices')} />}
       />
-
-      <AgingPanel side="receivable" />
-    </div>
+    </>
   )
+
+  if (isMobile) return phone(page)
+  return <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">{page}</div>
 }

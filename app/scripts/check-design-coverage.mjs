@@ -236,6 +236,21 @@ const REGISTRY_ALIAS = new Map([
   // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
   ['CustomerProfile', 'CustomerDetail'],
   ['VehicleProfile', 'VehicleDetail'],
+  // Settled by reading boards against screens, 2026-11-16 port lane.
+  ['GoodsReceipt', 'Goods-Receipt'],
+  ['PartDetail', 'Part-Detail'],
+  ['QuoteNew', 'Quote-New'],
+  ['TechMyJobs', 'Technician-Portal-My-Jobs'],
+  ['TechnicianProfile', 'Technician-Portal-Profile'],
+  // The single-guide board, not the Technician-Portal-Guides listing.
+  ['RepairGuide', 'AR-Repair-Guide'],
+  ['NotificationSettings', 'Notification-Settings'],
+  ['SignIn', 'Login'],
+  ['VerifyCode', 'OTPVerification'],
+  ['WorkshopSetup', 'Onboarding'],
+  ['DailyClose', 'Daily-Close'],
+  ['ReportExport', 'Report-Export'],
+  ['ReportsHome', 'Reports'],
 ])
 
 /** Boards whose screen is public by design: reached from a link with no

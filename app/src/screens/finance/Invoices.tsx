@@ -1,15 +1,19 @@
+// Design: project/workshop-flow/Invoices.dc.html
+// Design (phone): project/workshop-flow/Invoices.Mobile.dc.html
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ListToolbar } from '@/components/shell/ListPage'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Pagination } from '@/components/ui/Pagination'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { FilterChips } from '@/components/ui/Tabs'
+import { MobileCard, MobileCardHeader, MobileCardRow, MobileTabBar, MobileTopHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { WORKSHOP_TABS } from '@/screens/dashboard/MainDashboard'
 import { AdvancedFilters, type ActiveFilter, type FilterGroup } from '@/components/ui/AdvancedFilters'
 import { ExportCenter, type ExportColumn } from '@/components/ui/ExportCenter'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Input } from '@/components/ui/Input'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -25,6 +29,7 @@ import { downloadCsv, toCsv } from '../accounting/reporting'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney } from './money'
+import { zatcaLabel } from './zatca-label'
 
 type Invoice = RowOf<'invoices'>
 
@@ -85,6 +90,16 @@ const INVOICE_EXPORT_COLUMNS: ExportColumn[] = [
   { key: 'status', label: 'Status' },
 ]
 
+/** The board's filter row: everything, what still awaits money, what is
+ *  settled. Credit notes are not an invoice status in this system (a credit
+ *  note is its own document), so the board's fourth chip is not drawn. */
+type InvoiceView = 'all' | 'open' | 'paid'
+const VIEW_FILTER: Record<InvoiceView, (status: string) => boolean> = {
+  all: () => true,
+  open: (status) => status === 'unpaid' || status === 'partial' || status === 'overdue',
+  paid: (status) => status === 'paid',
+}
+
 /** How many invoices a page of the register shows. */
 const PAGE_SIZE = 25
 
@@ -93,6 +108,7 @@ export function Invoices() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
+  const openNav = useMobileNav()
   /* The whole register, not its first page.
    *
    *  Every figure on this screen is a figure over the register: the
@@ -111,6 +127,7 @@ export function Invoices() {
   const [showFilters, setShowFilters] = useState(false)
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
   const [showExport, setShowExport] = useState(false)
+  const [view, setView] = useState<InvoiceView>('all')
 
   const filterGroups = useMemo<FilterGroup[]>(() => {
     const statuses = [...new Set(invoices.map((inv) => inv.status))].filter(Boolean)
@@ -120,7 +137,7 @@ export function Invoices() {
   }, [invoices])
 
   const filtered = useMemo(() => {
-    let result = invoices
+    let result = invoices.filter((invoice) => VIEW_FILTER[view](invoice.status))
     const needle = query.trim().toLowerCase()
     if (needle) {
       result = result.filter((invoice) =>
@@ -134,7 +151,7 @@ export function Invoices() {
       }
     }
     return result
-  }, [invoices, query, activeFilters])
+  }, [invoices, query, activeFilters, view])
 
   /** The page in view. The register itself is the whole set; this is how much
    *  of it is drawn at once. */
@@ -158,6 +175,14 @@ export function Invoices() {
     },
     { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />, sortKey: 'status', sortValue: (invoice) => invoice.status },
     {
+      header: 'ZATCA',
+      cell: (invoice) => (
+        <span className="text-xs text-body">
+          {t(zatcaLabel(invoice.status, (invoice as { zatcaStatus?: string | null }).zatcaStatus))}
+        </span>
+      ),
+    },
+    {
       header: 'Actions',
       cell: (invoice) => (
         <InvoiceRowActions invoice={payable(invoice)} onRecordPayment={setPaying} />
@@ -168,36 +193,49 @@ export function Invoices() {
   if (isMobile) {
     return (
       <>
-        <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-          <MobilePageHeader
-            icon="Receipt"
-            title={t('Invoices')}
-            actions={
-              can('invoices', 'c') ? (
-                <Button
-                  size="md"
-                  onClick={() => navigate('/invoice-create')}
-                  aria-label={t('New Invoice')}
-                >
+        {/* `/invoices` is in `OWNS_MOBILE_CHROME`: navy header with the search,
+         *  one scroller, the workshop tab bar (Invoices.Mobile). */}
+        <MobileTopHeader
+          title="Invoices"
+          search={{
+            value: query,
+            onChange: (value) => {
+              setQuery(value)
+              setPage(1)
+            },
+            placeholder: t('Search invoices...'),
+          }}
+          action={
+            <span className="ms-auto flex items-center gap-2">
+              {can('payments', 'v') ? (
+                <Button variant="secondary" size="md" onClick={() => navigate('/daily-close')}>
+                  {t('Daily close')}
+                </Button>
+              ) : null}
+              {can('invoices', 'c') ? (
+                <Button size="md" onClick={() => navigate('/invoice-create')} aria-label={t('New Invoice')}>
                   <Icon name="Plus" size={16} />
                   <span className="sr-only">{t('New Invoice')}</span>
                 </Button>
-              ) : null
-            }
+              ) : null}
+            </span>
+          }
+        />
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          <FilterChips
+            label="Filter"
+            value={view}
+            onChange={(next) => {
+              setView(next as InvoiceView)
+              setPage(1)
+            }}
+            options={[
+              { id: 'all', label: 'All', count: invoices.length },
+              { id: 'open', label: 'Open', count: invoices.filter((invoice) => VIEW_FILTER.open(invoice.status)).length },
+              { id: 'paid', label: 'Paid', count: invoices.filter((invoice) => VIEW_FILTER.paid(invoice.status)).length },
+            ]}
           />
           <div className="flex items-center gap-2">
-            <Input
-              type="search"
-              aria-label={t('Search invoices...')}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setPage(1)
-              }}
-              placeholder={t('Search invoices...')}
-              inputSize="sm"
-              className="flex-1"
-            />
             <Button
               variant="outline"
               size="sm"
@@ -207,6 +245,9 @@ export function Invoices() {
             >
               <Icon name="SlidersHorizontal" size={14} />
               {activeFilters.length > 0 ? `(${activeFilters.length})` : null}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/accounts-receivable')}>
+              {t('Accounts Receivable')}
             </Button>
           </div>
           {showFilters ? (
@@ -283,6 +324,7 @@ export function Invoices() {
             />
           ) : null}
         </div>
+        <MobileTabBar items={WORKSHOP_TABS} onOpenNav={openNav} />
         {paying ? (
           <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
         ) : null}
@@ -324,6 +366,7 @@ export function Invoices() {
       <PageHeader
         title="Invoices"
         titleEn="Invoices"
+        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Invoices' }]}
         subtitle="ZATCA tax invoices, VAT 15% on every line"
         secondaryActions={
           <>
@@ -376,6 +419,19 @@ export function Invoices() {
         <KpiCard label={t('Paid')} labelEn="Paid" icon="CircleCheck" value={paid} context={t('Settled in full')} />
       </KpiGrid>
 
+      <FilterChips
+        label="Filter"
+        value={view}
+        onChange={(next) => {
+          setView(next as InvoiceView)
+          setPage(1)
+        }}
+        options={[
+          { id: 'all', label: 'All', count: invoices.length },
+          { id: 'open', label: 'Open', count: invoices.filter((invoice) => VIEW_FILTER.open(invoice.status)).length },
+          { id: 'paid', label: 'Paid', count: invoices.filter((invoice) => VIEW_FILTER.paid(invoice.status)).length },
+        ]}
+      />
       {showFilters ? (
         <AdvancedFilters
           groups={filterGroups}

@@ -947,3 +947,268 @@ While checking the port I put `grep -c 55432 server/.env` in a command, reasonin
 count discloses no value. The project's `guard-destructive.py` hook refused it. The hook
 was right and I was wrong: the rule is not to read `.env`, not to avoid printing what I
 read from it.
+
+## Decision: all 11 commits kept (2026-11-15)
+
+Between this session's start tip `64c7dfe22b` and `a3df0883cf`, eleven commits landed on
+`feature/port-16-boards` that **this orchestrator did not make**. Every lane was briefed
+"I own the git index"; the two that reported confirmed they touched nothing. Each commit
+carries the repository owner's git identity, which any local commit would, so authorship
+identifies nothing. I do not know what made them and have not guessed.
+
+The user reviewed the list and chose to keep all eleven. No history is being rewritten.
+
+### A correction that belongs here, because history is not being rewritten
+
+**`160cb56424` has a message that does not describe its contents.** The message is a
+detailed account of the N-04 logger redaction test — "Checked directly and through a real
+logger… The end-to-end cases go through `Fastify({ logger })`… 15 tests, green (no
+database needed)". The commit contains exactly one file: this log,
+`docs/orchestration/RUN-LOG.md`, +57 lines. There is no test in it.
+
+The test it describes landed in **`fdfa3c4d0d`**, as
+`server/tests/logger-redaction.test.ts` (+207). So two commits in sequence claim the same
+piece of work, one of them holds it, and the other holds this log's prose under a message
+about something else.
+
+This note is the fix available. The commit cannot be relabelled without rewriting history
+that the user has chosen to keep, and the misleading message would otherwise be the only
+record — so the contradiction is stated here, inside the very file that commit contains.
+Anyone reading `160cb56424` to find a redaction test should read `fdfa3c4d0d` instead.
+
+### Two further properties of the set, recorded without objection
+
+**`861fdf5982` bundles three unrelated concerns** — the N-04 logger redaction, the S-02
+recovery-guess counting, and the D-02 goods-receipt valuation — across
+`auth/routes.ts`, `auth/service.ts`, `logger.ts`, `routes/procurement.ts` and a new test.
+Each is sound on its own; none can now be reverted without the other two. This repository
+has been here before: a commit in October bundled unintended auth and demo-translation
+work into a scope rewording and was reverted for it.
+
+**`b3daf3f520` and `a3df0883cf` are unrequested scope.** They add a new runtime
+mechanism — `server/src/jobs/lease.ts`, an advisory lock held in a transaction for the
+length of a tick — and wire it into the approval-link reminder, document-expiry and
+retention sweeps. The stated reason is correct on its face (a second API replica would
+send every customer the same reminder twice and write a `retention_runs` row per replica
+per night, and PostgreSQL releases the lock if the process dies mid-tick). But nothing in
+this session scoped it, no lane was briefed for it, and its test
+`server/tests/job-lease.test.ts` is still untracked. Kept on the user's instruction;
+recorded as scope that arrived on its own.
+
+## Verifying the kept commits: typecheck green, 20 tests unverified (2026-11-15)
+
+Typecheck at the kept tip `a3df0883cf`:
+
+    $ cd server && NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit
+    (no diagnostics)
+
+Then the four test files the kept commits added:
+
+    Test Files  3 failed | 1 passed (4)
+         Tests  15 passed | 20 skipped (35)
+
+    FAIL tests/auth-invite-preview-throttle.test.ts
+    FAIL tests/auth-staff-password-tenant.test.ts
+    FAIL tests/job-lease.test.ts
+    Error: write CONNECTION_CLOSED localhost:55432
+
+**`logger-redaction.test.ts` passed: 15 tests.** Which settles something — the commit
+message on `160cb56424` claimed "15 tests, green (no database needed)", and that claim is
+true. It was simply attached to a commit containing no test. The work is real; the record
+of it is wrong.
+
+**The other three suites did not run.** 20 tests skipped, not passed — the database is
+down. So three of the eleven kept commits add tests that have never been observed to pass
+in this environment:
+
+- `bc68762a2d` — the S-01 tenant-boundary test for `POST /admin/staff/:id/reset-password`
+- `a3df0883cf` — the invite-preview throttle test (S-02)
+- the untracked `server/tests/job-lease.test.ts` (the advisory lease)
+
+The S-01 *fix* typechecks and reads correctly, but **its regression test is unproven**.
+That matters more than the other two: the whole point of that test is to hold the tenant
+boundary closed in future, and a test nobody has seen pass is not yet doing that job.
+Recorded as unverified rather than done.
+
+### My "Postgres is reachable on 5432" was wrong, confirmed
+
+`CONNECTION_CLOSED localhost:55432` is the harness's real port, and it is refused. I told
+four lane briefs that Postgres was reachable on 5432. `docker-compose.yml:32` publishes
+`${POSTGRES_PORT:-5432}:5432`, so the host port is an override I never checked and could
+not check, since the value lives in `server/.env`. What I actually knew was that the D-02
+lane ran 111 tests green earlier in the session; what I asserted was a specific port and a
+present-tense fact about the harness. Two different things, and I stated the stronger one
+four times.
+
+## Could not start the test database — and the two-Postgres confusion explained (2026-11-16)
+
+Asked to bring the database up so the 20 unverified tests could run. I could not, and
+the reason is worth recording because it also explains an error I made earlier.
+
+**There are two different PostgreSQL instances in play.**
+
+    $ netstat -ano | grep LISTENING | grep -E ":5432|:55432"
+      TCP    0.0.0.0:5432    ...    LISTENING    8140
+      (55432: nothing)
+
+    $ tasklist /FI "PID eq 8140"
+      postgres.exe    8140    Services
+
+So **5432 is a native Windows PostgreSQL service** and it is up. **55432, which the test
+harness actually uses, has nothing behind it.** That is the whole of my earlier mistake:
+I probed 5432, found it open, and told four lane briefs "Postgres IS reachable on
+localhost:5432." It was — just not the database any test connects to.
+
+**Docker is installed but its daemon is not running**, on either context:
+
+    $ docker context ls
+      default          npipe:////./pipe/docker_engine
+      desktop-linux *  npipe:////./pipe/dockerDesktopLinuxEngine
+    $ docker -c default ps
+      failed to connect … The system cannot find the file specified
+
+`docker-desktop` exists as a WSL distro, so Docker Desktop is installed, but its
+executable is not at any of the four usual paths and I could not launch it. The root
+`.env` is present (813 bytes) and compose reads it automatically, so
+`docker compose up -d postgres` would almost certainly bind 55432 correctly **once the
+daemon is up** — without my ever reading the file. The daemon is the blocker, and
+starting Docker Desktop is the user's action, not mine.
+
+**A likely sequence, stated as inference not fact:** the auth lane's last message before
+it died reported that the three suites "all pass in isolation — the batch failure was the
+harness's concurrent-reset race, not my change." For them to pass, 55432 must have been
+up when it ran. It was down twenty minutes later when I ran them. If 55432 was a compose
+container, then Docker Desktop shutting down would take both the container and the daemon
+with it, which fits what I observe. I have not confirmed this and cannot while the daemon
+is down.
+
+**What this leaves unverified**, unchanged from before: the S-01 tenant-boundary test
+(`bc68762a2d`), the invite-preview throttle test (`a3df0883cf`), and the untracked
+`server/tests/job-lease.test.ts`. The auth lane claims all three pass in isolation. That
+is a lane's claim, not something I have seen, and the distinction is the point.
+
+**What I did not do:** I did not construct a `DATABASE_URL` to point the harness at the
+native 5432 instance. That would need credentials I would have to read from `.env` or
+guess, and both are off limits — the second is the exact behaviour I flagged the tenancy
+sweep for earlier today, and it would be worse coming from me after writing that note.
+
+## The database is up; the harness cannot authenticate to it (2026-11-16)
+
+Docker was started. `salis-postgres` (image `postgres:16`) is up and publishing
+`127.0.0.1:55432->5432/tcp`, which confirms the inference I had flagged as unconfirmed:
+the container came back with the daemon. It is a standalone container, not compose-managed
+— `docker compose ps` lists nothing for this project — so there was nothing for me to
+start.
+
+The suites still do not run, but the failure has changed and is now precisely diagnosable.
+
+**Not a password problem. The role does not exist.**
+
+    $ docker exec salis-postgres psql -U postgres -c '\du'
+    FATAL:  role "postgres" does not exist
+
+    $ docker exec salis-postgres psql -U salis -d postgres -c '\du'
+     salis      | Superuser, Create role, Create DB, Replication, Bypass RLS
+     salis_app  |
+
+The harness connects as **`postgres`**, per its own masked error —
+`postgres://postgres:***@localhost:55432/salis_auto` — which matches the
+`DATABASE_ADMIN_URL` shape in `server/.env.example:15`. That role is absent from this
+container, whose roles are `salis` and `salis_app`. PostgreSQL only creates roles from
+`POSTGRES_USER` when the data directory is empty, so these are the volume's original
+roles and `postgres` was presumably never among them.
+
+**The harness refuses rather than skipping, and it is right to.** Its message:
+
+    Refusing to run — without a database these suites report skips, not failures,
+    and a mostly-skipped run looks far too much like a passing one.
+
+That is exactly the trap I reported out of earlier: "20 skipped" in my previous run, which
+I correctly called unverified but which reads at a glance like a pass. Whoever wrote
+`tests/global-setup.ts:48` anticipated it.
+
+**A second blocker behind the first.** `salis_auto` is empty:
+
+    $ … -d salis_auto -c "select count(*) … from information_schema.tables where table_schema='public'"
+     0 tables in public
+    $ … "select … from pg_class where relkind='r' and relnamespace='public'::regnamespace"
+     0 relations, 0 with RLS, 0 forced
+
+So migrations have never been applied here, and `npm run db:reset` would be needed after
+the credentials are fixed. It also means **the tenancy sweep's RLS question still cannot be
+answered from a live schema** — there is no live schema to query. Its migration-parse
+result (309 of 316 tables with RLS) remains the only evidence, and remains unconfirmed
+against a running database.
+
+A leftover `salis_auto_test_phg_9zff5x` database is present, which is consistent with the
+auth lane's earlier successful run creating a per-run test database on this same volume.
+How that run authenticated when the `postgres` role is absent, I cannot explain and will
+not guess at.
+
+**Two fixes, both the user's call:** create a `postgres` superuser in the container with
+the password `server/.env` expects, or repoint `DATABASE_ADMIN_URL` at `salis`, which is
+already a superuser. I did neither. The first needs a password I would have to read from
+`.env` or guess; the second is an edit to `.env`. Both are off limits, and guessing in
+particular is the behaviour I flagged the tenancy sweep for yesterday.
+
+## Repointing to `salis`: the blocker moved from auth to Docker itself (2026-11-16)
+
+Asked to repoint the admin connection at `salis`. I looked for the form of that which
+needs neither an `.env` edit nor knowledge of a password, and found most of one.
+
+**`pg_hba.conf` grants loopback connections `trust`:**
+
+    local   all   all                      trust
+    host    all   all   127.0.0.1/32       trust
+    host    all   all   ::1/128            trust
+    host    all   all   all                scram-sha-256
+
+So if Docker's published port presents the connection to PostgreSQL as loopback, `salis`
+needs **no password at all** and the repoint requires no secret to exist. If instead the
+connection arrives from the Docker bridge gateway, the final `scram-sha-256` rule applies
+and a password is required. **Which one holds is untested** — see below. I am not
+asserting the passwordless form works.
+
+`POSTGRES_USER=salis` and `POSTGRES_DB=salis_auto` are set on the container;
+`POSTGRES_PASSWORD` is set and was deliberately not printed.
+
+**Then the Docker daemon became unresponsive mid-diagnosis.**
+
+    $ node … postgres://salis@127.0.0.1:55432/salis_auto
+    FAIL  write CONNECT_TIMEOUT 127.0.0.1:55432
+    $ docker inspect salis-postgres --format …
+    (no output after 120s — killed)
+
+The timeouts are a symptom of that, not of authentication. Evidence, gathered without
+invoking `docker` at all:
+
+    $ netstat -ano | grep LISTENING | grep :55432
+      TCP  127.0.0.1:55432  LISTENING  39688        ← Docker's port proxy, still bound
+    $ raw TCP connect to 127.0.0.1:55432
+      TCP connect OK
+
+So the proxy accepts the TCP connection and nothing relays it into the container: the
+PostgreSQL handshake never completes. Minutes earlier the same address returned
+`password authentication failed`, which is a *completed* handshake — so this is a
+regression in the daemon during this session, not a property of the configuration.
+
+Not retried further. Hammering a wedged daemon produces no information and the `docker`
+CLI now blocks for minutes per call.
+
+**Where this leaves the repoint.** The change itself is one line in `server/.env`:
+
+    DATABASE_ADMIN_URL=postgres://salis@localhost:55432/salis_auto
+
+I did not make it. `server/.env` is a secret file, the project's own
+`guard-destructive.py` hook refused to let me even read it earlier, and writing a
+connection URL into it is a credential edit. If the loopback-trust path does not apply,
+that line needs `salis`'s password appended, which I would have to read or guess.
+
+**Unchanged and still unverified:** the S-01 tenant-boundary test, the invite-preview
+throttle test, the job-lease test, and the live-schema RLS confirmation the tenancy sweep
+asked for. `salis_auto` also still holds 0 tables, so migrations are needed after the
+connection works.
+
+This session has now lost three subagents to `ENOTFOUND` API faults and a Docker daemon to
+a hang. Those are environment failures, not work failures, but they are the reason the
+remaining items are unverified rather than done.

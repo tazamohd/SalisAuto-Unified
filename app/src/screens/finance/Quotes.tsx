@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/Quotes.dc.html (desktop), project/workshop-flow/Quotes.Mobile.dc.html (phone)
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
@@ -7,12 +8,11 @@ import { Money, moneyText } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
-import { ErrorState } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { FilterChips } from '@/components/ui/Tabs'
-import { DataTable, type Column } from '@/components/ui/DataTable'
-import { BottomActionBar } from '@/components/shell/BottomActionBar'
-import { ListToolbar } from '@/components/shell/ListPage'
+import { Card } from '@/components/ui/Card'
+import { PhoneFrame } from './finance-phone-parts'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -27,21 +27,42 @@ import { useSession } from '@/providers/SessionProvider'
  *  controls (ceiling, segregation of duties, customer signature). An estimate
  *  raised on a job card stays on that card's estimate stage, not here.
  *
+ *  The board's «Lost» filter is the `rejected` status: a quote the customer
+ *  declined, which `GET /estimates` serves and the win rate already counts.
+ *
+ *  OMITTED, no data behind them (recorded as owner questions): the board's
+ *  per-row channel, work summary and note, the WhatsApp follow-up button
+ *  (no send endpoint), «time to decide» and «expiring this week» (the row
+ *  carries no validity date), and the «why quotes are lost» panel and its
+ *  suggestion (no loss reason is read back).
+ *
  *  Totals are the server's (`totalHalalas`); a fixture row that carries only
  *  the design's display string shows that string, never a sum made here. */
 
 type QuoteRow = RowOf<'estimates'>
 
-const FILTERS = ['all', 'draft', 'sent', 'approved', 'expired'] as const
+/* The board's pills: open (draft or sent), won, lost, expired, all. */
+const FILTERS = ['open', 'approved', 'rejected', 'expired', 'all'] as const
 type Filter = (typeof FILTERS)[number]
 
 const FILTER_LABEL: Record<Filter, string> = {
+  open: 'Open',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  expired: 'Expired',
   all: 'All',
+}
+
+const STATUS_LABEL: Record<string, string> = {
   draft: 'Draft',
   sent: 'Sent',
   approved: 'Approved',
+  rejected: 'Rejected',
   expired: 'Expired',
 }
+
+const inFilter = (filter: Filter, status: string) =>
+  filter === 'all' || (filter === 'open' ? status === 'draft' || status === 'sent' : status === filter)
 
 const detailPath = (row: QuoteRow) => `/estimate-detail?id=${encodeURIComponent(row._id ?? row.id)}`
 
@@ -60,7 +81,7 @@ export function Quotes() {
   const { can } = useSession()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<Filter>('open')
   const [query, setQuery] = useState('')
   const estimates = useCollection('estimates', { pageSize: MAX_PAGE_SIZE })
 
@@ -91,62 +112,47 @@ export function Quotes() {
   const needle = query.trim().toLowerCase()
   const visible = quotes.filter(
     (row) =>
-      (filter === 'all' || row.status === filter) &&
+      inFilter(filter, row.status) &&
       (!needle || [row.id, row.cust, row.veh].some((value) => String(value ?? '').toLowerCase().includes(needle))),
   )
 
   const canCreate = can('estimates', 'c')
   const newQuote = canCreate ? (
-    <Button variant="primary" size={isMobile ? 'lg' : 'md'} onClick={() => navigate('/quotes/new')} className={isMobile ? 'flex-1' : undefined}>
+    <Button variant="primary" size={isMobile ? 'lg' : 'md'} onClick={() => navigate('/quotes/new')} className={isMobile ? 'w-full' : undefined}>
       <Icon name="Plus" size={16} />
       {t('New quote')}
     </Button>
   ) : null
 
-  const columns: Column<QuoteRow>[] = [
-    { header: 'Quote', kind: 'id', cell: (row) => row.id, to: detailPath, sortKey: 'id', sortValue: (row) => row.id },
-    { header: 'Customer', cell: (row) => row.cust, sortKey: 'cust', sortValue: (row) => row.cust },
-    { header: 'Vehicle', cell: (row) => row.veh },
-    {
-      header: 'Status',
-      cell: (row) => <StatusChip tone={statusTone(row.status)}>{t(FILTER_LABEL[row.status as Filter] ?? row.status)}</StatusChip>,
-    },
-    { header: 'Total', align: 'end', cell: (row) => <Total row={row} /> },
-  ]
-
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Quotations"
-        titleEn="Quotations"
-        subtitle="For enquiries before a job card is opened"
-        breadcrumb={[{ label: t('Finance'), to: '/payments' }, { label: t('Quotations') }]}
-        primaryAction={isMobile ? undefined : newQuote}
+  const kpis = (
+    <KpiGrid label="Quote summary" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
+      <KpiCard label={t('Open')} labelEn="Open" value={open.length} context={t('Draft or sent')} />
+      <KpiCard
+        label={t('Win rate')}
+        labelEn="Win rate"
+        value={winRate === null ? '—' : `${winRate}%`}
+        context={t('Accepted, of the quotes decided')}
       />
+      <KpiCard
+        label={t('Open value')}
+        labelEn="Open value"
+        value={openValue === null ? '—' : <Money halalas={openValue} bare />}
+        context={openValue === null ? t('Totals arrive from the live API') : t('SAR, incl. VAT 15%')}
+      />
+      <KpiCard
+        label={t('Awaiting the customer')}
+        labelEn="Awaiting the customer"
+        tone={(counts.sent ?? 0) > 0 ? 'attention' : 'default'}
+        value={counts.sent ?? 0}
+        context={t('Sent, not yet answered')}
+      />
+    </KpiGrid>
+  )
 
-      <KpiGrid label="Quote summary">
-        <KpiCard label={t('Open')} labelEn="Open" value={open.length} context={t('Draft or sent')} />
-        <KpiCard
-          label={t('Win rate')}
-          labelEn="Win rate"
-          value={winRate === null ? '—' : `${winRate}%`}
-          context={t('Accepted, of the quotes decided')}
-        />
-        <KpiCard
-          label={t('Open value')}
-          labelEn="Open value"
-          value={openValue === null ? '—' : <Money halalas={openValue} bare />}
-          context={openValue === null ? t('Totals arrive from the live API') : t('SAR, incl. VAT 15%')}
-        />
-        <KpiCard
-          label={t('Awaiting the customer')}
-          labelEn="Awaiting the customer"
-          tone={(counts.sent ?? 0) > 0 ? 'attention' : 'default'}
-          value={counts.sent ?? 0}
-          context={t('Sent, not yet answered')}
-        />
-      </KpiGrid>
-
+  /* The board's list panel: heading, filter pills, then one row per quote. */
+  const list = (
+    <Card padded className="flex flex-col gap-3">
+      <h2 className="m-0 text-base font-bold text-heading">{t('Quotes')}</h2>
       <FilterChips
         label="Filter by status"
         value={filter}
@@ -154,61 +160,82 @@ export function Quotes() {
         options={FILTERS.map((id) => ({
           id,
           label: FILTER_LABEL[id],
-          count: id === 'all' ? quotes.length : (counts[id] ?? 0),
+          count: id === 'all' ? quotes.length : id === 'open' ? open.length : (counts[id] ?? 0),
         }))}
       />
-
+      <Search value={query} onChange={setQuery} placeholder={t('Search quotes')} className="w-full sm:w-[280px]" />
       {estimates.error ? (
         <ErrorState
           title={t("Couldn't load this")}
           description={estimates.error.message}
           onRetry={() => void estimates.refetch()}
         />
-      ) : (
-        <DataTable
-          caption="Quotes"
-          columns={columns}
-          rows={visible}
-          rowKey={(row) => row._id ?? row.id}
-          loading={estimates.isLoading}
-          onRowClick={(row) => navigate(detailPath(row))}
-          toolbar={
-            <ListToolbar>
-              <Search
-                value={query}
-                onChange={setQuery}
-                placeholder={t('Search quotes')}
-                className="w-full sm:w-[280px]"
-              />
-            </ListToolbar>
-          }
-          emptyState={{
-            title: quotes.length ? t('No quotes match this filter.') : t('No quotes yet.'),
-            description: quotes.length ? undefined : t('A quote is a price for a customer before the car is checked in.'),
-            onClearFilters: quotes.length
-              ? () => {
+      ) : estimates.isLoading ? (
+        <Loading />
+      ) : visible.length === 0 ? (
+        <EmptyState
+          icon="FileText"
+          title={quotes.length ? t('No quotes match this filter.') : t('No quotes yet.')}
+          description={quotes.length ? undefined : t('A quote is a price for a customer before the car is checked in.')}
+          action={
+            quotes.length ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
                   setFilter('all')
                   setQuery('')
-                }
-              : undefined,
-          }}
-          mobileCard={(row) => (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <MonoId id={row.id} to={detailPath(row)} />
-                <StatusChip tone={statusTone(row.status)}>{t(FILTER_LABEL[row.status as Filter] ?? row.status)}</StatusChip>
-              </div>
-              <span className="text-sm font-semibold text-heading">{row.cust}</span>
-              <div className="flex items-center justify-between gap-2 text-sm text-muted">
-                <span>{row.veh}</span>
-                <Total row={row} />
-              </div>
-            </div>
-          )}
+                }}
+              >
+                {t('Clear filters')}
+              </Button>
+            ) : undefined
+          }
         />
+      ) : (
+        <ul className="m-0 flex list-none flex-col p-0">
+          {visible.map((row) => (
+            <li
+              key={row._id ?? row.id}
+              className="flex flex-wrap items-center gap-3 border-t border-border py-3 first:border-t-0 hover:bg-row-hover"
+            >
+              <span className="flex min-w-0 flex-[1_1_220px] flex-col gap-0.5">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold text-heading">{row.cust}</span>
+                  <StatusChip tone={statusTone(row.status)}>{t(STATUS_LABEL[row.status] ?? row.status)}</StatusChip>
+                </span>
+                <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                  <MonoId id={row.id} to={detailPath(row)} />
+                  <span>{row.veh}</span>
+                </span>
+              </span>
+              <Total row={row} />
+            </li>
+          ))}
+        </ul>
       )}
+    </Card>
+  )
 
-      {isMobile && newQuote ? <BottomActionBar>{newQuote}</BottomActionBar> : null}
+  if (isMobile) {
+    return (
+      <PhoneFrame backTo="/dashboard" title="Quotations" subtitle={`${open.length} ${t('Open')}`} action={newQuote}>
+        {kpis}
+        {list}
+      </PhoneFrame>
+    )
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+      <PageHeader
+        title="Quotations"
+        titleEn="Quotations"
+        subtitle="For enquiries before a job card is opened"
+        breadcrumb={[{ label: t('Dashboard'), to: '/dashboard' }, { label: t('Quotations') }]}
+        primaryAction={newQuote}
+      />
+      {kpis}
+      {list}
     </div>
   )
 }

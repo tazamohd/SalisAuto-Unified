@@ -3365,6 +3365,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "The notes and coins in the drawer, without the opening float.": "الأوراق والعملات في الدرج، دون الرصيد الافتتاحي.",
   "The quote could not be saved.": "تعذّر حفظ عرض السعر.",
   "This browser could not save the file.": "تعذّر على هذا المتصفح حفظ الملف.",
+  "The file was saved but is incomplete: the list is larger than one export allows. Narrow the list and export again.": "تم حفظ الملف لكنه غير مكتمل: القائمة أكبر مما يسمح به تصدير واحد. ضيّق القائمة ثم صدّرها مرة أخرى.",
   "This day is closed": "هذا اليوم مُقفل",
   "Totals arrive from the live API": "الإجماليات تأتي من الخادم المباشر",
   "Unpaid or part-paid": "غير مدفوعة أو مدفوعة جزئيًا",

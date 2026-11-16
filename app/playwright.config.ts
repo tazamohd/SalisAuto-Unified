@@ -187,7 +187,15 @@ export default defineConfig({
         },
       }
     : {
-        command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+        // Match the live lane: typechecking is a separate required job, while
+        // this server needs a fresh bundle. Avoid running a second `tsc -b`
+        // inside every Playwright invocation (and its incremental-build I/O).
+        command:
+          'node scripts/check-production-delivery.mjs' +
+          ' && node scripts/check-api-config.mjs' +
+          ' && npx vite build' +
+          ' && node scripts/build-sw.mjs' +
+          ` && npm run preview -- --port ${PORT} --strictPort`,
         url: `http://localhost:${PORT}`,
         // Never reuse, for the same reason the live lane does: a preview
         // already listening on this port may be serving another checkout

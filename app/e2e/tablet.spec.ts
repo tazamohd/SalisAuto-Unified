@@ -62,7 +62,7 @@ const LANDSCAPE = PORTRAIT.map((v) => ({
 }))
 
 /** Every registered capability, not a hand-picked sample — see BLK-008 above. */
-const SCREENS = REGISTRY.map((entry) => ({ path: entry.route, domain: entry.domain, role: 'owner' as const }))
+const SCREENS = REGISTRY.map((entry) => ({ path: entry.route, visit: entry.sampleRoute ?? entry.route, domain: entry.domain, role: 'owner' as const }))
 
 const BASELINE = fileURLToPath(new URL('../../project-control/BASELINE.json', import.meta.url))
 
@@ -196,7 +196,7 @@ for (const viewport of [...PORTRAIT, ...LANDSCAPE]) {
   test.describe(`${viewport.name} — ${viewport.width}x${viewport.height}`, () => {
     for (const screen of SCREENS) {
       test(`${screen.domain} ${screen.path} fits the viewport and lays out for its width`, async ({ browser }) => {
-        const { context, page } = await openAt(browser, viewport, screen.role, screen.path)
+        const { context, page } = await openAt(browser, viewport, screen.role, screen.visit)
         /* `networkidle` can land while a lazy screen's chunk is still mounting
          * behind the route loader, which has no <main>. Give the screen the
          * time a person would before judging its layout; one that never

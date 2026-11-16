@@ -61,7 +61,7 @@ const registry = loadRegistry()
 const onlyText = flag('--only')
 const MOBILE = args.includes('--mobile')
 const ROLE = flag('--role') ?? 'owner'
-const routes = [...new Map(registry.filter((e) => !e.route.includes(':')).map((e) => [e.route, e])).values()]
+const routes = [...new Map(registry.filter((e) => !e.route.includes(':') || e.sampleRoute).map((e) => [e.route, e])).values()]
   .filter((e) => !onlyText || e.route.includes(onlyText))
 
 let browser = await launchBrowser()
@@ -83,7 +83,7 @@ async function liveBrowser() {
 }
 
 async function audit(page, entry) {
-  await page.goto(BASE + entry.route, { waitUntil: 'networkidle' }).catch(() => {})
+  await page.goto(BASE + (entry.sampleRoute ?? entry.route), { waitUntil: 'networkidle' }).catch(() => {})
   // A fresh page fetches its route's chunk cold. Until it lands the route
   // shows only the Suspense loader, so auditing then would pass the route on
   // a spinner; wait for the screen itself.

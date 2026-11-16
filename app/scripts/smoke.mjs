@@ -1543,6 +1543,9 @@ const EXPECTED_TEXT = {
   '/accounting/configuration': "Accounting-Config",
   '/supplier-bill-detail': "Supplier-Bill-Detail",
   '/purchase-order-detail': "Purchase-Order-Detail",
+  '/record-payment': "RecordPayment",
+  '/parts/:id': "Part-Detail",
+  '/goods-receipt/:poId': "Goods-Receipt",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

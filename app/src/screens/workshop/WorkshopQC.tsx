@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { StatusChip } from '@/components/ui/StatusChip'
-import { TriStateControl, type InspectionResult } from '@/components/ui/TriStateControl'
+import { Checklist } from '@/components/ui/Checklist'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
@@ -67,11 +67,11 @@ export function WorkshopQC() {
   const isTablet = useIsWorkshopTablet()
   const toast = useToast()
   const stage = useJobStage()
-  /* Each item's result on the three-way control (MASTER §5). Only «سليم ·
-   * OK» records the item as passed: Monitor and Needs repair are both "not
-   * passed" to the server (D-219), which refuses a pass that has any — so the
-   * quality gate reads exactly as strictly as the checkbox did. */
-  const [results, setResults] = useState<Record<string, InspectionResult>>({})
+  /* One checkbox per row, as the board draws them: ticked means that item
+   * passed. The gate (D-219) and the server's per-item record both read the
+   * same booleans, so a pass means every row is ticked and nothing else
+   * pretends to be an answer. */
+  const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [returnReason, setReturnReason] = useState('')
   const [recording, setRecording] = useState(false)
 
@@ -90,11 +90,12 @@ export function WorkshopQC() {
   /* The label shown is the garage's own Arabic one where it gave one. The key
    * is what the server records. */
   const labelOf = (item: QcChecklistItem) => (rtl && item.labelAr ? item.labelAr : item.label)
-  const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: results[item.key] === 'ok' }))
+  const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: !!checked[labelOf(item)] }))
 
-  const done = qcItems.filter((item) => results[item.key] === 'ok').length
-  const answered = qcItems.filter((item) => results[item.key]).length
-  const returned = qcItems.filter((item) => results[item.key] === 'repair').length
+  /* A checkbox has one other state besides ticked: unticked. Items passed and
+   * items answered are therefore the same number here, which is exactly what
+   * the gate counts. */
+  const done = qcItems.filter((item) => checked[labelOf(item)]).length
   const complete = done === qcItems.length
 
   // Named from the SOD table rather than hardcoded here, so the table is the
@@ -184,7 +185,7 @@ export function WorkshopQC() {
     if (!(await record('return', reason))) return
     if (await stage.advance('repair', { reason: `returned to repair by qc: ${reason}`.slice(0, 500) })) {
       setReturnReason('')
-      setResults({})
+      setChecked({})
     }
   }
 
@@ -213,9 +214,7 @@ export function WorkshopQC() {
     : undefined
   const work = (lines.data ?? []) as readonly LineRow[]
 
-  const returnHelp = returned
-    ? t('Items marked Needs repair go back with the reason you write here.')
-    : t('Say what failed, so the technician knows what to fix.')
+  const returnHelp = t('Say what failed, so the technician knows what to fix.')
 
   return (
     <div className="flex flex-col gap-6">
@@ -352,31 +351,18 @@ export function WorkshopQC() {
             complete ? (
               <StatusChip tone="done">{t('Ready for Delivery')}</StatusChip>
             ) : (
-              <ItemsLeftBadge left={qcItems.length - answered} />
+              <ItemsLeftBadge left={qcItems.length - done} />
             )
           }
         >
-          <ul className="m-0 flex list-none flex-col p-0">
-            {qcItems.map((item) => {
-              const label = labelOf(item)
-              return (
-                <li
-                  key={item.key}
-                  className="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-border py-4 first:pt-0 last:border-b-0 last:pb-0"
-                >
-                  <span className="min-w-[140px] flex-1 text-[15px] font-semibold text-heading">{t(label)}</span>
-                  <TriStateControl
-                    label={label}
-                    value={results[item.key] ?? null}
-                    size={isTablet ? 'lg' : 'md'}
-                    disabled={!atQc || recording}
-                    onChange={(next) => setResults((prev) => ({ ...prev, [item.key]: next }))}
-                    className={isMobile ? 'w-full' : 'min-w-0 flex-[1_1_420px]'}
-                  />
-                </li>
-              )
-            })}
-          </ul>
+          <Checklist
+            items={qcItems.map((item) => ({ label: labelOf(item) }))}
+            checked={checked}
+            onToggle={(label) => setChecked((prev) => ({ ...prev, [label]: !prev[label] }))}
+            dual
+            statusLabels={{ on: 'QC Pass', off: 'Pending' }}
+            disabled={!atQc || recording}
+          />
         </StagePanel>
 
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
@@ -442,7 +428,7 @@ export function WorkshopQC() {
       )}
 
       {atQc ? (
-        <StagePanel icon="RotateCcw" title="Return to Repair" tint={returned ? 'orange' : undefined}>
+        <StagePanel icon="RotateCcw" title="Return to Repair">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="qc-return-reason" className="text-sm font-semibold text-heading">
               {t('Why does it go back to repair?')}

@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
+// Design: project/workshop-flow/GoodsReceipt.dc.html (desktop), project/workshop-flow/GoodsReceipt.Mobile.dc.html (phone)
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -26,6 +27,7 @@ import {
   type PurchaseOrderRow,
 } from '@/data/repository'
 import { canApprove as roleCanApprove } from '@/data/rbac'
+import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -132,7 +134,7 @@ export function GoodsReceipt({
 
   if (!api) {
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
         {header}
         <Card padded>
           <EmptyState
@@ -141,25 +143,25 @@ export function GoodsReceipt({
             description={procurementUnavailableReason()}
           />
         </Card>
-      </>
+      </div>
     )
   }
 
   if (orderQuery.isLoading) {
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
         {header}
         <Card>
           <Loading label="Loading the purchase order" />
         </Card>
-      </>
+      </div>
     )
   }
 
   if (orderQuery.isError || !order) {
     const missing = orderQuery.error instanceof RepositoryError && orderQuery.error.code === 'not_found'
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
         {header}
         <Card padded>
           {missing ? (
@@ -172,20 +174,26 @@ export function GoodsReceipt({
             <ErrorState title={t("Couldn't load the purchase order")} onRetry={() => void orderQuery.refetch()} />
           )}
         </Card>
-      </>
+      </div>
     )
   }
 
+  /* The board's order: the lines to count on the left, what the receipt
+   * compares against and does on the right, then the issue step below. */
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
       {header}
-      <ReceivePanel order={order} api={api} />
-      <div className="flex flex-wrap gap-6">
-        <ReceiptMatch order={order} api={api} />
-        <AfterReceipt order={order} />
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="min-w-0 flex-[999_1_560px]">
+          <ReceivePanel order={order} api={api} />
+        </div>
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+          <ReceiptMatch order={order} api={api} />
+          <AfterReceipt order={order} />
+        </aside>
       </div>
       <IssuePanel order={order} api={api} requestsApi={requestsApi} />
-    </>
+    </div>
   )
 }
 
@@ -262,6 +270,18 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
   const [typed, setTyped] = useState<Record<string, string>>({})
   const [issues, setIssues] = useState<readonly ValidationIssue[]>([])
   const [formError, setFormError] = useState<string | null>(null)
+  // The last receipt booked in this visit, for the board's confirmation band.
+  const [receivedUnits, setReceivedUnits] = useState<number | null>(null)
+  const [scan, setScan] = useState('')
+  const [scanMissed, setScanMissed] = useState(false)
+  // Where each part is put away: the part's warehouse zone, read off the parts
+  // register by SKU. A part not yet put away shows no zone.
+  const parts = useCollection('parts', { pageSize: MAX_PAGE_SIZE })
+  const zoneBySku = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const part of parts.data ?? []) if (part.zoneCode) map.set(part.sku.toUpperCase(), part.zoneCode)
+    return map
+  }, [parts.data])
   // One key per attempt: a retry of the same receipt replays instead of
   // booking twice. Changing a quantity makes it a different receipt, so the
   // key is renewed with it, and again after a receipt lands.
@@ -281,6 +301,7 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       toast.show({ title: t('Receipt recorded'), description: `${order.code} — ${units} ${t('units')}` })
       attemptKey.current = procurementIdempotencyKey()
       setTyped({})
+      setReceivedUnits(units)
       void client.invalidateQueries({ queryKey: ['purchase-order-lines', order.id] })
       void client.invalidateQueries({ queryKey: ['purchase-order'] })
       void client.invalidateQueries({ queryKey: ['procurement-purchase-orders'] })
@@ -330,6 +351,21 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     receive.mutate({ lines: booking, over })
   }
 
+  /* The board's scan field: a scanner types the part number and presses Enter.
+   * The matching line's quantity takes focus; a number no line carries says so. */
+  function onScanKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    const wanted = scan.trim().toUpperCase()
+    if (!wanted) return
+    const hit = lines.find((line) => line.partSku?.toUpperCase() === wanted)
+    setScanMissed(!hit)
+    if (hit) {
+      setScan('')
+      document.getElementById(qtyFieldId(hit))?.focus()
+    }
+  }
+
   const outstanding = lines.reduce((sum, line) => sum + remainingOf(line), 0)
   const blockedReason = !mayReceive
     ? t('Your role can view this order but not receive against it.')
@@ -360,6 +396,13 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     {
       header: 'Receiving now',
       cell: (line) => <QtyInput line={line} value={valueOf(line)} onChange={setValue} disabled={Boolean(blockedReason)} invalid={issues.some((i) => i.fieldId === qtyFieldId(line))} />,
+    },
+    {
+      header: 'Zone',
+      cell: (line) => {
+        const zone = line.partSku ? zoneBySku.get(line.partSku.toUpperCase()) : undefined
+        return zone ? <span dir="ltr" className="font-mono">{zone}</span> : <span className="text-muted">—</span>
+      },
     },
     {
       header: 'Part number',
@@ -400,6 +443,35 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
           ) : null
         }
       />
+      {receivedUnits !== null ? (
+        <p role="status" className="m-0 flex items-center gap-2 rounded-md bg-blue-tint px-4 py-3 text-sm font-semibold text-blue-ink">
+          <Icon name="CheckCircle2" size={16} className="flex-shrink-0" />
+          {t('Stock updated')} — <span dir="ltr" className="font-mono">{receivedUnits}</span> {t('units')}
+        </p>
+      ) : null}
+      {lines.length ? (
+        <label className="flex h-12 items-center gap-2 rounded-md border-2 border-salis-blue px-3 text-salis-blue focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-blue">
+          <Icon name="ScanLine" size={20} className="flex-shrink-0" />
+          <input
+            dir="ltr"
+            className="min-w-0 flex-1 border-0 bg-transparent font-mono text-[15px] text-heading outline-none placeholder:text-muted"
+            aria-label={t('Scan part barcode')}
+            placeholder={t('Scan part barcode')}
+            value={scan}
+            disabled={Boolean(blockedReason)}
+            onChange={(event) => {
+              setScan(event.target.value)
+              setScanMissed(false)
+            }}
+            onKeyDown={onScanKey}
+          />
+        </label>
+      ) : null}
+      {scanMissed ? (
+        <p role="alert" className="m-0 text-sm font-medium text-orange-ink">
+          {t('No line on this order has that part number.')}
+        </p>
+      ) : null}
       {issues.length ? <ValidationSummary issues={issues} /> : null}
       {formError ? (
         <p role="alert" className="m-0 flex items-start gap-2 text-sm font-medium text-orange-ink">
@@ -535,7 +607,7 @@ function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: Procuremen
   const ordered = lines.reduce((sum, line) => sum + line.qty, 0)
   const received = lines.reduce((sum, line) => sum + line.receivedQty, 0)
   return (
-    <Card padded className="flex min-w-0 flex-[999_1_420px] flex-col gap-4">
+    <Card padded className="flex min-w-0 flex-col gap-4">
       <CardHeader icon="Scale" title={<Bilingual en="Order vs. received" inline />} />
       <dl className="m-0 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))]">
         <div className="flex flex-col gap-1 rounded-md bg-chip px-4 py-3">
@@ -570,7 +642,7 @@ function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: Procuremen
 function AfterReceipt({ order }: { order: PurchaseOrderRow }) {
   const { t } = usePreferences()
   return (
-    <Card padded tint="blue" className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
+    <Card padded tint="blue" className="flex min-w-0 flex-col gap-3">
       <CardHeader icon="Info" title={<Bilingual en="After confirmation" inline />} />
       <p className="m-0 text-sm text-body">
         {t('Confirming books the received quantities into stock against %code.')

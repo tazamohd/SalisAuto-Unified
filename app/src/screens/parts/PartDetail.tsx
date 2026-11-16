@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/PartDetail.dc.html (desktop), project/workshop-flow/PartDetail.Mobile.dc.html (phone)
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -178,35 +179,35 @@ export function PartDetail({
 
   if (record.isLoading) {
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
         {back}
         <PageHeader title="Part detail" titleEn="Part detail" />
         <Card>
           <Loading label="Loading the part" />
         </Card>
-      </>
+      </div>
     )
   }
   if (record.isError) {
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
         {back}
         <PageHeader title="Part detail" titleEn="Part detail" />
         <Card padded>
           <ErrorState title={t("Couldn't load the part")} onRetry={record.refetch} />
         </Card>
-      </>
+      </div>
     )
   }
   if (!part) {
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
         {back}
         <PageHeader title="Part detail" titleEn="Part detail" />
         <Card padded>
           <EmptyState icon="Package" title="Part not found" description="No part with this SKU is visible to you." />
         </Card>
-      </>
+      </div>
     )
   }
 
@@ -242,7 +243,7 @@ export function PartDetail({
   )
 
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
       {back}
       <PageHeader
         title={part.name}
@@ -251,6 +252,11 @@ export function PartDetail({
           <span className="inline-flex flex-wrap items-center gap-2">
             <MonoId id={part.sku} />
             <StockBadge part={part} />
+            {part.zoneCode ? (
+              <StatusChip tone="neutral">
+                {t('Zone')} <span dir="ltr" className="font-mono">{part.zoneCode}</span>
+              </StatusChip>
+            ) : null}
           </span>
         }
         compact={isMobile}
@@ -337,7 +343,7 @@ export function PartDetail({
           }}
         />
       ) : null}
-    </>
+    </div>
   )
 }
 

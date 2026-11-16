@@ -27,12 +27,10 @@ describe('WorkshopDelivery (fixture build)', () => {
     }
   })
 
-  it('carries both languages on the heading and on every checklist row', async () => {
+  it('uses the shared stage heading and carries both languages on every checklist row', async () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     const heading = await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
     expect(heading).toHaveTextContent('Vehicle Delivery')
-    expect(heading).toHaveTextContent('تسليم المركبة')
-    // The canvas draws a checklist row with both languages on one line.
     expect(screen.getByRole('checkbox', { name: /Customer Notified/ })).toHaveAccessibleName(
       /تم إبلاغ العميل/,
     )
@@ -45,26 +43,20 @@ describe('WorkshopDelivery (fixture build)', () => {
     expect(screen.getByRole('button', { name: 'Capture Signature' })).toBeInTheDocument()
   })
 
-  it('draws the board’s odometer strip: the reading it arrived at beside the one it leaves at', async () => {
+  it('draws the odometer panel without inventing a reading', async () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
-    expect(screen.getByText('At Check-In')).toBeInTheDocument()
-    expect(screen.getByText('At Delivery')).toBeInTheDocument()
-    // The delivery reading is the field the advisor fills in, not a printed
-    // number — the board's own 42,195 km is a drawing.
-    expect(screen.getByLabelText(/At Delivery/)).toBeInTheDocument()
+    expect(screen.getByText('Odometer at Delivery')).toBeInTheDocument()
+    expect(screen.getByLabelText('Reading (km)')).toBeInTheDocument()
     expect(screen.queryByText(/42,195/)).not.toBeInTheDocument()
-    // The fixture job card records no check-in reading, so the left half says
-    // so rather than claiming a reading of zero — or the board's 42,180 km.
     expect(screen.queryByText(/42,180/)).not.toBeInTheDocument()
-    expect(screen.getAllByText('—').length).toBeGreaterThan(0)
   })
 
   it('takes a real odometer reading', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
-    const input = screen.getByLabelText(/At Delivery/)
+    const input = screen.getByLabelText('Reading (km)')
     await user.type(input, '42195')
     expect(input).toHaveValue('42195')
   })
