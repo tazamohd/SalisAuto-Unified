@@ -26541,6 +26541,11 @@
           "norm": "estimates/*/lines/*/decline"
         },
         {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
           "method": "POST",
           "path": "/estimates/${estimate._id}/reject",
           "norm": "estimates/*/reject"
@@ -26752,6 +26757,11 @@
           "method": "GET",
           "path": "/appointments/${appointment._id}",
           "norm": "appointments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/${id}",
+          "norm": "estimates/*"
         },
         {
           "method": null,
@@ -29275,6 +29285,11 @@
           "method": "POST",
           "path": "/estimates",
           "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/estimates/${code}",
+          "norm": "estimates/*"
         },
         {
           "method": "POST",
