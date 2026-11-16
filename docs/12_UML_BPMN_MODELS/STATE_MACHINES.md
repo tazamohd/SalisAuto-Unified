@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-17
 
 ## What is and is not declared
 
@@ -470,15 +470,13 @@ Terminal states: `refused`, `completed`. Enforced by `checkLifecycleTransition` 
 
 ## estimate — `ESTIMATE_STATUS_TRANSITIONS`
 
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/estimate.ts` · 5 states, 10 legal transitions
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/estimate.ts` · 5 states, 8 legal transitions
 
-The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined, but never approved directly: it is past the validity the customer was quoted. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.
+The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. **A decision may only be made on a quote that was put forward (SAL-11).** `draft → approved` used to be legal here, and the approvals inbox listed every estimate that was not yet approved or rejected — so a draft that had never been sent to the customer was offered an Approve button, and the API accepted it. It is not legal now: a draft is not a quote yet (the customer has been asked to agree to nothing), so it must be sent first. The approvals queue already read the world this way — it selects `sent` estimates — and the contract now agrees with it. A rejection is the customer saying no, so it may also be recorded on an **expired** estimate: the quote lapsed, and the decline is still the outcome. An expired estimate is never approved directly — it is past the validity the customer was quoted. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.
 
 ```mermaid
 stateDiagram-v2
   draft --> sent
-  draft --> approved
-  draft --> rejected
   draft --> expired
   sent --> draft
   sent --> approved
@@ -493,8 +491,6 @@ stateDiagram-v2
 | From | To |
 | --- | --- |
 | `draft` | `sent` |
-| `draft` | `approved` |
-| `draft` | `rejected` |
 | `draft` | `expired` |
 | `sent` | `draft` |
 | `sent` | `approved` |
@@ -1032,39 +1028,6 @@ stateDiagram-v2
 
 Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
-## partWarranty — `PART_WARRANTY_CLAIM_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/partWarranty.ts` · 6 states, 6 legal transitions
-
-The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.
-
-```mermaid
-stateDiagram-v2
-  draft --> submitted
-  draft --> cancelled
-  submitted --> accepted
-  submitted --> rejected
-  submitted --> cancelled
-  accepted --> settled
-  cancelled --> [*]
-  rejected --> [*]
-  settled --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `draft` | `submitted` |
-| `draft` | `cancelled` |
-| `submitted` | `accepted` |
-| `submitted` | `rejected` |
-| `submitted` | `cancelled` |
-| `accepted` | `settled` |
-| `rejected` | _terminal_ |
-| `settled` | _terminal_ |
-| `cancelled` | _terminal_ |
-
-Terminal states: `cancelled`, `rejected`, `settled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
-
 ## parts-network — `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 3 states, 4 legal transitions
@@ -1178,6 +1141,39 @@ stateDiagram-v2
 | `cancelled` | _terminal_ |
 
 Terminal states: `received`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## partWarranty — `PART_WARRANTY_CLAIM_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/partWarranty.ts` · 6 states, 6 legal transitions
+
+The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  draft --> cancelled
+  submitted --> accepted
+  submitted --> rejected
+  submitted --> cancelled
+  accepted --> settled
+  cancelled --> [*]
+  rejected --> [*]
+  settled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted` |
+| `draft` | `cancelled` |
+| `submitted` | `accepted` |
+| `submitted` | `rejected` |
+| `submitted` | `cancelled` |
+| `accepted` | `settled` |
+| `rejected` | _terminal_ |
+| `settled` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `rejected`, `settled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## pdpl — `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`
 
@@ -1769,7 +1765,7 @@ States: `pending` · `confirmed` · `rejected` · `failed`
 
 Money or stock: no — an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it.
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
 
 ### commission — `commissionLineStatus`
 
@@ -1979,7 +1975,7 @@ States: `open` · `locked`
 
 Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
-Guarded by: `checkBillPaidOn` (packages/contract/src/rules/payables.ts).
+Guarded by: `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts).
 
 ### oem-subscription — `oemSubscriptionStatus`
 
@@ -2079,7 +2075,7 @@ States: `valid` · `invalid` · `not_applicable`
 
 Money or stock: no — a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated.
 
-Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkReceipt` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkReceipt` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
 
 ### workflow — `workflowRunStatus`
 

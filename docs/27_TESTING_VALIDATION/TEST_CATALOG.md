@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-17
 
-812 spec files containing 8531 test cases.
+939 spec files containing 9362 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,22 +22,22 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 614 | 6308 | Handler behaviour, repository seam, presentation |
-| E2E | 86 | 654 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 43 | 493 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 24 | 321 | Stock movement, reservation, procurement receipt arithmetic |
-| CONTRACT | 21 | 389 | The shared rule functions both sides depend on |
-| SECURITY | 17 | 327 | Permission grants, tenant isolation, segregation of duties, session handling |
-| ACCESSIBILITY | 4 | 21 | Axe sweeps, ratcheted per route and viewport |
+| UNIT_OR_API | 691 | 6863 | Handler behaviour, repository seam, presentation |
+| E2E | 120 | 827 | Whole journeys through the browser, including content assertions |
+| FINANCIAL_INTEGRITY | 51 | 545 | Money arithmetic, VAT, invoice and payment consistency |
+| INVENTORY_INTEGRITY | 28 | 357 | Stock movement, reservation, procurement receipt arithmetic |
+| CONTRACT | 22 | 396 | The shared rule functions both sides depend on |
+| SECURITY | 19 | 334 | Permission grants, tenant isolation, segregation of duties, session handling |
+| ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 3 | 18 | That the seeded data matches what the design bundle carried |
 
 ## By surface
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 328 | 4425 |
-| app | 384 | 3357 |
-| browser | 100 | 749 |
+| server | 354 | 4657 |
+| app | 447 | 3764 |
+| browser | 138 | 941 |
 
 ## Suites
 
@@ -47,17 +47,20 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/a11y.spec.ts` | ACCESSIBILITY | 2 | owner, accountant, technician, customer, frontdesk |
 | `app/e2e/accounting-reconciliation.spec.ts` | E2E | 14 | accountant |
 | `app/e2e/accounting.spec.ts` | E2E | 9 | accountant |
-| `app/e2e/auth.spec.ts` | E2E | 18 | — |
+| `app/e2e/auth.spec.ts` | E2E | 15 | — |
+| `app/e2e/axe.spec.ts` | ACCESSIBILITY | 1 | owner |
 | `app/e2e/call-center.spec.ts` | E2E | 7 | owner |
 | `app/e2e/crm-lead-conversion.spec.ts` | E2E | 10 | owner |
-| `app/e2e/crud-flow.spec.ts` | E2E | 10 | owner |
-| `app/e2e/customer-estimate-approval.spec.ts` | E2E | 7 | owner |
+| `app/e2e/crud-flow.spec.ts` | E2E | 9 | owner |
+| `app/e2e/customer-estimate-approval.spec.ts` | E2E | 8 | owner |
 | `app/e2e/customer-portal.spec.ts` | E2E | 15 | customer, owner |
 | `app/e2e/customers.spec.ts` | E2E | 6 | owner |
 | `app/e2e/dashboard.spec.ts` | E2E | 6 | owner, technician, accountant |
+| `app/e2e/data-table.spec.ts` | E2E | 5 | owner |
 | `app/e2e/employee-onboarding.spec.ts` | E2E | 12 | owner |
-| `app/e2e/estimates.spec.ts` | E2E | 6 | owner |
+| `app/e2e/estimates.spec.ts` | E2E | 7 | owner |
 | `app/e2e/existing-customer-service.spec.ts` | E2E | 7 | owner |
+| `app/e2e/find-a-garage-tiles.spec.ts` | E2E | 3 | owner |
 | `app/e2e/fleet-contract.spec.ts` | E2E | 8 | owner |
 | `app/e2e/icons.spec.ts` | E2E | 5 | — |
 | `app/e2e/insurance-claim.spec.ts` | E2E | 8 | owner, customer |
@@ -65,23 +68,28 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/inventory-receiving.spec.ts` | INVENTORY_INTEGRITY | 9 | owner |
 | `app/e2e/inventory.spec.ts` | INVENTORY_INTEGRITY | 8 | owner |
 | `app/e2e/invoices.spec.ts` | FINANCIAL_INTEGRITY | 6 | owner, accountant |
+| `app/e2e/keyboard.spec.ts` | E2E | 8 | owner |
 | `app/e2e/kiosk.spec.ts` | E2E | 5 | frontdesk |
 | `app/e2e/live/customer-persistence.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/deep-page.spec.ts` | E2E | 3 | — |
+| `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/role-scope.spec.ts` | E2E | 4 | — |
+| `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/workshop-full-flow.spec.ts` | E2E | 2 | qc |
 | `app/e2e/live/workshop-stage.spec.ts` | E2E | 2 | — |
 | `app/e2e/loan-workflow.spec.ts` | E2E | 6 | customer, owner |
 | `app/e2e/mobile-customer-booking.spec.ts` | E2E | 5 | customer |
 | `app/e2e/native-capture.spec.ts` | E2E | 6 | owner |
+| `app/e2e/nav-journey.spec.ts` | E2E | 5 | parts, owner, technician |
 | `app/e2e/navigation.spec.ts` | E2E | 16 | owner, technician |
 | `app/e2e/new-customer-to-paid-invoice.spec.ts` | FINANCIAL_INTEGRITY | 10 | owner, accountant |
 | `app/e2e/offline.spec.ts` | E2E | 5 | owner |
 | `app/e2e/org-branch-setup.spec.ts` | E2E | 11 | superadmin, owner |
 | `app/e2e/parts-procurement.spec.ts` | INVENTORY_INTEGRITY | 7 | owner |
 | `app/e2e/quadrants/AppointmentsCalendar.spec.ts` | E2E | 9 | frontdesk |
+| `app/e2e/quadrants/Approvals.spec.ts` | E2E | 2 | owner |
 | `app/e2e/quadrants/Arrivals.spec.ts` | E2E | 7 | frontdesk |
 | `app/e2e/quadrants/BankRecon.spec.ts` | E2E | 8 | accountant |
 | `app/e2e/quadrants/BookAppointment.spec.ts` | E2E | 9 | frontdesk |
@@ -99,40 +107,69 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/CustomerPay.spec.ts` | E2E | 4 | customer |
 | `app/e2e/quadrants/CustomerProfile.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/Customers.spec.ts` | E2E | 8 | owner |
+| `app/e2e/quadrants/DailyClose.spec.ts` | E2E | 6 | owner |
 | `app/e2e/quadrants/Delivery.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/Estimate.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/Expenses.spec.ts` | E2E | 8 | accountant |
 | `app/e2e/quadrants/FleetAccount.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/FleetInvoice.spec.ts` | FINANCIAL_INTEGRITY | 8 | owner |
 | `app/e2e/quadrants/FleetPlan.spec.ts` | E2E | 8 | owner |
+| `app/e2e/quadrants/GoodsReceipt.spec.ts` | E2E | 4 | owner |
+| `app/e2e/quadrants/Inbox.spec.ts` | E2E | 2 | owner |
 | `app/e2e/quadrants/Inspection.spec.ts` | E2E | 13 | owner |
 | `app/e2e/quadrants/Inventory.spec.ts` | INVENTORY_INTEGRITY | 9 | owner |
+| `app/e2e/quadrants/InvoiceDetail.spec.ts` | FINANCIAL_INTEGRITY | 6 | owner |
+| `app/e2e/quadrants/Invoices.spec.ts` | FINANCIAL_INTEGRITY | 6 | owner |
 | `app/e2e/quadrants/JobCardDetail.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/JobCards.spec.ts` | E2E | 10 | owner |
 | `app/e2e/quadrants/LeaveRequests.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/Main.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/NewCustomer.spec.ts` | E2E | 10 | frontdesk |
+| `app/e2e/quadrants/NotificationSettings.spec.ts` | E2E | 2 | owner |
+| `app/e2e/quadrants/PartDetail.spec.ts` | E2E | 5 | owner |
 | `app/e2e/quadrants/PartsQuotes.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/PartsRequest.spec.ts` | E2E | 10 | procurement |
 | `app/e2e/quadrants/PayrollPrep.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/ProfitLoss.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/PurchaseOrder.spec.ts` | E2E | 10 | owner |
 | `app/e2e/quadrants/QualityCheck.spec.ts` | E2E | 9 | owner |
+| `app/e2e/quadrants/QuoteNew.spec.ts` | E2E | 6 | owner |
+| `app/e2e/quadrants/Quotes.spec.ts` | E2E | 6 | owner |
+| `app/e2e/quadrants/Receivables.spec.ts` | E2E | 6 | owner |
+| `app/e2e/quadrants/RecordPayment.spec.ts` | FINANCIAL_INTEGRITY | 6 | owner |
+| `app/e2e/quadrants/RepairGuide.spec.ts` | E2E | 4 | technician |
+| `app/e2e/quadrants/ReportExport.spec.ts` | E2E | 6 | owner |
+| `app/e2e/quadrants/ReportsHome.spec.ts` | E2E | 6 | owner |
+| `app/e2e/quadrants/RevenueReport.spec.ts` | E2E | 6 | owner |
 | `app/e2e/quadrants/Reviews.spec.ts` | E2E | 4 | owner |
 | `app/e2e/quadrants/SettingsHome.spec.ts` | E2E | 6 | owner |
 | `app/e2e/quadrants/SettingsTemplates.spec.ts` | E2E | 7 | owner |
 | `app/e2e/quadrants/SettingsZatca.spec.ts` | E2E | 7 | owner |
+| `app/e2e/quadrants/ShiftRoster.spec.ts` | E2E | 4 | owner |
+| `app/e2e/quadrants/SignIn.spec.ts` | E2E | 2 | — |
 | `app/e2e/quadrants/Staff.spec.ts` | E2E | 8 | owner |
+| `app/e2e/quadrants/SupplierBills.spec.ts` | E2E | 6 | owner |
 | `app/e2e/quadrants/Suppliers.spec.ts` | E2E | 10 | owner |
+| `app/e2e/quadrants/TechBoard.spec.ts` | E2E | 4 | owner |
+| `app/e2e/quadrants/TechMyJobs.spec.ts` | E2E | 4 | technician |
+| `app/e2e/quadrants/TechnicianProfile.spec.ts` | E2E | 4 | technician |
 | `app/e2e/quadrants/VehicleProfile.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/Vehicles.spec.ts` | E2E | 8 | owner |
+| `app/e2e/quadrants/VerifyCode.spec.ts` | E2E | 2 | — |
+| `app/e2e/quadrants/WorkshopSetup.spec.ts` | E2E | 2 | — |
 | `app/e2e/rbac.spec.ts` | SECURITY | 7 | advisor, owner, procurement, technician, customer, supplier, superadmin |
+| `app/e2e/redirects.spec.ts` | E2E | 2 | owner |
 | `app/e2e/reduced-motion.spec.ts` | E2E | 4 | owner |
 | `app/e2e/report-generation.spec.ts` | E2E | 17 | owner, accountant |
 | `app/e2e/responsive.spec.ts` | E2E | 12 | owner, customer |
 | `app/e2e/rtl-layout.spec.ts` | E2E | 2 | owner |
+| `app/e2e/rtl.spec.ts` | E2E | 4 | owner |
 | `app/e2e/safe-area.spec.ts` | E2E | 9 | customer, owner |
+| `app/e2e/sal-batch-1.spec.ts` | E2E | 7 | owner |
+| `app/e2e/sal-batch-2.spec.ts` | E2E | 20 | owner |
+| `app/e2e/sal-batch-3.spec.ts` | E2E | 13 | owner |
 | `app/e2e/security-headers.spec.ts` | SECURITY | 8 | owner |
+| `app/e2e/states.spec.ts` | E2E | 5 | owner |
 | `app/e2e/supplier-order.spec.ts` | E2E | 7 | supplier, procurement, owner |
 | `app/e2e/supplier-portal.spec.ts` | E2E | 15 | supplier, procurement, owner |
 | `app/e2e/tablet.spec.ts` | E2E | 6 | owner |
@@ -140,13 +177,17 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/technician-portal.spec.ts` | E2E | 12 | technician, owner |
 | `app/e2e/theme-quadrant.spec.ts` | E2E | 5 | — |
 | `app/e2e/user-invitation-rbac.spec.ts` | SECURITY | 9 | owner |
+| `app/e2e/visual.spec.ts` | E2E | 2 | owner |
 | `app/e2e/workshop-flow.spec.ts` | E2E | 8 | owner, technician |
 | `app/e2e/workshop-full-flow.spec.ts` | E2E | 3 | qc, manager |
 | `app/e2e/workshop.spec.ts` | E2E | 14 | owner, technician |
+| `app/src/components/ui/Charts.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/src/components/ui/icon-registry.test.ts` | UNIT_OR_API | 2 | — |
 | `app/src/data/ar-coverage.test.ts` | UNIT_OR_API | 4 | — |
 | `app/src/data/ar-def013.test.ts` | UNIT_OR_API | 1 | — |
-| `app/src/data/repository.test.ts` | UNIT_OR_API | 3 | — |
+| `app/src/data/http/client.test.ts` | UNIT_OR_API | 13 | — |
+| `app/src/data/http/repository.test.ts` | UNIT_OR_API | 19 | — |
+| `app/src/data/repository.test.ts` | UNIT_OR_API | 8 | — |
 | `app/src/data/repository/http.test.ts` | UNIT_OR_API | 3 | — |
 | `app/src/lib/punchAttendance.test.ts` | UNIT_OR_API | 11 | — |
 | `app/src/lib/vin.test.ts` | UNIT_OR_API | 26 | — |
@@ -163,6 +204,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/admin-users-teams.test.tsx` | UNIT_OR_API | 2 | owner, parts, technician |
 | `app/tests/ai-assistant-live.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 6 | — |
+| `app/tests/auth-login.test.tsx` | UNIT_OR_API | 5 | — |
+| `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 7 | — |
+| `app/tests/auth-status.test.tsx` | UNIT_OR_API | 6 | — |
+| `app/tests/auth-verification.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/bank-import-section.test.tsx` | UNIT_OR_API | 7 | accountant, owner |
 | `app/tests/bank-recon-match.test.tsx` | UNIT_OR_API | 11 | accountant |
 | `app/tests/claim-detail.test.tsx` | UNIT_OR_API | 15 | accountant |
@@ -177,17 +223,22 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/accounts-payable.test.tsx` | UNIT_OR_API | 10 | accountant |
 | `app/tests/component/action-gating-rbac.test.tsx` | SECURITY | 9 | accountant, manager, owner, superadmin, technician |
+| `app/tests/component/admin-settings.test.tsx` | UNIT_OR_API | 9 | owner |
 | `app/tests/component/advanced-settings-branch-pin.test.tsx` | UNIT_OR_API | 1 | superadmin |
 | `app/tests/component/advanced-settings.test.tsx` | UNIT_OR_API | 11 | owner, manager |
 | `app/tests/component/ai-analytics.test.tsx` | UNIT_OR_API | 5 | owner |
+| `app/tests/component/ai-recommenders.test.tsx` | UNIT_OR_API | 11 | advisor, manager |
 | `app/tests/component/app-shell.test.tsx` | UNIT_OR_API | 19 | owner, technician |
 | `app/tests/component/appointment-reminders.test.tsx` | UNIT_OR_API | 5 | frontdesk |
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
 | `app/tests/component/appointments-port.test.tsx` | UNIT_OR_API | 9 | — |
+| `app/tests/component/appointments-registry.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
+| `app/tests/component/approvals-board.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/backup.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/Badge.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/bank-account-management.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 4 | owner |
+| `app/tests/component/BiLabel.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/Button.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/call-center-logs.test.tsx` | UNIT_OR_API | 9 | callcenter, frontdesk, manager |
 | `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 8 | callcenter, owner |
@@ -215,10 +266,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/crm-write-gaps.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/customer-app-booking-entry.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-booking.test.tsx` | UNIT_OR_API | 3 | customer |
+| `app/tests/component/customer-app-home.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-insurance.test.tsx` | UNIT_OR_API | 6 | customer |
 | `app/tests/component/customer-app-marketplace.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-orders.test.tsx` | UNIT_OR_API | 4 | customer |
+| `app/tests/component/customer-app-profile.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-wallet.test.tsx` | UNIT_OR_API | 7 | customer |
 | `app/tests/component/customer-app-workshop-flow.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-approval-demo.test.tsx` | UNIT_OR_API | 1 | advisor |
@@ -243,6 +296,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Drawer.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/finding-review-modal.test.tsx` | UNIT_OR_API | 2 | technician, manager, advisor |
 | `app/tests/component/fleet-account-pages.test.tsx` | UNIT_OR_API | 13 | owner, advisor |
+| `app/tests/component/fleet-tracking.test.tsx` | UNIT_OR_API | 5 | manager |
 | `app/tests/component/Form.test.tsx` | UNIT_OR_API | 20 | — |
 | `app/tests/component/franchise-management.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/fuel-log.test.tsx` | UNIT_OR_API | 8 | owner, technician, advisor |
@@ -250,6 +304,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/globalization-layer.test.tsx` | UNIT_OR_API | 4 | owner, advisor |
 | `app/tests/component/internal-warehouse.test.tsx` | UNIT_OR_API | 6 | parts, technician |
 | `app/tests/component/inventory-management.test.tsx` | INVENTORY_INTEGRITY | 2 | owner |
+| `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 18 | parts, procurement |
+| `app/tests/component/invoice-register-whole-set.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant |
+| `app/tests/component/journal-entry-search.test.tsx` | UNIT_OR_API | 5 | accountant |
 | `app/tests/component/live-service-tracking.test.tsx` | UNIT_OR_API | 3 | qc, advisor |
 | `app/tests/component/loaner-vehicles.test.tsx` | UNIT_OR_API | 4 | frontdesk |
 | `app/tests/component/loyalty-program.test.tsx` | UNIT_OR_API | 7 | owner, advisor |
@@ -261,6 +318,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/odoo-import.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/oem-software-subscriptions.test.tsx` | UNIT_OR_API | 5 | owner, manager |
 | `app/tests/component/OfflineBanner.test.tsx` | UNIT_OR_API | 5 | — |
+| `app/tests/component/onboarding-board.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/component/organizations.test.tsx` | UNIT_OR_API | 11 | superadmin, owner, test |
 | `app/tests/component/pack-aa-bi.test.tsx` | UNIT_OR_API | 10 | owner |
 | `app/tests/component/pack-aa-finance.test.tsx` | FINANCIAL_INTEGRITY | 11 | accountant, owner, manager |
@@ -268,7 +326,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/parts-catalog-seam.test.tsx` | UNIT_OR_API | 10 | parts, procurement |
 | `app/tests/component/parts-network-quotations-mobile.test.tsx` | UNIT_OR_API | 3 | procurement |
 | `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 35 | procurement, superadmin, supplier, manager |
+| `app/tests/component/PasswordInput.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/PaymentStateChip.test.tsx` | FINANCIAL_INTEGRITY | 3 | — |
+| `app/tests/component/platform-admin-identity.test.tsx` | UNIT_OR_API | 7 | owner |
+| `app/tests/component/platform-branches-live.test.tsx` | UNIT_OR_API | 2 | owner |
+| `app/tests/component/platform-dashboard-privacy.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/Popover.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/portal-self-service.test.tsx` | UNIT_OR_API | 14 | owner, manager, customer, supplier, technician |
 | `app/tests/component/predictive-screens.test.tsx` | UNIT_OR_API | 3 | owner, parts, advisor |
@@ -277,13 +339,17 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/public-estimate-approval.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/purchase-agent-quotations.test.tsx` | UNIT_OR_API | 5 | procurement |
 | `app/tests/component/quality-control.test.tsx` | UNIT_OR_API | 6 | qc |
+| `app/tests/component/quotes-lost-filter.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/reference-arabic.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/referral-program.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/refund-management.test.tsx` | UNIT_OR_API | 5 | accountant |
 | `app/tests/component/registers-ah1.test.tsx` | UNIT_OR_API | 15 | owner |
+| `app/tests/component/registration-legal-links.test.tsx` | UNIT_OR_API | 4 | owner, customer |
+| `app/tests/component/repair-guide.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/retained-earnings.test.tsx` | UNIT_OR_API | 14 | accountant, advisor |
 | `app/tests/component/RouteLoader.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/routing-optimizer.test.tsx` | UNIT_OR_API | 4 | advisor |
+| `app/tests/component/sal-batch-1.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/sales-guide.test.tsx` | UNIT_OR_API | 3 | advisor, superadmin |
 | `app/tests/component/Select.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/server-search-registries.test.tsx` | UNIT_OR_API | 6 | owner, accountant |
@@ -291,8 +357,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/service-templates.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/settings.test.tsx` | UNIT_OR_API | 12 | owner, manager, advisor |
 | `app/tests/component/shared-vehicle-history.test.tsx` | UNIT_OR_API | 11 | — |
+| `app/tests/component/Sidebar.test.tsx` | UNIT_OR_API | 8 | owner, technician |
+| `app/tests/component/signature-pad.test.tsx` | UNIT_OR_API | 4 | — |
+| `app/tests/component/smart-damage-assessment.test.tsx` | UNIT_OR_API | 2 | advisor |
+| `app/tests/component/staff-directory-edit.test.tsx` | UNIT_OR_API | 2 | hr, manager |
 | `app/tests/component/staff-performance-review.test.tsx` | UNIT_OR_API | 12 | hr, manager, technician |
-| `app/tests/component/staff-scheduling.test.tsx` | UNIT_OR_API | 8 | manager, technician |
+| `app/tests/component/staff-scheduling.test.tsx` | UNIT_OR_API | 11 | manager, technician |
 | `app/tests/component/StageProgressBar.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/States.test.tsx` | UNIT_OR_API | 18 | — |
 | `app/tests/component/StatusChip.test.tsx` | UNIT_OR_API | 5 | qc |
@@ -304,16 +374,22 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/task-management.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/tasks-list.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/tax-management-input-vat.test.tsx` | UNIT_OR_API | 1 | accountant |
+| `app/tests/component/techboard-panels.test.tsx` | UNIT_OR_API | 6 | manager, technician, callcenter |
+| `app/tests/component/technician-app-home.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/technician-attendance.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/technician-job-timer.test.tsx` | UNIT_OR_API | 14 | technician, owner |
 | `app/tests/component/technician-leaderboards.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/technician-management.test.tsx` | UNIT_OR_API | 6 | owner |
+| `app/tests/component/technician-my-jobs-board.test.tsx` | UNIT_OR_API | 4 | qc, technician |
 | `app/tests/component/technician-my-jobs.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/technician-part-requests.test.tsx` | UNIT_OR_API | 8 | technician, manager, parts |
+| `app/tests/component/technician-portal-dashboard.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/technician-portal-guides.test.tsx` | UNIT_OR_API | 3 | technician |
+| `app/tests/component/technician-profile-board.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/technician-profile.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/technician-time-clock.test.tsx` | UNIT_OR_API | 9 | technician |
-| `app/tests/component/templates.test.tsx` | UNIT_OR_API | 4 | owner, manager |
+| `app/tests/component/templates.test.tsx` | UNIT_OR_API | 5 | owner, manager |
+| `app/tests/component/testids.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/component/tire-management.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/Toast.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/tools.test.tsx` | UNIT_OR_API | 6 | owner, technician |
@@ -338,27 +414,35 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/vin-decoder.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/voice-screens.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/warranty-management.test.tsx` | UNIT_OR_API | 3 | accountant, technician |
-| `app/tests/component/WorkflowStepper.test.tsx` | UNIT_OR_API | 10 | — |
-| `app/tests/component/workshop-approval-gaps.test.tsx` | UNIT_OR_API | 5 | owner, advisor, customer, technician |
+| `app/tests/component/workflow-builder-wiring.test.tsx` | UNIT_OR_API | 3 | owner |
+| `app/tests/component/WorkflowStepper.test.tsx` | UNIT_OR_API | 12 | — |
+| `app/tests/component/workshop-approval-gaps.test.tsx` | UNIT_OR_API | 6 | owner, advisor, customer, technician |
 | `app/tests/component/workshop-approval-inbox.test.tsx` | UNIT_OR_API | 6 | owner, advisor |
 | `app/tests/component/workshop-calendar-honesty.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/workshop-canned-jobs.test.tsx` | UNIT_OR_API | 3 | advisor |
+| `app/tests/component/workshop-check-in-capture.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-declined-jobs.test.tsx` | UNIT_OR_API | 4 | owner |
-| `app/tests/component/workshop-delivery.test.tsx` | UNIT_OR_API | 4 | advisor |
-| `app/tests/component/workshop-estimate-detail.test.tsx` | UNIT_OR_API | 6 | owner, advisor |
+| `app/tests/component/workshop-delivery-record-isolation.test.tsx` | SECURITY | 1 | advisor |
+| `app/tests/component/workshop-delivery.test.tsx` | UNIT_OR_API | 6 | advisor |
+| `app/tests/component/workshop-estimate-detail.test.tsx` | UNIT_OR_API | 7 | owner, advisor |
+| `app/tests/component/workshop-estimate-header.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-estimate.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 10 | qc, parts, manager |
+| `app/tests/component/workshop-inspection-result.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |
-| `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 9 | technician |
+| `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 11 | technician, owner |
+| `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 5 | owner, technician |
 | `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |
 | `app/tests/component/workshop-list-paging.test.tsx` | UNIT_OR_API | 3 | technician, advisor, manager |
-| `app/tests/component/workshop-live-wiring.test.tsx` | UNIT_OR_API | 24 | owner, manager, technician, customer, procurement |
+| `app/tests/component/workshop-live-wiring.test.tsx` | UNIT_OR_API | 25 | owner, manager, technician, customer, procurement |
 | `app/tests/component/workshop-obd.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/workshop-schedule.test.tsx` | UNIT_OR_API | 12 | owner, technician |
 | `app/tests/component/workshop-signature.test.tsx` | UNIT_OR_API | 3 | advisor |
-| `app/tests/component/workshop-stage-chain.test.tsx` | UNIT_OR_API | 6 | owner, manager, technician |
+| `app/tests/component/workshop-stage-chain.test.tsx` | UNIT_OR_API | 7 | owner, manager, technician |
+| `app/tests/component/workshop-stage-frame.test.tsx` | UNIT_OR_API | 15 | owner, parts |
 | `app/tests/component/workshop-technician-kb.test.tsx` | UNIT_OR_API | 3 | technician |
+| `app/tests/component/workshop-vehicle-picker.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/control-room-health-group-screens.test.tsx` | UNIT_OR_API | 16 | — |
 | `app/tests/control-room-requests-screens.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/control-room-tenants-screens.test.tsx` | UNIT_OR_API | 10 | — |
@@ -368,13 +452,15 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/finance-accounting-dashboard.test.tsx` | FINANCIAL_INTEGRITY | 8 | accountant, frontdesk |
 | `app/tests/finance-config-permissions.test.tsx` | FINANCIAL_INTEGRITY | 4 | manager, accountant |
 | `app/tests/finance-daily-close.test.tsx` | FINANCIAL_INTEGRITY | 10 | manager, advisor |
-| `app/tests/finance-integrity.test.ts` | FINANCIAL_INTEGRITY | 35 | — |
+| `app/tests/finance-integrity.test.ts` | FINANCIAL_INTEGRITY | 36 | — |
 | `app/tests/finance-money.test.ts` | FINANCIAL_INTEGRITY | 17 | — |
 | `app/tests/finance-new-screens.test.tsx` | FINANCIAL_INTEGRITY | 10 | accountant |
 | `app/tests/finance-quotes.test.tsx` | FINANCIAL_INTEGRITY | 5 | advisor, frontdesk |
+| `app/tests/finance-record-payment-page.test.tsx` | FINANCIAL_INTEGRITY | 7 | accountant, callcenter |
+| `app/tests/finance-report-export-truncated.test.tsx` | FINANCIAL_INTEGRITY | 2 | accountant |
 | `app/tests/finance-report-export.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant |
 | `app/tests/finance-report-wiring.test.tsx` | FINANCIAL_INTEGRITY | 27 | accountant, owner |
-| `app/tests/finance-screens.test.tsx` | FINANCIAL_INTEGRITY | 38 | accountant, callcenter, technician |
+| `app/tests/finance-screens.test.tsx` | FINANCIAL_INTEGRITY | 40 | accountant, callcenter, technician |
 | `app/tests/finance-shell-f1-09.test.tsx` | FINANCIAL_INTEGRITY | 8 | frontdesk, accountant |
 | `app/tests/finance-transport.test.ts` | FINANCIAL_INTEGRITY | 19 | — |
 | `app/tests/fleet-bulk-maintenance.test.tsx` | UNIT_OR_API | 5 | manager |
@@ -400,13 +486,14 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/inventory-invariant.test.ts` | INVENTORY_INTEGRITY | 25 | — |
 | `app/tests/inventory-port.test.tsx` | INVENTORY_INTEGRITY | 8 | technician |
 | `app/tests/inventory-reports.test.tsx` | INVENTORY_INTEGRITY | 8 | — |
-| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 42 | parts, technician |
+| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 45 | parts, technician |
+| `app/tests/inventory-search.test.tsx` | INVENTORY_INTEGRITY | 7 | parts, technician |
 | `app/tests/inventory-transport.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/invite-acceptance.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/invoice-line-tax.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant, advisor |
 | `app/tests/kiosk-identify.test.tsx` | UNIT_OR_API | 10 | frontdesk |
 | `app/tests/ledger-balance.test.ts` | UNIT_OR_API | 12 | — |
-| `app/tests/login-demo-password.test.tsx` | UNIT_OR_API | 2 | owner |
+| `app/tests/ledger-tabs.test.tsx` | UNIT_OR_API | 15 | accountant, advisor |
 | `app/tests/login-live.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/money-f007.test.ts` | FINANCIAL_INTEGRITY | 8 | — |
 | `app/tests/mvp-scope-reconciliation.test.ts` | UNIT_OR_API | 13 | — |
@@ -417,19 +504,23 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/part-warranty-history.test.tsx` | UNIT_OR_API | 3 | manager |
 | `app/tests/partner-accounting-card.test.tsx` | UNIT_OR_API | 3 | customer, owner, technician |
 | `app/tests/parts-catalogue.test.tsx` | UNIT_OR_API | 4 | parts, manager, technician |
-| `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 25 | manager, procurement, parts |
+| `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 26 | manager, procurement, parts |
 | `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
+| `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/portal-seam-wiring.test.tsx` | UNIT_OR_API | 21 | customer, owner, procurement |
 | `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 13 | customer, technician, procurement, parts, owner |
+| `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 9 | technician, procurement, customer |
 | `app/tests/portal-technician.test.tsx` | UNIT_OR_API | 8 | technician, manager |
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/procurement-rules.test.ts` | INVENTORY_INTEGRITY | 17 | procurement, manager, owner, parts, superadmin |
 | `app/tests/procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 30 | procurement, manager |
+| `app/tests/production-delivery.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/public-contact-form.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/public-contact-live.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/public-estimate-quote.test.tsx` | UNIT_OR_API | 3 | — |
+| `app/tests/public-find-garage.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/public-legal.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/public-loan-calculator.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/public-pages.test.tsx` | UNIT_OR_API | 15 | — |
@@ -443,8 +534,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/register-payment.test.tsx` | FINANCIAL_INTEGRITY | 16 | customer, accountant, owner, frontdesk |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |
+| `app/tests/security-headers-api-origin.test.ts` | SECURITY | 6 | — |
 | `app/tests/service-worker-registration.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/service-worker.test.ts` | UNIT_OR_API | 17 | — |
+| `app/tests/session-account-switch.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/session-refresh.test.tsx` | UNIT_OR_API | 9 | owner |
 | `app/tests/settings-financial-settings.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/settings-notification-settings.test.tsx` | UNIT_OR_API | 5 | owner |
@@ -452,13 +545,13 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/settings-role-management.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/settings-security-settings.test.tsx` | SECURITY | 8 | owner |
 | `app/tests/settings-system-settings.test.tsx` | UNIT_OR_API | 7 | owner |
-| `app/tests/settings-user-settings.test.tsx` | UNIT_OR_API | 2 | manager |
+| `app/tests/settings-user-settings.test.tsx` | UNIT_OR_API | 6 | manager, technician |
 | `app/tests/shared-vehicle-history-route.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/tax-management.test.tsx` | UNIT_OR_API | 4 | accountant, callcenter |
 | `app/tests/technician-jobs-redirect.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/technician-kpis.test.ts` | UNIT_OR_API | 36 | — |
 | `app/tests/technician-repair-panel.test.tsx` | UNIT_OR_API | 4 | technician |
-| `app/tests/test-account.test.tsx` | UNIT_OR_API | 22 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
+| `app/tests/test-account.test.tsx` | UNIT_OR_API | 21 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `app/tests/tool-rules.test.ts` | CONTRACT | 19 | — |
 | `app/tests/unit/branding-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/call-log-transitions.test.ts` | UNIT_OR_API | 7 | — |
@@ -478,30 +571,37 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/default-services.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/derivations.test.ts` | UNIT_OR_API | 14 | owner, advisor, technician, accountant |
 | `app/tests/unit/design-nav.test.ts` | UNIT_OR_API | 13 | parts, owner, technician, customer, manager, advisor, accountant, callcenter, frontdesk |
+| `app/tests/unit/estimate-eligibility.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/estimate-otp-api.test.ts` | UNIT_OR_API | 7 | — |
+| `app/tests/unit/feature-definitions.test.ts` | UNIT_OR_API | 7 | — |
+| `app/tests/unit/finance-invoice-eligibility.test.ts` | FINANCIAL_INTEGRITY | 12 | — |
 | `app/tests/unit/format-dual-date.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/format.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/generated-tables.test.ts` | UNIT_OR_API | 42 | owner |
 | `app/tests/unit/http-repository.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/unit/i18n-coverage.test.ts` | UNIT_OR_API | 2 | — |
+| `app/tests/unit/integration-status.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/unit/job-assignment-state.test.ts` | UNIT_OR_API | 13 | — |
+| `app/tests/unit/job-status.test.ts` | UNIT_OR_API | 13 | qc |
 | `app/tests/unit/job-timer-rules.test.ts` | CONTRACT | 19 | — |
 | `app/tests/unit/journey-evidence.test.ts` | UNIT_OR_API | 18 | test, accountant, owner, technician |
-| `app/tests/unit/jsx-props.test.ts` | UNIT_OR_API | 8 | — |
+| `app/tests/unit/jsx-props.test.ts` | UNIT_OR_API | 10 | — |
 | `app/tests/unit/linked-documents.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/mobile-version.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/money.test.ts` | FINANCIAL_INTEGRITY | 31 | — |
+| `app/tests/unit/nav-contract.test.ts` | CONTRACT | 7 | owner, technician |
 | `app/tests/unit/notification-events.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/page-size-parity.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/parts-network-shape-parity.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/public-approval-sign.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/rbac.test.ts` | SECURITY | 87 | owner, superadmin, customer, technician, hr, callcenter, advisor, supplier, qc, frontdesk, parts, manager, accountant, test, procurement |
 | `app/tests/unit/registration-vocabulary.test.ts` | UNIT_OR_API | 3 | — |
-| `app/tests/unit/repository-fixture.test.ts` | UNIT_OR_API | 27 | — |
+| `app/tests/unit/registry-detectors.test.ts` | UNIT_OR_API | 5 | — |
+| `app/tests/unit/repository-fixture.test.ts` | UNIT_OR_API | 22 | — |
 | `app/tests/unit/route-barrel-names.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/route-shells-parser.test.ts` | UNIT_OR_API | 10 | — |
 | `app/tests/unit/route-shells.test.ts` | UNIT_OR_API | 5 | — |
-| `app/tests/unit/screen-facts.test.ts` | UNIT_OR_API | 8 | — |
+| `app/tests/unit/screen-facts.test.ts` | UNIT_OR_API | 14 | — |
 | `app/tests/unit/screen-registry.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/unit/segments-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/storage.test.ts` | UNIT_OR_API | 9 | — |
@@ -513,6 +613,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/vin.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/workshop-api.test.ts` | UNIT_OR_API | 9 | qc |
 | `app/tests/unit/workshop-stages.test.ts` | UNIT_OR_API | 5 | qc |
+| `app/tests/unit/workshop-vehicle-catalog.test.ts` | UNIT_OR_API | 11 | — |
 | `app/tests/use-whole-collection.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/vehicle-driver-documents-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/vehicle-driver-documents.test.tsx` | UNIT_OR_API | 8 | owner |
@@ -527,6 +628,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/workshop-reception-check-in.test.tsx` | UNIT_OR_API | 3 | manager, technician |
 | `app/tests/workshop-stage-vocabulary.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/workshop-vehicle-history.test.tsx` | UNIT_OR_API | 2 | manager |
+| `server/tests/access-policy-failure.test.ts` | UNIT_OR_API | 9 | accountant, owner |
 | `server/tests/account-deletion.test.ts` | UNIT_OR_API | 9 | owner, advisor, manager, customer, qc, hr |
 | `server/tests/account-payments.test.ts` | FINANCIAL_INTEGRITY | 17 | owner, accountant, advisor |
 | `server/tests/accounting-settings.test.ts` | UNIT_OR_API | 10 | owner, accountant, technician, manager |
@@ -542,6 +644,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/ai-recommend.test.ts` | UNIT_OR_API | 9 | owner, advisor, technician, customer |
 | `server/tests/ai-safety-evals.test.ts` | UNIT_OR_API | 18 | owner, manager |
 | `server/tests/ai-usage-summary.test.ts` | UNIT_OR_API | 6 | owner, advisor, technician |
+| `server/tests/alert-drill-paths.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/api.test.ts` | UNIT_OR_API | 45 | frontdesk, technician, owner, manager, accountant, advisor, parts, customer |
 | `server/tests/appointment-bay-clash.test.ts` | UNIT_OR_API | 3 | advisor |
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
@@ -552,14 +655,21 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/approvals-queue.test.ts` | UNIT_OR_API | 13 | manager, advisor, technician, owner, accountant, procurement, hr |
 | `server/tests/audit-log-read.test.ts` | UNIT_OR_API | 7 | technician, owner, customer |
 | `server/tests/auth-invite-lifecycle.test.ts` | UNIT_OR_API | 5 | owner, advisor, frontdesk, technician, customer |
+| `server/tests/auth-invite-preview-throttle.test.ts` | UNIT_OR_API | 7 | owner, advisor |
 | `server/tests/auth-password-change-devices.test.ts` | UNIT_OR_API | 23 | advisor, owner, parts |
+| `server/tests/auth-staff-password-tenant.test.ts` | UNIT_OR_API | 8 | superadmin, owner, advisor |
 | `server/tests/auth-test-account.test.ts` | UNIT_OR_API | 25 | test, superadmin, technician, customer, accountant, manager, owner, supplier |
 | `server/tests/auth.test.ts` | UNIT_OR_API | 47 | owner, manager, technician, frontdesk, parts, superadmin, customer, supplier, test |
 | `server/tests/authz-matrix.test.ts` | SECURITY | 20 | owner, accountant, manager, superadmin, qc, technician |
 | `server/tests/authz-sod.test.ts` | SECURITY | 7 | manager, qc, parts |
 | `server/tests/backfill-finance-setup.test.ts` | FINANCIAL_INTEGRITY | 2 | — |
+| `server/tests/backup-archive-regression.test.ts` | UNIT_OR_API | 3 | — |
+| `server/tests/backup-crypto-archive.test.ts` | UNIT_OR_API | 13 | — |
 | `server/tests/backup-drills.test.ts` | UNIT_OR_API | 9 | owner, superadmin, test, manager, accountant, advisor, hr, technician, frontdesk, customer |
+| `server/tests/backup-offhost.test.ts` | UNIT_OR_API | 13 | — |
+| `server/tests/backup-policy.test.ts` | UNIT_OR_API | 14 | — |
 | `server/tests/backup-restore-drill.test.ts` | UNIT_OR_API | 12 | — |
+| `server/tests/backup-scheduled.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/bank-match-receipt-regression.test.ts` | UNIT_OR_API | 3 | accountant |
 | `server/tests/bank-reconciliation.test.ts` | UNIT_OR_API | 24 | accountant, owner, frontdesk, test |
 | `server/tests/bi-reports.test.ts` | UNIT_OR_API | 29 | owner, test, accountant, technician, advisor, parts, customer |
@@ -597,6 +707,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/coverage-inventory.test.ts` | INVENTORY_INTEGRITY | 9 | owner, parts, procurement, technician, manager, advisor, accountant, frontdesk |
 | `server/tests/coverage-jobcards.test.ts` | UNIT_OR_API | 22 | owner, manager, advisor, frontdesk, technician, hr, accountant, qc |
 | `server/tests/coverage-payments-gateway-reads.test.ts` | FINANCIAL_INTEGRITY | 7 | accountant, advisor, callcenter, technician, manager, hr |
+| `server/tests/coverage-payments-list.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, owner, manager, technician, qc, parts, hr, callcenter |
 | `server/tests/coverage-quality.test.ts` | UNIT_OR_API | 18 | owner, qc, advisor, technician, manager, parts, hr, accountant, frontdesk |
 | `server/tests/coverage-safety.test.ts` | UNIT_OR_API | 6 | manager, hr, owner, technician |
 | `server/tests/coverage-technicians.test.ts` | UNIT_OR_API | 4 | owner, hr, advisor, technician |
@@ -629,10 +740,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/document-chain.test.ts` | UNIT_OR_API | 13 | advisor, owner, accountant, parts, frontdesk, manager, callcenter |
 | `server/tests/document-expiry.test.ts` | UNIT_OR_API | 20 | owner, hr, customer |
 | `server/tests/document-numbering.test.ts` | UNIT_OR_API | 14 | manager, owner, customer |
+| `server/tests/document-storage-boundary.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/document-verification.test.ts` | UNIT_OR_API | 10 | advisor, parts |
 | `server/tests/driver-gate-pass-envelope.test.ts` | UNIT_OR_API | 2 | owner |
 | `server/tests/drivers.test.ts` | UNIT_OR_API | 8 | advisor, technician, customer |
 | `server/tests/email-delivery-boundary.test.ts` | UNIT_OR_API | 18 | owner, parts, manager, accountant |
+| `server/tests/env-example.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/env-hardening.test.ts` | UNIT_OR_API | 22 | test |
 | `server/tests/env.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/equipment-warranties.test.ts` | UNIT_OR_API | 10 | accountant, technician |
@@ -640,7 +753,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/errors.test.ts` | UNIT_OR_API | 8 | owner, parts |
 | `server/tests/estimate-approval-link-send.test.ts` | UNIT_OR_API | 8 | test, advisor |
 | `server/tests/estimate-invoice-stage.test.ts` | FINANCIAL_INTEGRITY | 4 | advisor, owner, accountant, qc |
-| `server/tests/estimate-lifecycle.test.ts` | UNIT_OR_API | 8 | advisor, accountant, owner, technician, manager |
+| `server/tests/estimate-lifecycle.test.ts` | UNIT_OR_API | 12 | advisor, accountant, owner, technician, manager |
 | `server/tests/estimate-money.test.ts` | FINANCIAL_INTEGRITY | 5 | manager, advisor |
 | `server/tests/estimate-otp.test.ts` | UNIT_OR_API | 16 | customer, manager, advisor, frontdesk, technician, supplier |
 | `server/tests/estimate-status-patch-regression.test.ts` | UNIT_OR_API | 3 | advisor, accountant |
@@ -681,15 +794,18 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/inventory-enforcement.test.ts` | INVENTORY_INTEGRITY | 21 | owner, parts, supplier |
 | `server/tests/inventory-stock-writes.test.ts` | INVENTORY_INTEGRITY | 17 | owner, parts, advisor, accountant |
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |
-| `server/tests/invoice-payment-flow.test.ts` | FINANCIAL_INTEGRITY | 12 | accountant, owner, technician, callcenter, manager, advisor |
+| `server/tests/invoice-payment-flow.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, technician, callcenter, manager, advisor |
 | `server/tests/invoice-summary-rollup.test.ts` | FINANCIAL_INTEGRITY | 20 | owner, accountant, manager, superadmin, customer, supplier |
 | `server/tests/isolation.test.ts` | SECURITY | 21 | owner, accountant, manager, superadmin, advisor, technician, qc, parts, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `server/tests/job-assignment-response.test.ts` | UNIT_OR_API | 20 | technician, manager, advisor, owner, qc, accountant, frontdesk, hr |
 | `server/tests/job-create-stage-regression.test.ts` | UNIT_OR_API | 2 | frontdesk, owner, qc, manager |
+| `server/tests/job-lease.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/job-tech-tenant.test.ts` | UNIT_OR_API | 3 | owner |
 | `server/tests/job-timer.test.ts` | UNIT_OR_API | 10 | technician, manager, owner, hr |
 | `server/tests/jobcard-evidence.test.ts` | UNIT_OR_API | 7 | manager, technician, owner, advisor, parts, frontdesk, qc, accountant |
 | `server/tests/jobs-assign.test.ts` | UNIT_OR_API | 8 | owner, manager, advisor, qc, accountant, frontdesk, hr |
+| `server/tests/journal-entry-search.test.ts` | UNIT_OR_API | 8 | accountant, technician |
+| `server/tests/journal-items.test.ts` | UNIT_OR_API | 11 | owner, accountant, procurement, advisor |
 | `server/tests/journal-sequences.test.ts` | UNIT_OR_API | 5 | test |
 | `server/tests/journal-source-unique.test.ts` | UNIT_OR_API | 6 | — |
 | `server/tests/labour-rules.test.ts` | CONTRACT | 16 | — |
@@ -702,7 +818,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/line-quantity.test.ts` | UNIT_OR_API | 22 | advisor, accountant, owner |
 | `server/tests/list-count-ceiling.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/list-filter-ids.test.ts` | UNIT_OR_API | 4 | owner |
-| `server/tests/load-test.test.ts` | UNIT_OR_API | 2 | — |
+| `server/tests/load-test.test.ts` | UNIT_OR_API | 9 | — |
+| `server/tests/logger-redaction.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/login-lockout.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/loop-tables-isolation.test.ts` | SECURITY | 6 | superadmin, owner, manager, technician, customer, supplier, parts |
 | `server/tests/loyalty.test.ts` | UNIT_OR_API | 23 | owner, manager, advisor, technician, customer |
@@ -716,6 +833,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/migration-journal.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |
+| `server/tests/monitoring-alerting.test.ts` | UNIT_OR_API | 20 | — |
 | `server/tests/move-state-trigger.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/moves-and-items.test.ts` | UNIT_OR_API | 6 | owner, accountant, procurement |
 | `server/tests/mvp-coverage-check.test.ts` | UNIT_OR_API | 7 | — |
@@ -723,7 +841,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/no-hardcoded-account-codes.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/notifications.test.ts` | UNIT_OR_API | 12 | advisor, test, technician, customer |
 | `server/tests/notify-events.test.ts` | UNIT_OR_API | 6 | accountant, parts, technician, manager |
+| `server/tests/obd-live-bridge.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/obd-otp.test.ts` | UNIT_OR_API | 10 | manager, parts |
+| `server/tests/observability-route.test.ts` | UNIT_OR_API | 5 | technician, owner |
 | `server/tests/odometer-rollback.test.ts` | UNIT_OR_API | 16 | owner, advisor, frontdesk, manager, customer |
 | `server/tests/odometer.test.ts` | UNIT_OR_API | 7 | owner, advisor |
 | `server/tests/odoo-import.test.ts` | UNIT_OR_API | 28 | owner, customer, accountant, manager, advisor, technician |
@@ -757,6 +877,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/posting-roles.test.ts` | UNIT_OR_API | 13 | accountant, owner, procurement, hr |
 | `server/tests/predictive-rules.test.ts` | CONTRACT | 3 | — |
 | `server/tests/predictive.test.ts` | UNIT_OR_API | 4 | owner, manager, parts, advisor, hr |
+| `server/tests/procurement-inventory-chain.test.ts` | INVENTORY_INTEGRITY | 5 | owner, procurement, accountant, technician, advisor |
+| `server/tests/procurement-receipt-cost.test.ts` | INVENTORY_INTEGRITY | 3 | owner, procurement |
 | `server/tests/procurement-receive-regression.test.ts` | INVENTORY_INTEGRITY | 1 | owner, procurement |
 | `server/tests/procurement-writes.test.ts` | INVENTORY_INTEGRITY | 20 | procurement, owner, parts |
 | `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 11 | owner, procurement, manager, technician |
@@ -799,6 +921,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/rules.test.ts` | CONTRACT | 25 | manager, owner, technician, qc, frontdesk, callcenter, supplier, customer, advisor |
 | `server/tests/sales-targets.test.ts` | UNIT_OR_API | 6 | owner, technician, callcenter |
 | `server/tests/scale-drill-dataset.test.ts` | UNIT_OR_API | 6 | test |
+| `server/tests/schema-compat.test.ts` | UNIT_OR_API | 10 | — |
 | `server/tests/schema-parity.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/security-hardening.test.ts` | SECURITY | 19 | superadmin, test, technician, owner, callcenter |
 | `server/tests/security-summary.test.ts` | SECURITY | 7 | owner, technician |
@@ -811,11 +934,13 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/sso-ssrf.test.ts` | UNIT_OR_API | 11 | owner |
 | `server/tests/staff-scheduling.test.ts` | UNIT_OR_API | 18 | owner, hr, manager, accountant, parts, customer, technician |
 | `server/tests/stage-gates.test.ts` | UNIT_OR_API | 18 | qc, owner, manager, parts, technician |
+| `server/tests/stock-posting.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/storage-s3.test.ts` | UNIT_OR_API | 7 | technician, manager |
 | `server/tests/subscription.test.ts` | UNIT_OR_API | 7 | owner, manager, technician |
 | `server/tests/supplier-bills.test.ts` | UNIT_OR_API | 41 | owner, accountant, procurement, technician, advisor, manager, test, frontdesk |
 | `server/tests/support-queue-summary.test.ts` | UNIT_OR_API | 10 | owner, callcenter, technician |
-| `server/tests/system-status.test.ts` | UNIT_OR_API | 4 | owner, manager, advisor, technician, accountant, hr, frontdesk, customer |
+| `server/tests/system-status.test.ts` | UNIT_OR_API | 5 | owner, superadmin, manager, advisor, technician, accountant, hr, frontdesk, customer |
+| `server/tests/t37-ap-vat-posting.test.ts` | UNIT_OR_API | 9 | owner, accountant, procurement, advisor |
 | `server/tests/taxes-edge-cases.test.ts` | ACCESSIBILITY | 5 | owner, accountant |
 | `server/tests/taxes.test.ts` | ACCESSIBILITY | 7 | owner, accountant, advisor |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |
@@ -838,6 +963,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vin-decode.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |
 | `server/tests/warehouse-zones.test.ts` | UNIT_OR_API | 16 | parts, technician, customer |
+| `server/tests/workflow-definitions.test.ts` | UNIT_OR_API | 6 | owner, advisor |
 | `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 28 | owner, procurement, accountant, technician, manager |
 | `server/tests/workshop-floor.test.ts` | UNIT_OR_API | 19 | manager, frontdesk, technician, customer, owner, parts, qc |
 | `server/tests/workshop-full-flow.test.ts` | UNIT_OR_API | 9 | advisor, manager, technician, qc, accountant |
@@ -846,6 +972,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 7 | qc, manager, technician, hr |
 | `server/tests/workshop-reports.test.ts` | UNIT_OR_API | 6 | manager, qc, owner, supplier |
 | `server/tests/workshop-tool-requests.test.ts` | UNIT_OR_API | 9 | parts, technician, owner, frontdesk |
+| `server/tests/workshop-vehicle-journey.test.ts` | UNIT_OR_API | 10 | owner, advisor, parts, technician |
 | `server/tests/writers-coverage.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/writes.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/year-end-close.test.ts` | UNIT_OR_API | 16 | accountant, manager |

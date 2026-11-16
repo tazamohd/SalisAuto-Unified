@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-17
 
-PostgreSQL, accessed through Drizzle ORM. 284 tables, 5214 columns, 161 migrations.
+PostgreSQL, accessed through Drizzle ORM. 284 tables, 5214 columns, 162 migrations.
 
 ## Migrations
 
@@ -177,6 +177,7 @@ PostgreSQL, accessed through Drizzle ORM. 284 tables, 5214 columns, 161 migratio
 | `server/drizzle/0158_year_end_close.sql` | — |
 | `server/drizzle/0159_bank_statement_match_targets.sql` | — |
 | `server/drizzle/0160_bank_match_one_use.sql` | — |
+| `server/drizzle/0161_opening_balance_single_entry.sql` | — |
 
 ## Structural guarantees
 
@@ -374,6 +375,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `journal_entries` | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries` | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 | `journal_entries` | `journal_entries_org_id_key` | yes | orgId, id |
+| `journal_entries` | `journal_entries_opening_balance_uniq` | yes | orgId |
 | `journal_lines` | `journal_lines_org_id_key` | yes | orgId, id |
 | `journal_lines` | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |

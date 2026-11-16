@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-17
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-368 behavioural use cases.
+369 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,6 +23,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ACCOUNTING-EXPENSES-ID-PAY | POST /accounting/expenses/:id/pay | accountant, test | accounting:e | — | — | — | — | `server/src/routes/expenses.ts` |
 | UC-POST-ACCOUNTING-JOURNAL-ENTRIES | POST /accounting/journal-entries | accountant, test | accounting:c | — | — | — | yes | `server/src/routes/ledger.ts` |
 | UC-POST-ACCOUNTING-JOURNAL-ENTRIES-ID-REVERSE | POST /accounting/journal-entries/:id/reverse | owner, accountant, test | accounting:a | — | — | — | yes | `server/src/routes/ledger.ts` |
+| UC-POST-ACCOUNTING-OPENING-BALANCES | POST /accounting/opening-balances | accountant, test | accounting:c | — | — | — | yes | `server/src/routes/opening-balances.ts` |
 | UC-POST-ACCOUNTING-PAYMENTS | POST /accounting/payments | accountant, test | accounting:c | — | yes | — | yes | `server/src/routes/accounting-payments.ts` |
 | UC-POST-ACCOUNTING-PAYMENTS-ID-CANCEL | POST /accounting/payments/:id/cancel | accountant, test | accounting:e | — | yes | — | — | `server/src/routes/accounting-payments.ts` |
 | UC-POST-ACCOUNTING-PERIODS-PERIOD-LOCK | POST /accounting/periods/:period/lock | owner, accountant, test | accounting:a | — | — | — | yes | `server/src/routes/ledger.ts` |

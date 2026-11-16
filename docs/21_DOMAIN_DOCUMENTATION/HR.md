@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-17
 
 ## Purpose and scope
 
@@ -367,15 +367,15 @@ stateDiagram-v2
 | F-142 | `/leave-requests` | app | yes | yes | yes | yes | verified | yes |
 | F-143 | `/training-lms` | app | yes | yes | yes | yes | verified | yes |
 | F-144 | `/wearable-integration` | app | **mock** | — | — | — | verified | yes |
-| F-208 | `/ar-repair-guide` | app | **mock** | — | — | — | verified | yes |
+| F-208 | `/ar-repair-guide` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`commissionLineStatus`, `jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
