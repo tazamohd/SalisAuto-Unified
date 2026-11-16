@@ -132,7 +132,7 @@ function Tags({ customer }: { customer: Customer }) {
 }
 
 export function Customers() {
-  const { t, tPair } = usePreferences()
+  const { t, tPair, rtl } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const openNav = useMobileNav()
@@ -369,7 +369,7 @@ export function Customers() {
           title="Customers"
           subtitle={
             <>
-              {pair.secondary ? `${pair.secondary} · ` : null}
+              {pair.secondary ? <span lang={rtl ? 'en' : 'ar'}>{`${pair.secondary} · `}</span> : null}
               <span dir="ltr" className="font-mono">
                 {counts.all ?? '…'}
               </span>
@@ -439,7 +439,7 @@ export function Customers() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="m-0 font-display text-[34px] font-bold leading-10 text-heading">{heading.primary}</h1>
-            {heading.secondary ? <span className="text-[15px] text-muted">{heading.secondary}</span> : null}
+            {heading.secondary ? <span lang={rtl ? 'en' : 'ar'} className="text-[15px] text-muted">{heading.secondary}</span> : null}
           </div>
           <div className="flex flex-wrap gap-2">
             {mayImport ? (

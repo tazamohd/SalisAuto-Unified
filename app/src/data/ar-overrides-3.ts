@@ -4948,4 +4948,11 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "open bills": "فواتير مفتوحة",
   "Try a code, a name or a contact.": "جرّب الرمز أو الاسم أو جهة الاتصال.",
   "Suppliers you add here are the ones purchase orders are raised against.": "الموردون الذين تضيفهم هنا هم من تُصدر لهم أوامر الشراء.",
+  "Build estimate": "إعداد عرض السعر",
+  "Mark each check below. A verdict is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ النتيجة فور اختيارها.",
+  "Recommended from inspection": "موصى به من الفحص",
+  "Customer optional": "اختياري للعميل",
+  "Interior": "المقصورة الداخلية",
+  "File claim": "تقديم المطالبة",
+  "ZATCA Fatoora": "فاتورة · هيئة الزكاة والضريبة والجمارك",
 }

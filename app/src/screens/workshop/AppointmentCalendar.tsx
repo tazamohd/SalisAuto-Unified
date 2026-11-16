@@ -407,7 +407,7 @@ function BookingPanel({
       </div>
       <dl className="m-0 grid grid-cols-2 gap-2.5 text-[13px]">
         <PanelFact label="Time">
-          <span dir="ltr" className="font-mono font-semibold">{rangeLabel(appt)}</span>
+          <span dir="ltr" lang="en" className="font-mono font-semibold">{rangeLabel(appt)}</span>
         </PanelFact>
         <PanelFact label="Service">{t(appt.svc)}</PanelFact>
         <PanelFact label="Bay">{appt.bay ? t(appt.bay) : '—'}</PanelFact>
@@ -541,7 +541,7 @@ function MobileCalendar({
               <span className="text-xs font-semibold">
                 {index === 0 ? t('Today') : formatDate(day, language, { weekday: 'long' })}
               </span>
-              <span dir="ltr" className="font-mono text-[11px]">
+              <span dir="ltr" lang="en" className="font-mono text-[11px]">
                 {formatDate(day, 'en', { weekday: 'short', day: 'numeric' })}
               </span>
             </button>
@@ -600,7 +600,7 @@ function MobileCalendar({
                       </span>
                       <span className="truncate text-[13px]">{t(appt.svc)}</span>
                       <span className="text-xs">
-                        {appt.bay ? t(appt.bay) : '—'} · <span dir="ltr">{rangeLabel(appt)}</span>
+                        {appt.bay ? t(appt.bay) : '—'} · <span dir="ltr" lang="en">{rangeLabel(appt)}</span>
                       </span>
                     </button>
                     {expanded ? (

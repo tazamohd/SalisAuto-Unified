@@ -60,7 +60,7 @@ function GroupShell({
   children: React.ReactNode
   action?: React.ReactNode
 }) {
-  const { t, tPair } = usePreferences()
+  const { t, tPair, rtl } = usePreferences()
   const heading = tPair(titleKey)
 
   return (
@@ -69,7 +69,7 @@ function GroupShell({
         <h2 className="m-0 flex min-w-0 flex-col font-display text-title-md text-heading">
           {heading.primary}
           {heading.secondary ? (
-            <span className="font-ui text-label font-medium text-muted">{heading.secondary}</span>
+            <span lang={rtl ? 'en' : 'ar'} className="font-ui text-label font-medium text-muted">{heading.secondary}</span>
           ) : null}
         </h2>
         <span

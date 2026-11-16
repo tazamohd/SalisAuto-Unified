@@ -204,7 +204,7 @@ export function Field({
           trailing={
             unit ? (
               <span dir="ltr" className="font-mono text-[11px] font-semibold text-muted">
-                {unit}
+                {t(unit)}
               </span>
             ) : undefined
           }

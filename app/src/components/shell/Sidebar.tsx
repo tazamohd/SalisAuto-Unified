@@ -247,6 +247,9 @@ function SidebarLink({ item, active, onNavigate }: { item: DesignNavItem; active
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       title={tabs.length > 1 ? `${other} · ${tabs.join(rtl ? '، ' : ', ')}` : other}
+      /* A one-page item's tooltip is the other language's name alone, so the
+         link declares that language; its visible name carries its own lang. */
+      lang={tabs.length > 1 ? undefined : rtl ? 'en' : 'ar'}
       className={cn(
         'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm no-underline',
         'transition-colors duration-200 motion-reduce:transition-none',
