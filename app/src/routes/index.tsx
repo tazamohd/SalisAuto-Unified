@@ -1,8 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import type { ComponentType } from 'react'
-import { SCREENS } from '@/data/generated/screens'
-import { SPEC_SCREENS } from '@/data/generated/spec-screens'
+import { useRouteTables } from './routeTables'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
 import {
@@ -16,7 +15,6 @@ import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
-import { ControlRoomShell } from '@/screens/control-room/ControlRoomShell'
 import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 
@@ -35,9 +33,17 @@ import { FeatureScreenRoute } from './FeatureScreenRoute'
  *  barrel needs a line here to route; that coupling is the price of splitting a
  *  file whose imports are the whole product. */
 
-/** Wrap a named module export in `React.lazy`. Repeated calls with the same
- *  import specifier resolve to one chunk, so a module that exports several
- *  screens is split once, not per screen. */
+/** The Control Room's chrome loads with the area, not with the entry chunk. */
+const ControlRoomShellChunk = lazy(() =>
+  import('@/screens/control-room/ControlRoomShell').then((m) => ({ default: m.ControlRoomShell }))
+)
+const ControlRoomShell: Shell = ({ children }) => (
+  <Suspense fallback={<RouteLoader />}>
+    <ControlRoomShellChunk>{children}</ControlRoomShellChunk>
+  </Suspense>
+)
+
+/** Wrap a named module export in `React.lazy`; one import specifier, one chunk. */
 function lazyNamed(
   load: () => Promise<Record<string, unknown>>,
   name: string
@@ -755,20 +761,28 @@ const PARTS_FLOW_ROUTES = [
 ] as const
 // ── end Workshop Flow · parts ──
 
-/** The one assistant surface, and the retired routes that redirect to it. */
-const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
 
 /** The technician's one job list, and the two retired lists that redirect to it. */
 const TECHNICIAN_JOBS_ROUTE = '/technician-portal-my-jobs'
 const RETIRED_TECHNICIAN_JOB_ROUTES = ['/technician-app-jobs', '/technician-mobile'] as const
 
+/** One boundary for the whole table: the route tables and each lazy screen
+ *  suspend here to the linear loading bar until their chunk lands. */
 export function AppRoutes() {
   return (
-    // One boundary for the whole table: a lazy screen suspends here to the
-    // linear loading bar, never to a heavier stand-in, until its chunk lands.
     <ErrorBoundary>
-    <Suspense fallback={<RouteLoader />}>
+      <Suspense fallback={<RouteLoader />}>
+        <AppRouteTable />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+
+function AppRouteTable() {
+  const { SCREENS, SPEC_SCREENS } = useRouteTables()
+  const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
+  return (
       <Routes>
         <Route path="/" element={<Navigate to="/public-portal/landing" replace />} />
 
@@ -981,7 +995,5 @@ export function AppRoutes() {
         ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>
-    </Suspense>
-    </ErrorBoundary>
   )
 }
