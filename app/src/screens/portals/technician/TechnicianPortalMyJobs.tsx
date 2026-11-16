@@ -1,10 +1,16 @@
+// Design: project/workshop-flow/TechMyJobs.dc.html
+// Design (phone): project/workshop-flow/TechMyJobs.Mobile.dc.html
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { TechnicianRepairPanel } from '../TechnicianRepairPanel'
+import { isLive } from '@/data/repository'
+import { formatDate } from '@/lib/format'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -35,9 +41,10 @@ const WAITING_LABEL: Readonly<Record<string, string>> = {
  *  stage, not an estimate. */
 const progressOf = (job: Job) => Math.round(((railIndexFor(job.stage) + 1) / WORKSHOP_STAGES.length) * 100)
 
-/** My Jobs — a technician's own work queue, laid out as the workshop-floor
- *  tablet's «مهامي» board (`TechJobs.dc.html`): a navy header with the
- *  technician and their counts, then Now · Next · Waiting as large touch cards.
+/** My Jobs — a technician's own work, laid out as the TechMyJobs artboard
+ *  («مهامي»): the job in their hands now with its approved work to tick off and
+ *  the hand-over to quality control, and beside it the live timer, the jobs
+ *  that are next and the jobs waiting on someone else.
  *
  *  `useCollection('jobs')` needs no client-side filter to "my" jobs: the
  *  server's row-level security narrows a `technician`-scoped principal
@@ -47,18 +54,23 @@ const progressOf = (job: Job) => Math.round(((railIndexFor(job.stage) + 1) / WOR
  *
  *  The sections are drawn from the card's own stage, nothing inferred:
  *  inspection and repair are Now, check-in is Next, and estimate (the customer
- *  is deciding) and QC (the inspector has it) are Waiting. The timer line on a
- *  Now card is the live `GET /job-timer/current` entry, only on the job it
- *  names. What the artboard shows and the API does not carry — the bay, the
- *  branch, hours worked today, the rework count, a parts arrival time and an
- *  insurer hold — is left out rather than simulated.
+ *  is deciding) and QC (the inspector has it) are Waiting. The first Now job is
+ *  the current job; at repair it carries `TechnicianRepairPanel` — the real
+ *  approved lines, the timer start, parts and "Mark repair complete" (the move
+ *  to QC), which the artboard's task list, parts button and "send to quality
+ *  control" are. Pausing needs a reason a supervisor reviews, so the timer card
+ *  opens the job-timer screen that owns the reasons; the artboard's inline
+ *  pause-reason chips are not drawn. Also left out because nothing carries
+ *  them: the bay, the delivery time, the customer-declined warning, the
+ *  estimated hours and the "up next" notification line.
  *
  *  This is the technician's one job list. `/technician-app-jobs` and
  *  `/technician-mobile` were retired into it and redirect here; the Active and
  *  Assigned counts and the per-job stage progress are what those offered. */
 export function TechnicianPortalMyJobs() {
-  const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
+  const { t, language } = usePreferences()
+  const { userName, roleMeta, can } = useSession()
+  const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = useCollection('jobs')
   const jobs = (data ?? []) as readonly JobRow[]
   const timer = useQuery({
@@ -76,6 +88,9 @@ export function TechnicianPortalMyJobs() {
   const waiting = open.filter((j) => WAITING_LABEL[j.stage ?? ''])
   const next = open.filter((j) => !NOW_STAGES.has(j.stage ?? '') && !WAITING_LABEL[j.stage ?? ''])
   const done = jobs.filter(isDone)
+  const current = now[0] ?? null
+  const alsoNow = now.slice(1)
+  const mayEdit = can('jobcards', 'e') && isLive
 
   const counts = [
     { label: 'Active Jobs', value: active.length },
@@ -83,41 +98,28 @@ export function TechnicianPortalMyJobs() {
     { label: 'Completed', value: done.length },
   ]
 
-  const timerOn = (job: Job) =>
-    entry !== null && (entry.jobCardId === job._id || entry.jobCode === job.id) ? entry : null
+  const today = formatDate(new Date(), language, { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-salis-navy px-6 py-4 text-white">
-        <div className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-salis-blue font-display text-lg font-bold"
-          >
-            {userName.trim().charAt(0)}
-          </span>
-          <div className="flex min-w-0 flex-col">
-            <h1 className="m-0 truncate font-display text-xl font-bold">
-              <Bilingual en="My Jobs" inline subClassName="text-sm text-white opacity-75" />
-            </h1>
-            <span className="truncate text-sm opacity-80">
-              {userName} · {t(roleMeta.label)}
-            </span>
-          </div>
-        </div>
-        {!isError && !isLoading ? (
-          <dl className="m-0 flex flex-wrap gap-6" aria-label={t('Key figures')}>
-            {counts.map((c) => (
-              <div key={c.label} className="flex flex-col-reverse items-center">
-                <dt className="text-xs opacity-80">{t(c.label)}</dt>
-                <dd dir="ltr" className="m-0 font-mono text-2xl font-bold">
-                  {c.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-      </header>
+      <PageHeader
+        title="My Jobs"
+        subtitle={`${userName} · ${t(roleMeta.label)} · ${today}`}
+        compact={isMobile}
+        breadcrumb={isMobile ? undefined : [{ label: 'Technician Portal', to: '/technician-portal' }, { label: 'My jobs' }]}
+      />
+      {!isError && !isLoading ? (
+        <dl className="m-0 flex flex-wrap gap-6" aria-label={t('Key figures')}>
+          {counts.map((c) => (
+            <div key={c.label} className="flex flex-col-reverse items-start">
+              <dt className="text-xs text-muted">{t(c.label)}</dt>
+              <dd dir="ltr" className="m-0 font-mono text-2xl font-bold text-heading">
+                {c.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
 
       {isError ? (
         <Card>
@@ -136,24 +138,43 @@ export function TechnicianPortalMyJobs() {
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-3">
-          <JobSection title="Now" jobs={now} emphasis>
-            {(job) => {
-              const here = timerOn(job)
-              return here ? (
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-blue-ink">
-                  <Icon name="Clock" size={16} />
-                  {t(here.status === 'paused' ? 'Timer paused on this job' : 'Timer running on this job')}
-                  {' · '}
-                  <span dir="ltr" className="font-mono">
-                    {formatHm(timerMinutes)}
-                  </span>
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+            <section aria-label={t('Current job')} className="flex flex-col gap-3">
+              <h2 className="m-0 font-display text-xl font-bold text-heading">
+                <Bilingual en="Current job" inline subClassName="text-sm" />
+              </h2>
+              {current ? (
+                <>
+                  <JobCardLink job={current} emphasis={current.stage !== 'repair'} extra={null} />
+                  {current.stage === 'repair' ? <TechnicianRepairPanel job={current} mayEdit={mayEdit} /> : null}
+                </>
+              ) : (
+                <p className="m-0 rounded-xl border border-dashed border-border p-4 text-sm text-muted">
+                  {t('No job is in your hands right now.')}
+                </p>
+              )}
+            </section>
+            {alsoNow.length > 0 ? <JobSection title="Also in your hands" jobs={alsoNow} /> : null}
+          </div>
+          <aside className="flex min-w-0 flex-[1_1_340px] flex-col gap-6">
+            {entry ? (
+              <Card className="flex flex-col items-center gap-2 p-4" aria-label={t('Time on job')}>
+                <span className="text-xs font-semibold text-muted">
+                  {t(entry.status === 'paused' ? 'Paused' : 'Running')}
+                  {entry.jobCode ? ` · ${entry.jobCode}` : ''}
                 </span>
-              ) : null
-            }}
-          </JobSection>
-          <JobSection title="Next" jobs={next} />
-          <JobSection title="Waiting" jobs={waiting} />
+                <span dir="ltr" role="timer" aria-label={t('Time on job')} className="font-mono text-4xl font-semibold text-heading">
+                  {formatHm(timerMinutes)}
+                </span>
+                <Link to="/technician-portal-job-timer" className="inline-flex min-h-11 items-center font-action text-sm font-semibold text-link">
+                  {t('Open the job timer')}
+                </Link>
+              </Card>
+            ) : null}
+            <JobSection title="Next" jobs={next} />
+            <JobSection title="Waiting" jobs={waiting} />
+          </aside>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/SupplierBills.dc.html (desktop), project/workshop-flow/SupplierBills.Mobile.dc.html (phone)
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -5,11 +6,10 @@ import { useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { KpiCard, TONES } from '@/components/ui/KpiCard'
+import { TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
@@ -19,7 +19,8 @@ import { Select } from '@/components/ui/Select'
 import { ErrorState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { PhoneFrame } from '@/screens/finance/finance-phone-parts'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -28,13 +29,13 @@ import {
   isLive,
   payablesApi,
   type ApAgingBucketKey,
-  type PayablesSummary,
   type SupplierBillRow,
   type SupplierBillStatus,
 } from '@/data/repository'
 import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './payables-api'
 import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
+import { AgingSummary, BUCKET_LABEL, BillsDueCard, SummaryKpis } from './accounts-payable-parts'
 import { VendorBillView } from './VendorBillView'
 
 /* Design: project/finance-flow/VendorBill.dc.html — the bill form opened from
@@ -81,14 +82,6 @@ const STATUS_TONE: Record<SupplierBillStatus, { bg: string; fg: string }> = {
   partially_paid: TONES.orange,
   paid: TONES.navy,
   void: TONES.neutral,
-}
-
-const BUCKET_LABEL: Record<ApAgingBucketKey, string> = {
-  current: 'Not yet due',
-  d1_30: '1–30 days overdue',
-  d31_60: '31–60 days overdue',
-  d61_90: '61–90 days overdue',
-  d90_plus: 'Over 90 days overdue',
 }
 
 const PAYMENT_METHODS = ['Bank transfer', 'Cash', 'Cheque', 'Mada', 'Visa', 'Mastercard'] as const
@@ -259,11 +252,8 @@ export function AccountsPayable() {
     { header: 'Actions', cell: rowActions },
   ]
 
-  const header = isMobile ? (
-    <MobilePageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
-  ) : (
-    <PageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
-  )
+  const header = <PageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
+
 
   const dialogs = (
     <>
@@ -307,107 +297,146 @@ export function AccountsPayable() {
 
   const canCreate = isLive && Boolean(authority?.canCreate)
 
+  const newBill = mayCreate ? (
+    <Button
+      type="button"
+      size={isMobile ? 'lg' : 'sm'}
+      className={isMobile ? 'w-full' : undefined}
+      onClick={() => setDialog({ kind: 'create' })}
+      disabled={!canCreate}
+      title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
+    >
+      <Icon name="Plus" size={14} />
+      {t('New bill')}
+    </Button>
+  ) : null
+
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-2">
+      <Search
+        value={search}
+        onChange={(value) => {
+          setSearch(value)
+          setPage(1)
+        }}
+        placeholder={t('Search bills')}
+        className="min-w-[220px] flex-1"
+      />
+      <Select
+        value={status}
+        onChange={(e) => {
+          setStatus(e.target.value as StatusFilter)
+          setPage(1)
+        }}
+        aria-label={t('Filter by status')}
+      >
+        <option value="">{t('All statuses')}</option>
+        {STATUSES.map((s) => (
+          <option key={s} value={s}>
+            {t(STATUS_LABEL[s])}
+          </option>
+        ))}
+      </Select>
+      {/* On the phone the primary action lives in the action bar. */}
+      {isMobile ? null : newBill}
+    </div>
+  )
+
+  const table = (
+    <DataTable
+      caption="Supplier bills"
+      columns={columns}
+      rows={rows}
+      rowKey={(b) => idOf(b)}
+      loading={bills.isLoading}
+      onRowClick={(b) => navigate(`/supplier-bill-detail?id=${encodeURIComponent(b.code)}`)}
+      empty={
+        <EmptyState
+          icon="ArrowUpRight"
+          title={t('No supplier bills yet')}
+          description={
+            isLive
+              ? t('Record a supplier’s tax invoice to start tracking what is owed.')
+              : t('Supplier bills live on the server; this build has none.')
+          }
+        />
+      }
+      pagination={
+        bills.data && bills.data.page.total > PAGE_SIZE
+          ? { page, pageSize: PAGE_SIZE, total: bills.data.page.total, totalIsLowerBound: bills.data.page.totalIsLowerBound, onPageChange: setPage }
+          : undefined
+      }
+      mobileCard={(b) => (
+        <>
+          <MobileCardHeader
+            leading={<MonoId id={b.code} to={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(b))}`} />}
+            trailing={<StatusPill status={b.status} />}
+          />
+          <MobileCardRow label={t('Supplier')}>{b.supplier}</MobileCardRow>
+          <MobileCardRow label={t('Due date')}>
+            <span dir="ltr">{b.dueDate}</span>
+          </MobileCardRow>
+          <MobileCardRow label={t('Balance')}>
+            <Money sar={b.balanceHalalas / 100} className="font-semibold text-heading" />
+          </MobileCardRow>
+          {rowActions(b)}
+        </>
+      )}
+    />
+  )
+
+  const notice = !isLive ? (
+    <Alert variant="info" title={liveNote}>
+      {t('Supplier bills are recorded, posted and paid on the server. This build has no API, so there are none to show and nothing can be recorded.')}
+    </Alert>
+  ) : null
+
+  const summaryError =
+    isLive && summary.isError ? <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} /> : null
+
+  /* The same five buckets the summary prints, split by supplier (finance
+   * F2-09) — so `buckets={false}`: both come from one SQL CASE, and printing
+   * the strip twice would only invite the reader to check whether they agree. */
+  const bySupplier = isLive ? <AgingPanel side="payable" buckets={false} /> : null
+
+  const billsDue = (
+    <BillsDueCard title={t('Supplier bills')} toolbar={toolbar}>
+      {table}
+    </BillsDueCard>
+  )
+
+  /* Phone: the board's sub-header, one scroller, and «New bill» in the bar. */
+  if (isMobile) {
+    return (
+      <PhoneFrame
+        backTo="/accounting"
+        title="Accounts Payable"
+        subtitle={summary.data ? `${sar(summary.data.outstandingHalalas)} ${t('Outstanding')}` : t('Accounting')}
+        action={newBill}
+      >
+        {notice}
+        {summary.data ? <SummaryKpis summary={summary.data} /> : null}
+        {summaryError}
+        {summary.data ? <AgingSummary summary={summary.data} /> : null}
+        {billsDue}
+        {bySupplier}
+        {dialogs}
+      </PhoneFrame>
+    )
+  }
+
   return (
-    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+    <div className="mx-auto flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <AccountingMenu active="vendors" />
       {header}
-
-      {!isLive ? (
-        <Alert variant="info" title={liveNote}>
-          {t('Supplier bills are recorded, posted and paid on the server. This build has no API, so there are none to show and nothing can be recorded.')}
-        </Alert>
-      ) : null}
-
-      {summary.data ? <SummaryPanel summary={summary.data} /> : null}
-      {isLive && summary.isError ? (
-        <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
-      ) : null}
-      {/* The same five buckets the strip above prints, split by supplier
-          (finance F2-09) — so `buckets={false}`: both come from one SQL CASE,
-          and printing the strip twice would only invite the reader to check
-          whether the two agree. */}
-      {isLive ? <AgingPanel side="payable" buckets={false} /> : null}
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Search
-          value={search}
-          onChange={(value) => {
-            setSearch(value)
-            setPage(1)
-          }}
-          placeholder={t('Search bills')}
-          className="min-w-[220px] flex-1"
-        />
-        <Select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as StatusFilter)
-            setPage(1)
-          }}
-          aria-label={t('Filter by status')}
-        >
-          <option value="">{t('All statuses')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(STATUS_LABEL[s])}
-            </option>
-          ))}
-        </Select>
-        {mayCreate ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => setDialog({ kind: 'create' })}
-            disabled={!canCreate}
-            title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
-          >
-            <Icon name="Plus" size={14} />
-            {t('New bill')}
-          </Button>
-        ) : null}
+      {notice}
+      {summary.data ? <SummaryKpis summary={summary.data} /> : null}
+      {summaryError}
+      {summary.data ? <AgingSummary summary={summary.data} /> : null}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="min-w-0 flex-[999_1_520px]">{billsDue}</div>
+        {bySupplier ? <div className="min-w-0 flex-[1_1_320px]">{bySupplier}</div> : null}
       </div>
-
-      <DataTable
-        caption="Supplier bills"
-        columns={columns}
-        rows={rows}
-        rowKey={(b) => idOf(b)}
-        loading={bills.isLoading}
-        onRowClick={(b) => navigate(`/supplier-bill-detail?id=${encodeURIComponent(b.code)}`)}
-        empty={
-          <EmptyState
-            icon="ArrowUpRight"
-            title={t('No supplier bills yet')}
-            description={
-              isLive
-                ? t('Record a supplier’s tax invoice to start tracking what is owed.')
-                : t('Supplier bills live on the server; this build has none.')
-            }
-          />
-        }
-        pagination={
-          bills.data && bills.data.page.total > PAGE_SIZE
-            ? { page, pageSize: PAGE_SIZE, total: bills.data.page.total, totalIsLowerBound: bills.data.page.totalIsLowerBound, onPageChange: setPage }
-            : undefined
-        }
-        mobileCard={(b) => (
-          <>
-            <MobileCardHeader
-              leading={<MonoId id={b.code} to={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(b))}`} />}
-              trailing={<StatusPill status={b.status} />}
-            />
-            <MobileCardRow label={t('Supplier')}>{b.supplier}</MobileCardRow>
-            <MobileCardRow label={t('Due date')}>
-              <span dir="ltr">{b.dueDate}</span>
-            </MobileCardRow>
-            <MobileCardRow label={t('Balance')}>
-              <Money sar={b.balanceHalalas / 100} className="font-semibold text-heading" />
-            </MobileCardRow>
-            {rowActions(b)}
-          </>
-        )}
-      />
-
       {dialogs}
     </div>
   )
@@ -420,46 +449,6 @@ function StatusPill({ status }: { status: SupplierBillStatus }) {
     <Badge background={tone.bg} color={tone.fg}>
       {t(STATUS_LABEL[status] ?? status)}
     </Badge>
-  )
-}
-
-function SummaryPanel({ summary }: { summary: PayablesSummary }) {
-  const { t } = usePreferences()
-  const kpis = [
-    { label: t('Bills outstanding'), value: sar(summary.outstandingHalalas), icon: 'Wallet', tone: TONES.blue, mono: true },
-    { label: t('Overdue'), value: sar(summary.overdueHalalas), icon: 'AlertTriangle', tone: TONES.orange, mono: true },
-    { label: t('Due in the next 7 days'), value: sar(summary.dueNext7DaysHalalas), icon: 'Calendar', tone: TONES.navy, mono: true },
-    { label: t('Open bills'), value: String(summary.openCount), icon: 'FileText', tone: TONES.bright, mono: false },
-  ]
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg={k.tone.bg} fg={k.tone.fg} mono={k.mono} />
-        ))}
-      </div>
-      <Card className="rounded-xl p-4">
-        <p className="text-xs font-semibold text-heading">
-          {t('Aging of open bills')} <span className="font-normal text-muted" dir="ltr">({summary.asOf})</span>
-        </p>
-        <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 md:grid-cols-5">
-          {summary.buckets.map((b) => (
-            <li key={b.bucket} className="rounded-lg bg-inset p-3">
-              <p className="text-[11px] font-medium text-muted">{t(BUCKET_LABEL[b.bucket])}</p>
-              <p className="mt-1 font-mono text-sm font-bold text-heading" dir="ltr">
-                {sar(b.balanceHalalas)}
-              </p>
-              <p className="text-[11px] text-muted">
-                {b.count} {t('bills')}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-[11px] text-muted">
-          {t('These are bills outstanding, not the accounts-payable ledger balance, which also holds goods received but not yet billed.')}
-        </p>
-      </Card>
-    </div>
   )
 }
 

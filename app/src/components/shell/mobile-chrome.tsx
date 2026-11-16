@@ -192,6 +192,28 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * takes one for a role that may add a supplier. The menu opener is the
    * tablet gate's. */
   '/suppliers',
+  /* Quotes.Mobile.dc.html and QuoteNew.Mobile.dc.html — `MobileSubHeader` over
+   * one scroller over the action bar's «New quote» / «Save quote»
+   * (finance/finance-phone-parts.tsx). */
+  '/quotes',
+  '/quotes/new',
+  /* SupplierBills.Mobile.dc.html (Accounts-Payable) — `MobileSubHeader` over one
+   * scroller over the action bar's «New bill». */
+  '/accounts-payable',
+  /* Invoices.Mobile.dc.html — a root screen: `MobileTopHeader` over one
+   * scroller over `MobileTabBar`, as the job cards. */
+  '/invoices',
+  /* DailyClose, InvoiceDetail, RecordPayment, Receivables, ReportExport,
+   * ReportsHome and RevenueReport phone boards — `MobileSubHeader` over one
+   * scroller over an optional action bar (finance/billing-phone-parts.tsx).
+   * The nav opener in the header is the tablet gate's addition. */
+  '/daily-close',
+  '/invoice-detail',
+  '/record-payment',
+  '/accounts-receivable',
+  '/report-export',
+  '/reports',
+  '/sales-reports',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

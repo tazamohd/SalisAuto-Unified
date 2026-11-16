@@ -36,6 +36,10 @@ function post(url: string, token: string, body?: unknown) {
   return harness.app.inject({ method: 'POST', url: `${API}${url}`, ...json(token, body ?? {}) })
 }
 
+function patch(url: string, token: string, body?: unknown) {
+  return harness.app.inject({ method: 'PATCH', url: `${API}${url}`, ...json(token, body ?? {}) })
+}
+
 function get(url: string, token: string) {
   return harness.app.inject({ method: 'GET', url: `${API}${url}`, ...json(token) })
 }
@@ -65,6 +69,11 @@ describe('POST /estimates/:id/invoice', () => {
     })
     expect(created.statusCode, created.body).toBe(201)
     const estimate = created.json() as { _id: string; id: string; totalHalalas: number }
+
+    /* SAL-11: a decision may only be made on a quote that was put forward, so
+     * the estimate is sent to the customer before it is approved. */
+    const sent = await patch(`/estimates/${estimate._id}`, advisor, { status: 'sent' })
+    expect(sent.statusCode, sent.body).toBe(200)
 
     const owner = await harness.token('owner')
     const approved = await post(`/estimates/${estimate._id}/approve`, owner, {})

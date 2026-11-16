@@ -285,7 +285,6 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
     actions: [{ label: 'New Inspection', icon: 'Plus', intent: 'primary', kind: 'wizard' }],
     notice: 'Flights need a paired drone; the demo records plans only.',
   },
-  '/ar-repair-guide': { layout: 'split', quickLinks: [goTo('Technician Knowledge Base', 'BookOpen', '/technician-kb')] },
   '/ar-overlay': { layout: 'gallery', notice: 'Overlays need an AR-capable device.' },
   '/vr-showroom': { layout: 'gallery', notice: 'Walkthroughs need a VR headset; the demo lists the models.' },
   '/blockchain-service-history': { layout: 'split', quickLinks: [goTo('Vehicle History', 'History', '/vehicle-history')] },

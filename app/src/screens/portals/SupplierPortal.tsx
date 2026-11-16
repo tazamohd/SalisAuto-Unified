@@ -110,7 +110,7 @@ export function SupplierPortal() {
       {/* Active orders list */}
       <h2 className="font-display text-[13px] font-bold text-heading">{t('Active Orders')}</h2>
       {orders.isLoading ? (
-        <Loading label="Loading orders..." />
+        <Loading label={t('Loading orders...')} />
       ) : orders.isError ? (
         <ErrorState description={orders.error?.message} onRetry={() => void orders.refetch()} />
       ) : (
@@ -177,31 +177,15 @@ export function SupplierPortal() {
         </ul>
       )}
 
-      {/* Performance metrics */}
+      {/* Performance metrics — computed by the server, not invented here. */}
       <h2 className="font-display text-[13px] font-bold text-heading">{t('Performance Metrics')}</h2>
-      <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-3 gap-3'}>
-        <MetricCard
-          icon="Clock"
-          label={t('Avg Delivery Time')}
-          value="2.4"
-          unit={t('days')}
-          loading={orders.isLoading}
-        />
-        <MetricCard
-          icon="CheckCircle"
-          label={t('On-Time Rate')}
-          value="96"
-          unit="%"
-          loading={orders.isLoading}
-        />
-        <MetricCard
+      <Card className="p-5">
+        <EmptyState
           icon="BarChart3"
-          label={t('Fill Rate')}
-          value="98"
-          unit="%"
-          loading={orders.isLoading}
+          title={t('Performance metrics not available')}
+          description={t('Average delivery time, on-time rate and fill rate are computed by the server once order history exists.')}
         />
-      </div>
+      </Card>
 
       {/* Communications quick action */}
       <Card className="flex items-center gap-3 p-4">
@@ -222,34 +206,5 @@ export function SupplierPortal() {
         </button>
       </Card>
     </div>
-  )
-}
-
-function MetricCard({
-  icon,
-  label,
-  value,
-  unit,
-  loading,
-}: {
-  icon: string
-  label: string
-  value: string
-  unit: string
-  loading: boolean
-}) {
-  return (
-    <Card className="flex items-center gap-3 p-4">
-      <span className="flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-2 text-salis-blue">
-        <Icon name={icon} size={18} aria-hidden />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] text-muted">{label}</p>
-        <p className="mt-0.5 font-display text-xl font-black text-heading" dir="ltr">
-          {loading ? '...' : value}
-          <span className="ms-1 text-xs font-normal text-muted">{unit}</span>
-        </p>
-      </div>
-    </Card>
   )
 }

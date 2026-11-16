@@ -283,6 +283,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'AppointmentCalendar',
     'TechnicianSchedule',
     'TechnicianKB',
+    'AR-Repair-Guide',
     'OBDDiagnostics',
     'DiagnosticReport',
     'WorkshopReports',
@@ -415,6 +416,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Quote-New',
     'Daily-Close',
     'Report-Export',
+    'RecordPayment',
     'Accounting-Dashboard',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
@@ -735,6 +737,7 @@ const FINANCE_ROUTES = [
   { name: 'Quote-New', path: '/quotes/new' },
   { name: 'Daily-Close', path: '/daily-close' },
   { name: 'Report-Export', path: '/report-export' },
+  { name: 'RecordPayment', path: '/record-payment' },
   { name: 'Accounting-Dashboard', path: '/accounting' },
 ] as const
 // ── end Workshop Flow · finance ──
@@ -748,11 +751,8 @@ const SETTINGS_HR_ROUTES = [
 ] as const
 
 // ── Workshop Flow · inbox & reviews ──
-/** The Inbox (Inbox.dc.html): `/inbox` is the conversation list and
- *  `/inbox/<channel>:<id>` one conversation, so on a phone the thread is a
- *  screen of its own and the app bar's back arrow returns to the list. Both
- *  paths are the one `Inbox` screen behind `RequireAccess`. */
-const INBOX_ROUTES = ['/inbox', '/inbox/:conversation'] as const
+/** Inbox.dc.html: `/inbox` lists conversations, `/inbox/<channel>:<id>` opens one; both are the `Inbox` screen. */
+const INBOX_ROUTES = [{ name: 'Inbox', path: '/inbox' }, { name: 'Inbox', path: '/inbox/:conversation' }] as const
 // ── end Workshop Flow · inbox & reviews ──
 
 // ── Workshop Flow · parts ──
@@ -955,7 +955,7 @@ export function AppRoutes() {
         })}
 
         {/* ── Workshop Flow · inbox & reviews ── */}
-        {INBOX_ROUTES.map((path) => {
+        {INBOX_ROUTES.map(({ path }) => {
           const InboxScreen = SCREEN_ENTRIES.Inbox?.component
           return (
             <Route

@@ -1,3 +1,5 @@
+// Design: project/workshop-flow/ShiftRoster.dc.html
+// Design (phone): project/workshop-flow/ShiftRoster.Mobile.dc.html
 import { useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -21,14 +23,25 @@ import {
   useCollection,
   useCreate,
   useDelete,
-  usePagedCollection,
   useUpdate,
   type RowOf,
 } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { ConnectApi, ProvenanceNote } from './bits'
+import {
+  DayStrip,
+  RosterGrid,
+  RosterLegend,
+  addDays,
+  peopleOf,
+  useWeekShifts,
+  weekOf,
+  weekRange,
+  type Shift,
+} from './staff-scheduling-parts'
 
 /** Staff Scheduling (BLK-013, pack U) — the day's roster.
  *
@@ -61,7 +74,6 @@ import { ConnectApi, ProvenanceNote } from './bits'
  *  invented roster.
  */
 
-type Shift = RowOf<'staffSchedules'>
 type Employee = RowOf<'employees'>
 type PublishedFilter = 'all' | 'published' | 'draft'
 
@@ -72,12 +84,6 @@ function todayIso(): string {
   const now = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
-
-function addDays(iso: string, days: number): string {
-  const at = new Date(`${iso}T00:00:00Z`)
-  at.setUTCDate(at.getUTCDate() + days)
-  return at.toISOString().slice(0, 10)
 }
 
 /** `'08:30'` → 510; null for anything that is not a time. */
@@ -111,30 +117,36 @@ export function StaffScheduling() {
 }
 
 function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; mayEdit: boolean; mayDelete: boolean }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
+  const isMobile = useIsMobile()
   const [day, setDay] = useState(todayIso)
   const [published, setPublished] = useState<PublishedFilter>('all')
   const [search, setSearch] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
 
-  const filter: Record<string, string | boolean> = { workDate: day }
-  if (published !== 'all') filter.published = published === 'published'
-  const shifts = usePagedCollection('staffSchedules', {
-    filter,
-    sort: 'startMinute:asc',
-    pageSize: MAX_PAGE_SIZE,
-    ...(search.trim() ? { q: search.trim() } : {}),
-  })
+  const days = weekOf(day)
+  const week = useWeekShifts(days)
+  const selected = week[days.indexOf(day)]!
+  const loading = week.some((q) => q.isLoading)
+  const failed = week.find((q) => q.isError)
 
   const update = useUpdate('staffSchedules')
   const remove = useDelete('staffSchedules')
   const bulk = useBulk('staffSchedules')
 
-  const rows: readonly Shift[] = shifts.data?.rows ?? []
-  const total = shifts.data?.page.total ?? rows.length
-  const drafts = rows.filter((row) => !row.published)
+  const weekRows: readonly (readonly Shift[])[] = week.map((q) => q.data?.rows ?? [])
+  const dayRows: readonly Shift[] = selected.data?.rows ?? []
+  const needle = search.trim().toLowerCase()
+  const rows = dayRows.filter(
+    (row) =>
+      (published === 'all' || row.published === (published === 'published')) &&
+      (!needle || [row.employeeName, row.roleLabel, row.bay].some((field) => field?.toLowerCase().includes(needle))),
+  )
+  const total = selected.data?.page.total ?? dayRows.length
+  const drafts = dayRows.filter((row) => !row.published)
+  const weekDrafts = weekRows.flat().filter((row) => !row.published)
 
   const failure = (title: string, cause: unknown) =>
     toast.show({
@@ -157,13 +169,13 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
     }
   }
 
-  const publishAll = async () => {
-    const ids = drafts.map((row) => rowId(row)).filter((id): id is string => Boolean(id))
+  const publishMany = async (list: readonly Shift[], title: string) => {
+    const ids = list.map((row) => rowId(row)).filter((id): id is string => Boolean(id))
     if (ids.length === 0) return
     setBusyId('bulk')
     try {
       await bulk.mutateAsync({ kind: 'update', ids, patch: { published: true } })
-      toast.show({ title: t('Drafts published') })
+      toast.show({ title: t(title) })
     } catch (cause) {
       failure('Could not publish shifts', cause)
     } finally {
@@ -243,12 +255,25 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
 
   return (
     <div className="flex animate-fade-up flex-col gap-5 motion-reduce:animate-none">
-      <PageHeader icon="Calendar" title="Staff Scheduling" subtitle={t('Shift and roster planning')} />
+      <PageHeader
+        title="Staff Scheduling"
+        subtitle={`${t('Shift and roster planning')} · ${weekRange(days, language)}`}
+        compact={isMobile}
+        breadcrumb={isMobile ? undefined : [{ label: 'Technicians & bays', to: '/service-bay-dashboard' }, { label: 'Shift rota' }]}
+        primaryAction={
+          mayEdit && weekDrafts.length > 0 ? (
+            <Button disabled={busyId === 'bulk'} onClick={() => void publishMany(weekDrafts, 'Rota published')}>
+              <Icon name="Send" size={16} />
+              {t('Publish rota')}
+            </Button>
+          ) : undefined
+        }
+      />
       <ProvenanceNote />
 
       <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="flex items-end gap-2">
-          <Button size="sm" variant="outline" aria-label={t('Previous day')} onClick={() => setDay((d) => addDays(d, -1))}>
+          <Button size="sm" variant="outline" aria-label={t('Previous week')} onClick={() => setDay((d) => addDays(d, -7))}>
             <Icon name="ChevronLeft" size={15} className="rtl:rotate-180" />
           </Button>
           <label className="flex flex-col gap-1 text-xs text-muted">
@@ -261,7 +286,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
               aria-label={t('Roster day')}
             />
           </label>
-          <Button size="sm" variant="outline" aria-label={t('Next day')} onClick={() => setDay((d) => addDays(d, 1))}>
+          <Button size="sm" variant="outline" aria-label={t('Next week')} onClick={() => setDay((d) => addDays(d, 7))}>
             <Icon name="ChevronRight" size={15} className="rtl:rotate-180" />
           </Button>
         </div>
@@ -279,15 +304,24 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
         </p>
       ) : null}
 
-      {shifts.isError ? (
-        <ErrorState description={shifts.error?.message} onRetry={() => void shifts.refetch()} />
-      ) : shifts.isLoading ? (
+      {failed ? (
+        <ErrorState
+          description={failed.error?.message}
+          onRetry={() => week.forEach((q) => void q.refetch())}
+        />
+      ) : loading ? (
         <Loading label="Loading shifts..." />
       ) : (
         <>
+          {isMobile ? (
+            <DayStrip days={days} selected={day} onPick={setDay} />
+          ) : (
+            <RosterGrid days={days} people={peopleOf(weekRows)} selected={day} onPick={setDay} />
+          )}
+          <RosterLegend />
           {mayEdit && drafts.length > 0 ? (
             <div className="flex justify-end">
-              <Button size="sm" variant="outline" disabled={busyId === 'bulk'} onClick={() => void publishAll()}>
+              <Button size="sm" variant="outline" disabled={busyId === 'bulk'} onClick={() => void publishMany(drafts, 'Drafts published')}>
                 <Icon name="Send" size={13} />
                 {t('Publish all drafts')} ({drafts.length})
               </Button>
@@ -315,8 +349,8 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
               </>
             )}
           />
-          {total > rows.length ? (
-            <p className="text-xs text-muted">{`${t('Showing the first')} ${rows.length} ${t('of')} ${total} ${t('shifts')}`}</p>
+          {total > dayRows.length ? (
+            <p className="text-xs text-muted">{`${t('Showing the first')} ${dayRows.length} ${t('of')} ${total} ${t('shifts')}`}</p>
           ) : null}
         </>
       )}

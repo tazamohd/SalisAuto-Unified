@@ -69,7 +69,7 @@ export function SparePartsList() {
   const columns: Column<Part>[] = [
     { header: 'Part #', kind: 'id', cell: (part) => part.sku, to: (part) => `/parts/${encodeURIComponent(part.sku)}` },
     { header: 'Name', cell: (part) => <span className="font-medium text-heading">{part.name}</span> },
-    { header: 'Price', cell: (part) => <Money sar={priceHalalasOf(part)} /> },
+    { header: 'Price', cell: (part) => <Money halalas={priceHalalasOf(part)} /> },
     { header: 'Stock', cell: (part) => <span className="font-mono text-heading" dir="ltr">{part.stock}</span> },
     { header: 'Reorder At', cell: (part) => <span className="font-mono text-heading" dir="ltr">{part.reorder}</span> },
     { header: 'Status', cell: (part) => <Badge {...statusColor(statusOf(part))}>{t(statusOf(part))}</Badge> },
@@ -98,7 +98,7 @@ export function SparePartsList() {
           />
           <MobileCardRow label={t('Stock')} value={String(part.stock)} />
           <MobileCardRow label={t('Reorder At')} value={String(part.reorder)} />
-          <MobileCardRow label={t('Price')}><Money sar={priceHalalasOf(part)} /></MobileCardRow>
+          <MobileCardRow label={t('Price')}><Money halalas={priceHalalasOf(part)} /></MobileCardRow>
         </>
       )}
     />

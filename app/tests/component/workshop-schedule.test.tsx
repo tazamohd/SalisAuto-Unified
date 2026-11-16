@@ -88,7 +88,7 @@ describe('AppointmentCalendar', () => {
 
 /** The booking page (BookAppointment.dc.html) — the same form, as a page. */
 describe('BookAppointment', () => {
-  it('books an appointment from the day strip and the time grid, and confirms it', async () => {
+  it('keeps a valid fixture booking open and reports that no appointment was saved', async () => {
     const user = userEvent.setup()
     renderWithProviders(<BookAppointment />, { role: 'owner' })
     expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
@@ -106,9 +106,10 @@ describe('BookAppointment', () => {
     await user.click(within(times).getByRole('radio', { name: /^9:00 AM/ }))
     expect(within(times).getByRole('radio', { name: /^9:00 AM/ })).toHaveAttribute('aria-checked', 'true')
     await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
-    const done = await screen.findByRole('status')
-    expect(within(done).getByText('Booking made')).toBeInTheDocument()
-    expect(within(done).getByRole('link', { name: /View in calendar/ })).toHaveAttribute('href', '/appointment-calendar')
+
+    expect(await screen.findByText(/This build reads demo data/)).toBeInTheDocument()
+    expect(screen.queryByText('Booking made')).toBeNull()
+    expect(screen.getByLabelText(/^Customer/)).toHaveValue('Test Customer')
   })
 
   it('refuses to book without a time, a service or a vehicle, and says what is missing', async () => {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -20,8 +21,12 @@ import { railLabelFor } from '@/screens/workshop/stages'
 import { AbsentNote, JobSelect, Labeled, ServerTotalsNote, useOpsAction } from './OpsKit'
 import { liveOnly, opsApi, type BayBoardEntry, type BayOccupancy } from './ops-api'
 import { useBayBoard } from './useWorkshopOps'
+import { TechniciansPanel, UnassignedQueue } from './TechBoardPanels'
 
-/** Service Bay Dashboard (BLK-013 wave 2 · pack AC). Was a zero-stat kit.
+/** Service Bay Dashboard (BLK-013 wave 2 · pack AC), ported onto the
+ *  workshop-flow TechBoard artboards ("Technicians & bays", PLAN.md §2 class A):
+ *  the bays, then the technicians and the unassigned queue
+ *  (`TechBoardPanels.tsx`), each read from the live job cards.
  *
  *  Bays are real now (`service_bays`), and which car is in which bay is read
  *  from the job cards themselves — `job_cards.bay_id` on a job still on the
@@ -118,7 +123,7 @@ function BayCard({
 export function ServiceBayDashboard() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  useMobileAppBar({ title: t('Service Bay Dashboard') })
+  useMobileAppBar({ title: t('Technicians & bays') })
   const { can } = useSession()
   const board = useBayBoard()
   const bays = useCollection('serviceBays')
@@ -203,6 +208,16 @@ export function ServiceBayDashboard() {
 
   const actions = (
     <>
+      {isMobile ? null : (
+        <>
+          <Link to="/staff-scheduling" className="text-sm font-medium text-link">
+            {t('Rota')}
+          </Link>
+          <Link to="/technician-portal" className="text-sm font-medium text-link">
+            {t('Technician view')}
+          </Link>
+        </>
+      )}
       {mayEdit ? (
         <Button variant="secondary" onClick={() => setAssigning(true)} disabled={!opsApi}>
           <Icon name="ArrowRightLeft" size={18} />
@@ -221,11 +236,11 @@ export function ServiceBayDashboard() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Service Bay Dashboard"
-        titleEn="Bays"
+        title="Technicians & bays"
+        titleEn="Technicians & bays"
         subtitle="Which car is in which bay, read from the live job cards"
         compact={isMobile}
-        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Service Bay Dashboard' }]}
+        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Technicians & bays' }]}
         primaryAction={actions}
       />
       {opsApi === null ? <ServerTotalsNote endpoint="workshop/bays/board" /> : null}
@@ -243,6 +258,14 @@ export function ServiceBayDashboard() {
       ) : null}
       <AbsentNote>{t('Time in bay is not measured: nothing records the moment a car entered a bay.')}</AbsentNote>
 
+      <h2 className="m-0 text-base font-semibold text-heading">
+        {t('Bays')}
+        {totals ? (
+          <span className="ms-2 text-sm font-normal text-muted">
+            {totals.occupied} {t('busy of')} {totals.bays}
+          </span>
+        ) : null}
+      </h2>
       {failed ? (
         <Card>
           <ErrorState description={failed.message} onRetry={() => void (board.refetch(), bays.refetch())} />
@@ -262,6 +285,11 @@ export function ServiceBayDashboard() {
           ))}
         </div>
       )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <TechniciansPanel complete={board.data?.occupancyComplete === true} />
+        <UnassignedQueue complete={board.data?.occupancyComplete === true} />
+      </div>
 
       <Modal
         open={adding}

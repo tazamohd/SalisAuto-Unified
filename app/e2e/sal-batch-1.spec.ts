@@ -29,7 +29,7 @@ test.describe('SAL Batch 1 — fixture write integrity', () => {
 
     await expectVisibleDemoRefusal(dialog)
     await expect(page.getByText('Template created', { exact: true })).toHaveCount(0)
-    await expect(page.getByRole('heading', { name: 'Templates' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Templates', exact: true })).toBeVisible()
     expect(pageErrors).toEqual([])
   })
 
@@ -90,8 +90,10 @@ test.describe('SAL Batch 1 — fixture write integrity', () => {
     await expectVisibleDemoRefusal(customerDialog)
     await expect(customerDialog.getByText(/This record has no id/)).toHaveCount(0)
 
-    await gotoReady(page, '/vehicles')
-    await page.getByRole('button', { name: 'Edit RUH 4821', exact: true }).click()
+    /* The desktop register has row actions; the phone register opens the
+     * vehicle profile. The detail screen exposes the same edit form on both. */
+    await gotoReady(page, '/vehicle-detail?id=RUH%204821')
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
     const vehicleDialog = page.getByRole('dialog', { name: 'Edit Vehicle' })
     await vehicleDialog.getByRole('button', { name: 'Save Changes', exact: true }).click()
     await expectVisibleDemoRefusal(vehicleDialog)
@@ -118,7 +120,7 @@ test.describe('SAL Batch 1 — fixture write integrity', () => {
     await expect(page.getByText('Vehicle added', { exact: true })).toHaveCount(0)
 
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'All Vehicles' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toBeVisible()
     await expect(page.getByText('QA 0001', { exact: true })).toHaveCount(0)
   })
 })

@@ -101,8 +101,8 @@ export function CustomerAppMarketplace() {
       {items.length === 0 ? (
         <EmptyState
           icon="ShoppingBag"
-          title="Nothing to browse yet"
-          description="Services, packages and parts appear here once the workshop lists them."
+          title={t('Nothing to browse yet')}
+          description={t('Services, packages and parts appear here once the workshop lists them.')}
         />
       ) : (
         items.map((item) => {

@@ -556,6 +556,11 @@ describe('applying a code to an invoice', () => {
     const estimateId = await draftEstimate(200_00)
     expect((await applyToEstimate(estimateId, code)).status).toBe(200)
 
+    /* SAL-11: a decision may only be made on a quote that was put forward, so
+     * the estimate is sent before it is approved. */
+    const sent = await call(kit.app, 'PATCH', `/estimates/${estimateId}`, advisor, { status: 'sent' })
+    expect(sent.status, sent.raw).toBe(200)
+
     const approved = await call(kit.app, 'POST', `/estimates/${estimateId}/approve`, owner)
     expect(approved.status, approved.raw).toBe(200)
 

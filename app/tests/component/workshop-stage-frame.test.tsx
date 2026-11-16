@@ -74,7 +74,7 @@ describe('JobCards — pipeline strip', () => {
     await user.click(screen.getByRole('searchbox'))
     await user.keyboard('n')
     expect(screen.queryByRole('dialog')).toBeNull()
-    await user.tab()
+    await user.click(screen.getByRole('heading', { level: 1 }))
     await user.keyboard('n')
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
@@ -175,7 +175,7 @@ describe('WorkshopSignature and WorkshopDelivery — the resolved record', () =>
     const user = userEvent.setup()
     renderWithProviders(<WorkshopDelivery />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
-    expect(screen.getByText('Not invoiced yet')).toBeInTheDocument()
+    expect(await screen.findByText('No invoice yet')).toBeInTheDocument()
     // Without an API the primary is disabled, exactly like the other stages.
     const complete = screen.getByRole('button', { name: /Complete Delivery/ })
     expect(complete).toBeDisabled()

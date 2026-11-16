@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+import { removeFixtureRows, repository, seedFixtureRows } from '@/data/repository'
 
-/** Compliance Management (BLK-013 wave 2, pack AF) — was an honest `GapCard`.
+/** Compliance Management (BLK-013 wave 2, pack AF).
  *
- *  It now records obligations in `complianceObligations` and shows an overview
- *  of the other registers from their server aggregates. What these cases pin:
- *    - an obligation is created through the form and appears in the register;
- *    - the lifecycle buttons are exactly the transition table's moves from the
- *      row's status, and a move is a real write;
+ *  It records obligations in `complianceObligations` against a live API and
+ *  shows an overview of the other registers from their server aggregates.
+ *    - fixture creates and lifecycle moves report the central D1 refusal;
+ *    - lifecycle buttons are exactly the transition table's allowed moves;
  *    - on a build with no API the overview is a note, never figures counted
  *      from the rows this build holds;
  *    - live, the overview shows each register's server figure, and only the
@@ -61,46 +61,62 @@ beforeEach(() => {
 })
 
 describe('ComplianceManagement', () => {
-  it('records an obligation through the form, and it appears in the register', async () => {
+  it('keeps an obligation create open and reports the fixture refusal', async () => {
     const user = userEvent.setup()
     const { ComplianceManagement } = await import('@/screens/compliance/ComplianceManagement')
     renderWithProviders(<ComplianceManagement />, { role: 'owner' })
 
     await user.click(await screen.findByRole('button', { name: /New Obligation/ }))
+    const dialog = await screen.findByRole('dialog')
     await user.type(screen.getByLabelText(/^Obligation/), 'Civil Defense certificate')
     await user.type(screen.getByLabelText(/Regulator or Standard/), 'Civil Defense')
     await user.click(screen.getByRole('button', { name: /Record Obligation/ }))
 
-    expect(await screen.findByText('Civil Defense certificate')).toBeInTheDocument()
+    expect(await within(dialog).findAllByText(/This build reads demo data/)).not.toHaveLength(0)
+    expect(screen.queryByText('Obligation recorded')).toBeNull()
+    expect(screen.queryByText('Civil Defense certificate')).toBeNull()
   })
 
-  it('offers only the moves the transition table allows, and a move is a real write', async () => {
-    const user = userEvent.setup()
-    const { ComplianceManagement } = await import('@/screens/compliance/ComplianceManagement')
-    renderWithProviders(<ComplianceManagement />, { role: 'owner' })
+  it('offers only legal moves and leaves an open obligation open when the fixture refuses', async () => {
+    const [obligation] = seedFixtureRows(repository.complianceObligations, [{
+      id: 'OBL-TEST-1',
+      code: 'OBL-TEST-1',
+      title: 'Municipal licence',
+      regulator: 'MOMRAH',
+      reference: null,
+      category: 'licence',
+      ownerName: null,
+      dueDate: null,
+      status: 'open',
+      metAt: null,
+      evidenceNote: null,
+      notes: null,
+    }])
+    try {
+      const user = userEvent.setup()
+      const { ComplianceManagement } = await import('@/screens/compliance/ComplianceManagement')
+      renderWithProviders(<ComplianceManagement />, { role: 'owner' })
+      await screen.findByText('Municipal licence')
 
-    await user.click(await screen.findByRole('button', { name: /New Obligation/ }))
-    await user.type(screen.getByLabelText(/^Obligation/), 'Municipal licence')
-    await user.type(screen.getByLabelText(/Regulator or Standard/), 'MOMRAH')
-    await user.click(screen.getByRole('button', { name: /Record Obligation/ }))
-    await screen.findByText('Municipal licence')
+      const row = () => {
+        const tr = screen.getByText('Municipal licence').closest('tr')
+        if (!tr) throw new Error('expected a row')
+        return tr
+      }
+      /* open → in_progress | met | waived; no Reopen from open. */
+      expect(within(row()).getByRole('button', { name: /Start Work/ })).toBeInTheDocument()
+      expect(within(row()).getByRole('button', { name: /Mark Met/ })).toBeInTheDocument()
+      expect(within(row()).getByRole('button', { name: /Waive/ })).toBeInTheDocument()
+      expect(within(row()).queryByRole('button', { name: /Reopen/ })).toBeNull()
 
-    const row = () => {
-      const tr = screen.getByText('Municipal licence').closest('tr')
-      if (!tr) throw new Error('expected a row')
-      return tr
+      await user.click(within(row()).getByRole('button', { name: /Mark Met/ }))
+      expect(await screen.findByText('Could not update the status')).toBeInTheDocument()
+      expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+      expect(within(row()).getByText('Open')).toBeInTheDocument()
+      expect(within(row()).getByRole('button', { name: /Mark Met/ })).toBeInTheDocument()
+    } finally {
+      removeFixtureRows(repository.complianceObligations, (row) => row._id === obligation._id)
     }
-    /* open → in_progress | met | waived; no Reopen from open. */
-    expect(within(row()).getByRole('button', { name: /Start Work/ })).toBeInTheDocument()
-    expect(within(row()).getByRole('button', { name: /Mark Met/ })).toBeInTheDocument()
-    expect(within(row()).getByRole('button', { name: /Waive/ })).toBeInTheDocument()
-    expect(within(row()).queryByRole('button', { name: /Reopen/ })).toBeNull()
-
-    await user.click(within(row()).getByRole('button', { name: /Mark Met/ }))
-    await waitFor(() => expect(within(row()).getByText('Met')).toBeInTheDocument())
-    /* met → open only. */
-    expect(within(row()).getByRole('button', { name: /Reopen/ })).toBeInTheDocument()
-    expect(within(row()).queryByRole('button', { name: /Waive/ })).toBeNull()
   })
 
   it('fixture build: explains the missing aggregates instead of counting the rows it holds', async () => {

@@ -280,7 +280,7 @@ export function CustomerAppHome() {
               <p className="m-0 truncate text-sm text-heading">{t(next.svc)}</p>
               <p className="m-0 truncate text-xs text-muted">{`${t(next.time)} · ${t(next.veh)}`}</p>
             </div>
-            <StatusChip tone={toneOf(next.status)}>{t(next.status[0].toUpperCase() + next.status.slice(1))}</StatusChip>
+            <StatusChip tone={toneOf(next.status)}>{t(next.status)}</StatusChip>
           </div>
         ) : (
           <p className="m-0 text-sm text-heading">{t('No upcoming appointment')}</p>
@@ -386,7 +386,7 @@ export function CustomerAppAppointments() {
           subtitle={`${t(appointment.time)} · ${t(appointment.veh)}`}
           trailing={
             <StatusChip tone={toneOf(appointment.status)}>
-              {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
+              {t(appointment.status)}
             </StatusChip>
           }
         />

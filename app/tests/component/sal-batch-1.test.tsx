@@ -25,7 +25,7 @@ describe('SAL Batch 1 — row rendering', () => {
 
     const row = await screen.findByRole('button', { name: new RegExp(LEAD_NAME) })
     expect(row).toBeInTheDocument()
-    expect(row).toHaveTextContent('SAR 0.00')
+    expect(row).toHaveTextContent('0.00 SAR')
   })
 
   it('SAL-02 lead detail tolerates an incomplete stage value', async () => {

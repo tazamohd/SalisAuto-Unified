@@ -1,13 +1,18 @@
+// Design: project/workshop-flow/ReportExport.dc.html
+// Design (phone): project/workshop-flow/ReportExport.Mobile.dc.html
 import { useState } from 'react'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { ExportCenter, type ExportFormat } from '@/components/ui/ExportCenter'
-import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
+import { Icon } from '@/components/ui/Icon'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { API_URL, ENDPOINTS, getAccessToken, repository, type CollectionKey } from '@/data/repository'
-import { MAX_PAGE_SIZE, RepositoryError } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, RepositoryError, usePagedCollection } from '@/data/useCollection'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { BillingPhoneFrame } from './billing-phone-parts'
 import { downloadCsv, parseCsv, toCsv } from '../accounting/reporting'
 
 /** Report export (ReportExport.dc.html) — pick a finance list, pick its
@@ -85,11 +90,14 @@ const SOURCES: readonly Source[] = [
  *  `list()` call would hand back one page of at most `MAX_PAGE_SIZE` rows and
  *  the file would silently stop there. Without an API (the fixture build) the
  *  fixture collection is walked page by page until a short page ends it. */
-async function everyRow(key: CollectionKey): Promise<readonly Record<string, unknown>[]> {
+async function everyRow(key: CollectionKey): Promise<{ rows: readonly Record<string, unknown>[]; truncated: boolean }> {
   if (API_URL) {
-    const text = await fetchExportCsv(key)
+    const { text, truncated } = await fetchExportCsv(key)
     const { headers, rows } = parseCsv(text)
-    return rows.map((cells) => Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ''])))
+    return {
+      rows: rows.map((cells) => Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? '']))),
+      truncated,
+    }
   }
   const collection = repository[key] as unknown as {
     list: (query: { page: number; pageSize: number }) => Promise<{ rows: readonly Record<string, unknown>[] }>
@@ -98,11 +106,13 @@ async function everyRow(key: CollectionKey): Promise<readonly Record<string, unk
   for (let page = 1; ; page += 1) {
     const result = await collection.list({ page, pageSize: MAX_PAGE_SIZE })
     gathered.push(...result.rows)
-    if (result.rows.length < MAX_PAGE_SIZE) return gathered
+    if (result.rows.length < MAX_PAGE_SIZE) return { rows: gathered, truncated: false }
   }
 }
 
-async function fetchExportCsv(key: CollectionKey): Promise<string> {
+/** `truncated` is the server's `X-Export-Truncated` header: the list outgrew the
+ *  bulk-egress ceiling and the file holds only its first rows. */
+async function fetchExportCsv(key: CollectionKey): Promise<{ text: string; truncated: boolean }> {
   const headers = new Headers({ accept: 'text/csv' })
   const token = getAccessToken()
   if (token) headers.set('authorization', `Bearer ${token}`)
@@ -122,18 +132,28 @@ async function fetchExportCsv(key: CollectionKey): Promise<string> {
     }
     throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, { status: response.status })
   }
-  return text
+  return { text, truncated: response.headers.get('X-Export-Truncated') === 'true' }
 }
 
 export function ReportExport() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [sourceKey, setSourceKey] = useState<CollectionKey>(SOURCES[0]!.key)
   const source = SOURCES.find((item) => item.key === sourceKey) ?? SOURCES[0]!
+  /* One read of a single row per list: only the picked list's is enabled, and
+   * its page total is the number of rows the export will carry. */
+  const counts = {
+    invoices: usePagedCollection('invoices', { pageSize: 1 }, { enabled: sourceKey === 'invoices' }),
+    receipts: usePagedCollection('receipts', { pageSize: 1 }, { enabled: sourceKey === 'receipts' }),
+    expenses: usePagedCollection('expenses', { pageSize: 1 }, { enabled: sourceKey === 'expenses' }),
+    estimates: usePagedCollection('estimates', { pageSize: 1 }, { enabled: sourceKey === 'estimates' }),
+  } as const
+  const count = counts[source.key as keyof typeof counts]
 
   async function exportRows(_format: ExportFormat, keys: string[]) {
     if (keys.length === 0) throw new Error(t('Choose at least one column to export.'))
     const fields = source.fields.filter((field) => keys.includes(field.key))
-    const rows = await everyRow(source.key)
+    const { rows, truncated } = await everyRow(source.key)
     const csv = toCsv(
       fields.map((field) => t(field.label)),
       rows.map((row) => fields.map((field) => row[field.key] ?? '')),
@@ -141,55 +161,87 @@ export function ReportExport() {
     if (!downloadCsv(`${source.key}.csv`, csv)) {
       throw new Error(t('This browser could not save the file.'))
     }
+    if (truncated) {
+      throw new Error(t('The file was saved but is incomplete: the list is larger than one export allows. Narrow the list and export again.'))
+    }
+  }
+
+  /* Scheduled and mailed delivery, which the board draws, has no scheduler or
+   * outbound mail behind it, so it is not offered; the export is on demand. */
+  const body = (
+    <div className="flex min-w-0 flex-col gap-6">
+        <Card padded className="flex flex-col gap-2">
+          <label htmlFor="report-export-source" className="flex flex-col gap-1.5">
+            <Bilingual en="Report" size="sm" />
+            <Select
+              id="report-export-source"
+              value={source.key}
+              onChange={(event) => setSourceKey(event.target.value as CollectionKey)}
+            >
+              {SOURCES.map((item) => (
+                <option key={item.key} value={item.key}>
+                  {t(item.label)}
+                </option>
+              ))}
+            </Select>
+          </label>
+          {count.isLoading ? (
+            <Loading inline label="Counting the rows..." />
+          ) : count.isError ? (
+            <p role="alert" className="m-0 text-xs text-orange-ink">
+              {t('The number of rows could not be read.')}
+            </p>
+          ) : count.data && count.data.page.total === 0 ? (
+            <EmptyState
+              icon="FileText"
+              title="This list has no rows yet"
+              description="An export of it would be an empty file. Pick another list, or come back once it holds records."
+            />
+          ) : count.data ? (
+            <p className="m-0 text-xs text-muted">
+              {`${count.data.page.total}${count.data.page.totalIsLowerBound ? '+' : ''} ${t('rows in this list')}`}
+            </p>
+          ) : null}
+        </Card>
+        {/* Keyed by source so the column picks reset with it. */}
+        <ExportCenter
+          key={source.key}
+          title={t(source.label)}
+          description={t('Every row the list holds, with the columns you choose.')}
+          formats={['csv']}
+          columns={source.fields.map((field) => ({ key: field.key, label: t(field.label) }))}
+          onExport={exportRows}
+        />
+        {/* Scheduled and mailed delivery, which the board draws, has no scheduler
+         *  or outbound mail behind it; the screen says so instead of offering it. */}
+        <Card padded className="flex flex-col gap-2">
+          <Bilingual en="Scheduled delivery" as="h2" className="font-display text-xl font-bold text-heading" />
+          <p className="m-0 flex items-start gap-2 text-sm text-body">
+            <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-muted" />
+            {t('Reports are exported on demand. The server does not send scheduled reports.')}
+          </p>
+        </Card>
+    </div>
+  )
+
+  if (isMobile) {
+    /* `/report-export` is in `OWNS_MOBILE_CHROME` (ReportExport.Mobile). */
+    return (
+      <BillingPhoneFrame backTo="/reports" title="Export reports">
+        {body}
+      </BillingPhoneFrame>
+    )
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-[1240px] flex-col gap-6">
       <PageHeader
         title="Export reports"
         titleEn="Export reports"
         subtitle="Download a finance list as CSV"
         breadcrumb={[{ label: t('Reports'), to: '/reports' }, { label: t('Export reports') }]}
       />
-
-      <div className="flex flex-wrap gap-6">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
-          <Card padded className="flex flex-col gap-2">
-            <label htmlFor="report-export-source" className="flex flex-col gap-1.5">
-              <Bilingual en="Report" size="sm" />
-              <Select
-                id="report-export-source"
-                value={source.key}
-                onChange={(event) => setSourceKey(event.target.value as CollectionKey)}
-              >
-                {SOURCES.map((item) => (
-                  <option key={item.key} value={item.key}>
-                    {t(item.label)}
-                  </option>
-                ))}
-              </Select>
-            </label>
-          </Card>
-          {/* Keyed by source so the column picks reset with it. */}
-          <ExportCenter
-            key={source.key}
-            title={t(source.label)}
-            description={t('Every row the list holds, with the columns you choose.')}
-            formats={['csv']}
-            columns={source.fields.map((field) => ({ key: field.key, label: t(field.label) }))}
-            onExport={exportRows}
-          />
-        </div>
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col">
-          <Card padded className="flex flex-col gap-2">
-            <Bilingual en="Scheduled delivery" as="h2" className="font-display text-xl font-bold text-heading" />
-            <p className="m-0 flex items-start gap-2 text-sm text-body">
-              <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-muted" />
-              {t('Reports are exported on demand. The server does not send scheduled reports.')}
-            </p>
-          </Card>
-        </aside>
-      </div>
+      {body}
     </div>
   )
 }

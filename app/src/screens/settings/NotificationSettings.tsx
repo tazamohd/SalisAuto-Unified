@@ -1,3 +1,5 @@
+// Design: project/workshop-flow/NotificationSettings.dc.html
+// Design: project/workshop-flow/NotificationSettings.Mobile.dc.html
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
@@ -5,6 +7,8 @@ import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { StatusChip } from '@/components/ui/StatusChip'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
@@ -70,6 +74,8 @@ const PLATFORM_LABEL: Record<DeviceTokenRow['platform'], string> = { ios: 'iPhon
  *  phones. The token itself never reaches the browser. */
 export function NotificationSettings() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  useMobileAppBar({ title: t('Notification settings') })
   const toast = useToast()
   const client = useQueryClient()
   const [pending, setPending] = useState<NotificationCategory | null>(null)
@@ -105,6 +111,8 @@ export function NotificationSettings() {
       title="Notification settings"
       titleEn="Notification settings"
       subtitle="Choose what reaches your phone."
+      compact={isMobile}
+      breadcrumb={isMobile ? undefined : [{ label: 'Approvals', to: '/approval-inbox' }, { label: 'Notification settings' }]}
     />
   )
 
@@ -131,8 +139,9 @@ export function NotificationSettings() {
 
       <Card>
         <div className="flex flex-col gap-1 border-b border-border px-6 py-4">
-          <Bilingual as="h2" inline en="Push notifications" ar="إشعارات الدفع" className="m-0 text-[20px] font-bold leading-7 text-heading" />
+          <Bilingual as="h2" inline en="What reaches me, where" ar="ماذا يصلني وأين" className="m-0 text-[20px] font-bold leading-7 text-heading" />
           <p className="m-0 text-sm text-muted">{t('One switch for each kind of notice. Changes apply at once.')}</p>
+          <p className="m-0 text-xs text-muted">{t('WhatsApp and email: not available')}</p>
         </div>
         {prefs.isLoading ? (
           <Loading label="Loading your preferences" />
@@ -141,34 +150,52 @@ export function NotificationSettings() {
         ) : rows.length === 0 ? (
           <EmptyState icon="BellOff" title="No notification categories" description="The server returned no categories." />
         ) : (
-          <ul className="m-0 list-none p-0">
-            {rows.map((row) => {
-              const meta = CATEGORIES[row.category]
-              const label = meta ? meta.en : row.category
-              return (
-                <li
-                  key={row.category}
-                  className="flex min-h-[64px] items-center gap-4 border-b border-border px-6 py-3 last:border-b-0"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
-                    <Icon name={meta?.icon ?? 'Bell'} size={20} aria-hidden />
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <Bilingual en={label} ar={meta?.ar} />
-                    {meta ? <span className="text-xs leading-4 text-muted">{t(meta.hint)}</span> : null}
-                  </div>
-                  <span className="hidden text-xs text-muted desktop:inline">{t('WhatsApp and email: not available')}</span>
-                  <StatusChip tone={row.push ? 'progress' : 'neutral'}>{t(row.push ? 'On' : 'Off')}</StatusChip>
-                  <Toggle
-                    on={row.push}
-                    disabled={pending === row.category}
-                    onToggle={() => save.mutate({ category: row.category, push: !row.push })}
-                    label={`${t(label)} — ${t('Push notifications')}`}
-                  />
-                </li>
-              )
-            })}
-          </ul>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-start">
+              <thead>
+                <tr className="border-b border-border text-xs font-semibold text-muted">
+                  <th scope="col" className="px-6 py-3 text-start font-semibold">
+                    {t('Event')}
+                  </th>
+                  <th scope="col" className="w-[96px] px-4 py-3 text-center font-semibold">
+                    {t('App')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => {
+                  const meta = CATEGORIES[row.category]
+                  const label = meta ? meta.en : row.category
+                  return (
+                    <tr key={row.category} className="border-b border-border last:border-b-0 hover:bg-row-hover">
+                      <td className="px-6 py-3">
+                        <div className="flex items-center gap-4">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
+                            <Icon name={meta?.icon ?? 'Bell'} size={20} aria-hidden />
+                          </span>
+                          <div className="flex min-w-0 flex-col">
+                            <Bilingual en={label} ar={meta?.ar} />
+                            {meta ? <span className="text-xs leading-4 text-muted">{t(meta.hint)}</span> : null}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col items-center gap-1">
+                          <Toggle
+                            on={row.push}
+                            disabled={pending === row.category}
+                            onToggle={() => save.mutate({ category: row.category, push: !row.push })}
+                            label={`${t(label)} — ${t('Push notifications')}`}
+                          />
+                          <StatusChip tone={row.push ? 'progress' : 'neutral'}>{t(row.push ? 'On' : 'Off')}</StatusChip>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 
