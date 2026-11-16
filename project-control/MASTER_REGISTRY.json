@@ -18,8 +18,8 @@
     "contentAsserted": 467,
     "renderedWithoutAssertion": 3,
     "hasLoadingState": 346,
-    "hasErrorState": 349,
-    "hasEmptyState": 352,
+    "hasErrorState": 350,
+    "hasEmptyState": 353,
     "hasSuccessState": 91,
     "axeSwept": 470,
     "successStateOwed": 0,
@@ -37,7 +37,7 @@
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 62,
-    "productionReady": 265
+    "productionReady": 266
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -7375,8 +7375,8 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": false,
@@ -17800,8 +17800,8 @@
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -17839,7 +17839,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18326,6 +18326,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "parts",
         "purchaseOrders",
         "requisitions"
       ],

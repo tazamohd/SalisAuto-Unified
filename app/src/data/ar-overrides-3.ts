@@ -5169,4 +5169,15 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
   "App": "التطبيق",
   "Reason for rejection (required)": "سبب الرفض (إلزامي)",
+  // Workshop flow port — group A (Approvals, NotificationSettings, SignIn, VerifyCode, WorkshopSetup)
+  "Please enter your email address.": "أدخل بريدك الإلكتروني.",
+  "Please enter your password.": "أدخل كلمة المرور.",
+  "Your whole workshop on one screen": "ورشتك كلها في شاشة واحدة",
+  "Job cards, parts, appointments and ZATCA invoices — Arabic first, built for Saudi workshops.": "بطاقات العمل وقطع الغيار والمواعيد وفواتير زاتكا — العربية أولاً، ومصمم للورش السعودية.",
+  "Customer updates": "تحديثات للعميل",
+  "Multi-branch in one account": "فروع متعددة بحساب واحد",
+  "Enter the trade name": "أدخل الاسم التجاري",
+  "Complete the CR number": "أكمل رقم السجل التجاري",
+  "Complete the VAT number": "أكمل الرقم الضريبي",
+  "Pick at least one working day": "اختر يوم عمل واحداً على الأقل",
 }
