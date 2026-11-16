@@ -518,7 +518,7 @@ function searchRelations(body) {
 function contractOwners() {
   const owners = new Map()
   const shared = new Set()
-  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts').sort()) {
     const entity = file.replace(/\.ts$/, '')
     const source = readFileSync(join(P.contractEntities, file), 'utf8')
     for (const m of source.matchAll(/export (?:const|function|type|interface|enum)\s+(\w+)/g)) {
@@ -725,7 +725,7 @@ export function extractApi(collections) {
   // runtime-parity test exists to catch; it caught all of these.
   const routeFiles = []
   const walkRoutes = (dir) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const abs = join(dir, entry.name)
       if (entry.isDirectory()) walkRoutes(abs)
       else if (entry.name.endsWith('.ts') && entry.name !== 'collections.ts') {
@@ -734,7 +734,7 @@ export function extractApi(collections) {
     }
   }
   walkRoutes(P.routesDir)
-  for (const entry of readdirSync(dirname(P.authRoutes), { withFileTypes: true })) {
+  for (const entry of readdirSync(dirname(P.authRoutes), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
     if (!entry.name.endsWith('.ts')) continue
     const abs = join(dirname(P.authRoutes), entry.name)
     if (/app\.(get|post|patch|put|delete)\(/.test(readFileSync(abs, 'utf8'))) {
