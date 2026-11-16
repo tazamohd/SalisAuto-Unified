@@ -48,6 +48,17 @@ async function draftEstimate(unitPriceHalalas = 25_000): Promise<Estimate> {
   return expectStatus(created, 201) as Estimate
 }
 
+/** The same estimate, put forward to the customer.
+ *
+ *  SAL-11: a decision may only be made on a quote that was sent. A draft is
+ *  not a quote yet, so the tests that approve or decline one send it first —
+ *  the same order the workflow actually runs in. */
+async function sentEstimate(unitPriceHalalas = 25_000): Promise<Estimate> {
+  const draft = await draftEstimate(unitPriceHalalas)
+  const sent = await api('advisor').patch('/api/v1/estimates/:id', { id: draft.id }, { status: 'sent' })
+  return expectStatus(sent, 200) as Estimate
+}
+
 describe('estimate edits', () => {
   it('re-sums totals from replacement lines and keeps the lines readable', async () => {
     const estimate = await draftEstimate()
@@ -93,7 +104,7 @@ describe('estimate edits', () => {
 
 describe('approve → invoice', () => {
   it('invoices an approved estimate once, carrying its totals exactly', async () => {
-    const estimate = await draftEstimate()
+    const estimate = await sentEstimate()
     /* The raiser may not approve their own estimate. */
     expectStatus(await api('advisor').post('/api/v1/estimates/:id/approve', { id: estimate.id }, {}), 403)
     const approved = expectStatus(await api('owner').post('/api/v1/estimates/:id/approve', { id: estimate.id }, {}), 200)
@@ -120,6 +131,62 @@ describe('approve → invoice', () => {
     const actions = (history.entries as { action: string }[]).map((entry) => entry.action)
     expect(actions).toEqual(expect.arrayContaining(['create', 'approve']))
     expect(history.sodConflicts).toEqual([])
+  })
+})
+
+describe('a draft is not a decision (SAL-11)', () => {
+  /* A draft is not a quote yet — the customer has been asked to agree to
+   * nothing — so it may not be approved, and it may not be declined either.
+   * The server's own approvals queue has read it this way since it was
+   * written: it selects `sent` estimates, and nothing else. */
+  it('refuses a direct approval of a draft, and changes nothing', async () => {
+    const estimate = await draftEstimate()
+    const refused = await api('owner').post('/api/v1/estimates/:id/approve', { id: estimate.id }, {})
+    expectStatus(refused, 422)
+
+    const reread = expectStatus(await api('owner').get('/api/v1/estimates/:id', { id: estimate.id }), 200)
+    expect(reread).toMatchObject({ status: 'draft', approvedBy: null })
+    expect(await auditFor(api('owner'), estimate._id, 'approve')).toHaveLength(0)
+  })
+
+  it('refuses a direct rejection of a draft, and changes nothing', async () => {
+    const estimate = await draftEstimate()
+    const refused = await api('owner').post(
+      '/api/v1/estimates/:id/reject',
+      { id: estimate.id },
+      { reason: 'Not wanted' },
+    )
+    expectStatus(refused, 422)
+
+    const reread = expectStatus(await api('owner').get('/api/v1/estimates/:id', { id: estimate.id }), 200)
+    expect(reread).toMatchObject({ status: 'draft' })
+    /* No declined job was captured from a decision that never happened. */
+    const declined = expectStatus(
+      await api('owner').get('/api/v1/declined-jobs', undefined, { query: { 'filter[estimateId]': estimate._id } }),
+      200,
+    ).rows as unknown[]
+    expect(declined).toHaveLength(0)
+  })
+
+  it('approves a draft that was sent first', async () => {
+    const estimate = await sentEstimate()
+    const approved = expectStatus(await api('owner').post('/api/v1/estimates/:id/approve', { id: estimate.id }, {}), 200)
+    expect(approved.status).toBe('approved')
+  })
+
+  it('lists a sent estimate in the approvals queue and not a draft', async () => {
+    const draft = await draftEstimate()
+    const sent = await sentEstimate()
+
+    const queue = expectStatus(await api('owner').get('/api/v1/approvals'), 200).rows as {
+      kind: string
+      entityId: string
+      status: string
+    }[]
+    const estimates = queue.filter((row) => row.kind === 'estimate')
+    expect(estimates.some((row) => row.entityId === draft._id)).toBe(false)
+    expect(estimates.some((row) => row.entityId === sent._id)).toBe(true)
+    for (const row of estimates) expect(row.status).toBe('sent')
   })
 })
 

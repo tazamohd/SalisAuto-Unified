@@ -11,9 +11,10 @@ Source files where our code stops:
   integration with no adapter raises `IntegrationNotConfigured`, which the
   route answers as `external_dependency_unavailable` (503) with the reason in
   Arabic and English.
-- `server/src/integrations/center/adapters.ts` — the three adapters this build
-  ships (ZATCA, the card gateway, SMS/WhatsApp). They report what those
-  modules already decide and change nothing about how they behave.
+- `server/src/integrations/center/adapters.ts` — the four adapters this build
+  ships (ZATCA, the card gateway, SMS/WhatsApp, and the OBD scan-tool bridge
+  since MVP-16 §5.1). They report what those modules already decide and change
+  nothing about how they behave.
 - `server/src/integrations/center/service.ts` — the status rule, the sealed
   credential store, the trail.
 - `server/src/routes/integration-center.ts` — the HTTP surface.
@@ -30,7 +31,7 @@ Source files where our code stops:
   `integrations_live_needs_health_check` CHECK (drizzle/0108) holds the column
   to it, so a seed, a repair script or a restore cannot write the claim back
   in.
-- **The catalog is a catalog.** Thirty entries, three adapters. Every entry
+- **The catalog is a catalog.** Thirty entries, four adapters. Every entry
   without an adapter declares no credential fields, because this repository
   does not know that provider's field names, and a form asking for "API key"
   when a provider issues a merchant id and two certificates is a form that

@@ -16,6 +16,10 @@ export interface MovementInput {
   fromBranchId?: string | null
   /** Draw a consumption down against a held reservation (contract `movementCreate`). */
   fromReservation?: boolean
+  /** What one unit is worth, in halalas, stated on the movement itself
+   *  (contract `movementCreate`). The server accepts it only on a receipt, a
+   *  return or an upward count. */
+  unitCostHalalas?: number
 }
 
 /** The body `POST`/`DELETE /inventory/:id/reservation` takes (contract

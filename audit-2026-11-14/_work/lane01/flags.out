@@ -1,0 +1,86 @@
+MOCK_ONLY 5
+    D-Accounting-Config /accounting/configuration IMPLEMENTED PRODUCT
+    D-Daily-Close /daily-close IMPLEMENTED PRODUCT
+    D-Report-Export /report-export IMPLEMENTED PRODUCT
+    D-Notification-Settings /notification-settings IMPLEMENTED PRODUCT
+    D-System-Status /system-status IMPLEMENTED PRODUCT
+NO_BACKEND 2
+    F-146 /general-ledger IMPLEMENTED PRODUCT
+    F-148 /trial-balance IMPLEMENTED PRODUCT
+NO_CONTENT_ASSERTION 3
+    D-EstimateApproval /estimate-approval DATA_BACKED PRODUCT
+    D-WaitingRoomBoard /waiting-room DATA_BACKED PRODUCT
+    D-SharedVehicleHistory /shared-vehicle-history IMPLEMENTED PRODUCT
+PLACEHOLDER 0
+DUPLICATE 0
+NO_RBAC_MODULE 0
+RTL_BROKEN 0
+MOBILE_MISSING 1
+    D-Appointments /appointments DATA_BACKED PRODUCT
+TABLET_MISSING 0
+ARABIC_MISSING 0
+rendered without e2eContent (any category): 3
+    D-EstimateApproval /estimate-approval DATA_BACKED PRODUCT
+    D-WaitingRoomBoard /waiting-room DATA_BACKED PRODUCT
+    D-SharedVehicleHistory /shared-vehicle-history IMPLEMENTED PRODUCT
+unregisteredDesigns ["PublicPortal.Marketplace"]
+orphans 57
+   1 src\screens\admin\SettingsShell.tsx
+   2 src\screens\admin\useSystemIntegrations.ts
+   3 src\screens\ai\AIAutomation.tsx
+   4 src\screens\ai\AIChatbot.tsx
+   5 src\screens\ai\AIChatbotAssistant.tsx
+   6 src\screens\ai\AIServiceAdvisor.tsx
+   7 src\screens\ai\SmartPartsRecommendations.tsx
+   8 src\screens\auth\AuthFormField.tsx
+   9 src\screens\auth\firstRun.ts
+   10 src\screens\auth\OneTimeCodeInput.tsx
+   11 src\screens\dashboard\OperationalDashboard.tsx
+   12 src\screens\feature\FeatureLayouts.tsx
+   13 src\screens\feature\layouts.ts
+   14 src\screens\hr\payroll-modals.tsx
+   15 src\screens\hr\staff-modals.tsx
+   16 src\screens\hr\StaffGap.tsx
+   17 src\screens\inventory\AddPartModal.tsx
+   18 src\screens\inventory\InventoryBits.tsx
+   19 src\screens\inventory\InventoryReportPanels.tsx
+   20 src\screens\inventory\InventoryReportTable.tsx
+   21 src\screens\inventory\InventoryScreen.tsx
+   22 src\screens\inventory\ledger.ts
+   23 src\screens\inventory\movementApi.ts
+   24 src\screens\inventory\MovementDrawer.tsx
+   25 src\screens\inventory\MovementHistory.tsx
+   26 src\screens\inventory\movementKinds.ts
+   27 src\screens\inventory\MovementModal.tsx
+   28 src\screens\inventory\partFields.ts
+   29 src\screens\inventory\PartsTable.tsx
+   30 src\screens\inventory\PricingTab.tsx
+   31 src\screens\inventory\RecordMovementModal.tsx
+   32 src\screens\inventory\ReservationModal.tsx
+   33 src\screens\parts\PartsNetworkDashboardSpec.tsx
+   34 src\screens\parts\PartsNetworkIncomingRequests.tsx
+   35 src\screens\parts\PartsNetworkMyRequests.tsx
+   36 src\screens\public\Marketplace.tsx
+   37 src\screens\public\sections\CtaBanner.tsx
+   38 src\screens\public\sections\Hero.tsx
+   39 src\screens\public\sections\HowItWorks.tsx
+   40 src\screens\public\sections\LeadField.tsx
+   41 src\screens\public\sections\LeadOutcome.tsx
+   42 src\screens\public\sections\PartnerLogos.tsx
+   43 src\screens\public\sections\Testimonials.tsx
+   44 src\screens\public\sections\TrustBand.tsx
+   45 src\screens\public\sections\ValueProposition.tsx
+   46 src\screens\registry\registryShared.tsx
+   47 src\screens\workshop\delivery-parts.tsx
+   48 src\screens\workshop\ScheduleTimeline.tsx
+   49 src\screens\workshop\vehicle-catalog\american.ts
+   50 src\screens\workshop\vehicle-catalog\german.ts
+   51 src\screens\workshop\vehicle-catalog\index.ts
+   52 src\screens\workshop\vehicle-catalog\japanese.ts
+   53 src\screens\workshop\vehicle-catalog\korean.ts
+   54 src\screens\workshop\vehicle-catalog\other.ts
+   55 src\screens\workshop\vehicle-catalog\types.ts
+   56 src\screens\workshop\VehiclePicker.tsx
+   57 src\screens\workshop\workshop-qc-parts.tsx
+{"CONTENT_ONLY":72,"MOBILE_MISSING":1,"DESKTOP_ONLY":1,"MOCK_ONLY":5,"NO_CONTENT_ASSERTION":3,"NO_BACKEND":2}
+DATA_BACKED owners {"12":22,"15":10,"16":13,"17":1,"—":12,"08":19,"09":14,"06":3,"08–17":131}

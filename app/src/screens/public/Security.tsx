@@ -17,7 +17,7 @@ import { StatusBadge, type StatusKind } from './sections/StatusBadge'
  *  codebase actually shows: the generated security-headers block
  *  (`scripts/gen-headers.mjs`, checked by `npm run check-headers` and
  *  `e2e/security-headers.spec.ts`), the role/permission matrix (14 roles ×
- *  34 modules, `docs/MASTER_RBAC_MATRIX.md`), and server-side segregation of
+ *  38 modules, `docs/MASTER_RBAC_MATRIX.md`), and server-side segregation of
  *  duties on approvals (a document's creator cannot approve it themselves). */
 interface Control {
   icon: string

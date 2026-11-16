@@ -36,7 +36,7 @@ const source = readFileSync(WORKER, 'utf8')
 if (/__SW_[A-Z]+__/.test(source)) note('a __SW_*__ placeholder survived the build')
 
 // 2. Every precached URL exists on disk.
-const listed = source.match(/const PRECACHE = (\[[\s\S]*?\])\n/)
+const listed = source.match(/const PRECACHE = (\[[\s\S]*?\])\r?\n/)
 if (!listed) {
   note('could not read the PRECACHE list out of dist/sw.js')
 } else {

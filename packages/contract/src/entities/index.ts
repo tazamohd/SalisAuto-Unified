@@ -7,6 +7,8 @@ export * from './appointment'
 export * from './jobCard'
 export * from './estimate'
 export * from './invoice'
+export * from './journal'
+export * from './journal-search'
 export * from './creditNote'
 export * from './debitNote'
 export * from './payment'
@@ -47,7 +49,6 @@ export * from './budget'
 /* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
 export * from './account'
 export * from './finance-template'
-export * from './journal'
 export * from './move'
 export * from './partner'
 export * from './payment-term'
@@ -194,6 +195,14 @@ export * from './pdpl'
 /* -- end OC-03 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'
+/* -- MVP-27: pilot onboarding — opening balances — */
+export * from './opening-balance'
+/* -- end MVP-27 -- */
+
+/* -- MVP-26 · C050: observability posture and the alert catalogue -- */
+export * from './observability'
+/* -- end MVP-26 -- */
+
 /* ── Brief 4: shareable vehicle service history ── */
 export * from './vehicle-history-share'
 /* -- end shareable vehicle service history -- */

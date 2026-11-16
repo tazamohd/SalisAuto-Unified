@@ -1541,6 +1541,8 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
+  '/supplier-bill-detail': "Supplier-Bill-Detail",
+  '/purchase-order-detail': "Purchase-Order-Detail",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

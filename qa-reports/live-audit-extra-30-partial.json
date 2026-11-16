@@ -1,0 +1,685 @@
+{
+  "generatedAt": "2026-11-11T15:23:42.255Z",
+  "results": [
+    {
+      "route": "/public-portal/careers",
+      "label": "/public-portal/careers",
+      "startedAt": "2026-11-11T15:23:21.205Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/contact"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/careers",
+      "title": "SALIS AUTO",
+      "h1": "Careers",
+      "text": "Careers Join the team building the future of automotive workshop management Why SALIS AUTO? Innovation Work on production automotive technology shaping the Saudi market Growth Clear career paths with mentorship, learning budgets and internal mobility Impact Your work directly improves how Saudi workshops operate every day Culture A collaborative, diverse team that values transparency and ownership Open Positions No open positions listed right now Think you would be a good fit anyway? Get in touch and tell us about yourself.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Get in touch",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Get in touch",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Get in touch",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:23:28.046Z"
+    },
+    {
+      "route": "/public-portal/compare-plans",
+      "label": "/public-portal/compare-plans",
+      "startedAt": "2026-11-11T15:23:28.047Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/pricing",
+        "/public-portal/book-demo",
+        "/public-portal/pricing",
+        "/public-portal/pricing",
+        "/public-portal/pricing"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/compare-plans",
+      "title": "SALIS AUTO",
+      "h1": "Compare Plans",
+      "text": "WHAT IT COSTS Compare Plans Every plan carries the whole product — the thirteen domains, the fourteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing. What changes is scale and support. Figures live on the pricing page, so there is one place for them to be right. See pricing Book a demo Three plans Essential is one workshop finding its feet. Professional is a group of branches that has to add up as one business. Enterprise is for an operator who needs the API, negotiated terms, and dedicated implementation. Essential For smaller workshops establishing their digital operation Single-branch job card management Customer and vehicle records Standard invoicing, ZATCA Phase 2 Arabic and English interface See pricing Professional For growing workshops adding branches and needing tighter control Everything in Essential Multi-branch job card management Inventory and parts control Financial reporting Role-based team permissions CRM and customer communication See pricing Enterprise For multi-branch groups, fleets and organisations needing tailored terms Everything in Professional Unlimited branches and users Custom integrations and API access Advanced permissions and audit trail Dedicated implementation and training Negotiated support and SLA terms See pricing What every plan carries Never rationed by tier, because a permission model or a compliance pipeline sold in pieces is a marketing surface rather than a boundary. ✓ Thirteen functional domains ✓ Fourteen roles, thirty-eight permission modules ✓ Separation of duties, enforced server-side ✓ ZATCA Phase 2 e-invoicing ✓ VAT computed server-side ✓ Arabic and English, right to left throughout ✓ An audit row for every change What stops being paid for The argument was never that this is cheap. It is that things a workshop already pays for — in hours, in write-offs, in fines — stop existing. The second entry The invoice is written once and the journal is posted from it. Nobody re-keys anything into a spreadsheet at day’s end, so nobody reconciles a difference at month’s end. The paper estimate Signed from the customer’s phone, in the language they read, before the car reaches the gate. The stock guess On-hand is the sum of its movements, and the reorder point does the remembering, so the money sitting on the shelf stops being a hedge against being wrong. The compliance scramble ZATCA correctness is a property of the invoice, not a project in the last week of the quarter — and getting it wrong carries a real regulatory penalty, not just a warning letter. The “who changed this” Every change carries a row: who, when, from what, to what. The argument ends by reading rather than by seniority. The follow-up that never happened Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call. Questions Does SALIS AUTO support ZATCA Phase 2? Every invoice goes through the Phase 2 pipeline: UBL 2.1 XML, a TLV QR code, a hash chained to the invoice before it, a digital signature, and the Fatoora API — standard invoices cleared in real time, simplified invoices reported. VAT is computed on the server and never accepted from the browser, and records are retained for the period Saudi tax regulation requires. The pipeline is implemented; production onboarding with ZATCA is in progress. Is Arabic a paid feature? No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan. Does the permission model change between plans? No. The fourteen roles and the thirty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary. Can we run more than one branch? Yes. Every row carries its organisation and its branch, and PostgreSQL row-level security decides who may read it, with stock transfer between branches and one set of books over all of them. How many branches a plan supports scales with the plan — see pricing or talk to sales for exact limits. Is there an API? Enterprise includes API and custom-integration access. The contract exposed is the same one the product uses internally — the schemas, permission tables and business rules are one shared package rather than a second interface maintained beside the first. What happens to our data if we want to leave? Structured data export is available as part of enterprise implementation and offboarding — talk to sales about the format and scope your organisation needs. Your operational history is not held back as a negotiating tactic.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "See pricing",
+          "href": "https://www.salisauto.app/public-portal/pricing"
+        },
+        {
+          "text": "Book a demo",
+          "href": "https://www.salisauto.app/public-portal/book-demo"
+        },
+        {
+          "text": "See pricing",
+          "href": "https://www.salisauto.app/public-portal/pricing"
+        },
+        {
+          "text": "See pricing",
+          "href": "https://www.salisauto.app/public-portal/pricing"
+        },
+        {
+          "text": "See pricing",
+          "href": "https://www.salisauto.app/public-portal/pricing"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See pricing",
+          "href": "/public-portal/pricing",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:23:33.197Z"
+    },
+    {
+      "route": "/public-portal/contact",
+      "label": "/public-portal/contact",
+      "startedAt": "2026-11-11T15:23:33.197Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Send Message",
+          "type": "submit",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/public-portal/contact",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [
+        {
+          "index": 0,
+          "controls": [
+            {
+              "index": 0,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Name",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 1,
+              "tag": "input",
+              "type": "email",
+              "role": "",
+              "label": "Email",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 2,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Message",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 3,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Send Message",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "beforeUrl": "https://www.salisauto.app/public-portal/contact",
+          "submitLabel": "Send Message",
+          "emptyValidation": [
+            "",
+            "",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": ":r0:",
+              "label": "Name",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410588964"
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "",
+              "id": ":r1:",
+              "label": "Email",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "qa.audit.1794410588964@example.com"
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "",
+              "id": ":r2:",
+              "label": "Message",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA audit demo submission. This is test data and may be discarded."
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/public-portal/contact",
+            "alerts": [
+              "We could not send your message.Online messaging has not launched for this site yet. Reach us directly at info@salisauto.sa or +966 11 234 5678 — we answer both."
+            ],
+            "dialogVisible": false,
+            "changed": true,
+            "text": "OPEN A CHANNEL Contact Us Get in touch with our team Name Email Message We could not send your message. Online messaging has not launched for this site yet. Reach us directly at info@salisauto.sa or +966 11 234 5678 — we answer both. Send Message Address Al-Olaya District, Riyadh, KSA Phone +966 11 234 5678 Email info@salisauto.sa Hours Sat–Thu 8AM–8PM"
+          }
+        }
+      ],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/contact",
+      "title": "Contact — SALIS AUTO",
+      "h1": "Contact Us",
+      "text": "OPEN A CHANNEL Contact Us Get in touch with our team Name Email Message Send Message Address Al-Olaya District, Riyadh, KSA Phone +966 11 234 5678 Email info@salisauto.sa Hours Sat–Thu 8AM–8PM",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Contact form",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Name",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Message",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Message",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 11 234 5678",
+          "href": "tel:+966112345678",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "info@salisauto.sa",
+          "href": "mailto:info@salisauto.sa",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "+966 11 234 5678",
+          "href": "tel:+966112345678"
+        },
+        {
+          "text": "info@salisauto.sa",
+          "href": "mailto:info@salisauto.sa"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Contact form",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Name",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit 1794410588964",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "qa.audit.1794410588964@example.com",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Message",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA audit demo submission. This is test data and may be discarded."
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "info@salisauto.sa",
+          "href": "mailto:info@salisauto.sa",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 11 234 5678",
+          "href": "tel:+966112345678",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Message",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 11 234 5678",
+          "href": "tel:+966112345678",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "info@salisauto.sa",
+          "href": "mailto:info@salisauto.sa",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:23:37.188Z"
+    },
+    {
+      "route": "/public-portal/deals-offers",
+      "label": "/public-portal/deals-offers",
+      "startedAt": "2026-11-11T15:23:37.189Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/contact",
+        "/public-portal/request-demo"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/deals-offers",
+      "title": "Deals & Offers — SALIS AUTO",
+      "h1": "Deals & Offers",
+      "text": "PROGRAMS Deals & Offers No offer is published here without a confirmed schedule, eligibility and terms — ask sales what currently applies to your workshop New workshop onboarding Ask about onboarding support when you set up your first branch. Fleet and multi-branch accounts Volume and multi-branch arrangements are scoped with sales, not sold off a list price. Referral program Ask sales whether a referral program is currently running and what it covers. Seasonal and loyalty programs Any seasonal or loyalty program will be listed here with its dates, eligibility and terms once confirmed. We do not publish discount percentages or credit amounts here until sales confirms them for a specific program. For what currently applies to your workshop, please contact us or request a demo.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "contact us",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "request a demo.",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "contact us",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        },
+        {
+          "text": "request a demo.",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "contact us",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "request a demo.",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:23:39.403Z"
+    },
+    {
+      "route": "/public-portal/faq",
+      "label": "/public-portal/faq",
+      "startedAt": "2026-11-11T15:23:39.405Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/faq",
+      "title": "FAQ — SALIS AUTO",
+      "h1": "FAQ",
+      "text": "FAQ Frequently asked questions What does SALIS AUTO cover? It covers thirteen functional domains on one tenancy, and carries each job from check-in through inspection, estimate, repair and quality check to delivery. How does the customer approve an estimate? The customer signs the estimate before work starts, and the technician who did the repair cannot pass its quality check. Does SALIS AUTO support ZATCA e-invoicing? It is built for ZATCA Phase 2: UBL 2.1 invoices with a TLV QR code, a hash chain, an X.509 signature and Fatoora clearance. The pipeline is implemented; production onboarding is in progress. How is each workshop's data kept separate? Every row carries its organisation and its branch, and the database decides who may read it. Is there an audit trail? Yes. It records who changed what, when, from what, to what, and every refusal too. Are Arabic and English both supported? Yes, Arabic and English, right to left included.",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:23:42.255Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Book a demo",
+      "path": "/public-portal/book-demo"
+    }
+  ],
+  "blockedRequests": []
+}

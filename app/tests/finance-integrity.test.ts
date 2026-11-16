@@ -170,8 +170,21 @@ describe('§A10 · payment', () => {
 
   it('refuses an overpayment by a single halala, not just a large one', () => {
     const invoice = invoiceOf([{ qty: 1, unitPriceHalalas: SAR(100) }])
+    /* Partly paid, so the balance rule is what refuses: the arithmetic is
+     * exact, and one halala over is one halala over. */
+    expect(pay(invoice, invoice.totalHalalas - 1)).toBeNull()
+    expect(pay(invoice, 2)?.message).toMatch(/cannot exceed the outstanding balance/)
+  })
+
+  it('refuses a payment against a settled invoice, and says it is settled', () => {
+    /* SAL-07: a paid invoice is final. The status is the reason — not the
+     * arithmetic, which would say "you paid too much" about an invoice that
+     * was paid in full long ago. */
+    const invoice = invoiceOf([{ qty: 1, unitPriceHalalas: SAR(100) }])
     expect(pay(invoice, invoice.totalHalalas)).toBeNull()
-    expect(pay(invoice, 1)?.message).toMatch(/cannot exceed the outstanding balance/)
+    expect(invoice.status).toBe('paid')
+    expect(pay(invoice, 1)?.message).toMatch(/already paid in full/)
+    expect(invoice.paidHalalas).toBe(invoice.totalHalalas)
   })
 
   it('refuses a zero and a negative payment', () => {

@@ -293,6 +293,18 @@ export function checkPayment(args: {
       message: 'An invoice must be issued before it can take a payment.',
     }
   }
+  /* A settled invoice takes no more money (SAL-07). It was refused before only
+   * by the balance arithmetic — `amount > balance` — which says the wrong
+   * thing about the request ("you paid too much" rather than "this invoice is
+   * finished") and leaves a zero-amount payment to the generic "must be
+   * greater than zero" refusal. The status is the honest reason, and it is
+   * the same reason `invoiceMayPay` gives the screen that hides the button. */
+  if (args.invoiceStatus === 'paid') {
+    return {
+      code: 'rule_violated',
+      message: 'This invoice is already paid in full.',
+    }
+  }
   /* ZATCA Phase 2: a standard (B2B) invoice is not a tax invoice until the
    * authority clears it, and a rejected one never becomes one. */
   if (args.invoiceStatus === 'pending_clearance') {

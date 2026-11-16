@@ -13,10 +13,10 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
-import { RepositoryError, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
+import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { grantCustomerPortalAccess } from './customer-portal-access'
-import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
+import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from './writes'
 
 /** Add / Edit Customer — the "Add New Customer" panel of
  *  `UI.Modals.CRUD.dc.html`, which carries exactly three fields: Full Name,
@@ -64,7 +64,7 @@ export function CustomerFormModal({
   onClose: () => void
   customer?: Customer
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('customers')
@@ -82,6 +82,10 @@ export function CustomerFormModal({
     async onSubmit(values) {
       try {
         if (customer) {
+          /* The demo build cannot save, and a seeded row has no id for the
+           * guard below to name — refuse in the user's vocabulary first
+           * (SAL-05), keeping the id guard as the live-mode defence. */
+          refuseDemoWrite(t)
           const id = rowId(customer)
           if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
           await update.mutateAsync({ id, patch: asPatch<Customer>(values) })
@@ -93,7 +97,9 @@ export function CustomerFormModal({
         // not in a toast that vanishes while the user is still reading it.
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        const localized = repositoryMessage(cause, t, rtl)
+        if (localized) throw new Error(localized)
+        throw cause
       }
       toast.show({
         title: t(editing ? 'Customer updated' : 'Customer added'),
@@ -128,7 +134,7 @@ export function CustomerFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? String(cause),
         error: true,
       })
       return
@@ -152,7 +158,7 @@ export function CustomerFormModal({
     } catch (cause) {
       toast.show({
         title: t('Could not grant portal access'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? String(cause),
         error: true,
       })
     } finally {

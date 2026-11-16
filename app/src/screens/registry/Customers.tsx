@@ -13,6 +13,7 @@ import { Search } from '@/components/ui/Search'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { useCommand, type Command } from '@/components/shell/commands'
 import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
 import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { isLive } from '@/data/repository'
@@ -25,7 +26,7 @@ import { toHalalas } from '@/screens/finance/money'
 import { CustomerFormModal } from './CustomerForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { NoMatches, RowActions, useRegistryPage } from './registry-shared'
-import { derived, rowId } from './writes'
+import { derived, refuseDemoWrite, rowId } from './writes'
 
 /** The staff customer list, drawn to `Customers{,.Mobile}.dc.html` (the
  *  canvas's name and the registry's are the same, `Customers`, at
@@ -162,6 +163,26 @@ export function Customers() {
   const mayCreate = can('customers', 'c')
   const mayEdit = can('customers', 'e')
   const mayDelete = can('customers', 'd')
+  /* The command palette's "Add Customer" (N). */
+  const commands = useMemo<Command[]>(
+    () =>
+      mayCreate
+        ? [
+            {
+              id: 'customers:add',
+              label: 'Add Customer',
+              icon: 'UserPlus',
+              group: 'create',
+              keywords: ['customer', 'client', 'create', 'new'],
+              shortcut: 'N',
+              run: () => setForm(null),
+            },
+          ]
+        : [],
+    [mayCreate]
+  )
+  useCommand(commands)
+
   /* A real import needs `admin:c` on top of the module's `c` (the data import
    * screen's own rule), and the fixture build has nothing to import into. */
   const mayImport = isLive && mayCreate && can('admin', 'c')
@@ -350,8 +371,12 @@ export function Customers() {
             </>
           }
           onConfirm={async () => {
+            /* A demo build cannot delete: say so instead of reporting a
+             * success that never reached the server (SAL-05). */
+            refuseDemoWrite(t)
             const id = rowId(doomed)
             if (!id) throw new Error(t('This record has no id, so it cannot be deleted.'))
+            if (remove.isPending) return
             await remove.mutateAsync({ id })
             toast.show({ title: t('Customer deleted'), description: doomed.name })
           }}

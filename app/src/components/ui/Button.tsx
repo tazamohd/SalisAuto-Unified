@@ -1,5 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from 'react'
 import { cn } from '@/lib/cn'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { Icon } from './Icon'
 
 /** Button treatments of the Workshop Flow design (MASTER §5, §7).
  *
@@ -63,12 +65,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    *  button's width so nothing beside it shifts. The label stays in the
    *  accessibility tree, so the button keeps its name while `aria-busy`. */
   loading?: boolean
+  /** Leading glyph (a lucide icon name), shown while the button is idle. */
+  icon?: string
+  /** English source string shown in place of the label while `loading`;
+   *  without it the label stays, hidden, so the width holds. */
+  loadingLabel?: string
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', className, type = 'button', loading = false, onClick, children, ...props },
+  { variant = 'primary', size = 'md', className, type = 'button', icon, loading = false, loadingLabel, onClick, children, ...props },
   ref
 ) {
+  const { t } = usePreferences()
   /* Not `disabled`: a disabled button drops focus and paints the disabled
    * treatment, and a busy button is neither. The click is swallowed instead —
    * including the form submission a `type="submit"` click would start. */
@@ -97,7 +105,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         className
       )}
     >
-      {loading ? (
+      {loading && loadingLabel ? (
+        <>
+          <span
+            aria-hidden="true"
+            className={cn(
+              'size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none',
+              SPINNER[variant]
+            )}
+          />
+          {t(loadingLabel)}
+        </>
+      ) : loading ? (
         <>
           <span className="inline-flex items-center justify-center gap-2 opacity-0">{children}</span>
           <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
@@ -110,7 +129,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           </span>
         </>
       ) : (
-        children
+        <>
+          {icon ? <Icon name={icon} size={16} /> : null}
+          {children}
+        </>
       )}
     </button>
   )

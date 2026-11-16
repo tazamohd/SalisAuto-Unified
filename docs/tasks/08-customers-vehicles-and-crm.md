@@ -1,0 +1,585 @@
+# 08 — Customers, vehicles & CRM
+
+[Master index](README.md) · [Shared rules](00-SHARED-RULES.md)
+
+Authentication/onboarding, customer and vehicle records, fleet relationships, leads, feedback and communications.
+
+**25 tasks.** Topic grouping only; all original dependencies and authorization requirements apply.
+
+## Task index
+
+| ID | Priority | Task |
+|---|---|---|
+| [FIX-013](08-customers-vehicles-and-crm.md#fix-013) | P1 | Resolve onboarding submission contract |
+| [BOARD-001](08-customers-vehicles-and-crm.md#board-001) | P2 | Port and verify SignIn |
+| [BOARD-002](08-customers-vehicles-and-crm.md#board-002) | P2 | Port and verify VerifyCode |
+| [BOARD-003](08-customers-vehicles-and-crm.md#board-003) | P2 | Port and verify WorkshopSetup |
+| [BOARD-011](08-customers-vehicles-and-crm.md#board-011) | P2 | Port and verify Customers |
+| [BOARD-012](08-customers-vehicles-and-crm.md#board-012) | P2 | Port and verify CustomerProfile |
+| [BOARD-013](08-customers-vehicles-and-crm.md#board-013) | P2 | Port and verify Vehicles |
+| [BOARD-014](08-customers-vehicles-and-crm.md#board-014) | P2 | Port and verify VehicleProfile |
+| [BOARD-029](08-customers-vehicles-and-crm.md#board-029) | P2 | Port and verify Reviews |
+| [BOARD-030](08-customers-vehicles-and-crm.md#board-030) | P2 | Port and verify Campaigns |
+| [BOARD-037](08-customers-vehicles-and-crm.md#board-037) | P2 | Port and verify CustomerHome |
+| [BOARD-048](08-customers-vehicles-and-crm.md#board-048) | P2 | Port and verify NewCustomer |
+| [BOARD-056](08-customers-vehicles-and-crm.md#board-056) | P2 | Port and verify FleetPortal |
+| [BOARD-057](08-customers-vehicles-and-crm.md#board-057) | P2 | Port and verify FleetAccount |
+| [BOARD-058](08-customers-vehicles-and-crm.md#board-058) | P2 | Port and verify Inbox |
+| [BOARD-059](08-customers-vehicles-and-crm.md#board-059) | P2 | Port and verify CallScreen |
+| [BOARD-060](08-customers-vehicles-and-crm.md#board-060) | P2 | Port and verify NotificationSettings |
+| [BOARD-074](08-customers-vehicles-and-crm.md#board-074) | P2 | Port and verify FleetPlan |
+| [LIVE-D09](08-customers-vehicles-and-crm.md#live-d09) | P3 | CRM calendar opens on an old month |
+| [API-005](08-customers-vehicles-and-crm.md#api-005) | P1 | Customer feedback save |
+| [API-009](08-customers-vehicles-and-crm.md#api-009) | P1 | Manual call logging and telephony disposition |
+| [SAL-02](08-customers-vehicles-and-crm.md#sal-02) | P1 | Lead creation throws after a success toast (High) |
+| [SAL-03](08-customers-vehicles-and-crm.md#sal-03) | P1 | Convert to Opportunity is a silent no-op (High) |
+| [SAL-05](08-customers-vehicles-and-crm.md#sal-05) | P2 | Seeded customer and vehicle edits fail with missing IDs (Medium) |
+| [SAL-17](08-customers-vehicles-and-crm.md#sal-17) | P2 | Registration consent has no legal links (Medium) |
+
+### Cross-section prerequisites — derived navigation only
+
+These are the existing direct task dependencies outside this section. This list adds no requirements and does not replace each card's dependency field.
+
+| Prerequisite | Home section |
+|---|---|
+| [REM-T00](01-repository-baseline-and-recovery.md#rem-t00) | 01 — Repository baseline & recovery |
+| [REM-T02](03-database-migrations-and-contracts.md#rem-t02) | 03 — Database, migrations & contracts |
+| [REM-T03](02-engineering-ci-and-test-foundations.md#rem-t03) | 02 — Engineering, CI & test foundations |
+| [REM-T04](02-engineering-ci-and-test-foundations.md#rem-t04) | 02 — Engineering, CI & test foundations |
+| [REM-T05](06-data-provenance-and-demo-policy.md#rem-t05) | 06 — Data provenance & demo-write policy |
+| [REM-T07](02-engineering-ci-and-test-foundations.md#rem-t07) | 02 — Engineering, CI & test foundations |
+| [REM-T13](05-design-system-navigation-and-localization.md#rem-t13) | 05 — Design system, navigation & localization |
+| [REM-T14](05-design-system-navigation-and-localization.md#rem-t14) | 05 — Design system, navigation & localization |
+| [REM-T18](06-data-provenance-and-demo-policy.md#rem-t18) | 06 — Data provenance & demo-write policy |
+| [SET-001](05-design-system-navigation-and-localization.md#set-001) | 05 — Design system, navigation & localization |
+| [SET-002](05-design-system-navigation-and-localization.md#set-002) | 05 — Design system, navigation & localization |
+| [SET-004](05-design-system-navigation-and-localization.md#set-004) | 05 — Design system, navigation & localization |
+| [SET-006](05-design-system-navigation-and-localization.md#set-006) | 05 — Design system, navigation & localization |
+| [SET-007](05-design-system-navigation-and-localization.md#set-007) | 05 — Design system, navigation & localization |
+| [SET-010](05-design-system-navigation-and-localization.md#set-010) | 05 — Design system, navigation & localization |
+| [FIX-005](05-design-system-navigation-and-localization.md#fix-005) | 05 — Design system, navigation & localization |
+| [FIX-014](05-design-system-navigation-and-localization.md#fix-014) | 05 — Design system, navigation & localization |
+| [BOARD-076](05-design-system-navigation-and-localization.md#board-076) | 05 — Design system, navigation & localization |
+| [BOARD-077](05-design-system-navigation-and-localization.md#board-077) | 05 — Design system, navigation & localization |
+| [SAL-PARITY](14-qa-operations-documentation-and-release.md#sal-parity) | 14 — QA, operations, documentation & release |
+| [SAL-D1](06-data-provenance-and-demo-policy.md#sal-d1) | 06 — Data provenance & demo-write policy |
+
+## Full original task cards
+
+### FIX-013
+
+**Resolve onboarding submission contract**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-013
+
+Acceptance: Agree complete versus partial submission; collect required representative/legal/address/license fields as applicable; payload validates and persists with recoverable errors.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-001
+
+**Port and verify SignIn**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-001
+
+Candidate: `Login` `/login`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-002
+
+**Port and verify VerifyCode**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-002
+
+Candidate: `OTPVerification` `/otpverification`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-003
+
+**Port and verify WorkshopSetup**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-013; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-003
+
+Candidate: `Onboarding` `/onboarding`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-011
+
+**Port and verify Customers**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-011
+
+Candidate: `Customers` `/customers`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-012
+
+**Port and verify CustomerProfile**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-012
+
+Candidate: `CustomerDetail` `/customer-detail`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-013
+
+**Port and verify Vehicles**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-013
+
+Candidate: `Vehicles` `/vehicles`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-014
+
+**Port and verify VehicleProfile**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-014
+
+Candidate: `VehicleDetail` `/vehicle-detail`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-029
+
+**Port and verify Reviews**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-029
+
+Candidate: `Customer-Reviews-Ratings`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-030
+
+**Port and verify Campaigns**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-030
+
+Candidate: `Campaigns` `/campaigns`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-037
+
+**Port and verify CustomerHome**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-037
+
+Candidate: `CustomerApp.Home` `/customer-app/home`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-048
+
+**Port and verify NewCustomer**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-048
+
+Candidate: `Customers` (create form). Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-056
+
+**Port and verify FleetPortal**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-056
+
+Candidate: `FleetManagement`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-057
+
+**Port and verify FleetAccount**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-057
+
+Candidate: `FleetContract`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-058
+
+**Port and verify Inbox**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-058
+
+Candidate: `CallCenter` `/call-center`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-059
+
+**Port and verify CallScreen**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-059
+
+Candidate: `CallCenter` `/call-center`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-060
+
+**Port and verify NotificationSettings**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-060
+
+Candidate: `Notifications`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-074
+
+**Port and verify FleetPlan**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-074
+
+Candidate: fleet. Identity: net-new proposed; confirm overlap. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### LIVE-D09
+
+**CRM calendar opens on an old month**
+
+- Priority / suggested owner: P3 / Unassigned
+- Status: Open
+- Workstream / phase: Live finding / Product correctness
+- Dependencies: REM-T00; REM-T18
+- Source: LIVE §D09
+
+- /crmcalendar opens on July 2026 on 11 November 2026.
+- Expected: current month or an explicit indication that the demo is pinned to sample dates.
+- Priority: P3. Could be intentional demo behavior; calendar navigation was not tested.
+
+Acceptance: Confirm intended calendar date policy; default to current month or prominently disclose pinned demo period. Verify next/previous navigation and timezone boundary behavior.
+
+- [ ] Evidence and closure disposition recorded.
+
+### API-005
+
+**Customer feedback save**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open
+- Workstream / phase: Capability disposition / API/product scope
+- Dependencies: REM-T00; REM-T05; REM-T18; SAL-PARITY; SAL-D1
+- Source: LIVE unavailable-feature table and page inventory; FOCUSED SAL-04
+
+Observed unavailable/partial in the deployed demo, not proof of missing repository implementation. Routes: /customer-feedback. Related board tasks (coordinate; identity must be confirmed): none confirmed.
+
+Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success. Focused SAL-04: Fixture mode shows an error, retains a non-success state, and never claims recording. Live success appears only after the API accepts the write and the record can be read back after reload/fresh session. Category ratings and comments retain the documented serialization.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+
+
+### Source finding SAL-04 — Feedback claims recording but resets after reload (High)
+
+**Observed.** A five-star submission shows “Your rating has been recorded” although reload restores an empty form and there is no writable API.
+
+**Current-source diagnosis.** `app/src/screens/registry/CustomerFeedback.tsx` sets `submitted` only after `useCreate('feedback')` resolves. The mutable fixture repository currently resolves locally, so the durable-success copy is misleading. The screen comment says fixture submission refuses, demonstrating the same contract drift as D1.
+
+**Implementation.**
+
+1. Apply D1 centrally. Under the recommended policy, `useCreate('feedback')` rejects and the existing error path displays the localized no-API refusal.
+2. Do not set `submitted` on refusal. Never show “recorded” for a temporary/local-only mutation.
+3. If Product selects the temporary alternative, replace the success panel with explicit temporary-session wording and do not call it recorded; the recommended policy remains refusal.
+4. In the writable lane, create isolated feedback tied to a generated completed job/customer where required, then prove it through an authorized readback after reload/fresh session. Do not contact a customer or send a message.
+
+**Files.** `app/src/screens/registry/CustomerFeedback.tsx`, `app/src/screens/registry/writes.tsx`, `app/src/data/repository/mock.ts`, `app/src/data/http/repository.test.ts`, `app/e2e/crm-lead-conversion.spec.ts`, and the feedback route/tests if writable readback exposes a contract gap.
+
+**Acceptance.** Fixture mode shows an error, retains a non-success state, and never claims recording. Live success appears only after the API accepts the write and the record can be read back after reload/fresh session. Category ratings and comments retain the documented serialization.
+
+**Regression.** `SAL-04-fixture-feedback-refusal-never-claims-recorded` and `SAL-04-live-feedback-success-requires-reload-persistence`.
+
+Regression lane mapping from source §9:
+
+| SAL-04 | `SAL-04-fixture-feedback-refusal-never-claims-recorded`; `SAL-04-live-feedback-success-requires-reload-persistence` | Yes | Yes | Feedback API readback if needed |
+
+</details>
+
+### API-009
+
+**Manual call logging and telephony disposition**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open
+- Workstream / phase: Capability disposition / API/product scope
+- Dependencies: REM-T00; REM-T05; REM-T18
+- Source: LIVE unavailable-feature table and page inventory
+
+Observed unavailable/partial in the deployed demo, not proof of missing repository implementation. Routes: /call-center. Related board tasks (coordinate; identity must be confirmed): BOARD-058, BOARD-059.
+
+Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
+
+- [ ] Evidence and closure disposition recorded.
+
+### SAL-02
+
+**Lead creation throws after a success toast (High)**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY; SAL-D1
+- Source: FOCUSED SAL-02
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 1. Source severity: High.
+
+Acceptance: A complete valid lead either returns an honest fixture refusal or renders as a coherent row; success and runtime failure never coexist; all rendered enum values are known and localized; live creation persists.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+**Observed.** A valid lead produces “Lead added” and then “Cannot read properties of undefined (reading replace)” with the global error boundary.
+
+**Current-source hypothesis.** `app/src/screens/crm/LeadFormModal.tsx` awaits create, shows the toast, and closes; `app/src/screens/crm/pipeline.tsx` immediately renders the created row. `app/src/screens/crm/shared.tsx` calls `value.replace` in `Tone`, so a missing or invalid display value is a plausible crash point. The deployed stack was not captured, so this remains a hypothesis until reproduced.
+
+**Implementation.**
+
+1. Capture the exact undefined field and determine whether it is omitted by the form, mock repository, or API presenter.
+2. Normalize lead stage/status/source values at the repository boundary using the contract vocabulary. Keep display components defensive as secondary protection, with an intentional fallback rather than an exception.
+3. Make success contingent on a completed accepted write. Under D1 refusal, show no “Lead added” toast and insert no row.
+4. Verify English/Arabic and desktop/mobile pipeline rendering. Add live create/reload/fresh-session coverage.
+
+**Files.** `app/src/screens/crm/LeadFormModal.tsx`, `app/src/screens/crm/pipeline.tsx`, `app/src/screens/crm/shared.tsx`, `app/src/data/repository/mock.ts`, `app/src/data/http/repository.test.ts`, and the lead presenter/route reached through `app/src/data/repository` if live normalization is implicated.
+
+**Acceptance.** A complete valid lead either returns an honest fixture refusal or renders as a coherent row; success and runtime failure never coexist; all rendered enum values are known and localized; live creation persists.
+
+**Regression.** `SAL-02-created-lead-row-has-normalized-display-values` (unit), `SAL-02-lead-create-never-combines-success-and-pageerror` (fixture), and `SAL-02-live-lead-create-reload` (writable).
+
+Regression lane mapping from source §9:
+
+| SAL-02 | `SAL-02-created-lead-row-has-normalized-display-values`; `SAL-02-lead-create-never-combines-success-and-pageerror`; `SAL-02-live-lead-create-reload` | Yes | Yes | Lead row normalization unit |
+
+</details>
+
+### SAL-03
+
+**Convert to Opportunity is a silent no-op (High)**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY; SAL-D1
+- Source: FOCUSED SAL-03
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 1. Source severity: High.
+
+Acceptance: Every click produces an observable result. Fixture mode refuses honestly; writable mode creates exactly one opportunity and persists the converted lead after reload/fresh session; repeat conversion is idempotent or returns the existing result without duplication.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+**Observed.** On Tariq Al-Dosari’s lead, conversion leaves stage, content, and URL unchanged and provides no status or error.
+
+**Parity note and source direction.** Current `app/src/screens/crm/LeadDetail.tsx` opens `app/src/screens/crm/ConvertLeadModal.tsx`; `app/src/screens/crm/api.ts` posts `crm/leads/:id/convert` and refuses fixture mode. The modal invalidates lead/opportunity queries, shows success, and navigates only after the request resolves. This differs from the deployed no-op and may already be newer correct behavior.
+
+**Implementation.**
+
+1. Reproduce against the release SHA and current branch. If current behavior already opens a modal and reports fixture refusal, treat deployment parity as the first fix rather than replacing the modal.
+2. Keep the action unavailable on converted leads. While pending, prevent duplicate submission and expose progress.
+3. Fixture acceptance is an explicit localized refusal, unchanged lead stage, no success toast, and no opportunities navigation.
+4. Writable acceptance is one transaction: one opportunity, converted lead, query refresh, and navigation to the new opportunity/list. Repeating the request or double-clicking must not create a duplicate.
+5. Confirm the server’s idempotency behavior with an API regression; do not infer it solely from a toast.
+
+**Files.** `app/src/screens/crm/LeadDetail.tsx`, `app/src/screens/crm/ConvertLeadModal.tsx`, `app/src/screens/crm/api.ts`, the CRM conversion route and its existing server tests (locate from the `crm/leads/:id/convert` registration during reproduction), and `app/e2e/crm-lead-conversion.spec.ts`.
+
+**Acceptance.** Every click produces an observable result. Fixture mode refuses honestly; writable mode creates exactly one opportunity and persists the converted lead after reload/fresh session; repeat conversion is idempotent or returns the existing result without duplication.
+
+**Regression.** `SAL-03-fixture-conversion-has-visible-refusal-and-no-state-change`, `SAL-03-live-conversion-creates-one-opportunity-and-persists`, and `SAL-03-conversion-repeat-does-not-duplicate` (server/writable).
+
+Regression lane mapping from source §9:
+
+| SAL-03 | `SAL-03-fixture-conversion-has-visible-refusal-and-no-state-change`; `SAL-03-live-conversion-creates-one-opportunity-and-persists`; `SAL-03-conversion-repeat-does-not-duplicate` | Yes | Yes | Conversion transaction/idempotency API test |
+
+</details>
+
+### SAL-05
+
+**Seeded customer and vehicle edits fail with missing IDs (Medium)**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY; SAL-D1
+- Source: FOCUSED SAL-05
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 1. Source severity: Medium.
+
+Acceptance: Fixture users see a product-level demo refusal/disabled explanation; no implementation-only ID error. Live unchanged and changed edits succeed with a valid server ID, persist after reload, and stale versions are rejected without overwriting newer data.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+**Observed.** Saving unchanged Ahmed Al-Rashid and vehicle RUH 4821 records produces “This record has no id, so it cannot be saved”.
+
+**Current-source diagnosis.** `app/src/screens/registry/CustomerForm.tsx` and `app/src/screens/registry/VehicleForm.tsx` require `rowId`; generated rows in `app/src/data/generated/tables.ts` lack usable persistence IDs. This is an honest low-level guard surfacing in the wrong vocabulary.
+
+**Implementation.** Apply D1 before the row-ID guard leaks: disable/refuse fixture edit with “demo data; saving needs the API”, not “record has no id”. Keep the low-level guard as defence in depth. Do not invent production ULIDs for generated fixtures merely to simulate persistence. Live edit must use the server `_id`/ULID and verify version conflicts still refuse safely.
+
+**Files.** The two forms above, `app/src/screens/registry/writes.tsx`, `app/src/data/generated/tables.ts` (read-only evidence; do not hand-edit generated output), `app/src/data/repository/mock.ts`, and existing customer/vehicle E2E specs.
+
+**Owner/dependencies.** Frontend/data engineer; D1; Backend only for live edit/readback issues.
+
+**Acceptance.** Fixture users see a product-level demo refusal/disabled explanation; no implementation-only ID error. Live unchanged and changed edits succeed with a valid server ID, persist after reload, and stale versions are rejected without overwriting newer data.
+
+**Regression.** `SAL-05-seeded-fixture-edit-uses-demo-boundary-copy` and `SAL-05-live-customer-vehicle-edit-persists-by-server-id`.
+
+Regression lane mapping from source §9:
+
+| SAL-05 | `SAL-05-seeded-fixture-edit-uses-demo-boundary-copy`; `SAL-05-live-customer-vehicle-edit-persists-by-server-id` | Yes | Yes | Optimistic-version edit coverage |
+
+</details>
+
+### SAL-17
+
+**Registration consent has no legal links (Medium)**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY
+- Source: FOCUSED SAL-17
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 3. Source severity: Medium.
+
+Acceptance: Both legal links are keyboard accessible and navigate to the named documents; consent remains required; clicking a link does not check the box; no nested interactive control.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+- **Evidence/source:** `app/src/screens/auth/Register.tsx` uses a single checkbox/button label containing “I agree to the Terms & Privacy Policy” without links; `app/src/screens/auth/CustomerRegister.tsx` has the same pattern.
+- **Fix:** Separate the checkbox control and its accessible label from real links to `/terms-conditions` and `/privacy-policy`. Link activation must not toggle consent. Preserve required validation, keyboard order, Arabic/RTL, and both registration flows where applicable.
+- **Files:** Both registration screens, localization catalogs, `app/e2e/auth.spec.ts`, and the proposed Batch 3 regression spec.
+- **Owner/dependencies:** Auth/accessibility engineer; Legal only if wording changes beyond adding links.
+- **Acceptance:** Both legal links are keyboard accessible and navigate to the named documents; consent remains required; clicking a link does not check the box; no nested interactive control.
+- **Regression:** `SAL-17-staff-and-customer-registration-expose-working-legal-links`.
+
+Regression lane mapping from source §9:
+
+| SAL-17 | `SAL-17-staff-and-customer-registration-expose-working-legal-links` | Yes | Deploy smoke | Validation/keyboard unit if present |
+
+</details>
+

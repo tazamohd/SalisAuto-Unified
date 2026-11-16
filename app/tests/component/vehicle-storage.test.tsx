@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import { repository, RepositoryError, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Vehicle Storage (BLK-013 wave 2 · pack AC). Slots and stays are real
@@ -21,7 +21,7 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
 })
 
 async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key], [row])
 }
 
 beforeEach(() => {

@@ -1,0 +1,1990 @@
+{
+  "generatedAt": "2026-11-11T15:21:48.405Z",
+  "results": [
+    {
+      "route": "/leave-requests",
+      "label": "Leave RequestsReview and decide leave",
+      "startedAt": "2026-11-11T15:20:56.653Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/staff-directory"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/leave-requests",
+      "title": "SALIS AUTO",
+      "h1": "Leave Requests",
+      "text": "Staff / Leave Requests Leave Requests Annual, sick and unpaid leave Leave Requests No leave requests to show Leave requests and their approvals live on the server, gated on HR. A decision cannot be faked here — connect a live API to review and decide leave. Connect the API — no data source yet: leaveRequests",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Staff",
+          "href": "/staff-directory",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Staff",
+          "href": "https://www.salisauto.app/staff-directory"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Staff",
+          "href": "/staff-directory",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:20:58.019Z"
+    },
+    {
+      "route": "/login",
+      "label": "/login",
+      "startedAt": "2026-11-11T15:20:58.020Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Toggle password visibility",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Remember this device",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Sign In",
+          "type": "submit",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "result": "covered-in-form-pass"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Owner / CEOAbdullah Al-SalisFull",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "Super AdminPlatform AdminFull",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "Branch ManagerFaisal Al-Harbi50k",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "Service AdvisorNoura Al-Qahtani5k",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 7,
+          "label": "TechnicianSaeed Al-Zahrani—",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 8,
+          "label": "QC InspectorMajed Al-Otaibi—",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 9,
+          "label": "StorekeeperYousef Al-Ghamdi10k",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 10,
+          "label": "AccountantHessa Al-Mutairi25k",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 11,
+          "label": "HR ManagerReem Al-Dossari15k",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 12,
+          "label": "ReceptionistLama Al-Shehri—",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 13,
+          "label": "Call Center AgentTurki Al-Anazi—",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 14,
+          "label": "Procurement AgentBandar Al-Subaie20k",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 15,
+          "label": "SupplierAl-Jazira Parts Co.—",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 16,
+          "label": "CustomerAhmed Al-Rashid—",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        },
+        {
+          "kind": "button",
+          "index": 17,
+          "label": "Test UserTest UserFull",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/login",
+          "afterUrl": "https://www.salisauto.app/login",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co"
+        }
+      ],
+      "forms": [
+        {
+          "index": 0,
+          "controls": [
+            {
+              "index": 0,
+              "tag": "input",
+              "type": "email",
+              "role": "",
+              "label": "Email",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "test@salisauto.sa",
+              "checked": false
+            },
+            {
+              "index": 1,
+              "tag": "input",
+              "type": "password",
+              "role": "",
+              "label": "Password",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "[redacted]",
+              "checked": false
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Toggle password visibility",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 3,
+              "tag": "button",
+              "type": "button",
+              "role": "checkbox",
+              "label": "Remember this device",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": "false"
+            },
+            {
+              "index": 4,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Forgot password?",
+              "href": "/forgot-password",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Sign In",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 6,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Register",
+              "href": "/register",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Find a Garage",
+              "href": "/find-a-garage",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "beforeUrl": "https://www.salisauto.app/login",
+          "submitLabel": "Sign In",
+          "emptyValidation": [],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "",
+              "id": "email",
+              "label": "Email",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "qa.audit.1794410451065@example.com"
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "",
+              "id": "pw",
+              "label": "Password",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "[redacted]"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/dashboard",
+            "alerts": [],
+            "dialogVisible": false,
+            "changed": false,
+            "text": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co. — Customer Ahmed Al-Rashid — Test User Test User Full Demo accounts only · shared password: Salis-Demo-2026 · approval limits in SAR"
+          }
+        }
+      ],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/forgot-password",
+        "/register",
+        "/find-a-garage"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/login",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "Sign In Enter your credentials to access your account Email Password Remember this device Forgot password? Sign In Don't have an account? Register Car owner? Find a Garage Quick access — pick a role DEMO ENVIRONMENT — NO REAL DATA Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit. Owner / CEO Abdullah Al-Salis Full Super Admin Platform Admin Full Branch Manager Faisal Al-Harbi 50k Service Advisor Noura Al-Qahtani 5k Technician Saeed Al-Zahrani — QC Inspector Majed Al-Otaibi — Storekeeper Yousef Al-Ghamdi 10k Accountant Hessa Al-Mutairi 25k HR Manager Reem Al-Dossari 15k Receptionist Lama Al-Shehri — Call Center Agent Turki Al-Anazi — Procurement Agent Bandar Al-Subaie 20k Supplier Al-Jazira Parts Co. — Customer Ahmed Al-Rashid — Test User Test User Full Demo accounts only · shared password: Salis-Demo-2026 · approval limits in SAR",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "EmailPasswordRemember this deviceForgot password?Sign InDon't have an account? RegisterCar owner? Find a Garage",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Toggle password visibility",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "checkbox",
+          "label": "Remember this device",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Forgot password?",
+          "href": "/forgot-password",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Sign In",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Register",
+          "href": "/register",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Find a Garage",
+          "href": "/find-a-garage",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Owner / CEOAbdullah Al-SalisFull",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Super AdminPlatform AdminFull",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Branch ManagerFaisal Al-Harbi50k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Service AdvisorNoura Al-Qahtani5k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "TechnicianSaeed Al-Zahrani—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 14,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "QC InspectorMajed Al-Otaibi—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 15,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "StorekeeperYousef Al-Ghamdi10k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 16,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "AccountantHessa Al-Mutairi25k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 17,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "HR ManagerReem Al-Dossari15k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 18,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "ReceptionistLama Al-Shehri—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 19,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Call Center AgentTurki Al-Anazi—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 20,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Procurement AgentBandar Al-Subaie20k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 21,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "SupplierAl-Jazira Parts Co.—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 22,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "CustomerAhmed Al-Rashid—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 23,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Test UserTest UserFull",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Forgot password?",
+          "href": "https://www.salisauto.app/forgot-password"
+        },
+        {
+          "text": "Register",
+          "href": "https://www.salisauto.app/register"
+        },
+        {
+          "text": "Find a Garage",
+          "href": "https://www.salisauto.app/find-a-garage"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "EmailPasswordRemember this deviceForgot password?Sign InDon't have an account? RegisterCar owner? Find a Garage",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Toggle password visibility",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "checkbox",
+          "label": "Remember this device",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Forgot password?",
+          "href": "/forgot-password",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Sign In",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Register",
+          "href": "/register",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Find a Garage",
+          "href": "/find-a-garage",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Owner / CEOAbdullah Al-SalisFull",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Super AdminPlatform AdminFull",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Branch ManagerFaisal Al-Harbi50k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Service AdvisorNoura Al-Qahtani5k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "TechnicianSaeed Al-Zahrani—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 14,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "QC InspectorMajed Al-Otaibi—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 15,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "StorekeeperYousef Al-Ghamdi10k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 16,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "AccountantHessa Al-Mutairi25k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 17,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "HR ManagerReem Al-Dossari15k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 18,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "ReceptionistLama Al-Shehri—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 19,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Call Center AgentTurki Al-Anazi—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 20,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Procurement AgentBandar Al-Subaie20k",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 21,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "SupplierAl-Jazira Parts Co.—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 22,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "CustomerAhmed Al-Rashid—",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 23,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Test UserTest UserFull",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:21:30.759Z"
+    },
+    {
+      "route": "/parts-network/incoming",
+      "label": "View Requests",
+      "startedAt": "2026-11-11T15:21:30.760Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/parts-network/incoming",
+      "title": "SALIS AUTO",
+      "h1": "Incoming Requests",
+      "text": "Incoming Requests Quotation requests other garages have sent you Incoming network requests REQUEST FROM PART QTY URGENCY STATUS NEEDED BY ACTIONS No incoming requests Requests other network members send you appear here.",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:21:32.954Z"
+    },
+    {
+      "route": "/parts-network/send-request",
+      "label": "Send Request",
+      "startedAt": "2026-11-11T15:21:32.955Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Send Request",
+          "type": "submit",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/parts-network/send-request",
+          "result": "covered-in-form-pass"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Back",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/parts-network/send-request",
+          "afterUrl": "https://www.salisauto.app/parts-network",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Parts Network Source parts from garages, dealers and suppliers across the network Network Members 0 Active partners Open Requests 0 Awaiting quotes Pending Quotations 0 To compare Orders In Transit 0 Shipped, not received Request Quotation Send a new part price request to the network Send Request View Incoming Requests Respond to quotation requests from other garages View Requests Latest Requests Latest network requests REQUEST PART QTY URGENCY STATUS QUOTES No network activity yet Send a part request to the network and quotations will appear here."
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Send Request",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/parts-network/send-request",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [
+        {
+          "index": 0,
+          "controls": [
+            {
+              "index": 0,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Part Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 1,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Part Number",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Our SKU",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Quantity *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "1",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Urgency",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "normal",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "low",
+                  "label": "Low"
+                },
+                {
+                  "value": "normal",
+                  "label": "Normal"
+                },
+                {
+                  "value": "high",
+                  "label": "High"
+                },
+                {
+                  "value": "urgent",
+                  "label": "Urgent"
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Vehicle",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 7,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Send To",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "",
+                  "label": "Everyone in the network"
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Needed By",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 9,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Notes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Send Request",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "beforeUrl": "https://www.salisauto.app/parts-network/send-request",
+          "submitLabel": "Send Request",
+          "emptyProbeError": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main form').first().locator('button[type=\"submit\"], input[type=\"submit\"], button').filter({ hasText: /Submit|Save|Create|Add|Register|Send|Log call|Sign In|New Job Card|Book|Raise|Assign|Release|Complete|Request|Post|Rece",
+          "emptyValidation": [],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "partName",
+              "id": ":r0:-partName",
+              "label": "Part Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410451065"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "partNumber",
+              "id": ":r0:-partNumber",
+              "label": "Part Number",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "partSku",
+              "id": ":r0:-partSku",
+              "label": "Our SKU",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "qty",
+              "id": ":r0:-qty",
+              "label": "Quantity *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "10"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "urgency",
+              "id": ":r0:-urgency",
+              "label": "Urgency",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "low",
+                "label": "Low",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "vehicleInfo",
+              "id": ":r0:-vehicleInfo",
+              "label": "Vehicle",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "jobCode",
+              "id": ":r0:-jobCode",
+              "label": "Job Card",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "memberId",
+              "id": ":r0:-memberId",
+              "label": "Send To",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "",
+                "label": "Select",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "neededBy",
+              "id": ":r0:-neededBy",
+              "label": "Needed By",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "notes",
+              "id": ":r0:-notes",
+              "label": "Notes",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA audit demo submission. This is test data and may be discarded."
+            }
+          ],
+          "submitError": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main form').first().locator('button[type=\"submit\"], input[type=\"submit\"], button').filter({ hasText: /Submit|Save|Create|Add|Register|Send|Log call|Sign In|New Job Card|Book|Raise|Assign|Release|Complete|Request|Post|Receive|Issue|Invite|Run|Generate|Convert|Apply/i }).last()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"submit\" tabindex=\"-1\" class=\"sr-only\" aria-hidden=\"true\">Send Request</button>\u001b[22m\n\u001b[2m  - att",
+          "after": {
+            "url": "https://www.salisauto.app/parts-network/send-request",
+            "alerts": [],
+            "dialogVisible": false,
+            "changed": false,
+            "text": "Send Request Ask the network for a price on a part Part Details Part Name * Part Number Our SKU If we stock this part, its SKU in our own inventory. Quantity * Urgency Select Low Normal High Urgent Vehicle Job Card Send To Select Everyone in the network Leave as Everyone to broadcast the request to the whole network. Needed By Notes Send Request Back Send Request"
+          }
+        }
+      ],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/parts-network"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/parts-network/send-request",
+      "title": "SALIS AUTO",
+      "h1": "Send Request",
+      "text": "Send Request Ask the network for a price on a part Part Details Part Name * Part Number Our SKU If we stock this part, its SKU in our own inventory. Quantity * Urgency Select Low Normal High Urgent Vehicle Job Card Send To Select Everyone in the network Leave as Everyone to broadcast the request to the whole network. Needed By Notes Send Request Back Send Request",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Part Name *Part NumberOur SKUIf we stock this part, its SKU in our own inventory.Quantity *UrgencySelectLowNormalHighUrgentVehicleJob CardSend ToSelectEveryone in the networkLeave as Everyone to broadcast the request to the whole network.Needed ByNotesSend Request",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Part Name *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Part Number",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Our SKU",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Quantity *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Urgency",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "normal",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "high",
+              "label": "High"
+            },
+            {
+              "value": "urgent",
+              "label": "Urgent"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Vehicle",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Job Card",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 8,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Send To",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "",
+              "label": "Everyone in the network"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "Needed By",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 10,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Notes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Request",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Back",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Send Request",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Part Name *Part NumberOur SKUIf we stock this part, its SKU in our own inventory.Quantity *UrgencySelectLowNormalHighUrgentVehicleJob CardSend ToSelectEveryone in the networkLeave as Everyone to broadcast the request to the whole network.Needed ByNotesQA audit demo submission. This is test data and ",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Part Name *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "QA Audit 1794410451065",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Part Number",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Our SKU",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Quantity *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "10",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Urgency",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "low",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "high",
+              "label": "High"
+            },
+            {
+              "value": "urgent",
+              "label": "Urgent"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Vehicle",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit",
+          "checked": false
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "text",
+          "role": "",
+          "label": "Job Card",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit",
+          "checked": false
+        },
+        {
+          "index": 8,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Send To",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "",
+              "label": "Everyone in the network"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "Needed By",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "2026-12-01",
+          "checked": false
+        },
+        {
+          "index": 10,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Notes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA audit demo submission. This is test data and may be discarded."
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Request",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Back",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Send Request",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:21:45.556Z"
+    },
+    {
+      "route": "/payroll-management",
+      "label": "Payroll ManagementRuns, lines and posting",
+      "startedAt": "2026-11-11T15:21:45.557Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T15:21:45.571Z"
+        },
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New draft run",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/payroll-management",
+          "result": "disabled"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "New rule",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/payroll-management",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/staff-directory"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/payroll-management",
+      "title": "SALIS AUTO",
+      "h1": "Payroll Management",
+      "text": "Staff / Payroll Management Payroll Management Monthly payroll runs and their lines New draft run Payroll runs No payroll runs to show Payroll runs and their frozen totals live on the server — a total is summed in SQL over the tenant and cannot be faked here. Connect a live API to create, line up and post a run. Connect the API — no data source yet: payrollRuns Commission rules What technicians and advisors earn, and when it is earned New rule No commission rules to show Commission rules decide what an invoice pays a technician or an advisor, and the lines they earn are derived by the server inside the invoice’s own transaction. Connect a live API to read and set them. Connect the API — no data source yet: commissions/rules",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Staff",
+          "href": "/staff-directory",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Connect a live API to create a run",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Connect a live API to add a rule",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Staff",
+          "href": "https://www.salisauto.app/staff-directory"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Staff",
+          "href": "/staff-directory",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Connect a live API to create a run",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Connect a live API to add a rule",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:21:48.405Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Form 0 on /login",
+      "path": "/dashboard"
+    },
+    {
+      "label": "Back",
+      "path": "/parts-network"
+    }
+  ],
+  "blockedRequests": []
+}

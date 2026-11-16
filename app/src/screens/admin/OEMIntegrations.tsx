@@ -30,12 +30,26 @@ const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   available: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 }
 
+/** The setup state of a manufacturer tool, in words that do not claim a
+ *  connection (SAL-10).
+ *
+ *  The dataset's own word is `connected`, and it means exactly one thing: the
+ *  tool is paired under a licence the workshop holds. Reading it as a
+ *  runtime connection is what had this screen claiming three connected
+ *  manufacturers while the Integration Center — which asks the server — could
+ *  not say whether anything was connected at all. */
+const SETUP_LABEL: Record<string, string> = {
+  connected: 'Paired',
+  pending: 'Licence pending',
+  available: 'Not licensed',
+}
+
 function StatusBadge({ value }: { value: string }) {
   const { t } = usePreferences()
   const style = STATUS_STYLES[value] ?? STATUS_STYLES.available
   return (
     <Badge background={style.bg} color={style.fg}>
-      {t(value.charAt(0).toUpperCase() + value.slice(1))}
+      {t(SETUP_LABEL[value] ?? value.charAt(0).toUpperCase() + value.slice(1))}
     </Badge>
   )
 }
@@ -58,12 +72,32 @@ function FieldGap() {
   )
 }
 
+/** The line that keeps a licence from reading as a connection (SAL-10).
+ *
+ *  This screen counts the manufacturer tools the workshop holds a licence
+ *  for. Whether any of them is *connected* — reachable, answering — is the
+ *  Integration Center's answer, and it comes from the server. Saying it here
+ *  is what had three screens contradicting each other about one integration. */
+function LicenceNote() {
+  const { t } = usePreferences()
+  return (
+    <p className="flex items-start gap-1.5 text-[11px] text-muted">
+      <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+      <span>
+        {t(
+          'A licence is not a connection. This screen counts the tools the workshop is licensed for; whether one is connected at runtime is the Integration Center’s answer, and it needs the live API.',
+        )}
+      </span>
+    </p>
+  )
+}
+
 export function OEMIntegrations() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { data: tools = [], isLoading, isError, error, refetch } = useCollection('oemTools')
 
-  const connectedCount = useMemo(
+  const licensedCount = useMemo(
     () => tools.filter((tool) => tool.status === 'connected').length,
     [tools],
   )
@@ -99,7 +133,7 @@ export function OEMIntegrations() {
         </span>
       ),
     },
-    { header: 'Status', cell: (tool) => <StatusBadge value={tool.status} /> },
+    { header: 'Setup', cell: (tool) => <StatusBadge value={tool.status} /> },
   ]
 
   if (isError) {
@@ -154,7 +188,7 @@ export function OEMIntegrations() {
         />
         <div className="flex items-center gap-2">
           <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-            {connectedCount} {t('connected')}
+            {licensedCount} {t('licensed / configured')}
           </Badge>
           <Badge background="var(--tint-neutral)" color="var(--text-muted)">
             {tools.length} {t('total')}
@@ -162,6 +196,7 @@ export function OEMIntegrations() {
         </div>
         {table}
         <FieldGap />
+        <LicenceNote />
       </div>
     )
   }
@@ -171,11 +206,20 @@ export function OEMIntegrations() {
       <PageHeader
         icon="Car"
         title={t('OEM Integrations')}
-        subtitle={t('Manufacturer system connections and data sync')}
+        subtitle={t('Manufacturer tools the workshop is licensed for')}
       />
 
+      <div className="flex items-center gap-2">
+        <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+          {licensedCount} {t('licensed / configured')}
+        </Badge>
+        <Badge background="var(--tint-neutral)" color="var(--text-muted)">
+          {tools.length} {t('total')}
+        </Badge>
+      </div>
       {table}
       <FieldGap />
+      <LicenceNote />
       <p className="max-w-[820px] text-[12px] leading-relaxed text-muted">
         {t(
           'Each manufacturer tool runs under its own licence and connects through a J2534 pass-thru interface. SALIS AUTO stores the session log and attaches the diagnostic report to the job card — it does not replace or emulate the manufacturer software.',

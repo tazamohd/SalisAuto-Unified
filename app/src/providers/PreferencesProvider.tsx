@@ -22,9 +22,12 @@ import { localizeLabel } from '@/lib/format'
  *  moment you navigated. Here the preference lives above the router, so it
  *  simply persists. */
 
+export type Density = 'comfortable' | 'compact'
+
 interface PreferencesValue {
   theme: Theme
   language: Language
+  density: Density
   /** `true` when the language is Arabic — the document is then RTL. */
   rtl: boolean
   dir: 'rtl' | 'ltr'
@@ -34,6 +37,7 @@ interface PreferencesValue {
   setLanguage: (language: Language) => void
   toggleLanguage: () => void
   setNotifications: (on: boolean) => void
+  toggleDensity: () => void
   /** Translate an English source string. Falls back to the source when a key
    *  has no Arabic yet — never renders an empty label. */
   t: (source: string) => string
@@ -42,6 +46,12 @@ interface PreferencesValue {
    *  table headers and KPI tiles. `secondary` is omitted when there is only
    *  one reading to show, so the caller renders one line without a test. */
   tPair: (source: string) => { primary: string; secondary?: string }
+  /** The Arabic for an English source string, **whatever the session language
+   *  is**. `t()` returns the source untouched in an English session; this does
+   *  not, because a dual label (`BiLabel`) carries Arabic and English at the
+   *  same time on every screen in both directions. Falls back to the source
+   *  while the dictionary is still loading, or when a key has no Arabic. */
+  ar: (source: string) => string
 }
 
 const PreferencesContext = createContext<PreferencesValue | null>(null)
@@ -118,19 +128,50 @@ function reportMiss(source: string): void {
   if (sink && /[A-Za-z]/.test(source)) sink.add(source)
 }
 
+/** Resolve the Arabic for an English source string.
+ *
+ *  Lifted out of `t()` when dual labels landed: `t()` applies it only in an
+ *  Arabic session, `ar()` applies it always, and one copy of the resolution
+ *  order is the point — a second would drift. A miss is reported from here
+ *  either way, because a source string with no Arabic is the same gap whether
+ *  an Arabic screen or the English half of a dual label found it. */
+function lookupArabic(source: string, dict: Record<string, string> | null): string {
+  if (!dict || typeof source !== 'string') return source
+  // Own keys only: any string can arrive here now, and a bare lookup of
+  // "constructor" would return Object's, not undefined.
+  if (Object.hasOwn(dict, source)) return dict[source]
+  // A date, time or "3 days ago" is a value, not a key: re-render it.
+  const localized = localizeLabel(source, 'ar')
+  if (localized !== source) return localized
+  // A quantity whose unit is a key — "85 tons" — keeps its number.
+  const quantity = QUANTITY.exec(source)
+  if (quantity && Object.hasOwn(dict, quantity[2])) return `${quantity[1]} ${dict[quantity[2]]}`
+  reportMiss(source)
+  return source
+}
+
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme)
   const [language, setLanguageState] = useState<Language>(initialLanguage)
+  const [density, setDensity] = useState<Density>(() =>
+    readStored(STORAGE_KEYS.density) === 'compact' ? 'compact' : 'comfortable'
+  )
   const [notifications, setNotificationsState] = useState(
     () => (readStored(STORAGE_KEYS.notifications) ?? 'on') === 'on'
   )
   const [arLookup, setArLookup] = useState<Record<string, string> | null>(arCache)
 
+  /** Every session needs the Arabic dictionary now, not just an Arabic one.
+   *
+   *  Dual labels put Arabic and English on screen together, so an English
+   *  session renders Arabic too and the old `language === 'ar'` condition
+   *  would leave every sub-label showing its English source. The cost is one
+   *  dictionary download on an English first visit, which the lazy shards keep
+   *  off the critical path: the English primary paints immediately and the
+   *  Arabic sub-labels fill in a beat later. */
   useEffect(() => {
-    if (language === 'ar' && !arLookup) {
-      preloadArabic().then(setArLookup)
-    }
-  }, [language, arLookup])
+    if (!arLookup) preloadArabic().then(setArLookup)
+  }, [arLookup])
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -140,6 +181,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
   }, [language])
+
+  useEffect(() => {
+    document.documentElement.dataset.density = density
+  }, [density])
 
   const setTheme = useCallback((next: Theme) => {
     writeStored(STORAGE_KEYS.theme, next)
@@ -177,26 +222,22 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setNotificationsState(on)
   }, [])
 
+  const toggleDensity = useCallback(() => {
+    setDensity((current) => {
+      const next = current === 'compact' ? 'comfortable' : 'compact'
+      writeStored(STORAGE_KEYS.density, next)
+      return next
+    })
+  }, [])
+
   const value = useMemo<PreferencesValue>(() => {
     const rtl = language === 'ar'
     const dict = arLookup
-    const translate = (source: string) => {
-      if (!rtl || !dict || typeof source !== 'string') return source
-      // Own keys only: any string can arrive here now, and a bare lookup of
-      // "constructor" would return Object's, not undefined.
-      if (Object.hasOwn(dict, source)) return dict[source]
-      // A date, time or "3 days ago" is a value, not a key: re-render it.
-      const localized = localizeLabel(source, 'ar')
-      if (localized !== source) return localized
-      // A quantity whose unit is a key — "85 tons" — keeps its number.
-      const quantity = QUANTITY.exec(source)
-      if (quantity && Object.hasOwn(dict, quantity[2])) return `${quantity[1]} ${dict[quantity[2]]}`
-      reportMiss(source)
-      return source
-    }
+    const translate = (source: string) => (rtl ? lookupArabic(source, dict) : source)
     return {
       theme,
       language,
+      density,
       rtl,
       dir: rtl ? 'rtl' : 'ltr',
       notifications,
@@ -205,7 +246,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       toggleLanguage: () => setLanguage(rtl ? 'en' : 'ar'),
       setNotifications,
+      toggleDensity,
       t: translate,
+      /** See `PreferencesValue.ar`: Arabic whatever the session language is. */
+      ar: (source: string) => lookupArabic(source, dict),
       tPair: (source: string) => {
         // The reading in the other language, whichever way round the session
         // is. In Arabic that is the dictionary's translation, with the English
@@ -231,7 +275,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           : { primary: translated }
       },
     }
-  }, [theme, language, notifications, arLookup, setTheme, setLanguage, setNotifications])
+  }, [theme, language, density, notifications, arLookup, setTheme, setLanguage, setNotifications, toggleDensity])
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
 }

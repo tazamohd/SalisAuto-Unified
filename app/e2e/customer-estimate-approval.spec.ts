@@ -40,17 +40,32 @@ test.describe('Customer Estimate Approval (Golden Path 5)', () => {
     }
   })
 
-  test('customer approval renders the real work lines, not an invented total', async ({ browser }) => {
+  test('customer approval without an estimate says the link is empty', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'owner')
     const page = await ctx.newPage()
     await gotoReady(page, '/customer-approval')
     const text = await bodyText(page)
     expect(text).toContain('Secure link')
+    // SAL-12: no estimate is attached to this link, so there is no work to
+    // approve and no business detail to show. The page says the link is
+    // empty rather than presenting the design bundle's generic work lines.
+    expect(text).toContain('No estimate attached')
+    expect(text).not.toContain('What we found')
+    expect(text).not.toMatch(/SAR\s/)
+    await ctx.close()
+  })
+
+  test('customer approval with an estimate shows that estimate and its total', async ({ browser }) => {
+    const ctx = await browser.newContext()
+    await seedRole(ctx, 'owner')
+    const page = await ctx.newPage()
+    await gotoReady(page, '/customer-approval?estimate=EST-0231')
+    const text = await bodyText(page)
+    expect(text).toContain('EST-0231')
     expect(text).toContain('What we found')
-    // No estimate link is passed via `?estimate=`, so the OTP e-signature is
-    // the honest "not connected" gap rather than a simulated flow.
-    expect(text).toContain('Not connected')
+    // The total is the estimate's own, never a sum made in the browser.
+    expect(text).toMatch(/SAR\s/)
     await ctx.close()
   })
 })
@@ -75,11 +90,12 @@ test.describe('Customer estimate approval lifecycle', () => {
       await expect(page.getByRole('status')).toBeVisible()
     }
 
-    // 3. The customer's own view of the same decision — real approval lines,
-    //    with the OTP e-signature step honestly gated on capabilities the
+    // 3. The customer's own view of the same decision — the estimate itself,
+    //    with the one-time-code step honestly gated on the capabilities the
     //    server does not yet expose.
-    await gotoReady(page, '/customer-approval')
+    await gotoReady(page, '/customer-approval?estimate=EST-0231')
     const customerText = await bodyText(page)
+    expect(customerText).toContain('EST-0231')
     expect(customerText).toContain('What we found')
     expect(customerText).toContain('Authorise the work')
   })

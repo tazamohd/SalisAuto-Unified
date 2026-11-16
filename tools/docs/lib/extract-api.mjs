@@ -483,14 +483,35 @@ export function guardsIn(body, constants = new Map(), wrappers = new Map(), unre
   }
 }
 
-/** `server/src/registry.ts` parsed for the fields the API contract needs.
+/** The tables a collection's `?q=` searches *through*.
  *
- *  The registry is split: `registry.ts` holds the main `COLLECTIONS` array and
- *  spreads in siblings (`registry-workshop-ops.ts`, committed in the "eleven
- *  workshop features" wave), which define their collections with the same
- *  local `define({...})` shape. Reading only the main file under-documented
- *  every sibling collection — the runtime-parity test caught the omissions —
- *  so every `registry-*.ts` beside the main one is read too. */
+ *  `searchRelations: [{ table: s.journalLines, columns: [...], join: { table:
+ *  s.chartOfAccounts, columns: [...] } }]` — the columns behind the relation
+ *  are named with their table, because the same column name means different
+ *  things on different tables (`narration` is on the entry and on its line).
+ *
+ *  `undefined` rather than an empty array when there is no relation: the
+ *  registry that carries this is read by other tools, and a key that means
+ *  "nothing" should not look like a field that was filled in. */
+function searchRelations(body) {
+  const block = body.match(/searchRelations:\s*\[([\s\S]*?)\n\s{4}\],/)
+  if (!block) return undefined
+  const names = (text) => [...text.matchAll(/'([^']+)'/g)].map((x) => x[1])
+  const relations = []
+  /* Each relation is a `table` and its `columns`; a `join` adds a second
+   * table and its own columns — the pair the regex finds second is the join. */
+  const pairs = [...block[1].matchAll(/table:\s*s\.(\w+)[\s\S]*?columns:\s*\[([^\]]*)\]/g)]
+  if (!pairs.length) return undefined
+  const [, table, columns] = pairs[0]
+  const relation = { table, columns: names(columns) }
+  if (pairs.length > 1) {
+    const [, joinTable, joinColumns] = pairs[1]
+    relation.join = { table: joinTable, columns: names(joinColumns) }
+  }
+  relations.push(relation)
+  return relations
+}
+
 /** Which `packages/contract/src/entities/*.ts` file each exported name comes
  *  from. A name two files export says nothing about which one a handler
  *  means, so it is left out. */
@@ -518,6 +539,14 @@ function contractsIn(text, owners) {
   return [...refs].sort()
 }
 
+/** `server/src/registry.ts` parsed for the fields the API contract needs.
+ *
+ *  The registry is split: `registry.ts` holds the main `COLLECTIONS` array and
+ *  spreads in siblings (`registry-workshop-ops.ts`, committed in the "eleven
+ *  workshop features" wave), which define their collections with the same
+ *  local `define({...})` shape. Reading only the main file under-documented
+ *  every sibling collection — the runtime-parity test caught the omissions —
+ *  so every `registry-*.ts` beside the main one is read too. */
 export function extractCollections() {
   const main = dirname(P.collections)
   const files = readdirSync(main)
@@ -547,6 +576,13 @@ export function extractCollections() {
         module: str('module'),
         entity: str('entity'),
         search: list('search'),
+        /* A collection may search *through* another table — the ledger reaches
+         * the lines an entry posted to and the accounts those lines hit. The
+         * relation is read with an `exists` correlated on the parent's id, so
+         * the columns behind it belong in the searchable set: a doc that listed
+         * only the header's columns would describe a search that is narrower
+         * than the one the server actually runs. */
+        searchRelations: searchRelations(body),
         sortable: list('sortable'),
         filterable: list('filterable'),
         codeColumn: str('codeColumn'),

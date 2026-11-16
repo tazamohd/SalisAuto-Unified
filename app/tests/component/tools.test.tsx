@@ -6,6 +6,8 @@ import {
   type WorkshopToolLateReturns,
   type WorkshopToolMaintenanceDue,
   type WorkshopToolSummary,
+  seedFixtureRows,
+  type Collection,
 } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
@@ -34,7 +36,8 @@ vi.mock('@/data/repository', async (importOriginal) => {
 })
 
 type Writable = Record<CollectionKey, { create: (input: unknown) => Promise<unknown>; list: (...args: unknown[]) => Promise<unknown> }>
-const seed = (patch: Record<string, unknown>) => (repository as unknown as Writable).workshopTools.create(patch)
+const seed = async (patch: Record<string, unknown>) =>
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).workshopTools, [patch])[0]
 
 const SUMMARY: WorkshopToolSummary = {
   tools: 57,

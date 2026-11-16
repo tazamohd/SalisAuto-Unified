@@ -4,3 +4,9 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# The production-shaped database dump (370 user rows with password hashes,
+# phones and addresses). It is the DEF-001 artifact: it must never be staged.
+# Keep it on disk for local forensics; keep it out of the repository.
+slsdb.sql
+*.sql.dump

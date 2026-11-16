@@ -97,3 +97,17 @@ export const externalDependencyUnavailable = (
   message: string,
   messages?: { en: string; ar: string },
 ) => new ApiError('external_dependency_unavailable', message, { messages })
+
+/** The tenant's access policy could not be read, so the request is refused
+ *  rather than answered with the authority the policy may have taken away.
+ *
+ *  503, and its own code rather than `forbidden`: a 403 would say "your role
+ *  does not allow this", which is a decision nobody made. Nothing was decided
+ *  here — the policy is unreadable right now, and the same request succeeds
+ *  once it can be read again. The reason travels in both languages because the
+ *  screen's only honest message is the reason. */
+export const accessPolicyUnavailable = (
+  message = 'The access policy for this organization could not be read, so the request was refused.',
+  messages?: { en: string; ar: string },
+  detail?: Record<string, unknown>,
+) => new ApiError('access_policy_unavailable', message, { messages, detail })

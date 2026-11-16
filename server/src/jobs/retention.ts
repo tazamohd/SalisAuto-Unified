@@ -31,14 +31,14 @@
  *  because the engine is idempotent, a tick that is missed entirely costs
  *  nothing but a day's delay.
  *
- *  Like the approval-reminder worker, this is an in-process `setInterval`:
- *  adequate for a single-process deployment, and a multi-replica one would run
- *  it in every replica. That is safe rather than merely tolerable — the
- *  `retention_erasures` unique index means the second replica claims nothing
- *  and anonymises nothing — but it would write one `retention_runs` row per
- *  replica per night, which is noise on the admin screen. Moving this to a
- *  job-runner with a lease is the open item, recorded in
- *  `docs/gov-access/pdpl-retention.md`; the engine itself would not change.
+ *  Like the approval-reminder worker, this is an in-process `setInterval`, but
+ *  the tick takes the job's lease (`jobs/lease.ts`) before it does anything.
+ *  A second API replica asks for the same lock and is refused, so a night
+ *  produces one `retention_runs` row rather than one per replica — and the
+ *  engine's own idempotence stays the second line of defence rather than the
+ *  first. Moving this to a separate job-runner remains the open item,
+ *  recorded in `docs/gov-access/pdpl-retention.md`; the engine itself would
+ *  not change.
  */
 import { isNotNull, isNull, and } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
@@ -46,6 +46,7 @@ import type { Database } from '../db/client'
 import { retentionPolicies } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal } from '../db/tenant'
 import { runRetentionForOrg } from '../retention/service'
+import { withJobLease } from './lease'
 
 /** One tick a day. See the header for why this is the right resolution. */
 export const RETENTION_TICK_MS = 24 * 60 * 60 * 1000
@@ -93,10 +94,25 @@ export interface RetentionTickResult {
   rowsAnonymised: number
   rowsArchived: number
   failures: number
+  /** Another process holds the lease, so this tick did nothing. */
+  leaseDenied?: boolean
 }
 
-/** One tick: every tenant with a policy, each in its own tenant context. */
+/** One tick: every tenant with a policy, each in its own tenant context.
+ *
+ *  The whole tick runs under the job's lease (`jobs/lease.ts`), so a second
+ *  API replica does not sweep the same tenants at the same minute and a tick
+ *  that outlives its interval is not joined by the next one. */
 export async function runRetentionTick(deps: RetentionJobDeps): Promise<RetentionTickResult> {
+  const leased = await withJobLease(deps.db, 'retention-sweep', () => sweepEveryTenant(deps))
+  if (!leased.acquired) {
+    deps.log.info({ job: 'retention-sweep' }, 'retention tick skipped — another process holds the lease')
+    return { tenants: 0, runs: 0, rowsAnonymised: 0, rowsArchived: 0, failures: 0, leaseDenied: true }
+  }
+  return leased.result!
+}
+
+async function sweepEveryTenant(deps: RetentionJobDeps): Promise<RetentionTickResult> {
   const orgIds = await tenantsWithPolicies(deps)
   let runs = 0
   let rowsAnonymised = 0

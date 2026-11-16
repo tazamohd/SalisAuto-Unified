@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** AI Analytics (BLK-013). Previously an honest GAP state naming a collection
@@ -32,17 +32,13 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-/** The fixture repository stores rows in the collection's **wire** shape, the
+/** Rows are seeded through `seedFixtureRows`, the test-only arrange path, and
+ *  the fixture repository stores them in the collection's **wire** shape, the
  *  one `present()` serves — `user` and `msgs`, not the `user_name` and
  *  `message_count` of the table. Seeding with the column names writes fields the
  *  screen never reads, and the row renders blank. */
-async function seed(patch: Record<string, unknown>): Promise<void> {
-  await (
-    repository as unknown as Record<
-      CollectionKey,
-      { create: (input: unknown) => Promise<unknown> }
-    >
-  ).conversations.create(patch)
+function seed(patch: Record<string, unknown>): void {
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).conversations, [patch])
 }
 
 const SUMMARY = {
@@ -77,7 +73,7 @@ beforeEach(() => {
 
 describe('AIAnalytics', () => {
   it('lists a real conversation from the collection', async () => {
-    await seed({ title: 'Brake noise on a Hilux', user: 'Layla Al-Otaibi', msgs: 9 })
+    seed({ title: 'Brake noise on a Hilux', user: 'Layla Al-Otaibi', msgs: 9 })
     const { AIAnalytics } = await import('@/screens/ai/AIAnalytics')
     renderWithProviders(<AIAnalytics />, { role: 'owner' })
 
@@ -86,7 +82,7 @@ describe('AIAnalytics', () => {
   })
 
   it('fixture build: explains the missing aggregate rather than summing the rows it holds', async () => {
-    await seed({ title: 'Oil change interval', user: 'Turki Al-Dosari', msgs: 4 })
+    seed({ title: 'Oil change interval', user: 'Turki Al-Dosari', msgs: 4 })
     const { AIAnalytics } = await import('@/screens/ai/AIAnalytics')
     const { container } = renderWithProviders(<AIAnalytics />, { role: 'owner' })
 
@@ -100,7 +96,7 @@ describe('AIAnalytics', () => {
   it('live build: shows the server totals, not ones computed from the visible rows', async () => {
     /* One visible conversation with 9 messages, but the server reports 8,120
      * over every row. 8120 is what must render. */
-    await seed({ title: 'Gearbox whine', user: 'Hind Al-Rashid', msgs: 9 })
+    seed({ title: 'Gearbox whine', user: 'Hind Al-Rashid', msgs: 9 })
     live.api = { usageSummary: async () => SUMMARY }
     const { AIAnalytics } = await import('@/screens/ai/AIAnalytics')
     renderWithProviders(<AIAnalytics />, { role: 'owner' })

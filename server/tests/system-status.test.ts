@@ -66,13 +66,22 @@ describe('GET /system/status', () => {
     const res = await status(await harness.token('owner'))
     expect(res.statusCode, res.body).toBe(200)
     const body = res.json() as SystemStatus
-    expect(body.health).toMatchObject({ uptimePct: 99.9, queueDepth: 3, errorRatePct: 0.2, activeSessions: 12, notes: 'steady' })
-    expect(body.health?.sampledAt).toBe('2026-10-01T00:00:00.000Z')
+    // system_health is platform-owned; a tenant owner never sees the sample (see the platform test below).
+    expect(body.health).toBeNull()
     expect(body.retention).toMatchObject({ trigger: 'manual', status: 'completed', classesFailed: 2 })
     expect(body.retention?.startedAt).toBe('2026-10-02T01:00:00.000Z')
     expect(body.backupDrill).toEqual({ drilledAt: '2026-09-20T09:30:00.000Z', outcome: 'fail' })
     expect(res.body).not.toContain('secret-note')
     expect(res.body).not.toContain('staging-restore-01')
+  })
+
+  it('shows the newest system_health sample only to a platform principal, never to a tenant owner', async () => {
+    const platform = (await status(await harness.token('superadmin'))).json() as SystemStatus
+    expect(platform.health).toMatchObject({ uptimePct: 99.9, queueDepth: 3, errorRatePct: 0.2, activeSessions: 12, notes: 'steady' })
+    expect(platform.health?.sampledAt).toBe('2026-10-01T00:00:00.000Z')
+
+    const tenant = (await status(await harness.token('owner'))).json() as SystemStatus
+    expect(tenant.health).toBeNull()
   })
 
   it("never shows another tenant's retention run or restore drill", async () => {

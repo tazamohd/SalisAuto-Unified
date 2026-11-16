@@ -132,7 +132,9 @@ describe('CallCenter — live build', () => {
   it('submits the facts of the call as ISO timestamps and nothing server-owned', async () => {
     live.isLive = true
     live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
-    const create = vi.spyOn(repository.callLogs, 'create')
+    /* The fixture repository refuses every write (D1), so the spy answers for
+     * the server. What is pinned is what the form sends, not what is stored. */
+    const create = vi.spyOn(repository.callLogs, 'create').mockResolvedValue(followUpRow({}))
     const user = userEvent.setup()
     const { CallCenter } = await import('@/screens/call-center/CallCenter')
     renderWithProviders(<CallCenter />, { role: 'callcenter' })

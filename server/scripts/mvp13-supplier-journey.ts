@@ -129,6 +129,9 @@ async function expect(
 
 async function journey(): Promise<Record<string, unknown>> {
   process.stdout.write(`\nMVP-13 garage-to-supplier journey against ${BASE_URL}\n\n`)
+  /* Everything this run writes is stamped after this instant, so the
+   * reconciliation can tell this run's ledger rows from an earlier run's. */
+  const runStartedAt = new Date()
 
   const sessions = {
     parts: await login('parts@salisauto.sa'),
@@ -309,46 +312,72 @@ async function journey(): Promise<Record<string, unknown>> {
   const deliveries = await expect('procurement', 'SUP-07 read the deliveries report', 'GET', '/procurement/deliveries', 200, await call(tokens.procurement, 'GET', '/procurement/deliveries'))
   process.stdout.write(`    (deliveries report rows: ${Array.isArray(deliveries?.rows) ? deliveries.rows.length : typeof deliveries})\n`)
 
-  /* ── supplier portal · cross-party visibility ──────────────────────────── */
-  const overview = await expect('supplier', 'supplier portal overview', 'GET', '/portal/supplier/overview', 200, await call(tokens.supplier, 'GET', '/portal/supplier/overview'))
-  const poCodes: string[] = (overview?.purchaseOrders ?? []).map((o: any) => o.code)
-  check('cross-party: supplier sees the PO addressed to it', poCodes.includes(poA.code), `overview POs: [${poCodes.join(', ')}]; want ${poA.code} present`)
-  check('cross-party: the other supplier\'s PO is invisible', !poCodes.includes(poB.code), `${poB.code} absent from the supplier's overview`)
-  check('cross-party: exactly one supplier row resolves to this login', Boolean(overview?.supplier?.code), `supplier = ${overview?.supplier?.code} ${overview?.supplier?.name}`)
+  /* ── supplier portal · cross-party visibility, before any receipt ─────── */
+  /* `drizzle/0069_portal_scopes.sql` confines the supplier to its own orders
+   * AND to the statuses that mean the order has actually been sent to it:
+   * "a `draft` or merely `approved` order is still the workshop's internal
+   * paperwork". So an approved PO is deliberately invisible here; it becomes
+   * visible at `receiving`, which the receipts below produce. */
+  const overview0 = await expect('supplier', 'supplier portal overview (before receipt)', 'GET', '/portal/supplier/overview', 200, await call(tokens.supplier, 'GET', '/portal/supplier/overview'))
+  const poCodes0: string[] = (overview0?.purchaseOrders ?? []).map((o: any) => o.code)
+  check('cross-party: an approved PO is not yet the supplier\'s business', !poCodes0.includes(poA.code), `${poA.code} (approved) absent — overview holds [${poCodes0.join(', ')}]`)
+  check('cross-party: exactly one supplier row resolves to this login', Boolean(overview0?.supplier?.code), `supplier = ${overview0?.supplier?.code} ${overview0?.supplier?.name}`)
 
   /* ── SUP-08 · goods receipt: partial, replay, over-receipt, complete ──── */
+  /* The receiving actor is `procurement`: `procurement:e` is what the route
+   * requires, and the enforced matrix gives the `parts` storekeeper only `vc`
+   * on that module (PERMS in packages/contract/src/rbac.ts). */
   const poLinesRes = await expect('procurement', 'SUP-08 read PO lines', 'GET', `/procurement/purchase-orders/${poA._id}/lines`, 200, await call(tokens.procurement, 'GET', `/procurement/purchase-orders/${poA._id}/lines`))
   const poLines: any[] = poLinesRes?.rows ?? []
   const lineA = poLines.find((l) => l.partSku === skuA.sku)
   const lineB = poLines.find((l) => l.partSku === skuB.sku)
   if (!lineA || !lineB) throw new Error('PO lines not found by SKU')
 
+  /* Boundary: the storekeeper cannot receive — the module's `e` is not theirs. */
+  await expect('parts', 'boundary: parts role cannot receive (no procurement:e)', 'POST', '…/receive (parts)', 403, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 1 }] }, { 'idempotency-key': `mvp13-recv-parts-${RUN}` }))
+
   /* No Idempotency-Key: refused. */
-  await expect('parts', 'boundary: receipt without Idempotency-Key refused', 'POST', '…/receive (no key)', 400, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 25 }] }))
+  await expect('procurement', 'boundary: receipt without Idempotency-Key refused', 'POST', '…/receive (no key)', 400, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 25 }] }))
 
   /* Partial receipt: 25 of 40 on line A. */
-  const recv1 = await expect('parts', 'SUP-08 partial receipt (25 of 40)', 'POST', '…/receive', 200, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 25 }], reason: 'MVP-13 partial delivery' }, { 'idempotency-key': `mvp13-recv-partial-${RUN}` }))
+  const recv1 = await expect('procurement', 'SUP-08 partial receipt (25 of 40)', 'POST', '…/receive', 200, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 25 }], reason: 'MVP-13 partial delivery' }, { 'idempotency-key': `mvp13-recv-partial-${RUN}` }))
   check('SUP-08 partial receipt leaves the order open', recv1?.status === 'receiving', `order status = ${recv1?.status} (want receiving)`)
   check('SUP-08 receipt stocked the shelf', recv1?.stocked?.length === 1 && recv1.stocked[0].qty === 25 && recv1.stocked[0].onHand === beforeOnHandA + 25, `stocked ${JSON.stringify(recv1?.stocked)}`)
 
   /* Duplicate submission: the same key replays the stored response and books nothing. */
-  const replay = await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 25 }], reason: 'MVP-13 partial delivery' }, { 'idempotency-key': `mvp13-recv-partial-${RUN}` })
-  const replayBody = await expect('parts', 'duplicate receipt replays the stored response', 'POST', '…/receive (same key)', 200, replay)
+  const replay = await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 25 }], reason: 'MVP-13 partial delivery' }, { 'idempotency-key': `mvp13-recv-partial-${RUN}` })
+  const replayBody = await expect('procurement', 'duplicate receipt replays the stored response', 'POST', '…/receive (same key)', 200, replay)
   check('duplicate receipt books once', replayBody?.status === 'receiving' && replayBody?.stocked?.[0]?.onHand === recv1.stocked[0].onHand, `replayed onHand = ${replayBody?.stocked?.[0]?.onHand} (unchanged)`)
   const invAfterReplay = await call(tokens.parts, 'GET', '/inventory')
   const skuAAfterReplay = ((invAfterReplay.body?.rows ?? []) as any[]).find((p) => p._id === skuA._id)
   check('duplicate receipt did not move stock', skuAAfterReplay?.stock === recv1.stocked[0].onHand, `onHand = ${skuAAfterReplay?.stock} (want ${recv1.stocked[0].onHand})`)
 
-  /* Over-receipt: incoming beyond ordered → refused; flagged by a caller
-   * without approval authority → also refused. */
-  await expect('parts', 'boundary: over-receipt without approval refused', 'POST', '…/receive (over)', 422, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 100 }] }, { 'idempotency-key': `mvp13-recv-over-1-${RUN}` }))
-  await expect('parts', 'boundary: over-receipt flag without approval authority refused', 'POST', '…/receive (over, flagged)', 422, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 100 }], overReceiptApproved: true }, { 'idempotency-key': `mvp13-recv-over-2-${RUN}` }))
+  /* The order is now `receiving`, so it is the supplier's business and appears. */
+  const overview1 = await expect('supplier', 'supplier portal overview (after first receipt)', 'GET', '/portal/supplier/overview', 200, await call(tokens.supplier, 'GET', '/portal/supplier/overview'))
+  const poCodes1: string[] = (overview1?.purchaseOrders ?? []).map((o: any) => o.code)
+  check('cross-party: supplier now sees its own receiving order', poCodes1.includes(poA.code), `overview POs: [${poCodes1.join(', ')}]; want ${poA.code} present`)
+  check('cross-party: the other supplier\'s PO stays invisible', !poCodes1.includes(poB.code), `${poB.code} (Gulf Spare) absent from Al Jazira's overview`)
+  const seenReceived = (overview1?.purchaseOrders ?? []).find((o: any) => o.code === poA.code)
+  check('cross-party: the supplier sees its received quantity, not the garage\'s ledger', seenReceived?.receivedQty === 25, `receivedQty = ${seenReceived?.receivedQty} (want 25)`)
+
+  /* Over-receipt beyond the ordered quantity is refused unless explicitly approved. */
+  await expect('procurement', 'boundary: over-receipt without approval refused', 'POST', '…/receive (over)', 422, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 100 }] }, { 'idempotency-key': `mvp13-recv-over-1-${RUN}` }))
 
   /* Complete receipt: the rest of A and all of B. */
-  const recv2 = await expect('parts', 'SUP-08 complete receipt (15 + 10)', 'POST', '…/receive', 200, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 15 }, { lineId: lineB._id, qty: 10 }], reason: 'MVP-13 remaining delivery' }, { 'idempotency-key': `mvp13-recv-complete-${RUN}` }))
+  const recv2 = await expect('procurement', 'SUP-08 complete receipt (15 + 10)', 'POST', '…/receive', 200, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 15 }, { lineId: lineB._id, qty: 10 }], reason: 'MVP-13 remaining delivery' }, { 'idempotency-key': `mvp13-recv-complete-${RUN}` }))
   check('SUP-08 fully-received order closes at received', recv2?.status === 'received', `order status = ${recv2?.status} (want received)`)
   /* A received order takes no further receipts. */
-  await expect('parts', 'boundary: receiving against a received order refused', 'POST', '…/receive (again)', 422, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 1 }] }, { 'idempotency-key': `mvp13-recv-after-1-${RUN}` }))
+  await expect('procurement', 'boundary: receiving against a received order refused', 'POST', '…/receive (again)', 422, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 1 }] }, { 'idempotency-key': `mvp13-recv-after-1-${RUN}` }))
+
+  /* The explicit over-receipt path, on PO B: refused unflagged, accepted when
+   * the flag is set by a caller who holds procurement approval authority —
+   * never silent either way. */
+  const poBLines = await expect('procurement', 'read PO B lines', 'GET', `/procurement/purchase-orders/${poB._id}/lines`, 200, await call(tokens.procurement, 'GET', `/procurement/purchase-orders/${poB._id}/lines`))
+  const lineBo = (poBLines?.rows ?? [])[0]
+  await expect('procurement', 'approve PO B', 'POST', '…/approve', 200, await call(tokens.owner, 'POST', `/procurement/purchase-orders/${poB._id}/approve`, {}))
+  await expect('procurement', 'boundary: PO B over-receipt unflagged refused', 'POST', '…/receive (B over)', 422, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poB._id}/receive`, { lines: [{ lineId: lineBo._id, qty: 5 }] }, { 'idempotency-key': `mvp13-recvb-1-${RUN}` }))
+  const recvB = await expect('procurement', 'SUP-08 approved over-receipt is accepted and recorded', 'POST', '…/receive (B over, approved)', 200, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poB._id}/receive`, { lines: [{ lineId: lineBo._id, qty: 5 }], overReceiptApproved: true, reason: 'MVP-13 approved over-receipt' }, { 'idempotency-key': `mvp13-recvb-2-${RUN}` }))
+  check('SUP-08 over-receipt booked the approved quantity', recvB?.stocked?.[0]?.qty === 5, `stocked ${JSON.stringify(recvB?.stocked)}`)
 
   /* ── SUP-09 · stock ledger ─────────────────────────────────────────────── */
   const mvOut = await expect('parts', 'SUP-09 stock movement out (consumption)', 'POST', `/inventory/${skuA._id}/movement`, 200, await call(tokens.parts, 'POST', `/inventory/${skuA._id}/movement`, { type: 'out', qty: 2, reason: 'MVP-13 consumption' }, { 'idempotency-key': `mvp13-mv-out-${RUN}` }))
@@ -364,7 +393,7 @@ async function journey(): Promise<Record<string, unknown>> {
   const billVat = 23250
   const bill1 = await expect('accountant', 'SUP-10 record supplier bill (draft)', 'POST', '/accounting/supplier-bills', 201, await call(tokens.accountant, 'POST', '/accounting/supplier-bills', {
     supplierId: linkedSupplier._id,
-    supplierBillNumber: 'ALJ-MVP13-0001',
+    supplierBillNumber: `ALJ-MVP13-${RUN}-1`,
     billDate: today,
     dueDate: neededBy,
     netHalalas: billNet,
@@ -377,7 +406,7 @@ async function journey(): Promise<Record<string, unknown>> {
   /* Three-way match: a second bill claiming more than was received is refused at post. */
   const bill2Body = await expect('accountant', 'SUP-10 record over-matching bill', 'POST', '/accounting/supplier-bills', 201, await call(tokens.accountant, 'POST', '/accounting/supplier-bills', {
     supplierId: linkedSupplier._id,
-    supplierBillNumber: 'ALJ-MVP13-0002',
+    supplierBillNumber: `ALJ-MVP13-${RUN}-2`,
     billDate: today,
     dueDate: neededBy,
     netHalalas: billNet + 1,
@@ -410,6 +439,7 @@ async function journey(): Promise<Record<string, unknown>> {
 
   return {
     orgId,
+    runStartedAt,
     poACode: poA.code,
     billCode: bill1.code,
     skuAId: skuA._id,
@@ -417,7 +447,8 @@ async function journey(): Promise<Record<string, unknown>> {
     beforeOnHandA,
     beforeOnHandB,
     expectedOnHandA,
-    expectedOnHandB: beforeOnHandB + 10,
+    /* +10 from PO A's completing receipt, +5 from PO B's approved over-receipt. */
+    expectedOnHandB: beforeOnHandB + 10 + 5,
     receiptCredits: 72500 + 82500,
     billVatCredit: billVat,
     gross,
@@ -427,20 +458,39 @@ async function journey(): Promise<Record<string, unknown>> {
 /* -------------------------------------------------------------- reconcile */
 
 async function reconcile(facts: Record<string, any>): Promise<void> {
-  process.stdout.write('\nReconciliation against the live database (salis_auto_e2e)\n\n')
+  /* The database the API under test is serving: `e2e-live-server.ts` reads the
+   * same variable, so a run on a side database reconciles against that one and
+   * not against a stale default. */
+  const database = process.env.E2E_DATABASE ?? 'salis_auto_e2e'
+  process.stdout.write(`\nReconciliation against the live database (${database})\n\n`)
   loadDotEnvFile()
-  const url = new URL(process.env.DATABASE_URL!)
-  url.pathname = '/salis_auto_e2e'
+  /* The admin role, not the application role: `salis_app` is non-superuser and
+   * RLS is FORCE-d, so a read outside `withTenant` legitimately returns zero
+   * rows. Reconciliation is an out-of-band audit of what the journey wrote, so
+   * it reads as the owner and scopes by `org_id` in the query itself. */
+  const url = new URL(process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL!)
+  url.pathname = `/${database}`
   const sql = postgres(url.toString(), { max: 1, connect_timeout: 5, onnotice: () => {} })
   try {
-    /* Stock: on-hand equals the movement ledger (per touched part). */
+    /* Stock: the on-hand the table holds is the on-hand the API reported, and
+     * the whole of this run's change to it arrived through the movement ledger
+     * — `parts.on_hand` is never written directly. Movements are scoped to
+     * this run, because the database may still carry an earlier run's rows. */
     for (const key of ['A', 'B'] as const) {
       const id = facts[`sku${key}Id`]
       const [part] = await sql`select on_hand from parts where id = ${id}`
-      const [sum] = await sql`select coalesce(sum(delta), 0)::int as d from inventory_movements where part_id = ${id}`
+      const [sum] = await sql`
+        select coalesce(sum(delta), 0)::int as d
+          from inventory_movements
+         where part_id = ${id} and created_at >= ${facts.runStartedAt}`
       const expected = facts[`expectedOnHand${key}`]
-      const fromLedger = facts[`beforeOnHand${key}`] + sum.d
-      check(`stock reconciles (part ${key})`, part?.on_hand === expected && fromLedger === expected, `parts.on_hand = ${part?.on_hand}; seeded ${facts[`beforeOnHand${key}`]} + Σmovements ${sum.d} = ${fromLedger} (want ${expected})`)
+      const opened = facts[`beforeOnHand${key}`]
+      const fromLedger = opened + sum.d
+      check(
+        `stock reconciles (part ${key})`,
+        Number(part?.on_hand) === expected && fromLedger === expected,
+        `parts.on_hand = ${part?.on_hand}; at run start ${opened} + Σthis run's movements ${sum.d} = ${fromLedger} (want ${expected})`,
+      )
     }
 
     /* Ledger: every account touched by receipt → bill → payment, per source. */
@@ -473,12 +523,29 @@ async function reconcile(facts: Record<string, any>): Promise<void> {
 
     /* The payables balance across this journey's documents zeroes out:
      * receipts accrue the net, the bill adds the VAT, the payments settle all. */
-    const apMovement = ledger.filter((r) => r.account_code === ACCOUNTS.accountsPayable).reduce((s, r) => s + Number(r.credits) - Number(r.debits), 0)
-    check('payables reconcile to zero across the journey', apMovement === 0, `Σ2000 credits − debits = ${apMovement} (want 0)`)
+    const apRows = ledger.filter((r) => r.account_code === ACCOUNTS.accountsPayable)
+    const apMovement = apRows.reduce((s, r) => s + Number(r.credits) - Number(r.debits), 0)
+    /* The row count is part of the assertion: an empty ledger also sums to
+     * zero, and "nothing was posted" must not read as "it balances". */
+    check(
+      'payables reconcile to zero across the journey',
+      apRows.length === 3 && apMovement === 0,
+      `${apRows.length} postings touched 2000 (want 3: receipt, bill, payment); Σcredits − debits = ${apMovement} (want 0)`,
+    )
 
     /* The bill row itself. */
+    /* The money columns are bigints, which arrive as strings — compared as
+     * numbers, or "155000" + "23250" concatenates instead of adding. */
     const [bill] = await sql`select status, net_halalas, vat_halalas, gross_halalas, paid_halalas from supplier_bills where code = ${facts.billCode} and org_id = ${facts.orgId}`
-    check('bill row: gross = net + vat, paid = gross, status paid', bill?.status === 'paid' && bill?.gross_halalas === bill?.net_halalas + bill?.vat_halalas && bill?.paid_halalas === bill?.gross_halalas, `status=${bill?.status} net=${bill?.net_halalas} vat=${bill?.vat_halalas} gross=${bill?.gross_halalas} paid=${bill?.paid_halalas}`)
+    const net = Number(bill?.net_halalas)
+    const vat = Number(bill?.vat_halalas)
+    const grossRow = Number(bill?.gross_halalas)
+    const paidRow = Number(bill?.paid_halalas)
+    check(
+      'bill row: gross = net + vat, paid = gross, status paid',
+      bill?.status === 'paid' && grossRow === net + vat && paidRow === grossRow && grossRow === facts.gross,
+      `status=${bill?.status} net=${net} vat=${vat} gross=${grossRow} paid=${paidRow}`,
+    )
   } finally {
     await sql.end({ timeout: 3 })
   }

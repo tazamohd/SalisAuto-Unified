@@ -26,22 +26,9 @@ import {
   type PaymentMethod,
 } from './api'
 import { fromHalalas, invoiceMoney, toHalalas } from './money'
+import { invoiceEligibility, type PayableInvoice } from './eligibility'
 
-/** The row this dialog can be opened over: anything carrying an invoice
- *  reference and the server's money columns. */
-export interface PayableInvoice {
-  id: string
-  cust: string
-  status: string
-  _id?: string
-  subtotalHalalas?: number
-  taxHalalas?: number
-  discountHalalas?: number
-  totalHalalas?: number
-  paidHalalas?: number
-  balanceHalalas?: number
-  amount?: string
-}
+export type { PayableInvoice } from './eligibility'
 
 /** One user's attempt at one payment, and the key that makes it safe to retry.
  *
@@ -69,13 +56,13 @@ export function useIdempotentAttempt(): (signature: string) => string {
  *  The server decides — these are the same rules from
  *  `packages/contract/src/rules/money.ts`, restated in front of the user so a
  *  refusal arrives before they type an amount rather than after they submit
- *  one. Enforcement is still the API's; this is the courtesy. */
+ *  one. Enforcement is still the API's; this is the courtesy.
+ *
+ *  One rule for the whole finance area (`eligibility.ts`), so this dialog and
+ *  the row buttons beside it can never offer a payment on one screen and
+ *  refuse it on the other. */
 export function paymentBlockedReason(invoice: PayableInvoice): string | null {
-  if (invoice.status === 'cancelled') return 'A cancelled invoice cannot take a payment.'
-  if (invoice.status === 'draft') return 'An invoice must be issued before it can take a payment.'
-  const money = invoiceMoney(invoice)
-  if (money.fromServer && money.balanceHalalas <= 0) return 'This invoice is settled in full.'
-  return null
+  return invoiceEligibility(invoice).paymentBlock
 }
 
 export function RecordPaymentModal({
