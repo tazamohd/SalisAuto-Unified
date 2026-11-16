@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-16
 
 ## Purpose and scope
 
@@ -67,11 +67,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 31 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 42 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 37 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 47 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
-| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
+| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:? | generated | — | 3 |

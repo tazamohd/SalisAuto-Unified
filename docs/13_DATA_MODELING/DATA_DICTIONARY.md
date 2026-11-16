@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-16
 
 Every column of every table, 5214 in total.
 
@@ -2413,6 +2413,7 @@ The general-ledger entry header. A posted entry is append-only in the database (
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 | `journal_entries_org_id_key` | yes | orgId, id |
+| `journal_entries_opening_balance_uniq` | yes | orgId |
 
 ## `journal_lines`
 

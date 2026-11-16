@@ -119,7 +119,7 @@ run is a separate, dated record.
 
 ### 2.5 Screen classification (PENDING OWNER DECISION)
 
-Every one of the 441 registered screens (branch count; `main` counts 439) in the [screen registry](../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) carries one of three words in
+Every registered screen in the [screen registry](../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) carries one of three words in
 `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`, plus an accountable
 business domain and the agent that owns the work:
 

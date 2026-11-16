@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-11-14
+**Sources as of:** 2026-11-16
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -17,19 +17,19 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 143 |
-| Documents authored by hand | 668 |
+| Documents generated from source | 148 |
+| Documents authored by hand | 712 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 284 of 284 |
 | Relationships documented | 851 (410 FK-backed, 441 convention only) |
-| Endpoints documented | 1531 of 1531 |
-| Endpoints with a linked test | 1339 of 1531 |
-| Business rules documented | 135, each naming its enforcing function |
+| Endpoints documented | 1536 of 1536 |
+| Endpoints with a linked test | 1342 of 1536 |
+| Business rules documented | 138, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 105 |
-| Screens registered and mapped to a capability | 465 of 465 |
-| Screens wired to the live API | 329 of 465 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 7 of 465 |
-| Test suites catalogued | 812 containing 8531 cases |
+| Screens registered and mapped to a capability | 467 of 467 |
+| Screens wired to the live API | 330 of 467 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 8 of 467 |
+| Test suites catalogued | 888 containing 9111 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -100,13 +100,13 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 192 endpoints have no test matched to them
+### 4. 194 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 136 of 465 screens are not wired to the live API
+### 5. 137 of 467 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 2 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 5 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 462 of 465 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 2 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 6 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 464 of 467 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -141,23 +141,23 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-11-14; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-11-16; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 53 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 50 |
-| `project-control/BASELINE.json` | 2026-09-26 | 49 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 40 |
-| `project-control/RELEASE_GATES.json` | 2026-10-13 | 31 |
-| `project-control/GOLDEN_PATHS.json` | 2026-11-07 | 7 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 55 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 52 |
+| `project-control/BASELINE.json` | 2026-09-26 | 51 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 42 |
+| `project-control/RELEASE_GATES.json` | 2026-10-27 | 19 |
+| `project-control/GOLDEN_PATHS.json` | 2026-11-07 | 9 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 
 | Claim | Current reality |
 | --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 1 open blockers | BLOCKERS.json currently holds 5 |
-| RELEASE_GATES.json gate RB-02 quotes 1 open blockers | BLOCKERS.json currently holds 5 |
+| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 6 |
+| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 6 |
 
 A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
@@ -175,15 +175,19 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 115 documents are thin
+### 119 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
 | Document | Bytes |
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
+| `docs/17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md` | 1032 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 896 |
+| `docs/17_API_INTEGRATION/endpoints/def-module.md` | 820 |
+| `docs/17_API_INTEGRATION/endpoints/module.md` | 956 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
+| `docs/17_API_INTEGRATION/endpoints/spec-module.md` | 821 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1017 |
@@ -227,12 +231,8 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/WEBSITE.md` | 751 |
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/WORKSHOP_MINI_ERP.md` | 857 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/ACTIVE_TASKS.md` | 399 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/READY_QUEUE.md` | 404 |
 
-_…and 65 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 69 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 
@@ -243,7 +243,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 45 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 29 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 192 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 194 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 7 product screens to the API** (2 with no backend collection, 5 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
+6. **Connect the remaining 8 product screens to the API** (2 with no backend collection, 6 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

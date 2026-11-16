@@ -11,14 +11,14 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 2080,
-    "inNumberedArchitecture": 266,
-    "legacy": 1814,
-    "generated": 143,
-    "authored": 668,
-    "archived": 1270,
-    "substantive": 1948,
-    "thin": 132,
+    "documents": 2139,
+    "inNumberedArchitecture": 284,
+    "legacy": 1855,
+    "generated": 148,
+    "authored": 712,
+    "archived": 1280,
+    "substantive": 2000,
+    "thin": 139,
     "requiredTotal": 37,
     "requiredPresent": 37,
     "requiredMissing": 0
@@ -299,8 +299,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCS_INDEX.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 7735,
-      "lines": 119,
+      "bytes": 7759,
+      "lines": 120,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 26049,
+      "bytes": 25960,
       "lines": 250,
       "type": "GENERATED",
       "archived": false,
@@ -332,8 +332,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 666653,
-      "lines": 23170,
+      "bytes": 684420,
+      "lines": 23819,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -387,8 +387,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 719683,
-      "lines": 2151,
+      "bytes": 731085,
+      "lines": 2197,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -398,8 +398,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/README.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3033,
-      "lines": 54,
+      "bytes": 3177,
+      "lines": 55,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -442,13 +442,35 @@
     {
       "path": "01_EXECUTIVE_STRATEGY/README.md",
       "section": "01_EXECUTIVE_STRATEGY",
-      "bytes": 1528,
-      "lines": 36,
+      "bytes": 1806,
+      "lines": 38,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
       "sourceOfTruth": "the source files named in its banner",
       "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "01_EXECUTIVE_STRATEGY/SALIS_ADJACENT_SUBPROJECTS.md",
+      "section": "01_EXECUTIVE_STRATEGY",
+      "bytes": 16286,
+      "lines": 331,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "01_EXECUTIVE_STRATEGY/SALIS_GOV_INSTITUTIONAL_ACCOUNTS.md",
+      "section": "01_EXECUTIVE_STRATEGY",
+      "bytes": 23960,
+      "lines": 471,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
     },
     {
       "path": "02_MARKET_BUSINESS_RESEARCH/README.md",
@@ -464,7 +486,7 @@
     {
       "path": "03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md",
       "section": "03_PRINCE2_GOVERNANCE",
-      "bytes": 13425,
+      "bytes": 14122,
       "lines": 140,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -508,8 +530,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 13262,
-      "lines": 129,
+      "bytes": 16260,
+      "lines": 130,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -519,8 +541,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/README.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 26989,
-      "lines": 191,
+      "bytes": 27652,
+      "lines": 197,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -563,8 +585,8 @@
     {
       "path": "05_PLANNING/README.md",
       "section": "05_PLANNING",
-      "bytes": 3193,
-      "lines": 51,
+      "bytes": 5832,
+      "lines": 69,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -585,7 +607,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 17000,
+      "bytes": 17097,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -607,7 +629,7 @@
     {
       "path": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
       "section": "08_PRODUCT",
-      "bytes": 17758,
+      "bytes": 17899,
       "lines": 287,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -662,7 +684,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 12411,
+      "bytes": 12401,
       "lines": 154,
       "type": "GENERATED",
       "archived": false,
@@ -673,7 +695,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/EXCEPTION_SCENARIOS.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 13657,
+      "bytes": 13607,
       "lines": 59,
       "type": "GENERATED",
       "archived": false,
@@ -706,8 +728,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 64719,
-      "lines": 404,
+      "bytes": 64889,
+      "lines": 405,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -783,8 +805,8 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 94721,
-      "lines": 2213,
+      "bytes": 95624,
+      "lines": 2209,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -794,8 +816,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 487935,
-      "lines": 8372,
+      "bytes": 487992,
+      "lines": 8373,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -849,8 +871,8 @@
     {
       "path": "14_SOLUTION_ARCHITECTURE/README.md",
       "section": "14_SOLUTION_ARCHITECTURE",
-      "bytes": 2024,
-      "lines": 44,
+      "bytes": 2173,
+      "lines": 45,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -915,8 +937,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 52041,
-      "lines": 196,
+      "bytes": 54154,
+      "lines": 199,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -959,8 +981,8 @@
     {
       "path": "17_API_INTEGRATION/PROVIDERS.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 24172,
-      "lines": 298,
+      "bytes": 29653,
+      "lines": 331,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -970,8 +992,41 @@
     {
       "path": "17_API_INTEGRATION/README.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 11389,
-      "lines": 128,
+      "bytes": 12251,
+      "lines": 135,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "17_API_INTEGRATION/SALIS_EXTERNAL_API_CATALOGUE.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 19500,
+      "lines": 367,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 1032,
+      "lines": 25,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": false,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-row-kind-as-BrandedKind-.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 1237,
+      "lines": 26,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -981,8 +1036,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/accounting.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 25125,
-      "lines": 181,
+      "bytes": 25708,
+      "lines": 185,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1102,7 +1157,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/crm.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 14482,
+      "bytes": 14483,
       "lines": 123,
       "type": "GENERATED",
       "archived": false,
@@ -1144,6 +1199,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "17_API_INTEGRATION/endpoints/def-module.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 820,
+      "lines": 24,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": false,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
       "path": "17_API_INTEGRATION/endpoints/departments.md",
       "section": "17_API_INTEGRATION",
       "bytes": 2427,
@@ -1168,7 +1234,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/estimates.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 7649,
+      "bytes": 7650,
       "lines": 74,
       "type": "GENERATED",
       "archived": false,
@@ -1239,6 +1305,17 @@
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "17_API_INTEGRATION/endpoints/module.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 956,
+      "lines": 25,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": false,
       "sourceOfTruth": "the source files named in its banner",
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
@@ -1344,7 +1421,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/procurement.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 7280,
+      "bytes": 7283,
       "lines": 66,
       "type": "GENERATED",
       "archived": false,
@@ -1377,11 +1454,22 @@
     {
       "path": "17_API_INTEGRATION/endpoints/settings.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5271,
-      "lines": 59,
+      "bytes": 5389,
+      "lines": 60,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "17_API_INTEGRATION/endpoints/spec-module.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 821,
+      "lines": 24,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": false,
       "sourceOfTruth": "the source files named in its banner",
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
@@ -1443,8 +1531,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 54825,
-      "lines": 734,
+      "bytes": 54965,
+      "lines": 736,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1509,8 +1597,8 @@
     {
       "path": "19_SECURITY/README.md",
       "section": "19_SECURITY",
-      "bytes": 3275,
-      "lines": 55,
+      "bytes": 3466,
+      "lines": 56,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1562,6 +1650,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "2026-10-25.md",
+      "section": "(root)",
+      "bytes": 0,
+      "lines": 1,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": false,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "20_UI_UX_EXPERIENCE/README.md",
       "section": "20_UI_UX_EXPERIENCE",
       "bytes": 2435,
@@ -1575,7 +1674,7 @@
     {
       "path": "20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md",
       "section": "20_UI_UX_EXPERIENCE",
-      "bytes": 3353,
+      "bytes": 3352,
       "lines": 80,
       "type": "GENERATED",
       "archived": false,
@@ -1586,8 +1685,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/ACCOUNTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 31321,
-      "lines": 504,
+      "bytes": 31773,
+      "lines": 509,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1608,7 +1707,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11693,
+      "bytes": 11698,
       "lines": 233,
       "type": "GENERATED",
       "archived": false,
@@ -1619,8 +1718,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 14797,
-      "lines": 95,
+      "bytes": 18493,
+      "lines": 118,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1630,7 +1729,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CRM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 15977,
+      "bytes": 15978,
       "lines": 273,
       "type": "GENERATED",
       "archived": false,
@@ -1674,7 +1773,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 2398,
+      "bytes": 2397,
       "lines": 39,
       "type": "GENERATED",
       "archived": false,
@@ -1718,8 +1817,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/INVENTORY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 12975,
-      "lines": 211,
+      "bytes": 15136,
+      "lines": 214,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1729,8 +1828,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 31985,
-      "lines": 530,
+      "bytes": 32063,
+      "lines": 531,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1751,8 +1850,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PROCUREMENT.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 9870,
-      "lines": 197,
+      "bytes": 9975,
+      "lines": 198,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1905,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 37052,
-      "lines": 638,
+      "bytes": 37010,
+      "lines": 636,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1839,8 +1938,8 @@
     {
       "path": "23_BUSINESS_OPERATIONS/README.md",
       "section": "23_BUSINESS_OPERATIONS",
-      "bytes": 15109,
-      "lines": 121,
+      "bytes": 15370,
+      "lines": 123,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1872,8 +1971,8 @@
     {
       "path": "26_LEGAL_COMPLIANCE/README.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 2955,
-      "lines": 51,
+      "bytes": 3171,
+      "lines": 52,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +2004,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 71298,
-      "lines": 858,
+      "bytes": 76891,
+      "lines": 934,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2246,8 +2345,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 18364,
-      "lines": 214,
+      "bytes": 18906,
+      "lines": 217,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2266,10 +2365,21 @@
       "status": "DRAFT"
     },
     {
+      "path": "29_OPERATIONS_DEVOPS/DEPLOY_ROLLBACK_REHEARSAL.md",
+      "section": "29_OPERATIONS_DEVOPS",
+      "bytes": 13192,
+      "lines": 211,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 17625,
-      "lines": 200,
+      "bytes": 20097,
+      "lines": 207,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2279,8 +2389,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 6146,
-      "lines": 112,
+      "bytes": 8887,
+      "lines": 154,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2290,8 +2400,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 52653,
-      "lines": 543,
+      "bytes": 54032,
+      "lines": 545,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2312,8 +2422,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/OBSERVABILITY.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 11913,
-      "lines": 120,
+      "bytes": 15398,
+      "lines": 134,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2323,8 +2433,19 @@
     {
       "path": "29_OPERATIONS_DEVOPS/ON_CALL.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 32744,
-      "lines": 341,
+      "bytes": 34799,
+      "lines": 376,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "29_OPERATIONS_DEVOPS/PRODUCTION_SETUP_CHECKLIST.md",
+      "section": "29_OPERATIONS_DEVOPS",
+      "bytes": 22548,
+      "lines": 414,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2334,8 +2455,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/README.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 4340,
-      "lines": 65,
+      "bytes": 4623,
+      "lines": 67,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2345,8 +2466,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 13079,
-      "lines": 101,
+      "bytes": 13576,
+      "lines": 102,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2387,6 +2508,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "30_RELEASE_CERTIFICATION/CUTOVER_EXECUTION_PACK.md",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 35532,
+      "lines": 421,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "30_RELEASE_CERTIFICATION/DOCUMENTATION_CERTIFICATION.md",
       "section": "30_RELEASE_CERTIFICATION",
       "bytes": 3955,
@@ -2420,6 +2552,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "30_RELEASE_CERTIFICATION/PILOT_SLO_PROPOSAL.md",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 10876,
+      "lines": 167,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md",
       "section": "30_RELEASE_CERTIFICATION",
       "bytes": 3019,
@@ -2444,8 +2587,8 @@
     {
       "path": "30_RELEASE_CERTIFICATION/README.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 4542,
-      "lines": 64,
+      "bytes": 5664,
+      "lines": 72,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2455,7 +2598,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/RELEASE_GATES.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 5510,
+      "bytes": 5452,
       "lines": 36,
       "type": "GENERATED",
       "archived": false,
@@ -2477,7 +2620,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/V1_1_REPORT_2026-10-05.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 9899,
+      "bytes": 9975,
       "lines": 111,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2541,6 +2684,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-05/LOAD_TEST.c20.json",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 5443,
+      "lines": 229,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-05/LOAD_TEST.scaled.c1.after-0078.json",
       "section": "30_RELEASE_CERTIFICATION",
       "bytes": 5377,
@@ -2585,9 +2739,64 @@
       "status": "DRAFT"
     },
     {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-27/LOAD_TEST.c1.json",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 9677,
+      "lines": 347,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-27/LOAD_TEST.c20.flat-500ms-budget.run1.json",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 9861,
+      "lines": 347,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-27/LOAD_TEST.c20.flat-500ms-budget.run2.json",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 9712,
+      "lines": 347,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-27/LOAD_TEST.c20.proposed-slo.json",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 10214,
+      "lines": 348,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-27/LOAD_TEST.c25.json",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 9724,
+      "lines": 347,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 11197,
+      "bytes": 11549,
       "lines": 108,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3005,8 +3214,8 @@
     {
       "path": "99_ARCHIVE/README.md",
       "section": "99_ARCHIVE",
-      "bytes": 299809,
-      "lines": 1301,
+      "bytes": 301013,
+      "lines": 1311,
       "type": "GENERATED",
       "archived": true,
       "substantive": true,
@@ -3216,6 +3425,17 @@
       "section": "99_ARCHIVE",
       "bytes": 10322,
       "lines": 217,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "A11Y_AUDIT.md",
+      "section": "(root)",
+      "bytes": 12500,
+      "lines": 211,
       "type": "HISTORICAL",
       "archived": true,
       "substantive": true,
@@ -3509,6 +3729,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "Customer Testimonials..md",
+      "section": "(root)",
+      "bytes": 0,
+      "lines": 1,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": false,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "DATABASE.md",
       "section": "(root)",
       "bytes": 7642,
@@ -3687,8 +3918,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 4966,
-      "lines": 97,
+      "bytes": 7878,
+      "lines": 156,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3720,7 +3951,7 @@
     {
       "path": "MASTER_SCOPE_REGISTRY.md",
       "section": "(root)",
-      "bytes": 3546,
+      "bytes": 3547,
       "lines": 120,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3830,8 +4061,8 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 69152,
-      "lines": 474,
+      "bytes": 69481,
+      "lines": 476,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -17391,6 +17622,28 @@
       "status": "DRAFT"
     },
     {
+      "path": "api.md",
+      "section": "(root)",
+      "bytes": 14171,
+      "lines": 370,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "architecture.md",
+      "section": "(root)",
+      "bytes": 14353,
+      "lines": 279,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "architecture/archive-integration-map.md",
       "section": "architecture",
       "bytes": 6272,
@@ -17430,6 +17683,17 @@
       "lines": 337,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "certification-report.md",
+      "section": "(root)",
+      "bytes": 11968,
+      "lines": 228,
+      "type": "HISTORICAL",
+      "archived": true,
       "substantive": true,
       "sourceOfTruth": "this document",
       "status": "DRAFT"
@@ -17626,6 +17890,17 @@
       "section": "(root)",
       "bytes": 9763,
       "lines": 302,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "documentation-index.md",
+      "section": "(root)",
+      "bytes": 40102,
+      "lines": 457,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18163,8 +18438,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 301004,
-      "lines": 684,
+      "bytes": 385916,
+      "lines": 873,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18328,8 +18603,8 @@
     {
       "path": "gov-access/integration-center.md",
       "section": "gov-access",
-      "bytes": 5841,
-      "lines": 102,
+      "bytes": 5889,
+      "lines": 103,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18427,7 +18702,7 @@
     {
       "path": "gov-access/payment-acceptance.md",
       "section": "gov-access",
-      "bytes": 22109,
+      "bytes": 22328,
       "lines": 281,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -18843,6 +19118,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "knowledge-base/reference/data-dictionary.md",
+      "section": "knowledge-base",
+      "bytes": 16226,
+      "lines": 421,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "knowledge-base/reference/design-system.md",
       "section": "knowledge-base",
       "bytes": 11224,
@@ -18891,6 +19177,17 @@
       "section": "knowledge-base",
       "bytes": 7735,
       "lines": 165,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "knowledge-base/reference/screen-catalog.md",
+      "section": "knowledge-base",
+      "bytes": 14678,
+      "lines": 323,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18975,10 +19272,21 @@
       "status": "DRAFT"
     },
     {
+      "path": "legal/counsel-handoff-dpa-subprocessors-2026-11-12.md",
+      "section": "legal",
+      "bytes": 10232,
+      "lines": 175,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "legal/data-processing-agreement.md",
       "section": "legal",
-      "bytes": 19217,
-      "lines": 302,
+      "bytes": 20285,
+      "lines": 316,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -20185,10 +20493,43 @@
       "status": "DRAFT"
     },
     {
+      "path": "orchestration/AGENT-GUIDE.md",
+      "section": "orchestration",
+      "bytes": 5517,
+      "lines": 94,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "orchestration/ARCHITECTURE.md",
       "section": "orchestration",
       "bytes": 6672,
       "lines": 143,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "orchestration/ASSIGNMENTS.md",
+      "section": "orchestration",
+      "bytes": 28810,
+      "lines": 344,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "orchestration/DECISION-GATES.md",
+      "section": "orchestration",
+      "bytes": 9378,
+      "lines": 91,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -20207,10 +20548,76 @@
       "status": "DRAFT"
     },
     {
+      "path": "orchestration/LANE-BRIEFS.md",
+      "section": "orchestration",
+      "bytes": 24950,
+      "lines": 344,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "orchestration/PARKED.md",
       "section": "orchestration",
       "bytes": 3798,
       "lines": 69,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "orchestration/README.md",
+      "section": "orchestration",
+      "bytes": 6361,
+      "lines": 70,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "orchestration/RUN-LOG.md",
+      "section": "orchestration",
+      "bytes": 77061,
+      "lines": 950,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md",
+      "section": "orchestration",
+      "bytes": 12881,
+      "lines": 277,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "performance-report.md",
+      "section": "(root)",
+      "bytes": 5167,
+      "lines": 113,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "pr48-reconciliation.md",
+      "section": "(root)",
+      "bytes": 3965,
+      "lines": 62,
       "type": "HISTORICAL",
       "archived": true,
       "substantive": true,
@@ -21846,6 +22253,28 @@
       "status": "DRAFT"
     },
     {
+      "path": "registry-audit.md",
+      "section": "(root)",
+      "bytes": 6137,
+      "lines": 133,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "release-blockers.md",
+      "section": "(root)",
+      "bytes": 8667,
+      "lines": 205,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "requirements/functional/admin-portals.md",
       "section": "requirements",
       "bytes": 15394,
@@ -22066,6 +22495,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md",
+      "section": "(root)",
+      "bytes": 0,
+      "lines": 1,
+      "type": "HISTORICAL",
+      "archived": true,
+      "substantive": false,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "salis/AUTHZ_MATRIX.md",
       "section": "salis",
       "bytes": 1987,
@@ -22167,8 +22607,8 @@
     {
       "path": "salis/PERFORMANCE.md",
       "section": "salis",
-      "bytes": 2368,
-      "lines": 52,
+      "bytes": 6451,
+      "lines": 127,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -22200,10 +22640,21 @@
     {
       "path": "salis/RLS_COVERAGE.json",
       "section": "salis",
-      "bytes": 82563,
-      "lines": 3451,
+      "bytes": 88266,
+      "lines": 3691,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "security-report.md",
+      "section": "(root)",
+      "bytes": 10322,
+      "lines": 217,
+      "type": "HISTORICAL",
+      "archived": true,
       "substantive": true,
       "sourceOfTruth": "this document",
       "status": "DRAFT"
@@ -22638,6 +23089,204 @@
       "status": "DRAFT"
     },
     {
+      "path": "tasks/00-SHARED-RULES.md",
+      "section": "tasks",
+      "bytes": 5528,
+      "lines": 99,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/01-repository-baseline-and-recovery.md",
+      "section": "tasks",
+      "bytes": 9722,
+      "lines": 178,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/02-engineering-ci-and-test-foundations.md",
+      "section": "tasks",
+      "bytes": 25047,
+      "lines": 439,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/03-database-migrations-and-contracts.md",
+      "section": "tasks",
+      "bytes": 9865,
+      "lines": 187,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/04-security-permissions-and-isolation.md",
+      "section": "tasks",
+      "bytes": 19730,
+      "lines": 338,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/05-design-system-navigation-and-localization.md",
+      "section": "tasks",
+      "bytes": 23190,
+      "lines": 469,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/06-data-provenance-and-demo-policy.md",
+      "section": "tasks",
+      "bytes": 10543,
+      "lines": 171,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/07-workshop-jobs-and-approvals.md",
+      "section": "tasks",
+      "bytes": 44468,
+      "lines": 771,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/08-customers-vehicles-and-crm.md",
+      "section": "tasks",
+      "bytes": 35421,
+      "lines": 586,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/09-inventory-procurement-and-suppliers.md",
+      "section": "tasks",
+      "bytes": 12562,
+      "lines": 228,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/10-finance-dashboards-and-reporting.md",
+      "section": "tasks",
+      "bytes": 45932,
+      "lines": 787,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/11-administration-hr-and-templates.md",
+      "section": "tasks",
+      "bytes": 21797,
+      "lines": 354,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/12-ai-automation-and-integrations.md",
+      "section": "tasks",
+      "bytes": 19683,
+      "lines": 326,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/13-public-content-legal-and-compliance.md",
+      "section": "tasks",
+      "bytes": 22524,
+      "lines": 379,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/14-qa-operations-documentation-and-release.md",
+      "section": "tasks",
+      "bytes": 47231,
+      "lines": 696,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/MANIFEST.json",
+      "section": "tasks",
+      "bytes": 104338,
+      "lines": 3907,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/README.md",
+      "section": "tasks",
+      "bytes": 4751,
+      "lines": 47,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "tasks/SALIS-AUTO-Grouped-Backlog.md",
+      "section": "tasks",
+      "bytes": 334957,
+      "lines": 5935,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "testing/load-testing-plan.md",
       "section": "testing",
       "bytes": 17594,
@@ -22750,7 +23399,7 @@
     {
       "path": "training/owner-ceo-course.md",
       "section": "training",
-      "bytes": 11801,
+      "bytes": 11872,
       "lines": 309,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
