@@ -90,12 +90,12 @@ export function WorkshopQC() {
   /* The label shown is the garage's own Arabic one where it gave one. The key
    * is what the server records. */
   const labelOf = (item: QcChecklistItem) => (rtl && item.labelAr ? item.labelAr : item.label)
-  const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: !!checked[labelOf(item)] }))
+  const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: !!checked[item.key] }))
 
   /* A checkbox has one other state besides ticked: unticked. Items passed and
    * items answered are therefore the same number here, which is exactly what
    * the gate counts. */
-  const done = qcItems.filter((item) => checked[labelOf(item)]).length
+  const done = qcItems.filter((item) => checked[item.key]).length
   const complete = done === qcItems.length
 
   // Named from the SOD table rather than hardcoded here, so the table is the
@@ -356,9 +356,9 @@ export function WorkshopQC() {
           }
         >
           <Checklist
-            items={qcItems.map((item) => ({ label: labelOf(item) }))}
+            items={qcItems.map((item) => ({ id: item.key, label: labelOf(item) }))}
             checked={checked}
-            onToggle={(label) => setChecked((prev) => ({ ...prev, [label]: !prev[label] }))}
+            onToggle={(key) => setChecked((prev) => ({ ...prev, [key]: !prev[key] }))}
             dual
             statusLabels={{ on: 'QC Pass', off: 'Pending' }}
             disabled={!atQc || recording}

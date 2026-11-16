@@ -146,7 +146,9 @@ export function AccountsReceivable() {
       </PageHeader>}
 
       <AgingBoard aging={aging} selected={bucket} onSelect={setBucket} />
-      <CustomerBalances report={aging.data} selected={bucket} />
+      {/* Only once there is a report: while it loads or after it fails, AgingBoard
+        * says so, and an absent report must not read as nothing owed. */}
+      {aging.data ? <CustomerBalances report={aging.data} selected={bucket} /> : null}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (

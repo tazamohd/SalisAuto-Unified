@@ -43,6 +43,9 @@ import {
   type Shift,
 } from './staff-scheduling-parts'
 
+/** `bulkUpdateBody.ids` max in packages/contract/src/entities/common.ts. */
+const BULK_ID_LIMIT = 200
+
 /** Staff Scheduling (BLK-013, pack U) — the day's roster.
  *
  *  Reads `staffSchedules` (`GET /staff-schedules?filter[workDate]=…`) a day at a
@@ -174,7 +177,12 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
     if (ids.length === 0) return
     setBusyId('bulk')
     try {
-      await bulk.mutateAsync({ kind: 'update', ids, patch: { published: true } })
+      /* The bulk route takes at most BULK_ID_LIMIT ids (bulkUpdateBody in the
+       * contract) and refuses a larger body outright, so a full week goes in
+       * batches, and success is reported only once every batch has landed. */
+      for (let start = 0; start < ids.length; start += BULK_ID_LIMIT) {
+        await bulk.mutateAsync({ kind: 'update', ids: ids.slice(start, start + BULK_ID_LIMIT), patch: { published: true } })
+      }
       toast.show({ title: t(title) })
     } catch (cause) {
       failure('Could not publish shifts', cause)

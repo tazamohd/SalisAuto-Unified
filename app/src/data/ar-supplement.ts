@@ -2732,9 +2732,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Found by the runtime audit after the first pass (2026-09) ──────────────
   "approve purchase order": "اعتماد أمر الشراء",
   "Reject estimate?": "رفض عرض السعر؟",
-  "Reject requisition?": "رفض طلب الشراء؟",
-  "Reject purchase order?": "رفض أمر الشراء؟",
-  "Reject insurance claim?": "رفض مطالبة التأمين؟",
   "Not set": "غير محدد",
   "period revenue, VAT and receivable totals": "إيرادات الفترة وإجماليات ضريبة القيمة المضافة والذمم المدينة",
   "output VAT for a filing period": "ضريبة المخرجات لفترة إقرار",

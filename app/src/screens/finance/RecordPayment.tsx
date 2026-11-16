@@ -178,8 +178,22 @@ function PaymentLines({ invoice, isMobile }: { invoice: PayableInvoice; isMobile
   const [saving, setSaving] = useState(false)
   const [after, setAfter] = useState<{ balanceHalalas: number | null } | null>(null)
 
-  const entered = lines.reduce((sum, line) => sum + (toHalalas(line.amount) ?? 0), 0)
-  const remaining = money.fromServer ? money.balanceHalalas - entered : null
+  const [serverBalance, setServerBalance] = useState<number | null>(null)
+  /* The balance before the first line settled. Once one has, the refreshed
+   * invoice already has it deducted, so re-subtracting every line would call
+   * a retry of the outstanding one an overpayment. */
+  const opening = useRef(money.balanceHalalas)
+  if (settled.size === 0) opening.current = money.balanceHalalas
+  const amountOf = (line: Line) => toHalalas(line.amount) ?? 0
+  const entered = lines.reduce((sum, line) => sum + amountOf(line), 0)
+  const unsettled = lines.reduce((sum, line) => sum + (settled.has(line.id) ? 0 : amountOf(line)), 0)
+  const remaining = !money.fromServer
+    ? null
+    : settled.size === 0
+      ? money.balanceHalalas - entered
+      : serverBalance !== null
+        ? serverBalance - unsettled
+        : opening.current - entered
   const locked = after !== null
 
   const update = (id: number, patch: Partial<Line>) =>
@@ -249,6 +263,7 @@ function PaymentLines({ invoice, isMobile }: { invoice: PayableInvoice; isMobile
             : typeof body?.totalHalalas === 'number' && typeof body?.paidHalalas === 'number'
               ? body.totalHalalas - body.paidHalalas
               : null
+        if (latest !== null) setServerBalance(latest)
       }
       for (const key of ['invoices', 'invoicePayments', 'receipts'] as const) {
         void client.invalidateQueries({ queryKey: queryKeys.all(key) })

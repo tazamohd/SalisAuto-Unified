@@ -20,6 +20,13 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *
  *  Blue for live, orange for demo, each with an icon and a word — the colour
  *  never carries the meaning on its own (README §7). */
+const DATA_BACKED_OR_ABOVE: ReadonlySet<string> = new Set([
+  'DATA_BACKED',
+  'TESTED',
+  'VISUAL_VERIFIED',
+  'PRODUCTION_READY',
+])
+
 export const DataModeBadge = memo(function DataModeBadge({
   screen,
   apiConfigured,
@@ -31,7 +38,9 @@ export const DataModeBadge = memo(function DataModeBadge({
 }) {
   const { t } = usePreferences()
   const entry = REGISTRY.find((e) => e.name === screen)
-  const dataBacked = entry?.status === 'DATA_BACKED'
+  /* The status ladder climbs past DATA_BACKED (TESTED, VISUAL_VERIFIED,
+   * PRODUCTION_READY); every rung above it still reads the repository. */
+  const dataBacked = entry !== undefined && DATA_BACKED_OR_ABOVE.has(entry.status)
   const live = dataBacked && apiConfigured
 
   return (

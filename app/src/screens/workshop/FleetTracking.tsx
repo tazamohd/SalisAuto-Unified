@@ -11,7 +11,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PlateTag } from '@/components/ui/PlateTag'
-import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { ExternalDependencyCard } from '@/screens/ai/AiShared'
 import { rowId } from '@/screens/registry/writes'
 import {
@@ -55,10 +55,13 @@ export function FleetTracking() {
   const fleet = ref ? fleetRows.find((f) => rowId(f) === ref || f.name === ref) : undefined
   const fleetId = fleet ? rowId(fleet) : undefined
 
-  const fleetCustomers = useCollection('customers', fleetCustomersQuery(fleetId), {
+  /* Every page of both, not page 1: the join and the board's counts treat
+   * these as the complete set, so a fleet vehicle past the first page would
+   * otherwise vanish and a populated fleet could read as empty. */
+  const fleetCustomers = useWholeCollection('customers', fleetCustomersQuery(fleetId), {
     enabled: Boolean(fleetId),
   })
-  const allVehicles = useCollection('vehicles', { pageSize: MAX_PAGE_SIZE }, {
+  const allVehicles = useWholeCollection('vehicles', undefined, {
     enabled: Boolean(fleetId),
   })
   const vehicles = (fleetId
