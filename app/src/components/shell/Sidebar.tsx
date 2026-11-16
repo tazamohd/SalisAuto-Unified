@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { useBiLabel } from '@/components/ui/BiLabel'
 import { Icon } from '@/components/ui/Icon'
 import {
   APPROVALS_ROUTE,
@@ -51,6 +52,9 @@ export function Sidebar({
   inDrawer?: boolean
 }) {
   const { t } = usePreferences()
+  /* The rail is named in both languages, the way every board label is: a
+   * reader in either language hears what the landmark is. */
+  const navName = useBiLabel('Main navigation')
   const groups = useDesignNav()
   const { pathname } = useLocation()
   const [query, setQuery] = useState('')
@@ -70,7 +74,7 @@ export function Sidebar({
       data-shell-nav="sidebar"
       className="flex h-full w-sidebar flex-shrink-0 flex-col bg-sidebar font-ui text-white"
     >
-      <nav aria-label={t('Main navigation')} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
+      <nav aria-label={navName.both} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
         <Wordmark onNavigate={onNavigate} />
         <BranchSwitcher onNavigate={onNavigate} />
         <MenuSearch value={query} onChange={setQuery} />

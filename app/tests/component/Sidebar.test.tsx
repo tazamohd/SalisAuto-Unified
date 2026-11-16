@@ -26,25 +26,35 @@ describe('Sidebar', () => {
     expect(techGroups).toBeLessThan(ownerGroups)
   })
 
-  it('carries every item in both languages, the other one hidden from readers', () => {
+  /* The lean sidebar (option B, #259) draws each link on one 44px line: the
+   * name in the reading language, the other language's name as the link's
+   * tooltip. The two cases below pin that both languages are still carried;
+   * they replace the two-line sub-label the earlier canvas port drew. Only the
+   * group links are read: the wordmark and branch links sit in the same nav. */
+  const groupLinks = (container: HTMLElement) => [...container.querySelectorAll('nav [id^="nav-group-"] a')]
+  const ARABIC = /[؀-ۿ]/
+  const LATIN = /[A-Za-z]/
+
+  it('carries every item in both languages: English to read, Arabic as its tooltip', () => {
     const { container } = renderWithProviders(<Sidebar />, { role: 'owner' })
-    const links = [...container.querySelectorAll('nav a')]
+    const links = groupLinks(container)
     expect(links.length).toBeGreaterThan(0)
 
-    // Every item has a sub-label, in the language the session is not in, and
-    // hidden so a reader does not voice the whole rail twice.
     for (const link of links) {
-      const sub = link.querySelector('span[aria-hidden="true"][lang]')
-      expect(sub).not.toBeNull()
-      expect(sub?.getAttribute('lang')).toBe('ar')
+      expect(link.querySelector('span[lang]')?.getAttribute('lang')).toBe('en')
+      expect(link.getAttribute('title') ?? '', link.textContent ?? '').toMatch(ARABIC)
     }
   })
 
-  it('leads with Arabic in an Arabic session, and still shows the English', () => {
+  it('leads with Arabic in an Arabic session, and still carries the English', () => {
     const { container } = renderWithProviders(<Sidebar />, { role: 'owner', language: 'ar' })
-    const sub = container.querySelector('nav a span[aria-hidden="true"][lang]')
+    const links = groupLinks(container)
+    expect(links.length).toBeGreaterThan(0)
     // The toggle changes which language leads, not which one you get.
-    expect(sub?.getAttribute('lang')).toBe('en')
+    for (const link of links) {
+      expect(link.querySelector('span[lang]')?.getAttribute('lang')).toBe('ar')
+      expect(link.getAttribute('title') ?? '', link.textContent ?? '').toMatch(LATIN)
+    }
   })
 
   it('names the rail in both languages for assistive tech', () => {
