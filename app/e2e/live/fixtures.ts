@@ -21,6 +21,7 @@
  *    default-storage-state.json only covers :4173, and the product default is
  *    Arabic. The role is deliberately NOT seeded: in live mode it comes from
  *    the server's session, and a stale `salis-role` would mask that. */
+import { readFileSync, statSync } from 'node:fs'
 import { expect, test as base, type APIRequestContext, type Page, type TestInfo } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
 
@@ -116,6 +117,87 @@ export async function apiCreateJob(
   })
   expect(res.status(), `setup job card: ${await res.text()}`).toBe(201)
   return (await res.json()) as { _id: string; id: string }
+}
+
+/** An estimate against a customer, created through the API for setup. The
+ *  customer id is required rather than optional here: the approval link's
+ *  one-time code goes to the phone on the `customers` row, and an estimate
+ *  carrying only a name has no phone to send it to. */
+export async function apiCreateEstimate(
+  request: APIRequestContext,
+  token: string,
+  estimate: { customerId: string; customerName: string; vehicleLabel: string },
+): Promise<{ _id: string; id: string; totalHalalas: number }> {
+  const res = await request.post('/api/v1/estimates', {
+    headers: { authorization: `Bearer ${token}` },
+    data: {
+      ...estimate,
+      lines: [
+        { description: 'Front brake pads', kind: 'part', qty: 1, unitPriceHalalas: 20_000 },
+        { description: 'Fitting', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 },
+      ],
+    },
+  })
+  expect(res.status(), `setup estimate: ${await res.text()}`).toBe(201)
+  return (await res.json()) as { _id: string; id: string; totalHalalas: number }
+}
+
+/** The one-time approval link an advisor sends the customer. The plaintext
+ *  token comes back exactly once, here; only its hash is stored. */
+export async function apiIssueApprovalLink(
+  request: APIRequestContext,
+  token: string,
+  estimateId: string,
+): Promise<{ token: string }> {
+  const res = await request.post(`/api/v1/estimates/${estimateId}/issue-approval-link`, {
+    headers: { authorization: `Bearer ${token}` },
+    data: {},
+  })
+  expect(res.status(), `setup approval link: ${await res.text()}`).toBe(201)
+  return (await res.json()) as { token: string }
+}
+
+/** Where the API writes its log, which is the only place a one-time code can
+ *  be read from in this lane.
+ *
+ *  No messaging provider is configured and none may be: the repository's rules
+ *  forbid calling a real provider, and the server's default transport refuses
+ *  to pretend. `OTP_TRANSPORT=log` is the honest middle — the development
+ *  transport writes the code to the server log and says on the same line that
+ *  it was sent nowhere else. Reading it here is the test standing in for the
+ *  customer's phone, and nothing about delivery is thereby claimed. */
+export function apiLogPath(): string {
+  const path = process.env.API_LOG_PATH
+  if (!path) {
+    throw new Error(
+      'API_LOG_PATH is not set. The customer-approval spec reads the one-time code from the API log, ' +
+        'so start the API with OTP_TRANSPORT=log and point API_LOG_PATH at the file it logs to.',
+    )
+  }
+  return path
+}
+
+/** How long the log already is, so a code can be read from the lines this
+ *  test provokes rather than from an earlier test's (or an earlier run's). */
+export function apiLogOffset(): number {
+  return statSync(apiLogPath()).size
+}
+
+/** The newest one-time code the development transport wrote after `offset`.
+ *  Polled, because the write that logs it races the response that reports it. */
+export async function otpCodeSince(offset: number): Promise<string> {
+  let code: string | undefined
+  await expect
+    .poll(
+      () => {
+        const tail = readFileSync(apiLogPath(), 'utf8').slice(offset)
+        code = [...tail.matchAll(/code (\d{4,8}) for sms:/g)].map((match) => match[1]).pop()
+        return code
+      },
+      { message: 'the development OTP transport writes the code to the API log' },
+    )
+    .toBeDefined()
+  return code as string
 }
 
 /** Page 1 of a collection as the API serves it with no paging parameters —

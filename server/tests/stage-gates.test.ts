@@ -28,7 +28,7 @@ let manager: string
 const API = '/api/v1'
 const LINE = { description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 40000 }
 
-function send(method: 'GET' | 'POST', url: string, token: string, body?: unknown, headers: Record<string, string> = {}) {
+function send(method: 'GET' | 'POST' | 'PATCH', url: string, token: string, body?: unknown, headers: Record<string, string> = {}) {
   return harness.app.inject({
     method,
     url: `${API}${url}`,
@@ -106,7 +106,13 @@ async function estimateFor(jobId: string, customerName: string): Promise<string>
     lines: [LINE],
   })
   expect(created.statusCode, created.body).toBe(201)
-  return (created.json() as { _id: string })._id
+  const estimateId = (created.json() as { _id: string })._id
+  /* SAL-11: a decision may only be made on a quote that was put forward, so the
+   * estimate is sent before anything approves or declines it — the order the
+   * workflow actually runs in. */
+  const sent = await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })
+  expect(sent.statusCode, sent.body).toBe(200)
+  return estimateId
 }
 
 /** The customer's signature, as `POST /estimates/:id/otp/verify` records it. */

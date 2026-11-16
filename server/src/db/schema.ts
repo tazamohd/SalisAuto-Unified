@@ -3211,6 +3211,14 @@ export const journalEntries = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `journal_lines.journal_entry_id`. */
     orgScopedId: uniqueIndex('journal_entries_org_id_key').on(t.orgId, t.id),
+    /* ── MVP-27: a tenant opens its books exactly once ── */
+    /* `drizzle/0139`: the opening entry has no document behind it, so 0048's
+     * `(org_id, source, source_id)` rule cannot make it unique — each request
+     * would bring a fresh `source_id`. This is the rule that makes it one. */
+    oneOpeningBalancePerTenant: uniqueIndex('journal_entries_opening_balance_uniq')
+      .on(t.orgId)
+      .where(sql`${t.source} = 'opening_balance' and ${t.deletedAt} is null`),
+    /* ── end MVP-27 ── */
   }),
 )
 

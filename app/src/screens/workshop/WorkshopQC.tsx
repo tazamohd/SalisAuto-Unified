@@ -43,7 +43,20 @@ const STANDARD_QC_CHECKS: readonly QcChecklistItem[] = [
  *  one button. Whoever moves a card out of `repair` is claiming to have done
  *  the work, and that claim is exactly what the segregation-of-duties check
  *  reads back when someone tries to pass it — chaining both moves into one
- *  click would make every user fail their own QC. */
+ *  click would make every user fail their own QC.
+ *
+ *  **Workshop Flow canvas port.** The board's per-row status chip is live:
+ *  every check reads `QC Pass` or `Pending`, bilingually, flipping with its
+ *  own checkbox; the page and panel titles are dual labels; the work-summary
+ *  line icons sit in the board's blue tint chips. Two things the board draws
+ *  are absent on purpose. The technician's `★ 4.9` — no collection, contract
+ *  entity or route holds a per-technician rating, so the figure could only be
+ *  invented, which is what `check-no-fake` exists to stop. And the page-title
+ *  synonym "Quality Control" — the heading keeps `Quality Check`, the stage's
+ *  own name and the one the board's own stepper draws, so one screen does not
+ *  carry two names for the same step. The phone board drops the stepper; it
+ *  stays, for the same reason JobCardDetail keeps the odometer: it is the
+ *  real progress of this job card, not decoration. */
 /** What this screen does, in the SOD table's own words. */
 const QC_ACTIVITY = 'Pass quality check'
 

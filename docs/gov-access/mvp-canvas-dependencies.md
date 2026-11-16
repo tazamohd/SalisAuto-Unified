@@ -1,8 +1,8 @@
 # MVP design canvas — open questions for dependencies without an earlier row
 
-Register rows G-22 to G-24 and MVP-X1 to MVP-X10 (docs/gov-access/REGISTER.md, section "MVP design canvas (296 screens)", 2026-11-16). Nothing in this file has been confirmed with an authority or a provider. No endpoint, field name or signing scheme is assumed. Each section says where our code stops today and what has to be answered before an adapter can be written.
+Register rows G-23 to G-25 and MVP-X1 to MVP-X9 (docs/gov-access/REGISTER.md, section "MVP design canvas (296 screens)", 2026-11-16). The connected-car feed behind F-024 is not here: it sits on G-22, which the workshop and vehicles lane added the same day. Nothing in this file has been confirmed with an authority or a provider. No endpoint, field name or signing scheme is assumed. Each section says where our code stops today and what has to be answered before an adapter can be written.
 
-## 1. G-22 — ZATCA zakat return filing
+## 1. G-23 — ZATCA zakat return filing
 
 Where we stop: `app/src/screens/compliance/ZakatSettings.tsx`. It refuses to show a zakat base or an amount owed, because nothing in this system computes one. There is no server endpoint.
 
@@ -11,7 +11,7 @@ Where we stop: `app/src/screens/compliance/ZakatSettings.tsx`. It refuses to sho
 - Which zakat-base method applies to a workshop (net-worth adjustments, the choice of method), and who signs it off? Until this is answered, no figure may be shown.
 - Is there a filing API at all, or only the authority's portal? This decides whether a port is needed.
 
-## 2. G-23 — ZATCA VAT return filing
+## 2. G-24 — ZATCA VAT return filing
 
 Where we stop: `server/src/routes/finance-reports.ts`, `GET /accounting/tax/return`. It computes the return from our own posted ledger, and nothing submits it.
 
@@ -19,7 +19,7 @@ Where we stop: `server/src/routes/finance-reports.ts`, `GET /accounting/tax/retu
 - If it can be submitted, would it share credentials with e-invoicing (G-06), or does it need its own?
 - What evidence of filing should the system keep (a reference number, the date), and should the month close (F2-11) wait for it?
 
-## 3. G-24 — Hazardous-waste e-manifest
+## 3. G-25 — Hazardous-waste e-manifest
 
 Where we stop: `app/src/screens/compliance/WasteDisposalFormModal.tsx` and `server/src/routes/compliance-reports.ts`. Staff type the manifest numbers, and `awaiting_manifest` counts only our own rows.
 
@@ -43,15 +43,7 @@ Where we stop: `server/src/routes/fuel-logs.ts`, `POST /fuel-logs/import`, which
 - How does a card transaction map to a vehicle: by plate, by card number, or by a mapping table?
 - Which permission gates an import? The screen treats it as an admin act, while the matrix module is vehicles.
 
-## 6. MVP-X3 — Connected-car / OEM telematics
-
-Where we stop: `server/src/routes/vehicle-health.ts`. It computes health bands from our own service records and point-in-time OBD scans.
-
-- Is continuous telemetry planned? If so, from which OEM programmes or aftermarket devices?
-- What customer consent does a continuous feed need under PDPL (G-07)?
-- Should any health band ever claim to be live? Today none does.
-
-## 7. MVP-X4 — External VIN data provider
+## 6. MVP-X3 — External VIN data provider
 
 Where we stop: `server/src/routes/vin.ts`. `decodeVin` from `@salis/contract` decodes offline: the maker from WMI, the model year and the check digit. The VDS is not decoded.
 
@@ -59,7 +51,7 @@ Where we stop: `server/src/routes/vin.ts`. `decodeVin` from `@salis/contract` de
 - Would it come from TecDoc (`PartsCatalog`), an OEM service, or a dedicated VIN provider?
 - May a provider's decoded model overwrite the owner-entered `make_model`, or only be suggested?
 
-## 8. MVP-X5 — AI model provider ("Explain this")
+## 7. MVP-X4 — AI model provider ("Explain this")
 
 Where we stop: `server/src/ai/model-client.ts`. With no `ANTHROPIC_API_KEY` it is `configured: false`, and every call answers 503.
 
@@ -67,35 +59,35 @@ Where we stop: `server/src/ai/model-client.ts`. With no `ANTHROPIC_API_KEY` it i
 - Which screens may send vehicle or customer data to the model? The PDPL record (G-07) has to list them.
 - Every AI output is labelled "Suggestion only" on the boards. Confirm this wording for the product.
 
-## 9. MVP-X6 — 3D part-model provider
+## 8. MVP-X5 — 3D part-model provider
 
 Where we stop: `app/src/screens/parts/Interactive3DParts.tsx`, which lists the shop's own parts. No model source exists.
 
 - Which provider would supply 3D models, and is it part of the TecDoc subscription or separate?
 - Should F-064 be hidden until a model source exists?
 
-## 10. MVP-X7 — OEM repair-information service
+## 9. MVP-X6 — OEM repair-information service
 
 Where we stop: `app/src/screens/workshop/TechnicianKB.tsx`, which reads the tenant's own `kbProcedures` collection.
 
 - Is OEM repair information (procedures, torque values, wiring) wanted, and from which programmes?
 - Until then, who authors procedures? The `technicians` module grants c and e to owner, manager and HR.
 
-## 11. MVP-X8 — Map tiles (OpenStreetMap)
+## 10. MVP-X7 — Map tiles (OpenStreetMap)
 
 Where we stop: `app/src/components/ui/GarageMap.tsx`. It loads tiles from `tile.openstreetmap.org` directly in the browser.
 
 - The public OSM tile servers have a usage policy that does not cover heavy commercial use. Should a commercial tile provider or self-hosted tiles replace them before launch?
 - Each tile request sends the visitor's IP address to a third party. Should the privacy policy (D-PrivacyPolicy) name it?
 
-## 12. MVP-X9 — SSO and social sign-in
+## 11. MVP-X8 — SSO and social sign-in
 
 Where we stop: `server/src/auth/providers.ts`. It defines the `SsoAdapter` and `SocialAdapter` interfaces, and no adapter is configured.
 
 - Which identity providers are in MVP scope, if any?
 - Does a social sign-in create a customer account, a staff account, or both?
 
-## 13. MVP-X10 — Outbound email and push
+## 12. MVP-X9 — Outbound email and push
 
 Where we stop: `server/src/integrations/email.ts` (`EmailSender`) and `server/src/notify/push.ts` (`PushTransport`). Neither is configured in this deployment.
 

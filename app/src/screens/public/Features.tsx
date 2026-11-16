@@ -22,9 +22,9 @@ const BUSINESS: readonly IconCardItem[] = [
 ]
 
 const TECHNOLOGY: readonly IconCardItem[] = [
-  { icon: 'Brain', title: 'AI Diagnostics', description: 'Fault prediction and repair recommendations powered by AI', tint: 'blue' },
-  { icon: 'Activity', title: 'Real-time Dashboard', description: 'Live workshop KPIs, bay status and revenue metrics', tint: 'bright' },
-  { icon: 'Smartphone', title: 'Mobile Apps', description: 'Native technician and customer apps for iOS and Android', tint: 'orange' },
+  { icon: 'Brain', title: 'AI Diagnostics', description: 'Fault prediction and repair recommendations — in testing, not yet available', tint: 'blue' },
+  { icon: 'Activity', title: 'Real-time Dashboard', description: 'Live workshop KPIs, bay status and revenue metrics — planned for a future release', tint: 'bright' },
+  { icon: 'Smartphone', title: 'Mobile Apps', description: 'Technician and customer companion apps — in development, not yet published', tint: 'orange' },
   { icon: 'Building2', title: 'Multi-branch', description: 'Centralised oversight across all your workshop locations', tint: 'navy' },
 ]
 

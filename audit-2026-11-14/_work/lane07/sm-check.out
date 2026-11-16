@@ -1,0 +1,76 @@
+registry keys [
+  'generatedAt',
+  'generator',
+  'regenerate',
+  'derivedFrom',
+  'handEdit',
+  'caveat',
+  'totals',
+  'machines'
+] generatedAt 2026-11-07
+name | otherContractFiles | serverFiles | appFiles | inRegistry
+APPOINTMENT_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+BUDGET_TRANSITIONS | 0: | 2:schema.ts,budgets.ts | 1 | true
+CALL_LOG_STATUS_TRANSITIONS | 1:transitions.ts | 1:writers.ts | 1 | true
+COMPLIANCE_OBLIGATION_TRANSITIONS | 0: | 2:compliance-writers.ts,schema.ts | 1 | true
+NONCONFORMITY_TRANSITIONS | 0: | 2:compliance-writers.ts,schema.ts | 3 | true
+WASTE_DISPOSAL_TRANSITIONS | 0: | 1:compliance-writers.ts | 0 | true
+SAFETY_INCIDENT_TRANSITIONS | 0: | 1:compliance-writers.ts | 1 | true
+CALIBRATION_EQUIPMENT_TRANSITIONS | 0: | 1:compliance-writers.ts | 1 | true
+CONTRACT_TRANSITIONS | 0: | 1:compliance-writers.ts | 3 | true
+CREDIT_NOTE_STATUS_TRANSITIONS | 1:transitions.ts | 1:invoices.ts | 0 | true
+CRM_TASK_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+DEBIT_NOTE_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+DECLINED_JOB_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+DRIVER_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+ERASURE_REQUEST_STATUS_TRANSITIONS | 0: | 1:schema.ts | 0 | true
+ESTIMATE_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+FLEET_CONTRACT_STATUS_TRANSITIONS | 2:fleet.ts,transitions.ts | 2:fleet-contract.ts,fleets.ts | 0 | true
+EMPLOYMENT_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+PAYROLL_RUN_STATUS_TRANSITIONS | 1:transitions.ts | 1:payroll.ts | 0 | true
+TIMESHEET_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+LEAVE_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+INSPECTION_MEDIA_STAGE_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+INSPECTION_FINDING_REVIEW_TRANSITIONS | 1:transitions.ts | 1:schema.ts | 0 | true
+INSURANCE_POLICY_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+INSURANCE_CLAIM_STATUS_TRANSITIONS | 1:transitions.ts | 1:insurance-claims.ts | 0 | true
+INVOICE_STATUS_TRANSITIONS | 2:debitNote.ts,transitions.ts | 0: | 0 | true
+INVOICE_ZATCA_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+JOB_PART_REQUEST_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+JOB_TIMER_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+JOB_STATUS_TRANSITIONS | 1:transitions.ts | 2:stage-gates.ts,workshop.ts | 0 | true
+JOB_STAGE_TRANSITIONS | 3:compliance.ts,workshop-ops.ts,transitions.ts | 0: | 1 | true
+JOB_ASSIGNMENT_STATUS_TRANSITIONS | 1:transitions.ts | 1:schema.ts | 0 | true
+LOAN_CONTRACT_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+LOAN_REPAYMENT_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+ORGANIZATION_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+PARTS_NETWORK_ORDER_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+PART_WARRANTY_CLAIM_TRANSITIONS | 1:transitions.ts | 1:schema.ts | 0 | true
+DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS | 1:transitions.ts | 1:schema.ts | 2 | true
+SUPPLIER_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+REQUISITION_STATUS_TRANSITIONS | 2:workflow.ts,transitions.ts | 1:procurement.ts | 0 | true
+PURCHASE_ORDER_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+VERIFICATION_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 1 | true
+REORDER_RULE_TRANSITIONS | 0: | 1:writers.ts | 0 | true
+REPAIR_CASE_STAGE_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+SERVICE_REMINDER_STATUS_TRANSITIONS | 0: | 1:service-reminders.ts | 0 | true
+PERFORMANCE_REVIEW_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+SUPPLIER_BILL_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+TIME_CLOCK_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+TOW_TRANSITIONS | 0: | 1:writers.ts | 1 | true
+TRAINING_COURSE_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+TRAINING_ENROLMENT_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+VEHICLE_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+WAREHOUSE_ZONE_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 1 | true
+WARRANTY_STATUS_TRANSITIONS | 1:transitions.ts | 0: | 0 | true
+WORKFLOW_TRANSITIONS | 0: | 0: | 0 | true
+RECEPTION_QUEUE_TRANSITIONS | 0: | 1:schema.ts | 1 | true
+tables 60 with no server ref and no rules ref 1
+registry array derivedFrom 1
+"packages/contract/src/entities/*.ts"
+registry array machines 104
+{"kind":"DECLARED_TRANSITION_TABLE","transitionsDeclared":true,"id":"SM-APPOINTMENT-APPOINTMENT_STATUS_TRANSITIONS","entity":"appointment","name":"APPOINTMENT_STATUS_TRANSITIONS","statement":"The appointment lifecycle (enforced by `checkTransition('appointment', …)` in `rules/transitions.ts`). A booking is `awaiting` or `confirmed` while it is open, and the two may swap freely. It ends one of three ways, each final: - `completed` — the booking was kept. Only `POST /appointments/:id/job-card` enters it, from either open state, because a kept booking is one with a job card behind it; a PATCH cannot set it (it is left out of the edit whitelist), so a booking is never closed with no work recorde

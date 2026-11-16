@@ -45,11 +45,12 @@ export function Tone({
   palette,
   label,
 }: {
-  value: string
+  value: string | null | undefined
   palette: TonePalette
   label?: string
 }) {
   const { t } = usePreferences()
-  const text = label ?? value.replace(/_/g, ' ')
-  return <StatusChip tone={palette[value] ?? 'neutral'}>{t(text[0].toUpperCase() + text.slice(1))}</StatusChip>
+  const normalized = value?.trim() || 'Unknown'
+  const text = label ?? normalized.replace(/_/g, ' ')
+  return <StatusChip tone={palette[normalized] ?? 'neutral'}>{t(text[0].toUpperCase() + text.slice(1))}</StatusChip>
 }

@@ -82,7 +82,7 @@ export function LeadDetail() {
   const leads = useRecord('leads', ref, { naturalKey: (row) => row.name })
   const lead = leads.data as Lead | undefined
 
-  const stage = lead?.stage.toLowerCase() ?? ''
+  const stage = lead?.stage?.toLowerCase() ?? ''
   const isLost = stage === 'lost'
   const isConverted = stage === 'converted'
   const score = Number(lead?.score ?? 0)
@@ -100,14 +100,14 @@ export function LeadDetail() {
               target: t('Lead'),
               time: memberSince ?? lead.date ?? '',
             },
-            ...(stage !== 'new'
+            ...(stage && stage !== 'new'
               ? [
                   {
                     id: 'act-stage',
                     icon: 'ArrowRight',
                     user: lead.name,
                     action: t('moved to'),
-                    target: titleCase(lead.stage),
+                    target: titleCase(stage),
                     time: lead.date ?? '',
                   },
                 ]

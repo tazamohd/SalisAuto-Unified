@@ -1,24 +1,17 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import type { ComponentType } from 'react'
-import { SCREENS } from '@/data/generated/screens'
-import { SPEC_SCREENS } from '@/data/generated/spec-screens'
+import { useRouteTables } from './routeTables'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
-import {
-  composeScreens,
-  entryOf,
-  type DomainScreens,
-  type ScreenEntry,
-  type Shell,
-} from '@/screens/registry'
+import { composeScreens, type DomainScreens, type Shell } from '@/screens/registry'
 import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
-import { ControlRoomShell } from '@/screens/control-room/ControlRoomShell'
 import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
+import { lazyBarrel, lazyNamed } from './lazyScreens'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -35,44 +28,21 @@ import { FeatureScreenRoute } from './FeatureScreenRoute'
  *  barrel needs a line here to route; that coupling is the price of splitting a
  *  file whose imports are the whole product. */
 
-/** Wrap a named module export in `React.lazy`. Repeated calls with the same
- *  import specifier resolve to one chunk, so a module that exports several
- *  screens is split once, not per screen. */
-function lazyNamed(
-  load: () => Promise<Record<string, unknown>>,
-  name: string
-): ComponentType {
-  return lazy(async () => ({ default: (await load())[name] as ComponentType }))
-}
+/** The Control Room's chrome loads with the area, not with the entry chunk. */
+const ControlRoomShellChunk = lazy(() =>
+  import('@/screens/control-room/ControlRoomShell').then((m) => ({ default: m.ControlRoomShell }))
+)
+const ControlRoomShell: Shell = ({ children }) => (
+  <Suspense fallback={<RouteLoader />}>
+    <ControlRoomShellChunk>{children}</ControlRoomShellChunk>
+  </Suspense>
+)
 
 /** Lazy on purpose: `FeatureScreenRoute` already imports it dynamically, and a
  *  second static import here pinned it into the entry chunk and defeated that. */
 const PendingScreen = lazy(() =>
   import('@/screens/PendingScreen').then((m) => ({ default: m.PendingScreen }))
 )
-
-type BarrelModule = { SCREENS: DomainScreens }
-
-/** Turn a domain barrel into lazy entries: each named screen becomes a chunk
- *  that pulls the barrel on first render, and `meta` carries the sync chrome the
- *  router needs before the chunk lands (a portal/public shell, or `ungated`). */
-function lazyBarrel(
-  load: () => Promise<BarrelModule>,
-  names: readonly string[],
-  meta: Omit<ScreenEntry, 'component'> = {}
-): DomainScreens {
-  return Object.fromEntries(
-    names.map((name) => [
-      name,
-      {
-        ...meta,
-        component: lazy(async () => ({
-          default: entryOf((await load()).SCREENS[name]).component,
-        })),
-      },
-    ])
-  )
-}
 
 // Print views — lazy loaded, rendered without the app shell.
 const InvoicePrint = lazyNamed(
@@ -253,7 +223,6 @@ const asDomain = (
  *  destinations whose screen is built (`CONTROL_ROOM_ROUTED`). Each is a
  *  domain screen behind `RequireAccess`, in `ControlRoomShell`. */
 const CONTROL_ROOM_ROUTES = controlRoomRoutes()
-// ── end Control Room ──
 
 /** Every screen's resolved entry — the chrome and gating each route actually
  *  gets. Exported for `tests/unit/route-shells.test.ts`, which compares it
@@ -299,6 +268,7 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── MM-04: the fuel log ──
     'Fuel-Log',
     // ── MM-05: the per-vehicle cost report ──
+    'Vehicle-Cost-Report',
     // ── BLK-013 wave 2 · pack AD ──
     'VIN-Decoder',
     'Vehicle-Health-Monitoring',
@@ -407,6 +377,10 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
+    /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
+    'Supplier-Bill-Detail',
+    /* The purchase order's own document (routed below, in FLOOR_ROUTES). */
+    'Purchase-Order-Detail',
     // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
     'Quotes',
     'Quote-New',
@@ -487,6 +461,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Data-Subject-Requests',
     'SMS-Integration',
     'Sales-Guide',
+    /* MVP-26 · C050: the monitoring posture. */
+    'Observability',
   ]),
   hr: lazyBarrel(() => import('@/screens/domains/hr'), [
     'HRPayroll',
@@ -658,7 +634,6 @@ export const SCREEN_ENTRIES = composeScreens({
     'Multi-Location-Dashboard',
   ]),
   native: lazyBarrel(() => import('@/screens/domains/native'), ['Native.iOS', 'Native.Android']),
-  // ── Control Room ──
   'control-room': lazyBarrel(
     () => import('@/screens/domains/control-room'),
     CONTROL_ROOM_ROUTES.map((route) => route.name),
@@ -678,10 +653,18 @@ export const SCREEN_ENTRIES = composeScreens({
 
 /** CC-10: staff screens with no design or feature-map entry, so neither
  *  `SCREENS` nor `SPEC_SCREENS` gives them a route. Each is still a domain
- *  screen (`screens/domains/workshop.ts`) behind `RequireAccess`. */
+ *  screen (`screens/domains/workshop.ts`) behind `RequireAccess`.
+ *
+ *  `Supplier-Bill-Detail` joins them for the same reason: the design bundle
+ *  has no supplier-bill form — a bill was only ever a row in a list — so
+ *  there is nothing for the screen generator to port a route from. It is
+ *  reached by opening a row in Accounts Payable, and it is gated on
+ *  `accounting` like the list it is opened from. */
 const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
+  { name: 'Supplier-Bill-Detail', path: '/supplier-bill-detail' },
+  { name: 'Purchase-Order-Detail', path: '/purchase-order-detail' },
   /* BookAppointment.dc.html: the booking form as a page of its own. */
   { name: 'BookAppointment', path: '/book-appointment' },
   { name: 'Floor-Board', path: '/floor-board' },
@@ -755,20 +738,28 @@ const PARTS_FLOW_ROUTES = [
 ] as const
 // ── end Workshop Flow · parts ──
 
-/** The one assistant surface, and the retired routes that redirect to it. */
-const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
 
 /** The technician's one job list, and the two retired lists that redirect to it. */
 const TECHNICIAN_JOBS_ROUTE = '/technician-portal-my-jobs'
 const RETIRED_TECHNICIAN_JOB_ROUTES = ['/technician-app-jobs', '/technician-mobile'] as const
 
+/** One boundary for the whole table: the route tables and each lazy screen
+ *  suspend here to the linear loading bar until their chunk lands. */
 export function AppRoutes() {
   return (
-    // One boundary for the whole table: a lazy screen suspends here to the
-    // linear loading bar, never to a heavier stand-in, until its chunk lands.
     <ErrorBoundary>
-    <Suspense fallback={<RouteLoader />}>
+      <Suspense fallback={<RouteLoader />}>
+        <AppRouteTable />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+
+function AppRouteTable() {
+  const { SCREENS, SPEC_SCREENS } = useRouteTables()
+  const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
+  return (
       <Routes>
         <Route path="/" element={<Navigate to="/public-portal/landing" replace />} />
 
@@ -981,7 +972,5 @@ export function AppRoutes() {
         ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>
-    </Suspense>
-    </ErrorBoundary>
   )
 }

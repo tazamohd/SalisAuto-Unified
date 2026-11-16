@@ -34,8 +34,10 @@
  *    a failed send rolls them back and the old URL stays live.
  *
  *  The worker runs as an in-process `setInterval` started by `buildApp`. It is
- *  a single-process scheduler — sufficient for the demo and test environments.
- *  A multi-replica deployment would move this to a job-runner; the same query
+ *  a single-process scheduler — sufficient for the demo and test environments —
+ *  and the tick takes the job's lease (`jobs/lease.ts`) before it sends
+ *  anything, so a second API replica does not send the same reminder to the
+ *  same customer. A separate job-runner remains the open item; the same query
  *  runs unchanged.
  */
 import { randomBytes } from 'node:crypto'
@@ -52,6 +54,7 @@ import {
   APPROVAL_TOKEN_BYTES,
   hashToken,
 } from '../services/approval-link-service'
+import { withJobLease } from './lease'
 
 /** The tick cadence. A 15-minute interval is the longest gap during which a
  *  reminder can fall 8 hours late; for a link expiring in 24 hours the cadence
@@ -147,13 +150,38 @@ async function customerPhone(tx: Tx, estimateId: string): Promise<string | null>
 /** One tick of the worker. Iterates candidates and sends a reminder to each
  *  that is still eligible. Returns the count of reminders actually delivered
  *  (the worker's "I tried" count is `candidates.length`; the "I succeeded"
- *  count is what the caller logs). */
-export async function runApprovalReminderTick(deps: ReminderDeps): Promise<{ candidates: number; sent: number; skipped: number; failed: number }> {
+ *  count is what the caller logs).
+ *
+ *  The whole tick runs under the job's lease (`jobs/lease.ts`): a reminder is
+ *  a message to a customer, and a second API replica sending the same one is
+ *  a customer told twice. */
+export async function runApprovalReminderTick(deps: ReminderDeps): Promise<{
+  candidates: number
+  sent: number
+  skipped: number
+  failed: number
+  leaseDenied?: boolean
+}> {
   const transport = deps.transport
   if (!transport.notify) {
     return { candidates: 0, sent: 0, skipped: 0, failed: 0 }
   }
 
+  const leased = await withJobLease(deps.db, 'approval-reminders', () => remindEachCandidate(deps))
+  if (!leased.acquired) {
+    deps.log.info({ job: 'approval-reminders' }, 'approval reminder tick skipped — another process holds the lease')
+    return { candidates: 0, sent: 0, skipped: 0, failed: 0, leaseDenied: true }
+  }
+  return leased.result!
+}
+
+async function remindEachCandidate(deps: ReminderDeps): Promise<{
+  candidates: number
+  sent: number
+  skipped: number
+  failed: number
+}> {
+  const transport = deps.transport
   const candidates = await findCandidates(deps)
   let sent = 0
   let skipped = 0

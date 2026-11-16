@@ -1,0 +1,777 @@
+ Workshop ERP Guide
+Technical Curriculum Overview This guide provides a high-level architectural synthesis of the SALIS AUTO platform. Designed for Senior Technical Architects and engineers, it deconstructs the transition from legacy automotive systems to a cloud-native, high-concurrency infrastructure.
+--------------------------------------------------------------------------------
+1. The Big Picture: The Modern Workshop Architecture
+The automotive service sector is shifting from localized, paper-heavy workflows to distributed, cloud-native environments. SALIS AUTO is engineered to replace "Legacy Workshop Systems"—often characterized by physical local servers and static desktop applications—with a modern stack optimized for high availability, cross-platform compatibility, and real-time data integrity.
+Comparison: Legacy Workshop Systems vs. SALIS AUTO Modern Stack
+Feature
+Legacy Workshop Systems
+SALIS AUTO Modern Stack
+Hosting & Availability
+Local physical server (SPOF risk)
+Cloud-Native (Multi-region availability)
+Data Synchronization
+Manual refresh / Batch processing
+Real-time events via WebSockets
+Intelligence Layer
+Deterministic/Basic arithmetic
+AI-Driven (OpenAI GPT-4o) insights
+Interface Engine
+Static, thick-client desktop apps
+Responsive Single Page Application (SPA)
+Security & RBAC
+Hardcoded logins / Local DB
+Passport.js + PostgreSQL sessions (20+ roles)
+Data Integrity
+Manual entry / Paper trails
+Zod validation & Drizzle ORM parameterization
+Having established the overarching structure, let’s dive into the technology that powers the user experience.
+--------------------------------------------------------------------------------
+2. The Frontend Layer: Building Fast, Responsive Interfaces
+The frontend is built on React 18 and Vite, chosen for its ES-module-based development server and rapid Hot Module Replacement (HMR). To maintain a fluid, mobile-app-like experience on the web, SALIS AUTO utilizes a Single Page Application (SPA) architecture.
+Architectural Advantages for Workshop Management
+Server State Management: By implementing TanStack Query v5, we decouple server state from UI state. This reduces redundant API calls via intelligent caching and ensures that high-concurrency data (like real-time bay occupancy) is updated without manual refreshes.
+Lightweight Client-Side Routing: Wouter was selected for its minimal bundle footprint and performance-first approach, enabling instant "page" transitions across 235+ frontend components.
+Concurrent Rendering: React 18’s concurrent features allow the UI to remain responsive even during complex data-heavy renders, such as multi-branch inventory analytics.
+Page Archetype Wrappers: Ensuring UI Consistency
+To manage the complexity of the 174+ distinct pages, SALIS AUTO utilizes 7 Page Archetype Wrappers located in client/src/components/layouts/. This ensures design system compliance across all modules:
+StandardPageLayout: Basic wrapper for simple content views with a header and description.
+StandardTablePage: Optimized for data-intensive lists with integrated filtering, sorting, and pagination.
+DashboardPage: Grid-based layout for KPI cards and Recharts-driven visualizations.
+FormPage: Dedicated layout for complex data entry using react-hook-form and zod validation.
+AnalyticsPage: For reporting modules with chart-heavy layouts and date-range filters.
+MobileCardPage: A touch-optimized card list view for technicians using mobile devices.
+TabsPageLayout: Facilitates navigation within multi-section entities like Customer Profiles or Vehicle History.
+While the interface provides the speed, the backend acts as the brain that processes every request.
+--------------------------------------------------------------------------------
+3. The Backend Engine: Node.js, Express, and RESTful APIs
+The backend utilizes Node.js and Express.js, serving as a robust translation layer between user interaction and the persistence tier. The API is designed around RESTful principles, providing a standardized interface for the web frontend and mobile PWA applications.
+Lifecycle of an API Request
+Request: The client sends a JSON payload to an endpoint (e.g., POST /api/job-cards).
+Middleware & Auth: Passport.js validates the session. Credentials are secured using Bcrypt hashing with 10 rounds of salting.
+Schema Validation: The request body is validated against a Zod Schema. If the data is malformed, the request is rejected before reaching the logic layer.
+Business Logic: The server calculates VAT, checks multi-tenant permissions, and allocates resources.
+Database Persistence: Drizzle ORM executes a parameterized query to the PostgreSQL instance.
+Response: The server returns a structured JSON response with appropriate HTTP status codes.
+API Communication Standards
+Scenario
+Response Format (JSON)
+HTTP Status
+Success
+{ "id": 101, "message": "Job Card Created", "data": { ... } }
+201 Created
+Validation Error
+{ "error": "Validation failed", "details": [ "Invalid VIN format" ] }
+400 Bad Request
+Security Error
+{ "error": "Unauthorized", "message": "Insufficient permissions" }
+403 Forbidden
+The API's primary job is to fetch and store information in the system's long-term memory: the database.
+--------------------------------------------------------------------------------
+4. Data Architecture: PostgreSQL and the Power of Drizzle ORM
+SALIS AUTO employs PostgreSQL as the single source of truth. The database architecture is defined in a shared schema (shared/schema.ts) containing over 290 tables, supporting everything from core service operations to advanced IoT and blockchain records.
+Core Entity Relationships
+Garage (The Multi-Tenant Root): The top-level entity owning all data.
+Customer: Linked to the Garage.
+Vehicle: Owned by the Customer; decoded via NHTSA VIN API.
+Job Card: The operational unit tracking service progress.
+Invoice: The financial outcome, integrated with ZATCA compliance logic.
+Multi-Tenant Security & The Drizzle ORM
+Security in a multi-tenant environment is paramount. SALIS AUTO enforces Tenant Isolation by ensuring every query is scoped via a garageId.
+SQL Injection Prevention: By using Drizzle ORM, the system avoids raw string interpolation, utilizing parameterized queries that treat user input strictly as data rather than executable code.
+Shared Schema Integrity: The use of a central shared/schema.ts ensures that the frontend and backend share the same TypeScript types, eliminating "type drift" during development.
+Beyond just storing data, a modern system must proactively alert users to changes as they happen.
+--------------------------------------------------------------------------------
+5. The Magic of Real-Time: WebSockets and Instant Notifications
+Unlike standard HTTP requests, which are unidirectional, SALIS AUTO uses WebSockets to maintain persistent, bi-directional communication channels via the /ws/chat and /ws/notifications endpoints.
+Real-Time Efficiency & Operational Impact
+Presence & Interaction: The /ws/chat endpoint supports presence detection, typing indicators, and read receipts, essential for coordination between service advisors and technicians.
+Instant Updates: Status changes (e.g., a job moving to "Quality Check") are broadcasted instantly, reducing "dead time" between service stages.
+Technician Clock-In Flow:
+Request: Technician triggers POST /api/timeclock/clock-in.
+Persistence: Server records the ISO 8601 timestamp and garageId in the attendance table.
+Broadcast: A WebSocket event is sent to the Manager Dashboard, updating the "Active Team" KPI in real-time.
+Integration: The data is automatically queued for the Payroll System to calculate labor costs and commissions.
+Finally, we will look at the specialized technical layers that make the system compliant and intelligent.
+--------------------------------------------------------------------------------
+6. Intelligence & Compliance: AI and Saudi Arabia Localizations
+SALIS AUTO integrates OpenAI GPT-4o into its "AI Hub" and features deep localization for the Saudi Arabian market, ensuring both operational intelligence and legal compliance.
+Saudi Compliance Features (ZATCA & VAT)
+Technical Requirement
+Implementation Detail
+Business Utility
+ZATCA Phase 2 E-Invoice
+UBL 2.1 XML format with digital signatures.
+Meets mandatory Saudi legal requirements.
+QR Code (Fatoora)
+Base64-encoded TLV (Tag-Length-Value) format.
+Ensures legal tax validity of invoices.
+TRN Validation
+15-digit Tax Registration Number regex validation.
+Prevents tax filing errors with suppliers.
+Zakat Calculation
+Specialized logic for 2.5% wealth tax assessment.
+Automates annual religious tax reporting.
+Hijri Calendar
+Dual calendar support with Arabic month names.
+Aligns scheduling with Saudi business days.
+Transformative AI Features
+Smart Damage Assessment: Utilizing Computer Vision (/api/ai/damage-assessment), the system analyzes vehicle photos to identify scratches, dents, and corrosion, auto-generating repair estimates.
+Computer Vision QC: The /api/vision/analyze-image endpoint performs quality control on finished jobs, comparing the result against service templates to ensure 100% compliance.
+Predictive Maintenance: Analyzing historical mileage and OBD-II fault codes, GPT-4o predicts component failure windows, enabling workshops to offer proactive service to customers.
+--------------------------------------------------------------------------------
+7. Conclusion: The Integrated Future
+The architecture of SALIS AUTO represents an engineering synthesis of frontend responsiveness, backend reliability, and specialized intelligence. By integrating React, Node.js, and PostgreSQL into a unified TypeScript environment, the system provides a production-ready infrastructure capable of supporting the most demanding automotive enterprises.
+Learning Map: Technical Takeaways
+Architecture: Transition from localized legacy systems to cloud-native, AI-integrated stacks.
+Frontend: Decoupling server state with TanStack Query and standardizing UI via 7 Page Archetypes.
+Backend: Enforcing security via Bcrypt hashing, Zod validation, and Passport.js.
+Data: Maintaining 290+ tables with multi-tenant isolation through parameterized Drizzle queries.
+Real-Time: Utilizing WebSockets for instant operational awareness and technician time tracking.
+Compliance: Meeting ZATCA Phase 2 standards with UBL 2.1 and TLV QR encoding.
+SALIS AUTO's backend is currently equipped with 95 validated endpoints across 104 modules, ensuring a world-class, production-ready environment for modern automotive service management.
+
+
+ Automotive ERP Standards (SALIS AUTO)
+1. Regulatory Landscape and Strategic Compliance
+In the high-stakes landscape of the Saudi Arabian automotive sector, the transition from fragmented, paper-based operations to centralized digital ERP systems like SALIS AUTO is not merely an operational upgrade; it is a critical defensive maneuver against regulatory exposure. Under the Saudi Vision 2030 framework, digital transformation is a legal prerequisite for market participation. Moving to an enterprise-grade ERP mitigates profound legal risks by providing an immutable environment that satisfies the stringent oversight of the Kingdom’s regulatory bodies. For automotive businesses, the "So What?" of compliance is simple: failure to adhere to these mandates triggers severe penalties, with ZATCA fines for non-compliance reaching up to 50,000 SAR per violation, potentially threatening business continuity and future market entry.
+The system architecture of SALIS AUTO is engineered to enforce compliance with the following core regulatory bodies and standards:
+ZATCA (Zakat, Tax and Customs Authority): Complete alignment with the Fatoora initiative requirements.
+VAT Implementation: Automated governance of the standard 15% Value Added Tax across all procurement and sales lifecycles.
+Zakat Accounting: Native integration of the 2.5% wealth tax logic for Saudi-owned entities.
+Fatoora Phase 2 (Integration Phase): Architectural readiness for real-time transaction reporting and cryptographic verification.
+By automating these protocols, SALIS AUTO ensures that organizational data remains audit-ready and legally defensible. This regulatory foundation is technically realized through the implementation of the ZATCA Phase 2 electronic invoicing framework.
+2. ZATCA E-Invoicing (Fatoora) Technical Framework
+The shift to Phase 2 (Integration Phase) of the Fatoora initiative represents a tectonic change in Saudi fiscal policy, moving from simple PDF generation to a mandatory, cryptographically sealed transaction chain. This phase is designed to eliminate the shadow economy by requiring real-time reporting of invoices to ZATCA. SALIS AUTO enforces this via a cryptographic readiness layer that ensures no post-issuance tampering can occur without breaking the validation chain.
+QR Code Specification (TLV Format)
+To meet ZATCA standards, the system generates QR codes using the TLV (Tag-Length-Value) format, subsequently encoded in Base64. This ensures that the data is structured correctly for official verification tools. The generation logic, residing in shared/zatcaUtils.ts, distills five mandatory fields into the encoded string:
+Seller Name: The legal entity name as registered with ZATCA.
+TRN: The 15-digit Tax Registration Number of the seller.
+Timestamp: The exact ISO 8601 date and time of issuance.
+Total with VAT: The final invoice amount, including tax.
+VAT Amount: The specific portion of the total constituting the tax.
+TRN Validation Specification
+The platform mandates strict Tax Registration Number (TRN) validation via shared/vatUtils.ts. This logic is enforced both at the UI layer and within the database schema to ensure data integrity.
+Feature
+Requirement
+Implementation Detail
+Digit Count
+15 Digits
+Strictly numeric format required for ZATCA compliance.
+Numeric Constraints
+Prefix/Suffix Check
+Validation ensures the 15-digit string starts and ends with '3' per ZATCA standards.
+Real-time Logic
+Active Validation
+shared/vatUtils.ts prevents the persistence of invalid TRN strings.
+Storage Enforcement
+Database Integrity
+The schema in shared/schema.ts enforces TRN formatting to prevent downstream reporting failures.
+A primary architectural advantage is the Universal Implementation of our QR generation. By ensuring the logic is compatible with both browser (Vite/React) and server-side (Node.js) environments, the system guarantees compliance across mobile PWA interfaces and desktop management portals. This technical rigor extends from daily transactions to the complexities of annual Zakat reporting.
+3. Zakat Accounting and Hijri Calendar Integration
+Zakat represents a fundamental pillar of Islamic finance and a mandatory 2.5% tax on specific business assets in Saudi Arabia. SALIS AUTO automates Annual Zakat Reporting, moving beyond simple live calculations to provide a comprehensive view of a garage’s religious and fiscal liabilities.
+Calculation Methodology
+The system architecture calculates Zakat liability using a standardized wealth-pool logic derived from the source:
+Zakat Due = (Zakatable Assets - Short-term Liabilities) × 2.5%
+Within the SALIS AUTO framework, Zakatable Assets are defined as:
+Cash and Bank Balances: All liquid operating capital. Trade Receivables: Outstanding customer payments due. Inventory Value: The current cost-basis value of parts and supplies.
+Dual-Calendar Synchronicity and Reporting
+Because Zakat reporting must align with the Islamic lunar year, SALIS AUTO provides native Dual-calendar support. The shared/hijriUtils.ts algorithm facilitates precise Gregorian-to-Hijri conversion, enabling the system to track the "Zakat Year" independently of the Gregorian fiscal year. This automation significantly reduces human error in annual reporting and ensures that the business remains in a state of constant audit readiness. Once these financial liabilities are calculated with religious and legal precision, the integrity of that data is protected by the platform's multi-tenant isolation core.
+4. Multi-Tenant Security and Data Isolation Protocols
+In a multi-tenant SaaS environment, "Tenant Isolation" is the paramount security requirement. SALIS AUTO utilizes a Security-by-Design principle to ensure that while multiple garages share the same cloud infrastructure, their data remains strictly isolated.
+Storage Interface Pattern and Hard Boundaries
+The primary defensive control for tenant isolation is enforced within the server/storage.ts layer. The platform utilizes a Storage Interface Pattern where the garageId parameter acts as a hard boundary for every database query. No data is retrieved, updated, or deleted without the application first verifying the garageId of the authenticated user, preventing horizontal "Cross-Tenant Data Leakage."
+Security Architecture Layers
+SQL Injection Prevention: Governance middleware mandates the use of Drizzle ORM for all database interactions. By using a parameterized query builder, the system eliminates the possibility of raw SQL injection attacks.
+XSS (Cross-Site Scripting) Protection: The platform leverages React’s JSX escaping as a default behavior, ensuring that malicious scripts cannot be executed via user-input fields like customer notes or vehicle descriptions.
+Two-Factor Authentication (2FA): Sensitive financial and ZATCA records are protected by an optional TOTP (Time-based One-Time Password) layer. Implementation via the speakeasy library ensures compatibility with industry-standard authenticators.
+These isolation protocols ensure data safety from external threats, while internal data governance is managed by a granular role-based model.
+5. Role-Based Access Control (RBAC) and Governance
+Internal security and operational accountability are maintained through a sophisticated RBAC system. This mechanism prevents unauthorized access and horizontal privilege escalation by restricting users to functions essential to their specific professional scopes.
+Complete Role Hierarchy (24 Professional Roles)
+The platform defines 24 distinct roles categorized by functional tiers:
+Category
+Roles
+Management
+Super Admin, System Administrator, Garage Owner, Franchise Owner, General Manager, Franchise Manager
+Operations
+Service Manager, Parts Manager, Inventory Manager, Warehouse Manager, Sales Manager
+Service
+Service Advisor, Senior Technician, Technician, Parts Specialist, Receptionist
+Finance
+Finance Manager, Accountant, Billing Specialist, Cashier
+Compliance/HR
+QC Inspector, Compliance Officer, HR Manager, Training Coordinator
+Governance via Scoped Middleware
+Operational integrity is enforced via authorizeTechnician and authorizeCustomer middleware. These specific scopes prevent horizontal privilege escalation; for example, a technician can access "Assigned Jobs" but is programmatically barred from viewing "Invoices" or "Financial Settings."
+The system tracks 18 Permission Actions (e.g., CREATE, READ, VOID, REFUND, APPROVE). This ensures that while a Service Advisor can create an invoice, only a Manager or Accountant has the permission to VOID an invoice, satisfying essential internal control requirements for ZATCA audits.
+6. Audit Logging and Immutable Compliance Records
+For regulatory audits and fraud detection, an Immutable Audit Trail is non-negotiable. SALIS AUTO maintains an immutable sequence of logs for every sensitive operation, ensuring full accountability.
+Audit Log Structure
+Every sensitive transaction is recorded with a high degree of granularity. The system logs Critical Entities, including Invoices, Payments, ZATCA Submissions, and—most importantly for security governance—Role and Permission Changes. A typical audit entry follows this structure:
+{
+  "actor": "user_id_482",
+  "action": "UPDATE_PERMISSION",
+  "entity": "role_finance_accountant",
+  "timestamp": "2025-11-20T14:22:10Z",
+  "context": {
+    "ip_address": "95.128.xx.xx",
+    "branch_id": "riyadh_main_01",
+    "details": "Changed permission from READ to UPDATE on Invoice_Entity"
+  }
+}
+Mandatory Data Retention
+Under Saudi law, all financial and e-invoicing records must be retained for 10 years. SALIS AUTO facilitates this through persistent, non-deletable storage of audit logs. This Action History tool allows QC Inspectors and Compliance Officers to verify service integrity and technician accountability in real-time. By combining ZATCA-compliant invoicing, automated Zakat reporting, and a "Hard-Boundary" isolation core, SALIS AUTO stands as a production-ready, Saudi-compliant ERP solution tailored for the modern enterprise.
+
+
+The SALIS AUTO Service Roadmap: A Trainee’s Guide to Operational Excellence
+Welcome to your operational guide for SALIS AUTO. This roadmap is designed to transform complex automotive workflows into a seamless, high-performance journey. As a trainee, your mastery of this standardized cycle—our "Service DNA"—is what separates a chaotic workshop from a world-class service center.
+1. The Big Picture: The Service DNA
+In the high-pressure environment of automotive repair, consistency is our currency. The SALIS AUTO roadmap is engineered to achieve three non-negotiable objectives:
+Efficiency: Streamlining the transition from vehicle arrival to departure to maximize bay utilization and revenue.
+Transparency: Building unwavering customer trust through digital evidence, real-time tracking, and AI-backed insights.
+Compliance: Ensuring every transaction is legally bulletproof, specifically meeting the rigorous Saudi Arabian ZATCA and VAT Phase 2 standards.
+Every great service journey begins before the car even enters the service bay; it starts at the front desk where data accuracy and pre-service documentation set the stage for a profitable, dispute-free repair.
+--------------------------------------------------------------------------------
+2. Phase 1: Intake & Identification (The "First Impression" Phase)
+The journey begins by validating the vehicle's identity. To maintain data integrity, we move away from manual entry and rely on the NHTSA Database for VIN Decoding.
+The Strategic Value of Pre-Service Documentation
+By entering the 17-character VIN, the system auto-populates the make, model, year, and technical specifications. This eliminates "fat-finger" errors and ensures we are ordering parts for the correct trim level.
+Feature
+Appointment Data
+Arrival Validation (Live)
+Source
+Customer-provided details
+Scanned License Plate / VIN
+Verification
+Scheduled time/service type
+Physical mileage and fuel levels
+Technology
+Booking Calendar
+NHTSA VIN Decoder & LPR (License Plate Recognition)
+The Digital Walkaround
+Before the keys are handed over, a 360° Digital Walkaround is conducted. This is our primary tool for Liability Reduction (KPI).
+High-Res Capture: Capture exterior and interior images from eight standard angles.
+AI-Assisted Damage Marking: Using a trained automotive damage model, we identify corrosion, dents, and scratches, creating a location overlay on a digital vehicle diagram.
+Vital Stat Logging: Recording the exact fuel levels and odometer reading.
+Customer E-Signature: The customer signs off on the "Condition Blueprint," providing a digital record of the vehicle's state upon arrival.
+This process populates the foundation of the Job Card, ensuring that no pre-existing damage is ever blamed on our technicians.
+--------------------------------------------------------------------------------
+3. Phase 2: The Digital Blueprint (Transforming Appointments to Job Cards)
+Once checked in, the system converts the appointment into a Job Card (JC). The Job Card serves as the "Single Source of Truth" for the entire workshop.
+Components of a Job Card
+A professional-grade Job Card must contain three distinct elements:
+Customer Concerns: The "Voice of the Customer" regarding the vehicle's issues.
+Labor Tasks: Defined technical steps (e.g., Oil Change, Brake Pad Replacement).
+Parts Requirements: A specific list of filters, fluids, or components required for the repair.
+AI Recommendations & Rationale
+SALIS AUTO goes beyond basic scheduling by providing AI-Driven Upsells. Based on vehicle mileage, historical failure patterns, and service history, the system flags "High Confidence" recommendations. Crucially, the system provides a Customer Communication Script and a rationale (e.g., "Spark plugs are due based on the 60,000 km manufacturer interval for this model"). This empowers the Service Advisor to increase the Average Repair Order (ARO) with factual, non-aggressive communication.
+--------------------------------------------------------------------------------
+4. Phase 3: Service Execution (The Heart of the Workshop)
+With the customer's authorization, the vehicle moves to the workshop. Our objective here is Bay Utilization (KPI)—ensuring technicians spend their time turning wrenches, not searching for parts.
+The Technician’s Sequence
+Clocking In: Starting the labor timer on the digital Job Card. This updates the Service Bay Occupancy Dashboard in real-time.
+Task Execution: Following the digital checklist and uploading progress photos.
+Parts Requesting: Ordering materials through the technician portal.
+Real-time Updates: As tasks are marked "Complete," the system updates the customer's live tracking link.
+The Parts Ordering Flow
+To maintain flow, the Purchase Agent manages sourcing through the following mechanics:
+Sourcing Method
+Process
+Use Case
+In-Stock Allocation
+Deducted immediately from internal inventory.
+Filters, oils, and common wear items.
+B2B Network/Supplier PO
+Automated quote request and Purchase Order (PO) generation.
+Specialty components or non-stock internals.
+--------------------------------------------------------------------------------
+5. Phase 4: Quality Control (The Gatekeeper Phase)
+Before delivery, the vehicle must pass through the Gatekeeper to ensure our First-Time Fix Rate (KPI) remains world-class.
+Manual QC Checklist: The QC Inspector verifies that all nuts are torqued, fluids are topped, and the customer's primary concern has been addressed.
+Vision AI Scan: The computer vision system performs a final scan to detect paint defects, panel misalignments, or any damage incurred during the service.
+Pass/Fail Logic:
+Pass: The vehicle status moves to "Ready for Delivery," and a notification is triggered.
+Fail: The job is flagged for Rework and returned to the Technician with specific notes and photos of the deficiency.
+--------------------------------------------------------------------------------
+6. Phase 5: Financial Closure & Saudi Compliance
+Certified work must be converted into a Final Invoice that is legally compliant and financially sound.
+Every final invoice is generated in strict accordance with ZATCA (Fatoora) Phase 2 requirements:
+15% VAT Calculation: Automatically applied to all labor and parts totals.
+ZATCA Phase 2 QR Code: A QR code generated in TLV (Tag-Length-Value) format and Base64 encoded, containing the Seller’s Name, 15-digit TRN (Tax Registration Number), Timestamp, Invoice Total, and VAT Total.
+Blockchain Service History: Once finalized, the service record is hashed and committed to an immutable blockchain, providing a tamper-proof history that preserves the vehicle's resale value.
+Payment Recording: The platform supports Stripe, PayPal, Cash, or Card. A service is only "Closed" once the payment is reconciled and a ZATCA-valid receipt is issued.
+--------------------------------------------------------------------------------
+7. Phase 6: Delivery & The Loyalty Loop
+The final step is the hand-off. The Service Advisor performs a "Delivery Walkaround," using the Vision AI report to show the customer the completed work and the pristine condition of the car.
+To drive repeat business, the system automates the Loyalty Loop:
+Feedback & Sentiment Analysis: A tracking/feedback link is sent via SMS. AI analyzes the customer's response for sentiment.
+Loyalty Points: Points are automatically awarded to the customer's profile.
+AI Mileage Forecasting: The system predicts when the vehicle will hit its next service interval (e.g., at 100,000 km) and automatically sends a booking reminder to the customer.
+--------------------------------------------------------------------------------
+8. Trainee Summary Table: System Status & Roles
+Stage
+System Status
+Primary Role Responsible
+Intake
+Checked-In
+Service Advisor
+Job Card (JC)
+Pending Approval
+Service Advisor
+Execution
+In-Progress
+Technician / Purchase Agent
+Quality Control
+QC Check
+QC Inspector
+Billing
+Ready / Paid
+Accountant
+Delivery
+Completed
+Service Advisor
+Congratulations! You have completed the roadmap for SALIS AUTO operational excellence. By adhering to this lifecycle, you ensure that every vehicle is treated with technical precision and every customer receives a transparent, professional experience that is compliant with the highest global and regional standards.
+
+Strategic Roadmap: Digital Transformation of Automotive Maintenance (SALIS AUTO)
+1. Strategic Vision: Transitioning from Manual to Intelligent Maintenance
+The automotive service industry is currently undergoing a structural reset. Legacy, paper-based reactive management is no longer a viable model in an era of software-defined vehicles and heightened consumer expectations. The SALIS AUTO vision represents a pivot toward a proactive, AI-first digital ecosystem that orchestrates every touchpoint of the vehicle lifecycle. We are not merely digitizing existing workflows; we are architecting a high-fidelity environment that replaces diagnostic guesswork with predictive precision. Central to this vision is a commitment to "Zero Technical Debt," achieved through a type-safe TypeScript and PostgreSQL architecture utilizing Drizzle ORM. This ensures total schema integrity and a multi-tenant environment capable of enterprise-grade scaling without the burden of legacy code rot.
+Core Value Propositions:
+40% Operational Efficiency Improvement: Orchestrated through automated job card state transitions, smart technician load-balancing, and digitized intake.
+25% Revenue Growth: Driven by AI-powered upselling, automated service reminders based on real-time mileage, and superior customer retention rates.
+Architectural Resilience: A multi-tenant, microservices-ready stack (React 18, Vite 5) designed for high concurrency and zero technical debt.
+Instant Regulatory Alignment: Native support for regional mandates, specifically Saudi Arabia’s ZATCA Phase 2 requirements, ensuring day-one compliance.
+This strategic vision is anchored in a robust technical architecture designed to transform raw vehicle data into actionable business intelligence.
+--------------------------------------------------------------------------------
+2. Advanced Diagnostics: The Integration of OBD Hub & AI Analysis
+Modern vehicle servicing requires the elimination of "diagnostic guesswork" through real-time data acquisition. The SALIS AUTO OBD Hub serves as the primary edge-gateway, capturing raw powertrain data and fault codes to inform the service plan before a technician ever touches the vehicle. By integrating OpenAI GPT-4o, the platform decodes complex technical failures into human-readable insights and prioritized maintenance strategies.
+Data Input (OBD Fault Codes & Live Streams)
+AI Processing Logic (Context & Priority)
+Operational Output (Actionable Service Plans)
+P-Codes & Telemetrics: Capturing raw DTCs (e.g., P0420) and live streams including O2 sensor voltage, fuel trim, and engine temperature.
+Contextual Analysis: Logic evaluates mileage, model-specific failure patterns, and historical rationales. It assigns a Priority Level (Safety-Critical vs. Maintenance).
+Pre-filled Job Cards: Generates automated service recommendations and a Customer Communication Script to explain the "Rationale" in layman's terms.
+This diagnostic intelligence feeds directly into the execution phase, ensuring that every service hour is allocated based on verified data.
+--------------------------------------------------------------------------------
+3. Operational Excellence: The Digital Job Card & Lifecycle Management
+The Digital Job Card is the central nervous system of the intelligent garage. It is no longer a static record but a dynamic document that tracks real-time state transitions. In the SALIS AUTO ecosystem, we leverage Vision AI during the "Digital Walkaround" to establish an immutable baseline of vehicle condition, identifying fine paint defects, panel alignment issues, and cleanliness levels autonomously to protect the facility from liability.
+The Intake-to-Delivery Workflow:
+Intake & Vision AI Analysis: Autonomous 360° vehicle analysis using computer vision to flag panel misalignment, paint defects, and cleanliness for a baseline Quality Control (QC) report.
+Smart Assignment Algorithm: Logic-driven matching that pairs jobs with technicians based on skill scores, OEM certifications, and current bay workload to maximize facility throughput.
+Real-time Lifecycle Tracking: Continuous monitoring of job states: PENDING, IN_PROGRESS, QUALITY_CHECK, COMPLETED, and DELIVERED.
+Quality Control (QC) Verification: A final computer vision scan validates that the repair meets safety and cleanliness standards before the vehicle is released.
+This operational data is secured and verified using decentralized technology to provide a definitive record of the service event.
+--------------------------------------------------------------------------------
+4. Immutable Records: Blockchain for Service History & Trust
+The "Trust Deficit" in the pre-owned vehicle market is a direct result of fragmented and falsifiable service records. SALIS AUTO resolves this through the "Digital Twin" concept. Every critical service event is hashed using SHA-256 and committed to an immutable blockchain ledger.
+The "So What?" Layer: By anchoring service data to a blockchain hash, we create a tamper-proof certificate of service. So what? For the vehicle owner, this translates to a protected resale value and a definitive, unalterable record for warranty verification. The vehicle's "Digital Twin" becomes a verified asset, increasing market confidence and eliminating the possibility of service history fraud.
+--------------------------------------------------------------------------------
+5. The IoT Frontier: Drones, Sensors, and Real-Time Bay Monitoring
+We are architecting the "Smart Workshop" by merging hardware with software at the edge. IoT sensors and autonomous hardware provide a layer of real-time physical monitoring that was previously impossible.
+Tech-Impact Summary:
+IoT Bay Sensors: Monitor real-time service bay occupancy and equipment utilization rates.
+Competitive Edge: Minimizes bay "idle time" and increases total vehicle throughput by 15-20%.
+Inspection Drones: Autonomous 360-degree vehicle analysis upon arrival for high-resolution damage documentation.
+Competitive Edge: Eliminates human error in the intake process and provides a high-tech customer experience.
+AR Overlays: Real-time repair guides and torque-spec overlays (e.g., 25 Nm) projected into the technician’s field of view.
+Competitive Edge: Ensures total precision via hand-placement guidance, reducing re-work by 15% and accelerating training for complex OEM procedures.
+
+
+--------------------------------------------------------------------------------
+6. Customer Experience 2.0: Portals, PWAs, and Live Tracking
+Transparency is the primary driver of modern customer retention. SALIS AUTO utilizes a Progressive Web App (PWA) to provide a native-like experience without the friction of App Store downloads. This allows for instant onboarding and real-time interaction between the customer and the service bay.
+The Customer Engagement Loop:
+Frictionless Self-Service: Instant booking via the PWA with real-time calendar synchronization.
+Live Service Tracking: Customers monitor their vehicle through every state transition (e.g., "QC Check") via a secure live link.
+Video Estimates & E-Sign: Receiving high-definition video walkthroughs of required repairs with the ability to provide instant e-signature approval.
+Digital Payment Integration: Secure checkout via Stripe or PayPal, followed by the issuance of a ZATCA-compliant digital receipt.
+AI-Driven Lifecycle Reminders: Proactive maintenance alerts generated by analyzing vehicle mileage and historical wear patterns.
+--------------------------------------------------------------------------------
+7. Regional Compliance: Saudi Arabia’s ZATCA & VAT Integration
+In the Saudi Arabian market, digital transformation is inextricably linked to regulatory compliance. SALIS AUTO is engineered to meet the "Fatoora" requirements of the Zakat, Tax and Customs Authority (ZATCA), specifically for Phase 2 E-Invoicing.
+Technical Implementation: Our architecture supports ZATCA’s strict requirements, including Base64-encoded TLV (Tag-Length-Value) QR codes and 15-digit TRN validation. The system natively handles Hijri calendar conversions and RTL (Right-to-Left) Arabic layouts for all financial exports.
+Saudi Market Compliance Checklist:
+[x] ZATCA QR Codes: Base64-encoded TLV formatted QR codes generated for every invoice.
+[x] 15% VAT Automation: Real-time calculation and itemized breakdown for tax filing readiness.
+[x] TRN Validation: Real-time 15-digit Tax Registration Number verification.
+[x] Bilingual Documentation: Full Arabic/English support for all customer-facing receipts and portals.
+[x] Hijri Calendar Support: Dual-calendar tracking for regional scheduling and compliance reporting.
+--------------------------------------------------------------------------------
+8. Implementation Roadmap & Scalability Strategy
+SALIS AUTO follows a modular, 9-phase deployment strategy that allows for "Partial Deployment Readiness" while building toward full Industry 4.0 integration.
+The 9-Phase Seeding & Deployment Strategy:
+Roles & Permissions: Initializing 24 professional roles and RBAC structures.
+Staff & Users: Provisioning 70+ seeded accounts with specific department access.
+Customers: Importing 500+ deep-profile customer records.
+Vehicles: Population of 800+ records for historical data analysis.
+Inventory: Initializing 1000+ parts with reorder rules.
+Job Cards: Seeding 300+ historical records to train AI models.
+Invoices: Establishing 400+ financial records for accounting integrity.
+Training & Certifications: Mapping technician skills to OEM requirements.
+IoT & Blockchain: Final integration of sensor data and immutable ledgers.
+Scalability Path: The platform is designed to scale from a single reserved VM to a high-concurrency microservices architecture. Tier 3 deployment (200+ users) utilizes Redis for WebSocket state management and Elasticsearch for large-scale parts catalog indexing, ensuring sub-second response times even under heavy load.
+Future Roadmap (2026/2027): The final stages of maturity involve Machine Learning Predictive Models for demand forecasting and Augmented Reality Training modules, ensuring the garage remains competitive in an increasingly automated landscape.
+
+Beyond the Wrench: How SALIS AUTO is Rewriting the Rulebook for Automotive ERPs
+The Relatable Complexity of Modern Auto Care
+For decades, the automotive workshop has been a cathedral of mechanical expertise, yet its back-office operations have remained trapped in a pre-digital era. Traditional garage management is a friction-laden ecosystem of fragmented paper trails, manual scheduling, and anecdotal evidence. This "analog inertia" creates a fundamental trust gap: business owners struggle with regulatory volatility, while customers view repair recommendations with skepticism.
+The future of the workshop, however, is no longer about having better physical tools—it is about a smarter brain. The industry is reaching an inflection point where mechanical proficiency must be augmented by an intelligent, data-driven core. SALIS AUTO represents this transition, moving away from simple record-keeping toward an integrated engine of growth. By leveraging edge-based processing and deep-tech integration, this platform is not just managing garages; it is rewriting the strategic playbook for the entire automotive service sector.
+Localized Compliance as the New Competitive Advantage
+In the Middle Eastern market, regulatory compliance is often viewed as a defensive hurdle. SALIS AUTO reframes this as a core business advantage through Regulatory De-risking. Unlike global ERPs that are merely "translated" for local use, SALIS AUTO is architected from the ground up for the Saudi Arabian market. This means the system is natively aligned with ZATCA Phase 2 e-invoicing requirements, 15% VAT automation, and the Hijri calendar.
+Beyond simple taxation, the platform handles complex Zakat calculations, transforming a religious and financial requirement into a seamless automated workflow. To ensure enterprise-grade legal security, the system enforces a 10-year data retention policy for ZATCA-related records, protecting business owners from the long-term risks of administrative penalties. By integrating global payment standards like Stripe and PayPal alongside local communication protocols via Twilio, the platform offers a "Saudi-market-ready" solution that matches global enterprise standards.
+"SALIS AUTO is production-ready for the Saudi Arabian market! ... Full ZATCA compliance out of the box."
+The AI Service Advisor: Computer Vision Meets the Underbody
+The initial vehicle intake is the most vulnerable point in the service lifecycle. Human oversight during damage assessment often leads to missed revenue or customer disputes. SALIS AUTO addresses this by deploying edge-based Computer Vision and OpenAI GPT-4o to act as an "AI Service Advisor."
+During vehicle intake, the platform analyzes multi-angle images to identify panel damage, paint defects, and corrosion with surgical precision. This is not just about detection; it is about removing human bias. By combining this with Automated Sentiment Analysis on customer feedback and custom ML models for fraud detection, the platform creates an objective audit trail. The result is an instant, credible repair cost range that bridges the trust gap before a single wrench is turned.
+"Damage Detection: Location on vehicle (panel identification), damage type (scratch, dent, crack, corrosion), severity (minor, moderate, major)."
+Blockchain: Solving the "Used Car Trust" Problem
+A vehicle's resale value is its most significant financial attribute, yet service histories are notoriously easy to forge. SALIS AUTO utilizes blockchain technology to create an immutable Digital Twin of every vehicle in the system.
+Each service event—from a routine oil change to a complex engine rebuild—is hashed using the SHA-256 algorithm and submitted to a distributed ledger. This ensures total immutability. For the consumer, this creates a "Gold Standard" of vehicle history that preserves resale value. For the shop owner, it provides a powerful weapon against Warranty Fraud, as every part replaced and every hour billed is verified and unalterable.
+"Service Completed → Data hashed (SHA-256) → Transaction submitted to blockchain → Block confirmed (immutable)."
+The Augmented Reality (AR) Mechanic
+The automotive industry is currently battling a widening skills gap. Modern vehicles require a level of precision that can overwhelm junior technicians. SALIS AUTO bridges this gap by turning the workshop into an Augmented Reality (AR) environment.
+Through the AR Overlay system, technicians can point a device at an engine bay, and the software—using advanced component recognition—overlays real-time repair steps. This provides high-precision guidance where it matters most. For example, the system doesn't just tell a technician to tighten a bolt; it highlights the exact oil drain plug and displays a specific requirement: "Apply 25 Nm torque." This real-time technical oversight ensures that complex tasks are executed to OEM standards, regardless of the technician's experience level.
+"Repair guide steps overlaid in real-time: 'Step 3: Locate the oil drain plug (highlighted in AR)' 'Apply 25 Nm torque ←→'"
+Hyper-Granular Specialization: 104 Modules and Counting
+Generic "one-size-fits-all" software is the death of operational efficiency. SALIS AUTO’s architecture is defined by its staggering scale: 104 specialized modules, supported by 290+ database tables and 18 workflow-based navigation groups.
+This is not just a management tool; it is a specialized ecosystem. It features enterprise-level modules such as Multi-location Franchise Routing, License Plate Recognition (LPR), and OEM Software Subscriptions. Whether the task is managing "Service Bay Occupancy" or executing complex "Zakat Calculations," the platform provides a granular level of control that generic ERPs cannot match. This scale allows for Tenant Isolation, ensuring that even in a multi-franchise environment, data remains secure and partitioned.
+"SALIS AUTO represents a comprehensive, enterprise-grade automotive ERP platform designed to transform garage operations from manual, paper-based processes to a fully digital, AI-powered, data-driven business."
+Conclusion: The Future of the Intelligent Workshop
+The convergence of AI-driven diagnostics, blockchain-verified histories, AR-guided repairs, and localized regulatory automation signals the birth of the Intelligent Workshop. In this new paradigm, data is as essential to the business as the tools on the floor.
+The traditional garage must face a difficult reality: manual, paper-based processes are no longer just inefficient—they are a liability. As regulators demand instant transparency and customers demand immutable proof of service, the question is no longer whether to digitize, but how quickly. For those ready to lead, SALIS AUTO provides the technical infrastructure to dominate a data-driven market.
+SALIS AUTO drives a 40% improvement in operational efficiency, transforming the garage from a mechanical workshop into a high-performance business engine.
+
+
+SALIS AUTO Platform Study Guide
+This study guide provides a comprehensive overview of the SALIS AUTO platform, a world-class automotive ERP designed for garage operations at scale. It covers the system architecture, core workflows, regional compliance features, and emerging technologies integrated into the platform.
+--------------------------------------------------------------------------------
+Part 1: Short-Answer Quiz
+Instructions: Answer the following questions in 2-3 sentences based on the provided technical documentation.
+What are the primary technologies comprising the SALIS AUTO tech stack?
+How does the platform handle Saudi Arabian tax compliance?
+What is the "Smart Job Assignment" algorithm, and what factors does it consider?
+Describe the role of the "Job Card" in the workshop lifecycle.
+What are the three specific mobile portals provided, and who are their target users?
+Explain the significance of VIN decoding within the vehicle management module.
+What security measures are implemented to ensure multi-tenant isolation?
+How is blockchain technology utilized within the platform’s service history records?
+What is the "3-Way Matching" process in the Accounts Payable flow?
+What are the differences between Phase 8 and Phase 11 mobile implementations?
+--------------------------------------------------------------------------------
+Part 2: Answer Key
+What are the primary technologies comprising the SALIS AUTO tech stack? The platform utilizes a React 18 frontend built with Vite and TypeScript, managed by TanStack Query for server state. The backend is powered by Express.js and Node.js, using Drizzle ORM to interface with a PostgreSQL database.
+How does the platform handle Saudi Arabian tax compliance? The system includes built-in 15% VAT calculation, ZATCA-compliant e-invoicing (Fatoora) with QR code generation, and 15-digit TRN validation. It also supports Hijri calendar conversions and specialized Zakat calculation utilities for annual reporting.
+What is the "Smart Job Assignment" algorithm, and what factors does it consider? This AI-powered feature uses OpenAI GPT-4o to analyze technician skills, certifications, and current workloads to find the optimal match for a job. It ranks technicians based on historical performance, bay availability, and the specific requirements of the vehicle and service type.
+Describe the role of the "Job Card" in the workshop lifecycle. The Job Card serves as the central document for service execution, transitioning through statuses from Draft and Pending to In Progress and Completed. It logs all labor, parts used, and technician assignments while providing a real-time tracking link for the customer.
+What are the three specific mobile portals provided, and who are their target users? The platform provides a Technician App for service staff to manage jobs and time tracking, a Customer App for owners to book appointments and pay invoices, and a Manager App for supervisors to monitor KPIs and approvals.
+Explain the significance of VIN decoding within the vehicle management module. The system uses the 17-character Vehicle Identification Number (VIN) to automatically retrieve the country, manufacturer, model year, and plant information from the NHTSA database. This ensures data accuracy and speeds up the vehicle registration process for new customers.
+What security measures are implemented to ensure multi-tenant isolation? The platform enforces tenant isolation by requiring a garageId on all database queries, ensuring users can only access data belonging to their specific organization. This is supported by a robust Role-Based Access Control (RBAC) system and session-based authentication.
+How is blockchain technology utilized within the platform’s service history records? Critical service events are hashed using SHA-256 and submitted to a blockchain to create an immutable, tamper-proof record of vehicle history. This allows customers to verify the authenticity of repairs and provides proof of maintenance for insurance or resale.
+What is the "3-Way Matching" process in the Accounts Payable flow? The 3-way matching process is a financial control that verifies that the Purchase Order, the Goods Receipt, and the Vendor Invoice all align before a payment is approved. This ensures that the company only pays for parts that were actually ordered and successfully received.
+What are the differences between Phase 8 and Phase 11 mobile implementations? Phase 11 refers to the production-ready Mobile Web Apps (PWA) that provide immediate access via mobile browsers. Phase 8 is a future roadmap item for native React Native apps that will offer deeper hardware integration, such as native camera/barcode scanning and background push notifications.
+--------------------------------------------------------------------------------
+Part 3: Essay Questions
+Instructions: Prepare detailed responses for the following topics. (No answers provided).
+AI Integration Strategy: Analyze how SALIS AUTO utilizes AI across different operational layers, specifically focusing on predictive maintenance, smart scheduling, and computer vision for damage assessment.
+Architectural Scalability: Discuss how the combination of Drizzle ORM, PostgreSQL, and Vite-based frontend architecture allows the platform to scale from a single garage to an enterprise franchise network with 10,000+ locations.
+Regional Localization and Compliance: Evaluate the importance of the Saudi Arabian compliance features (ZATCA, Hijri, Zakat) and explain how these modules provide a competitive advantage in the Middle Eastern market.
+The Digital Workshop Workflow: Detail the end-to-end journey of a vehicle through the system, from initial LPR (License Plate Recognition) check-in to the final blockchain-verified service record.
+Security and Role-Based Access: Critically examine the RBAC structure, highlighting how the 24 professional roles and 18 permission actions ensure data integrity and operational security in a multi-user environment.
+--------------------------------------------------------------------------------
+Part 4: Glossary of Key Terms
+Term
+Definition
+3-Way Matching
+A financial procedure that cross-references a purchase order, goods receipt, and vendor invoice to ensure payment accuracy.
+AI Hub Layer
+A centralized system layer that processes data using OpenAI GPT-4o and custom ML models for tasks like fraud detection and demand forecasting.
+Drizzle ORM
+A TypeScript-first Object-Relational Mapper used for type-safe database operations and schema management.
+Fatoora
+The official ZATCA e-invoicing standard in Saudi Arabia, requiring specific QR code and XML formats.
+Hijri Calendar
+The Islamic lunar calendar, supported by the platform for regional compliance and scheduling in Saudi Arabia.
+Job Card
+The primary document in the workshop that tracks the lifecycle of a service from intake through quality check to delivery.
+LPR
+License Plate Recognition; a system used to automatically identify vehicles upon arrival via camera scans.
+LTV
+Customer Lifetime Value; an analytics metric used to identify the total revenue a business can expect from a single customer.
+OBD Hub
+An integration module that connects to vehicle On-Board Diagnostics to read fault codes and live data streams.
+PWA
+Progressive Web App; a web application that offers mobile-optimized, app-like experiences through a browser.
+RBAC
+Role-Based Access Control; a security method that restricts system access based on assigned user roles and specific permissions.
+TanStack Query
+A powerful library used for managing, caching, and syncing server state in the React frontend.
+TRN
+Tax Registration Number; a unique 15-digit identifier required for VAT-compliant businesses in Saudi Arabia.
+VIN
+Vehicle Identification Number; a unique 17-character code used to identify individual motor vehicles.
+ZATCA
+Zakat, Tax and Customs Authority; the Saudi Arabian government agency responsible for tax and e-invoicing regulations.
+
+
+SALIS AUTO Platform: Comprehensive Briefing Document
+Executive Summary
+The SALIS AUTO platform is an enterprise-grade, world-class automotive ERP (Enterprise Resource Planning) system designed to transform garage operations through digitalization, AI-driven automation, and rigorous regulatory compliance. The platform is structured into 104 integrated modules across eight implementation phases, supported by a data model comprising over 320 database tables.
+Critical Takeaways:
+Operational Scale: The system supports 24 professional roles (from Technicians to Franchise Managers) and 18 distinct workflow-based navigation groups.
+Technical Readiness: The backend infrastructure is 100% production-ready with 95 validated API endpoints. Frontend integration is currently at 66.7%, with Phases 4–7 and Enterprise modules fully verified, while core modules remain in the integration phase.
+Technological Sophistication: Integrated features include OpenAI-powered diagnostics and chatbots, computer vision for damage assessment, IoT sensor monitoring, and blockchain-backed immutable service histories.
+Regional Compliance: Full production readiness for the Saudi Arabian market, featuring ZATCA Phase 2 e-invoicing, 15% VAT automation, Hijri calendar support, and RTL (Right-to-Left) Arabic localization.
+Security & Multi-Tenancy: Robust Role-Based Access Control (RBAC) and strict tenant isolation via garageId ensure data integrity across multi-location franchise networks.
+--------------------------------------------------------------------------------
+Technical Architecture and Security
+Core Technology Stack
+The platform utilizes a modern, type-safe stack designed for performance and scalability:
+Frontend: React 18 with Vite 5, TypeScript (strict mode), and Tailwind CSS. Client-side routing is handled via Wouter, and server state is managed through TanStack Query v5.
+Backend: Node.js with Express, utilizing Drizzle ORM for type-safe interactions with a PostgreSQL (Neon) database.
+Real-Time Capabilities: WebSocket integration for live chat, notification centers, and real-time service tracking.
+Design System: A pure dark-theme interface utilizing shadcn/ui and Radix UI primitives, prioritizing high contrast and accessibility (WCAG 2.1 AA compliant).
+Security Framework
+Security is integrated at the architectural level rather than as a peripheral feature:
+Authentication: Passport.js local strategy with bcrypt password hashing (10 rounds) and optional TOTP-based Two-Factor Authentication (2FA).
+Authorization (RBAC): A granular system defining 20–24 professional roles and 18 specific permission actions (CREATE, APPROVE, VOID, etc.).
+Tenant Isolation: All database queries enforce isolation using a garageId parameter to prevent cross-tenant data leaks.
+Data Integrity: All API endpoints utilize Zod schema validation to ensure input sanitization and prevent raw error leakage. SQL injection is mitigated through Drizzle ORM’s parameterized query builder.
+--------------------------------------------------------------------------------
+Operational Workflow and Module Analysis
+1. Customer and Vehicle Management
+The platform centers on a comprehensive relationship model between customers and their vehicles.
+Vehicle Lifecycle: Includes VIN decoding (via NHTSA database), digital 360° walk-arounds for damage documentation, and blockchain-backed service records.
+CRM Features: Integrated loyalty programs, referral systems, and AI-driven sentiment analysis of customer feedback.
+Loaner Management: Tracks availability, mileage, and condition of loaner vehicles during extended services.
+2. Service Execution (Job Cards)
+The Job Card is the "heart of the service operation," moving through a structured lifecycle:
+Status Progression: DRAFT → PENDING → IN_PROGRESS → QUALITY_CHECK → READY → COMPLETED.
+Smart Assignment: An AI-powered algorithm matches tasks to technicians based on certifications, current workload, and historical performance.
+Computer Vision QC: Automated analysis of vehicle images to detect fine paint defects or panel misalignments before delivery.
+3. Inventory and Sourcing
+B2B Parts Network: A marketplace allowing garages to request quotes and order parts from a wider network of suppliers.
+Automated Reordering: AI-driven demand forecasting triggers purchase orders when stock hits minimum thresholds.
+Smart Parts Recommendation: Analyzes vehicle mileage and service history to suggest preventive part replacements (e.g., air filters or spark plugs) with high confidence scores.
+4. Financial Management and Accounting
+The system manages the full accounting cycle, from initial estimate to final financial statement.
+Invoicing: Automated VAT calculations and ZATCA-compliant e-invoice generation with embedded QR codes.
+Payment Processing: Native integration with Stripe and PayPal for digital payments, alongside manual recording for cash/card transactions.
+Financial Reporting: Generates Trial Balances, Balance Sheets, Income Statements, and Cash Flow statements.
+--------------------------------------------------------------------------------
+Saudi Arabian Compliance (ZATCA)
+The platform is specifically engineered for compliance with the Zakat, Tax and Customs Authority (ZATCA) requirements:
+E-Invoicing (Fatoora): Generates Base64-encoded QR codes containing seller name, TRN, timestamp, and tax totals.
+VAT Management: Automatic application of the 15% standard rate, with utilities for TRN validation and tax filing reports.
+Regional Localization:
+Hijri Calendar: Dual-calendar display support with Gregorian-to-Hijri conversion.
+Arabic RTL: Full right-to-left layout and Arabic typography (Montserrat for headings, Poppins for body).
+Zakat Utilities: Calculation tools for annual Zakat due based on net zakatable assets.
+--------------------------------------------------------------------------------
+Advanced Technology Integration
+Technology
+Application in Platform
+OpenAI (GPT-4o)
+Powers the Service Advisor AI, diagnostic recommendations, and customer service chatbots.
+Computer Vision
+Analyzes photos for smart damage assessment and Quality Control (QC) verification.
+IoT Sensors
+Monitors service bay occupancy and equipment calibration status in real-time.
+Blockchain
+Creates immutable, tamper-proof records for vehicle service history and warranty claims.
+Augmented Reality
+Overlays repair guides and torque specifications onto engine bay views for technicians.
+--------------------------------------------------------------------------------
+Implementation and Deployment Status
+Current Readiness
+Backend: 100% Production-ready.
+Frontend: 66.7% Integrated. Phases 4–7 (Customer Experience, Operations, Compliance, Hardware) and Enterprise modules are verified. Core modules (48 modules) currently utilize mock data and require final API integration.
+Mobile: Phase 11 (Mobile Web Apps/PWA) is 100% complete. Phase 8 (Native React Native apps) is on a 6-month roadmap.
+Deployment Checklist (Replit/Neon)
+Environment Variables: Secure configuration of DATABASE_URL, SESSION_SECRET, and API keys for OpenAI/Twilio.
+Database Migration: Execution of db:push and 9-phase data seeding (generating 6,250+ records and 35+ stock images).
+Production Hardening: Removal of AUTH_BYPASS, enforcement of HTTPS, and setting NODE_ENV=production.
+Scaling Recommendations
+< 50 Users: Single instance.
+50–200 Users: Upgrade to Reserved VM.
+200+ Users: Consider microservices transition and load balancing.
+High Load: Implement Redis for WebSocket state and Elasticsearch for large parts catalogs.
+--------------------------------------------------------------------------------
+Audit and Monitoring
+The platform maintains a rigorous audit trail for all sensitive operations, including invoice modifications, payment processing, and ZATCA submission events.
+Monitoring: Health check endpoints (/api/health) and structured logging for API duration, authentication failures, and database errors.
+Retention: Data retention policies are aligned with local laws (e.g., 10-year retention for ZATCA-related records).
+Incident Response: Protocols include immediate session revocation, SESSION_SECRET rotation, and audit log analysis in the event of a suspected breach.
+
+
+
+File Name
+Technical Scope
+Primary Workflow
+Target Audience
+Status
+Source
+SAUDI_ARABIA_FEATURES.md
+VAT Utils, ZATCA TLV, Hijri Algorithm
+ZATCA E-Invoicing & Tax Compliance
+Garage Owners (KSA), Accountants
+100% Ready (Production)
+[1]
+13-accounting-finance.md
+Chart of Accounts, VAT/ZATCA Configuration
+Financial Auditing & Saudi Compliance
+Finance Managers, Accountants
+Not in source
+[2]
+15-compliance-safety.md
+Zakat Calculation Logic, TRN Validation
+Regulatory Compliance & Zakat Assessment
+Finance Managers, Compliance Officers
+Not in source
+[2]
+ACCOUNTING_MODULES.md
+Express.js, Drizzle ORM, PostgreSQL
+Financial Auditing & Chart of Accounts
+Accountants, Finance Managers
+Production Ready
+[1]
+SYSTEM_ARCHITECTURE.md
+TypeScript, Express, Drizzle ORM, WebSocket
+Full Platform Technical Lifecycle
+Architects, Lead Developers
+Production-Ready Backend
+[1]
+AI_AUTOMATION_FLOWS.md
+OpenAI GPT-5, NLU Parsing, Neural Networks
+Smart Job Assignment & Predictive Maintenance
+Data Scientists, Managers
+Not Ready (Mock Data in Phases 1-3)
+[3]
+16-ai-automation.md
+OpenAI GPT-4o, Custom ML Models, Computer Vision
+AI-Driven Recommendations & Damage Assessment
+Service Advisors, Technicians
+Not in source
+[2]
+PHASE_11_MOBILE_WEB_APPS.md
+React 18, Vite, TanStack Query, PWA
+Job Tracking & Live Service Monitoring
+Customers, Technicians
+100% Complete & Production-Ready
+[1]
+10-portals-mobile.md
+PWA (Progressive Web App), Client Portal
+Customer Self-Service Booking & Tracking
+Customers
+Not in source
+[2]
+MOBILE_API_REFERENCE.md
+REST API, Base64 Media Uploads, Webhooks
+Technician Shifts & Customer Bookings
+Mobile Developers
+Infrastructure in Place
+[1]
+API_REFERENCE.md
+RESTful JSON API, Zod Validation
+System Integration & Data Access
+Developers
+Version 14.0.0
+[1, 3]
+COMPONENT_LIBRARY_GUIDE.md
+React 18, shadcn/ui, Tailwind CSS, Lucide React, Montserrat, Poppins, Drizzle/Patterns
+UI/UX Development, Standardization & Data Fetching Patterns
+Frontend Developers
+v1.0
+[1, 2]
+SALIS_AUTO_UIUX_DESIGN_SYSTEM.md
+Framer Motion, Glassmorphism, CSS Variables
+Standardized Layout Archetypes
+UI/UX Designers, Developers
+Version 2.0 (January 2026)
+[1]
+06-job-cards-service.md
+Computer Vision (QC Scan), Service Templates
+Job Card Lifecycle (Intake to Delivery)
+Technicians, QC Inspectors, Service Advisors
+Not in source
+[2]
+05-diagnostics-obd.md
+OBD Hub, Predictive Maintenance AI
+Diagnostic Scanning & Preventive Action Planning
+Technicians
+Not in source
+[2]
+04-vehicle-management.md
+VIN Decoding, Digital Walkaround (Photo Upload)
+Vehicle Onboarding & Inspection
+Technicians, Service Advisors
+Not in source
+[2]
+03-appointments-scheduling.md
+AI Scheduling Recommendation, SMS/Email Integrations
+Appointment Lifecycle & Smart Technician Assignment
+Service Advisors, Customers
+Not in source
+[2]
+02-customer-management.md
+AI Analysis (Sentiment), CRM Modules
+Customer Lifecycle & Marketing Automation
+Marketing, Service Advisors
+Not in source
+[2]
+09-inventory-parts.md
+Auto-order Triggers, B2B Network Integration
+Inventory Procurement & Allocation
+Purchase Agents, Parts Managers
+Not in source
+[2]
+01-dashboard-overview.md
+React, KPI Cards, Dashboard Widgets
+Operational Oversight & Quick Action Navigation
+Management, Multi-role
+Not in source
+[2]
+18-settings-system.md
+OCR (Arabic/English), 2FA, Role Management
+System Initialization & Security Configuration
+System Administrators
+LIVE — Platform Ready for Operations
+[2]
+ADMINISTRATOR-GUIDE.md
+Database Maintenance, SMTP, Twilio, Stripe/PayPal
+System Configuration & Integration Management
+Super Admins, System Administrators
+Production Ready
+[1]
+RBAC-DOCUMENTATION.md
+Express Middleware, Permission Matrix
+Granular Access Control
+System Admins, HR Managers
+v2.0 Production Ready
+[1]
+AUTHENTICATION_GUIDE.md
+Passport.js, Bcrypt, TOTP (Speakeasy), 2FA
+User Access & Identity Management
+Developers, Administrators
+Version 2.0.0
+[1]
+AUDIT_TRAIL_GUIDE.md
+PostgreSQL, Immutable Logs, Checksum Verification
+Compliance Tracking & Security Auditing
+Super Admins, Compliance Officers
+v1.0 - Production Ready
+[1]
+BACKUP_RECOVERY_PROCEDURES.md
+Neon WAL Streaming, AES-256 Encryption, AWS S3
+Disaster Recovery & Data Retention
+DevOps Team, Database Admins
+Production Ready
+[1]
+17-emerging-technologies.md
+Blockchain (SHA-256), IoT, AR, Drones
+Immutable Service Records & Advanced AR Repair
+Technicians, Customers
+Not in source
+[2]
+[1] 1.md
+[2] 4.md
+[3] 2.md

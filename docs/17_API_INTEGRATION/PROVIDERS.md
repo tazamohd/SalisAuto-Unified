@@ -14,7 +14,7 @@ Every external dependency the API can call: what each one does, the environment 
 | --- | --- | --- |
 | `unconfigured` (default) | nothing set | **503** `external_dependency_unavailable`, naming the missing keys. Nothing is sent, charged or stored. |
 | `mock` | `…=mock` | Deterministic behaviour, every response flagged `mock: true`, no provider called. Development and tests only. |
-| live | `…=moyasar` / `unifonic` / `smtp` / `s3`, or the auth keys set | The real provider, reached **only with every credential present in the environment**. |
+| live | `…=moyasar` / `unifonic` / `smtp` / `s3` / `obd` (`OBD_TRANSPORT=live`), or the auth keys set | The real provider, reached **only with every credential present in the environment**. |
 
 A live value with a credential missing does **not** fall back to the mock or to local disk. It stays unconfigured, and the 503 and the status endpoints name exactly the keys that are still missing. Credentials come from the environment only. There is no settings screen that stores a provider secret in the database, with one exception: per-organization OIDC client secrets (§6.3), which are sealed with `AUTH_ENCRYPTION_KEY`.
 
@@ -33,7 +33,9 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | Y | TOTP 2FA | `AUTH_ENCRYPTION_KEY` set | `AUTH_ENCRYPTION_KEY` | — |
 | Y | WebAuthn / passkeys | `WEBAUTHN_*` set | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` | — |
 | Y | OIDC SSO | IdP configured | `SSO_REDIRECT_URIS`, plus either `SSO_ISSUER_URL`/`SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`SSO_ORG_SLUG`, or `AUTH_ENCRYPTION_KEY` for per-organization IdPs | — |
+| — | On-prem OBD bridge (§40, F-029; live adapter MVP-16 §5.1) | `OBD_TRANSPORT=live` | `OBD_BRIDGE_URL`, `OBD_BRIDGE_TOKEN` | — |
 
+**Deferred, not built:** BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only. The live OBD bridge adapter shipped (see §5.4).
 **Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing), a live TecDoc parts-catalogue adapter (`TECDOC_TRANSPORT` has no live value; lookups keep refusing — §8) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
 
 ---
@@ -84,6 +86,7 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
 5. Set `PAYMENT_CALLBACK_URL` to the app's payment-return screen. That screen must call `POST /gateway-payments/:id/confirm`.
 6. Set `PAYMENT_GATEWAY=moyasar` and restart. `GET /diagnostics/integrations` must show `payments` configured.
 7. Run a small live payment and a refund end to end. Reconcile `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
+8. **Before calling card acceptance complete**, run the operator scenarios and record the evidence in `docs/gov-access/payment-acceptance.md` §4–§6: authenticity and replay, amount and currency, a refund and the reconciliation queries. The fixture half of the same scenarios is `server/tests/payment-acceptance-boundary.test.ts`.
 
 ---
 
@@ -159,14 +162,15 @@ Code: `server/src/integrations/email.ts`, `server/src/integrations/templates.ts`
 | `SMTP_SECURE`, `SMTP_REQUIRE_TLS` | TLS mode, see above |
 | `SMTP_USER`, `SMTP_PASSWORD` | Relay credentials, if it authenticates |
 | `EMAIL_FROM` | e.g. `"SALIS AUTO" <no-reply@example.sa>` |
-| `APP_PUBLIC_URL` | The web app's public origin plus base path. Links are built from it. |
+| `APP_PUBLIC_URL` | The web app's public origin plus an optional base path. Reset and invite links are built from it, so a query string or a fragment is refused; production requires `https:` on a public host (MVP-20, `server/src/security/public-base-url.ts`). |
 
-Go-live:
+Go-live: the operator checklist is **`deploy/email/SENDING_DOMAIN.md`** (MVP-20) — the sending domain, the SPF/DKIM/DMARC records, the environment values, the delivery evidence and the redaction rules, in order. The pre-flight is `tools/email/sending-domain-check.mjs`:
 
-1. Provision a transactional relay (for example Amazon SES, Postmark or Mailgun) for the sending domain.
-2. Publish SPF, DKIM and DMARC records for that domain. Without them, reset links land in spam.
-3. Set the keys and `EMAIL_TRANSPORT=smtp`, then restart. Check `email` in diagnostics.
-4. Trigger a password reset and a staff invite to a test mailbox in each language, and follow both links.
+```bash
+node --env-file=server/.env tools/email/sending-domain-check.mjs --dkim-selector=<relay selector> --relay-spf-include=<relay include>
+```
+
+It checks the environment and public DNS without sending mail, and without printing the mailbox, the password or a token. What it cannot do is prove delivery: a message to a real mailbox in each language, and a recorded refusal, are the operator evidence.
 
 ### 5.2 S3-compatible storage
 
@@ -195,6 +199,33 @@ Go-live:
 2. Create credentials limited to `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` on `arn:…:<bucket>/<prefix>*`.
 3. If browsers fetch signed URLs directly, add a CORS rule on the bucket for the app origin (GET only).
 4. Copy any existing files from `MEDIA_STORAGE_DIR` to `<prefix><orgId>/…` with the same file names; the stored keys do not change. Then set `STORAGE_DRIVER=s3` and restart.
+
+### 5.3 Local document storage
+
+Code: `server/src/storage/documents.ts`.
+
+- **What it stores:** uploaded documents, and the brand images a printed invoice, estimate or job card inlines. PDF, PNG, JPEG and WebP up to 10 MB (`DOCUMENT_MAX_BYTES`). The type is proved from the file's own signature and must agree with the declared type, so a renamed executable — or a PNG labelled as a PDF — is refused before a byte reaches the disk. The same per-tenant rules apply as for media: keys are `<orgId>/<ulid>.<ext>`, files are written mode 0600 (on POSIX; Windows ignores the mode), and the store refuses a key whose prefix is not the caller's organization.
+- **Where:** local disk only, under `DOCUMENT_STORAGE_DIR` (default `var/documents`, resolved against the `server/` package). There is **no object-storage driver for documents**: `GO_LIVE_RUNBOOK.md` lists this setting as a persistent volume (decision **[D] OA-22**), and the store writes whatever directory it is given. Encrypting that volume, snapshotting it and copying it off-host are the operator's arrangement — this module neither does nor checks any of it.
+- **Access:** `GET /documents/:id/file` is the only path to the bytes. It requires `admin:v` and resolves the row under row-level security, so a document of another tenant is a 404. `storageKey` is never presented.
+- **Encryption at rest:** none in code for this driver. Media's S3 driver can ask the bucket to encrypt (`S3_SERVER_SIDE_ENCRYPTION`); document files rely on the volume's own encryption. The backup archive that carries them is encrypted (`BACKUP_ENCRYPTION_KEY`).
+- **Deletion and retention:** `DELETE /documents/:id` is a soft delete — the row stops being served and its file is left where it is. The retention engine and data-subject erasure act on database columns; they do not reach stored files, so a document that carries personal data is not covered by a `DATA_CLASSES` policy. That is an open question for the privacy work, not a behaviour this module implements.
+
+### 5.4 The on-prem OBD bridge
+
+Code: `server/src/integrations/obd.ts` (the live adapter, mock and refusing default), `server/src/routes/obd.ts` (device commands, reading history, the diagnostics status surface).
+
+- **What it commands:** `POST /diagnostics/devices/:id/rescan` and `POST /diagnostics/devices/:id/clear-codes` (both gated on `jobcards:e`). The live adapter POSTs the bridge at `{OBD_BRIDGE_URL}/v1/devices/{deviceCode}/rescan` or `/clear` with `Authorization: Bearer {OBD_BRIDGE_TOKEN}` and the body `{ deviceId, knownDtcs }`, and expects `{ status, dtcs: [{ code, description, severity }], readAt }`.
+- **It never fabricates a scan.** An unreachable bridge, an error status, a non-JSON body, a reply with no `dtcs` array (read as empty it would mean "car is clear"), a DTC with no code, or a missing `readAt` all answer **503** `external_dependency_unavailable`. What the bridge clearly read is persisted to `obd_dtc_readings` exactly as read, with `mock: false`.
+- **No silent fallback.** `OBD_TRANSPORT=live` with either key missing stays unconfigured and refuses, naming the missing keys. `mock: true` stays reserved for the mock transport.
+- **Deployment-scoped.** The bridge is one service for the whole deployment; the Integration Center reports it under the `obd_bridge` key and its health check issues no device command.
+
+| Key | Meaning |
+| --- | --- |
+| `OBD_TRANSPORT` | `unconfigured` \| `mock` \| `live` |
+| `OBD_BRIDGE_URL` | The bridge's base URL, e.g. `https://obd-bay.internal` |
+| `OBD_BRIDGE_TOKEN` | The bridge's bearer token |
+
+Go-live: deploy the bridge where it can reach the scan tools, set the two keys and `OBD_TRANSPORT=live`, restart, then check `obd` in `GET /diagnostics/integrations`. Run one re-scan against a device with known codes and confirm the readings and the audit trail record what the tool read.
 
 ---
 
@@ -261,11 +292,13 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 | --- | --- |
 | `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook HMAC (missing, wrong, tampered), dedup, capture-once under racing confirms, forged-status re-read, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
 | `server/tests/messaging-email.test.ts` | Unifonic SMS/WhatsApp OTP and campaigns, per-number limit and 429, delivery-report HMAC, SMTP reset/invite/receipt in both languages, unconfigured 503 |
+| `server/tests/email-delivery-boundary.test.ts` | MVP-20: reset, invite and approval links built on the configured public origin and followed end to end, an SMTP 5xx bounce and a 4xx deferral recorded as `failed` rather than `sent`, the retry that follows, what a failed invite leaves behind, and the boot guards on `APP_PUBLIC_URL` and `APPROVAL_LINK_URL_BASE` |
 | `server/tests/storage-s3.test.ts` | SigV4-signed puts, tenant prefix, cross-tenant key refusal, allow-list, presigned URLs, route upload/stream/url, unconfigured 503 |
 | `server/tests/mfa-sso.test.ts` | RFC 6238 vectors, TOTP enrol/confirm/verify/replay/recovery/disable, software-authenticator passkeys (origin, clone, forged key), OIDC with PKCE, linking, cross-tenant and unverified-email refusal, nonce, redirect allow-list |
 
 The pre-existing suites still assert the unconfigured 503 for every provider.
 
+The sending-domain pre-flight has its own `node --test` suite (`tools/email/sending-domain-check.test.mjs`), run by CI in the tooling job.
 ---
 
 ## 8. Z — TecDoc parts catalogue (TecAlliance) — no live adapter

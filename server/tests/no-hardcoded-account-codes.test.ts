@@ -35,7 +35,14 @@ const POSTING_CALLERS = [
   'journal-writers.ts',
 ].map((file) => join(SRC, file))
 
-const EXCLUDED = new Set([join(SRC, 'accounting', 'templates', 'sa-garage.ts')])
+/* The two files that are chart *data* rather than posting rules: the template
+ * a new organization's chart is opened from, and `chart.ts`'s `BASE_CHART`, the
+ * ten accounts `ensureBaseChart` adds when a tenant's books are missing them.
+ * Neither chooses the account a posting lands on. */
+const EXCLUDED = new Set([
+  join(SRC, 'accounting', 'templates', 'sa-garage.ts'),
+  join(SRC, 'accounting', 'chart.ts'),
+])
 
 const FILES = [...walk(join(SRC, 'accounting')), ...POSTING_CALLERS].filter((file) => !EXCLUDED.has(file))
 

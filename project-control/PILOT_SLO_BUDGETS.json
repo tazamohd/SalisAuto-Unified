@@ -1,0 +1,18 @@
+{
+  "source": "docs/30_RELEASE_CERTIFICATION/PILOT_SLO_PROPOSAL.md — PROPOSED, NOT RATIFIED; the owner has not signed it",
+  "status": "proposed",
+  "default": { "p95Ms": 300, "errorRate": 0.01 },
+  "endpoints": {
+    "login": { "p95Ms": 800, "errorRate": 0.01 },
+    "invoices-summary": { "p95Ms": 500, "errorRate": 0.01 }
+  },
+  "classes": {
+    "interactive-read": {
+      "p95Ms": 300,
+      "errorRate": 0.01,
+      "endpoints": ["me", "customers", "vehicles", "jobs", "estimates", "invoices", "appointments", "inventory"]
+    },
+    "sign-in": { "p95Ms": 800, "errorRate": 0.01, "endpoints": ["login"] },
+    "aggregate-read": { "p95Ms": 500, "errorRate": 0.01, "endpoints": ["invoices-summary"] }
+  }
+}

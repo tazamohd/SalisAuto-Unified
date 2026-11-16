@@ -1,0 +1,148 @@
+root server/src files 324 edges 1994
+
+cycles (excluding type-only imports): 2 components, 4 files
+  size 2 : routes/job-assignment.ts, routes/workshop.ts
+  size 2 : routes/part-requests.ts, routes/portal.ts
+
+cycles (including type-only imports): 4 components, 18 files
+  size 10 : payment-writers.ts, tax-writers.ts, partner-writers.ts, journal-writers.ts, coa-writers.ts, staff-writers.ts, writers-admin.ts, writers-workshop-ops.ts, …
+  size 4 : registry-payments.ts, registry-fuel.ts, registry-workshop-ops.ts, registry.ts
+  size 2 : routes/job-assignment.ts, routes/workshop.ts
+  size 2 : routes/part-requests.ts, routes/portal.ts
+
+directory edges (count of file-level imports):
+   322 routes -> db
+   258 routes -> http
+   147 routes -> security
+   128 (root) -> routes
+   108 routes -> (root)
+   104 routes -> audit
+    40 (root) -> db
+    36 routes -> integrations
+    35 routes -> accounting
+    26 accounting -> db
+    23 auth -> db
+    16 ai -> db
+    16 routes -> zatca
+    16 security -> db
+    14 (root) -> http
+    14 routes -> notify
+    14 routes -> storage
+    13 (root) -> security
+    12 routes -> services
+    11 routes -> auth
+    10 auth -> security
+    10 retention -> db
+    10 routes -> ai
+    10 services -> db
+     9 jobs -> db
+     8 ai -> http
+     8 (root) -> integrations
+     8 audit -> db
+     8 notify -> db
+     8 routes -> gov
+     6 accounting -> http
+     6 integrations -> db
+     6 integrations -> http
+     6 odoo-import -> db
+     6 security -> http
+     5 notifications -> db
+     5 zatca -> db
+     4 ai -> audit
+     4 auth -> audit
+     4 integrations -> auth
+     4 zatca -> accounting
+     3 accounting -> (root)
+     3 (root) -> ai
+     3 (root) -> zatca
+     3 (root) -> notify
+     3 (root) -> jobs
+     3 auth -> http
+     3 expiry -> db
+     3 http -> db
+     3 (root) -> accounting
+     3 routes -> notifications
+     3 routes -> retention
+     3 services -> routes
+     3 storage -> http
+     2 (root) -> storage
+     2 billing -> db
+     2 branding -> db
+     2 gov -> db
+     2 integrations -> security
+     2 notifications -> notify
+     2 notify -> http
+     2 ops -> integrations
+     2 registration -> db
+     2 retention -> audit
+     2 routes -> workflow
+     2 routes -> branding
+     2 routes -> crm
+     2 routes -> odoo-import
+     2 services -> http
+     2 workflow -> db
+     1 accounting -> audit
+     1 accounting -> security
+     1 ai -> routes
+     1 ai -> security
+     1 (root) -> observability
+     1 (root) -> audit
+     1 (root) -> auth
+     1 audit -> http
+     1 audit -> (root)
+     1 auth -> (root)
+     1 auth -> accounting
+     1 billing -> http
+     1 branding -> http
+     1 branding -> storage
+     1 crm -> db
+     1 expiry -> notify
+     1 jobs -> auth
+     1 jobs -> services
+     1 jobs -> expiry
+     1 jobs -> notify
+     1 jobs -> retention
+     1 notifications -> integrations
+     1 notify -> audit
+     1 notify -> integrations
+     1 odoo-import -> accounting
+     1 odoo-import -> audit
+     1 odoo-import -> http
+     1 registration -> billing
+     1 routes -> expiry
+     1 routes -> ops
+     1 routes -> registration
+     1 security -> (root)
+     1 security -> audit
+     1 services -> audit
+     1 storage -> integrations
+     1 workflow -> http
+     1 workflow -> security
+     1 (root) -> workflow
+     1 zatca -> audit
+     1 zatca -> integrations
+     1 zatca -> (root)
+
+mutually dependent directory pairs: 8
+   ai <-> routes (1 / 10)
+   (root) <-> routes (128 / 108)
+   (root) <-> security (13 / 1)
+   (root) <-> audit (1 / 1)
+   (root) <-> auth (1 / 1)
+   (root) <-> zatca (3 / 1)
+   (root) <-> accounting (3 / 3)
+   routes <-> services (12 / 3)
+
+top fan-in:
+   228 db/tenant.ts
+   208 db/schema.ts
+   167 http/errors.ts
+   144 http/context.ts
+   137 security/permissions.ts
+   119 audit/audit.ts
+    89 routes/collections.ts
+    75 db/client.ts
+    45 registry.ts
+    35 writers.ts
+    24 integrations/config.ts
+    20 query.ts

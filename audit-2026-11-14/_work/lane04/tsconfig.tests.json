@@ -1,0 +1,5 @@
+{
+  "extends": "../../../app/tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["../../../app/src", "../../../app/tests"]
+}

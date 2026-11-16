@@ -3,10 +3,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
-  "Applying...": "جارٍ التطبيق...",
   "Force password change": "تغيير كلمة المرور إلزامي",
   "Job detail": "تفاصيل العمل",
-  "Breadcrumb": "مسار التنقل",
   "Bulk actions": "إجراءات جماعية",
   "Suggestion only": "اقتراح فقط",
   "of target": "من الهدف",
@@ -972,7 +970,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "How is each workshop's data kept separate?": "كيف تُفصل بيانات كل ورشة؟",
   "Every row carries its organisation and its branch, and the database decides who may read it.": "يحمل كل سجل منشأته وفرعه، وقاعدة البيانات هي التي تحدد من يحق له قراءته.",
   "Is there an audit trail?": "هل يوجد سجل تدقيق؟",
-  "Yes. It records who changed what, when, from what, to what, and every refusal too.": "نعم. يسجّل من غيّر ماذا ومتى ومن أي قيمة إلى أي قيمة، وكل رفض أيضاً.",
   "Are Arabic and English both supported?": "هل تُدعم العربية والإنجليزية معاً؟",
   "Yes, Arabic and English, right to left included.": "نعم، العربية والإنجليزية، بما في ذلك الاتجاه من اليمين إلى اليسار.",
   "Bay allocation, technician scheduling and appointment booking": "توزيع مسارات الخدمة وجدولة الفنيين وحجز المواعيد",
@@ -980,7 +977,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Centralised oversight across all your workshop locations": "إشراف مركزي على جميع مواقع ورشتك",
   "Create, assign and track job cards through every repair stage": "أنشئ بطاقات العمل وأسندها وتابعها خلال كل مرحلة من مراحل الإصلاح",
   "Employee records, attendance tracking and salary processing": "سجلات الموظفين وتتبع الحضور ومعالجة الرواتب",
-  "Fault prediction and repair recommendations powered by AI": "توقع الأعطال وتوصيات الإصلاح بدعم من الذكاء الاصطناعي",
   "Inspection & QC": "الفحص ومراقبة الجودة",
   "Job Card Management": "إدارة بطاقات العمل",
   "Lead tracking, follow-ups and customer lifecycle management": "تتبع العملاء المحتملين والمتابعات وإدارة دورة حياة العميل",
@@ -988,7 +984,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Mobile Apps": "تطبيقات الجوال",
   "Multi-branch": "تعدد الفروع",
   "Multi-point inspections with photo evidence and digital checklists": "فحوصات متعددة النقاط مع أدلة مصورة وقوائم تحقق رقمية",
-  "Native technician and customer apps for iOS and Android": "تطبيقات أصلية للفنيين والعملاء على iOS وAndroid",
   "Electronic invoicing built for ZATCA Phase 2, with QR code generation": "فوترة إلكترونية مصمَّمة للمرحلة الثانية من ZATCA مع إنشاء رمز QR",
   "Platform Features": "مزايا المنصة",
   "Profit & loss, balance sheet and cash flow at your fingertips": "الأرباح والخسائر والميزانية العمومية والتدفقات النقدية في متناول يدك",
@@ -2490,6 +2485,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The level at which this part shows in Alerts.": "المستوى الذي تظهر عنده هذه القطعة في التنبيهات.",
   "Opening Quantity": "الكمية الافتتاحية",
   "Whole units on the shelf today. It cannot be edited later — correct it with an adjustment.": "الوحدات الكاملة الموجودة على الرف اليوم. لا يمكن تعديلها لاحقًا — صحّحها بتسوية.",
+  /* ── stock movements and the chart of accounts ── */
+  "Posted To": "سُجّل في",
+  "Not posted": "لم يُسجَّل",
+  "Posted Value": "القيمة المسجّلة",
+  "These movements reached the chart of accounts.": "وصلت هذه الحركات إلى دليل الحسابات.",
+  "No movement of this part has reached the chart of accounts yet. A transfer moves stock between branches of the same organization, and a part with no recorded cost cannot be valued.": "لم تصل أي حركة لهذه القطعة إلى دليل الحسابات بعد. النقل يحرّك المخزون بين فروع المؤسسة نفسها، والقطعة التي لا تُسجَّل لها تكلفة لا يمكن تقييمها.",
+  "Cost Price": "سعر التكلفة",
+  "What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. Leave it empty and the movements cannot be valued.": "القيمة التي تقيّد بها الدفاتر الوحدة. تُقيَّم حركات المخزون بهذه التكلفة وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا لا يمكن تقييم الحركات.",
+  "What one unit is worth. The movement is valued at this, and reaches the chart of accounts at this amount. Left empty, the part's recorded cost is used.": "قيمة الوحدة الواحدة. تُقيَّم الحركة بهذا المبلغ وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا، تُستخدم تكلفة القطعة المسجّلة.",
+  "Enter a cost of zero or more.": "أدخل تكلفة لا تقل عن صفر.",
+  /* ── end stock movements and the chart of accounts ── */
 
   // ── screens/finance/InvoiceActions.tsx ────────────────────────────────────────
   "Issue": "إصدار",
@@ -4271,6 +4277,96 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
 
+  // ── MVP-26 · C050: the Monitoring screen (2026-10) ──
+  // The posture read. Every string is here because the screen is new; the
+  // wording is deliberately about the *distinction* the screen exists to
+  // keep — code that ships versus configuration an operator turns on.
+  "What this deployment can be monitored with": "ما الذي يمكن مراقبة هذا النشر به",
+  "Reading the monitoring posture…": "جارٍ قراءة حالة المراقبة…",
+  "Could not read the monitoring posture": "تعذّرت قراءة حالة المراقبة",
+  "Code present": "الشيفرة موجودة",
+  "Code missing": "الشيفرة غير موجودة",
+  "Enabled": "مفعّل",
+  "Not enabled": "غير مفعّل",
+  "Endpoint": "نقطة النهاية",
+  "Turn it on with": "يُفعَّل بـ",
+  "Paging": "التنبيه",
+  "Probes and logs": "الفحوص والسجلات",
+  "Uses the database": "يستخدم قاعدة البيانات",
+  "Does not use the database": "لا يستخدم قاعدة البيانات",
+  "What is watched": "ما الذي يُراقَب",
+  "Backup freshness comes from the host": "حداثة النسخ الاحتياطية تأتي من المضيف",
+  "Surface": "المجال",
+  "First responder": "المستجيب الأول",
+  "Scheduled jobs": "المهام المجدولة",
+  "Database": "قاعدة البيانات",
+  "The alert routes and this screen ship in every build. What the operator configures is the sink, the external checks and the named on-call roster.":
+    "مسارات التنبيه وهذاcreen part of every build. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
+  "An absent page or an absent scrape is not a missing feature: this screen separates the code that ships from the configuration an operator turns on.":
+    "غياب صفحة أو غياب التقاط ليس نقصًا في الميزة: هذه الشاشة تفصل الشيفرة المضمّنة عن الإعداد الذي يشغّله المشغّل.",
+
+  // ── SAL-12 · the customer approval link with no estimate behind it ──
+  // The link a customer opens is either the one their advisor sent them or it
+  // is not. Either way there is nothing to approve, and the page says so in
+  // one line rather than filling the space with work that was never theirs.
+  "No estimate attached": "لا يوجد عرض سعر مرفق",
+  "This link does not point at an estimate. Ask your advisor to send you a new link with the estimate attached.":
+    "هذا الرابط لا يشير إلى عرض سعر. اطلب من مستشارك إرسال رابط جديد مرفق به عرض السعر.",
+
+  // ── SAL-07 · why an invoice cannot take a payment ──
+  // The refusal is shown before the amount is typed, so the user knows what
+  // the invoice's state forbids rather than discovering it on submit.
+  "A cancelled invoice cannot take a payment.": "لا يمكن للفاتورة الملغاة أن تستقبل دفعة.",
+  "An invoice must be issued before it can take a payment.": "يجب إصدار الفاتورة قبل أن تقبل دفعة.",
+  "This invoice is settled in full.": "هذه الفاتورة مسددة بالكامل.",
+  "A fully credited invoice cannot take a payment.": "لا يمكن لفاتورة ذات رصيد دائن كامل أن تستقبل دفعة.",
+  "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared.":
+    "هذه الفاتورة في انتظار اعتماد هيئة الزكاة والضريبة والجمارك، ولا تقبل دفعة قبل اعتمادها.",
+  "ZATCA rejected this invoice. Cancel it and issue a corrected invoice.":
+    "رفضت هيئة الزكاة والضريبة والجمارك هذه الفاتورة. ألغِها وأصدر فاتورة صحيحة.",
+  "This invoice is already paid in full.": "هذه الفاتورة مدفوعة بالكامل بالفعل.",
+  "This invoice cannot take a payment.": "لا يمكن لهذه الفاتورة أن تستقبل دفعة.",
+
+  // ── SAL-11 · an estimate that has to be sent before it can be decided ──
+  "This estimate has to be sent before it can be decided.":
+    "يجب إرسال عرض السعر قبل أن يتخذ قرار بشأنه.",
+
+  // ── SAL-10 · a licence is not a connection ──
+  // The three screens that talk about an integration must not contradict
+  // each other: one counts what is licensed, one reports the runtime health
+  // the server decides, and one says the health cannot be established here.
+  "licensed / configured": "مرخّصة / مهيّأة",
+  "Paired": "مقترنة",
+  "Licence pending": "الترخيص معلّق",
+  "Not licensed": "غير مرخّصة",
+  "Health unknown": "الحالة غير معروفة",
+  "A licence is not a connection. This screen counts the tools the workshop is licensed for; whether one is connected at runtime is the Integration Center’s answer, and it needs the live API.":
+    "الترخيص ليس اتصالاً. تعرض هذه الشاشة الأدوات المرخّصة للورشة؛ أما اتصالها فعلياً فيجيب عنه مركز التكامل، وهو يحتاج الواجهة البرمجية الحية.",
+  "Live and sandbox are the server’s words: credentials complete and a health check that passed. A licence is not a connection.":
+    "«حي» و«بيئة اختبار» كلمات الخادم: بيانات اعتماد مكتملة وفحص سلامة ناجح. الترخيص ليس اتصالاً.",
+  "This build has no API, so the runtime health of an integration cannot be established here — the Integration Center asks the server. A licence is not a connection.":
+    "لا تحتوي هذه النسخة على واجهة برمجية، لذلك لا يمكن معرفة الحالة التشغيلية للتكامل هنا — مركز التكامل يسأل الخادم. الترخيص ليس اتصالاً.",
+  "Manufacturer tools the workshop is licensed for": "أدوات المصنّعين المرخّصة للورشة",
+
+  // ── The Journal Entries search (accounting/Accounting.tsx) ────────────────
+  // The ledger is searched on the server, and the search reaches the accounts
+  // an entry posted to as well as the entry's own words. The Arabic therefore
+  // names the three things a reader can look for — a posting, the document
+  // behind it, an account — so the box says what it reaches.
+  "Search entry, document or account": "ابحث عن قيد أو مستند أو حساب",
+  "matching entries": "قيد مطابق",
+  "No journal entries match the search": "لا توجد قيود يومية مطابقة للبحث",
+
+  // ── SAL-13 · the public capability claims, qualified in English and Arabic ──
+  // A capability that is in testing, planned or in development says so, in
+  // both languages: a qualification that exists only in English leaves the
+  // Arabic visitor reading an unqualified promise.
+  "Fault prediction and repair recommendations — in testing, not yet available":
+    "تنبؤ الأعطال وتوصيات الإصلاح — قيد الاختبار، غير متاح بعد",
+  "Live workshop KPIs, bay status and revenue metrics — planned for a future release":
+    "مؤشرات أداء الورشة الحيّة وحالة الرفوف ومقاييس الإيرادات — مخطط لها في إصدار مستقبلي",
+  "Technician and customer companion apps — in development, not yet published":
+    "تطبيقات مرافقة للفنيين وللعملاء — قيد التطوير، لم تُنشر بعد",
   // ── Workshop Flow: stepper, screen states, field primitives (2026-11) ──────
   // Copy from the "Screen states" and "Workflow stepper" boards. The error
   // summary's count is split so the numeral never sits inside a translated

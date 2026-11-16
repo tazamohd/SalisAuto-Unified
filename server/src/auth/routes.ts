@@ -479,7 +479,16 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
 
   app.get('/auth/invite/:token', veryStrictLimit, async (request, reply) => {
     const { token } = request.params as { token: string }
-    const invite = await service.previewInvite(token)
+    let invite: Awaited<ReturnType<typeof service.previewInvite>>
+    try {
+      /* `facts` for the source address only: the preview counts wrong guesses
+       * at the token's six-digit half on the shared `login_throttle` lockout,
+       * so it refuses with 429 once the budget is spent (S-02). See
+       * `previewInvite`. */
+      invite = await service.previewInvite(token, facts(request))
+    } catch (error) {
+      return authFailureReply(reply, request, error)
+    }
     if (!invite) {
       return reply.code(404).send({
         error: {

@@ -43,6 +43,7 @@ export interface Kpi {
   fg?: string
   /** Legacy: values are always mono now (master §3 — KPIs are JetBrains Mono). */
   mono?: boolean
+  caption?: string
 }
 
 function toneOf(tone: KpiTone | undefined, bg: string | undefined): KpiTone {
@@ -56,9 +57,11 @@ function toneOf(tone: KpiTone | undefined, bg: string | undefined): KpiTone {
  *  The value is an LTR island inside a block that aligns to the page's start,
  *  so digits read left-to-right while the figure still sits on the right in
  *  RTL, as the design draws it. */
-export function KpiCard({ label, labelEn, value, context, tone, target, to, icon, bg }: Kpi) {
+export function KpiCard({ label, labelEn, value, context, tone, target, to, icon, bg, caption }: Kpi) {
   const { t } = usePreferences()
   const resolved = toneOf(tone, bg)
+  // `caption` is the older name for the context line; either one fills it.
+  const contextLine = context ?? caption
   const attention = resolved === 'attention'
   const pct = target ? Math.max(0, Math.min(100, Math.round(target.pct))) : 0
 
@@ -108,8 +111,8 @@ export function KpiCard({ label, labelEn, value, context, tone, target, to, icon
           <span dir="ltr" className="font-mono">{`${pct}%`}</span> {t('of target')}{' '}
           <span dir="ltr" className="font-mono">{target.value}</span>
         </span>
-      ) : context ? (
-        <span className={cn('text-xs', attention ? 'text-orange-ink' : 'text-muted')}>{context}</span>
+      ) : contextLine ? (
+        <span className={cn('text-xs', attention ? 'text-orange-ink' : 'text-muted')}>{contextLine}</span>
       ) : null}
     </>
   )

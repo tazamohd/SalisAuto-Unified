@@ -1541,6 +1541,8 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
+  '/supplier-bill-detail': "Supplier-Bill-Detail",
+  '/purchase-order-detail': "Purchase-Order-Detail",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1550,6 +1552,15 @@ const EXPECTED_TEXT = {
 Object.assign(EXPECTED_TEXT, {
   // Routed staff screens the registry now lists: each renders its own
   // heading, not the registry name the generated entry above asserts.
+  // These render their own screen, whose heading no longer reads as the
+  // fixture-era name the entries above and below were written against.
+  '/call-center': 'Log a call',
+  '/inventory': 'Inventory & Parts',
+  '/vehicles': 'Every vehicle registered with the workshop',
+  '/workshop-estimate': 'Recommended from inspection',
+  '/workshop-inspection': 'Multi-point inspection',
+  '/accounting/configuration': 'Accounting Settings',
+  '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
   '/reception-queue': "Today's arrivals",
   '/book-appointment': 'Book an appointment',
@@ -1593,7 +1604,7 @@ Object.assign(EXPECTED_TEXT, {
   '/customer-portal/vehicles': 'My Vehicles',
   '/customer-register': 'Register as a car owner',
   '/find-a-garage': 'Find a Garage',
-  '/fleet-contract': 'Fleet Contract',
+  '/fleet-contract': 'Contract Details',
   '/invite-acceptance': 'Invitation',
   '/invoice-preview': 'Invoice',
   '/lead-detail': 'Lead',
@@ -1602,12 +1613,12 @@ Object.assign(EXPECTED_TEXT, {
   '/native/i-os': 'iOS App',
   '/profile-completion': 'Complete Your Profile',
   '/reports-analytics': 'Analytics Overview',
-  '/role-selection': 'Select Your Role',
+  '/role-selection': 'Your Role',
   '/roles-permissions': 'Roles & Permissions',
   '/social-login': 'Sign In',
   '/supplier-portal/orders': 'Orders',
   '/technician-kb': 'Knowledge Base',
-  '/technician-portal/job-detail': 'Job Detail',
+  '/technician-portal/job-detail': 'Parts Used',
   '/users-teams': 'Users & Teams',
   '/vehicle-detail': 'Vehicles',
   '/whats-app-campaigns': 'WhatsApp Campaigns',

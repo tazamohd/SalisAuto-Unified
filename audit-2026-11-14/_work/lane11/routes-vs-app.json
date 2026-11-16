@@ -1,0 +1,456 @@
+{
+ "total": 631,
+ "referenced": 556,
+ "missing": [
+  {
+   "method": "POST",
+   "path": "/auth/2fa/enrol",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/2fa/confirm",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/2fa/disable",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/2fa/recovery-codes",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/2fa/verify",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/biometric/enrol",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/biometric/enrol/verify",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/biometric/challenge",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/biometric/verify",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/auth/biometric/credentials",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/sso/start",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/sso/callback",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/admin/sso",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "PUT",
+   "path": "/admin/sso",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "DELETE",
+   "path": "/admin/sso",
+   "file": "server/src/auth/factor-routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/auth/providers",
+   "file": "server/src/auth/routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/auth/sessions",
+   "file": "server/src/auth/routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/auth/sessions/revoke-all",
+   "file": "server/src/auth/routes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/ai/settings",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "PUT",
+   "path": "/ai/settings",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/ai/templates",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/ai/templates",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/ai/outputs",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/ai/assistant/threads",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/ai/assistant/threads",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/ai/explain",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/ai/damage-assessments",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/ai/damage-assessments",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/ai/automation/rules",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/ai/automation/rules",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/ai/automation/runs",
+   "file": "server/src/routes/ai.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/portal/chat/threads",
+   "file": "server/src/routes/chat.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "${base}/export",
+   "file": "server/src/routes/collections.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "${base}/bulk-update",
+   "file": "server/src/routes/collections.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "${base}/bulk-delete",
+   "file": "server/src/routes/collections.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/crm/customer-segments/preview",
+   "file": "server/src/routes/customer-segments.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/invoices/:id/debit-notes",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/debit-notes/:id",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/invoices/:id/debit-notes",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/debit-notes/:id/issue",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/debit-notes/:id/cancel",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/debit-notes/:id/payments",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/debit-notes/:id/credit-notes",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/debit-notes/:id/credit-notes",
+   "file": "server/src/routes/debit-notes.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/admin/feature-flags",
+   "file": "server/src/routes/feature-flags.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/${def.path}/:id/history",
+   "file": "server/src/routes/history.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/portal/loyalty",
+   "file": "server/src/routes/loyalty.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/maintenance-templates",
+   "file": "server/src/routes/maintenance-schedules.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/maintenance-templates",
+   "file": "server/src/routes/maintenance-schedules.ts",
+   "inApp": false
+  },
+  {
+   "method": "PATCH",
+   "path": "/maintenance-templates/:id",
+   "file": "server/src/routes/maintenance-schedules.ts",
+   "inApp": false
+  },
+  {
+   "method": "PUT",
+   "path": "/vehicles/:id/vehicle-type",
+   "file": "server/src/routes/maintenance-schedules.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/maintenance-schedules/remind",
+   "file": "server/src/routes/maintenance-schedules.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/webhooks/messaging/unifonic",
+   "file": "server/src/routes/messaging.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/accounting/opening-balances",
+   "file": "server/src/routes/opening-balances.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/accounting/opening-balances",
+   "file": "server/src/routes/opening-balances.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/payments/gateway",
+   "file": "server/src/routes/payments.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/gateway-payments/:id/confirm",
+   "file": "server/src/routes/payments.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/invoices/:id/gateway-payments",
+   "file": "server/src/routes/payments.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/credit-notes/:id/card-refund",
+   "file": "server/src/routes/payments.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/gateway-payments/:id/refunds",
+   "file": "server/src/routes/payments.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/webhooks/payments/moyasar",
+   "file": "server/src/routes/payments.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/pdpl/consent-records",
+   "file": "server/src/routes/pdpl.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/platform/organizations/:id/admin-ip-allowlist/disable",
+   "file": "server/src/routes/platform.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/discount-codes/validate",
+   "file": "server/src/routes/promotions.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/notifications/events",
+   "file": "server/src/routes/push.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/admin/rbac-matrix",
+   "file": "server/src/routes/rbac-matrix.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/admin/rbac-matrix",
+   "file": "server/src/routes/rbac-matrix.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/admin/rbac-matrix/bulk",
+   "file": "server/src/routes/rbac-matrix.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/zatca/onboarding/csr",
+   "file": "server/src/routes/zatca.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/zatca/onboarding/compliance-csid",
+   "file": "server/src/routes/zatca.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/zatca/onboarding/compliance-checks",
+   "file": "server/src/routes/zatca.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/zatca/onboarding/production-csid",
+   "file": "server/src/routes/zatca.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/zatca/onboarding/revoke",
+   "file": "server/src/routes/zatca.ts",
+   "inApp": false
+  },
+  {
+   "method": "GET",
+   "path": "/zatca/chain/verify",
+   "file": "server/src/routes/zatca.ts",
+   "inApp": false
+  },
+  {
+   "method": "POST",
+   "path": "/zatca/submissions/drain",
+   "file": "server/src/routes/zatca.ts",
+   "inApp": false
+  }
+ ]
+}

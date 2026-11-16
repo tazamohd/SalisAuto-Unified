@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-11-11T17:30:19.102Z",
+  "start": 0,
+  "limit": 2,
+  "results": [
+    {
+      "name": "root-and-directory",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:30:09.314Z",
+      "steps": [
+        {
+          "name": "bare-origin-redirect",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/2030/",
+            "text": "◈ RIYADH · AL-MALAZ BRANCH · TUESDAY, 12 MARCH 2030 SALIS AUTO 2030 Four years out. No new physics, no flying cars, nothing on this page that needs an invention — just a workshop that has stopped guessing. The board schedules itself and a human approves it. The car tells you what will fail before it fails. The invoice is written once. Every figure here is invented; every capability behind one is four years from shipping. ◈ WALK THE FLOOR HOW WE GET THERE LAUNCH DASHBOARD → CUSTOMER VEHICLE RUH 4821 · DRAWN LIVE FROM FORTY LINES OF GEOMETRY — NO MODEL FILE, NO IMAGE THE BRANCH, RIGHT NOW BAYS IN USE 7/9 JOBS TODAY 31 ESTIMATE SIGNED IN 34min FIRST-TIME FIX 91% LIVE FROM THE FLOOR BAY UTILISATION 0% PARTS IN STOCK FOR TODAY 0% ESTIMATES SIGNED ON TIME 0% JOBS WAITING ON A PART 0% BOOKINGS, BY HOUR ILLUSTRATIVE FIGURES generated on this page no vehicle data, no network 01 — NOBODY KEEPS THE PLAN IN THEIR HEAD The board Nine bays on one screen. The schedule proposes: it knows which technician is certified for the job, which parts landed this morning, and what the customer was told about collection time. A human still approves every move — and every move it makes writes an audit row, so at five o’clock you can ask why a car went to bay 6 and get an answer instead of a shrug. OPEN WORKSHOP → 02 — THE CAR SPEAKS FIRST What breaks next Fault codes tell you what already broke. By 2030 the interesting question is the other one. The car’s own diagnostic port, plus eleven years of what went wrong on the same model in the same heat, produces a ranked list of what fails next and roughly when — each line carrying the confidence it earned, so an advisor can say “not yet” out loud and mean it. VIEW DIAGNOSTICS → 98.6% MODEL CONFIDENCE WHAT EXISTS TODAY: an OBD integration that reads the port, a multi-point inspection with severity per item, and the full service history behind both. What 2030 adds is the model on top — and a model is a data problem and a year of records, not an invention. 03 — SOME JOBS DO NOT NEED A WORKSHOP The network Eleven branches and nine service vans across the kingdom, on one schedule. A battery check, a brake pad, a diagnostic read — a van does those in a car park while the customer is at work, and books the job against the same vehicle record the branch would have used. Anything needing a lift still comes in. That is not a limitation; it is an honest division of labour. MANAGE FLEET → ◆ BRANCH — VAN EN ROUTE ◆ BUSIEST TODAY, AS IT HAPPENS 04 — FOUR YEARS, FOUR STEPS 2026 → 2030 No leaps. Each step below is the obvious next thing once the step before it is in place, and the first entry is not a prediction at all — it is the current changelog. 05 — WRITTEN ONCE The invoice It already carries a QR and a ZATCA Phase 2 hash. What 2030 adds is that nobody types it twice: the journal entry comes from the invoice, the invoice comes from the job card, and the job card comes from the work. The customer keeps a copy that outlives their ownership of the car. Tilt it. VIEW INVOICING → SALIS AUTO ZATCA PHASE 2 ISSUED 2030-03-12 SAR3,036.00 Diagnostic read & inspection 180.00 Labour — bay 07, 2.4 h 720.00 Front brake discs & pads, fitted 1,430.00 Coolant service — flagged, approved 310.00 VAT 15% 396.00 ZATCA HASH 7F2A·C41E·9B03 VERIFIABLE · CUSTOMER KEEPS IT Signed from the phone Estimate approved before the customer reaches the counter. 34 min Zero re-keying The journal entry is the invoice, written once. 0 steps Kept by the customer A record that survives the sale of the car. Lifetime Every figure traceable Back to the job card line that produced it. Always 06 — ASK IT SOMETHING Console There is no server behind this — it answers from the page in front of you. Type help to see what it knows. SALIS-AUTO · AL-MALAZ — LOCAL SHELL, NO NETWORK ▸ Command"
+          }
+        },
+        {
+          "name": "find-a-garage",
+          "ok": true,
+          "details": {
+            "mainCount": 2,
+            "duplicateIds": 2,
+            "text": "FOR CAR OWNERS Find a Garage Search the workshops on SALIS AUTO, pick the one near you, and register to book online. This build has no API configured, so the directory cannot be searched. Set VITE_API_URL to find a garage. Garages near me Riyadh Jeddah Dammam Makkah Madinah + − © OpenStreetMap contributors",
+            "buttons": [
+              "Garages near me",
+              "Riyadh",
+              "Jeddah",
+              "Dammam",
+              "Makkah",
+              "Madinah"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:30:13.132Z",
+      "finalUrl": "https://www.salisauto.app/find-a-garage",
+      "finalText": "FOR CAR OWNERS Find a Garage Search the workshops on SALIS AUTO, pick the one near you, and register to book online. This build has no API configured, so the directory cannot be searched. Set VITE_API_URL to find a garage. Garages near me Riyadh Jeddah Dammam Makkah Madinah + − © OpenStreetMap contributors"
+    },
+    {
+      "name": "customer-create-edit-persistence",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:30:13.269Z",
+      "steps": [
+        {
+          "name": "create-customer",
+          "ok": true,
+          "details": {
+            "notices": [
+              "Customer addedQA Target 1794418215249"
+            ],
+            "visible": true
+          }
+        },
+        {
+          "name": "created-customer-after-reload",
+          "ok": true,
+          "details": {
+            "visible": false
+          }
+        },
+        {
+          "name": "edit-seeded-customer",
+          "ok": true,
+          "details": {
+            "notices": [
+              "This record has no id, so it cannot be saved."
+            ],
+            "dialogText": "Edit Customer This build reads demo data. Saving needs the API — set VITE_API_URL. This record has no id, so it cannot be saved. Full Name * Phone * Email Optional. Used for service reminders. Save Changes Cancel Save Changes"
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:30:19.059Z",
+      "finalUrl": "https://www.salisauto.app/customers",
+      "finalText": "Customers Export Import Add Customer Customer records NAME PHONE VEHICLES COUNT TOTAL SPENT LAST VISIT ACTIONS Ahmed Al-Rashid +966 55 210 4471 2 SAR 12,840.00 2 weeks ago Fatima Al-Zahrani +966 50 887 2201 1 SAR 6,120.00 In Service Omar Al-Ghamdi +966 54 331 9087 3 SAR 24,300.00 1 month ago Mohammed Hassan +966 56 220 5510 1 SAR 8,975.00 In Service"
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+live tables 277 columns 5090 | retired tables 39 columns 667
+
+type histogram: varchar(n)=2976, timestamp with time zone=988, integer=476, text=224, bigint=153, date=99, boolean=78, jsonb=47, timestamptz=25, double precision=8, numeric(n)=6, numeric(12, 3)=3, smallint=3, timestamp=2, "cidr"=1, integer[]=1
+
+*_halalas columns: 143 | bigint: 143 | other: none
+*_halalas nullable: 20 of 143
+bigint columns not named *_halalas (10): account_taxes.amount_bps, ai_org_settings.tokens_used, backup_drill_results.rows_verified, credit_notes.icv, debit_notes.icv, document_sequences.last_value, invoice_summary_rollup.invoice_count, invoices.icv, user_mfa.last_used_step, webauthn_credentials.counter
+
+numeric/real/double/float/money columns (17):
+   approval_lines.qty double precision @0000_init:46 
+   canned_job_lines.qty numeric(12,3) @0020_canned_jobs:81 
+   credit_note_lines.qty numeric(12, 3) @0032_credit_notes:132 
+   debit_note_lines.qty numeric(12, 3) @0049_debit_notes:94 
+   diag_labour.hours double precision @0000_init:252 
+   diag_parts.qty double precision @0000_init:268 
+   estimate_lines.qty numeric(12,3) @0000_init:328 
+   fuel_logs.litres numeric(12,3) @0096_fuel_logs:40 
+   invoice_lines.qty numeric(12,3) @0000_init:477 
+   journal_lines.quantity numeric(14,3) @0150_moves_and_items:132 
+   obd_devices.voltage double precision @0000_init:614 
+   repair_case_lines.qty numeric(12, 3) @0120_repair_authorization:90 
+   system_health.uptime_pct double precision @0000_init:878 
+   system_health.error_rate_pct double precision @0000_init:878 
+   system_health.db_size_gb double precision @0000_init:878 
+   technicians.rating double precision @0000_init:889 
+   vehicles.tank_capacity_litres numeric(12,3) @0096_fuel_logs:38 
+
+money-like column names that are not bigint and not *_halalas (3):
+   ai_org_settings.monthly_token_budget integer @0041_ai_platform:36
+   departments.cost_center varchar(40) @0000_init:198
+   insurance_providers.fees text @0060_ns7_insurance_cases:161
+
+timestamp columns: 1015 | with time zone: 1013
+timestamp WITHOUT time zone: staff_schedules.starts_at:timestamp [timestamp GENERATED ALWAYS AS ("work_date" + "start_minute" ]@0040_staff_scheduling_reviews:100 | staff_schedules.ends_at:timestamp [timestamp GENERATED ALWAYS AS ("work_date" + "end_minute" * ]@0040_staff_scheduling_reviews:100
+date columns: 99 | time columns: none
+columns named *_at/_on/_date/_time that are not timestamp/date (3): insurance_incidents.report_date:varchar(40), insurance_providers.evidence_date:varchar(40), time_clock_policies.week_starts_on:smallint
+tables without id: 7 → document_sequences,invoice_summary_rollup,journal_entry_payment_state,journal_line_reconcile_state,journal_sequences,login_throttle,part_branch_stock
+tables without org_id: 11 → auth_challenges,login_throttle,message_deliveries,organizations,otp_challenges,plans,registration_form_definitions,saas_plans,supplier_applications,system_health,webhook_events
+tables without branch_id: 18 → auth_challenges,document_sequences,garage_applications,idempotency_keys,journal_sequences,login_throttle,message_deliveries,organizations,otp_challenges,plans,registration_form_definitions,saas_plans,subscription_requests,supplier_applications,system_health,webhook_events,zatca_egs_units,zatca_submissions
+tables without created_at: 10 → audit_log,document_sequences,invoice_summary_rollup,journal_entry_payment_state,journal_line_reconcile_state,journal_sequences,login_throttle,part_branch_stock,system_health,webhook_events
+tables without updated_at: 8 → audit_log,auth_challenges,idempotency_keys,otp_challenges,subscription_requests,supplier_applications,system_health,webhook_events
+tables without created_by: 22 → audit_log,auth_challenges,document_sequences,garage_applications,idempotency_keys,invoice_summary_rollup,journal_entry_payment_state,journal_line_reconcile_state,journal_sequences,login_throttle,message_deliveries,organizations,otp_challenges,part_branch_stock,plans,registration_form_definitions,saas_plans,subscription_requests,supplier_applications,system_health,webhook_events,zatca_submissions
+tables without updated_by: 22 → audit_log,auth_challenges,document_sequences,garage_applications,idempotency_keys,invoice_summary_rollup,journal_entry_payment_state,journal_line_reconcile_state,journal_sequences,login_throttle,message_deliveries,organizations,otp_challenges,part_branch_stock,plans,registration_form_definitions,saas_plans,subscription_requests,supplier_applications,system_health,webhook_events,zatca_submissions
+tables without deleted_at: 20 → audit_log,auth_challenges,document_sequences,idempotency_keys,invoice_summary_rollup,journal_entry_payment_state,journal_line_reconcile_state,journal_sequences,login_throttle,message_deliveries,otp_challenges,part_branch_stock,plans,registration_form_definitions,subscription_requests,supplier_applications,system_health,webhook_events,zatca_egs_units,zatca_submissions
+tables without version: 18 → audit_log,auth_challenges,document_sequences,idempotency_keys,invoice_summary_rollup,journal_entry_payment_state,journal_line_reconcile_state,journal_sequences,login_throttle,message_deliveries,otp_challenges,part_branch_stock,plans,subscription_requests,supplier_applications,system_health,webhook_events,zatca_submissions
+id column types: {"varchar(26)":270,"no id":7}
+tables with no primary key: invoice_summary_rollup
+composite primary keys: document_sequences(org_id,doc_type,period) journal_sequences(org_id,journal_id,year) login_throttle(kind,subject_hash) part_branch_stock(org_id,part_id,branch_id)
+
+tables with version column but no bump_version trigger (22): admin_ip_allowlist, ai_outputs, appointment_series, appointment_series_exceptions, automation_runs, backup_drill_results, branded_documents, chat_messages, fleet_contract_version_decisions, fleet_contract_version_tiers, fleet_contract_versions, fleet_sla_targets, loyalty_entries, marketing_automation_runs, org_access_policy, rbac_matrix, registration_form_definitions, retention_erasures, tenant_feature_flags, user_access_grants, workshop_tool_checkouts, zatca_egs_units
+tables with updated_at but no version: document_sequences,invoice_summary_rollup,journal_entry_payment_state,journal_line_reconcile_state,journal_sequences,login_throttle,message_deliveries,part_branch_stock,plans,zatca_submissions
+
+FKs on live tables: 484
+ON DELETE: {"restrict":474,"set null":3,"cascade":6,"no action":1}
+CASCADE FKs:
+   invoice_summary_rollup(org_id) -> organizations(id) invoice_summary_rollup_org_id_organizations_id_fk @0129_invoice_summary_rollup:102
+   organization_activities(application_id) -> garage_applications(id) organization_activities_application_id_fk @0114_business_registration:270
+   organization_licences(application_id) -> garage_applications(id) organization_licences_application_id_fk @0114_business_registration:315
+   organization_representatives(application_id) -> garage_applications(id) organization_representatives_application_id_fk @0114_business_registration:379
+   organization_verification_states(application_id) -> garage_applications(id) organization_verification_states_application_id_fk @0114_business_registration:499
+   user_login_devices(user_id) -> users(id) user_login_devices_user_id_users_id_fk @0111_auth_hardening:81
+SET NULL FKs:
+   employees(org_id,user_id) -> users(org_id,id) employees_user_id_fk @0040_staff_scheduling_reviews:95
+   reorder_rules(preferred_supplier_id) -> suppliers(id) reorder_rules_preferred_supplier_id_suppliers_id_fk @0068_reorder_rules:65
+   reorder_rules(last_requisition_id) -> requisitions(id) reorder_rules_last_requisition_id_requisitions_id_fk @0068_reorder_rules:70
+NO ACTION FKs: subscription_requests.org_id→organizations@0000_init:1194
+FKs → organizations: 263 | tenant→tenant: 220 | composite (carry org_id): 108 | single-column: 112 | other (to non-tenant tables): 1
+single-column tenant→tenant FKs by child table (73 tables):
+   appointment_reminders (2): appointment_id→appointments@0044:417, customer_id→customers@0044:420
+   appointment_series_exceptions (1): series_id→appointment_series@0090:87
+   appointments (1): series_id→appointment_series@0090:89
+   chat_messages (1): thread_id→chat_threads@0044:483
+   chat_threads (1): customer_id→customers@0044:455
+   commission_lines (5): commission_rule_id→commission_rules@0095:153, invoice_id→invoices@0095:158, credit_note_id→credit_notes@0095:163, reverses_line_id→commission_lines@0095:168, employee_id→employees@0095:173
+   commission_rules (2): canned_job_id→canned_jobs@0095:68, employee_id→employees@0095:73
+   contracts (2): customer_id→customers@0070:273, supplier_id→suppliers@0070:278
+   credit_note_lines (2): credit_note_id→credit_notes@0032:132, invoice_line_id→invoice_lines@0032:132
+   credit_note_refunds (1): credit_note_id→credit_notes@0032:162
+   credit_notes (1): invoice_id→invoices@0032:78
+   customer_notification_preferences (1): customer_id→customers@0091:61
+   customer_part_warranties (2): job_card_id→job_cards@0136:109, invoice_line_id→invoice_lines@0136:114
+   debit_note_lines (1): debit_note_id→debit_notes@0049:94
+   debit_note_payments (1): debit_note_id→debit_notes@0049:119
+   debit_notes (1): invoice_id→invoices@0049:24
+   device_tokens (1): user_id→users@0077:10
+   discount_code_redemptions (1): discount_code_id→discount_codes@0099:164
+   estimates (1): discount_code_id→discount_codes@0099:300
+   fleet_contract_version_decisions (2): version_id→fleet_contract_versions@0100:314, fleet_id→fleets@0100:319
+   fleet_contract_version_tiers (1): version_id→fleet_contract_versions@0100:165
+   fleet_contract_versions (1): fleet_id→fleets@0100:81
+   fleet_sla_targets (1): version_id→fleet_contract_versions@0100:241
+   fuel_logs (1): vehicle_id→vehicles@0096:68
+   insurance_claim_supplements (1): claim_id→insurance_claims@0060:130
+   insurance_incident_parties (1): incident_id→insurance_incidents@0060:43
+   insurance_repair_authorizations (1): claim_id→insurance_claims@0060:100
+   inventory_movements (1): stock_branch_id→branches@0137:111
+   invoices (1): discount_code_id→discount_codes@0099:305
+   job_cards (2): bay_id→service_bays@0042:88, redoes_job_card_id→job_cards@0118:127
+   job_holds (1): job_card_id→job_cards@0134:88
+   job_line_progress (2): job_card_id→job_cards@0143:46, estimate_line_id→estimate_lines@0143:51
+   job_part_requests (1): job_card_id→job_cards@0135:100
+   job_pauses (1): job_time_entry_id→job_time_entries@0094:140
+   loaner_agreements (3): loaner_id→loaner_vehicles@0042:953, customer_id→customers@0042:958, job_card_id→job_cards@0042:963
+   loyalty_entries (3): customer_id→customers@0044:133, invoice_id→invoices@0044:136, reverses_entry_id→loyalty_entries@0044:139
+   marketing_automation_runs (1): rule_id→marketing_automation_rules@0044:366
+   marketing_consent_records (1): customer_id→customers@0091:112
+   notification_preferences (1): user_id→users@0077:15
+   org_settings (1): branch_id→branches@0035:62
+   organization_activities (1): application_id→garage_applications@0114:270
+   organization_licences (1): application_id→garage_applications@0114:315
+   organization_representatives (1): application_id→garage_applications@0114:379
+   organization_verification_states (1): application_id→garage_applications@0114:499
+   part_branch_stock (2): part_id→parts@0137:76, branch_id→branches@0137:81
+   part_warranty_claims (2): part_warranty_id→customer_part_warranties@0136:170, supplier_id→suppliers@0136:175
+   portal_contact_prefs (1): user_id→users@0069:87
+   portal_messages (3): customer_id→customers@0069:121, feedback_id→customer_feedback@0069:126, job_card_id→job_cards@0069:131
+   quality_nonconformities (1): job_card_id→job_cards@0070:283
+   reception_queue_entries (2): appointment_id→appointments@0134:139, job_card_id→job_cards@0134:144
+   referral_codes (1): customer_id→customers@0044:247
+   referrals (4): referral_code_id→referral_codes@0044:285, referrer_customer_id→customers@0044:288, referred_customer_id→customers@0044:291, reward_entry_id→loyalty_entries@0044:294
+   reorder_rules (3): part_id→parts@0068:60, preferred_supplier_id→suppliers@0068:65, last_requisition_id→requisitions@0068:70
+   repair_case_decisions (1): case_id→repair_cases@0120:179
+   repair_case_lines (1): case_id→repair_cases@0120:159
+   repair_case_photos (1): case_id→repair_cases@0120:169
+   service_reminders (1): vehicle_id→vehicles@0139:83
+   stored_items (4): slot_id→storage_slots@0042:776, vehicle_id→vehicles@0042:781, tyre_set_id→tyre_sets@0042:786, customer_id→customers@0042:791
+   supplier_bill_payments (1): supplier_bill_id→supplier_bills@0038:132
+   supplier_bills (2): supplier_id→suppliers@0038:58, purchase_order_id→purchase_orders@0038:58
+   tyre_measurements (3): tyre_id→tyres@0042:613, tyre_set_id→tyre_sets@0042:618, job_card_id→job_cards@0042:623
+   tyre_sets (1): vehicle_id→vehicles@0042:466
+   tyres (2): tyre_set_id→tyre_sets@0042:533, vehicle_id→vehicles@0042:538
+   user_login_devices (1): user_id→users@0111:81
+   vehicle_checklists (3): template_id→checklist_templates@0042:379, job_card_id→job_cards@0042:384, vehicle_id→vehicles@0042:389
+   vehicle_history_shares (1): vehicle_id→vehicles@0138:53
+   vehicle_maintenance_schedules (2): vehicle_id→vehicles@0133:104, template_id→maintenance_templates@0133:109
+   vehicle_parties (1): vehicle_id→vehicles@0109:74
+   vehicle_walkarounds (2): job_card_id→job_cards@0042:153, vehicle_id→vehicles@0042:158
+   workflow_run_steps (1): run_id→workflow_runs@0124:160
+   workflow_runs (1): workflow_id→workflow_builder@0124:101
+   workshop_photos (3): job_card_id→job_cards@0042:239, walkaround_id→vehicle_walkarounds@0042:244, part_warranty_id→customer_part_warranties@0136:192
+   zatca_submissions (1): egs_unit_id→zatca_egs_units@0047:338
+single-column tenant→tenant FKs by migration: 0032:4 0035:1 0038:3 0042:21 0044:13 0047:1 0049:3 0060:3 0068:3 0069:4 0070:3 0077:2 0090:2 0091:2 0094:1 0095:7 0096:1 0099:3 0100:5 0109:1 0111:1 0114:4 0118:1 0120:3 0124:2 0133:2 0134:3 0135:1 0136:5 0137:3 0138:1 0139:1 0143:2
+NOT VALID FKs: 30 | validated later: 0 | by migration: {"0141":20,"0142":10}
+NOT VALID CHECKs: 3 fuel_logs.fuel_logs_litres_positive_chk@0096_fuel_logs:76, fuel_logs.fuel_logs_price_chk@0096_fuel_logs:81, vehicles.vehicles_tank_capacity_positive_chk@0096_fuel_logs:87
+
+FK column sets with no index whose leading columns cover them (org_id→organizations FKs excluded): 90 of 221
+   account_journals(org_id,default_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:96
+   account_journals(org_id,suspense_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:101
+   account_journals(org_id,profit_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:106
+   account_journals(org_id,loss_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:111
+   account_payments(org_id,payment_method_line_id) -> payment_method_lines restrict @0153_payments_and_matching:231
+   account_payments(org_id,reversal_move_id) -> journal_entries restrict @0153_payments_and_matching:241
+   account_taxes(org_id,account_id) -> chart_of_accounts restrict @0152_taxes:104
+   account_taxes(org_id,refund_account_id) -> chart_of_accounts restrict @0152_taxes:109
+   appointment_reminders(customer_id) -> customers restrict @0044_crm_loyalty:420
+   bank_statements(org_id,matched_receipt_id) -> receipts restrict @0141_money_stock_reference_integrity:205
+   chat_threads(customer_id) -> customers restrict @0044_crm_loyalty:455
+   commission_lines(credit_note_id) -> credit_notes restrict @0095_commissions:163
+   commission_lines(reverses_line_id) -> commission_lines restrict @0095_commissions:168
+   company_accounting_settings(org_id,receivable_individual_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,receivable_corporate_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,payable_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,income_labour_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,income_parts_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,expense_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,discount_allowed_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,suspense_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,outstanding_receipts_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,outstanding_payments_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,cash_difference_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,exchange_difference_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,output_vat_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,input_vat_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,customer_refunds_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,goods_received_not_billed_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,inventory_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,insurance_claims_receivable_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,insurance_settlements_held_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,salaries_payable_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,payroll_deductions_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,salaries_expense_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,cash_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,bank_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   company_accounting_settings(org_id,mada_clearing_account_id) -> chart_of_accounts restrict @0149_journals_settings_sequences:215
+   contracts(customer_id) -> customers restrict @0070_compliance_registers:273
+   contracts(supplier_id) -> suppliers restrict @0070_compliance_registers:278
+   credit_note_lines(org_id,income_account_id) -> chart_of_accounts restrict @0152_taxes:329
+   credit_note_refunds(org_id,debit_note_id) -> debit_notes restrict @0051_debit_note_reversal:80
+   customer_part_warranties(invoice_line_id) -> invoice_lines restrict @0136_customer_part_warranties:114
+   customers(org_id,fleet_id) -> fleets restrict @0142_ownership_reference_integrity:58
+   debit_note_lines(org_id,income_account_id) -> chart_of_accounts restrict @0152_taxes:343
+   estimates(discount_code_id) -> discount_codes restrict @0099_promotions:300
+   inventory_movements(stock_branch_id) -> branches restrict @0137_part_branch_stock:111
+   invoice_lines(org_id,income_account_id) -> chart_of_accounts restrict @0152_taxes:315
+   invoices(discount_code_id) -> discount_codes restrict @0099_promotions:305
+   job_cards(org_id,customer_id) -> customers restrict @0142_ownership_reference_integrity:64
+   job_cards(org_id,vehicle_id) -> vehicles restrict @0142_ownership_reference_integrity:69
+   journal_entries(org_id,reversed_entry_id) -> journal_entries restrict @0150_moves_and_items:89
+   journal_entry_payment_state(org_id,journal_entry_id) -> journal_entries restrict @0150_moves_and_items:164
+   journal_line_reconcile_state(org_id,journal_line_id) -> journal_lines restrict @0150_moves_and_items:223
+   leave_requests(org_id,approver_id) -> users restrict @0142_ownership_reference_integrity:90
+   loaner_agreements(customer_id) -> customers restrict @0042_workshop_ops_a:958
+   loaner_agreements(job_card_id) -> job_cards restrict @0042_workshop_ops_a:963
+   organizations(saas_plan_id) -> saas_plans restrict @0088_saas_plans:115
+   part_warranty_claims(supplier_id) -> suppliers restrict @0136_customer_part_warranties:175
+   partners(org_id,receivable_account_id) -> chart_of_accounts restrict @0151_partners_payment_terms:268
+   partners(org_id,payable_account_id) -> chart_of_accounts restrict @0151_partners_payment_terms:273
+   partners(org_id,payment_term_id) -> payment_terms restrict @0151_partners_payment_terms:278
+   partners(org_id,supplier_payment_term_id) -> payment_terms restrict @0151_partners_payment_terms:283
+   parts_network_members(org_id,supplier_id) -> suppliers restrict @0141_money_stock_reference_integrity:229
+   parts_network_orders(org_id,quotation_id) -> parts_network_quotations restrict @0141_money_stock_reference_integrity:234
+   parts_network_orders(org_id,request_id) -> parts_network_requests restrict @0141_money_stock_reference_integrity:239
+   payment_method_lines(org_id,payment_account_id) -> chart_of_accounts restrict @0153_payments_and_matching:122
+   payroll_lines(org_id,employee_id) -> employees restrict @0141_money_stock_reference_integrity:157
+   portal_messages(job_card_id) -> job_cards restrict @0069_portal_scopes:131
+   quality_nonconformities(job_card_id) -> job_cards restrict @0070_compliance_registers:283
+   reception_queue_entries(job_card_id) -> job_cards restrict @0134_workshop_floor:144
+   referrals(referral_code_id) -> referral_codes restrict @0044_crm_loyalty:285
+   referrals(referrer_customer_id) -> customers restrict @0044_crm_loyalty:288
+   reorder_rules(preferred_supplier_id) -> suppliers set null @0068_reorder_rules:65
+   reorder_rules(last_requisition_id) -> requisitions set null @0068_reorder_rules:70
+   stored_items(customer_id) -> customers restrict @0042_workshop_ops_a:791
+   tyre_measurements(tyre_set_id) -> tyre_sets restrict @0042_workshop_ops_a:618
+   tyre_measurements(job_card_id) -> job_cards restrict @0042_workshop_ops_a:623
+   tyres(vehicle_id) -> vehicles restrict @0042_workshop_ops_a:538
+   vehicle_checklists(template_id) -> checklist_templates restrict @0042_workshop_ops_a:379
+   vehicle_checklists(vehicle_id) -> vehicles restrict @0042_workshop_ops_a:389
+   vehicle_maintenance_schedules(template_id) -> maintenance_templates restrict @0133_maintenance_schedules:109
+   vehicle_walkarounds(vehicle_id) -> vehicles restrict @0042_workshop_ops_a:158
+   vehicles(org_id,customer_id) -> customers restrict @0142_ownership_reference_integrity:53
+   workflow_runs(workflow_id) -> workflow_builder restrict @0124_workflow_runs:101
+   workshop_tool_checkouts(org_id,technician_id) -> technicians restrict @0046_admin_remainder:277
+   workshop_tools(org_id,assigned_technician_id) -> technicians restrict @0046_admin_remainder:220
+   workshop_tools(org_id,holder_technician_id) -> technicians restrict @0046_admin_remainder:225
+   workshop_tools(org_id,warranty_id) -> equipment_warranties restrict @0046_admin_remainder:230
+   zatca_submissions(egs_unit_id) -> zatca_egs_units restrict @0047_zatca_phase2:338
+tenant tables with NO index led by org_id (20): ai_agents, approval_lines, campaigns, conversations, crm_tasks, departments, diag_copies, diag_findings, diag_labour, diag_parts, diag_stages, dtc_codes, kb_procedures, obd_devices, oem_tools, opportunities, segments, services, subscription_requests, support_tickets
+
+*_id columns with no FK constraint: 468 of 687
+  by column name: branch_id=256, customer_id=23, vehicle_id=17, job_card_id=17, user_id=14, odoo_external_id=8, technician_id=6, subject_id=6, source_id=4, estimate_id=4, request_id=4, appointment_id=3, invoice_id=3, supplier_id=3, incident_id=3, member_id=3, parent_id=2, thread_id=2, template_id=2, actor_id=2, entity_id=2, author_user_id=2, part_id=2, estimate_line_id=2, document_id=2, notification_id=2, family_id=2, claim_id=2, partner_id=2, run_id=2, provider_id=2, output_id=1, first_appointment_id=1, approval_link_id=1, challenge_id=1, signature_challenge_id=1, impersonator_id=1, impersonation_id=1, rule_id=1, logo_document_id=1, stamp_document_id=1, signature_document_id=1, letterhead_document_id=1, record_id=1, account_id=1, agent_id=1, group_id=1, advisor_id=1, department_id=1, customer_signature_challenge_id=1, driver_id=1, provider_payment_id=1, payment_id=1, gateway_payment_id=1, credit_note_id=1, credit_note_refund_id=1, actor_user_id=1, actor_org_id=1, subject_user_id=1, finding_id=1, authorization_id=1, to_branch_id=1, transfer_id=1, canned_job_id=1, assigned_tech_id=1, owner_user_id=1, issued_part_id=1, movement_id=1, reason_id=1, tax_base_line_id=1, converted_opportunity_id=1, provider_message_id=1, campaign_id=1, device_id=1, odoo_xml_id=1, salis_id=1, client_id=1, employee_user_id=1, reviewer_id=1, requisition_id=1, insurer_provider_id=1, otp_challenge_id=1, signoff_challenge_id=1, insurer_invoice_id=1, customer_invoice_id=1, policy_id=1, biometric_credential_id=1, clock_out_biometric_credential_id=1, truck_id=1, party_id=1, credential_id=1, event_id=1, tool_id=1, checkout_id=1, compliance_request_id=1
+  on the spine tables:
+     customers: branch_id
+     vehicles: branch_id
+     job_cards: branch_id, assigned_tech_id, appointment_id
+     estimates: branch_id, job_card_id, customer_id, vehicle_id, customer_signature_challenge_id
+     estimate_lines: branch_id
+     invoices: branch_id, customer_id, job_card_id, vehicle_id
+     invoice_lines: branch_id, canned_job_id
+     payments: branch_id
+     receipts: branch_id
+     appointments: branch_id, customer_id, vehicle_id, technician_id
+     parts: branch_id
+     inventory_movements: branch_id, to_branch_id, transfer_id
+     purchase_orders: branch_id, supplier_id, requisition_id
+     purchase_order_lines: branch_id
+     journal_entries: branch_id, source_id, partner_id
+     journal_lines: branch_id, partner_id, tax_base_line_id, part_id
+     credit_notes: branch_id, customer_id
+     debit_notes: branch_id, customer_id
+     supplier_bills: branch_id
+     account_payments: branch_id, source_id, odoo_external_id
+     users: branch_id, supplier_id
+     user_sessions: branch_id, family_id
+     technicians: branch_id
+     employees: branch_id, department_id
+     payroll_lines: branch_id
+     payroll_runs: branch_id
+
+nullable status/stage/state/kind/type/code/created_at/updated_at/version columns (5): approval_lines.kind, chart_of_accounts.currency, crm_tasks.type, diag_copies.state, journal_entries.state
+nullable org_id: audit_log@0000_init:67, garage_applications@0114_business_registration:50
+
+code/number/sku/vin/plate/email/slug/key/token columns: 110 | in no unique index/constraint: 50
+   account_groups.odoo_external_id, account_journals.odoo_external_id, account_payments.reference, account_payments.odoo_external_id, account_taxes.odoo_external_id, appointment_series.vin, appointment_series.plate, appointments.plate, appointments.vin, bank_statements.reference, branches.phone, brand_branch_details.phone, brand_branch_details.email, call_logs.phone, chart_of_accounts.odoo_external_id, compliance_obligations.reference, credit_note_refunds.reference, customers.email, debit_note_payments.reference, drivers.phone, dtc_codes.code, garage_applications.phone, garage_applications.email, kb_procedures.code, loaner_vehicles.vin, obd_devices.code, obd_devices.plate, obd_devices.vin, organization_licences.number, organization_representatives.phone, organization_representatives.email, organizations.slug, partners.odoo_external_id, partners.email, partners.phone, payment_method_lines.odoo_external_id, payment_terms.odoo_external_id, payments.reference, portal_contact_prefs.phone, public_leads.email, public_leads.phone, reception_queue_entries.phone, reception_queue_entries.plate, supplier_applications.phone, supplier_applications.email, supplier_bill_payments.reference, technician_profiles.phone, tow_providers.phone, vehicle_documents.reference, vin_decodes.vin
+
+indexes on live tables: 543 | unique 203 | partial 142 | methods {"btree":543} | INCLUDE 7
+indexes whose columns are a prefix of (or equal to) another index on the same table, same predicate (9):
+   appointment_series_exceptions: appointment_series_exceptions_series_idx(org_id,series_id) ⊆ appointment_series_exceptions_idx(org_id,series_id,occurrence_date)
+   vehicle_driver_documents: vehicle_driver_documents_subject_idx(org_id,subject,subject_id) ⊆ vehicle_driver_documents_type_per_subject_idx(org_id,subject,subject_id,document_type)
+   discount_code_redemptions: discount_code_redemptions_code_idx(org_id,discount_code_id) ⊆ discount_code_redemptions_customer_idx(org_id,discount_code_id,customer_id)
+   fleet_contract_versions: fleet_contract_versions_fleet_idx(org_id,fleet_id,version_no) ⊆ fleet_contract_versions_fleet_no_idx(org_id,fleet_id,version_no)
+   fleet_sla_targets: fleet_sla_targets_version_idx(org_id,version_id) ⊆ fleet_sla_targets_version_class_idx(org_id,version_id,repair_class)
+   retention_run_items: retention_run_items_run_idx(org_id,run_id) ⊆ retention_run_items_run_class_idx(org_id,run_id,data_class)
+   erasure_request_items: erasure_request_items_request_idx(org_id,request_id) ⊆ erasure_request_items_request_class_idx(org_id,request_id,data_class)
+   user_login_devices: user_login_devices_user_idx(org_id,user_id) ⊆ user_login_devices_user_fingerprint_idx(org_id,user_id,fingerprint)
+   job_service_moves: job_service_moves_job_idx(org_id,job_card_id) ⊆ job_service_moves_once_idx(org_id,job_card_id,event,source_ref)
+most-indexed tables: invoices=9, job_cards=9, account_payments=7, journal_entries=6, credit_note_lines=6, call_logs=6, partners=6, parts=5, vehicles=5, credit_notes=5, supplier_bills=5, debit_notes=5, job_time_entries=5, impersonation_sessions=5, job_assignment_offers=5
+live tables with no secondary index at all: ai_agents, approval_lines, campaigns, conversations, crm_tasks, departments, diag_copies, diag_findings, diag_labour, diag_parts, diag_stages, document_sequences, dtc_codes, invoice_summary_rollup, journal_sequences, kb_procedures, obd_devices, oem_tools, opportunities, organizations, plans, segments, services, subscription_requests, supplier_applications, support_tickets, system_health
+
+triggers on live tables: 332 | by function: bump_version=237, reject_append_only_mutation=15, fleet_contract_version_is_immutable=12, ai_log_is_immutable=6, audit_log_is_immutable=6, backup_drill_results_is_immutable=3, branded_documents_is_immutable=3, zatca_chained_document_immutable=3, invoice_summary_apply=3, journal_line_is_immutable=3, workshop_tool_checkouts_is_immutable=3, credit_note_source_consistent=2, partners_sync_from_customer=2, document_sequences_no_delete=2, journal_entry_is_immutable=2, ledger_truncate_is_refused=2, twin_touch_updated_at=2, retention_erasures_append_only=2, partners_sync_from_supplier=2, tyre_measurements_is_immutable=2, zatca_submissions_guard=2, chart_of_accounts_sync_class=1, credit_note_reference_immutable=1, customer_notification_preferences_guard=1, discount_code_redeem_guard=1, discount_code_release_guard=1, document_sequences_monotonic=1, performance_reviews_follow_employee_link=1, employees_no_self_link=1, invoice_summary_truncated=1, journal_entry_state_sync=1, journal_entry_balanced=1, journal_sequences_monotonic=1, loyalty_entries_guard=1, organization_verification_is_platform_only=1, organizations_status_is_platform_only=1, part_branch_stock_opening=1, zatca_egs_units_key_immutable=1, zatca_egs_units_no_delete=1
+functions: 58 | SECURITY DEFINER: discount_code_redeem_guard(search_path set)@0099_promotions:213, discount_code_release_guard(search_path set)@0099_promotions:270, invoice_summary_apply(search_path set)@0129_invoice_summary_rollup:145, invoice_summary_truncated(search_path set)@0129_invoice_summary_rollup:197, part_branch_stock_apply(search_path set)@0137_part_branch_stock:118, part_branch_stock_opening(search_path set)@0137_part_branch_stock:165, stock_network_rows(search_path set)@0137_part_branch_stock:186, stock_network(search_path set)@0137_part_branch_stock:232
+all functions: ai_log_is_immutable, app_branch, app_customer, app_device_token, app_org, app_scope, app_supplier, app_user, audit_log_is_immutable, backup_drill_results_is_immutable, branded_documents_is_immutable, bump_version, chart_of_accounts_class_of, chart_of_accounts_default_type, chart_of_accounts_sync_class, credit_note_reference_immutable, credit_note_source_consistent, customer_notification_preferences_guard, discount_code_redeem_guard, discount_code_release_guard, document_sequences_monotonic, document_sequences_no_delete, document_sequences_resync, employees_no_self_link, fleet_contract_version_is_immutable, invoice_summary_apply, invoice_summary_rebuild, invoice_summary_truncated, journal_entry_balanced, journal_entry_is_immutable, journal_entry_state_sync, journal_line_is_immutable, journal_sequences_monotonic, ledger_truncate_is_refused, line_qty_from_float8, loyalty_entries_guard, mint_ulid, organization_verification_is_platform_only, organizations_status_is_platform_only, part_branch_stock_apply, part_branch_stock_backfill_0137, part_branch_stock_opening, partners_sync_from_customer, partners_sync_from_supplier, performance_ratings_valid, performance_reviews_follow_employee_link, pg_temp.salis_backfill_ulid, reject_append_only_mutation, retention_erasures_append_only, stock_network, stock_network_rows, twin_touch_updated_at, tyre_measurements_is_immutable, workshop_tool_checkouts_is_immutable, zatca_chained_document_immutable, zatca_egs_units_key_immutable, zatca_egs_units_no_delete, zatca_submissions_guard
+
+CHECKs on live tables: 608 | EXCLUDE constraints: staff_schedules.staff_schedules_no_overlap

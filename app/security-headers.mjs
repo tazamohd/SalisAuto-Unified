@@ -36,6 +36,16 @@
  *    img-src             'self' plus data: — no data: URI survives the build
  *                        today, but icon libraries emit them and a build that
  *                        starts to would otherwise fail silently in production.
+ *    connect-src         'self' plus, when the app is configured to talk to
+ *                        an API on another origin, that one origin. See
+ *                        `connectSources` below — it is derived from
+ *                        VITE_API_URL, the only variable the app itself
+ *                        reads, so the policy can never name an origin the
+ *                        app does not use.
+ *                        Cross-origin API origins named in
+ *                        `app/api-config.mjs` (`API_CSP_ORIGINS`) are added too;
+ *                        the build refuses a build whose `VITE_API_URL` and that
+ *                        list disagree (`scripts/check-api-config.mjs`).
  *    connect-src         'self', plus the cross-origin API origins
  *                        `app/api-config.mjs` names (`API_CSP_ORIGINS`).
  *                        Empty for every same-origin deployment, which is
@@ -51,7 +61,60 @@
  *    object-src 'none'   No plugins. Removes a whole injection class for free.
  */
 
+/**
+ * The origins `connect-src` allows.
+ *
+ * `'self'` alone is correct **only** for a same-origin deployment — nginx
+ * proxying `/api` to the API. The moment the API is served from another
+ * origin, the browser blocks every request the app makes and the screen shows
+ * a network error instead of data. This used to be a manual step: the header
+ * carried a "THIS IS THE ONE TO EDIT" comment and an operator had to remember.
+ * A comment is not a control.
+ *
+ * So the API origin is **derived** from `VITE_API_URL` — the same variable
+ * `src/data/repository.ts` reads, and the only one it reads. The policy can
+ * therefore never name an origin the app does not use, and it cannot be
+ * widened by hand: an operator configures the API, the policy follows.
+ *
+ * With no `VITE_API_URL` the result is exactly what it always was — `'self'` —
+ * so a fixture build and a same-origin deployment are unchanged, and the
+ * committed deploy configs stay byte-identical.
+ *
+ * @param {string | undefined | null} apiUrl
+ * @returns {string[]} the CSP source expressions for `connect-src`
+ */
+export function connectSources(apiUrl) {
+  const sources = ["'self'"]
+  const raw = (apiUrl ?? '').trim()
+  if (!raw) return sources
+  let parsed
+  try {
+    parsed = new URL(raw)
+  } catch {
+    // A malformed URL is left out rather than half-understood: an origin the
+    // browser cannot parse is not an origin it will match.
+    return sources
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return sources
+  /* `origin` is scheme + host + port — the path the API is served under
+   * (`/api/v1`) is not part of a CSP source expression. */
+  const origin = parsed.origin
+  if (!origin || origin === 'null') return sources
+  if (sources.includes(origin)) return sources
+  return [...sources, origin]
+}
+
+/**
+ * The API origin the build was configured with. Read from the process
+ * environment, which is where a deployment sets it — the same place the
+ * browser bundle reads it from, so the two cannot disagree.
+ */
+const CONFIGURED_API_URL = process.env.VITE_API_URL ?? ''
+
 import { API_CSP_ORIGINS } from './api-config.mjs'
+
+/** `'self'`, the VITE_API_URL origin, and any API_CSP_ORIGINS — de-duplicated. */
+const CONNECT_SRC = [...new Set([...connectSources(CONFIGURED_API_URL), ...API_CSP_ORIGINS])]
 
 /** @type {Record<string, string>} */
 export const SECURITY_HEADERS = {
@@ -80,17 +143,13 @@ export const SECURITY_HEADERS = {
     // host here in the same change.
     "img-src 'self' data: https://*.tile.openstreetmap.org",
     "font-src 'self'",
-    // 'self' plus the cross-origin API origins `app/api-config.mjs` names.
-    //
-    // The list is empty for every same-origin deployment — the repository's
-    // default, where nginx or Caddy forwards `/api/` to the API — so the
-    // policy stays exactly as narrow as the deployment. A cross-origin API
-    // names its exact https origin in `API_CSP_ORIGINS` and runs
-    // `npm run gen:headers`, which propagates it here and into nginx.conf and
-    // vercel.json. The build gate (`scripts/check-api-config.mjs`) refuses a
-    // build whose `VITE_API_URL` and this list disagree in either direction,
-    // so the policy and the bundle can no longer name different APIs.
-    `connect-src 'self'${API_CSP_ORIGINS.map((origin) => ` ${origin}`).join('')}`,
+    // 'self', the origin derived from VITE_API_URL (`connectSources`), and the
+    // cross-origin API origins `app/api-config.mjs` names (`API_CSP_ORIGINS`,
+    // empty for every same-origin deployment). `npm run gen:headers`
+    // propagates it to nginx.conf and vercel.json; the build gate
+    // (`scripts/check-api-config.mjs`) refuses a build whose `VITE_API_URL` and
+    // that list disagree.
+    `connect-src ${CONNECT_SRC.join(' ')}`,
     "manifest-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

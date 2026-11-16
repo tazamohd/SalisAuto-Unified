@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey, type RoyaltySummary } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey, type RoyaltySummary } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Franchise Management (BLK-013). Units come from `franchiseUnits`; the
@@ -21,8 +21,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-type Writable = Record<CollectionKey, { create: (input: unknown) => Promise<unknown>; list: (...args: unknown[]) => Promise<unknown> }>
-const seed = (patch: Record<string, unknown>) => (repository as unknown as Writable).franchiseUnits.create(patch)
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+type Seedable = Record<CollectionKey, Collection<Record<string, unknown>>>
+const seed = (patch: Record<string, unknown>) =>
+  seedFixtureRows((repository as unknown as Seedable).franchiseUnits, [patch])[0]
 
 const SUMMARY: RoyaltySummary = {
   range: { from: '2026-09-01', to: '2026-09-26' },
@@ -77,7 +80,7 @@ describe('FranchiseManagement', () => {
   })
 
   it('lists a recorded unit with its rate in basis points shown as a percentage', async () => {
-    await seed({
+    seed({
       id: 'FRN-0009',
       code: 'FRN-0009',
       branchId: '01JBRANCH00000000000000009',

@@ -22,6 +22,14 @@
 // and `admin:e` to write, the same module "Templates" already carries. No grant
 // moves.
 //
+// MVP-26 · C050 — one hand-applied SCREEN_MODULE entry: "Observability" reads
+// `server/src/routes/observability.ts`, which requires `settings:v` — the same
+// module "SystemIntegrations" carries, and one the static matrix grants to
+// owner, superadmin and test only. The read is deployment-level fact with no
+// tenant data in it, and the people who configure the deployment are the ones
+// who need to see that METRICS_TOKEN is what separates a scrape from a 404.
+// No grant moves.
+//
 // Exception: the "Inspection internal notes" entry in FIELD_RULES below, and
 // the "HealthCheckReport": "jobcards" / "CannedJobs": "estimates" /
 // "Warranty-Management": "accounting" / "Internal-Warehouse": "inventory" /
@@ -1184,6 +1192,24 @@ export const RBAC_UNGATED: readonly string[] = [
 // and disabled by each row's server-reported standing. `customer` holds
 // `invoices:v` but is self-scoped, so canScreen confines it to its portal —
 // and the server's r_self deny would give it an empty list regardless.
+//
+// "Supplier-Bill-Detail": "accounting" is hand-applied the same way, and for
+// the same reason: the screen is the bill itself — its invoice lines, the
+// journal items it posted and the order behind it — and every one of those
+// reads is an `accounting` read (the bill through `supplierBills`, the ledger
+// through GET /accounting/journal-items, the order's lines through
+// GET /accounting/supplier-bills/:id/lines), all three gated on
+// `accounting:v`. Gating it on the same module means the roles without it
+// cannot open a screen whose every read would answer 403.
+//
+// "Purchase-Order-Detail": "procurement" is hand-applied the same way, and it
+// is gated on the module the *data* belongs to rather than the one the screen
+// sits in: the order is read through `purchaseOrders` and
+// GET /procurement/purchase-orders/:id/lines, both `procurement` reads. The
+// accountant holds `procurement:vax`, so the finance user who opens the order
+// behind a bill can read it; the roles without it cannot open a screen whose
+// reads would answer 403. Its ledger tab is an `accounting` read and says so
+// when the role has no accounting grant.
 // ── end pack S ──
 // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
 // `server/src/routes/customer-notification-preferences.ts`, which requires
@@ -1363,6 +1389,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "DiagnosticReport": "jobcards",
   "OEMIntegrations": "settings",
   "SystemIntegrations": "settings",
+  "Observability": "settings",
   "Insurance-Claims": "insurance",
   "Claim-Settlement": "insurance",
   "ClaimDetail": "insurance",
@@ -1613,7 +1640,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Native.iOS": "portalcustomer",
   "Native.Android": "portalcustomer",
   "Fuel-Log": "vehicles",
-  "Vehicle-Cost-Report": "accounting"
+  "Vehicle-Cost-Report": "accounting",
+  "Supplier-Bill-Detail": "accounting",
+  "Purchase-Order-Detail": "procurement"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

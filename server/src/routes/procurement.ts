@@ -53,6 +53,7 @@ import {
 import {
   checkPurchaseOrderApprovable,
   checkReceive,
+  nextMovingAverageCost,
   purchaseOrderTotals,
   requisitionEstimatedTotalHalalas,
 } from '@salis/contract/rules'
@@ -778,9 +779,28 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         const shelf = order.branchId ?? defaultShelf(principal, part)
         if (shelf) await applyShelf(tx, part.id, shelf, receipt.qty)
 
+        /* D-02: the receipt states what the goods cost — the order line's
+         * agreed unit price — so it feeds the part's moving-average cost with
+         * the same rule `bookMovement` applies to an inbound movement that
+         * states a cost. Without it the part keeps its old (or no) cost and
+         * every later issue is valued wrong. The ledger entry for the receipt
+         * is posted once, below, at receipt level; `bookMovement` is not
+         * called here because it would post a second Dr 1200 / Cr 2000 for the
+         * same goods. A line priced at zero states no cost, so it leaves the
+         * basis alone rather than averaging free stock in. */
+        const costHalalas =
+          line.unitPriceHalalas > 0
+            ? nextMovingAverageCost({
+                onHand: part.onHand,
+                costHalalas: part.costHalalas,
+                incomingQty: receipt.qty,
+                incomingUnitCostHalalas: line.unitPriceHalalas,
+              })
+            : part.costHalalas
+
         const [movedPart] = await tx
           .update(parts)
-          .set({ onHand: part.onHand + receipt.qty, updatedBy: principal.userId })
+          .set({ onHand: part.onHand + receipt.qty, costHalalas, updatedBy: principal.userId })
           .where(eq(parts.id, part.id))
           .returning()
         if (!movedPart) throw notFound('Part')

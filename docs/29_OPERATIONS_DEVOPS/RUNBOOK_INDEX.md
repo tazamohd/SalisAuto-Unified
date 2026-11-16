@@ -29,6 +29,7 @@ Batch 12 RC3. Same caveat: written, not executed, and no production cutover has 
 | --- | --- | --- |
 | RC3-GO-LIVE | [GO_LIVE_RUNBOOK.md](GO_LIVE_RUNBOOK.md) | Production cutover: prerequisites with OA ids, go/no-go criteria and the [H] meeting, T-minus timeline, numbered cutover with `db:migrate:deploy`, the seed and demo-password refusals, DNS for `salisauto.app`, smoke checks, rollback per component (Vercel deployment, API commit, database restore), AR/EN comms and the hyper-care week. |
 | RC3-ON-CALL | [ON_CALL.md](ON_CALL.md) | Severity from the `DEFECTS.json` policy, proposed response targets, escalation ladder, alert routes on the real `/metrics` series, first-15-minutes checklist, playbooks (database connections, migration failure, ZATCA backlog, provider 503s, login throttling, disk and backup), post-incident template and the restore-drill schedule. |
+| MVP-25 | [DEPLOY_ROLLBACK_REHEARSAL.md](DEPLOY_ROLLBACK_REHEARSAL.md) | Deploy/migration/rollback/recovery procedure set for the staging shape, unlike the rest of this index **rehearsed**: the schema-compatibility verdict (`check-schema-compat.mjs`), the guarded application rollback (`deploy/staging/rollback.sh`), the recovery decision tree with the owner-gated restore, and `ops:deploy-rehearsal`, which proves all of it with representative money and stock writes (2026-10-27 run: passed). |
 
 ## 2. Operations references — `docs/system/operations/`
 

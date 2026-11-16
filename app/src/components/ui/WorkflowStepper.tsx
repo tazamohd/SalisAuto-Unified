@@ -18,10 +18,16 @@ export const WORKSHOP_STAGES = [
   'Delivery',
 ] as const
 
-export type WorkshopStage = (typeof WORKSHOP_STAGES)[number]
+/** The parts flow, the Workshop Flow canvas's second stepper (`Stepper.dc.html`
+ *  with `flow: "parts"`). Four stages, the same rail — pass it as `stages`. */
+export const PARTS_STAGES = [
+  'Parts request',
+  'Supplier quotes',
+  'Purchase order',
+  'Receive & issue',
+] as const
 
-/** The parts flow's four keys, for `<WorkflowStepper flow="parts">`. */
-export const PARTS_STAGES = ['Parts request', 'Supplier quotes', 'Purchase order', 'Receive & issue'] as const
+export type WorkshopStage = (typeof WORKSHOP_STAGES)[number]
 
 export type PartsStage = (typeof PARTS_STAGES)[number]
 

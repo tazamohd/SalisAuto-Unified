@@ -59,6 +59,31 @@ export function derived(value: string | number | undefined | null): string {
   return value === undefined || value === null || value === '' ? UNKNOWN : String(value)
 }
 
+/** The demo-build refusal a save path raises before an implementation detail
+ *  can surface (SAL-05): a seeded demo row has no id, and "this record has no
+ *  id" is our vocabulary, not the user's — the honest answer is that the demo
+ *  build cannot save at all. A no-op when the API is configured, so live saves
+ *  fall through to the id guard and the server behind it. */
+export function refuseDemoWrite(t: (source: string) => string): void {
+  if (isLive) return
+  throw new Error(t('This build reads demo data. Saving needs the API — set VITE_API_URL.'))
+}
+
+/** A `RepositoryError`'s message in the session's language: the bilingual
+ *  `messages` pair when the thrower supplied one (the fixture repository's
+ *  refusals do), else the message through `t` — known copy translates, and
+ *  server-authored text passes through unchanged. `undefined` for anything
+ *  that is not a `RepositoryError`, so a caller keeps its existing fallback. */
+export function repositoryMessage(
+  cause: unknown,
+  t: (source: string) => string,
+  rtl: boolean,
+): string | undefined {
+  if (!(cause instanceof RepositoryError)) return undefined
+  if (cause.messages) return rtl ? cause.messages.ar : cause.messages.en
+  return t(cause.message)
+}
+
 /** Says so when this build has no API behind it.
  *
  *  `VITE_API_URL` unset means the fixture repository, which refuses writes by

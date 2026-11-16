@@ -148,6 +148,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The permit’s monthly limits are not recorded, so no quantity is compared against a limit.": "الحدود الشهرية للتصريح غير مسجّلة، لذا لا تُقارن أي كمية بحد.",
   "The person accountable for it.": "الشخص المسؤول عنه.",
   "The records below are real.": "السجلات أدناه حقيقية.",
+  "This build has no API configured, so there is no account to sign in to.": "لا توجد واجهة برمجية مُهيّأة في هذه النسخة، لذا لا يوجد حساب لتسجيل الدخول إليه.",
   "This month by waste type": "هذا الشهر حسب نوع النفايات",
   "Torque Tool": "أداة عزم",
   "Torque wrench 40–200 Nm": "مفتاح عزم 40–200 نيوتن متر",
@@ -512,6 +513,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Import from CSV": "استيراد من ملف CSV",
   "What to import": "ما الذي تريد استيراده",
   "Accepted columns:": "الأعمدة المقبولة:",
+  "Money is in halalas (SAR 18.40 is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Check file (dry run)": "فحص الملف (تشغيل تجريبي)",
   "Selected file:": "الملف المحدد:",
@@ -1605,6 +1607,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Loading your profile...": "جارٍ تحميل ملفك الشخصي...",
   "Loading staff...": "جارٍ تحميل الموظفين...",
   "Loading tasks...": "جارٍ تحميل المهام...",
+  "Loading service records...": "جارٍ تحميل سجلات الخدمة...",
   "No accounts, invoices or expenses are recorded yet, so every figure here is zero.": "لم تُسجَّل حسابات أو فواتير أو مصروفات بعد، لذا كل رقم هنا صفر.",
   "No job cards or appointments are recorded yet, so every count here is zero.": "لم تُسجَّل بطاقات عمل أو مواعيد بعد، لذا كل عدد هنا صفر.",
   "Nothing to report on yet": "لا يوجد ما يُبلَّغ عنه بعد",
@@ -1875,6 +1878,11 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // link, and the signature pad it uses. House terms: estimate =
   // عرض سعر, approval = اعتماد. VITE_API_URL and PDF stay verbatim.
   "Signature pad": "لوحة التوقيع",
+  // The pad is operable without a pointer, so the instructions that say how
+  // are read by a screen reader when the pad takes focus. Enter and Escape
+  // stay verbatim: they are key names.
+  "Use the arrow keys to move the pen, Enter to place a point, and Escape to clear the signature.":
+    "استخدم مفاتيح الأسهم لتحريك القلم، ومفتاح Enter لوضع نقطة، ومفتاح Escape لمسح التوقيع.",
   "Connect VITE_API_URL to enable customer-side approval. The screen renders against the API.": "اربط VITE_API_URL لتفعيل الاعتماد من جهة العميل. تُعرض الشاشة مقابل الـ API.",
   "Couldn't load this approval": "تعذّر تحميل هذا الاعتماد",
   "Customer approval not connected": "اعتماد العميل غير موصَّل",
@@ -3251,6 +3259,102 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Segment members":
     "أعضاء الشريحة",
 
+  /* ── The ledger behind a document: a customer invoice's and a supplier
+   * bill's "Journal Items" tab, and a bill's "Invoice Lines" tab ── */
+  "A draft posts nothing. The ledger hears about a document when it is issued, posted or paid.":
+    "المسودة لا تُرحَّل شيئًا. لا يعرف الدفتر بالستند إلا عند إصداره أو ترحيله أو سداده.",
+  "A supplier bill holds the net, the VAT and the gross. The lines come from the purchase order it was raised against, and this bill has none.":
+    "فاتورة المورد تحمل الصافي وقيمة الضريبة والمجموع. البنود تأتي من أمر الشراء الذي رُفعت الفاتورة مقابله، وهذه الفاتورة بلا أمر شراء.",
+  "Couldn't load the bill lines":
+    "تعذّر تحميل بنود الفاتورة",
+  "Couldn't load the journal items":
+    "تعذّر تحميل قيود اليومية",
+  "Couldn't load this bill":
+    "تعذّر تحميل هذه الفاتورة",
+  "Expected date":
+    "تاريخ التسليم المتوقع",
+  "Invoice Lines":
+    "بنود الفاتورة",
+  "Invoice tabs":
+    "تبويبات الفاتورة",
+  "Journal Items":
+    "قيود اليومية",
+  "Journal items":
+    "قيود اليومية",
+  "Loading the bill...":
+    "جارٍ تحميل الفاتورة...",
+  "Loading the journal items...":
+    "جارٍ تحميل قيود اليومية...",
+  "Nothing has been paid against this bill yet.":
+    "لم يُدفع أي مبلغ على هذه الفاتورة بعد.",
+  "Nothing has been posted to the ledger for this document":
+    "لم يُرحَّل شيء إلى الدفتر لهذا السند",
+  "Nothing to show yet":
+    "لا يوجد شيء لعرضه بعد",
+  "No lines on this entry":
+    "لا توجد بنود في هذا القيد",
+  "Other Information":
+    "معلومات أخرى",
+  "Purchase order products":
+    "منتجات أمر الشراء",
+  "Record the bill against the order it settles so the receipt and the bill can be read together.":
+    "سجّل الفاتورة مقابل أمر الشراء الذي تخصمه ليُقرأ الاستلام والفاتورة معًا.",
+  "Supplier bill lines":
+    "بنود فاتورة المورد",
+  "Supplier bill not found":
+    "فاتورة المورد غير موجودة",
+  "The bill’s figure is the bill; the difference is reported, not reconciled here.":
+    "رقم الفاتورة هو الفاتورة؛ الفرق يُبلَّغ عنه ولا يُسوّى هنا.",
+  "The entry was posted with no lines to show.":
+    "رُحِّل القيد دون بنود لعرضها.",
+  "The goods receipts on the linked order already put":
+    "استلامات البضاعة على أمر الشراء المرتبط قد أدخلت بالفعل",
+  "The journal items are on the server":
+    "قيود اليومية على الخادم",
+  "The ledger is read from the API. Set VITE_API_URL to see what a document posted.":
+    "يُقرأ الدفتر من واجهة API. عيّن VITE_API_URL لتظهر قيود ما رحّله السند.",
+  "The order records no lines.":
+    "لا يسجّل أمر الشراء أي بنود.",
+  "The order’s lines total":
+    "بنود أمر الشراء totaled",
+  "These are the lines of the purchase order this bill was raised against. The supplier’s own line detail is not recorded.":
+    "هذه هي بنود أمر الشراء الذي رُفعت هذه الفاتورة مقابله. تفاصيل بنود المورد نفسه غير مسجّلة.",
+  "This bill is not linked to a purchase order":
+    "هذه الفاتورة غير مرتبطة بأمر شراء",
+  "This bill records no line detail":
+    "لا تسجّل هذه الفاتورة تفاصيل البنود",
+  "This document has no id to read the ledger with.":
+    "لا يوجد لهذا السند مُعرّف يُقرأ به الدفتر.",
+  "This order has no products":
+    "لا يحتوي أمر الشراء هذا على منتجات",
+  "Untaxed Amount":
+    "المبلغ قبل الضريبة",
+  "VAT Taxes":
+    "ضريبة القيمة المضافة",
+  "Your role cannot read the ledger, so the journal items are not shown.":
+    "لا يمكن لدورك قراءة الدفتر، لذا لا تُعرض قيود اليومية.",
+  "but the bill holds an untaxed amount of":
+    "لكن الفاتورة تحمل مبلغًا قبل الضريبة قدره",
+  "into accounts payable, so posting this bill clears that accrual instead of crediting payables twice.":
+    "في حسابات الموردين الدائنين، لذا ترحيل هذه الفاتورة يُسدِّد ذلك الاستحقاق بدل أن يقيّد الدائنين مرتين.",
+
+  // Settings navigation and AI-assisted surfaces.
+  "Settings sections": "أقسام الإعدادات",
+  "Automation rules and triggers": "قواعد الأتمتة ومشغّلاتها",
+  "AI Chatbot": "روبوت الدردشة الذكي",
+  "Chatbot configuration and performance stats": "إعدادات روبوت الدردشة وإحصاءات أدائه",
+  "AI Chatbot Assistant": "مساعد روبوت الدردشة الذكي",
+  "AI-powered assistant interface and conversations": "واجهة المساعد الذكي ومحادثاته",
+  "Topic": "الموضوع",
+  "AI Service Advisor": "مستشار الخدمة الذكي",
+  "AI-powered service recommendations for vehicles": "توصيات خدمة ذكية للمركبات",
+  "AI-powered parts recommendations for vehicles": "توصيات قطع غيار ذكية للمركبات",
+  "AI automation rules": "قواعد الأتمتة الذكية",
+  "Conversation statistics": "إحصاءات المحادثات",
+  "Chatbot configurations": "إعدادات روبوتات الدردشة",
+  "Recent conversations": "المحادثات الأخيرة",
+  "AI service recommendations": "توصيات الخدمة الذكية",
+  "Smart parts recommendations": "توصيات القطع الذكية",
   /* 2030-XBS: stock by branch */
   "By Branch":
     "حسب الفرع",
@@ -4911,6 +5015,20 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Trim": "الفئة",
   "The work lines could not be read.": "تعذّرت قراءة بنود العمل.",
   "No approved work on this card yet.": "لا توجد أعمال معتمدة على هذه البطاقة بعد.",
+  /* ── The purchase order's own document: Products | Journal Items | Other
+   * Information, opened from the bill that clears it ── */
+  "Approved on": "تاريخ الاعتماد",
+  "Couldn't load this purchase order": "تعذّر تحميل أمر الشراء هذا",
+  "Deliver To": "التسليم إلى",
+  "Loading the purchase order...": "جارٍ تحميل أمر الشراء...",
+  "Open the purchase order": "فتح أمر الشراء",
+  "Ordered on": "تاريخ الطلب",
+  "Products": "المنتجات",
+  "The branch is the workshop the goods are delivered to. The order records the branch it belongs to; it holds no delivery address of its own.":
+    "الفرع هو الورشة التي تُسلَّم إليها البضاعة. يسجّل الأمر الفرع الذي ينتمي إليه، ولا يحمل عنوان تسليم خاصًا به.",
+  "The order is not assigned to a branch.": "الأمر غير مُسنَد إلى فرع.",
+  "What this credit note posted to the ledger, and the accounts it moved.":
+    "ما رحّلته هذه الفاتورة الدائنة إلى الدفتر، والحسابات التي حرّكها.",
   // Inventory (design port, 2026-11-12)
   "Below reorder point": "تحت حد الطلب",
   "Show list": "عرض القائمة",
@@ -4948,4 +5066,9 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "open bills": "فواتير مفتوحة",
   "Try a code, a name or a contact.": "جرّب الرمز أو الاسم أو جهة الاتصال.",
   "Suppliers you add here are the ones purchase orders are raised against.": "الموردون الذين تضيفهم هنا هم من تُصدر لهم أوامر الشراء.",
+  /* Inventory: low-stock table and automatic reordering. */
+  "Parts at or below their reorder point, worst shortfall first.": "القطع عند حد إعادة الطلب أو دونه، الأشد نقصًا أولًا.",
+  "Automatic Reordering": "إعادة الطلب التلقائية",
+  "Rules that raise a purchase order when stock crosses its reorder point.": "قواعد تُصدر أمر شراء عندما يتجاوز المخزون حد إعادة الطلب.",
+  "Low stock alerts": "تنبيهات انخفاض المخزون",
 }

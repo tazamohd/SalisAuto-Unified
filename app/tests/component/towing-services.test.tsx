@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Towing Services (BLK-013). Was a `GapCard`; now reads `towProviders`,
@@ -24,7 +24,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-type Repo = Record<CollectionKey, { create: (i: unknown) => Promise<{ _id?: string }> }>
+type Repo = Record<CollectionKey, Collection<Record<string, unknown>>>
 
 beforeEach(() => {
   live.api = null
@@ -43,9 +43,9 @@ describe('TowingServices', () => {
 
   it('lists a real operator, its truck, and a request with no fee as not recorded', async () => {
     const repo = repository as unknown as Repo
-    const provider = await repo.towProviders.create({ name: 'Najm Recovery', phone: '+966 55 000 1111', status: 'active', notes: '' })
-    await repo.towTrucks.create({ providerId: provider._id, plate: 'TRK 4410', kind: 'flatbed', status: 'available', driverName: '' })
-    await repo.towRequests.create({ code: 'TOW-99AA88BB', status: 'dispatched', pickupLocation: 'Olaya St', dropLocation: 'Workshop', providerId: provider._id, feeHalalas: null, vehicleLabel: '' })
+    const [provider] = seedFixtureRows(repo.towProviders, [{ name: 'Najm Recovery', phone: '+966 55 000 1111', status: 'active', notes: '' }])
+    seedFixtureRows(repo.towTrucks, [{ providerId: provider._id, plate: 'TRK 4410', kind: 'flatbed', status: 'available', driverName: '' }])
+    seedFixtureRows(repo.towRequests, [{ code: 'TOW-99AA88BB', status: 'dispatched', pickupLocation: 'Olaya St', dropLocation: 'Workshop', providerId: provider._id, feeHalalas: null, vehicleLabel: '' }])
     const { TowingServices } = await import('@/screens/fleet/TowingServices')
     const { container } = renderWithProviders(<TowingServices />, { role: 'advisor' })
     expect((await screen.findAllByText('Najm Recovery')).length).toBeGreaterThan(0)

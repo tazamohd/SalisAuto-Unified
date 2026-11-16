@@ -1,0 +1,6 @@
+﻿Receipt,Date,Customer,Invoice,Method,Amount (SAR),Status
+RCP-2026-0311,"Jul 21, 2026",Ahmed Al-Rashid,INV-2026-0142,Mada,1840.00,cleared
+RCP-2026-0310,"Jul 20, 2026",Layla Al-Sulaiman,INV-2026-0139,Cash,640.00,cleared
+RCP-2026-0309,"Jul 19, 2026",Gulf Transport Co.,INV-2026-0131,Bank Transfer,18400.00,pending
+RCP-2026-0308,"Jul 17, 2026",Mohammed Hassan,INV-2026-0128,Visa,2310.00,cleared
+RCP-2026-0307,"Jul 15, 2026",Najd Fleet Services,INV-2026-0124,Bank Transfer,42900.00,cleared

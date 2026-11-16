@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** VIN Decoder (BLK-013). Graduated from a zero-stat feature-map page onto the
@@ -23,8 +28,14 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-async function seed(patch: Record<string, unknown>): Promise<void> {
-  await (repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>).vinDecodes.create(patch)
+/** Rows are arranged through the test-only `seedFixtureRows` side door — the
+ *  fixture collections refuse every write, and this partial mock spreads the
+ *  original module through, so the side door still reaches the real store. */
+function seed(patch: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).vinDecodes,
+    [patch],
+  )
 }
 
 const SUMMARY = { total: 58, today: 7, matched: 31, unmatched: 27, invalid: 4, saved: 12 }
@@ -71,7 +82,7 @@ describe('VinDecoder', () => {
   })
 
   it('live build: shows the server totals, not a count of the rows on the page', async () => {
-    await seed({ vin: '1HGCM82633A004352', make: 'Honda', modelYear: 2003, checkDigit: 'valid', matched: true, valid: true, vehicleId: null, decodedAt: '2026-09-20T10:00:00Z' })
+    seed({ vin: '1HGCM82633A004352', make: 'Honda', modelYear: 2003, checkDigit: 'valid', matched: true, valid: true, vehicleId: null, decodedAt: '2026-09-20T10:00:00Z' })
     live.api = { summary: async () => SUMMARY }
     const { VinDecoder } = await import('@/screens/workshop/VinDecoder')
     renderWithProviders(<VinDecoder />, { role: 'advisor' })

@@ -1,0 +1,15 @@
+Technician-Portal-Dashboard|screens/portals/technician/TechnicianPortalDashboard.tsx|TechnicianPortalDashboard
+AdvancedSettings|screens/admin/AdvancedSettings.tsx|AdvancedSettings
+NotificationCenter|screens/admin/NotificationCenter.tsx|NotificationCenter
+Technician-App-Clock|screens/portals/technician/TechnicianAppClock.tsx|TechnicianAppClock
+Payroll-Management|screens/hr/PayrollManagement.tsx|PayrollManagement
+CustomerFeedback|screens/registry/CustomerFeedback.tsx|CustomerFeedback
+AI-Scheduling|screens/ai/Recommenders.tsx|AIScheduling
+WorkshopQC|screens/workshop/WorkshopQC.tsx|WorkshopQC
+Customer-Loyalty|screens/marketing/CustomerLoyalty.tsx|CustomerLoyalty
+Support-Chat-Dashboard|screens/support/SupportChatDashboard.tsx|SupportChatDashboard
+Tools|screens/admin/Tools.tsx|Tools
+Barcode-Scanner|screens/parts/BarcodeScanner.tsx|BarcodeScanner
+Dashboard-Widgets|screens/admin/DashboardWidgets.tsx|DashboardWidgets
+UsersTeams|screens/admin/UsersTeams.tsx|UsersTeams
+CustomerApp.Loans|screens/customer-app/CustomerApp.tsx|CustomerAppLoans

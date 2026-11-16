@@ -1,0 +1,32 @@
+G rows: 19
+G-04 L12 | Labour systems (Qiwa, GOSI, Mudad, Muqeem-type) | status: Not started | paths 3 missing 2 | has PLANNED
+    MISSING server/src/gov/ports/labour-systems.ts
+    MISSING docs/gov-access/labour-systems.md
+G-14 L22 | Calibration and metrology (SASO / an accredited calibration laboratory | status: Not started | paths 4 missing 1 | has PLANNED
+    MISSING server/src/gov/ports/calibration-verifier.ts
+G-17 L25 | Inbound telephony / CTI (a VoIP or contact-centre provider; not a gove | status: Not started; the screen cannot be honestly built beyond the hand-entered case | paths 5 missing 1 | has PLANNED
+    MISSING server/src/gov/ports/telephony.ts
+
+ALL path mentions 435 missing 13
+  MISSING server/src/gov/ports/labour-systems.ts
+  MISSING docs/gov-access/labour-systems.md
+  MISSING server/src/gov/ports/calibration-verifier.ts
+  MISSING server/src/gov/ports/telephony.ts
+  MISSING docs/gov-access/zatca-discount-treatment.md
+  MISSING server/drizzle/0108_ledger_immutability.sql
+  MISSING docs/gov-access/README.md
+  MISSING server/drizzle/0092_document_verifications.sql
+  MISSING server/src/integrations/gov-access.ts
+  MISSING docs/pdpl-erasure-plan.md
+  MISSING docs/29_OPERATIONS_DEVOPS/BACKUP_SCHEDULE.md
+  MISSING app/CustomerAppPayments.tsx
+  MISSING app/src/screens/finance/PartnersCurrentAccount.tsx
+
+gov-access docs cited 33 missing: [
+  'docs/gov-access/labour-systems.md',
+  'docs/gov-access/zatca-discount-treatment.md'
+]
+present but never cited: [
+  'docs/gov-access/marketing-consent-pdpl.md',
+  'docs/gov-access/mm-13-entry.md'
+]

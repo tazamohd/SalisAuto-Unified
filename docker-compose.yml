@@ -6,8 +6,15 @@
 # default. Copy .env.example to .env to change ports or secrets. The defaults
 # are for a developer machine, never for a deployment.
 #
-# Demo login (SALIS_SEED_DEMO=true): owner@salisauto.sa / Salis-Demo-2026
-# (the shared fixture password from packages/contract/src/demo.ts).
+# No accounts are seeded. Open http://localhost:3000/register and create the
+# first owner — that posts `/auth/register`, which creates the organization,
+# its main branch and its first user. This is the only way in: the app has no
+# demo role picker and no shared password any more.
+#
+# To seed the fourteen fixture identities anyway (owner@salisauto.sa and the
+# rest, on the shared fixture password from packages/contract/src/demo.ts), set
+# SALIS_SEED_DEMO=true. It is opt-in deliberately: a stack that ships with
+# known accounts on a known password is a habit that escapes to staging.
 services:
   postgres:
     image: postgres:16
@@ -57,7 +64,7 @@ services:
       VEHICLE_HISTORY_URL_BASE: http://localhost:${SPA_PORT:-3000}/shared-vehicle-history
       MEDIA_STORAGE_DIR: /repo/server/var/inspection-media
       DOCUMENT_STORAGE_DIR: /repo/server/var/documents
-      SALIS_SEED_DEMO: ${SALIS_SEED_DEMO:-true}
+      SALIS_SEED_DEMO: ${SALIS_SEED_DEMO:-false}
     volumes:
       - apivar:/repo/server/var
     ports:

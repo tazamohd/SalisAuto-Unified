@@ -1,0 +1,2120 @@
+{
+  "generatedAt": "2026-11-11T15:19:18.656Z",
+  "base": "https://www.salisauto.app",
+  "mode": "extra",
+  "start": 10,
+  "limit": 5,
+  "routeCount": 5,
+  "summary": {
+    "completed": 5,
+    "buttons": 12,
+    "forms": 6,
+    "errors": 0
+  },
+  "results": [
+    {
+      "route": "/job-card-detail?id=C2A9F4E3",
+      "label": "C2A9F4E3lowHyundai Sonata 2023Omar Al-GhamdiUnassigned",
+      "startedAt": "2026-11-11T15:18:31.055Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Print",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=C2A9F4E3",
+          "afterUrl": "https://www.salisauto.app/job-card-detail?id=C2A9F4E3",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards / C2A9F4E3 Print C2A9F4E3 Completed Low Priority Diagnostic Hyundai Sonata 2023 · Omar Al-Ghamdi Continue check-in Plate DMM 3357 VIN — Odometer 11,200 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer O Omar Al-Ghamdi +966 54 331 9087 Not invoiced yet Totals appear once this job card is invoiced. Acti"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Continue check-in",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=C2A9F4E3",
+          "afterUrl": "https://www.salisauto.app/workshop-check-in?id=C2A9F4E3",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards / C2A9F4E3 Print C2A9F4E3 Completed Low Priority Diagnostic Hyundai Sonata 2023 · Omar Al-Ghamdi Continue check-in Plate DMM 3357 VIN — Odometer 11,200 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer O Omar Al-Ghamdi +966 54 331 9087 Not invoiced yet Totals appear once this job card is invoiced. Acti"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Record a part",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=C2A9F4E3",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/dashboard",
+        "/job-cards",
+        "/workshop-check-in?id=C2A9F4E3"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/job-card-detail?id=C2A9F4E3",
+      "title": "SALIS AUTO",
+      "h1": "C2A9F4E3",
+      "text": "Dashboard / Job cards / C2A9F4E3 Print C2A9F4E3 Completed Low Priority Diagnostic Hyundai Sonata 2023 · Omar Al-Ghamdi Continue check-in Plate DMM 3357 VIN — Odometer 11,200 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer O Omar Al-Ghamdi +966 54 331 9087 Not invoiced yet Totals appear once this job card is invoiced. Activity No activity yet Who moved this job card and why is read from the live API; this build has none. Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 54 331 9087",
+          "href": "tel:+966543319087",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Dashboard",
+          "href": "https://www.salisauto.app/dashboard"
+        },
+        {
+          "text": "Job cards",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "+966 54 331 9087",
+          "href": "tel:+966543319087"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 54 331 9087",
+          "href": "tel:+966543319087",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:18:39.057Z"
+    },
+    {
+      "route": "/job-card-detail?id=D8C1B6F4",
+      "label": "D8C1B6F4urgentLexus ES 350 2020Mohammed HassanUnassigned",
+      "startedAt": "2026-11-11T15:18:39.059Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Print",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=D8C1B6F4",
+          "afterUrl": "https://www.salisauto.app/job-card-detail?id=D8C1B6F4",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards / D8C1B6F4 Print D8C1B6F4 In Progress Urgent Priority Inspection Lexus ES 350 2020 · Mohammed Hassan Continue check-in Plate RUH 7724 VIN — Odometer 81,900 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer M Mohammed Hassan +966 56 220 5510 Not invoiced yet Totals appear once this job card is invoiced."
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Continue check-in",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=D8C1B6F4",
+          "afterUrl": "https://www.salisauto.app/workshop-check-in?id=D8C1B6F4",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Job cards / Vehicle Check-In D8C1B6F4 Vehicle Check-In 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Vehicle & customer Plate RUH 7724 VIN — Vehicle Lexus ES 350 2020 Customer Mohammed Hassan · +966 56 220 5510 Auto-filled from vehicle history Condition on arrival Odometer Reading Last recorded 81,900 km Fuel Level Empty 1/4 1/2 3/4 Full Reported Issues Personal Belongings Sunglasses Phone charger Documents Spare key GPS device Photos Exterior Condition Photograph the vehicle Photos are saved to the job card on the live API. Set VITE_API_URL to run against the API. Assignment Nothing here yet Nothing matches "
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Record a part",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=D8C1B6F4",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/dashboard",
+        "/job-cards",
+        "/workshop-check-in?id=D8C1B6F4"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/job-card-detail?id=D8C1B6F4",
+      "title": "SALIS AUTO",
+      "h1": "D8C1B6F4",
+      "text": "Dashboard / Job cards / D8C1B6F4 Print D8C1B6F4 In Progress Urgent Priority Inspection Lexus ES 350 2020 · Mohammed Hassan Continue check-in Plate RUH 7724 VIN — Odometer 81,900 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer M Mohammed Hassan +966 56 220 5510 Not invoiced yet Totals appear once this job card is invoiced. Activity No activity yet Who moved this job card and why is read from the live API; this build has none. Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 56 220 5510",
+          "href": "tel:+966562205510",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Dashboard",
+          "href": "https://www.salisauto.app/dashboard"
+        },
+        {
+          "text": "Job cards",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "+966 56 220 5510",
+          "href": "tel:+966562205510"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 56 220 5510",
+          "href": "tel:+966562205510",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:18:43.737Z"
+    },
+    {
+      "route": "/lead-detail?name=Abdulaziz%20Al-Otaibi",
+      "label": "Abdulaziz Al-OtaibiSaudi Express DeliverySAR 95,000.0079",
+      "startedAt": "2026-11-11T15:18:43.738Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Convert to Opportunity",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Lead Pipeline A Abdulaziz Al-Otaibi Saudi Express Delivery Qualified Convert to Opportunity Edit Deal Value SAR 95,000.00 Lead Score 79 Lead Source Website Contact Information Company Saudi Express Delivery Lead Source Website Created Jul 19, 2026 Deal Information Deal Value SAR 95,000.00 Stage Qualified Lead Score 79 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Abdulaziz Al-Otaibi created Lead Jul 19, 2026 Abdulaziz Al-Otaibi moved to Qualified Jul 19, 2026 Abdulaziz Al-Otaibi added via Website Jul 19, 2026 Notes S Saudi Express Delivery Jul 19, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Edit",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Lead Pipeline A Abdulaziz Al-Otaibi Saudi Express Delivery Qualified Convert to Opportunity Edit Deal Value SAR 95,000.00 Lead Score 79 Lead Source Website Contact Information Company Saudi Express Delivery Lead Source Website Created Jul 19, 2026 Deal Information Deal Value SAR 95,000.00 Stage Qualified Lead Score 79 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Abdulaziz Al-Otaibi created Lead Jul 19, 2026 Abdulaziz Al-Otaibi moved to Qualified Jul 19, 2026 Abdulaziz Al-Otaibi added via Website Jul 19, 2026 Notes S Saudi Express Delivery Jul 19, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T15:18:53.526Z"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "Convert to Opportunity",
+          "text": "Convert to Opportunity This build reads demo data. Saving needs the API — set VITE_API_URL. This creates an opportunity from the lead and moves the lead to Converted. Opportunity Owner Probability % 0–100. Defaults to the lead score. Expected Close Convert Cancel Convert",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Opportunity OwnerProbability %0–100. Defaults to the lead score.Expected CloseConvert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Opportunity Owner",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Probability %",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Expected Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Convert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Convert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Convert",
+          "emptyValidation": [
+            "The fixture repository cannot perform this action. Set VITE_API_URL to run against the API."
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "ownerName",
+              "id": ":r0:-ownerName",
+              "label": "Opportunity Owner",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410300386"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "probabilityPct",
+              "id": ":r0:-probabilityPct",
+              "label": "Probability %",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "closeDate",
+              "id": ":r0:-closeDate",
+              "label": "Expected Close",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Probability %"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Lead Pipeline A Abdulaziz Al-Otaibi Saudi Express Delivery Qualified Convert to Opportunity Edit Deal Value SAR 95,000.00 Lead Score 79 Lead Source Website Contact Information Company Saudi Express Delivery Lead Source Website Created Jul 19, 2026 Deal Information Deal Value SAR 95,000.00 Stage Qualified Lead Score 79 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Abdulaziz Al-Otaibi created Lead Jul 19, 2026 Abdulaziz Al-Otaibi moved to Qualified Jul 19, 2026 Abdulaziz Al-Otaibi added via Website Jul 19, 2026 Notes S Saudi Express Delivery Jul 19, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        },
+        {
+          "title": "Edit Lead",
+          "text": "Edit Lead This build reads demo data. Saving needs the API — set VITE_API_URL. Full Name * Company Deal Value SAR SAR 95,000.00 Lead Source Stage * Select New Qualified Proposal Negotiation Won Lost Lead Score 0–100. Save Changes Cancel Save Changes",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Full Name *CompanyDeal ValueSARSAR 95,000.00Lead SourceStage *SelectNewQualifiedProposalNegotiationWonLostLead Score0–100.Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "ref: <Node>"
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Full Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "Abdulaziz Al-Otaibi",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Company",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "Saudi Express Delivery",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Deal Value",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "SAR 95,000",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Lead Source",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "Website",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Stage *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "qualified",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "new",
+                  "label": "New"
+                },
+                {
+                  "value": "qualified",
+                  "label": "Qualified"
+                },
+                {
+                  "value": "proposal",
+                  "label": "Proposal"
+                },
+                {
+                  "value": "negotiation",
+                  "label": "Negotiation"
+                },
+                {
+                  "value": "won",
+                  "label": "Won"
+                },
+                {
+                  "value": "lost",
+                  "label": "Lost"
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Lead Score",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "79",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Save Changes",
+          "emptyValidation": [
+            "This record has no id, so it cannot be saved."
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r3:-name",
+              "label": "Full Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410300386"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "company",
+              "id": ":r3:-company",
+              "label": "Company",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "value",
+              "id": ":r3:-value",
+              "label": "Deal Value",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "source",
+              "id": ":r3:-source",
+              "label": "Lead Source",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "stage",
+              "id": ":r3:-stage",
+              "label": "Stage *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "new",
+                "label": "New",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "score",
+              "id": ":r3:-score",
+              "label": "Lead Score",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Lead Score"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Lead Pipeline A Abdulaziz Al-Otaibi Saudi Express Delivery Qualified Convert to Opportunity Edit Deal Value SAR 95,000.00 Lead Score 79 Lead Source Website Contact Information Company Saudi Express Delivery Lead Source Website Created Jul 19, 2026 Deal Information Deal Value SAR 95,000.00 Stage Qualified Lead Score 79 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Abdulaziz Al-Otaibi created Lead Jul 19, 2026 Abdulaziz Al-Otaibi moved to Qualified Jul 19, 2026 Abdulaziz Al-Otaibi added via Website Jul 19, 2026 Notes S Saudi Express Delivery Jul 19, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/lead-pipeline"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+      "title": "SALIS AUTO",
+      "h1": "Abdulaziz Al-Otaibi",
+      "text": "Lead Pipeline A Abdulaziz Al-Otaibi Saudi Express Delivery Qualified Convert to Opportunity Edit Deal Value SAR 95,000.00 Lead Score 79 Lead Source Website Contact Information Company Saudi Express Delivery Lead Source Website Created Jul 19, 2026 Deal Information Deal Value SAR 95,000.00 Stage Qualified Lead Score 79 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Abdulaziz Al-Otaibi created Lead Jul 19, 2026 Abdulaziz Al-Otaibi moved to Qualified Jul 19, 2026 Abdulaziz Al-Otaibi added via Website Jul 19, 2026 Notes S Saudi Express Delivery Jul 19, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Lead Pipeline",
+          "href": "/lead-pipeline",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Convert to Opportunity",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Edit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Lead Pipeline",
+          "href": "https://www.salisauto.app/lead-pipeline"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Lead Pipeline",
+          "href": "/lead-pipeline",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Convert to Opportunity",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Edit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:18:55.132Z"
+    },
+    {
+      "route": "/lead-detail?name=Fahad%20Al-Qahtani",
+      "label": "Fahad Al-QahtaniEastern Province CarsSAR 62,000.0068",
+      "startedAt": "2026-11-11T15:18:55.133Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Convert to Opportunity",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Lead Pipeline F Fahad Al-Qahtani Eastern Province Cars New Convert to Opportunity Edit Deal Value SAR 62,000.00 Lead Score 68 Lead Source LinkedIn Contact Information Company Eastern Province Cars Lead Source LinkedIn Created Jul 21, 2026 Deal Information Deal Value SAR 62,000.00 Stage New Lead Score 68 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Fahad Al-Qahtani created Lead Jul 21, 2026 Fahad Al-Qahtani added via LinkedIn Jul 21, 2026 Notes E Eastern Province Cars Jul 21, 2026 Initial contact from LinkedIn. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Edit",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Lead Pipeline F Fahad Al-Qahtani Eastern Province Cars New Convert to Opportunity Edit Deal Value SAR 62,000.00 Lead Score 68 Lead Source LinkedIn Contact Information Company Eastern Province Cars Lead Source LinkedIn Created Jul 21, 2026 Deal Information Deal Value SAR 62,000.00 Stage New Lead Score 68 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Fahad Al-Qahtani created Lead Jul 21, 2026 Fahad Al-Qahtani added via LinkedIn Jul 21, 2026 Notes E Eastern Province Cars Jul 21, 2026 Initial contact from LinkedIn. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T15:19:07.846Z"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "Convert to Opportunity",
+          "text": "Convert to Opportunity This build reads demo data. Saving needs the API — set VITE_API_URL. This creates an opportunity from the lead and moves the lead to Converted. Opportunity Owner Probability % 0–100. Defaults to the lead score. Expected Close Convert Cancel Convert",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Opportunity OwnerProbability %0–100. Defaults to the lead score.Expected CloseConvert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Opportunity Owner",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Probability %",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Expected Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Convert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Convert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Convert",
+          "emptyValidation": [
+            "The fixture repository cannot perform this action. Set VITE_API_URL to run against the API."
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "ownerName",
+              "id": ":r0:-ownerName",
+              "label": "Opportunity Owner",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410300386"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "probabilityPct",
+              "id": ":r0:-probabilityPct",
+              "label": "Probability %",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "closeDate",
+              "id": ":r0:-closeDate",
+              "label": "Expected Close",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Probability %"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Lead Pipeline F Fahad Al-Qahtani Eastern Province Cars New Convert to Opportunity Edit Deal Value SAR 62,000.00 Lead Score 68 Lead Source LinkedIn Contact Information Company Eastern Province Cars Lead Source LinkedIn Created Jul 21, 2026 Deal Information Deal Value SAR 62,000.00 Stage New Lead Score 68 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Fahad Al-Qahtani created Lead Jul 21, 2026 Fahad Al-Qahtani added via LinkedIn Jul 21, 2026 Notes E Eastern Province Cars Jul 21, 2026 Initial contact from LinkedIn. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        },
+        {
+          "title": "Edit Lead",
+          "text": "Edit Lead This build reads demo data. Saving needs the API — set VITE_API_URL. Full Name * Company Deal Value SAR SAR 62,000.00 Lead Source Stage * Select New Qualified Proposal Negotiation Won Lost Lead Score 0–100. Save Changes Cancel Save Changes",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Full Name *CompanyDeal ValueSARSAR 62,000.00Lead SourceStage *SelectNewQualifiedProposalNegotiationWonLostLead Score0–100.Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "ref: <Node>"
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Full Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "Fahad Al-Qahtani",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Company",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "Eastern Province Cars",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Deal Value",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "SAR 62,000",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Lead Source",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "LinkedIn",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Stage *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "new",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "new",
+                  "label": "New"
+                },
+                {
+                  "value": "qualified",
+                  "label": "Qualified"
+                },
+                {
+                  "value": "proposal",
+                  "label": "Proposal"
+                },
+                {
+                  "value": "negotiation",
+                  "label": "Negotiation"
+                },
+                {
+                  "value": "won",
+                  "label": "Won"
+                },
+                {
+                  "value": "lost",
+                  "label": "Lost"
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Lead Score",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "68",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Save Changes",
+          "emptyValidation": [
+            "This record has no id, so it cannot be saved."
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r3:-name",
+              "label": "Full Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410300386"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "company",
+              "id": ":r3:-company",
+              "label": "Company",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "value",
+              "id": ":r3:-value",
+              "label": "Deal Value",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "source",
+              "id": ":r3:-source",
+              "label": "Lead Source",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "stage",
+              "id": ":r3:-stage",
+              "label": "Stage *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "new",
+                "label": "New",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "score",
+              "id": ":r3:-score",
+              "label": "Lead Score",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Lead Score"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Lead Pipeline F Fahad Al-Qahtani Eastern Province Cars New Convert to Opportunity Edit Deal Value SAR 62,000.00 Lead Score 68 Lead Source LinkedIn Contact Information Company Eastern Province Cars Lead Source LinkedIn Created Jul 21, 2026 Deal Information Deal Value SAR 62,000.00 Stage New Lead Score 68 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Fahad Al-Qahtani created Lead Jul 21, 2026 Fahad Al-Qahtani added via LinkedIn Jul 21, 2026 Notes E Eastern Province Cars Jul 21, 2026 Initial contact from LinkedIn. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/lead-pipeline"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+      "title": "SALIS AUTO",
+      "h1": "Fahad Al-Qahtani",
+      "text": "Lead Pipeline F Fahad Al-Qahtani Eastern Province Cars New Convert to Opportunity Edit Deal Value SAR 62,000.00 Lead Score 68 Lead Source LinkedIn Contact Information Company Eastern Province Cars Lead Source LinkedIn Created Jul 21, 2026 Deal Information Deal Value SAR 62,000.00 Stage New Lead Score 68 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Fahad Al-Qahtani created Lead Jul 21, 2026 Fahad Al-Qahtani added via LinkedIn Jul 21, 2026 Notes E Eastern Province Cars Jul 21, 2026 Initial contact from LinkedIn. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Lead Pipeline",
+          "href": "/lead-pipeline",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Convert to Opportunity",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Edit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Lead Pipeline",
+          "href": "https://www.salisauto.app/lead-pipeline"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Lead Pipeline",
+          "href": "/lead-pipeline",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Convert to Opportunity",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Edit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:19:09.054Z"
+    },
+    {
+      "route": "/lead-detail?name=Huda%20Al-Rashid",
+      "label": "Huda Al-RashidRiyadh Motors GroupSAR 120,000.0091",
+      "startedAt": "2026-11-11T15:19:09.055Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Convert to Opportunity",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Lead Pipeline H Huda Al-Rashid Riyadh Motors Group Qualified Convert to Opportunity Edit Deal Value SAR 120,000.00 Lead Score 91 Lead Source Referral Contact Information Company Riyadh Motors Group Lead Source Referral Created Jul 18, 2026 Deal Information Deal Value SAR 120,000.00 Stage Qualified Lead Score 91 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Huda Al-Rashid created Lead Jul 18, 2026 Huda Al-Rashid moved to Qualified Jul 18, 2026 Huda Al-Rashid added via Referral Jul 18, 2026 Notes R Riyadh Motors Group Jul 18, 2026 Initial contact from Referral. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Edit",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Lead Pipeline H Huda Al-Rashid Riyadh Motors Group Qualified Convert to Opportunity Edit Deal Value SAR 120,000.00 Lead Score 91 Lead Source Referral Contact Information Company Riyadh Motors Group Lead Source Referral Created Jul 18, 2026 Deal Information Deal Value SAR 120,000.00 Stage Qualified Lead Score 91 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Huda Al-Rashid created Lead Jul 18, 2026 Huda Al-Rashid moved to Qualified Jul 18, 2026 Huda Al-Rashid added via Referral Jul 18, 2026 Notes R Riyadh Motors Group Jul 18, 2026 Initial contact from Referral. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T15:19:16.774Z"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "Convert to Opportunity",
+          "text": "Convert to Opportunity This build reads demo data. Saving needs the API — set VITE_API_URL. This creates an opportunity from the lead and moves the lead to Converted. Opportunity Owner Probability % 0–100. Defaults to the lead score. Expected Close Convert Cancel Convert",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Opportunity OwnerProbability %0–100. Defaults to the lead score.Expected CloseConvert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Opportunity Owner",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Probability %",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Expected Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Convert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Convert",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Convert",
+          "emptyValidation": [
+            "The fixture repository cannot perform this action. Set VITE_API_URL to run against the API."
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "ownerName",
+              "id": ":r0:-ownerName",
+              "label": "Opportunity Owner",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410300386"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "probabilityPct",
+              "id": ":r0:-probabilityPct",
+              "label": "Probability %",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "closeDate",
+              "id": ":r0:-closeDate",
+              "label": "Expected Close",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Probability %"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Lead Pipeline H Huda Al-Rashid Riyadh Motors Group Qualified Convert to Opportunity Edit Deal Value SAR 120,000.00 Lead Score 91 Lead Source Referral Contact Information Company Riyadh Motors Group Lead Source Referral Created Jul 18, 2026 Deal Information Deal Value SAR 120,000.00 Stage Qualified Lead Score 91 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Huda Al-Rashid created Lead Jul 18, 2026 Huda Al-Rashid moved to Qualified Jul 18, 2026 Huda Al-Rashid added via Referral Jul 18, 2026 Notes R Riyadh Motors Group Jul 18, 2026 Initial contact from Referral. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        },
+        {
+          "title": "Edit Lead",
+          "text": "Edit Lead This build reads demo data. Saving needs the API — set VITE_API_URL. Full Name * Company Deal Value SAR SAR 120,000.00 Lead Source Stage * Select New Qualified Proposal Negotiation Won Lost Lead Score 0–100. Save Changes Cancel Save Changes",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Full Name *CompanyDeal ValueSARSAR 120,000.00Lead SourceStage *SelectNewQualifiedProposalNegotiationWonLostLead Score0–100.Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "ref: <Node>"
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Full Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "Huda Al-Rashid",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Company",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "Riyadh Motors Group",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Deal Value",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "SAR 120,000",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Lead Source",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "Referral",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Stage *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "qualified",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "new",
+                  "label": "New"
+                },
+                {
+                  "value": "qualified",
+                  "label": "Qualified"
+                },
+                {
+                  "value": "proposal",
+                  "label": "Proposal"
+                },
+                {
+                  "value": "negotiation",
+                  "label": "Negotiation"
+                },
+                {
+                  "value": "won",
+                  "label": "Won"
+                },
+                {
+                  "value": "lost",
+                  "label": "Lost"
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Lead Score",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "91",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Save Changes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Save Changes",
+          "emptyValidation": [
+            "This record has no id, so it cannot be saved."
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r3:-name",
+              "label": "Full Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410300386"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "company",
+              "id": ":r3:-company",
+              "label": "Company",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "value",
+              "id": ":r3:-value",
+              "label": "Deal Value",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "source",
+              "id": ":r3:-source",
+              "label": "Lead Source",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "stage",
+              "id": ":r3:-stage",
+              "label": "Stage *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "new",
+                "label": "New",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "score",
+              "id": ":r3:-score",
+              "label": "Lead Score",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Lead Score"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Lead Pipeline H Huda Al-Rashid Riyadh Motors Group Qualified Convert to Opportunity Edit Deal Value SAR 120,000.00 Lead Score 91 Lead Source Referral Contact Information Company Riyadh Motors Group Lead Source Referral Created Jul 18, 2026 Deal Information Deal Value SAR 120,000.00 Stage Qualified Lead Score 91 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Huda Al-Rashid created Lead Jul 18, 2026 Huda Al-Rashid moved to Qualified Jul 18, 2026 Huda Al-Rashid added via Referral Jul 18, 2026 Notes R Riyadh Motors Group Jul 18, 2026 Initial contact from Referral. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/lead-pipeline"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+      "title": "SALIS AUTO",
+      "h1": "Huda Al-Rashid",
+      "text": "Lead Pipeline H Huda Al-Rashid Riyadh Motors Group Qualified Convert to Opportunity Edit Deal Value SAR 120,000.00 Lead Score 91 Lead Source Referral Contact Information Company Riyadh Motors Group Lead Source Referral Created Jul 18, 2026 Deal Information Deal Value SAR 120,000.00 Stage Qualified Lead Score 91 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Huda Al-Rashid created Lead Jul 18, 2026 Huda Al-Rashid moved to Qualified Jul 18, 2026 Huda Al-Rashid added via Referral Jul 18, 2026 Notes R Riyadh Motors Group Jul 18, 2026 Initial contact from Referral. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Lead Pipeline",
+          "href": "/lead-pipeline",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Convert to Opportunity",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Edit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Lead Pipeline",
+          "href": "https://www.salisauto.app/lead-pipeline"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Lead Pipeline",
+          "href": "/lead-pipeline",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Convert to Opportunity",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Edit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:19:18.654Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Dashboard",
+      "path": "/dashboard"
+    },
+    {
+      "label": "Job cards",
+      "path": "/job-cards"
+    },
+    {
+      "label": "Continue check-in",
+      "path": "/workshop-check-in?id=C2A9F4E3"
+    },
+    {
+      "label": "Continue check-in",
+      "path": "/workshop-check-in?id=D8C1B6F4"
+    },
+    {
+      "label": "Lead Pipeline",
+      "path": "/lead-pipeline"
+    }
+  ],
+  "blockedRequests": []
+}

@@ -1,0 +1,148 @@
+{
+  "results": [
+    {
+      "name": "procurement-purchase-order",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:23:03.370Z",
+      "steps": [
+        {
+          "name": "requisition-boundary",
+          "ok": true,
+          "details": {
+            "text": "Requisitions Requests raised by branches awaiting procurement action Export New Requisition This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Draft 0 Pending 4 Approved 1 PO Raised 1 Rejected 1 All 7 Search requisitions Procurement requisitions SELECT REQ # REQUESTED BY PRIORITY WHEN ESTIMATED STATUS REQ-0518 Riyadh Main Inventory Urgent 2 hours ago SAR 12,400.00 Pending REQ-0517 Jeddah Branch Workshop High 5 hours ago SAR 28,000.00 Pending REQ-0515 Riyadh North Inventory Medium Yesterday SAR 5,400.00 Pending REQ-0512 Head Office Administration Low 2 days SAR 1,850.00 Pending Showing 1–4 of 4",
+            "notices": []
+          }
+        },
+        {
+          "name": "add-purchase-order-line",
+          "ok": true,
+          "details": {
+            "notices": [],
+            "text": "Back to Inventory Create Purchase Order The order number is assigned by the server when the order is saved. 2 items below reorder level This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Supplier Supplier * Choose a supplier... Order Date 2026-11-11 Expected Delivery * Stock Alert Brake Pads (Front) BP-FR-220 18 / 25 Order Spark Plug Set SP-SET-04 12 / 20 Order Order Items Add Item Purchase order line items PART NAME SKU CURRENT ORDER QTY UNIT COST TOTAL ACTIONS QA procurement item — — 2 SAR 50.00 SAR 100.00 Edit Remove Subtotal SAR 100.00 VAT (15%) SAR 15.00 Total SAR 115.00 A preview — the server computes the order total and re-checks it against the ceiling. Raising and approving are a segregation-of-duties pair — whoever raises this order cannot also approve it. The server enforces both. Save Draft Raise Order Saving is disabled: this build has no API to carry the order. Approval & Receiving Approving and receiving need purchase orders on the server. This build is reading design fixtures, which hold none — so there is nothing to approve or receive against here.",
+            "dialogText": ""
+          }
+        },
+        {
+          "name": "purchase-order-submit-boundary",
+          "ok": true,
+          "details": {
+            "supplierDisabled": true,
+            "saveDraftDisabled": true,
+            "raiseOrderDisabled": true,
+            "text": "Back to Inventory Create Purchase Order The order number is assigned by the server when the order is saved. 2 items below reorder level This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Supplier Supplier * Choose a supplier... Order Date 2026-11-11 Expected Delivery * Stock Alert Brake Pads (Front) BP-FR-220 18 / 25 Order Spark Plug Set SP-SET-04 12 / 20 Order Order Items Add Item Purchase order line items PART NAME SKU CURRENT ORDER QTY UNIT COST TOTAL ACTIONS QA procurement item — — 2 SAR 50.00 SAR 100.00 Edit Remove Subtotal SAR 100.00 VAT (15%) SAR 15.00 Total SAR 115.00 A preview — the server computes the order total and re-checks it against the ceiling. Raising and approving are a segregation-of-duties pair — whoever raises this order cannot also approve it. The server enforces both. Save Draft Raise Order Saving is disabled: this build has no API to carry the order. Approval & Receiving Approving and receiving need purchase orders on the server. This build is reading design fixtures, which hold none — so there is nothing to approve or receive against here."
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:23:23.405Z",
+      "finalUrl": "https://www.salisauto.app/purchase-order",
+      "finalText": "Back to Inventory Create Purchase Order The order number is assigned by the server when the order is saved. 2 items below reorder level This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server. Supplier Supplier * Choose a supplier... Order Date 2026-11-11 Expected Delivery * Stock Alert Brake Pads (Front) BP-FR-220 18 / 25 Order Spark Plug Set SP-SET-04 12 / 20 Order Order Items Add Item Purchase order line items PART NAME SKU CURRENT ORDER QTY UNIT COST TOTAL ACTIONS QA procurement item — — 2 SAR 50.00 SAR 100.00 Edit Remove Subtotal SAR 100.00 VAT (15%) SAR 15.00 Total SAR 115.00 A preview — the server computes the order total and re-checks it against the ceiling. Raising and approving are a segregation-of-duties pair — whoever raises this order cannot also approve it. The server enforces both. Save Draft Raise Order Saving is disabled: this build has no API to carry the order. Approval & Receiving Approving and receiving need purchase orders on the server. This build is reading design fixtures, which hold none — so there is nothing to approve or receive against here."
+    },
+    {
+      "name": "kiosk-check-in",
+      "role": "frontdesk",
+      "startedAt": "2026-11-11T17:23:23.595Z",
+      "steps": [
+        {
+          "name": "identify-by-plate",
+          "ok": false,
+          "error": "locator.fill: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel(/Phone Number or License Plate/)\u001b[22m\n"
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed-with-step-errors",
+      "finishedAt": "2026-11-11T17:23:39.601Z",
+      "finalUrl": "https://www.salisauto.app/kiosk-check-in",
+      "finalText": "Self Check-In SALIS AUTO Workshop عربي 1 Identify 2 Vehicle 3 Service Identify Yourself Enter your phone number or license plate Phone Number or License Plate Find My Vehicle"
+    },
+    {
+      "name": "customer-feedback",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:23:39.751Z",
+      "steps": [
+        {
+          "name": "submit-five-star-feedback",
+          "ok": true,
+          "details": {
+            "submitDisabled": false,
+            "notices": [
+              "Thank you for your feedbackYour rating has been recorded and will help us improve our service."
+            ],
+            "text": "Service Feedback Thank you for your feedback Your rating has been recorded and will help us improve our service."
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:23:45.189Z",
+      "finalUrl": "https://www.salisauto.app/customer-feedback",
+      "finalText": "Service Feedback Thank you for your feedback Your rating has been recorded and will help us improve our service."
+    },
+    {
+      "name": "call-center-logging",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:23:45.344Z",
+      "steps": [
+        {
+          "name": "complete-call-log-form",
+          "ok": true,
+          "details": {
+            "submitDisabled": true,
+            "notices": [],
+            "text": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:23:48.375Z",
+      "finalUrl": "https://www.salisauto.app/call-center",
+      "finalText": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+    },
+    {
+      "name": "isolated-deferred-pages",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:23:48.512Z",
+      "steps": [
+        {
+          "name": "load-/register",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/register",
+            "mainCount": 0,
+            "text": "Loading..."
+          }
+        },
+        {
+          "name": "load-/staff-directory",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/staff-directory",
+            "mainCount": 0,
+            "text": "Loading..."
+          }
+        },
+        {
+          "name": "load-/technician-portal/job-detail?id=A3F8B2C1",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/technician-portal/job-detail?id=A3F8B2C1",
+            "mainCount": 1,
+            "text": "Job Detail A3F8B2C1 In Progress A Ahmed Al-Rashid Toyota Camry 2022 Tasks 1/6 Check-In Current Inspection Estimate Repair Quality Check Delivery Parts Used Parts appear here once they are billed to this job card. This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk."
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:23:57.060Z",
+      "finalUrl": "https://www.salisauto.app/technician-portal/job-detail?id=A3F8B2C1",
+      "finalText": "Job Detail A3F8B2C1 In Progress A Ahmed Al-Rashid Toyota Camry 2022 Tasks 1/6 Check-In Current Inspection Estimate Repair Quality Check Delivery Parts Used Parts appear here once they are billed to this job card. This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk."
+    }
+  ]
+}

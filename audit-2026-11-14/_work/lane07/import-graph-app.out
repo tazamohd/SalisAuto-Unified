@@ -1,0 +1,56 @@
+root app/src files 956 edges 8246
+
+cycles (excluding type-only imports): 0 components, 0 files
+
+cycles (including type-only imports): 2 components, 15 files
+  size 13 : data/repository/apis-maintenance.ts, data/repository/apis-vehicle-cost.ts, data/repository/apis-accounting-settings.ts, data/repository/apis-lifecycle.ts, data/repository/apis-core.ts, data/repository/apis-repair-cases.ts, data/repository/accessors.ts, data/repository/apis-blk013.ts, …
+  size 2 : data/repository/rows-accounts.ts, data/repository/rows.ts
+
+directory edges (count of file-level imports):
+  3906 screens -> components
+   836 screens -> providers
+   758 screens -> data
+   398 screens -> lib
+   108 components -> lib
+    95 components -> providers
+    86 routes -> screens
+    11 components -> data
+    10 providers -> data
+     9 providers -> lib
+     7 (root) -> providers
+     7 routes -> components
+     4 (root) -> components
+     4 lib -> data
+     3 components -> screens
+     3 lib -> providers
+     2 providers -> components
+     1 (root) -> routes
+     1 data -> screens
+     1 data -> components
+     1 data -> lib
+     1 (root) -> lib
+     1 routes -> data
+     1 routes -> providers
+     1 routes -> lib
+
+mutually dependent directory pairs: 6
+   components <-> providers (95 / 2)
+   components <-> screens (3 / 3906)
+   components <-> data (11 / 1)
+   data <-> screens (1 / 758)
+   data <-> lib (1 / 4)
+   lib <-> providers (3 / 9)
+
+top fan-in:
+   705 providers/PreferencesProvider.tsx
+   514 components/ui/Icon.tsx
+   390 components/ui/States.tsx
+   351 data/repository.ts
+   330 components/ui/Button.tsx
+   323 data/useCollection.ts
+   313 components/ui/Card.tsx
+   281 components/shell/MobileShell.tsx
+   251 lib/useMediaQuery.ts
+   238 providers/SessionProvider.tsx
+   221 components/ui/DataTable.tsx
+   198 components/ui/PageHeader.tsx

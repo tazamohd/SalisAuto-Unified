@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Customer Reviews & Ratings (BLK-013). Previously an honest GAP state;
@@ -28,13 +28,10 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-async function seed(patch: Record<string, unknown>): Promise<void> {
-  await (
-    repository as unknown as Record<
-      CollectionKey,
-      { create: (input: unknown) => Promise<unknown> }
-    >
-  ).feedback.create(patch)
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+function seed(patch: Record<string, unknown>): void {
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).feedback, [patch])
 }
 
 beforeEach(() => {
@@ -43,7 +40,7 @@ beforeEach(() => {
 
 describe('CustomerReviews', () => {
   it('lists a real review from the collection', async () => {
-    await seed({ rating: 5, comment: 'Spotless work', customer: 'Maha Al-Qahtani' })
+    seed({ rating: 5, comment: 'Spotless work', customer: 'Maha Al-Qahtani' })
     const { CustomerReviews } = await import('@/screens/crm/CustomerReviews')
     renderWithProviders(<CustomerReviews />, { role: 'owner' })
 
@@ -52,7 +49,7 @@ describe('CustomerReviews', () => {
   })
 
   it('fixture build: explains the missing aggregate rather than summing the rows it holds', async () => {
-    await seed({ rating: 4, comment: 'Good', customer: 'Faisal Al-Harbi' })
+    seed({ rating: 4, comment: 'Good', customer: 'Faisal Al-Harbi' })
     const { CustomerReviews } = await import('@/screens/crm/CustomerReviews')
     const { container } = renderWithProviders(<CustomerReviews />, { role: 'owner' })
 
@@ -66,7 +63,7 @@ describe('CustomerReviews', () => {
   it('live build: shows the server average, not one computed from the visible rows', async () => {
     /* One visible five-star row, but the server reports 3.2 over every row.
      * 3.2 is what must render — a screen averaging its own rows would say 5.0. */
-    await seed({ rating: 5, comment: 'Excellent', customer: 'Nouf Al-Subaie' })
+    seed({ rating: 5, comment: 'Excellent', customer: 'Nouf Al-Subaie' })
     live.api = {
       feedbackSummary: async () => ({
         reviews: 412,

@@ -1,0 +1,63 @@
+# Alertmanager routing (MVP-26 · C050) — the sink the operator configures.
+#
+# This file is a TEMPLATE. It ships with placeholder receivers on purpose:
+# an unfilled receiver is visible, a half-filled one is a page that goes
+# nowhere and looks configured. Nothing here sends a message until the
+# operator replaces the placeholders.
+#
+# OPERATOR STEPS:
+#   1. Replace `oncall-primary@example.invalid` and `oncall-secondary@example.invalid`
+#      with the real addresses of the named responders. These must match
+#      deploy/monitoring/oncall-roster.json — the roster is what the drill
+#      proves against, and the two disagreeing is how a page gets delivered
+#      to one person and answered by another.
+#   2. Set `group_wait`, `group_interval` and `repeat_interval` for the
+#      response times in ON_CALL §3.1: acknowledge in 15 minutes for a P0.
+#   3. Add the escalation route: a P0 that is not acknowledged within the
+#      target must reach the incident commander, then the owner (ON_CALL §4).
+#   4. Reload: `curl -X POST http://alertmanager:9093/-/reload`.
+#
+# The API's own SMTP relay is not used here: Alertmanager sends its own mail.
+# The relay it uses is the operator's (the `smtp_smarthost` below). The
+# API's email transport is for the drill and for transactional mail.
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'localhost:25'
+  smtp_from: 'alertmanager@example.invalid'
+  smtp_require_tls: false
+
+route:
+  receiver: oncall-primary
+  group_by: ['alertname', 'class']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    # A P0 page goes to the primary immediately and escalates to the
+    # secondary if the group is not acknowledged. The escalation is
+    # deliberately separate from the primary route, so a P0 is never
+    # silenced by a mis-timed group_wait.
+    - matchers:
+        - severity = "P0"
+      receiver: oncall-primary
+      group_wait: 10s
+      repeat_interval: 1h
+      continue: false
+    - matchers:
+        - class = "backups"
+      receiver: oncall-secondary
+      group_wait: 1m
+
+receivers:
+  - name: oncall-primary
+    email_configs:
+      - to: 'oncall-primary@example.invalid'
+        send_resolved: true
+  - name: oncall-secondary
+    email_configs:
+      - to: 'oncall-secondary@example.invalid'
+        send_resolved: true
+  # The null receiver is a deliberate last stop: an alert nobody is ready
+  # for still has to be recorded somewhere. It is better than a receiver
+  # that silently drops it.
+  - name: null
