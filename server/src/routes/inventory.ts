@@ -56,7 +56,7 @@ import { badRequest, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
-import { requirePermission } from '../security/permissions'
+import { redact, requirePermission, type RedactionRule } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
 import { crossedReorderPoint, events } from '../notify/events'
@@ -264,21 +264,34 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
        * row that moved stock without reaching the books has to say so rather
        * than look the same as one that did. */
       const postings = await postingsOf(tx, rows.map((row) => row.id))
+      /* The posted value is the movement's quantity at the part's unit cost,
+       * so it is the part's cost on the wire: a role the "Part cost / margin"
+       * rule hides `costHalalas` from (`REDACTIONS.parts`) receives null here
+       * too, or `valuedHalalas / qty` would hand back the cost it may not see. */
       return {
         rows: rows.map((row) => {
           const posting = postings.get(row.id)
-          return {
-            ...row,
-            journalEntryId: posting?.entryId ?? null,
-            journalEntryCode: posting?.code ?? null,
-            valuedHalalas: posting?.valueHalalas ?? 0,
-            postedAccounts: posting?.accounts ?? [],
-          }
+          return redact(
+            principal,
+            {
+              ...row,
+              journalEntryId: posting?.entryId ?? null,
+              journalEntryCode: posting?.code ?? null,
+              valuedHalalas: posting?.valueHalalas ?? 0,
+              postedAccounts: posting?.accounts ?? [],
+            },
+            MOVEMENT_REDACTIONS,
+          )
         }),
       }
     })
   })
 }
+
+/** The movement ledger's share of the part-cost rule. */
+const MOVEMENT_REDACTIONS: readonly RedactionRule[] = [
+  { ruleField: 'Part cost / margin', rowKeys: ['valuedHalalas'] },
+]
 
 interface MovementPosting {
   entryId: string

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDebounce } from '@/lib/useDebounce'
 import { clearStored, readStored, writeStored } from '@/lib/storage'
 
@@ -22,6 +22,9 @@ export function draftKeyFor(screen: string, jobId: string): string {
 export function useStageDraft<T extends object>(screen: string, jobId: string | undefined, initial: T) {
   const key = jobId ? draftKeyFor(screen, jobId) : null
   const [draft, setDraft] = useState<T>(initial)
+  /* Whose draft `draft` is. Set in the same update as the draft it loads, so
+   * the pair below always names the card the values were typed against. */
+  const [draftFor, setDraftFor] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const loadedFor = useRef<string | null>(null)
 
@@ -30,6 +33,7 @@ export function useStageDraft<T extends object>(screen: string, jobId: string | 
   useEffect(() => {
     if (!key || loadedFor.current === key) return
     loadedFor.current = key
+    setDraftFor(key)
     const raw = readStored(key)
     if (!raw) {
       setDraft(initial)
@@ -45,11 +49,16 @@ export function useStageDraft<T extends object>(screen: string, jobId: string | 
     }
   }, [key, initial])
 
-  const settled = useDebounce(draft, 400)
+  /* The draft is debounced together with the card it belongs to. Debouncing
+   * the values alone let a switch from card A to card B save A's last
+   * keystrokes under B's key: the timer fired after the key had changed but
+   * before A's values had left the debounce. */
+  const owned = useMemo(() => ({ key: draftFor, draft }), [draftFor, draft])
+  const settled = useDebounce(owned, 400)
   useEffect(() => {
-    if (!key || loadedFor.current !== key) return
-    if (settled === initial) return
-    writeStored(key, JSON.stringify(settled))
+    if (!key || settled.key !== key || loadedFor.current !== key) return
+    if (settled.draft === initial) return
+    writeStored(key, JSON.stringify(settled.draft))
     setSaved(true)
   }, [settled, key, initial])
 

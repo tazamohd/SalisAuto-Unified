@@ -17,11 +17,17 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { fetchCannedJobLines } from './canned-job-api'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
-import { fetchEstimateLines, replaceEstimateLines, RepositoryError, type EstimateLineRow } from './api'
+import {
+  approveEstimate,
+  fetchEstimateLines,
+  replaceEstimateLines,
+  RepositoryError,
+  type EstimateLineRow,
+} from './api'
 
 /** The live estimate row carries the VAT split the server computed from the
  *  lines (F-029); the fixture row carries only the pre-formatted `amount`, so
@@ -55,6 +61,7 @@ export function WorkshopEstimate() {
   const client = useQueryClient()
   const [selectedCannedJobId, setSelectedCannedJobId] = useState('')
   const [applying, setApplying] = useState(false)
+  const [approving, setApproving] = useState(false)
 
   const estimates = useCollection('estimates', { filter: { jobCardId: stage.job?._id ?? '' } })
   const estimateRows = (estimates.data ?? []) as readonly Estimate[]
@@ -190,14 +197,45 @@ export function WorkshopEstimate() {
       navigate('/approval-inbox')
       return
     }
-    /* Approving the estimate is what releases the work, so the stage moves to
-     * `repair` — not to `qc`. The rail skips no gate: whoever moves the card
-     * out of repair is claiming to have done it, and that is the person the
-     * quality gate must not be (F-004). */
-    await stage.advance('repair', {
-      reason: `estimate approved by ${roleMeta.label}`,
-      then: '/workshop-qc',
-    })
+    /* The shop's approval of the spend: ceiling, segregation of duties and
+     * freshness are all the server's (`POST /estimates/:id/approve`). It does
+     * not move the card itself. Repair waits for this *and* the customer's
+     * signature (gate D-215, `server/src/routes/stage-gates.ts`), and the
+     * server moves the card when the second of the two lands. Advancing the
+     * stage from here instead would ask the gate to pass on an estimate that
+     * is still a draft. */
+    setApproving(true)
+    try {
+      const after = (await approveEstimate(estimate._id ?? estimate.id)) as {
+        customerSignedAt?: string | null
+      }
+      await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+      await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
+      const job = stage.job
+      if (after.customerSignedAt && job) {
+        toast.show({
+          title: t('Estimate approved'),
+          description: t('Approved and signed. The job card moves to repair.'),
+        })
+        navigate(`/job-card-detail?id=${encodeURIComponent(job.id)}`)
+      } else {
+        toast.show({
+          title: t('Estimate approved'),
+          description: t('Repair starts once the customer signs.'),
+        })
+      }
+    } catch (cause) {
+      toast.show({
+        title: t("Couldn't approve"),
+        description:
+          cause instanceof RepositoryError
+            ? cause.message
+            : t('Something went wrong. Nothing was saved.'),
+        error: true,
+      })
+    } finally {
+      setApproving(false)
+    }
   }
 
   const pageName = useBiLabel('Cost Estimate')
@@ -380,7 +418,7 @@ export function WorkshopEstimate() {
         <Button
           size="lg"
           onClick={() => void approve()}
-          disabled={!estimate || (mayApprove && stageBusy(stage))}
+          disabled={!estimate || approving || (mayApprove && stageBusy(stage))}
           className={isMobile ? 'w-full' : ''}
         >
           <Icon name="CheckCircle" size={18} />

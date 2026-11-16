@@ -36,7 +36,9 @@ import { BillingPhoneFrame } from './billing-phone-parts'
  *  payment provider (G-16 is not involved).
  *
  *  **The balance is the server's.** The remainder shown under the lines is the
- *  server's balance less what has been typed — a display, never sent. The
+ *  server's balance less what is still to be sent — a display, never sent. A
+ *  settled line is already inside that balance (the server returned it, and
+ *  the refetched invoice carries it), so it is not subtracted a second time. The
  *  server re-checks the ceiling on every line, and the balance after the last
  *  payment is the one it returns.
  *
@@ -177,9 +179,18 @@ function PaymentLines({ invoice, isMobile }: { invoice: PayableInvoice; isMobile
   const [issues, setIssues] = useState<ValidationIssue[]>([])
   const [saving, setSaving] = useState(false)
   const [after, setAfter] = useState<{ balanceHalalas: number | null } | null>(null)
+  /* The balance the server returned after the last line it took. Once a line
+   * has settled this is the base, not the invoice prop: the prop catches up
+   * only when the invalidated query refetches, and until then it still counts
+   * the settled line as owed. */
+  const [settledBalance, setSettledBalance] = useState<number | null>(null)
 
-  const entered = lines.reduce((sum, line) => sum + (toHalalas(line.amount) ?? 0), 0)
-  const remaining = money.fromServer ? money.balanceHalalas - entered : null
+  const pending = lines.reduce(
+    (sum, line) => (settled.has(line.id) ? sum : sum + (toHalalas(line.amount) ?? 0)),
+    0,
+  )
+  const base = settled.size > 0 && settledBalance !== null ? settledBalance : money.balanceHalalas
+  const remaining = money.fromServer ? base - pending : null
   const locked = after !== null
 
   const update = (id: number, patch: Partial<Line>) =>
@@ -249,6 +260,7 @@ function PaymentLines({ invoice, isMobile }: { invoice: PayableInvoice; isMobile
             : typeof body?.totalHalalas === 'number' && typeof body?.paidHalalas === 'number'
               ? body.totalHalalas - body.paidHalalas
               : null
+        setSettledBalance(latest)
       }
       for (const key of ['invoices', 'invoicePayments', 'receipts'] as const) {
         void client.invalidateQueries({ queryKey: queryKeys.all(key) })
