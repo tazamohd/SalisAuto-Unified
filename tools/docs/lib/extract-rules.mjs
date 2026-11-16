@@ -12,6 +12,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { P } from './paths.mjs'
+import { sortedNames } from './order.mjs'
 
 function docComment(source, index) {
   const before = source.slice(0, index)
@@ -37,7 +38,7 @@ function citedSection(source) {
 
 export function extractRules() {
   const rules = []
-  for (const file of readdirSync(P.contractRules).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of sortedNames(P.contractRules).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
     const abs = join(P.contractRules, file)
     const source = readFileSync(abs, 'utf8')
     const domain = file.replace(/\.ts$/, '')
@@ -86,7 +87,7 @@ export function extractRules() {
 /** State machines, read from the transition tables in the entity contracts. */
 export function extractStateMachines() {
   const machines = []
-  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of sortedNames(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
     const abs = join(P.contractEntities, file)
     const source = readFileSync(abs, 'utf8')
     const entity = file.replace(/\.ts$/, '')
@@ -130,7 +131,7 @@ export function extractStateMachines() {
   // set whose shape is not a lifecycle table at all (a deduped alias such as
   // `leaveStatus`, which shares the timesheets' decision machine). The gap
   // report counts what remains.
-  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of sortedNames(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
     const abs = join(P.contractEntities, file)
     const source = readFileSync(abs, 'utf8')
     const entity = file.replace(/\.ts$/, '')

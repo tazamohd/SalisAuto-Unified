@@ -28,6 +28,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { P } from './paths.mjs'
+import { sortedNames } from './order.mjs'
 
 /** An accumulator across migrations: sets of covered/forced table names, the
  *  policies and triggers each migration declares. */
@@ -180,7 +181,7 @@ export function parseSecuritySql(sql, file, acc) {
 }
 
 export function extractSecurity(entities) {
-  const files = readdirSync(P.migrations)
+  const files = sortedNames(P.migrations)
     .filter((f) => f.endsWith('.sql'))
     .sort()
   const acc = newAccumulator()

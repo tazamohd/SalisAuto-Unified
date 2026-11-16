@@ -18,6 +18,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { P } from './paths.mjs'
+import { sortedDirents, sortedNames } from './order.mjs'
 
 const PREFIX = '/api/v1'
 
@@ -497,7 +498,7 @@ export function guardsIn(body, constants = new Map(), wrappers = new Map(), unre
 function contractOwners() {
   const owners = new Map()
   const shared = new Set()
-  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of sortedNames(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
     const entity = file.replace(/\.ts$/, '')
     const source = readFileSync(join(P.contractEntities, file), 'utf8')
     for (const m of source.matchAll(/export (?:const|function|type|interface|enum)\s+(\w+)/g)) {
@@ -520,7 +521,7 @@ function contractsIn(text, owners) {
 
 export function extractCollections() {
   const main = dirname(P.collections)
-  const files = readdirSync(main)
+  const files = sortedNames(main)
     .filter((f) => /^registry.*\.ts$/.test(f))
     .sort()
   const collections = []
@@ -689,7 +690,7 @@ export function extractApi(collections) {
   // runtime-parity test exists to catch; it caught all of these.
   const routeFiles = []
   const walkRoutes = (dir) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    for (const entry of sortedDirents(dir)) {
       const abs = join(dir, entry.name)
       if (entry.isDirectory()) walkRoutes(abs)
       else if (entry.name.endsWith('.ts') && entry.name !== 'collections.ts') {
@@ -698,7 +699,7 @@ export function extractApi(collections) {
     }
   }
   walkRoutes(P.routesDir)
-  for (const entry of readdirSync(dirname(P.authRoutes), { withFileTypes: true })) {
+  for (const entry of sortedDirents(dirname(P.authRoutes))) {
     if (!entry.name.endsWith('.ts')) continue
     const abs = join(dirname(P.authRoutes), entry.name)
     if (/app\.(get|post|patch|put|delete)\(/.test(readFileSync(abs, 'utf8'))) {
