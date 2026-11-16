@@ -14,6 +14,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative } from 'node:path'
 import { P } from './paths.mjs'
+import { toLf } from './eol.mjs'
 
 export const written = []
 
@@ -80,11 +81,6 @@ function withoutStamp(text) {
     .replace(/("generatedAt": ")\d{4}-\d{2}-\d{2}(")/g, '$1<stamp>$2')
 }
 
-/** CRLF and LF, spelled without escape sequences so no editor or patch tool
- *  can turn them into literal control characters. */
-const CRLF = String.fromCharCode(13, 10)
-const LF = String.fromCharCode(10)
-
 /** Line endings belong to the checkout, not to the document.
  *
  *  The generator writes LF. A file committed from a Windows checkout holds
@@ -98,8 +94,7 @@ const LF = String.fromCharCode(10)
  *  being rewritten for the sake of them. */
 function sameText(a, b) {
   if (a === b) return true
-  const norm = (s) => s.split(CRLF).join(LF)
-  return norm(a) === norm(b)
+  return toLf(a) === toLf(b)
 }
 
 export function write(absPath, content) {
