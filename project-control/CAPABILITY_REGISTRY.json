@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-14",
+  "generatedAt": "2026-11-16",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 465,
-    "screensTotal": 465,
-    "endpointsMapped": 1531,
-    "endpointsTotal": 1531
+    "screensMapped": 471,
+    "screensTotal": 471,
+    "endpointsMapped": 1536,
+    "endpointsTotal": 1536
   },
   "capabilities": [
     {
@@ -694,7 +694,7 @@
         "F-211",
         "F-237"
       ],
-      "dataBackedScreens": 14,
+      "dataBackedScreens": 15,
       "entities": [
         "drivers",
         "fuelLogs",
@@ -813,10 +813,11 @@
         "API-GET-WORKSHOP-TOOLS-MAINTENANCE-DUE",
         "API-GET-WORKSHOP-TOOLS-SUMMARY"
       ],
-      "screenCount": 12,
+      "screenCount": 13,
       "screens": [
         "D-Parts-Catalogue",
         "D-Inventory",
+        "D-Part-Detail",
         "F-054",
         "F-055",
         "F-059",
@@ -828,7 +829,7 @@
         "F-067",
         "F-232"
       ],
-      "dataBackedScreens": 12,
+      "dataBackedScreens": 13,
       "entities": [
         "parts",
         "reorderRules",
@@ -843,7 +844,10 @@
         "BR-INVENTORY-checkReservation",
         "BR-INVENTORY-checkReservationRelease",
         "BR-INVENTORY-movementDelta",
-        "BR-INVENTORY-shelfDraw"
+        "BR-INVENTORY-nextMovingAverageCost",
+        "BR-INVENTORY-shelfDraw",
+        "BR-INVENTORY-STOCK_ACCOUNT",
+        "BR-INVENTORY-stockMovementPosting"
       ],
       "roles": [
         "owner",
@@ -910,9 +914,11 @@
         "API-SUPPLIERS-GETEXPORT",
         "API-GET-PROCUREMENT-TASKS"
       ],
-      "screenCount": 15,
+      "screenCount": 17,
       "screens": [
         "D-PurchaseOrder",
+        "D-Purchase-Order-Detail",
+        "D-Goods-Receipt",
         "F-056",
         "F-060",
         "F-068",
@@ -928,7 +934,7 @@
         "F-088",
         "F-089"
       ],
-      "dataBackedScreens": 15,
+      "dataBackedScreens": 17,
       "entities": [
         "partWarrantyClaims",
         "purchaseOrders",
@@ -1027,7 +1033,7 @@
         "API-GET-ZATCA-SUBMISSIONS",
         "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
-      "screenCount": 12,
+      "screenCount": 13,
       "screens": [
         "D-InvoiceCreate",
         "D-InvoiceDetail",
@@ -1037,12 +1043,13 @@
         "D-Receipts",
         "D-FleetInvoice",
         "D-Daily-Close",
+        "D-RecordPayment",
         "F-052",
         "F-053",
         "F-152",
         "F-166"
       ],
-      "dataBackedScreens": 10,
+      "dataBackedScreens": 12,
       "entities": [
         "invoiceLines",
         "invoices",
@@ -1072,7 +1079,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 244,
+      "endpointCount": 248,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1105,6 +1112,7 @@
         "API-GET-ACCOUNTING-JOURNAL-ENTRIES-ID-LINES",
         "API-POST-ACCOUNTING-JOURNAL-ENTRIES-ID-REVERSE",
         "API-JOURNALENTRIES-GETEXPORT",
+        "API-GET-ACCOUNTING-JOURNAL-ITEMS-KIND-ID",
         "API-ACCOUNTJOURNALS-GET-LIST",
         "API-ACCOUNTJOURNALS-POST-LIST",
         "API-ACCOUNTJOURNALS-GETID",
@@ -1112,6 +1120,8 @@
         "API-GET-ACCOUNTING-JOURNALS-ID-HISTORY",
         "API-ACCOUNTJOURNALS-POSTBULK-UPDATE",
         "API-ACCOUNTJOURNALS-GETEXPORT",
+        "API-GET-ACCOUNTING-OPENING-BALANCES",
+        "API-POST-ACCOUNTING-OPENING-BALANCES",
         "API-GET-ACCOUNTING-PAYABLES-SUMMARY",
         "API-PAYMENTMETHODLINES-GET-LIST",
         "API-PAYMENTMETHODLINES-POST-LIST",
@@ -1156,6 +1166,7 @@
         "API-SUPPLIERBILLS-GETID",
         "API-PATCH-ACCOUNTING-SUPPLIER-BILLS-ID",
         "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-HISTORY",
+        "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-LINES",
         "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST",
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID",
@@ -1319,7 +1330,7 @@
         "API-SAVEDREPORTS-POSTBULK-UPDATE",
         "API-SAVEDREPORTS-GETEXPORT"
       ],
-      "screenCount": 42,
+      "screenCount": 43,
       "screens": [
         "D-Close-The-Month",
         "D-BankReconciliation",
@@ -1329,6 +1340,7 @@
         "D-FinancialStatements",
         "D-JournalEntries",
         "D-TaxManagement",
+        "D-Supplier-Bill-Detail",
         "D-Odoo-Import",
         "D-Accounting-Config",
         "D-Claim-Settlement",
@@ -1364,7 +1376,7 @@
         "F-212",
         "F-238"
       ],
-      "dataBackedScreens": 38,
+      "dataBackedScreens": 42,
       "entities": [
         "accountGroups",
         "chartOfAccounts",
@@ -1578,7 +1590,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 21,
       "entities": [
         "employees",
         "leaveRequests",
@@ -1748,7 +1760,7 @@
         "API-POST-SUPPORT-CHAT-THREADS-ID-STATUS",
         "API-GET-SUPPORT-REPORTS-QUEUE-SUMMARY"
       ],
-      "screenCount": 30,
+      "screenCount": 31,
       "screens": [
         "D-CallCenter",
         "D-CallCenter.Logs",
@@ -1762,6 +1774,7 @@
         "D-Opportunities",
         "D-SMSCampaigns",
         "D-WhatsAppCampaigns",
+        "D-Inbox",
         "F-006",
         "F-007",
         "F-008",
@@ -1781,7 +1794,7 @@
         "F-231",
         "F-235"
       ],
-      "dataBackedScreens": 25,
+      "dataBackedScreens": 26,
       "entities": [
         "callLogs",
         "campaigns",
@@ -1845,7 +1858,7 @@
         "F-133",
         "F-192"
       ],
-      "dataBackedScreens": 17,
+      "dataBackedScreens": 18,
       "entities": [],
       "rules": [],
       "roles": [
@@ -2210,7 +2223,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 247,
+      "endpointCount": 248,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2287,6 +2300,7 @@
         "API-DELETE-DEVICES-PUSH-TOKEN",
         "API-POST-DEVICES-PUSH-TOKEN",
         "API-GET-DEVICES-PUSH-TOKENS",
+        "API-GET-DIAGNOSTICS-OBSERVABILITY",
         "API-POST-DISCOUNT-CODES",
         "API-PATCH-DISCOUNT-CODES-ID",
         "API-DOCUMENTTEMPLATES-GET-LIST",
@@ -2519,7 +2533,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 47,
+      "dataBackedScreens": 51,
       "entities": [
         "departments",
         "branches",
@@ -2696,7 +2710,7 @@
         "D-WaitingRoomBoard",
         "D-SharedVehicleHistory"
       ],
-      "dataBackedScreens": 3,
+      "dataBackedScreens": 4,
       "entities": [],
       "rules": [],
       "roles": [],

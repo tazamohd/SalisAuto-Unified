@@ -9,7 +9,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
 One document per business domain, to a single standard.
 

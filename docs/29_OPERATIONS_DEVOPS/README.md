@@ -9,7 +9,7 @@
 
 # Operations and DevOps
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
 Environments, deployment, observability, backup, runbooks.
 
@@ -19,12 +19,14 @@ Environments, deployment, observability, backup, runbooks.
 | --- | --- | --- |
 | [`BACKUP_RESTORE_DRILL.md`](BACKUP_RESTORE_DRILL.md) | Backup, restore drill and deploy migration | authored |
 | [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | Branch protection for main | authored |
+| [`DEPLOY_ROLLBACK_REHEARSAL.md`](DEPLOY_ROLLBACK_REHEARSAL.md) | Deployment, migration, rollback and recovery — the staging procedure set | authored |
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | Environments and deployment | authored |
 | [`GITHUB_ACTIONS_OUTAGE_DEF-091.md`](GITHUB_ACTIONS_OUTAGE_DEF-091.md) | GitHub Actions outage on this repository — DEF-091 support package | authored |
 | [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) | Go-live runbook | authored |
 | [`MOBILE_BUILDS.md`](MOBILE_BUILDS.md) | Mobile builds — signing, versioning, CI | authored |
 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Observability | authored |
 | [`ON_CALL.md`](ON_CALL.md) | On-call | authored |
+| [`PRODUCTION_SETUP_CHECKLIST.md`](PRODUCTION_SETUP_CHECKLIST.md) | Production setup — one page, commands filled in | authored |
 | [`RUNBOOK_INDEX.md`](RUNBOOK_INDEX.md) | Runbook index | authored |
 
 ## Canonical registers

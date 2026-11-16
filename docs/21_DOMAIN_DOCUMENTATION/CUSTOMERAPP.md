@@ -12,7 +12,7 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-16
 
 ## Purpose and scope
 
@@ -38,7 +38,7 @@ _No entity is owned exclusively by this domain._
 | --- | --- | --- | --- | --- | --- |
 | PATCH | `/api/v1/customer-app/catalogue/canned-jobs/:id` | (dynamic: module):e | explicit | — | 1 |
 | PATCH | `/api/v1/customer-app/catalogue/parts/:id` | (dynamic: module):e | explicit | — | 1 |
-| GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 3 |
+| GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 4 |
 | POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/invoices/:id/pay-online` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
@@ -52,7 +52,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 2 |
+| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 3 |
 | POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | explicit | — | 1 |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/work` | portalcustomer:v | explicit | — | 1 |

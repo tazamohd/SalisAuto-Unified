@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-12
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-16
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 12 screens, 73 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 73 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -55,20 +55,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:? | generated | — | 21 |
-| POST | `/api/v1/inventory` | inventory:? | generated | — | 22 |
+| GET | `/api/v1/inventory` | inventory:? | generated | — | 22 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 27 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 8 |
+| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 3 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 8 |
-| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 3 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 11 |
+| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 5 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
-| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
-| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 8 |
+| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 4 |
+| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 11 |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:? | generated | — | 2 |
 | POST | `/api/v1/inventory/bulk-update` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 8 |
+| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 11 |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/part-requests/:id/issue` | inventory:e | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/lookups` | inventory:v | explicit | — | 1 |
@@ -137,7 +137,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-INVENTORY-checkReservation | `Reserved ≤ Available`. | GUARD | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | GUARD | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-nextMovingAverageCost | The moving-average unit cost after stock arrives at a stated cost. The first valued receipt into an empty part establishes its basis. Later receipts against known positive stock average the old and new value, rounded to the nearest halala. Positive stock whose existing cost is unknown stays unknown rather than pretending the new receipt valued the old units too. Negative-stock receipts retain their existing basis; backorder settlement needs its own accounting policy and must not be hidden in this average. | HELPER | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-shelfDraw | How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137). A branch draws first on its own shelf and then on the stock not yet allocated to any branch — the stock a part created organization-wide, or held before 0137 on a part with no home branch, still has. It never draws on another branch's shelf: that stock has to be transferred first, which is the whole reason the split exists. A backorderable part may go past zero, and the shortfall lands in the unallocated remainder, never on a shelf. `branchHeld` is null when the movement names no branch at all, so only the unallocated remainder is in play. | HELPER | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-STOCK_ACCOUNT | The accounts a stock movement posts to, by the code the seeded chart uses. Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so the posting lands on accounts an organization already has rather than on ones it has to be given first. `5000` is the chart's "Cost of Services" and is the only cost-of-sales account the chart carries: parts consumed on a job are cost of sales, and a chart without a second cost account has one home for it. | CONSTANT | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-stockMovementPosting | What a stock movement does to the chart of accounts. A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds has to move an asset and something else by the same amount. Without this rule the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing, which is the failure this function exists to remove. Returns null when the movement posts nothing: - A transfer. The stock leaves one branch and arrives at another inside the same organization, so the organization's inventory does not change and an entry would only move value between two of its own rows. - A movement whose value is unknown. An unknown cost is not a zero cost: a zero-valued entry would leave the books looking right and the stock wrong, and the caller is told why instead. | HELPER | `packages/contract/src/rules/inventory.ts` |
 
 ## Lifecycles
 
@@ -182,6 +185,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Parts-Catalogue | `/parts-catalogue` | app | yes | yes | yes | yes | verified | yes |
 | D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
+| D-Part-Detail | `/parts/:id` | app | yes | yes | yes | yes | verified | yes |
 | F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
 | F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |

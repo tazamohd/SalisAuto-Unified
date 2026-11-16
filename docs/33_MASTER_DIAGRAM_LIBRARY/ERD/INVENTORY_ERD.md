@@ -8,7 +8,7 @@
 
 # INVENTORY ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-16 · 2 tables
 
 ### INVENTORY
 
