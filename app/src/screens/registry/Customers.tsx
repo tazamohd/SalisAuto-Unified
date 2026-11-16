@@ -243,7 +243,7 @@ export function Customers() {
         <span className="flex items-center gap-3">
           <Avatar customer={c} />
           <span className="flex min-w-0 flex-col">
-            <Link to={profileHref(c)} className="font-semibold text-heading no-underline hover:text-salis-blue">
+            <Link to={profileHref(c)} className="-my-3 py-3 font-semibold text-heading no-underline hover:text-salis-blue">
               {c.name}
             </Link>
             {hideContact ? null : (
@@ -421,7 +421,7 @@ export function Customers() {
       <div className="flex w-full max-w-[1240px] flex-col gap-6">
         <div className="flex flex-wrap items-center gap-4">
           <nav aria-label={t('Breadcrumb')} className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
-            <Link to="/dashboard" className="text-muted no-underline hover:text-salis-blue">
+            <Link to="/dashboard" className="inline-flex min-h-11 items-center text-muted no-underline hover:text-salis-blue">
               {t('Dashboard')}
             </Link>
             <span aria-hidden>/</span>
@@ -430,7 +430,7 @@ export function Customers() {
             </span>
           </nav>
           {can('vehicles', 'v') ? (
-            <Link to="/vehicles" className="text-sm font-semibold text-link no-underline hover:text-salis-blue">
+            <Link to="/vehicles" className="inline-flex min-h-11 items-center text-sm font-semibold text-link no-underline hover:text-salis-blue">
               {t('Vehicles')}
             </Link>
           ) : null}

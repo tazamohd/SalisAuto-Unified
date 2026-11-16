@@ -599,7 +599,7 @@ function MobileCalendar({
                         ) : null}
                       </span>
                       <span className="truncate text-[13px]">{t(appt.svc)}</span>
-                      <span className="text-xs opacity-80">
+                      <span className="text-xs">
                         {appt.bay ? t(appt.bay) : '—'} · <span dir="ltr">{rangeLabel(appt)}</span>
                       </span>
                     </button>

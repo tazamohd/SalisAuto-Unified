@@ -83,7 +83,11 @@ export function WorkshopEstimate() {
   const job = stage.job
   const estimates = useCollection('estimates', { filter: { jobCardId: job?._id ?? '' } })
   const estimateRows = (estimates.data ?? []) as readonly Estimate[]
-  const estimate = estimateRows[0]
+  /* While "Create the estimate" is in flight, useCreate puts the request body
+   * into every estimates list as an `_optimistic` row: no code, no status, no
+   * totals — and not filtered to this card. The screen shows only an estimate
+   * the server returned, so the create panel stays up until it has one. */
+  const estimate = estimateRows.find((row) => !(row as { _optimistic?: boolean })._optimistic)
   const ref = estimate?._id ?? estimate?.id
 
   /* Line items are a sub-resource, not a collection — fetched directly, same

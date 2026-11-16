@@ -177,7 +177,7 @@ function MenuSearch({ value, onChange }: { value: string; onChange: (value: stri
         onChange={(e) => onChange(e.target.value)}
         aria-label={t('Search the menu')}
         placeholder={t('Search the menu')}
-        className="min-w-0 flex-1 border-none bg-transparent text-sm text-white outline-none placeholder:text-white/70"
+        className="h-full min-w-0 flex-1 border-none bg-transparent text-sm text-white outline-none placeholder:text-white/70"
       />
     </label>
   )

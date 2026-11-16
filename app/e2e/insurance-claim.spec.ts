@@ -10,7 +10,7 @@ test.describe('Insurance Claim (Golden Path 11)', () => {
     test('insurance claims page loads, and says what it is missing', async ({ page }) => {
       await gotoReady(page, '/insurance-claims')
       const text = await bodyText(page)
-      expect(text).toContain('Insurance & Finance')
+      expect(text).toContain('Insurance claims')
       expect(text).toContain('Claims')
       // Claims live on the server and a decision cannot be faked: the fixture
       // build shows the empty state and names the missing collection.
@@ -48,7 +48,7 @@ test.describe('Insurance claim lifecycle', () => {
     await seedRole(context, 'owner')
 
     await gotoReady(page, '/insurance-claims')
-    expect(await bodyText(page)).toContain('Insurance & Finance')
+    expect(await bodyText(page)).toContain('Insurance claims')
     expect(await bodyText(page)).toContain('No claims to show')
 
     await gotoReady(page, '/insurance-reports')
