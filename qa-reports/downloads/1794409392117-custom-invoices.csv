@@ -1,0 +1,6 @@
+﻿Invoice,Customer,Due,Status,Total
+INV-2026-0142,Ahmed Al-Rashid,"Jul 28, 2026",unpaid,"SAR 1,840"
+INV-2026-0141,Fatima Al-Zahrani,"Jul 15, 2026",overdue,"SAR 4,250"
+INV-2026-0140,Omar Al-Ghamdi,"Jul 10, 2026",paid,SAR 620
+INV-2026-0139,Mohammed Hassan,"Jul 30, 2026",unpaid,"SAR 2,975"
+INV-2026-0138,Sara Al-Mutairi,"Jul 5, 2026",paid,SAR 385

@@ -113,11 +113,11 @@ export function validateRegister(values: {
  *  screen is the fleet, not a workshop's bays. A car owner is not a kind: they
  *  register *at* a garage, from the directory, and the form says so.
  *
- *  It creates the account for real, in both modes. Live, it posts
- *  `/auth/register`. In mock mode there is no server to own any of that, so
- *  the identity is kept in `localStorage` (see `data/demo-accounts.ts`) and
- *  signs in with the shared demo password, which the screen says rather than
- *  implies.
+ *  It creates the account for real: it posts `/auth/register`, and the server
+ *  owns the organization, the branch and the first user. There is no local
+ *  fallback. A build with no API cannot register, and the form says so instead
+ *  of writing an identity into `localStorage` that no server has ever heard
+ *  of.
  *
  *  Either way the form signs the new account in and lands it on its own
  *  destination, because a sign-up that ends by asking you to sign in is two
@@ -127,7 +127,7 @@ export function Register() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
-  const { register, live } = useSession()
+  const { register } = useSession()
   const [busy, setBusy] = useState(false)
 
   const [kind, setKind] = useState<OrganizationKind>('garage')
@@ -172,9 +172,7 @@ export function Register() {
 
     toast.show({
       title: t('Account created'),
-      description: live
-        ? t(KIND_COPY[result.organizationKind].signedIn)
-        : t('Signed in. Your demo account uses the shared demo password.'),
+      description: t(KIND_COPY[result.organizationKind].signedIn),
     })
     navigate(destinationFor(result.role, result.organizationKind), { replace: true })
   }
@@ -370,25 +368,36 @@ export function Register() {
             {errors.confirmPassword && <p id="reg-confirm-error" className="text-xs text-salis-orange-ink">{t(errors.confirmPassword)}</p>}
           </div>
 
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={agreed}
-            onClick={() => setAgreed((v) => !v)}
-            className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-action text-[13px] text-body focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            <span
-              className={cn(
-                'inline-flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[4px] transition-all duration-150',
-                agreed
-                  ? 'border-none bg-salis-gradient text-white'
-                  : 'border-[1.5px] border-border-strong bg-inset text-transparent'
-              )}
+          <div className="flex items-start gap-2">
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={agreed}
+              onClick={() => setAgreed((v) => !v)}
+              className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-action text-[13px] text-body focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
             >
-              <Icon name="Check" size={12} strokeWidth={3} />
+              <span
+                className={cn(
+                  'inline-flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[4px] transition-all duration-150',
+                  agreed
+                    ? 'border-none bg-salis-gradient text-white'
+                    : 'border-[1.5px] border-border-strong bg-inset text-transparent'
+                )}
+              >
+                <Icon name="Check" size={12} strokeWidth={3} />
+              </span>
+              <span>{t('I have read and agree to the')}</span>
+            </button>
+            <span className="font-action text-[13px] text-body">
+              <Link to="/terms-conditions" className="font-medium text-salis-blue hover:underline" target="_blank" rel="noopener noreferrer">
+                {t('Terms & Conditions')}
+              </Link>
+              &nbsp;&amp;&nbsp;
+              <Link to="/privacy-policy" className="font-medium text-salis-blue hover:underline" target="_blank" rel="noopener noreferrer">
+                {t('Privacy Policy')}
+              </Link>
             </span>
-            <span>{t('I agree to the Terms & Privacy Policy')}</span>
-          </button>
+          </div>
           {errors.agreed && <p className="text-xs text-salis-orange-ink">{t(errors.agreed)}</p>}
 
           <Button type="submit" size="lg" className="w-full" disabled={busy}>

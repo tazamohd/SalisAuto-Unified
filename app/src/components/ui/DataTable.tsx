@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { isValidElement, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Card } from './Card'
 import { Button } from './Button'
@@ -10,6 +10,8 @@ import { PlateTag } from './PlateTag'
 import { Money } from './Money'
 import { StatusChip, statusTone } from './StatusChip'
 import { BulkActionBar, type BulkAction } from './BulkActionBar'
+import { Icon } from './Icon'
+import { ListToolbar } from '@/components/shell/ListPage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCard, MobileList } from '@/components/shell/MobileShell'
@@ -37,13 +39,19 @@ export interface SortState {
   direction: SortDirection
 }
 
+export type SortValue = string | number | bigint | boolean | null | undefined
+
 /** Column definition. `header` is an English source string — it gets
  *  translated at render, so callers pass plain text. In an Arabic session the
  *  header is two lines, Arabic over the English (master §5). */
 export interface Column<TRow> {
   header: string
+  /** Stable identifier used by sorting and its test hooks. */
+  key?: string
   /** Cell content. Return a node, not a string, when it needs a badge. */
   cell: (row: TRow) => ReactNode | bigint
+  /** Right-align the column, as a count or an amount. Same as `align: 'end'`. */
+  numeric?: boolean
   /** Latin-only content (ids, plates, SKUs, VINs) — pins the cell LTR and
    *  renders it monospaced, so Arabic pages don't reorder the characters. */
   code?: boolean
@@ -51,14 +59,63 @@ export interface Column<TRow> {
   /** `kind: 'id'` only: the record the ID opens. */
   to?: (row: TRow) => string
   /** Makes the header a sort button. The value identifies the column in
-   *  `sort` / `onSortChange`. */
+   *  `sort` / `onSortChange`. A column with only `sortValue` is sortable too,
+   *  under its `key` (or `header`). */
   sortKey?: string
   /** Sort the rows on the client by this value. Omit for a server-sorted
    *  list: the table then only reports the click through `onSortChange`. */
-  sortValue?: (row: TRow) => string | number | bigint
+  sortValue?: (row: TRow) => SortValue
   /** Cell and header alignment. `money` columns default to `end`. */
   align?: 'start' | 'end'
   className?: string
+}
+
+const DEFAULT_PAGE_SIZE = 25
+
+/** The sort a client-sorted table opens with. `dir` is the older spelling of
+ *  `direction`; `key` is the column's `sortKey`, `key` or `header`. */
+export interface DefaultSort {
+  key: string
+  direction?: SortDirection
+  dir?: 'asc' | 'desc'
+}
+
+function normalizeSort(sort: DefaultSort | undefined): SortState | null {
+  if (!sort) return null
+  const descending = sort.direction ? sort.direction === 'descending' : sort.dir === 'desc'
+  return { key: sort.key, direction: descending ? 'descending' : 'ascending' }
+}
+
+/** What a column is sorted under: its `sortKey`, else its `key`, else its
+ *  header text. */
+function sortId<TRow>(column: Column<TRow>): string {
+  return column.sortKey ?? column.key ?? column.header
+}
+
+function isSortable<TRow>(column: Column<TRow>): boolean {
+  return Boolean(column.sortKey || column.sortValue)
+}
+
+function sortMatches<TRow>(column: Column<TRow>, key: string): boolean {
+  return sortId(column) === key || column.header === key
+}
+
+/** Persisted row-height preference shared by every table. */
+export function DensityToggle() {
+  const { t, density, toggleDensity } = usePreferences()
+  const compact = density === 'compact'
+  const label = compact ? 'Comfortable table rows' : 'Compact table rows'
+  return (
+    <button
+      type="button"
+      onClick={toggleDensity}
+      aria-label={t(label)}
+      title={t(label)}
+      className="inline-flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded border border-border bg-card text-muted transition-colors hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+    >
+      <Icon name={compact ? 'Rows3' : 'LayoutList'} size={16} />
+    </button>
+  )
 }
 
 export interface TableSelection {
@@ -87,10 +144,9 @@ export interface TableEmptyState {
  *  list has no sort headers or checkboxes — the phone design filters by chips
  *  and acts on one card at a time.
  *
- *  Beyond the prototypes' markup: a real empty state (they rendered a bare
- *  table with no rows and no explanation), a loading state, and keyboard-
- *  reachable rows when `onRowClick` is set — the originals put the handler on
- *  `<tr>`, so the whole list was unusable without a mouse. */
+ *  Sorting is local to the rows supplied by the screen. Without an explicit
+ *  server-pagination prop, long local lists receive a 25-row pager; an external
+ *  pager always owns slicing because its rows are already the requested page. */
 export function DataTable<TRow>({
   columns,
   rows,
@@ -106,9 +162,11 @@ export function DataTable<TRow>({
   pagination,
   sort: sortProp,
   onSortChange,
+  defaultSort,
   selection,
   minWidth,
   toolbar,
+  stickyHeader = true,
 }: {
   columns: readonly Column<TRow>[]
   rows: readonly TRow[]
@@ -123,47 +181,77 @@ export function DataTable<TRow>({
   className?: string
   /** Row body for the mobile card layout. */
   mobileCard?: (row: TRow) => ReactNode
-  /** Names the table for assistive tech — announced when focus enters it and
-   *  listed in a screen reader's table index, which is how a non-visual user
-   *  tells two tables on a screen apart. An English source string, translated
-   *  here; rendered visually hidden, so the visible layout is untouched. */
+  /** Names the table for assistive tech — an English source string, translated. */
   caption?: string
-  /** When set, renders a Pagination bar in the footer. */
+  /** When set, the caller owns the current page and its change handler. */
   pagination?: PaginationProps
   /** Controlled sort. Omit to let the table keep its own. */
   sort?: SortState | null
   onSortChange?: (next: SortState) => void
+  /** The sort a client-sorted table opens with (uncontrolled use). */
+  defaultSort?: DefaultSort
   /** A checkbox column and the navy bulk-action bar. */
   selection?: TableSelection
   /** Below this width (px) the table scrolls inside its card instead of
    *  crushing its columns. */
   minWidth?: number
   /** Search and filter controls inside the card, above the table — the
-   *  design's toolbar row (`ListToolbar`). On a phone it sits above the card
-   *  list, so the search never disappears with the table. */
+   *  design's toolbar row. Pass a `ListToolbar` for the lined-off row; any
+   *  other node is laid out in a padded, wrapping row. On a phone it sits
+   *  above the card list, so the search never disappears with the table. */
   toolbar?: ReactNode
+  /** Keep the header row pinned while the table scrolls. Default on. */
+  stickyHeader?: boolean
 }) {
-  const { t, language } = usePreferences()
+  const { t, language, density } = usePreferences()
   const isMobile = useIsMobile()
-  const [ownSort, setOwnSort] = useState<SortState | null>(null)
+  const [ownSort, setOwnSort] = useState<SortState | null>(() => normalizeSort(defaultSort))
+  const [page, setPage] = useState(1)
   const sort = sortProp === undefined ? ownSort : sortProp
 
-  const sorted = useMemo(() => {
-    const column = sort ? columns.find((c) => c.sortKey === sort.key) : undefined
-    if (!sort || !column?.sortValue) return rows
+  // Each row keeps its index in `rows`, so `rowKey` sees the same index
+  // whatever the sort or the page.
+  const ordered = useMemo(() => {
+    const indexed = rows.map((row, index) => ({ row, index }))
+    const column = sort ? columns.find((c) => c.sortValue && sortMatches(c, sort.key)) : undefined
+    if (!sort || !column?.sortValue) return indexed
     const value = column.sortValue
     const factor = sort.direction === 'ascending' ? 1 : -1
-    return [...rows].sort((a, b) => factor * compareValues(value(a), value(b), language))
+    return indexed.sort(
+      (a, b) => factor * compareValues(value(a.row), value(b.row), language) || a.index - b.index
+    )
   }, [rows, columns, sort, language])
+
+  const internallyPaged = !pagination && ordered.length > DEFAULT_PAGE_SIZE
+  const totalPages = Math.max(1, Math.ceil(ordered.length / DEFAULT_PAGE_SIZE))
+  const visible = internallyPaged
+    ? ordered.slice((page - 1) * DEFAULT_PAGE_SIZE, page * DEFAULT_PAGE_SIZE)
+    : ordered
+  const pageProps: PaginationProps | undefined =
+    pagination ??
+    (internallyPaged
+      ? { page, pageSize: DEFAULT_PAGE_SIZE, total: ordered.length, onPageChange: setPage }
+      : undefined)
+
+  useEffect(() => {
+    if (!pagination && page > totalPages) setPage(totalPages)
+  }, [pagination, page, totalPages])
 
   const emptyNode =
     empty ??
     (emptyState ? <TableEmpty state={emptyState} /> : <EmptyState />)
 
+  const toolbarRow =
+    toolbar == null || toolbar === false ? null : isValidElement(toolbar) && toolbar.type === ListToolbar ? (
+      toolbar
+    ) : (
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-6">{toolbar}</div>
+    )
+
   const withToolbar = (content: ReactNode) =>
-    toolbar ? (
+    toolbarRow ? (
       <div className="flex flex-col gap-3">
-        <Card className="overflow-hidden">{toolbar}</Card>
+        <Card className="overflow-hidden">{toolbarRow}</Card>
         {content}
       </div>
     ) : (
@@ -183,7 +271,7 @@ export function DataTable<TRow>({
         </MobileList>
       )
     }
-    if (!rows.length) {
+    if (!ordered.length) {
       /* The footer stays, as it does on desktop: it can carry totals that
        * hold even when no row matches (a statement's closing balance). */
       return withToolbar(
@@ -199,7 +287,7 @@ export function DataTable<TRow>({
     }
     return withToolbar(
       <MobileList>
-        {sorted.map((row, index) => (
+        {visible.map(({ row, index }) => (
           <MobileCard
             key={rowKey(row, index)}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
@@ -207,22 +295,24 @@ export function DataTable<TRow>({
             {mobileCard(row)}
           </MobileCard>
         ))}
-        {pagination ? <Pagination {...pagination} className="px-4 py-3" /> : null}
+        {pageProps ? <Pagination {...pageProps} className="px-4 py-3" /> : null}
         {footer}
       </MobileList>
     )
   }
 
-  function toggleSort(key: string) {
+  function toggleSort(column: Column<TRow>) {
+    const key = sortId(column)
     const next: SortState =
-      sort?.key === key
+      sort && sortMatches(column, sort.key)
         ? { key, direction: sort.direction === 'ascending' ? 'descending' : 'ascending' }
         : { key, direction: 'ascending' }
     if (sortProp === undefined) setOwnSort(next)
+    setPage(1)
     onSortChange?.(next)
   }
 
-  const keys = sorted.map((row, index) => rowKey(row, index))
+  const keys = visible.map(({ row, index }) => rowKey(row, index))
   const selected = selection?.selected
   const selectedOnPage = selected ? keys.filter((key) => selected.has(key)).length : 0
   const allSelected = keys.length > 0 && selectedOnPage === keys.length
@@ -248,7 +338,7 @@ export function DataTable<TRow>({
   const span = columns.length + (selection ? 1 : 0)
 
   return (
-    <Card className={cn('overflow-hidden', className)}>
+    <Card data-testid="data-table" className={cn('overflow-hidden', className)}>
       {selection ? (
         <BulkActionBar
           count={selection.selected.size}
@@ -256,7 +346,7 @@ export function DataTable<TRow>({
           onClear={() => selection.onChange(new Set())}
         />
       ) : null}
-      {toolbar}
+      {toolbarRow}
       <ScrollRegion label={caption ?? 'Scrollable table'}>
         <table
           className="w-full border-collapse font-ui text-sm text-heading"
@@ -275,24 +365,26 @@ export function DataTable<TRow>({
                   />
                 </th>
               ) : null}
-              {columns.map((column) => {
-                const sortable = Boolean(column.sortKey)
-                const active = sortable && sort?.key === column.sortKey
+              {columns.map((column, columnIndex) => {
+                const sortable = isSortable(column)
+                const active = sortable && Boolean(sort && sortMatches(column, sort.key))
                 const end = alignOf(column) === 'end'
                 return (
                   <th
-                    key={column.header}
+                    key={column.key ?? `${column.header}-${columnIndex}`}
                     scope="col"
                     aria-sort={sortable ? (active ? sort?.direction : 'none') : undefined}
                     className={cn(
                       'whitespace-nowrap border-b border-border px-3 py-1.5 align-middle font-semibold first:ps-6 last:pe-6',
-                      end ? 'text-end' : 'text-start'
+                      end ? 'text-end' : 'text-start',
+                      stickyHeader && 'sticky top-0 z-sticky bg-inset dark:bg-chip'
                     )}
                   >
                     {sortable ? (
                       <button
                         type="button"
-                        onClick={() => toggleSort(column.sortKey as string)}
+                        data-testid={`data-table-sort-${column.key ?? columnIndex}`}
+                        onClick={() => toggleSort(column)}
                         className={cn(
                           '-mx-1.5 inline-flex min-h-11 items-center gap-1.5 rounded px-1.5 text-start font-semibold text-heading',
                           'transition-colors duration-200 hover:bg-row-hover',
@@ -315,19 +407,20 @@ export function DataTable<TRow>({
           <tbody aria-busy={loading || undefined}>
             {loading ? (
               <SkeletonRows columns={span} />
-            ) : rows.length === 0 ? (
+            ) : ordered.length === 0 ? (
               <tr>
                 <td colSpan={span} className="px-6 py-12">
                   {emptyNode}
                 </td>
               </tr>
             ) : (
-              sorted.map((row, index) => {
-                const key = keys[index]
+              visible.map(({ row }, position) => {
+                const key = keys[position]
                 const isSelected = selected?.has(key) ?? false
                 return (
                   <tr
                     key={key}
+                    data-testid="data-table-row"
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     onKeyDown={
                       onRowClick
@@ -371,12 +464,13 @@ export function DataTable<TRow>({
                         />
                       </td>
                     ) : null}
-                    {columns.map((column) => (
+                    {columns.map((column, columnIndex) => (
                       <td
-                        key={column.header}
+                        key={column.key ?? `${column.header}-${columnIndex}`}
                         dir={column.code ? 'ltr' : undefined}
                         className={cn(
-                          'h-14 border-b border-border px-3 py-3 align-middle first:ps-6 last:pe-6',
+                          'border-b border-border px-3 align-middle first:ps-6 last:pe-6',
+                          density === 'compact' ? 'h-11 py-2' : 'h-14 py-3',
                           alignOf(column) === 'end' && 'text-end',
                           column.code && 'font-mono text-[13px]',
                           column.className
@@ -392,8 +486,8 @@ export function DataTable<TRow>({
           </tbody>
         </table>
       </ScrollRegion>
-      {pagination ? (
-        <Pagination {...pagination} className="border-t border-border px-6 py-4" />
+      {pageProps ? (
+        <Pagination {...pageProps} className="border-t border-border px-6 py-4" />
       ) : null}
       {footer}
     </Card>
@@ -401,7 +495,7 @@ export function DataTable<TRow>({
 }
 
 function alignOf<TRow>(column: Column<TRow>): 'start' | 'end' {
-  return column.align ?? (column.kind === 'money' ? 'end' : 'start')
+  return column.align ?? (column.numeric || column.kind === 'money' ? 'end' : 'start')
 }
 
 /** Arabic over its English in an Arabic session; one line otherwise, and one
@@ -500,13 +594,15 @@ function TableEmpty({ state }: { state: TableEmptyState }) {
   )
 }
 
-function compareValues(
-  a: string | number | bigint,
-  b: string | number | bigint,
-  language: string
-): number {
-  if (typeof a === 'string' || typeof b === 'string') {
-    return String(a).localeCompare(String(b), language)
+/** Missing values sort last in ascending order; strings collate in the
+ *  session's language with digit runs compared as numbers. */
+function compareValues(a: SortValue, b: SortValue, language: string): number {
+  if (a == null && b == null) return 0
+  if (a == null) return 1
+  if (b == null) return -1
+  if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
+  if (typeof a === 'string' || typeof b === 'string' || typeof a === 'boolean' || typeof b === 'boolean') {
+    return String(a).localeCompare(String(b), language, { numeric: true, sensitivity: 'base' })
   }
   return a < b ? -1 : a > b ? 1 : 0
 }

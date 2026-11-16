@@ -4,12 +4,13 @@ import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
-import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Panel } from '@/components/ui/FieldGrid'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
+import { useBiLabel } from '@/components/ui/BiLabel'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
@@ -23,7 +24,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { CloseJobCardButton } from './CloseJobCard'
-import { railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stages'
+import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
+import { useJobStage } from './useJobStage'
+import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
@@ -38,21 +41,23 @@ import { AssignTechnicianControl } from './AssignTechnician'
  *  16px dots, and stacks every panel into a single column. Both are here.
  *
  *  **Where this screen deviates from the design, and why.** The prototype fills
- *  its panels with figures that no column in `job_cards` holds — an estimated
- *  completion time, a service advisor, a bay, a fuel level, four invented part
- *  lines and a parts/labour split of the total. Rendering those from constants
- *  is the fake-completion this codebase gates against, and computing the money
- *  split in the browser is what Part 5b forbids outright ("the server computes,
- *  the client displays"). So each panel renders what the API actually returns
- *  and says plainly when there is nothing: an empty parts list is a fact about
- *  this job card, not a hole in the screen. The gaps are filed as requests
- *  rather than papered over.
+ *  its panels with figures that no column in `job_cards` holds — a service
+ *  advisor, a bay, a fuel level, four invented part lines and a parts/labour
+ *  split of the total. (Its estimated completion time is now real: CC-08's
+ *  server-owned `etaAt`, withdrawn while `etaPaused` is true.) Rendering the
+ *  rest from constants is the fake-completion this codebase gates against, and
+ *  computing the money split in the browser is what Part 5b forbids outright
+ *  ("the server computes, the client displays"). So each panel renders what the
+ *  API actually returns and says plainly when there is nothing: an empty parts
+ *  list is a fact about this job card, not a hole in the screen. The gaps are
+ *  filed as requests rather than papered over.
  */
 export function JobCardDetail() {
   const { t } = usePreferences()
-  const { fieldHidden } = useSession()
+  const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
+  const stageController = useJobStage()
 
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
@@ -125,7 +130,27 @@ export function JobCardDetail() {
     : undefined
 
   const hideContact = fieldHidden('Customer contact details')
+  /* The board status — the coarse word the board shows — and the stage, the
+   * gate the card is at. They are two facts about one card, and the shared
+   * rule keeps them in step: a card at `repair` reads `in_progress` on the
+   * board (SAL-08). The rail shows the stage the row records, and says
+   * nothing about it when the row records none. */
   const stageLabel = railLabelFor(job.stage)
+  const status = jobStatusFor(job)
+  const next = nextStageOf(job.stage)
+  const actions = (
+    <JobCardHeaderActions
+      job={job}
+      next={next}
+      canAdvance={can('jobcards', 'e')}
+      mayAdvance={stageController.mayAdvance}
+      mayDelete={can('jobcards', 'd')}
+      busy={stageController.status === 'saving'}
+      onAdvance={() => {
+        if (next) void stageController.advance(next)
+      }}
+    />
+  )
 
   const shared = {
     job,
@@ -136,6 +161,8 @@ export function JobCardDetail() {
     lines: (lines.data ?? []) as readonly LineRow[],
     linesLoading: lines.isLoading,
     hideContact,
+    status,
+    actions,
   }
 
   if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
@@ -166,8 +193,9 @@ export function JobCardDetail() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <JobStatusChip status={job.st} />
+            <JobStatusChip status={status.key} />
             <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
+            {actions}
             <Button variant="secondary" onClick={() => window.print()}>
               <Icon name="Printer" size={18} />
               {t('Print')}
@@ -274,6 +302,8 @@ function MobileLayout({
   linesLoading,
   hideContact,
   stageLabel,
+  status,
+  actions,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
 
@@ -290,7 +320,7 @@ function MobileLayout({
         >
           {job.id}
         </h1>
-        <JobStatusChip status={job.st} />
+        <JobStatusChip status={status.key} />
         <PriorityBadge value={job.pr} label={t(job.pr)} />
       </div>
       <p className="m-0 px-4 pt-3 text-xs font-semibold text-muted">{t(stageLabel)}</p>
@@ -304,24 +334,21 @@ function MobileLayout({
             <p className="m-0 mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted">
               <span className="truncate">{job.veh}</span>
               {vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : null}
+              {/* The board's phone layout drops the odometer; the reading is
+                  real check-in data, so it rides the vehicle line rather than
+                  being lost with the cell the board never drew. */}
+              {job.odometerKm !== null && job.odometerKm !== undefined ? (
+                <span dir="ltr" className="font-mono">{formatKm(job.odometerKm)}</span>
+              ) : null}
             </p>
           </div>
         </Card>
 
+        {/* The board's two quick stats, now both real: the creation stamp and
+            CC-08's live finish estimate. */}
         <div className="grid grid-cols-2 gap-2">
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
-          <Stat
-            label={t('Odometer Reading')}
-            value={
-              job.odometerKm !== null && job.odometerKm !== undefined ? (
-                <span dir="ltr">{formatKm(job.odometerKm)}</span>
-              ) : vehicle ? (
-                <span dir="ltr">{vehicle.mileage}</span>
-              ) : (
-                NOT_RECORDED
-              )
-            }
-          />
+          <Stat label={t('Est. Completion')} value={<Eta job={job} short />} />
         </div>
 
         <Card dense className="flex items-center gap-3">
@@ -364,6 +391,9 @@ function MobileLayout({
             </a>
           </Card>
         )}
+        <div className="sticky bottom-0 z-sticky -mx-4 -mb-4 mt-2 flex items-center justify-end gap-2 border-t border-border bg-card/95 px-4 py-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] backdrop-blur">
+          {actions}
+        </div>
       </div>
     </div>
   )
@@ -382,11 +412,12 @@ function CustomerPanel({
   vehicle?: VehicleRow
   hideContact: boolean
 }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+  const title = useBiLabel('Customer & Vehicle')
   const contact = [customer?.phone, customer?.email].filter(Boolean).join(' · ')
 
   return (
-    <Panel icon="User" title={rtl ? AR.customerVehicle : 'Customer & Vehicle'}>
+    <Panel icon="User" title={title.both}>
       <div className="flex items-center gap-3 rounded-lg border border-border bg-inset p-3">
         <Avatar name={job.cust} size={40} />
         <div className="min-w-0">
@@ -428,17 +459,18 @@ function CustomerPanel({
 }
 
 function AssignmentPanel({ job, technician }: { job: JobRow; technician?: TechnicianRow }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+  const title = useBiLabel('Assignment & Schedule')
 
   return (
-    <Panel icon="Users" title={rtl ? AR.assignment : 'Assignment & Schedule'}>
+    <Panel icon="Users" title={title.both}>
       {technician ? (
         <div className="flex items-center gap-2.5 rounded-lg border border-border bg-inset p-3">
           <Avatar name={technician.name} size={36} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-heading">{technician.name}</p>
             <p className="m-0 mt-0.5 text-xs text-muted">
-              {technician.specialty || (rtl ? AR.leadTechnician : 'Lead Technician')}
+              {technician.specialty || t('Lead Technician')}
             </p>
           </div>
           {technician.rating ? (
@@ -464,11 +496,13 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
       <AssignTechnicianControl job={job} currentName={technician?.name} />
 
       <div className="grid grid-cols-2 gap-2.5">
-        {/* Check-In Time is the record's own creation stamp. The design's other
-            three cells — Est. Completion, Service Advisor, Bay — have no column
-            in `job_cards`; service and priority are what the record does carry. */}
-        <Cell label={rtl ? AR.checkInTime : 'Check-In Time'} value={<CreatedAt value={job._createdAt} />} />
-        <Cell label={t('Last Updated')} value={<CreatedAt value={job._updatedAt} />} />
+        {/* Check-In Time is the record's own creation stamp. Est. Completion is
+            CC-08's live `etaAt`, server-owned and withdrawn while `etaPaused`
+            is true. The design's other two cells — Service Advisor and Bay —
+            still have no column in `job_cards`; service and priority are what
+            the record does carry. */}
+        <Cell label={t('Check-In Time')} value={<CreatedAt value={job._createdAt} />} />
+        <Cell label={t('Est. Completion')} value={<Eta job={job} />} />
         <Cell
           label={t('Service')}
           value={<ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />}
@@ -488,12 +522,22 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
  *  the prototype's three were three different jobs' worth of work drawn onto
  *  one card. */
 function ServicesPanel({ job }: { job: JobRow }) {
-  const { t, rtl } = usePreferences()
-  const index = railIndexFor(job.stage)
-  const state = index >= 5 ? 'Completed' : index === 0 ? 'Pending' : 'In Progress'
+  const { t } = usePreferences()
+  const title = useBiLabel('Services')
+  /* The status is the shared one — the board status the dashboard and the job
+   * queue count — and the stage is the gate the card is on. This panel used
+   * to derive a status of its own from the rail position, which made one
+   * card read "In Progress" on its pill and "Pending" here, two centimetres
+   * apart (SAL-08).
+   *
+   * The stage is shown only when the row records one: a row that records no
+   * stage has recorded none, and saying "Check-In" beside a card the board
+   * calls "In Progress" would be a claim the record does not make. */
+  const stage = isJobStage(job.stage) ? job.stage : null
+  const status = jobStatusFor(job)
 
   return (
-    <Panel icon="Wrench" title={rtl ? AR.services : 'Services'}>
+    <Panel icon="Wrench" title={title.both}>
       <div className="flex items-center gap-2.5 py-2.5">
         <span className="flex flex-shrink-0 rounded-lg bg-blue-tint p-1.5 text-blue-ink">
           <Icon name="Wrench" size={14} />
@@ -502,9 +546,11 @@ function ServicesPanel({ job }: { job: JobRow }) {
           <p className="truncate text-[13px] font-medium text-body">
             {t(job.svc.replace(/_/g, ' '))}
           </p>
-          <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(job.stage))}</p>
+          {stage ? (
+            <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(stage))}</p>
+          ) : null}
         </div>
-        <StatusChip tone={toneOf(index >= 5 ? 'completed' : index === 0 ? 'pending' : 'in_progress')}>{t(state)}</StatusChip>
+        <JobStatusChip status={status.key} />
       </div>
     </Panel>
   )
@@ -522,10 +568,11 @@ function PartsPanel({
   invoice?: InvoiceRow
 }) {
   const { t } = usePreferences()
+  const title = useBiLabel('Parts')
   const parts = lines.filter((line) => line.kind === 'part')
 
   return (
-    <Panel icon="Package" title={t('Parts')}>
+    <Panel icon="Package" title={title.both}>
       {loading ? (
         <Loading inline label="Loading parts..." />
       ) : parts.length === 0 ? (
@@ -667,17 +714,20 @@ function CreatedAt({ value, short }: { value?: string; short?: boolean }) {
  * one way whichever endpoint served it. */
 const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 
-/** Five labels the design writes in Arabic that `data/generated/ar.ts` does not
- *  carry. That file belongs to the Arabic agent, so the strings live here, taken
- *  verbatim from `JobCardDetail.dc.html` rather than translated by guess — and
- *  they are a standing request to fold into the generated dictionary. */
-const AR = {
-  customerVehicle: 'العميل والمركبة',
-  assignment: 'التعيين والجدول',
-  leadTechnician: 'الفني الرئيسي',
-  checkInTime: 'وقت الاستلام',
-  services: 'الخدمات',
-} as const
+/** CC-08's live finish estimate — the board's one blue figure. While
+ *  `etaPaused` is true the timer is stopped and the server withdraws the
+ *  estimate, so the cell says the work is paused rather than showing a time
+ *  that stopped being true; no `etaAt` yet is an em dash, not a guess. */
+function Eta({ job, short }: { job: JobRow; short?: boolean }) {
+  const { t } = usePreferences()
+  if (job.etaPaused) return <>{t('Paused')}</>
+  if (!job.etaAt) return <>{NOT_RECORDED}</>
+  return (
+    <span className="font-semibold text-salis-blue">
+      <CreatedAt value={job.etaAt} short={short} />
+    </span>
+  )
+}
 
 /* ------------------------------------------------------------------- types */
 
@@ -690,6 +740,10 @@ interface SharedProps {
   lines: readonly LineRow[]
   linesLoading: boolean
   hideContact: boolean
+  /** The canonical board status, read once by the shared rule (SAL-08) and
+   *  shown by both layouts — so the phone and the desktop cannot disagree. */
+  status: JobStatusSummary
+  actions: React.ReactNode
 }
 
 /** `customers`/`vehicles`/`technicians`/`invoices` now carry the columns the

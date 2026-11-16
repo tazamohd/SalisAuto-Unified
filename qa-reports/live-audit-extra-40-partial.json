@@ -1,0 +1,1865 @@
+{
+  "generatedAt": "2026-11-11T15:26:25.625Z",
+  "results": [
+    {
+      "route": "/public-portal/parts-accessories",
+      "label": "/public-portal/parts-accessories",
+      "startedAt": "2026-11-11T15:26:03.054Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/parts-accessories",
+      "title": "SALIS AUTO",
+      "h1": "Services, Parts & Accessories",
+      "text": "THE CATALOGUE Services, Parts & Accessories Workshop services, quality auto parts and accessories, all in one place 01 — AT THE COUNTER Services Oil Change From SAR 120 Brake Service From SAR 250 AC Service From SAR 180 Battery Replacement From SAR 350 Tire Rotation From SAR 60 Diagnostic Scan From SAR 100 Sample data — catalogue examples, not live stock or prices. Starting prices — the final quote depends on vehicle and condition, and is always signed before work begins. 02 — IN STOCK Parts Oil Filter (Toyota) SAR 45 Brake Pads (Front) SAR 310 Air Filter (Universal) SAR 95 Spark Plug Set SAR 140 Battery 12V SAR 380 Wiper Blades SAR 65 Coolant 4L SAR 75 Transmission Fluid SAR 120 Sample data — catalogue examples, not live stock or prices. 03 — ADD TO ANY VISIT Accessories Dash Camera SAR 220 All-Weather Floor Mats SAR 150 Phone Mount SAR 45 Seat Covers (Set) SAR 280 Car Perfume SAR 35 Emergency Roadside Kit SAR 90 Sample data — catalogue examples, not live stock or prices.",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:26:10.329Z"
+    },
+    {
+      "route": "/public-portal/platform",
+      "label": "/public-portal/platform",
+      "startedAt": "2026-11-11T15:26:10.330Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/supply-chain",
+        "/public-portal/compare-plans",
+        "/public-portal/book-demo"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/platform",
+      "title": "Platform Architecture — SALIS AUTO",
+      "h1": "Platform Architecture",
+      "text": "WHAT IT IS MADE OF Platform Architecture Thirteen functional domains on one tenancy, one shared contract package, and a permission model that is a boundary rather than a menu. 13 Functional domains 14 Operational roles 38 Permission modules 6 Separated duty pairs Thirteen domains Nothing here is a layer stacked on another. Every domain shares one contract package — the same Zod schemas, permission tables and business rules imported by the server and the browser — so an invoice can post its own journal entry and a part can leave stock costed, with nobody carrying the number between systems by hand. Workshop الورشة The six-stage job card, and the centre of everything else: check-in, inspection, estimate, repair, quality check, delivery. The order is held by the server — a card cannot skip a stage, and two of the six are gates that need a different person entirely. Job cards — the whole visit Multi-point inspection — severity and photos Estimates — signed before work starts Registry السجل Customers and vehicles, with the Saudi formats validated where they are entered: plate patterns, +966 numbers, national ID. A vehicle keeps its service history across branches and across owners. Customers and fleets — with loyalty Vehicles, VIN decoding — identity Service history — the whole life Finance المالية Invoices, payments and receipts, stored as integer halalas and rounded once at the total. Standard invoices clear with ZATCA in real time; simplified invoices are reported. VAT is computed on the server and never accepted from the browser. ZATCA Phase 2 e-invoicing — cleared, not filed VAT 15% — server-side Payments · Mada, card, cash and transfer Accounting المحاسبة A real double-entry ledger underneath the invoice, not a report generated from it. The entry is posted from the document that caused it, so the month closes by review rather than by reassembly. Chart of accounts, journals — debits equal credits Trial balance, P&L, cash flow — continuous AR / AP, bank reconciliation and budgets CRM & Marketing العملاء والتسويق Lead to opportunity to customer, with the audit chain preserved through the conversion. Service reminders go out on the channel the customer actually answers, in the language they read. Leads and opportunities — one chain Campaigns · SMS, email, WhatsApp — one voice Service reminders — by mileage or date Administration الإدارة Organisation, branch, user — the boundaries a workshop draws around itself, enforced by row-level security rather than by a policy document nobody has read. The permission matrix is edited here, in the open. Tenants, branches, users — territory 14 roles × 38 modules — the matrix Audit log — every change, every refusal Authentication الدخول Sessions that expire, passwords hashed with argon2id, one-time codes over SMS, and refresh tokens that detect their own reuse. Nothing here is a feature anyone asks for; all of it is noticed the day it is missing. Password policy, argon2id — hashed SMS one-time codes — and lockout Sessions, refresh, MFA — short-lived AI Platform الذكاء الاصطناعي An assistant that answers over the workshop’s own data, a repair knowledge base the floor adds to, and scheduling help that reads the bay board. Suggestions, never silent authority: an agent proposes, a role approves. Assistant — natural language Repair knowledge base — institutional memory Smart scheduling — reads the board Parts & Inventory قطع الغيار والمخزون Stock is not a number somebody edits; it is the sum of its movements. Reorder points, purchase orders with an approval chain, goods received against the order, and transfer between branches. Stock, reorder points — derived, not typed Purchase orders — with approval ceilings Supplier catalogues and price lists Call Center مركز الاتصال Every conversation with a customer, wherever it started, lands in one thread against one vehicle — and the follow-up is scheduled before the call ends rather than remembered afterwards. Call logging — one thread per vehicle Queues and appointments — across branches Follow-ups — never dropped Reports & Analytics التقارير والتحليلات Dashboards that answer the question the role actually has. The owner sees money, the advisor sees today, the technician sees the next hour — and anything on screen can leave as a file. Role dashboards — per standing Report builder — ask for a column KPIs and alerts — pushed, not hunted Team & HR الفريق والموارد البشرية The technician directory, shifts, timesheets, leave, certifications and performance — plus payroll preparation, which stops deliberately at the bank: the system prepares the run, a human sends the money. Shifts and timesheets — from the floor Leave, certifications and training Payroll preparation — prepared, not paid Portals البوابات Customer, technician, supplier, procurement, kiosk and super admin. Six ways in, each with its own permissions, each seeing exactly its own slice and nothing adjacent to it. Customer app — sign the estimate Technician portal — one hand, in Arabic Supplier portal — its own orders only Fourteen roles A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change. Owner / CEO — المالك Sees the money and the shape of every branch at once. Approves without ceiling. All branches Super Admin — المشرف العام Holds the platform itself, and is audited hardest of anyone on it. Platform Branch Manager — مدير الفرع Owns one floor and everything on it, within their approval ceiling. One branch Accountant — محاسب Issues the invoice after delivery, posts the journal. All branches Procurement Agent — وكيل المشتريات Raises and places orders, and may not receive what they ordered. All branches HR Manager — مدير الموارد البشرية Holds the people records and prepares the payroll run. All branches Storekeeper — أمين المستودع Issues parts to the job card and answers for every unit. One branch Service Advisor — مستشار الخدمة Stands where the customer stands. Prices the estimate. One branch Receptionist — موظف الاستقبال The gate: opens the card, takes the payment. Approves nothing. One branch Call Center Agent — موظف مركز الاتصال One thread per vehicle, across every branch. Approves nothing. All branches Technician — فني Sees the next hour, in Arabic, with one hand free. Cost and margin are hidden. Own jobs QC Inspector — مفتش الجودة The second signature, and never the first. Cannot pass their own repair. One branch Customer — عميل One life — the vehicle’s. Signs the estimate, keeps the invoice. Self Supplier — مورّد Its own orders and its own catalogue. No customer data, ever. External The spine Four decisions carry everything above. Remove any one and this is a filing cabinet. 01 One contract, both sides A shared package holds the Zod schemas, the permission tables and the business rules. One definition is the API type, the server guard and the form validator at once, so the browser and the server cannot drift into disagreeing about what a job card is. 02 The tenant boundary PostgreSQL 16 with row-level security. Every row carries its organisation and its branch, and the database — not a forgotten where clause — decides who may read it. 03 The repository seam The interface reads data through one collection seam rather than calling the API directly. A screen does not know whether it is reading fixtures or a live server, which is what makes it testable in the first place. 04 The audit row Who changed what, when, from what, to what — for every write, with no exceptions for convenience, and for every refusal too. Money moves as integer halalas and is rounded once, at the total. “The hard part was never the diagnosis. It was that six people wrote the same number into four systems and one of them was wrong by Thursday.” Design note — the problem the platform was built to end: one number, entered once, carried everywhere. Separation of duties Six pairs of actions that one person may never hold at both ends. These are not settings a busy branch can switch off on a Thursday; they are enforced by the server, and every attempt is written down. One person may not… …and also Enforced Raise a purchase requisition Approve that same requisition Server-side Carry out the repair Pass its quality check Server-side Create a supplier Approve a payment to it Server-side Post a journal entry Approve that entry Server-side Issue stock from the store Adjust the stock count Server-side Create an employee record Approve the payroll run Server-side See the supply chain Compare plans Book a demo",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See the supply chain",
+          "href": "/public-portal/supply-chain",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Compare plans",
+          "href": "/public-portal/compare-plans",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "See the supply chain",
+          "href": "https://www.salisauto.app/public-portal/supply-chain"
+        },
+        {
+          "text": "Compare plans",
+          "href": "https://www.salisauto.app/public-portal/compare-plans"
+        },
+        {
+          "text": "Book a demo",
+          "href": "https://www.salisauto.app/public-portal/book-demo"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See the supply chain",
+          "href": "/public-portal/supply-chain",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Compare plans",
+          "href": "/public-portal/compare-plans",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:26:12.999Z"
+    },
+    {
+      "route": "/public-portal/pricing",
+      "label": "/public-portal/pricing",
+      "startedAt": "2026-11-11T15:26:13.000Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/compare-plans"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/pricing",
+      "title": "Pricing — SALIS AUTO",
+      "h1": "Pricing Plans",
+      "text": "THREE STRATA Pricing Plans Every plan is configured to your workshop. Talk to sales for a quote — we don't publish list prices. Essential For smaller workshops establishing their digital operation. Single-branch job card management Customer and vehicle records Standard invoicing Arabic and English interface Talk to Sales Professional For growing workshops requiring stronger control over inventory, teams, finance and reporting. Multi-branch job card management Inventory and parts control Financial reporting Role-based team permissions CRM and customer communication Talk to Sales Enterprise For multi-branch groups, fleets and organizations requiring tailored integrations, permissions, implementation and support. Unlimited branches and users Custom integrations and API access Advanced permissions and audit trail Dedicated implementation and training Negotiated support and SLA terms Talk to Sales Final configuration and cost depend on the modules you need, the number of branches and users, data migration, integrations, training and your support or service-level requirements. A sales specialist will scope this with you before any commitment. Compare what each plan carries, line by line",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Compare what each plan carries, line by line",
+          "href": "/public-portal/compare-plans",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Talk to Sales",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Talk to Sales",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Talk to Sales",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Compare what each plan carries, line by line",
+          "href": "https://www.salisauto.app/public-portal/compare-plans"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Talk to Sales",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Compare what each plan carries, line by line",
+          "href": "/public-portal/compare-plans",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:26:15.222Z"
+    },
+    {
+      "route": "/public-portal/request-demo",
+      "label": "/public-portal/request-demo",
+      "startedAt": "2026-11-11T15:26:15.224Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Submit Request",
+          "type": "submit",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/public-portal/request-demo",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [
+        {
+          "index": 0,
+          "controls": [
+            {
+              "index": 0,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Full name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 1,
+              "tag": "input",
+              "type": "email",
+              "role": "",
+              "label": "Work email *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "tel",
+              "role": "",
+              "label": "Phone",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Company name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Job role",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select your role"
+                },
+                {
+                  "value": "Owner / General Manager",
+                  "label": "Owner / General Manager"
+                },
+                {
+                  "value": "Operations Manager",
+                  "label": "Operations Manager"
+                },
+                {
+                  "value": "IT / Systems",
+                  "label": "IT / Systems"
+                },
+                {
+                  "value": "Finance",
+                  "label": "Finance"
+                },
+                {
+                  "value": "Procurement",
+                  "label": "Procurement"
+                },
+                {
+                  "value": "Other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Business type",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select your business type"
+                },
+                {
+                  "value": "Independent workshop",
+                  "label": "Independent workshop"
+                },
+                {
+                  "value": "Multi-branch service center",
+                  "label": "Multi-branch service center"
+                },
+                {
+                  "value": "Dealership",
+                  "label": "Dealership"
+                },
+                {
+                  "value": "Fleet operator",
+                  "label": "Fleet operator"
+                },
+                {
+                  "value": "Parts retailer or distributor",
+                  "label": "Parts retailer or distributor"
+                },
+                {
+                  "value": "Other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "City",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 7,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Number of branches",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "1",
+                  "label": "1"
+                },
+                {
+                  "value": "2-5",
+                  "label": "2-5"
+                },
+                {
+                  "value": "6-10",
+                  "label": "6-10"
+                },
+                {
+                  "value": "10+",
+                  "label": "10+"
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Approximate monthly job cards",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 9,
+              "tag": "input",
+              "type": "checkbox",
+              "role": "",
+              "label": "Workshop operations",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "on",
+              "checked": false
+            },
+            {
+              "index": 10,
+              "tag": "input",
+              "type": "checkbox",
+              "role": "",
+              "label": "Inventory & parts",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "on",
+              "checked": false
+            },
+            {
+              "index": 11,
+              "tag": "input",
+              "type": "checkbox",
+              "role": "",
+              "label": "Finance & invoicing",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "on",
+              "checked": false
+            },
+            {
+              "index": 12,
+              "tag": "input",
+              "type": "checkbox",
+              "role": "",
+              "label": "Fleet management",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "on",
+              "checked": false
+            },
+            {
+              "index": 13,
+              "tag": "input",
+              "type": "checkbox",
+              "role": "",
+              "label": "Multi-branch rollout",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "on",
+              "checked": false
+            },
+            {
+              "index": 14,
+              "tag": "input",
+              "type": "checkbox",
+              "role": "",
+              "label": "Integrations & API",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "on",
+              "checked": false
+            },
+            {
+              "index": 15,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Preferred contact method",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "Email",
+                  "label": "Email"
+                },
+                {
+                  "value": "Phone",
+                  "label": "Phone"
+                },
+                {
+                  "value": "WhatsApp",
+                  "label": "WhatsApp"
+                }
+              ]
+            },
+            {
+              "index": 16,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Message",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 17,
+              "tag": "input",
+              "type": "checkbox",
+              "role": "",
+              "label": "I agree to be contacted about this request, in line with the Privacy Policy.",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "on",
+              "checked": false
+            },
+            {
+              "index": 18,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Privacy Policy",
+              "href": "/privacy-policy",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 19,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Submit Request",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "beforeUrl": "https://www.salisauto.app/public-portal/request-demo",
+          "submitLabel": "Submit Request",
+          "emptyValidation": [
+            "Please fix the following before submitting:Please enter your full name.Please enter your work email address.Please enter your company name.Please confirm you agree to be contacted about this request.",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": ":r0:",
+              "label": "Full name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410747924"
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "",
+              "id": ":r1:",
+              "label": "Work email *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "qa.audit.1794410747924@example.com"
+            },
+            {
+              "tag": "input",
+              "type": "tel",
+              "name": "",
+              "id": ":r2:",
+              "label": "Phone",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "+966500000000"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": ":r3:",
+              "label": "Company name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410747924"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "",
+              "id": ":r4:",
+              "label": "Job role",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "Owner / General Manager",
+                "label": "Owner / General Manager",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "",
+              "id": ":r5:",
+              "label": "Business type",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "Independent workshop",
+                "label": "Independent workshop",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": ":r6:",
+              "label": "City",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "",
+              "id": ":r7:",
+              "label": "Number of branches",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "1",
+                "label": "1",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "",
+              "id": ":r8:",
+              "label": "Approximate monthly job cards",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "",
+              "id": ":r0:-interest-Workshop operations",
+              "label": "Workshop operations",
+              "accept": "",
+              "min": "",
+              "action": "check"
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "",
+              "id": ":r0:-interest-Inventory & parts",
+              "label": "Inventory & parts",
+              "accept": "",
+              "min": "",
+              "action": "check"
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "",
+              "id": ":r0:-interest-Finance & invoicing",
+              "label": "Finance & invoicing",
+              "accept": "",
+              "min": "",
+              "action": "check"
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "",
+              "id": ":r0:-interest-Fleet management",
+              "label": "Fleet management",
+              "accept": "",
+              "min": "",
+              "action": "check"
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "",
+              "id": ":r0:-interest-Multi-branch rollout",
+              "label": "Multi-branch rollout",
+              "accept": "",
+              "min": "",
+              "action": "check"
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "",
+              "id": ":r0:-interest-Integrations & API",
+              "label": "Integrations & API",
+              "accept": "",
+              "min": "",
+              "action": "check"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "",
+              "id": ":r9:",
+              "label": "Preferred contact method",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "Email",
+                "label": "Email",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "",
+              "id": ":ra:",
+              "label": "Message",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA audit demo submission. This is test data and may be discarded."
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "",
+              "id": ":rb:",
+              "label": "I agree to be contacted about this request, in line with the Privacy Policy.",
+              "accept": "",
+              "min": "",
+              "action": "check"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/public-portal/request-demo",
+            "alerts": [
+              "We could not send your request.Online requests have not launched for this site yet. Reach us directly at info@salisauto.sa or +966 11 234 5678 — we answer both."
+            ],
+            "dialogVisible": false,
+            "changed": true,
+            "text": "Request a Demo See how SALIS AUTO can streamline your workshop operations Full name * Work email * Phone Company name * Job role Select your role Owner / General Manager Operations Manager IT / Systems Finance Procurement Other Business type Select your business type Independent workshop Multi-branch service center Dealership Fleet operator Parts retailer or distributor Other City Number of branches Select 1 2-5 6-10 10+ Approximate monthly job cards Areas of interest Workshop operations Inventory & parts Finance & invoicing Fleet management Multi-branch rollout Integrations & API Preferred contact method Select Email Phone WhatsApp Message I agree to be contacted about this request, in line with the Privacy Policy. We could not send your request. Online requests have not launched for this site yet. Reach us directly at info@salisauto.sa or +966 11 234 5678 — we answer both. Submit Request"
+          }
+        }
+      ],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/privacy-policy"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/request-demo",
+      "title": "Request Demo — SALIS AUTO",
+      "h1": "Request a Demo",
+      "text": "Request a Demo See how SALIS AUTO can streamline your workshop operations Full name * Work email * Phone Company name * Job role Select your role Owner / General Manager Operations Manager IT / Systems Finance Procurement Other Business type Select your business type Independent workshop Multi-branch service center Dealership Fleet operator Parts retailer or distributor Other City Number of branches Select 1 2-5 6-10 10+ Approximate monthly job cards Areas of interest Workshop operations Inventory & parts Finance & invoicing Fleet management Multi-branch rollout Integrations & API Preferred contact method Select Email Phone WhatsApp Message I agree to be contacted about this request, in line with the Privacy Policy. Submit Request",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Request a demo form",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Full name *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Work email *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "tel",
+          "role": "",
+          "label": "Phone",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Company name *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Job role",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Select your role"
+            },
+            {
+              "value": "Owner / General Manager",
+              "label": "Owner / General Manager"
+            },
+            {
+              "value": "Operations Manager",
+              "label": "Operations Manager"
+            },
+            {
+              "value": "IT / Systems",
+              "label": "IT / Systems"
+            },
+            {
+              "value": "Finance",
+              "label": "Finance"
+            },
+            {
+              "value": "Procurement",
+              "label": "Procurement"
+            },
+            {
+              "value": "Other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Business type",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Select your business type"
+            },
+            {
+              "value": "Independent workshop",
+              "label": "Independent workshop"
+            },
+            {
+              "value": "Multi-branch service center",
+              "label": "Multi-branch service center"
+            },
+            {
+              "value": "Dealership",
+              "label": "Dealership"
+            },
+            {
+              "value": "Fleet operator",
+              "label": "Fleet operator"
+            },
+            {
+              "value": "Parts retailer or distributor",
+              "label": "Parts retailer or distributor"
+            },
+            {
+              "value": "Other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "City",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 8,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Number of branches",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2-5",
+              "label": "2-5"
+            },
+            {
+              "value": "6-10",
+              "label": "6-10"
+            },
+            {
+              "value": "10+",
+              "label": "10+"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Approximate monthly job cards",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 10,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Workshop operations",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": false
+        },
+        {
+          "index": 11,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Inventory & parts",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": false
+        },
+        {
+          "index": 12,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Finance & invoicing",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": false
+        },
+        {
+          "index": 13,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Fleet management",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": false
+        },
+        {
+          "index": 14,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Multi-branch rollout",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": false
+        },
+        {
+          "index": 15,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Integrations & API",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": false
+        },
+        {
+          "index": 16,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Preferred contact method",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "Email",
+              "label": "Email"
+            },
+            {
+              "value": "Phone",
+              "label": "Phone"
+            },
+            {
+              "value": "WhatsApp",
+              "label": "WhatsApp"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Message",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 18,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "I agree to be contacted about this request, in line with the Privacy Policy.",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "on",
+          "checked": false
+        },
+        {
+          "index": 19,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Privacy Policy",
+          "href": "/privacy-policy",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 20,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Submit Request",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Privacy Policy",
+          "href": "https://www.salisauto.app/privacy-policy"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Request a demo form",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Full name *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "QA Audit 1794410747924",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Work email *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "qa.audit.1794410747924@example.com",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "tel",
+          "role": "",
+          "label": "Phone",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "+966500000000",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Company name *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "QA Audit 1794410747924",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Job role",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Owner / General Manager",
+          "options": [
+            {
+              "value": "",
+              "label": "Select your role"
+            },
+            {
+              "value": "Owner / General Manager",
+              "label": "Owner / General Manager"
+            },
+            {
+              "value": "Operations Manager",
+              "label": "Operations Manager"
+            },
+            {
+              "value": "IT / Systems",
+              "label": "IT / Systems"
+            },
+            {
+              "value": "Finance",
+              "label": "Finance"
+            },
+            {
+              "value": "Procurement",
+              "label": "Procurement"
+            },
+            {
+              "value": "Other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Business type",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Independent workshop",
+          "options": [
+            {
+              "value": "",
+              "label": "Select your business type"
+            },
+            {
+              "value": "Independent workshop",
+              "label": "Independent workshop"
+            },
+            {
+              "value": "Multi-branch service center",
+              "label": "Multi-branch service center"
+            },
+            {
+              "value": "Dealership",
+              "label": "Dealership"
+            },
+            {
+              "value": "Fleet operator",
+              "label": "Fleet operator"
+            },
+            {
+              "value": "Parts retailer or distributor",
+              "label": "Parts retailer or distributor"
+            },
+            {
+              "value": "Other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "City",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit",
+          "checked": false
+        },
+        {
+          "index": 8,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Number of branches",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2-5",
+              "label": "2-5"
+            },
+            {
+              "value": "6-10",
+              "label": "6-10"
+            },
+            {
+              "value": "10+",
+              "label": "10+"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Approximate monthly job cards",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit",
+          "checked": false
+        },
+        {
+          "index": 10,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Workshop operations",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": true
+        },
+        {
+          "index": 11,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Inventory & parts",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": true
+        },
+        {
+          "index": 12,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Finance & invoicing",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": true
+        },
+        {
+          "index": 13,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Fleet management",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": true
+        },
+        {
+          "index": 14,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Multi-branch rollout",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": true
+        },
+        {
+          "index": 15,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "Integrations & API",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "on",
+          "checked": true
+        },
+        {
+          "index": 16,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Preferred contact method",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Email",
+          "options": [
+            {
+              "value": "",
+              "label": "Select"
+            },
+            {
+              "value": "Email",
+              "label": "Email"
+            },
+            {
+              "value": "Phone",
+              "label": "Phone"
+            },
+            {
+              "value": "WhatsApp",
+              "label": "WhatsApp"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Message",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA audit demo submission. This is test data and may be discarded."
+        },
+        {
+          "index": 18,
+          "tag": "input",
+          "type": "checkbox",
+          "role": "",
+          "label": "I agree to be contacted about this request, in line with the Privacy Policy.",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "on",
+          "checked": true
+        },
+        {
+          "index": 19,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Privacy Policy",
+          "href": "/privacy-policy",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 20,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "info@salisauto.sa",
+          "href": "mailto:info@salisauto.sa",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 21,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 11 234 5678",
+          "href": "tel:+966112345678",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 22,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Submit Request",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:26:22.983Z"
+    },
+    {
+      "route": "/public-portal/resources",
+      "label": "/public-portal/resources",
+      "startedAt": "2026-11-11T15:26:22.984Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/faq",
+        "/public-portal/blog",
+        "/public-portal/support",
+        "/public-portal/contact",
+        "/public-portal/about",
+        "/public-portal/integrations"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/resources",
+      "title": "Resources — SALIS AUTO",
+      "h1": "Resources",
+      "text": "Resources Everything you need to learn, integrate and get the most from SALIS AUTO Documentation Platform guides and API reference to get the most out of SALIS AUTO Blog Industry insights and product updates from the SALIS AUTO team Help Center Tutorials and troubleshooting guides to resolve issues quickly Webinars Live and recorded training sessions to deepen your expertise Case Studies Success stories from Saudi workshops transforming operations with SALIS AUTO API Reference Developer documentation for building custom integrations",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "DocumentationPlatform guides and API reference to get the most out of SALIS AUTO",
+          "href": "/public-portal/faq",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "BlogIndustry insights and product updates from the SALIS AUTO team",
+          "href": "/public-portal/blog",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Help CenterTutorials and troubleshooting guides to resolve issues quickly",
+          "href": "/public-portal/support",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "WebinarsLive and recorded training sessions to deepen your expertise",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Case StudiesSuccess stories from Saudi workshops transforming operations with SALIS AUTO",
+          "href": "/public-portal/about",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "API ReferenceDeveloper documentation for building custom integrations",
+          "href": "/public-portal/integrations",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "DocumentationPlatform guides and API reference to get the most out of SALIS AUTO",
+          "href": "https://www.salisauto.app/public-portal/faq"
+        },
+        {
+          "text": "BlogIndustry insights and product updates from the SALIS AUTO team",
+          "href": "https://www.salisauto.app/public-portal/blog"
+        },
+        {
+          "text": "Help CenterTutorials and troubleshooting guides to resolve issues quickly",
+          "href": "https://www.salisauto.app/public-portal/support"
+        },
+        {
+          "text": "WebinarsLive and recorded training sessions to deepen your expertise",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        },
+        {
+          "text": "Case StudiesSuccess stories from Saudi workshops transforming operations with SALIS AUTO",
+          "href": "https://www.salisauto.app/public-portal/about"
+        },
+        {
+          "text": "API ReferenceDeveloper documentation for building custom integrations",
+          "href": "https://www.salisauto.app/public-portal/integrations"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "DocumentationPlatform guides and API reference to get the most out of SALIS AUTO",
+          "href": "/public-portal/faq",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "BlogIndustry insights and product updates from the SALIS AUTO team",
+          "href": "/public-portal/blog",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Help CenterTutorials and troubleshooting guides to resolve issues quickly",
+          "href": "/public-portal/support",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "WebinarsLive and recorded training sessions to deepen your expertise",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Case StudiesSuccess stories from Saudi workshops transforming operations with SALIS AUTO",
+          "href": "/public-portal/about",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "API ReferenceDeveloper documentation for building custom integrations",
+          "href": "/public-portal/integrations",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:26:25.625Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Book a demo",
+      "path": "/public-portal/book-demo"
+    }
+  ],
+  "blockedRequests": []
+}

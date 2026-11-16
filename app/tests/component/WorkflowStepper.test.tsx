@@ -27,8 +27,31 @@ function steps(container: HTMLElement) {
   return [...container.querySelectorAll('ol > li')].map((li) => li.firstElementChild as HTMLElement)
 }
 
+/** What one step reads as, with the dual label's sub-label taken out.
+ *
+ *  Every stage now carries both languages — the session's leading and the other
+ *  beneath it — so a step's raw `textContent` is "EstimateΩ…" with the Arabic
+ *  run on. The sub-label is the one span that is both `aria-hidden` and carries
+ *  its own `lang`, which is exactly what is dropped here; the disc is
+ *  `aria-hidden` too but has no `lang`, so its numeral or tick is kept. That
+ *  leaves the numeral-versus-tick distinction these tests are about. */
+function railText(item: Element): string {
+  const copy = item.cloneNode(true) as Element
+  for (const sub of copy.querySelectorAll('span[aria-hidden="true"][lang]')) sub.remove()
+  return copy.textContent ?? ''
+}
+
 describe('WorkflowStepper', () => {
   it('renders the six stages in order, each a link to its own screen', () => {
+    const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
+    const items = container.querySelectorAll('ol > li')
+    expect(items).toHaveLength(6)
+    expect([...items].map((item) => railText(item).replace(/^\d/, '').trim())).toEqual([
+      ...WORKSHOP_STAGES,
+    ])
+  })
+
+  it('links each stage to its own screen, as anchors', () => {
     const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
     const links = steps(container)
     expect(links).toHaveLength(6)
@@ -48,6 +71,18 @@ describe('WorkflowStepper', () => {
     ])
   })
 
+  it('carries every stage in both languages, the other one hidden from readers', () => {
+    const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
+    const first = container.querySelectorAll('ol > li')[0]
+    const sub = first.querySelector('span[aria-hidden="true"][lang]')
+    // An English session leads with English and puts the Arabic beneath it.
+    expect(railText(first)).toContain('Check-In')
+    expect(sub).not.toBeNull()
+    expect(sub?.getAttribute('lang')).toBe('ar')
+    expect(sub?.textContent?.trim()).not.toBe('')
+    expect(sub?.textContent).not.toBe('Check-In')
+  })
+
   it('marks the current stage for assistive tech, and only that one', () => {
     const { container } = renderWithProviders(<WorkflowStepper current="Quality Check" />)
     const current = container.querySelectorAll('[aria-current="step"]')
@@ -57,6 +92,15 @@ describe('WorkflowStepper', () => {
 
   it('ticks the stages behind, numbers the current one and those to come', () => {
     const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
+    const items = [...container.querySelectorAll('ol > li')]
+
+    // Check-In and Inspection are behind: their numerals are replaced by a tick.
+    expect(railText(items[0])).toBe('Check-In')
+    expect(railText(items[1])).toBe('Inspection')
+    // The current stage and everything after it keep their position number.
+    expect(railText(items[2])).toBe('3Estimate')
+    expect(railText(items[5])).toBe('6Delivery')
+
     const dots = steps(container).map((link) => link.firstElementChild as HTMLElement)
     // Done: a blue dot with a tick and no numeral.
     expect(dots[0].querySelector('svg')).not.toBeNull()

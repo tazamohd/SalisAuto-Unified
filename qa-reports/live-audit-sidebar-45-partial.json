@@ -1,0 +1,2532 @@
+{
+  "generatedAt": "2026-11-11T15:00:22.690Z",
+  "results": [
+    {
+      "route": "/smscampaigns",
+      "label": "SMS Campaignsحملات الرسائل",
+      "startedAt": "2026-11-11T14:58:48.592Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New Campaign",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/smscampaigns",
+          "afterUrl": "https://www.salisauto.app/smscampaigns",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "MARKETING SMS Campaigns New Campaign Reach 8,300 Recipients Open Rate 93% Opened / reached Click Rate 0% Clicked / opened Conversions 529 Booked Marketing campaigns NAME STATUS REACH OPEN RATE CLICK RATE CONVERSIONS SPENT BUDGET ACTIONS Ramadan Discount Completed 5,200 92% 0% 342 SAR 7,800.00 SAR 8,000.00 Service Reminder Running 3,100 94% 0% 187 SAR 2,800.00 SAR 4,000.00 Send"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T14:58:53.634Z"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Send",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/smscampaigns",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New Campaign",
+          "text": "New Campaign This build reads demo data. Saving needs the API — set VITE_API_URL. Name * Type Select Email SMS WhatsApp Social Other Status Select Draft Scheduled Running Paused Completed Start Date End Date Budget SAR Create Campaign Cancel Create Campaign",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Name *TypeSelectEmailSMSWhatsAppSocialOtherStatusSelectDraftScheduledRunningPausedCompletedStart DateEnd DateBudgetSARCreate Campaign",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Type",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "email",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "email",
+                  "label": "Email"
+                },
+                {
+                  "value": "sms",
+                  "label": "SMS"
+                },
+                {
+                  "value": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                {
+                  "value": "social",
+                  "label": "Social"
+                },
+                {
+                  "value": "other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Status",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "draft",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "draft",
+                  "label": "Draft"
+                },
+                {
+                  "value": "scheduled",
+                  "label": "Scheduled"
+                },
+                {
+                  "value": "running",
+                  "label": "Running"
+                },
+                {
+                  "value": "paused",
+                  "label": "Paused"
+                },
+                {
+                  "value": "completed",
+                  "label": "Completed"
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Start Date",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "End Date",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Budget",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Create Campaign",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Create Campaign",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Create Campaign",
+          "emptyValidation": [
+            "Check the highlighted fields1 fields need attention before this form can be saved.Name",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r0:-name",
+              "label": "Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794409123432"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "type",
+              "id": ":r0:-type",
+              "label": "Type",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "email",
+                "label": "Email",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "status",
+              "id": ":r0:-status",
+              "label": "Status",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "draft",
+                "label": "Draft",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "startDate",
+              "id": ":r0:-startDate",
+              "label": "Start Date",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "endDate",
+              "id": ":r0:-endDate",
+              "label": "End Date",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "budgetHalalas",
+              "id": ":r0:-budgetHalalas",
+              "label": "Budget",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/smscampaigns",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Budget"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "MARKETING SMS Campaigns New Campaign Reach 8,300 Recipients Open Rate 93% Opened / reached Click Rate 0% Clicked / opened Conversions 529 Booked Marketing campaigns NAME STATUS REACH OPEN RATE CLICK RATE CONVERSIONS SPENT BUDGET ACTIONS Ramadan Discount Completed 5,200 92% 0% 342 SAR 7,800.00 SAR 8,000.00 Service Reminder Running 3,100 94% 0% 187 SAR 2,800.00 SAR 4,000.00 Send"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/smscampaigns",
+      "title": "SALIS AUTO",
+      "h1": "SMS Campaigns",
+      "text": "MARKETING SMS Campaigns New Campaign Reach 8,300 Recipients Open Rate 93% Opened / reached Click Rate 0% Clicked / opened Conversions 529 Booked Marketing campaigns NAME STATUS REACH OPEN RATE CLICK RATE CONVERSIONS SPENT BUDGET ACTIONS Ramadan Discount Completed 5,200 92% 0% 342 SAR 7,800.00 SAR 8,000.00 Service Reminder Running 3,100 94% 0% 187 SAR 2,800.00 SAR 4,000.00 Send",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Campaign",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Send",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Campaign",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Send",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:58:54.791Z"
+    },
+    {
+      "route": "/whats-app-campaigns",
+      "label": "WhatsApp Campaignsحملات الواتساب",
+      "startedAt": "2026-11-11T14:58:54.793Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New Campaign",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/whats-app-campaigns",
+          "afterUrl": "https://www.salisauto.app/whats-app-campaigns",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "MARKETING WhatsApp Campaigns New Campaign Reach 890 Recipients Open Rate 88% Opened / reached Click Rate 31% Clicked / opened Conversions 56 Booked Marketing campaigns NAME STATUS REACH OPEN RATE CLICK RATE CONVERSIONS SPENT BUDGET ACTIONS New Customer Welcome Running 890 88% 31% 56 SAR 1,100.00 SAR 2,000.00 Send"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T14:58:59.488Z"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Send",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/whats-app-campaigns",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New Campaign",
+          "text": "New Campaign This build reads demo data. Saving needs the API — set VITE_API_URL. Name * Type Select Email SMS WhatsApp Social Other Status Select Draft Scheduled Running Paused Completed Start Date End Date Budget SAR Create Campaign Cancel Create Campaign",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Name *TypeSelectEmailSMSWhatsAppSocialOtherStatusSelectDraftScheduledRunningPausedCompletedStart DateEnd DateBudgetSARCreate Campaign",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Type",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "email",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "email",
+                  "label": "Email"
+                },
+                {
+                  "value": "sms",
+                  "label": "SMS"
+                },
+                {
+                  "value": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                {
+                  "value": "social",
+                  "label": "Social"
+                },
+                {
+                  "value": "other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Status",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "draft",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "draft",
+                  "label": "Draft"
+                },
+                {
+                  "value": "scheduled",
+                  "label": "Scheduled"
+                },
+                {
+                  "value": "running",
+                  "label": "Running"
+                },
+                {
+                  "value": "paused",
+                  "label": "Paused"
+                },
+                {
+                  "value": "completed",
+                  "label": "Completed"
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Start Date",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "End Date",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Budget",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Create Campaign",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Create Campaign",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Create Campaign",
+          "emptyValidation": [
+            "Check the highlighted fields1 fields need attention before this form can be saved.Name",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r0:-name",
+              "label": "Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794409123432"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "type",
+              "id": ":r0:-type",
+              "label": "Type",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "email",
+                "label": "Email",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "status",
+              "id": ":r0:-status",
+              "label": "Status",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "draft",
+                "label": "Draft",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "startDate",
+              "id": ":r0:-startDate",
+              "label": "Start Date",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "endDate",
+              "id": ":r0:-endDate",
+              "label": "End Date",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "budgetHalalas",
+              "id": ":r0:-budgetHalalas",
+              "label": "Budget",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/whats-app-campaigns",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Budget"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "MARKETING WhatsApp Campaigns New Campaign Reach 890 Recipients Open Rate 88% Opened / reached Click Rate 31% Clicked / opened Conversions 56 Booked Marketing campaigns NAME STATUS REACH OPEN RATE CLICK RATE CONVERSIONS SPENT BUDGET ACTIONS New Customer Welcome Running 890 88% 31% 56 SAR 1,100.00 SAR 2,000.00 Send"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/whats-app-campaigns",
+      "title": "SALIS AUTO",
+      "h1": "WhatsApp Campaigns",
+      "text": "MARKETING WhatsApp Campaigns New Campaign Reach 890 Recipients Open Rate 88% Opened / reached Click Rate 31% Clicked / opened Conversions 56 Booked Marketing campaigns NAME STATUS REACH OPEN RATE CLICK RATE CONVERSIONS SPENT BUDGET ACTIONS New Customer Welcome Running 890 88% 31% 56 SAR 1,100.00 SAR 2,000.00 Send",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Campaign",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Send",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Campaign",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Send",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:59:00.782Z"
+    },
+    {
+      "route": "/crmcalendar",
+      "label": "CRM Calendarتقويم العلاقات",
+      "startedAt": "2026-11-11T14:59:00.784Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New Task",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 21 July Review contract terms Khalid Al-Amri · document Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "All Tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmtasks",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM CRM Tasks New Task all 6 todo 4 in progress 1 done 1 CRM tasks TASK ASSIGNED TO DUE PRIORITY STATUS QA Audit Medium Todo Follow up with Tariq Al-Dosari Khalid Al-Amri Jul 23, 2026 High Todo Send proposal to Gulf Transport Ahmed Al-Rashid Jul 22, 2026 Urgent In Progress Schedule demo for Al-Mamlaka Fatima Al-Zahrani Jul 25, 2026 Medium Todo Review contract terms Khalid Al-Amri Jul 21, 2026 High Done Update CRM records for Q2 Omar Al-Ghamdi Jul 28, 2026 Low Todo"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Previous month",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks June 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 Day's Tasks No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Next month",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 21 July Review contract terms Khalid Al-Amri · document Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "1 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 1 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "2 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 2 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "3 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 3 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 7,
+          "label": "4 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 4 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 8,
+          "label": "5 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 5 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 9,
+          "label": "6 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 6 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 10,
+          "label": "7 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 7 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 11,
+          "label": "8 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 8 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 12,
+          "label": "9 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 9 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 13,
+          "label": "10 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 10 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 14,
+          "label": "11 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 11 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 15,
+          "label": "12 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 12 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 16,
+          "label": "13 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 13 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 17,
+          "label": "14 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 14 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 18,
+          "label": "15 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 15 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 19,
+          "label": "16 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 16 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 20,
+          "label": "17 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 17 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 21,
+          "label": "18 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 18 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 22,
+          "label": "19 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 19 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 23,
+          "label": "20 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 20 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 24,
+          "label": "21 July 2026, 1 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 21 July Review contract terms Khalid Al-Amri · document Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 25,
+          "label": "22 July 2026, 1 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 22 July Send proposal to Gulf Transport Ahmed Al-Rashid · document Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 26,
+          "label": "23 July 2026, 1 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 23 July Follow up with Tariq Al-Dosari Khalid Al-Amri · call Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 27,
+          "label": "24 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 24 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 28,
+          "label": "25 July 2026, 1 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 25 July Schedule demo for Al-Mamlaka Fatima Al-Zahrani · meeting Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 29,
+          "label": "26 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 26 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 30,
+          "label": "27 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 27 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 31,
+          "label": "28 July 2026, 1 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 28 July Update CRM records for Q2 Omar Al-Ghamdi · task Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 32,
+          "label": "29 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 29 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 33,
+          "label": "30 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 30 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        },
+        {
+          "kind": "button",
+          "index": 34,
+          "label": "31 July 2026, 0 tasks",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/crmcalendar",
+          "afterUrl": "https://www.salisauto.app/crmcalendar",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 31 July No tasks on this day. Legend Calls Meetings Documents Emails"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New Task",
+          "text": "New Task This build reads demo data. Saving needs the API — set VITE_API_URL. Task Title * Assigned To Due Date Type Select Call Meeting Document Email Priority * Select Low Medium High Urgent Status * Select To Do In Progress Done Create Task Cancel Create Task",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Task Title *Assigned ToDue DateTypeSelectCallMeetingDocumentEmailPriority *SelectLowMediumHighUrgentStatus *SelectTo DoIn ProgressDoneCreate Task",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Task Title *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Assigned To",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Due Date",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "2026-07-21",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Type",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "call",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "call",
+                  "label": "Call"
+                },
+                {
+                  "value": "meeting",
+                  "label": "Meeting"
+                },
+                {
+                  "value": "document",
+                  "label": "Document"
+                },
+                {
+                  "value": "email",
+                  "label": "Email"
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Priority *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "medium",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "low",
+                  "label": "Low"
+                },
+                {
+                  "value": "medium",
+                  "label": "Medium"
+                },
+                {
+                  "value": "high",
+                  "label": "High"
+                },
+                {
+                  "value": "urgent",
+                  "label": "Urgent"
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Status *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "todo",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "todo",
+                  "label": "To Do"
+                },
+                {
+                  "value": "in_progress",
+                  "label": "In Progress"
+                },
+                {
+                  "value": "done",
+                  "label": "Done"
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Create Task",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Create Task",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Create Task",
+          "emptyValidation": [
+            "Check the highlighted fields1 fields need attention before this form can be saved.Task Title",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "title",
+              "id": ":r0:-title",
+              "label": "Task Title *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "assignedTo",
+              "id": ":r0:-assignedTo",
+              "label": "Assigned To",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "dueDate",
+              "id": ":r0:-dueDate",
+              "label": "Due Date",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "type",
+              "id": ":r0:-type",
+              "label": "Type",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "email",
+                "label": "Email",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "priority",
+              "id": ":r0:-priority",
+              "label": "Priority *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "medium",
+                "label": "Medium",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "status",
+              "id": ":r0:-status",
+              "label": "Status *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "todo",
+                "label": "To Do",
+                "disabled": false
+              }
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/crmcalendar",
+            "alerts": [],
+            "dialogVisible": false,
+            "changed": false,
+            "text": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 21 July Review contract terms Khalid Al-Amri · document Legend Calls Meetings Documents Emails"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/crmtasks"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/crmcalendar",
+      "title": "SALIS AUTO",
+      "h1": "CRM Calendar",
+      "text": "CRM Calendar CRM & Marketing New Task All Tasks July 2026 Sun Mon Tue Wed Thu Fri Sat 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 Review contract terms 22 Send proposal to Gulf Transport 23 Follow up with Tariq Al-Dosari 24 25 Schedule demo for Al-Mamlaka 26 27 28 Update CRM records for Q2 29 30 31 21 July Review contract terms Khalid Al-Amri · document Legend Calls Meetings Documents Emails",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Task",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "All Tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Previous month",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Next month",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "1 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "2 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "3 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "4 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "5 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "6 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "7 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "8 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "9 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "10 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 14,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "11 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 15,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "12 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 16,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "13 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 17,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "14 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 18,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "15 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 19,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "16 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 20,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "17 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 21,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "18 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 22,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "19 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 23,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "20 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 24,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "21 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 25,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "22 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 26,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "23 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 27,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "24 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 28,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "25 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 29,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "26 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 30,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "27 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 31,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "28 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 32,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "29 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 33,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "30 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 34,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "31 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Task",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "All Tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Previous month",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Next month",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "1 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "2 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "3 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "4 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "5 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "6 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "7 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "8 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "9 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "10 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 14,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "11 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 15,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "12 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 16,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "13 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 17,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "14 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 18,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "15 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 19,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "16 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 20,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "17 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 21,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "18 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 22,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "19 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 23,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "20 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 24,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "21 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 25,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "22 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 26,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "23 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 27,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "24 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 28,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "25 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 29,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "26 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 30,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "27 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 31,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "28 July 2026, 1 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 32,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "29 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 33,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "30 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 34,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "31 July 2026, 0 tasks",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:00:18.505Z"
+    },
+    {
+      "route": "/chart-of-accounts",
+      "label": "Chart of Accountsدليل الحسابات",
+      "startedAt": "2026-11-11T15:00:18.507Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Show archived accounts",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/chart-of-accounts",
+          "afterUrl": "https://www.salisauto.app/chart-of-accounts",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "ACCOUNTING Chart of Accounts Show archived accounts 1000 Cash & Bank Assets SAR 842,500.00 1100 Accounts Receivable Assets SAR 156,200.00 1200 Inventory Assets SAR 234,800.00 1300 Fixed Assets Assets SAR 1,450,000.00 2000 Accounts Payable Liabilities SAR 98,400.00 2100 VAT Payable Liabilities SAR 42,150.00 3000 Owner's Equity Equity SAR 2,542,950.00 4000 Service Revenue Revenue SAR 1,284,500.00 5000 Cost of Services Expense SAR 645,200.00 6000 Operating Expenses Expense SAR 312,400.00 A group’s balance is the sum of every account inside it, archived accounts included."
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/chart-of-accounts",
+      "title": "SALIS AUTO",
+      "h1": "Chart of Accounts",
+      "text": "ACCOUNTING Chart of Accounts Show archived accounts 1000 Cash & Bank Assets SAR 842,500.00 1100 Accounts Receivable Assets SAR 156,200.00 1200 Inventory Assets SAR 234,800.00 1300 Fixed Assets Assets SAR 1,450,000.00 2000 Accounts Payable Liabilities SAR 98,400.00 2100 VAT Payable Liabilities SAR 42,150.00 3000 Owner's Equity Equity SAR 2,542,950.00 4000 Service Revenue Revenue SAR 1,284,500.00 5000 Cost of Services Expense SAR 645,200.00 6000 Operating Expenses Expense SAR 312,400.00 A group’s balance is the sum of every account inside it, archived accounts included.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search accounts...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "switch",
+          "label": "Show archived accounts",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search accounts...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "switch",
+          "label": "Show archived accounts",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        }
+      ],
+      "finishedAt": "2026-11-11T15:00:21.581Z"
+    },
+    {
+      "route": "/journal-entries",
+      "label": "Journal Entriesالقيود اليومية",
+      "startedAt": "2026-11-11T15:00:21.583Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/journal-entries",
+      "title": "SALIS AUTO",
+      "h1": "Journal Entries",
+      "text": "ACCOUNTING Journal Entries Ledger is balanced Total Debit SAR 60,090.00 · Total Credit SAR 60,090.00 Journal entries ENTRY # DATE REFERENCE NARRATION DEBIT CREDIT STATUS JE-2026-0089 Jul 21, 2026 INV-2026-0142 Service revenue - Toyota Camry repair SAR 1,840.00 SAR 1,840.00 Posted JE-2026-0088 Jul 20, 2026 EXP-0045 Office supplies purchase SAR 450.00 SAR 450.00 Posted JE-2026-0087 Jul 19, 2026 PAY-0034 Salary payment - July 2026 SAR 45,000.00 SAR 45,000.00 Posted JE-2026-0086 Jul 18, 2026 PO-0012 Parts inventory purchase SAR 12,800.00 SAR 12,800.00 Unposted",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        }
+      ],
+      "finishedAt": "2026-11-11T15:00:22.690Z"
+    }
+  ],
+  "extraRoutes": [],
+  "blockedRequests": []
+}

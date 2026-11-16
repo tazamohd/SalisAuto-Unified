@@ -1,0 +1,795 @@
+{
+  "generatedAt": "2026-11-11T15:08:32.503Z",
+  "base": "https://www.salisauto.app",
+  "mode": "sidebar",
+  "start": 70,
+  "limit": 5,
+  "routeCount": 5,
+  "summary": {
+    "completed": 4,
+    "buttons": 9,
+    "forms": 1,
+    "errors": 1,
+    "failed": 1
+  },
+  "results": [
+    {
+      "route": "/integrations",
+      "label": "Integrationsالتكامل",
+      "startedAt": "2026-11-11T15:07:55.521Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "All",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging ZATCA E-Invoicing Government Not Connected Phase 2 clearance · 15% VAT · QR Absher Business Government Not Connected Vehicle & ownership verification Najm Insurance Insurance Not Connected Accident claims & fault reports Tawuniya Insurance Not Connected Direct billing · pre-approval Mada / HyperPay Payments Not Connected Card, Apple Pay, STC Pay SADAD Payments Not Connected Bill payment & settlement Wialon Telematics Telematics Not Connected Fleet GPS · driver behaviour Salla / Zid Commerce Not Connected Parts storefront sync SAP Business One ERP Not Connected GL, AP/AR, cost cen"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Government",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging ZATCA E-Invoicing Government Not Connected Phase 2 clearance · 15% VAT · QR Absher Business Government Not Connected Vehicle & ownership verification"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Insurance",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging Najm Insurance Insurance Not Connected Accident claims & fault reports Tawuniya Insurance Not Connected Direct billing · pre-approval"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Payments",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging Mada / HyperPay Payments Not Connected Card, Apple Pay, STC Pay SADAD Payments Not Connected Bill payment & settlement"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "Telematics",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging Wialon Telematics Telematics Not Connected Fleet GPS · driver behaviour"
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "Commerce",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging Salla / Zid Commerce Not Connected Parts storefront sync"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "ERP",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging SAP Business One ERP Not Connected GL, AP/AR, cost centres QuickBooks ERP Not Connected SMB bookkeeping sync Xero ERP Not Connected Cloud invoicing & reconciliation Oracle Financials ERP Not Connected GL consolidation & multi-entity close Sage ERP Not Connected Payroll & fixed-asset ledgers"
+        },
+        {
+          "kind": "button",
+          "index": 7,
+          "label": "Messaging",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/integrations",
+          "afterUrl": "https://www.salisauto.app/integrations",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging WhatsApp Business Messaging Not Connected Approvals, reminders, invoices Unifonic SMS Messaging Not Connected OTP & transactional SMS"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/integrations",
+      "title": "SALIS AUTO",
+      "h1": "Integrations",
+      "text": "Integrations Connected systems and available connectors Connected 0 Live Pending 0 Setup incomplete Available 15 Not connected Categories 7 Types All Government Insurance Payments Telematics Commerce ERP Messaging ZATCA E-Invoicing Government Not Connected Phase 2 clearance · 15% VAT · QR Absher Business Government Not Connected Vehicle & ownership verification Najm Insurance Insurance Not Connected Accident claims & fault reports Tawuniya Insurance Not Connected Direct billing · pre-approval Mada / HyperPay Payments Not Connected Card, Apple Pay, STC Pay SADAD Payments Not Connected Bill payment & settlement Wialon Telematics Telematics Not Connected Fleet GPS · driver behaviour Salla / Zid Commerce Not Connected Parts storefront sync SAP Business One ERP Not Connected GL, AP/AR, cost centres QuickBooks ERP Not Connected SMB bookkeeping sync Xero ERP Not Connected Cloud invoicing & reconciliation Oracle Financials ERP Not Connected GL consolidation & multi-entity close Sage ERP Not Connected Payroll & fixed-asset ledgers WhatsApp Business Messaging Not Connected Approvals, reminders, invoices Unifonic SMS Messaging Not Connected OTP & transactional SMS",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "All",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Government",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Insurance",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Payments",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Telematics",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Commerce",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "ERP",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Messaging",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "All",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Government",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Insurance",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Payments",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Telematics",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Commerce",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "ERP",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Messaging",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        }
+      ],
+      "finishedAt": "2026-11-11T15:08:04.302Z"
+    },
+    {
+      "route": "/templates",
+      "label": "Templatesالقوالب",
+      "startedAt": "2026-11-11T15:08:04.303Z",
+      "status": "failed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New template",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/templates",
+          "afterUrl": "https://www.salisauto.app/templates",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Settings / Message templates Message templates Document and message wording New template Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet. Brand identity No template selected Nothing matches the current filters. Templates Templates on record: 0 No templates yet Create the first one to store your own wording."
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New template",
+          "text": "New template This build reads demo data. Saving needs the API — set VITE_API_URL. Name * Kind Select Estimate Invoice Job Card SMS WhatsApp Email Language Select Arabic English Template text * Status Select Draft Active Archived Create template Placeholders this kind can use {{org.name}} {{branch.name}} {{customer.name}} {{today}} {{vehicle.plate}} {{appointment.date}} {{appointment.time}} {{job.code}} {{invoice.total}} Preview needs the API — set VITE_API_URL. Cancel Create template",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Name *KindSelectEstimateInvoiceJob CardSMSWhatsAppEmailLanguageSelectArabicEnglishTemplate text *StatusSelectDraftActiveArchivedCreate template",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Kind",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "sms",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "estimate",
+                  "label": "Estimate"
+                },
+                {
+                  "value": "invoice",
+                  "label": "Invoice"
+                },
+                {
+                  "value": "job-card",
+                  "label": "Job Card"
+                },
+                {
+                  "value": "sms",
+                  "label": "SMS"
+                },
+                {
+                  "value": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                {
+                  "value": "email",
+                  "label": "Email"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Language",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "ar",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "ar",
+                  "label": "Arabic"
+                },
+                {
+                  "value": "en",
+                  "label": "English"
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Template text *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": ""
+            },
+            {
+              "index": 6,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Status",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "draft",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "draft",
+                  "label": "Draft"
+                },
+                {
+                  "value": "active",
+                  "label": "Active"
+                },
+                {
+                  "value": "archived",
+                  "label": "Archived"
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Create template",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Create template",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Create template",
+          "emptyValidation": [
+            "Check the highlighted fields2 fields need attention before this form can be saved.NameTemplate text",
+            "",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r0:-name",
+              "label": "Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794409669532"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "kind",
+              "id": ":r0:-kind",
+              "label": "Kind",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "email",
+                "label": "Email",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "locale",
+              "id": ":r0:-locale",
+              "label": "Language",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "ar",
+                "label": "Arabic",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "subject",
+              "id": ":r0:-subject",
+              "label": "Subject",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "body",
+              "id": ":r0:-body",
+              "label": "Template text *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit demo text"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/templates",
+            "alerts": [
+              "Something went wrongCannot read properties of undefined (reading 'length')Try again"
+            ],
+            "dialogVisible": false,
+            "changed": true,
+            "text": ""
+          }
+        }
+      ],
+      "errors": [
+        {
+          "type": "console",
+          "message": "TypeError: Cannot read properties of undefined (reading 'length')\n    at Hn (https://www.salisauto.app/assets/admin-BIuYXaAg.js:2:11077)\n    at ju (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:38:16997)\n    at va (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:44188)\n    at ca (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:39873)\n    at mc (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:39801)\n    at gl (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:39655)\n    at ao (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:36007)\n    at sa (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:36818)\n    at It (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:38:3257)\n    at https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:34322"
+        }
+      ],
+      "discovered": [
+        "/settings",
+        "/brand-identity"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/templates",
+      "title": "SALIS AUTO",
+      "h1": "Message templates",
+      "text": "Settings / Message templates Message templates Document and message wording New template Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet. Brand identity No template selected Nothing matches the current filters. Templates Templates on record: 0 No templates yet Create the first one to store your own wording.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Settings",
+          "href": "/settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New template",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Brand identity",
+          "href": "/brand-identity",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search templates",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Settings",
+          "href": "https://www.salisauto.app/settings"
+        },
+        {
+          "text": "Brand identity",
+          "href": "https://www.salisauto.app/brand-identity"
+        }
+      ],
+      "fatal": "locator.evaluate: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main')\u001b[22m\n\n    at describeControls (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:90:15)\n    at C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:356:34",
+      "finishedAt": "2026-11-11T15:08:23.409Z"
+    },
+    {
+      "route": "/automation-rules",
+      "label": "Automation Rulesقواعد الأتمتة",
+      "startedAt": "2026-11-11T15:08:23.409Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/automation-rules",
+      "title": "SALIS AUTO",
+      "h1": "Automation Rules",
+      "text": "Automation Rules قواعد الأتمتة — AI Platform This screen needs the live API AI features read and write through the SALIS AUTO API. This build has no API configured, so nothing is shown rather than invented results.",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:08:25.214Z"
+    },
+    {
+      "route": "/audit-log",
+      "label": "Audit Logسجل التدقيق",
+      "startedAt": "2026-11-11T15:08:25.215Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/audit-log",
+      "title": "SALIS AUTO",
+      "h1": "Audit Log",
+      "text": "Audit Log Track all system actions Audit log requires a live API The audit trail is recorded server-side. Connect a live API to view system actions, login events and data changes. Connect the API — no data source yet: auditLog",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:08:26.306Z"
+    },
+    {
+      "route": "/aiassistant",
+      "label": "AI Assistantمساعد الذكاء الاصطناعي",
+      "startedAt": "2026-11-11T15:08:26.307Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/aiassistant",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "This screen needs the live API AI features read and write through the SALIS AUTO API. This build has no API configured, so nothing is shown rather than invented results.",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:08:32.501Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Brand identity",
+      "path": "/brand-identity"
+    }
+  ],
+  "blockedRequests": []
+}

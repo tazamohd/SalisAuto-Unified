@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-11-11T17:03:35.374Z",
+  "base": "https://www.salisauto.app",
+  "mode": "extra",
+  "start": 65,
+  "limit": 1,
+  "routeCount": 1,
+  "summary": {
+    "completed": 1,
+    "buttons": 0,
+    "forms": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "route": "/zatca-settings",
+      "label": "E-invoicingOnboarding status and submissions",
+      "startedAt": "2026-11-11T17:03:34.052Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/settings"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/zatca-settings",
+      "title": "SALIS AUTO",
+      "h1": "E-invoicing",
+      "text": "Settings / E-invoicing · ZATCA E-invoicing ZATCA Fatoora Onboarding status The e-invoicing status is read from the API. This build has none, so none is shown. Latest submissions Submissions are read from the API. This build has none, so none is shown. Seller details on invoices Registration numbers are recorded on the organization’s own record and can only be read from the API. This build has none, so none is shown rather than a stand-in.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Settings",
+          "href": "/settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Settings",
+          "href": "https://www.salisauto.app/settings"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Settings",
+          "href": "/settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T17:03:35.374Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Settings",
+      "path": "/settings"
+    }
+  ],
+  "blockedRequests": []
+}

@@ -74,7 +74,8 @@ a relationship has been discussed.
 
 Status vocabulary: **IN USE** — personal data reaches this party now; **HELD DATA** — held
 personal data in the past, and may still hold it; **PLANNED** — named in product copy,
-seed data or legal text, but no adapter exists and no data flows; **UNDECIDED** — a
+seed data or legal text, but no adapter exists and no data flows; **SELECTED** — the
+owner has chosen the vendor, nothing is connected and no data flows yet; **UNDECIDED** — a
 category the platform will need, with no vendor chosen.
 
 | # | Party | What it does for SALIS AUTO | Personal data involved | Evidence in this repository | Status | Region known? |
@@ -86,10 +87,10 @@ category the platform will need, with no vendor chosen.
 | SP-05 | **Mailbox provider for `salisco.sa`** | Receives demo requests. The form falls back to a `mailto:` draft to `hello@salisco.sa`, because `LEAD_API_BASE` is empty | Name, company, phone and email typed into the demo form | `site/assets/demo-request.js` (`FALLBACK_EMAIL`), `site/request-demo/index.html` | IN USE — the provider is not identified anywhere | No |
 | SP-06 | **Neon (Neon Inc.)** | Postgres host of the legacy SALIS-GMS database whose dump is DEF-001 | 370 user rows: password hashes, phones, addresses, vehicles | `ROT-002` and `ROT-004` in `project-control/SECRET_ROTATION_LOG.json` on #50 (`neondb_owner`) | HELD DATA — still live unless decommissioned | No |
 | SP-07 | **Replit, Inc.** | Ran the legacy SALIS-GMS "Garage Management System" | Whatever that deployment's users entered | `ROT-001` on #50; `audits/replit.md`, `audits/replit.nix` | HELD DATA — decommission not recorded | No |
-| SP-08 | **Unifonic** | Named in product copy as "the approved SMS/WhatsApp relationship" for reminders and one-time codes | Phone numbers and message content, once connected | `app/src/data/ar-overrides.ts`; seed row "Unifonic SMS" in `app/src/data/generated/tables.ts`. `OTP_TRANSPORT` and `MESSAGING_TRANSPORT` accept only `unconfigured`/`log`/`memory`/`mock` (`server/src/auth/config.ts`, `server/src/integrations/config.ts`) | PLANNED — nothing connected | Not applicable yet |
+| SP-08 | **Unifonic** | Named in product copy as "the approved SMS/WhatsApp relationship" for reminders and one-time codes | Phone numbers and message content, once connected | `app/src/data/ar-overrides.ts`; seed row "Unifonic SMS" in `app/src/data/generated/tables.ts`. `OTP_TRANSPORT` and `MESSAGING_TRANSPORT` accept only `unconfigured`/`log`/`memory`/`mock` (`server/src/auth/config.ts`, `server/src/integrations/config.ts`) | SELECTED 2026-11-12 — nothing connected | Stated in-Kingdom. Unifonic's own pages claim a CST licence, in-Kingdom hosting, ISO 27001/27017/27018/42001, CSA STAR L2 and SOC 2 Type I/II. **All self-reported** — one of its compliance pages still names the regulator CITC. Obtain the residency statement in writing before the DPA relies on it |
 | SP-09 | **HyperPay (Mada acquiring)** | Named in product copy and seed data as the card/Mada gateway | Transaction amounts and payment tokens, once connected | Seed row "Mada / HyperPay" in `server/src/db/seed-data.ts`; `ar-overrides.ts` | PLANNED — no gateway adapter | Not applicable yet |
 | SP-10 | **Stripe, Inc.** | Listed as the payment sub-processor in the DPA | As SP-09 | `docs/legal/data-processing-agreement.md` §4.1 | PLANNED on paper only. **This contradicts SP-09**: the DPA says Stripe, the product says HyperPay | — |
-| SP-11 | **Production API and database host** | Will host the Fastify API and PostgreSQL with all tenant data | All tenant data | No production environment exists (item 3 above). DPA §4.1 nonetheless states "Kingdom of Saudi Arabia" | UNDECIDED. **The DPA's location claim is unsupported** | No |
+| SP-11 | **Google Cloud** (Dammam), resold by **CNTXT** — contracting entity to be confirmed on the order form; with a reseller in the chain it may be CNTXT rather than a Google entity | Will host the Fastify API and PostgreSQL with all tenant data | All tenant data | No production environment exists yet (item 3 above). Chosen 2026-11-12 under the owner's in-Kingdom constraint (OA-14) | SELECTED 2026-11-12 — not yet contracted, nothing deployed | Yes — **Dammam (`me-central2`)**. Google's documentation states a CST licence covering the Qualifying and Class A/B/C tiers, assessed by the NCA against its ECC and CCC. A KSA billing address must purchase through CNTXT. Checked against Google's own pages 2026-11-12; **not** confirmed against the CST register |
 | SP-12 | **Transactional email provider** | Password reset, notifications, invoices by email | Email addresses and message content | DPA §4.1 lists "Email service provider"; no email adapter exists in `server/src` | UNDECIDED | — |
 | SP-13 | **Object storage provider** | Photos, documents and attachments | Vehicle photos, documents that may show people or plates | `server/src/storage/media.ts`: "No object-storage adapter exists anywhere in this codebase yet"; `docs/FILES_STORAGE.md` | UNDECIDED | — |
 | SP-14 | **AI model provider** | Any future model call from the AI features | Whatever a prompt carries. `docs/AI_GOVERNANCE.md` §3.2 makes sending personal data a residency decision | `docs/AI_GOVERNANCE.md`: no model provider client exists in `server/` | UNDECIDED — no calls today | — |
@@ -114,10 +115,19 @@ What the owner and counsel need to do with this register:
 1. **Confirm or remove each IN USE and HELD DATA row.** For each one kept, supply the
    contracting entity, the processing region and the transfer safeguard (SDAIA standard
    contractual clauses, or an adequacy basis).
-2. **Pick the vendors for SP-11 to SP-14** before any production data exists, and choose a
-   KSA region wherever the DPA is meant to keep saying "Kingdom of Saudi Arabia".
+2. **Pick the vendors for SP-12 to SP-14** before any production data exists, in an in-Kingdom
+   region (OA-14). SP-11 and SP-08 were settled on 2026-11-12: Google Cloud Dammam through
+   CNTXT, and Unifonic for SMS. Transactional email (SP-12), object storage (SP-13) and the
+   AI model provider (SP-14) are still open, and SP-14's shipped default
+   (`AI_SUB_PROCESSOR=Anthropic, PBC` / `United States`) cannot satisfy the constraint as it
+   stands.
 3. **Fix the two DPA contradictions** before the DPA is sent to anyone: Stripe versus
-   HyperPay (SP-09/SP-10), and the KSA hosting claim with no host (SP-11).
+   HyperPay (SP-09/SP-10), and the KSA hosting claim (SP-11), which a chosen host now
+   supports in principle but which stays unsupported in fact until the CNTXT contract is
+   signed. **§4.1 still names no party**: its rows read "Cloud hosting provider" and "SMS
+   provider". Writing the host's actual contracting entity and "Unifonic" into a customer
+   contract is a legal act, not an engineering one — it was deliberately left for whoever
+   owns that document, together with §4.2.2's thirty-day notification duty.
 4. **Decide on Google Fonts (SP-04).** Either self-host the fonts, which removes the
    sub-processor and the pre-consent transfer, or name Google in the Privacy Policy and
    the Cookie Policy.

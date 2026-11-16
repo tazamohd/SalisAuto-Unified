@@ -59,7 +59,7 @@ let saeedTechId: string
 type Role = keyof typeof tokens
 type Stage = 'checkin' | 'inspection' | 'estimate' | 'repair' | 'qc' | 'delivery' | 'invoiced' | 'closed'
 
-function send(method: 'GET' | 'POST', url: string, role: Role | null, body?: unknown, headers: Record<string, string> = {}) {
+function send(method: 'GET' | 'POST' | 'PATCH', url: string, role: Role | null, body?: unknown, headers: Record<string, string> = {}) {
   return harness.app.inject({
     method,
     url: `${API}${url}`,
@@ -191,6 +191,11 @@ async function draftEstimate(card: Card): Promise<void> {
     priceHalalas: 15000,
   })
   expect(released.statusCode, released.body).toBe(200)
+  /* SAL-11: the quote is priced first and put forward second — a decision may
+   * only be made on an estimate that was sent to the customer, so the estimate
+   * goes to `sent` here, before the customer is asked to sign it. */
+  const sent = await send('PATCH', `/estimates/${card.estimateId}`, 'advisor', { status: 'sent' })
+  expect(sent.statusCode, sent.body).toBe(200)
 }
 
 /** The link goes to the customer's phone; they prove it with the SMS code and sign. */

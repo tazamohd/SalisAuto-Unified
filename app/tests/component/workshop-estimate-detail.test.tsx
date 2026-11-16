@@ -17,16 +17,27 @@ describe('EstimateDetail', () => {
   })
 
   it('offers approval to a role with estimates:a and the ceiling', async () => {
-    renderWithProviders(<EstimateDetail />, { role: 'owner', route: '/estimate-detail?id=EST-0231' })
-    await screen.findByRole('heading', { name: 'EST-0231' })
+    // EST-0230 is a *sent* estimate — a quote that was put forward, which is
+    // the only state a decision may be made on (SAL-11).
+    renderWithProviders(<EstimateDetail />, { role: 'owner', route: '/estimate-detail?id=EST-0230' })
+    await screen.findByRole('heading', { name: 'EST-0230' })
     expect(screen.getByRole('button', { name: /Approve/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Decline/ })).toBeInTheDocument()
   })
 
+  it('offers a draft no decision at all', async () => {
+    // EST-0231 is a draft: the customer has been asked to agree to nothing, so
+    // there is nothing to approve or decline — and the API refuses both.
+    renderWithProviders(<EstimateDetail />, { role: 'owner', route: '/estimate-detail?id=EST-0231' })
+    await screen.findByRole('heading', { name: 'EST-0231' })
+    expect(screen.queryByRole('button', { name: /Approve/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Decline/ })).toBeNull()
+  })
+
   it('withholds approval from a role without estimates:a', async () => {
     // advisor has estimates:v/c/e but not `a`.
-    renderWithProviders(<EstimateDetail />, { role: 'advisor', route: '/estimate-detail?id=EST-0231' })
-    await screen.findByRole('heading', { name: 'EST-0231' })
+    renderWithProviders(<EstimateDetail />, { role: 'advisor', route: '/estimate-detail?id=EST-0230' })
+    await screen.findByRole('heading', { name: 'EST-0230' })
     expect(screen.queryByRole('button', { name: /Approve/ })).toBeNull()
   })
 

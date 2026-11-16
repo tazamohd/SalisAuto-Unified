@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-14",
+  "generatedAt": "2026-11-16",
   "domains": [
     {
       "id": "workshop",
@@ -220,6 +220,24 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supplier-Bill-Detail",
+          "route": "/supplier-bill-detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Purchase-Order-Detail",
+          "route": "/purchase-order-detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1354,7 +1372,7 @@
           "route": "/login",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -4300,8 +4318,8 @@
     }
   ],
   "totals": {
-    "total": 465,
-    "built": 465,
+    "total": 467,
+    "built": 467,
     "designedMobile": 114
   }
 }

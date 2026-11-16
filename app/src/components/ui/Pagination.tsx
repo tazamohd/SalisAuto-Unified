@@ -34,9 +34,10 @@ export function Pagination({ page, pageSize, total, totalIsLowerBound, onPageCha
   return (
     <nav
       aria-label={t('Pagination')}
+      data-testid="data-table-pagination"
       className={cn('flex flex-wrap items-center justify-between gap-3', className)}
     >
-      <span className="text-sm text-muted">
+      <span data-testid="data-table-summary" className="text-sm text-muted">
         {total > 0 ? (
           <>
             {t('Showing')}{' '}

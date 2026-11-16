@@ -1,0 +1,37 @@
+ M app/.env.example
+ M app/e2e/auth.spec.ts
+ M app/src/components/shell/Sidebar.tsx
+ M app/src/data/ar-overrides-2.ts
+ M app/src/data/ar-overrides-3.ts
+D  app/src/data/auth.test.ts
+D  app/src/data/auth.ts
+D  app/src/data/demo-accounts.ts
+ M app/src/data/generated/i18n-coverage.ts
+ M app/src/providers/SessionProvider.tsx
+ M app/src/screens/auth/Login.tsx
+ M app/src/screens/auth/Register.tsx
+ M app/tests/auth-login.test.tsx
+D  app/tests/login-demo-password.test.tsx
+ M app/tests/test-account.test.tsx
+ M app/vercel.json
+ M docker-compose.yml
+ M server/src/routes/system-status.ts
+?? !reg.has(i)))
+?? '
+?? ({id
+?? 22
+?? [e.screenId
+?? app/{,
+?? app/{,+
+?? audit-2026-11-14/
+?? e.screenId))
+?? server/JSON.parse(require('fs').readFileSync(n
+?? server/drizzle/drafts/
+?? server/e.tag).join('
+?? server/process.exit(0)
+?? server/scripts/revoke-demo-passwords.ts
+?? workflow
+?? x.screenId
+?? {console.log('HTTP'
+?? {const
+?? {if(x.when

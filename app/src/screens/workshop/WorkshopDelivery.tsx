@@ -85,8 +85,12 @@ type GatePass = RowOf<'gatePasses'>
  *  `deliverySignoffs` row `WorkshopSignature.tsx` created — the same row the
  *  signature image lives on — through the generic collection's `PATCH`, the
  *  moment before the stage actually advances. Completing delivery without a
- *  captured signature is refused outright: a hand-off record with no
- *  signature on it isn't one. */
+ *  captured signature is refused outright: a hand-off record with no signature
+ *  on it is not one.
+ *
+ *  The headings come from the shared `StageHeader` and `StagePanel`. The board
+ *  draws no signature and no gate pass, but this screen has both and they are
+ *  the real record of the hand-back, so they stay. */
 export function WorkshopDelivery() {
   const { t, language } = usePreferences()
   /* Action-level RBAC (S3-3): the sign-off upload, the checklist PATCH and the
@@ -140,13 +144,26 @@ export function WorkshopDelivery() {
     setOdometerOut((prev) => (prev ? prev : signoff.odometerOut != null ? String(signoff.odometerOut) : ''))
   }, [signoff])
 
-  const invoices = useCollection('invoices', { filter: { jobCardId } })
+  /* Child rows are keyed by the server's ULID. Demo fixtures have no such
+   * relation, so an absent id is a settled empty result, not a request for
+   * every invoice. A live screen waits for its job before asking. */
+  const hasJobCardId = Boolean(jobCardId)
+  const invoices = useCollection(
+    'invoices',
+    { filter: { jobCardId } },
+    { enabled: hasJobCardId },
+  )
   const invoiceRows = (invoices.data ?? []) as readonly Invoice[]
   /* Phase 6: the approved estimates the invoice is raised from, here at the
    * desk rather than on a finance screen the advisor would have to find. */
   const estimates = useCollection('estimates', { filter: { jobCardId } })
   const invoice = invoiceRows[0]
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+  const hasInvoiceId = Boolean(invoice?._id)
+  const lines = useCollection(
+    'invoiceLines',
+    { filter: { invoiceId: invoice?._id ?? '' } },
+    { enabled: hasInvoiceId },
+  )
   const lineRows = (lines.data ?? []) as readonly RowOf<'invoiceLines'>[]
 
   const estimateRows = (estimates.data ?? []) as readonly EstimateRow[]
@@ -344,6 +361,7 @@ export function WorkshopDelivery() {
               items={DELIVERY_CHECKS}
               checked={checked}
               onToggle={(label) => setChecked((prev) => ({ ...prev, [label]: !prev[label] }))}
+              dual
             />
           </StagePanel>
 

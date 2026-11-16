@@ -148,14 +148,16 @@ describe('estimate lifecycle', () => {
     expect((await ok<Estimate>('POST', `/estimates/${e._id}/approve`, owner, {})).status).toBe('approved')
   })
 
-  it('legal: draft -> rejected (by the reject action, with a reason)', async () => {
+  it('legal: sent -> rejected (by the reject action, with a reason)', async () => {
     const { manager, owner } = await tokens()
     const e = await draft(manager)
+    /* SAL-11: the quote has to be put forward before it can be declined. */
+    expect((await ok<Estimate>('PATCH', `/estimates/${e._id}`, manager, { status: 'sent' })).status).toBe('sent')
     const rejected = await ok<Estimate>('POST', `/estimates/${e._id}/reject`, owner, { reason: 'Too dear.' })
     expect(rejected.status).toBe('rejected')
   })
 
-  it('legal: draft -> expired -> draft -> approved; an expired estimate cannot be approved directly', async () => {
+  it('legal: draft -> expired -> draft -> sent -> approved; an expired estimate cannot be approved directly', async () => {
     const { manager, owner } = await tokens()
     const e = await draft(manager)
     expect((await ok<Estimate>('PATCH', `/estimates/${e._id}`, manager, { status: 'expired' })).status).toBe(
@@ -165,6 +167,8 @@ describe('estimate lifecycle', () => {
     await refused422('POST', `/estimates/${e._id}/approve`, owner, {})
     expect((await read(owner, e._id)).status).toBe('expired')
     expect((await ok<Estimate>('PATCH', `/estimates/${e._id}`, manager, { status: 'draft' })).status).toBe('draft')
+    /* A revised quote is a fresh quote: it is sent again before it is decided. */
+    expect((await ok<Estimate>('PATCH', `/estimates/${e._id}`, manager, { status: 'sent' })).status).toBe('sent')
     expect((await ok<Estimate>('POST', `/estimates/${e._id}/approve`, owner, {})).status).toBe('approved')
   })
 
@@ -189,6 +193,7 @@ describe('estimate lifecycle', () => {
   it('rejected is final: no edit back to draft, no approval, and a second reject is 409', async () => {
     const { manager, owner } = await tokens()
     const e = await draft(manager)
+    expect((await ok<Estimate>('PATCH', `/estimates/${e._id}`, manager, { status: 'sent' })).status).toBe('sent')
     await ok('POST', `/estimates/${e._id}/reject`, owner, { reason: 'Customer declined.' })
 
     const resurrect = await refused422('PATCH', `/estimates/${e._id}`, manager, { status: 'draft' })
@@ -204,6 +209,7 @@ describe('estimate lifecycle', () => {
   it('approved is final: PATCH to draft and reject are 422; a second approve and a plain edit are 409', async () => {
     const { manager, owner } = await tokens()
     const e = await draft(manager)
+    expect((await ok<Estimate>('PATCH', `/estimates/${e._id}`, manager, { status: 'sent' })).status).toBe('sent')
     await ok('POST', `/estimates/${e._id}/approve`, owner, {})
 
     await refused422('PATCH', `/estimates/${e._id}`, manager, { status: 'draft' })

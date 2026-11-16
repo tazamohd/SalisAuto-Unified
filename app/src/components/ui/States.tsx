@@ -95,7 +95,7 @@ export function Loading({
   }
 
   return (
-    <div aria-busy="true" className={cn('flex w-full flex-col', className)}>
+    <div data-testid="state-loading" aria-busy="true" className={cn('flex w-full flex-col', className)}>
       {visible ? (
         <div aria-hidden className="flex flex-col">
           {Array.from({ length: rows }, (_, index) => {
@@ -167,6 +167,46 @@ export function CardSkeleton({ count = 3 }: { count?: number }) {
   )
 }
 
+export function DetailSkeleton() {
+  const { t } = usePreferences()
+  return (
+    <div role="status" aria-label={t('Loading')} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-32" />
+        <Skeleton className="h-24" />
+      </div>
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+        <Skeleton className="w-2/3" />
+        <Skeleton />
+        <Skeleton />
+        <Skeleton />
+      </div>
+    </div>
+  )
+}
+
+export function DashboardSkeleton() {
+  const { t } = usePreferences()
+  return (
+    <div role="status" aria-label={t('Loading')} className="flex flex-col gap-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+            <Skeleton className="w-1/2" />
+            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-3" />
+          </div>
+        ))}
+      </div>
+      <div className="rounded-xl border border-border bg-card p-5">
+        <Skeleton className="mb-5 h-5 w-1/3" />
+        <Skeleton className="h-48" />
+      </div>
+    </div>
+  )
+}
+
 /** Empty state per the board: a 64 px blue-tint circle, one sentence of title,
  *  one line of what to do, and ONE orange primary action.
  *
@@ -190,7 +230,7 @@ export function EmptyState({
 }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+    <div data-testid="state-empty" className="flex flex-col items-center gap-2 px-6 py-8 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-tint text-blue-ink">
         <Icon name={icon} size={28} />
       </span>
@@ -283,7 +323,7 @@ export function ErrorState({
 }) {
   const { t } = usePreferences()
   return (
-    <div role="alert" className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+    <div data-testid="state-error" role="alert" className="flex flex-col items-center gap-2 px-6 py-8 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-orange-tint text-orange-ink">
         <Icon name="AlertTriangle" size={28} />
       </span>
@@ -300,7 +340,7 @@ export function ErrorState({
       ) : null}
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
         {secondaryAction}
-        <Button variant="secondary" className="min-h-11" onClick={onRetry}>
+        <Button data-testid="state-error-retry" variant="secondary" className="min-h-11" onClick={onRetry}>
           <RetryGlyph />
           {t(retryLabel ?? 'Retry')}
         </Button>

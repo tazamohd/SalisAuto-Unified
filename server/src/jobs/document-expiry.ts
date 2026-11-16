@@ -27,7 +27,9 @@
  *  **Running it twice raises nothing.** The alerts carry a unique index, so a
  *  second sweep of the same tenant on the same day writes nothing and reports
  *  the alerts it skipped. `tests/document-expiry.test.ts` says so in a test
- *  rather than in a comment.
+ *  rather than in a comment. The tick also takes the job's lease
+ *  (`jobs/lease.ts`), so a second API replica does not sweep the same tenants
+ *  at the same minute in the first place.
  */
 import { and, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
@@ -36,6 +38,7 @@ import { documentExpirySettings } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { sweepExpiry, type ExpiryProvider } from '../expiry/engine'
 import type { Notifier } from '../notify/events'
+import { withJobLease } from './lease'
 
 /** The tick cadence. The sweep is a daily job, but the tick that runs it is
  *  hourly: a tenant that registers at 09:00 should not wait until tomorrow
@@ -101,13 +104,29 @@ async function findDueTenants(deps: ExpiryJobDeps, today: string): Promise<{ org
  *
  *  A tenant that fails does not stop the others — one tenant's broken row
  *  must not stop every other workshop's alerts. The failure is logged and
- *  the tick carries on. */
+ *  the tick carries on.
+ *
+ *  The whole tick runs under the job's lease (`jobs/lease.ts`), so a second
+ *  API replica does not sweep the same tenants at the same minute. */
 export async function runExpirySweepTick(deps: ExpiryJobDeps, today: string = todayIso()): Promise<{
   tenants: number
   raised: number
   skipped: number
   failed: number
+  leaseDenied?: boolean
 }> {
+  const leased = await withJobLease(deps.db, 'expiry-sweep', () => sweepDueTenants(deps, today))
+  if (!leased.acquired) {
+    deps.log.info({ job: 'expiry-sweep' }, 'expiry sweep skipped — another process holds the lease')
+    return { tenants: 0, raised: 0, skipped: 0, failed: 0, leaseDenied: true }
+  }
+  return leased.result!
+}
+
+async function sweepDueTenants(
+  deps: ExpiryJobDeps,
+  today: string,
+): Promise<{ tenants: number; raised: number; skipped: number; failed: number }> {
   const due = await findDueTenants(deps, today)
   let raised = 0
   let skipped = 0

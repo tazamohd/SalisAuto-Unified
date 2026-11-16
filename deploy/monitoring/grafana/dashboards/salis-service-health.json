@@ -1,0 +1,237 @@
+{
+  "annotations": { "list": [] },
+  "editable": false,
+  "graphTooltip": 1,
+  "title": "SALIS AUTO — service health",
+  "uid": "salis-service-health",
+  "tags": ["salis", "operations"],
+  "timezone": "Asia/Riyadh",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "type": "row",
+      "title": "API",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "title": "API instances answering",
+      "description": "up{job=\"salis-api\"}. 0 with /health answering 200 means the scrape token is wrong, not that the API is down.",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 },
+      "targets": [{ "refId": "A", "expr": "sum(up{job=\"salis-api\"})", "legendFormat": "instances up" }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "blue", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat",
+      "title": "5xx share (5m)",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 1 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{job=\"salis-api\",status_class=\"5xx\"}[5m])) / sum(rate(http_requests_total{job=\"salis-api\"}[5m]))",
+          "legendFormat": "5xx share"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "orange", "value": 0.05 },
+              { "color": "orange", "value": 0.2 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat",
+      "title": "Ready (external check)",
+      "description": "probe_success{job=\"salis-ready-external\"}. The readiness probe asks the database; the liveness probe does not.",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 1 },
+      "targets": [{ "refId": "A", "expr": "probe_success{job=\"salis-ready-external\"}", "legendFormat": "ready" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "not ready", "color": "orange" } } },
+            { "type": "value", "options": { "1": { "text": "ready", "color": "blue" } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat",
+      "title": "Paging delivery failures",
+      "description": "alertmanager_notifications_failed_total. A non-zero value here means alerts are firing and nobody is hearing them.",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 1 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(alertmanager_notifications_failed_total{integration!~\".*(retries|blackhole)\"}[5m]))",
+          "legendFormat": "failed/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "orange", "value": 0.001 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests per second by status class",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status_class) (rate(http_requests_total{job=\"salis-api\"}[5m]))",
+          "legendFormat": "{{status_class}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "p95 request duration by route",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"salis-api\",route!=\"unmatched\"}[5m])))",
+          "legendFormat": "p95"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "row",
+      "title": "Auth, payments, ZATCA",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed sign-ins per minute",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 15 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{job=\"salis-api\",route=\"/api/v1/auth/login\",status_class=\"4xx\"}[5m])) * 60",
+          "legendFormat": "4xx/min"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "cpm" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Payment route 5xx",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 15 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (route) (rate(http_requests_total{job=\"salis-api\",status_class=\"5xx\",route=~\"/api/v1/(invoices/:id/checkout|webhooks/payments/moyasar)\"}[10m]))",
+          "legendFormat": "{{route}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "ZATCA route 5xx",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 15 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{job=\"salis-api\",status_class=\"5xx\",route=~\"/api/v1/zatca/.*\"}[10m]))",
+          "legendFormat": "5xx/s"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "row",
+      "title": "Backups",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 }
+    },
+    {
+      "type": "stat",
+      "title": "Last backup run",
+      "description": "salis_backup_last_run_success. 0 means the last recorded run failed or is outside its RPO window.",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 23 },
+      "targets": [{ "refId": "A", "expr": "salis_backup_last_run_success", "legendFormat": "backup ok" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "failed / stale", "color": "orange" } } },
+            { "type": "value", "options": { "1": { "text": "ok", "color": "blue" } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Age of the last successful backup",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 7, "w": 9, "x": 6, "y": 23 },
+      "targets": [{ "refId": "A", "expr": "salis_backup_last_run_age_seconds", "legendFormat": "age" }],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Recovery point the schedule achieves",
+      "description": "salis_backup_rpo_seconds, for comparison with the committed RPO.",
+      "datasource": { "type": "prometheus", "uid": "salis-prometheus" },
+      "gridPos": { "h": 7, "w": 9, "x": 15, "y": 23 },
+      "targets": [{ "refId": "A", "expr": "salis_backup_rpo_seconds", "legendFormat": "rpo" }],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    }
+  ]
+}

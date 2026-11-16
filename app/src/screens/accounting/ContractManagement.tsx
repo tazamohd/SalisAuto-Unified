@@ -12,7 +12,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { complianceReports } from '@/data/repository'
-import { useCollection } from '@/data/useCollection'
+import { usePagedCollection } from '@/data/useCollection'
 import { CONTRACT_TRANSITIONS, type ContractRow, type ContractStatus } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -61,12 +61,36 @@ const MOVE_LABEL: Partial<Record<ContractStatus, string>> = {
 }
 const TYPE_LABEL: Record<string, string> = Object.fromEntries(CONTRACT_TYPE_OPTIONS.map((o) => [o.value, o.label]))
 
+/** One page of the register — the server's own default page size. */
+const PAGE_SIZE = 25
+
 export function ContractManagement() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const { data: rows = [], isLoading, isError, error, refetch } = useCollection('contracts')
-  const [query, setQuery] = useState('')
+  const [query, setQueryText] = useState('')
+  const [page, setPage] = useState(1)
+  const setQuery = (value: string) => {
+    setQueryText(value)
+    setPage(1)
+  }
+
+  /* Searched and paged on the server, like every registry (DEF-008). This
+   * screen used to take page 1 of `useCollection('contracts')` and sieve it in
+   * the browser, so a contract past row 25 could be neither seen nor found by
+   * searching once the register held more than one page. The server searches
+   * code, title and counterparty over every row and reports the real total;
+   * the table shows one page of it with a pager. */
+  const listQuery = useMemo(
+    () => ({ page, pageSize: PAGE_SIZE, ...(query.trim() ? { q: query.trim() } : {}) }),
+    [page, query],
+  )
+  const { data, isLoading, isError, error, refetch } = usePagedCollection('contracts', listQuery, {
+    keepPrevious: true,
+  })
+  const rows = (data?.rows ?? []) as readonly ContractRow[]
+  const matched = data?.page.total ?? rows.length
+  const matchedIsLowerBound = data?.page.totalIsLowerBound ?? false
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<ContractRow | null>(null)
 
@@ -77,14 +101,6 @@ export function ContractManagement() {
     queryFn: () => complianceReports!.contractsSummary(),
     enabled: complianceReports !== null,
   })
-
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return rows
-    return rows.filter((r) =>
-      [r.code, r.title, r.counterpartyName].some((v) => (v ?? '').toLowerCase().includes(needle)),
-    )
-  }, [rows, query])
 
   const s = summary.data
   const stats: Stat[] | null = s
@@ -191,9 +207,14 @@ export function ContractManagement() {
     <DataTable
       caption="Contracts"
       columns={columns}
-      rows={filtered}
+      rows={[...rows]}
       rowKey={(r, index) => rowId(r) ?? `${r.title}-${index}`}
       loading={isLoading}
+      pagination={
+        matched > PAGE_SIZE
+          ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage }
+          : undefined
+      }
       mobileCard={(r) => (
         <>
           <MobileCardHeader
@@ -224,8 +245,12 @@ export function ContractManagement() {
       empty={
         <EmptyState
           icon="FileSignature"
-          title={t(rows.length === 0 ? 'No contracts recorded yet' : 'No contracts match the search')}
-          description={rows.length === 0 ? t('Draft each service, supply, lease or consulting agreement with its term and notice period.') : undefined}
+          title={t(query.trim() ? 'No contracts match the search' : 'No contracts recorded yet')}
+          description={
+            query.trim()
+              ? undefined
+              : t('Draft each service, supply, lease or consulting agreement with its term and notice period.')
+          }
         />
       }
     />

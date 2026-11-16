@@ -1,0 +1,332 @@
+[
+ {
+  "screen": "D-CustomerApp.Home",
+  "route": "/customer-app/home",
+  "capability": "CAP-CUSTOMERAPP",
+  "domain": "customerapp",
+  "batch": "H",
+  "testFile": "app/tests/component/d-customerapp-home.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerApp.Marketplace",
+  "route": "/customer-app/marketplace",
+  "capability": "CAP-CUSTOMERAPP",
+  "domain": "customerapp",
+  "batch": "H",
+  "testFile": "app/tests/component/d-customerapp-marketplace.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerApp.Notifications",
+  "route": "/customer-app/notifications",
+  "capability": "CAP-CUSTOMERAPP",
+  "domain": "customerapp",
+  "batch": "H",
+  "testFile": "app/tests/component/d-customerapp-notifications.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerApp.Orders",
+  "route": "/customer-app/orders",
+  "capability": "CAP-CUSTOMERAPP",
+  "domain": "customerapp",
+  "batch": "H",
+  "testFile": "app/tests/component/d-customerapp-orders.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerApp.ServiceTracking",
+  "route": "/customer-app/service-tracking",
+  "capability": "CAP-CUSTOMERAPP",
+  "domain": "customerapp",
+  "batch": "H",
+  "testFile": "app/tests/component/d-customerapp-servicetracking.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerApp.Wallet",
+  "route": "/customer-app/wallet",
+  "capability": "CAP-CUSTOMERAPP",
+  "domain": "customerapp",
+  "batch": "H",
+  "testFile": "app/tests/component/d-customerapp-wallet.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-CustomerRegister",
+  "route": "/customer-register",
+  "capability": "CAP-IDENTITY",
+  "domain": "auth",
+  "batch": "H",
+  "testFile": "app/tests/component/d-customerregister.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-FleetContract",
+  "route": "/fleet-contract",
+  "capability": "CAP-VEHICLES",
+  "domain": "crm",
+  "batch": "H",
+  "testFile": "app/tests/component/d-fleetcontract.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-FleetManagement",
+  "route": "/fleet-management",
+  "capability": "CAP-VEHICLES",
+  "domain": "crm",
+  "batch": "H",
+  "testFile": "app/tests/component/d-fleetmanagement.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-ProfileCompletion",
+  "route": "/profile-completion",
+  "capability": "CAP-IDENTITY",
+  "domain": "auth",
+  "batch": "H",
+  "testFile": "app/tests/component/d-profilecompletion.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-PublicPortal.FindGarage",
+  "route": "/find-a-garage",
+  "capability": "CAP-WEBSITE",
+  "domain": "website",
+  "batch": "H",
+  "testFile": "app/tests/component/d-publicportal-findgarage.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-VehicleDetail",
+  "route": "/vehicle-detail",
+  "capability": "CAP-VEHICLES",
+  "domain": "crm",
+  "batch": "H",
+  "testFile": "app/tests/component/d-vehicledetail.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-Vehicles",
+  "route": "/vehicles",
+  "capability": "CAP-VEHICLES",
+  "domain": "crm",
+  "batch": "H",
+  "testFile": "app/tests/component/d-vehicles.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "D-WorkspaceSelection",
+  "route": "/workspace-selection",
+  "capability": "CAP-IDENTITY",
+  "domain": "auth",
+  "batch": "H",
+  "testFile": "app/tests/component/d-workspaceselection.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-023",
+  "route": "/vehicle-history",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-023.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-024",
+  "route": "/vehicle-health-monitoring",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-024.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-026",
+  "route": "/vehicle-storage",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-026.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-027",
+  "route": "/vin-decoder",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-027.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-030",
+  "route": "/tire-management",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-030.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-031",
+  "route": "/loaner-vehicles",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-031.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-039",
+  "route": "/predictive-maintenance",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-039.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ },
+ {
+  "screen": "F-237",
+  "route": "/fuel-log",
+  "capability": "CAP-VEHICLES",
+  "domain": "featuremap",
+  "batch": "H",
+  "testFile": "app/tests/component/f-237.proof.test.tsx",
+  "states": [
+   "loading",
+   "empty",
+   "error",
+   "success"
+  ],
+  "arRtl": true
+ }
+]

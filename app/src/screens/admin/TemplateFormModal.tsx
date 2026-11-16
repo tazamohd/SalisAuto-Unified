@@ -14,7 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { adminRemainderApi, type TemplatePreviewResult } from '@/data/repository'
 import { RepositoryError, useCreate, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
+import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from '../registry/writes'
 
 type Template = RowOf<'documentTemplates'>
 
@@ -77,7 +77,7 @@ export function TemplateFormModal({
   onClose: () => void
   existingRecord?: Template
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('documentTemplates')
@@ -101,6 +101,10 @@ export function TemplateFormModal({
     async onSubmit(values) {
       try {
         if (existingRecord) {
+          /* The demo build cannot save, and a seeded row has no id for the
+           * guard below to name — refuse in the user's vocabulary first
+           * (SAL-05), keeping the id guard as the live-mode defence. */
+          refuseDemoWrite(t)
           const id = rowId(existingRecord)
           if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
           await update.mutateAsync({ id, patch: asPatch<Template>({ ...values, subject: values.subject ?? null }) })
@@ -110,7 +114,9 @@ export function TemplateFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        const localized = repositoryMessage(cause, t, rtl)
+        if (localized) throw new Error(localized)
+        throw cause
       }
       toast.show({ title: (editing ? t('Template updated') : t('Template created')), description: values.name })
       onClose()
@@ -167,7 +173,7 @@ export function TemplateFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? String(cause),
         error: true,
       })
       return

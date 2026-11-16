@@ -31,6 +31,9 @@ current="$(docker image inspect -f '{{.Id}}' salis-api:verified 2>/dev/null || t
 if [ "$current" = "$candidate" ]; then
   echo "salis-api:verified already points at this image"
 else
+  # The revision the rotated-out image was verified for, so rollback.sh can
+  # name what salis-api:previous is (the image alone does not say).
+  [ -f "$ROOT/VERIFIED_REVISION" ] && cp "$ROOT/VERIFIED_REVISION" "$ROOT/PREVIOUS_REVISION"
   [ -z "$current" ] || docker tag "$current" salis-api:previous
   docker tag "$candidate" salis-api:verified
 fi

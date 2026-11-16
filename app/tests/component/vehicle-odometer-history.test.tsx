@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** The vehicle screen's odometer history (CC-04).
@@ -13,9 +13,7 @@ import { renderWithProviders } from '../helpers/render'
  *  it rather than in a comment nobody reads later. */
 
 async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  return (
-    repository as unknown as Record<string, { create: (r: unknown) => Promise<{ _id: string }> }>
-  )[key].create(row)
+  return seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key], [row])[0] as { _id: string }
 }
 
 describe('the vehicle screen’s odometer history', () => {

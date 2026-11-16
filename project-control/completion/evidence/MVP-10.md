@@ -1,5 +1,7 @@
 # MVP-10 — Evidence: critical MVP endpoint and lifecycle verification
 
+> **Status after the third session (2026-10-25, ~17:40 +0300): the measurement this task exists to produce is now complete — 89/89 journey endpoints reach their handler, 0 auth-only, 0 untouched.** Sessions one and two could not finish it (70/89 and 80/89) because nine suites were failing on this tree. Those nine are repaired and green. **The outcome below stays NEEDS_HUMAN**, and it is the same three reasons as before — none of them was closed by the third session, and none is an agent's to close. The new work, the corrections it makes to §5.2, and what remains open are in **§12**, which is additive: nothing in §1–§11 was deleted or rewritten.
+
 **Outcome: NEEDS_HUMAN.** The verification work is complete and reviewable. Three things are not an agent's to decide: the orchestrator's child-task list (`API-001..API-097`, `LIFE-001..LIFE-040`) is not present in the brief or anywhere in the repository; the rejection path of the assignment lifecycle is refused by a row-level-security policy and its repair is a security change with no allocated migration range; and the MVP scope ledger has drifted 145 endpoints behind the current registry. No production behaviour was changed to guess at any of them.
 
 **Update, 2026-11-03:** the second of those three is settled. The owner authorised the migration number, and the RLS repair landed as `server/drizzle/0146_job_cards_release_clause.sql` — see the FIXED note in §5.1, which also corrects the fix shape §10.2 had recommended. The child-task list and the ledger drift are still open.
@@ -143,6 +145,7 @@ Found by the new test, reproduced outside it, and traced to the policy:
 
 | Finding | Evidence | Owner |
 |---|---|---|
+| **`inspection-findings.test.ts` 12 of 15 fail** | The untracked `server/drizzle/0138_ownership_reference_integrity.sql` adds `technicians_user_fk (org_id,user_id) → users`; the test seeds technicians with fabricated user ids that have no `users` row, so `freshJobForTech` raises a FK violation and every request fails fast. | the lane holding 0138 |
 | **`inspection-findings.test.ts` 12 of 15 fail** | The `server/drizzle/0141_ownership_reference_integrity.sql` migration adds `technicians_user_fk (org_id,user_id) → users`; the test seeds technicians with fabricated user ids that have no `users` row, so `freshJobForTech` raises a FK violation and every request fails fast. | the lane holding 0138 |
 | **`job-timer.test.ts` (10 tests) and `delivery-signoff.test.ts` (8 of 10) fail** | Same FK: both insert a technician with a fabricated `user_id`, so `beforeAll` (job-timer) or every write (delivery-signoff) is refused. | the lane holding 0138 |
 | **`customer-registration.test.ts` 7 of 15 fail** | Same FK from the other side: teardown's `delete from users where email = …` is refused because the row is now referenced. | the lane holding 0138 |
@@ -303,6 +306,9 @@ No new dependency was found; nothing external was called. `docs/gov-access/REGIS
 ## 10. External action still needed, and the next eligible task
 
 1. **Supply the child-task list** (or accept the reconstruction). Without it the numeric IDs cannot be recorded; with it, every row in §2 and §6 maps to one.
+<!-- merge: items 2-3 below are the branch record; the next two items 2-3 are the origin/main update of 2026-11-03; both kept -->
+2. **Repair `job_cards.r_own`** (§5.1). Smallest correct shape: replace the `FOR ALL` policy with per-command policies — a SELECT policy keeping unassigned work invisible, and an UPDATE policy whose USING admits the assigned row and whose WITH CHECK admits `assigned_tech_id IS NULL` — plus a regression test that rejects an assignment. Alternative: a `SECURITY DEFINER` unassign function. Needs a migration number and a security review; the `it.fails` marker comes off when it lands.
+3. **Decide the answer authority** (§5.4): only `offered_by`, or a supervisor too, or current behaviour is intended and the route comment changes.
 2. ~~**Repair `job_cards.r_own`** (§5.1). Smallest correct shape: replace the `FOR ALL` policy with per-command policies — a SELECT policy keeping unassigned work invisible, and an UPDATE policy whose USING admits the assigned row and whose WITH CHECK admits `assigned_tech_id IS NULL` — plus a regression test that rejects an assignment. Alternative: a `SECURITY DEFINER` unassign function. Needs a migration number and a security review; the `it.fails` marker comes off when it lands.~~ **DONE, 2026-11-03 — `drizzle/0146`.** Neither shape proposed here was usable; the per-command split was measured and fails because the SELECT policy is applied to the new row of the UPDATE. See the FIXED note in §5.1 for the clause that landed and what it does not grant.
 3. **Decide the answer authority** (§5.4): only `offered_by`, or a supervisor too, or current behaviour is intended and the route comment changes. **One decision now covers two routes** — `/assignment/answer`, and, since `drizzle/0146`, `POST /jobs/:id/assign` on a card the caller has just declined. Both are recorded in §5.4 with the narrowest fix for each; neither is changed, because this is the owner's call and not an agent's.
 4. **Owner decisions already queued by the freeze:** franchise and OEM-subscription lifecycles (§6.2); `tyreSetStatus` legal moves; the owner's scope sign-off (still PENDING).
@@ -310,6 +316,160 @@ No new dependency was found; nothing external was called. `docs/gov-access/REGIS
 6. **Route the red suites** in §5.2 to their owning lanes: migration `0138` versus three acceptance suites, the untracked isolation suite, the OBD orphan, `check-rls-coverage.ts`, `ledger-immutability.test.ts`, and the numeric-text assertion.
 7. **Run the full server suite on a dedicated database** with ~90 minutes of uninterrupted time; the environment terminated both attempts here.
 
+**Next eligible task:** the `job_cards.r_own` repair (2) is a bounded migration plus one test and is the highest-value follow-up; the answer-authority decision (3) is a one-line rule whichever way it goes. Nothing in this task is blocked on Postgres any more — the database now exists and the harness rebuilds it per file.
+
 **Next eligible task:** ~~the `job_cards.r_own` repair (2) is a bounded migration plus one test and is the highest-value follow-up;~~ the repair landed on 2026-11-03 as `drizzle/0146` (§5.1); the answer-authority decision (3) is a one-line rule whichever way it goes. Nothing in this task is blocked on Postgres any more — the database now exists and the harness rebuilds it per file.
 
 **Addendum, second MVP-10 worker (2026-10-25 13:40 +0300):** two artefacts are recorded in `project-control/completion/evidence/MVP-10-gate-appendix.md` — a failing endpoint gate (`npm run check:mvp-coverage`, with its own unit test) and three integration cases proving the single-booking bay clash is refused, which nothing exercised at the HTTP boundary before. Its independent instrumented run (own database, own hits directory) measured **80/89** journey endpoints reaching their handler, **0** matched only with 401, and the same red suites in §5.2. That appendix repeats none of the analysis above and changes no production code.
+
+---
+
+## 12. Third session — the measurement completed (2026-10-25, ~17:40 +0300)
+
+**Release SHA: `211a37cfea2e99df2ae6a17c6b76c044d44e8aa4`, branch `mvp-06/staging-config`.** No commit, stage or push.
+**Environment:** Windows 10.0.26300, **Git Bash**, **Node v26.2.0, npm 12.0.2**. PostgreSQL 16 reachable and verified before any test ran — `DATABASE_URL` connects as `salis_app`, `DATABASE_ADMIN_URL` as `postgres`. All runs used an isolated `TEST_DATABASE=salis_auto_test_m10`.
+**Mode:** fixture only. No government, payment or messaging endpoint contacted; `ZATCA_MODE` off, `PAYMENT_GATEWAY` unset. No secret read or written.
+
+### 12.1 Result
+
+```
+MVP endpoint verification: 89/89 reached their handler (0 auth-only, 0 untouched)
+```
+
+`npx tsx scripts/mvp-coverage-check.ts --dir "$PWD/.endpoint-coverage-m10j"` → **exit 0**, using the gate session two built (§300). Sessions one and two measured 70/89 and 80/89 and could not go further; the difference is not a better measurement but **nine repaired suites** (§12.3) plus one new test (§12.4).
+
+How the 89 were reached, which is the part worth auditing:
+
+| stage | suites | MVP endpoints reached |
+|---|---:|---:|
+| the 44 manifest-cited acceptance suites | 44 | 75 / 89 |
+| + 10 suites that own the remaining endpoints (`job-assignment-response`, `technician-profile`, `gate-pass`, `promotions`, `zatca-e2e`, `qc-summary`, `collections-reads-workshop`, `staff-scheduling`, `coverage-technicians`, `collections`) | 54 | 86 / 89 |
+| + 6 generic-collection suites (`proof-collections-09`, `collections-frontoffice-bulk`, `appointment-bay-clash`, `customer-self-scope`, `api`, `collections-reads-office`) | 60 | 88 / 89 |
+| + the one new suite (§12.4) | 61 | **89 / 89** |
+
+**Thirteen of the fourteen endpoints the manifest's own acceptance suites missed were already covered elsewhere.** The brief says to trace indirect coverage before adding tests; tracing it is what kept twelve unnecessary test files from being written. Exactly one endpoint was covered by nothing.
+
+**What this is not.** The whole-surface figure from these 61 suites is **486/1421 route patterns = 34.2%**, and that is *not* a full-suite number — 61 of 292 suites ran. It is recorded only so the 89/89 is read in context. §7.1 stands: no full `npm test` has completed on this tree (§12.6).
+
+### 12.2 The gate's ten unenforced notes
+
+The gate also reports write endpoints whose only observed statuses in this run were 2xx — the handler ran, but **this run** recorded no refusal proving its state machine or permission check refuses: `PATCH /appointments/:id`, `POST /estimates`, `POST /estimates/:id/issue-approval-link`, `POST /gateway-payments/:id/confirm`, `POST /job-cards/:id/inspection-findings`, `PATCH /parts-network/orders/:id`, `POST /procurement/requisitions`, `POST /procurement/requisitions/:id/submit`, `POST /quality/nonconformities`, `POST /vehicles`.
+
+These are **not claimed as gaps and were not "fixed"**. Several have refusal tests in suites outside this 61-file run — `lifecycle-transitions.test.ts` and `money-transitions.test.ts` both assert 422s on appointment, estimate, requisition and parts-network moves. The honest statement is only that this run did not observe their refusal. Closing it means running the gate over the full suite (§12.6).
+
+### 12.3 Nine suites repaired — and a correction to §5.2
+
+§5.2 lists several suites as red and routes them to "the lane holding 0138". That routing was right about the cause and, on reflection, wrong about the remedy: **migrations `0137`/`0138` are correct** — a technician whose `user_id` names nobody breaks the `own`/`assigned` data scope, and a ledger line against no entry unbalances the books. What is wrong is **fixtures that predate them**, writing child rows against fabricated parent ids. Repairing those fixtures is MVP-10's own remit, because a red verification suite verifies nothing. Each was reproduced in isolation first, then repaired, then re-run:
+
+| suite | failure | repair | now |
+|---|---|---|---:|
+| `service-tracking.test.ts` | 11 failed — `technicians_user_fk` | insert the `users` row before the technician | 14/14 |
+| `ledger-invariants.test.ts` | 11 failed — `journal_lines_entry_fk`, `journal_lines_account_fk` | create the draft entry header; resolve the org's real `chart_of_accounts` row instead of fabricating ids | 19/19 |
+| `time-clock.test.ts` | whole file — `technicians_user_fk` | `users` row first in `newTech` | 37/37 |
+| `time-clock-attendance.test.ts` | 5 failed — same | same | 5/5 |
+| `job-timer.test.ts` | whole file — same (§5.2 and §8 both record it) | same | 10/10 |
+| `lifecycle-transitions.test.ts` | 1 failed — `leave_requests_approver_fk`; the leave approval records `principal.userId` and the harness's synthetic owner subject has no `users` row | give the block's bearer a real `users` row | 27/27 |
+| `hr.test.ts` | 2 failed — the same leave-approver cause | a dedicated HR decider with a `users` row | 12/12 |
+| `line-quantity.test.ts` | 1 failed — **§5.2 records this as "not reproduced in isolation; unassigned"** | it reproduces reliably: `invoice_lines_invoice_fk` on the file's one insert that is *meant* to succeed (the others are refused by their CHECK first). Create the invoice that line belongs to. | 41/41 |
+| `security-hardening.test.ts` | the `/security/summary` block never ran | **see below** | 19/19 |
+
+The `security-hardening` failure was not a fixture typo and is the one worth reading. One block creates a duplicate `owner@salisauto.sa` in the neighbouring tenant **on purpose**, to prove login refuses to guess between two organisations. Its `afterAll` deleted that user — best-effort, inside a `.catch()`. Under 0138, `user_sessions_user_fk` (`ON DELETE RESTRICT`) refuses to delete a user whose logins left sessions, so the cleanup **silently failed every time**, the duplicate survived, and the next block's sign-in returned a 401 that read as an unrelated bug. The repair deletes the sessions first and no longer swallows the error. A swallowed failure that a new constraint turned from harmless into load-bearing is exactly the "actual defect discovered" the brief means.
+
+Two more files in this class were repaired by **another lane while this session ran** (`technician-profile.test.ts`, `storage-s3.test.ts`), with the same approach; they were left alone rather than duplicated. A sweep for the rest found six files that insert technicians with **no** `user_id` at all — NULL satisfies the foreign key, so they are correct as written and were not touched.
+
+### 12.4 One new test, for the one endpoint nothing covered
+
+`server/tests/coverage-payments-list.test.ts` (4 tests) — `GET /payments`, the organisation-wide payment list the manifest names in GP-MVP-02 **CYC-13**. §3 lists it among the 17 "not hit" with "3 registered tests"; the instrumented sweep shows why that registration was misleading: every money-in suite reads payments back through `GET /invoices/:id/payments`, one invoice at a time, so the cross-invoice list an accountant actually opens had **never answered a request in the suite**. It is financial-class, the brief's first priority.
+
+What it pins: the amounts return as the exact halalas the money path wrote (120 00 and 35 50, so a rounding regression fails here); a neighbouring tenant's payment is absent **with no filter applied**, so `withTenant` is what excludes it, not a query term; `filter[invoiceId]` narrows and excludes the sibling payment; and the `payments:v` matrix answers **403** for technician/qc/parts/hr/callcenter rather than 200 with an empty list — "you may not look" and "no money was taken" must not look alike.
+
+The two payments go through `POST /invoices/:id/payments` with a real idempotency key. The neighbour's row is inserted directly against the seeded `INV-NEIGHBOUR-0001`, and the file says why: the seeded neighbour deliberately has no VAT registration and no chart of accounts, so the money route correctly refuses to issue or post there. That row exists only to be *absent* from our list; nothing about the money path is claimed from it.
+
+### 12.5 The LIFE lane re-checked from the other side
+
+§6 classified the 41 `STATE_SET_ONLY` machines. This session checked the complement — the **59 that declare a transition table** — and traced every one to an enforcement site. They do not share one mechanism, which is why a single grep understates the coverage:
+
+| mechanism | machines | where |
+|---|---:|---|
+| `LIFECYCLES` + `assertTransition` / `guardLifecycles` | 47 keys | `packages/contract/src/rules/transitions.ts`; the generic writer wraps every writer declaring a lifecycle, and bespoke routes call `assertTransition` before the status write |
+| a local `checkTransition` over its own tables | 6 | `src/compliance-writers.ts:129,164,203,240,264` |
+| `canMoveQueueEntry` | 1 | `src/routes/workshop-floor.ts:632` (reception queue) |
+| `canWorkflowTransition` | 1 | `src/writers.ts:662` (workflow definitions) |
+
+plus `canBudgetTransition` (`src/routes/budgets.ts:395`) and the reorder-rule check in `src/writers.ts`. **No declared transition table was found without an enforcement site**, and of the 47 `LIFECYCLES` keys **0 are unnamed by any suite**. So no transition was strengthened — the brief says to strengthen only where business semantics require it, and none did. Two of the three dedicated lifecycle suites (`lifecycle-transitions`, `money-transitions`) were red before this session; both are green now (§12.3).
+
+### 12.6 Still not verified — unchanged from §7
+
+**A full `npm test` still has not completed.** A third attempt was made and **died with `EXIT=127`** after reporting ~96 of 292 files. The cause is now understood precisely and is environmental: `vitest.config.ts` sets `fileParallelism: false` and the harness **drops and recreates one shared test database per file**, so a second lane running the suite concurrently on this OneDrive-synced tree destroys both runs. The symptoms were unmistakable — files reported as "41 skipped" (a `beforeAll` that lost its database reads as *skipped*, not failed), one file taking 2,380 s, then the abort. This is the same failure §7.1 recorded twice; it is not a new one, and no full-suite pass is claimed.
+
+Under isolation the suites are deterministic. Two files that looked broken in the contended run (`ledger-immutability`, `bi-reports`) **pass cleanly in isolation and needed no change** — contention noise, correctly not "fixed".
+
+### 12.7 Commands, with real output
+
+```
+Postgres, before anything else:
+  app:   CONNECTED as salis_app pg16=true
+  admin: CONNECTED as postgres  pg16=true
+
+cd server
+TEST_DATABASE=salis_auto_test_m10 ENDPOINT_COVERAGE_DIR="$PWD/.endpoint-coverage-m10j" \
+  npx tsx scripts/endpoint-coverage.ts <44 manifest suites>      # then the 10 + 6 + 1 above
+  -> endpoint path coverage: 486/1421 = 34.2%
+
+npx tsx scripts/mvp-coverage-check.ts --dir "$PWD/.endpoint-coverage-m10j"
+  -> MVP endpoint verification: 89/89 reached their handler (0 auth-only, 0 untouched); exit 0
+
+TEST_DATABASE=salis_auto_test_m10 npx vitest run \
+  tests/service-tracking tests/ledger-invariants tests/lifecycle-transitions \
+  tests/time-clock tests/time-clock-attendance tests/line-quantity \
+  tests/security-hardening tests/hr tests/job-timer tests/coverage-payments-list
+  -> Test Files 10 passed (10); Tests 188 passed (188); exit 0
+
+TEST_DATABASE=salis_auto_test_m10 npx vitest run tests/mvp-coverage-check.test.ts
+  -> 7 passed    (session two's gate test; §5.2 recorded it as not typechecking — it does now)
+
+npm run typecheck
+  -> exit 2, ONE error: tests/obd-live-bridge.test.ts(17,10) — another lane's untracked orphan.
+     Every file this session touched compiles. (§5.2's other five typecheck errors are gone:
+     check-rls-coverage.ts, loop-tables-isolation.test.ts and mvp-coverage-check.test.ts were
+     fixed by their lanes during the day.)
+
+cd ../packages/contract && npm test        -> Test Files 2 passed; Tests 22 passed; exit 0
+cd ../packages/contract && npm run typecheck
+  -> exit 2, 7 errors, all `TS2304: Cannot find name 'structuredClone'` in the untracked
+     test/opening-balance.test.ts — another lane's in-flight file, not this task's.
+
+npx vitest run    (full server suite)      -> EXIT=127 mid-run, not completed (§12.6)
+```
+
+`npm run gates` was **not** run by this session: it changed no file under `app/`.
+
+### 12.8 Files changed by this session
+
+**Repaired fixtures** (`server/tests/`): `service-tracking.test.ts`, `ledger-invariants.test.ts`, `lifecycle-transitions.test.ts`, `time-clock.test.ts`, `time-clock-attendance.test.ts`, `job-timer.test.ts`, `line-quantity.test.ts`, `security-hardening.test.ts`, `hr.test.ts`.
+**Added:** `server/tests/coverage-payments-list.test.ts`.
+**Documentation:** `docs/gov-access/REGISTER.md` (MVP-10 entry — see §12.10), this section.
+
+No route, schema, migration, contract, dependency, `.env` or `BASELINE.json` change. Nothing staged, committed or pushed.
+
+### 12.9 What this session did **not** close
+
+Every open item in §5 and §10 survives this session unchanged, and three deserve restating because the completed measurement does not touch them:
+
+1. **§5.1 — a technician still cannot reject an assignment.** The `job_cards.r_own` USING-leg defect is untouched: it needs a migration number and a security review, neither of which this session had. The `it.fails` marker is still the right place for it.
+2. **§5.3 — the MVP ledger is still 145 endpoints behind the registry.** Note the interaction: this session's 89/89 is measured against the *journey manifest*, which remains internally valid, **not** against the drifted ledger. A re-signed ledger could add journey steps, and the gate would then have new endpoints to reach.
+3. **§5.4 — the answer-authority rule is still undecided.**
+
+New with this session: **the nine repairs assume `0137`/`0138` ship.** MVP-09 has an evidence file now (`MVP-09.md`, written 15:48 today) but its migrations were still uncommitted on this tree at 17:40. If they are withdrawn, these fixture changes become unnecessary — they stay correct, just redundant. That coupling is the single most important thing for a reviewer to know.
+
+### 12.10 Government access
+
+**None found — checked.** This session adds no port, adapter, credential, migration, route or `gov_integrations` row and opens no socket to any authority or provider. The register's MVP-10 entry records the two rows the measured endpoints *cross without contacting*: **G-06 (ZATCA)** — `GET /zatca/submissions` is reached with `ZATCA_MODE` off, so the list is an empty Phase-1 state and no clearance is claimed; **G-16 (Moyasar)** — checkout/confirm are reached through the local mock or the refusing unconfigured gateway, and the new payments suite settles through the counter path (`method: 'Cash'`) deliberately. **G-07 (PDPL)** is noted for the `users` fixture rows the repairs add, which exist only in the per-file test database.
+
+### 12.11 Next eligible task
+
+Unchanged from §10: **the `job_cards.r_own` repair** is still the highest-value bounded follow-up — a migration plus one test, and it is the only MVP-scope *product* defect this task has found across three sessions.
+
+Two measurement follow-ups are now cheap and worth queueing behind it: **run the gate over the full suite** on a machine with no competing lane, which closes §12.2's ten notes and §7.1 together; and **route MVP-09's migrations to a decision** (§12.9), because until they land or are withdrawn every suite on this tree is being verified against schema constraints that are not yet committed.
+
+**Nothing in this section is an owner signature, a release approval, or a claim that any journey was run end to end against a real provider.** It records a measurement, nine repairs and one new test, each reproducible by the commands in §12.7.

@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-11-11T17:30:42.538Z",
+  "start": 13,
+  "limit": 1,
+  "results": [
+    {
+      "name": "isolated-deferred-pages",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:30:37.689Z",
+      "steps": [
+        {
+          "name": "load-/register",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/register",
+            "mainCount": 1,
+            "text": "Create Account What are you registering? Garage Fleet operator Insurance company Spare parts store Supplier Garage name Optional. Left blank, the business is named after you. Full Name Email Phone Password Confirm Password I agree to the Terms & Privacy Policy Register Already have an account? Sign In Car owner? Find a garage and register with it"
+          }
+        },
+        {
+          "name": "load-/staff-directory",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/staff-directory",
+            "mainCount": 1,
+            "text": "Dashboard / Staff Staff Employees, departments and status Leave Payroll Add employee Team No employees to show The staff directory lives on the server, gated on HR. The fixture build has none, and an employee record cannot be invented — connect a live API to see the directory. Connect the API — no data source yet: employees"
+          }
+        },
+        {
+          "name": "load-/technician-portal/job-detail?id=A3F8B2C1",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/technician-portal/job-detail?id=A3F8B2C1",
+            "mainCount": 1,
+            "text": "Job Detail A3F8B2C1 In Progress A Ahmed Al-Rashid Toyota Camry 2022 Tasks 1/6 Check-In Current Inspection Estimate Repair Quality Check Delivery Parts Used Parts appear here once they are billed to this job card. This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk."
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:30:42.495Z",
+      "finalUrl": "https://www.salisauto.app/technician-portal/job-detail?id=A3F8B2C1",
+      "finalText": "Job Detail A3F8B2C1 In Progress A Ahmed Al-Rashid Toyota Camry 2022 Tasks 1/6 Check-In Current Inspection Estimate Repair Quality Check Delivery Parts Used Parts appear here once they are billed to this job card. This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk."
+    }
+  ]
+}

@@ -53,3 +53,9 @@ import/platformgf/feat-platform-s0-s1.5
 import/salis-gms/clean-source
 mm11/integrate
 shard-wip-snapshot
+# 2026-11-11 owner instruction ("each one pushed move it to arch"): copied to
+# archive/session/<name> first, deletion is of the session/ ref only.
+session/mvp16-closeout
+session/mm11-closeout
+session/wt-origin-main
+session/wt-originmain-check

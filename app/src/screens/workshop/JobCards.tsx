@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
+import { useCommand, type Command } from '@/components/shell/commands'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
@@ -13,16 +14,21 @@ import { Select } from '@/components/ui/Select'
 import { Tabs, TabList, Tab, FilterChips } from '@/components/ui/Tabs'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
+import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
 import { JobCardForm } from './JobCardForm'
-import type { JobRow } from './stages'
+import { jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
 
+/** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
+ *  server serves and the generated fixture row does not — `assignedTechId`
+ *  among them, which is what the Technician column reads. Shared with the
+ *  stage screens rather than redeclared here. */
 type Job = JobRow
 
 /** The status tabs, in the order a card moves through them. `all` first. */
@@ -63,7 +69,19 @@ export function JobCards() {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
+  const requestedStage = params.get('stage')
+  const stageFilter = RAIL_STAGES.find((stage) => stage.id === requestedStage)?.id
+  /* The whole register, not its first page.
+   *
+   *  This screen paginates, exports and counts: the pager says how many cards
+   *  there are, the export is a file of the cards the garage actually has, and
+   *  the header says how many are still open. All three used to be computed
+   *  over one page of the API — 200 rows — so a garage with more job cards
+   *  than that exported a file that was missing the rest, counted the open
+   *  cards of one page as the workshop's open cards, and offered a pager
+   *  whose total was a page size. `useWholeCollection` reads the pages until
+   *  one comes back short, so the numbers are the workshop's. */
+  const { data: jobs = [], isLoading, isError, error, refetch } = useWholeCollection('jobs')
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
@@ -96,6 +114,14 @@ export function JobCards() {
       .sort((a, b) => a.name.localeCompare(b.name, language))
   }, [rows, techName, language])
 
+  const commands = useMemo<Command[]>(
+    () => can('jobcards', 'c')
+      ? [{ id: 'jobs:add', label: 'New Job Card', icon: 'Plus', group: 'create', shortcut: 'N', run: () => setCreating(true) }]
+      : [],
+    [can],
+  )
+  useCommand(commands)
+
   const filterGroups = useMemo<FilterGroup[]>(() => {
     const unique = (fn: (job: Job) => string) => [...new Set(rows.map(fn))].filter(Boolean)
     return [
@@ -108,6 +134,10 @@ export function JobCards() {
    *  search and filters the list does. */
   const narrowed = useMemo(() => {
     let result = rows
+    if (stageFilter) {
+      const railIndex = RAIL_STAGES.findIndex((stage) => stage.id === stageFilter)
+      result = result.filter((job) => railIndexForJob(job) === railIndex)
+    }
     const needle = query.trim().toLowerCase()
     if (needle) {
       result = result.filter((job) =>
@@ -135,23 +165,40 @@ export function JobCards() {
       result = result.filter((job) => job._createdAt !== undefined && Date.parse(job._createdAt) >= since)
     }
     return result
-  }, [rows, query, activeFilters, techFilter, period])
+  }, [rows, query, activeFilters, techFilter, period, stageFilter])
 
   const counts = useMemo(() => {
     const byStatus = new Map<string, number>()
-    for (const job of narrowed) byStatus.set(job.st, (byStatus.get(job.st) ?? 0) + 1)
+    for (const job of narrowed) {
+      const { key } = jobStatusFor(job)
+      byStatus.set(key, (byStatus.get(key) ?? 0) + 1)
+    }
     return byStatus
   }, [narrowed])
 
   const filtered = useMemo(
-    () => (status === 'all' ? narrowed : narrowed.filter((job) => job.st === status)),
+    () => (status === 'all' ? narrowed : narrowed.filter((job) => jobStatusFor(job).key === status)),
     [narrowed, status]
   )
+  /* The pipeline strip counts every card on the rail, whatever the tab, so
+   * it reads the same stage vocabulary the dashboard and the card use. */
+  const pipelineStages = RAIL_STAGES.map((stage, index) => ({
+    ...stage,
+    count: rows.filter((job) => railIndexForJob(job) === index).length,
+    icon: ['LogIn', 'ClipboardCheck', 'FileText', 'Wrench', 'ShieldCheck', 'Car'][index] ?? 'Circle',
+  }))
+  const selectStage = (id: string) => {
+    const next = new URLSearchParams(params)
+    if (stageFilter === id) next.delete('stage')
+    else next.set('stage', id)
+    setParams(next, { replace: true })
+    setPage(1)
+  }
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const current = Math.min(page, pageCount)
   const pageRows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
-  const openCount = rows.filter((job) => OPEN_STATUSES.has(job.st)).length
-  const filtering = Boolean(query.trim() || activeFilters.length || techFilter || period !== 'any' || status !== 'all')
+  const openCount = rows.filter((job) => OPEN_STATUSES.has(jobStatusFor(job).key)).length
+  const filtering = Boolean(query.trim() || activeFilters.length || techFilter || period !== 'any' || status !== 'all' || stageFilter)
 
   function pickStatus(next: string) {
     const nextParams = new URLSearchParams(params)
@@ -166,7 +213,11 @@ export function JobCards() {
     setActiveFilters([])
     setTechFilter('')
     setPeriod('any')
-    pickStatus('all')
+    const next = new URLSearchParams(params)
+    next.delete('status')
+    next.delete('stage')
+    setParams(next, { replace: true })
+    setPage(1)
   }
 
   function exportRows(list: readonly Job[]) {
@@ -179,7 +230,7 @@ export function JobCards() {
         job.veh,
         job.svc,
         job.pr,
-        job.st,
+        jobStatusFor(job).key,
         techName(job.assignedTechId) ?? '',
       ]
         .map(csvCell)
@@ -189,7 +240,6 @@ export function JobCards() {
   }
 
   const opened = (job: Job) => (job._createdAt ? formatDate(job._createdAt, language) : '—')
-  const statusLabel = (st: string) => t((st ?? '').replace(/_/g, ' '))
 
   const columns: Column<Job>[] = [
     {
@@ -216,13 +266,14 @@ export function JobCards() {
     {
       header: 'Service',
       cell: (job) => <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />,
+      sortValue: (job) => job.svc,
     },
-    { header: 'Priority', cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} /> },
+    { header: 'Priority', cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} />, sortValue: (job) => job.pr },
     {
       header: 'Status',
-      cell: (job) => <StatusChip tone={toneOf(job.st)}>{statusLabel(job.st)}</StatusChip>,
+      cell: (job) => <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>,
       sortKey: 'st',
-      sortValue: (job) => job.st,
+      sortValue: (job) => jobStatusFor(job).label,
     },
     {
       header: 'Technician',
@@ -340,6 +391,7 @@ export function JobCards() {
         }}
         filters={
           <div className="flex flex-col gap-3">
+            <PipelineStrip stages={pipelineStages} active={stageFilter} onSelect={selectStage} label="Job pipeline" />
             {statusFilter}
             {showFilters ? (
               <AdvancedFilters
@@ -389,7 +441,7 @@ export function JobCards() {
                 <MobileCardHeader
                   title={job.id}
                   code
-                  trailing={<StatusChip tone={toneOf(job.st)}>{statusLabel(job.st)}</StatusChip>}
+                  trailing={<StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>}
                 />
                 <MobileCardRow>{job.cust}</MobileCardRow>
                 <MobileCardRow>{job.veh}</MobileCardRow>

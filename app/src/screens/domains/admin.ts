@@ -25,6 +25,8 @@ import { DataRetention } from '../admin/DataRetention'
 import { DataSubjectRequests } from '../admin/DataSubjectRequests'
 import { SMSIntegration } from '../integrations/SMSIntegration'
 import { SalesGuide } from '../integrations/SalesGuide'
+/* MVP-26 · C050: the observability posture read. */
+import { Observability } from '../admin/Observability'
 
 export const SCREENS: DomainScreens = {
   AdvancedSettings,
@@ -54,6 +56,8 @@ export const SCREENS: DomainScreens = {
   'Data-Subject-Requests': DataSubjectRequests,
   'SMS-Integration': SMSIntegration,
   'Sales-Guide': SalesGuide,
+  /* MVP-26 · C050: the monitoring posture. */
+  Observability,
   // ── Workshop Flow · settings & HR ──
   'System-Status': SystemStatus,
 }

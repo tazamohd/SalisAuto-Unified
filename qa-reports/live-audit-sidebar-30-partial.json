@@ -1,0 +1,652 @@
+{
+  "generatedAt": "2026-11-11T14:37:20.056Z",
+  "results": [
+    {
+      "route": "/settings",
+      "label": "Settingsالإعدادات",
+      "startedAt": "2026-11-11T14:37:11.250Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/dashboard",
+        "/branches",
+        "/zatca-settings",
+        "/templates",
+        "/vat-settings",
+        "/integrations",
+        "/subscription",
+        "/audit-log"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/settings",
+      "title": "SALIS AUTO",
+      "h1": "Settings",
+      "text": "Dashboard / Settings Settings الإعدادات Branches & bays 0 branches · 0 bays E-invoicing Onboarding status and submissions Message templates 0 templates on record Tax VAT 15.00% Settings needs the API This build has no API configured, so the workshop profile, notification preferences and plan cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings. Served by the API at: org-settings Integrations Read from the API. This build has none, so nothing is shown. All integrations Subscription Read from the API. This build has none, so nothing is shown. Manage subscription Audit log Read from the API. This build has none, so nothing is shown. Open audit log",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Branches & bays0 branches · 0 bays",
+          "href": "/branches",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "E-invoicingOnboarding status and submissions",
+          "href": "/zatca-settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Message templates0 templates on record",
+          "href": "/templates",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "TaxVAT 15.00%",
+          "href": "/vat-settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "All integrations",
+          "href": "/integrations",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Manage subscription",
+          "href": "/subscription",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open audit log",
+          "href": "/audit-log",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Dashboard",
+          "href": "https://www.salisauto.app/dashboard"
+        },
+        {
+          "text": "Branches & bays0 branches · 0 bays",
+          "href": "https://www.salisauto.app/branches"
+        },
+        {
+          "text": "E-invoicingOnboarding status and submissions",
+          "href": "https://www.salisauto.app/zatca-settings"
+        },
+        {
+          "text": "Message templates0 templates on record",
+          "href": "https://www.salisauto.app/templates"
+        },
+        {
+          "text": "TaxVAT 15.00%",
+          "href": "https://www.salisauto.app/vat-settings"
+        },
+        {
+          "text": "All integrations",
+          "href": "https://www.salisauto.app/integrations"
+        },
+        {
+          "text": "Manage subscription",
+          "href": "https://www.salisauto.app/subscription"
+        },
+        {
+          "text": "Open audit log",
+          "href": "https://www.salisauto.app/audit-log"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Branches & bays0 branches · 0 bays",
+          "href": "/branches",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "E-invoicingOnboarding status and submissions",
+          "href": "/zatca-settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Message templates0 templates on record",
+          "href": "/templates",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "TaxVAT 15.00%",
+          "href": "/vat-settings",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "All integrations",
+          "href": "/integrations",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Manage subscription",
+          "href": "/subscription",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Open audit log",
+          "href": "/audit-log",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:37:12.752Z"
+    },
+    {
+      "route": "/advanced-settings",
+      "label": "Advanced Settingsإعدادات متقدمة",
+      "startedAt": "2026-11-11T14:37:12.754Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/advanced-settings",
+      "title": "SALIS AUTO",
+      "h1": "Advanced Settings",
+      "text": "Advanced Settings Configure your system Advanced Settings needs the API This build has no API configured, so business hours, contact details, locale defaults, invoice text and display prefixes cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings. Served by the API at: org-settings",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T14:37:14.772Z"
+    },
+    {
+      "route": "/backup",
+      "label": "Backup & Exportالنسخ الاحتياطي والتصدير",
+      "startedAt": "2026-11-11T14:37:14.774Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/backup",
+      "title": "SALIS AUTO",
+      "h1": "Backup & Export",
+      "text": "Backup & Export Restore-drill results Backup schedules, sizes and storage destinations are not shown: backups run on the hosting platform, outside this system, and nothing here can read them. Restore-drill results are read live, and this build has no API connected: backup/drills",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T14:37:15.932Z"
+    },
+    {
+      "route": "/profile",
+      "label": "Profileالملف الشخصي",
+      "startedAt": "2026-11-11T14:37:15.934Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Save Changes",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/profile",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/profile",
+      "title": "SALIS AUTO",
+      "h1": "Profile",
+      "text": "Profile No account on this deployment This build has no API, so there is no account to edit. Profile and password changes need the API. A Abdullah Al-Salis Role: Owner / CEO Full Name Email Change Password Current Password New Password Confirm Password Save Changes Delete account Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone. Your workshop keeps the records it must keep, such as invoices and your service history. To have those removed, ask your workshop. This demo has no account to delete.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Full Name",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Abdullah Al-Salis",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "Current Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "New Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "Confirm Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Save Changes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Full Name",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Abdullah Al-Salis",
+          "checked": false
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "Current Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "New Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "password",
+          "role": "",
+          "label": "Confirm Password",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "[redacted]",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Save Changes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:37:17.215Z"
+    },
+    {
+      "route": "/approval-inbox",
+      "label": "Approval Inboxصندوق الاعتمادات",
+      "startedAt": "2026-11-11T14:37:17.217Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "All",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/approval-inbox",
+          "afterUrl": "https://www.salisauto.app/approval-inbox",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Approval Inbox Everything waiting on your signature 2 Awaiting me 0 Above my limit Unlimited My ceiling Segregation of duties An estimate raised by you cannot be approved by you. The server refuses that on submit — this inbox cannot show it in advance, because the estimate does not carry who raised it. All Above my limit EST-0231 Estimate Draft Ahmed Al-Rashid Toyota Camry 2022 SAR 1,250.00 Approve Reject EST-0230 Estimate Sent Mohammed Hassan Lexus ES 350 2020 SAR 3,600.00 Approve Reject"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Above my limit",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/approval-inbox",
+          "afterUrl": "https://www.salisauto.app/approval-inbox",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Approval Inbox Everything waiting on your signature 2 Awaiting me 0 Above my limit Unlimited My ceiling Segregation of duties An estimate raised by you cannot be approved by you. The server refuses that on submit — this inbox cannot show it in advance, because the estimate does not carry who raised it. All Above my limit Everything is handled Nothing is waiting on a decision. New requests show up here."
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/approval-inbox",
+      "title": "SALIS AUTO",
+      "h1": "Approval Inbox",
+      "text": "Approval Inbox Everything waiting on your signature 2 Awaiting me 0 Above my limit Unlimited My ceiling Segregation of duties An estimate raised by you cannot be approved by you. The server refuses that on submit — this inbox cannot show it in advance, because the estimate does not carry who raised it. All Above my limit EST-0231 Estimate Draft Ahmed Al-Rashid Toyota Camry 2022 SAR 1,250.00 Approve Reject EST-0230 Estimate Sent Mohammed Hassan Lexus ES 350 2020 SAR 3,600.00 Approve Reject",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "All",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Above my limit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Approve",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Reject",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Approve",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Reject",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "All",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "false"
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "radio",
+          "label": "Above my limit",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": "true"
+        }
+      ],
+      "finishedAt": "2026-11-11T14:37:20.056Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "E-invoicingOnboarding status and submissions",
+      "path": "/zatca-settings"
+    },
+    {
+      "label": "TaxVAT 15.00%",
+      "path": "/vat-settings"
+    }
+  ],
+  "blockedRequests": []
+}

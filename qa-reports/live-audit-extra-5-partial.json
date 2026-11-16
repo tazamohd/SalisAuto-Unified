@@ -1,0 +1,1889 @@
+{
+  "generatedAt": "2026-11-11T15:16:47.478Z",
+  "results": [
+    {
+      "route": "/find-a-garage",
+      "label": "/find-a-garage",
+      "startedAt": "2026-11-11T15:16:16.785Z",
+      "status": "failed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/find-a-garage",
+      "title": "SALIS AUTO",
+      "h1": "Find a Garage",
+      "text": "",
+      "fatal": "locator.evaluate: Error: strict mode violation: locator('main') resolved to 2 elements:\n    1) <main tabindex=\"-1\" id=\"main-content\" class=\"flex-1 outline-none\">…</main> aka locator('#main-content').first()\n    2) <main id=\"main-content\" class=\"mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-10 md:px-10\">…</main> aka locator('#main-content').nth(1)\n\nCall log:\n\u001b[2m  - waiting for locator('main')\u001b[22m\n\n    at describeControls (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:90:15)\n    at C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\qa-reports\\full-site-audit.mjs:271:29",
+      "finishedAt": "2026-11-11T15:16:18.835Z"
+    },
+    {
+      "route": "/forgot-password",
+      "label": "/forgot-password",
+      "startedAt": "2026-11-11T15:16:18.836Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Send Reset Link",
+          "type": "submit",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/forgot-password",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [
+        {
+          "index": 0,
+          "controls": [
+            {
+              "index": 0,
+              "tag": "input",
+              "type": "email",
+              "role": "",
+              "label": "Email",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Send Reset Link",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "beforeUrl": "https://www.salisauto.app/forgot-password",
+          "submitLabel": "Send Reset Link",
+          "emptyValidation": [],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "",
+              "id": "reset-email",
+              "label": "Email",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "qa.audit.1794410171720@example.com"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/forgot-password",
+            "alerts": [
+              "This build has no API configured, so no email was sent. Recovery needs the server."
+            ],
+            "dialogVisible": false,
+            "changed": true,
+            "text": "Reset Password We'll send a reset link to your email Email This build has no API configured, so no email was sent. Recovery needs the server. Send Reset Link Back to Sign In"
+          }
+        }
+      ],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/login"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/forgot-password",
+      "title": "SALIS AUTO",
+      "h1": "",
+      "text": "Reset Password We'll send a reset link to your email Email Send Reset Link Back to Sign In",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "EmailSend Reset Link",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Reset Link",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Back to Sign In",
+          "href": "/login",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Back to Sign In",
+          "href": "https://www.salisauto.app/login"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "EmailThis build has no API configured, so no email was sent. Recovery needs the server.Send Reset Link",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "email",
+          "role": "",
+          "label": "Email",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "qa.audit.1794410171720@example.com",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Reset Link",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Back to Sign In",
+          "href": "/login",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:16:26.396Z"
+    },
+    {
+      "route": "/invoice-create",
+      "label": "New Invoice",
+      "startedAt": "2026-11-11T15:16:26.398Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Invoices",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoices",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set V"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Add Line",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoic"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Brake Pads (Front) — Repair",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 1,530.00 VAT (15%) SAR 229.50 Total SAR 1,759.50 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VIT"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Oil Filter (Toyota) — Maintenance",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 1,440.00 VAT (15%) SAR 216.00 Total SAR 1,656.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft."
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Air Filter (Universal)",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 1,345.00 VAT (15%) SAR 201.75 Total SAR 1,546.75 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-complia"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Diagnostics — 1.5h",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 1,120.00 VAT (15%) SAR 168.00 Total SAR 1,288.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR t"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Brake Repair — 2h Labor",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 760.00 VAT (15%) SAR 114.00 Total SAR 874.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Multi-Point Inspection",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 590.00 Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 590.00 VAT (15%) SAR 88.50 Total SAR 678.50 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned "
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Maintenance — Oil Change",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 0.00 Notes Invoice SummaryProvisional Subtotal SAR 0.00 VAT (15%) SAR 0.00 Total SAR 0.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Remove: Description",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "afterUrl": "https://www.salisauto.app/invoice-create",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Notes Invoice SummaryProvisional Subtotal SAR 0.00 VAT (15%) SAR 0.00 Total SAR 0.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Save Draft",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "result": "covered-in-form-pass"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Send Invoice",
+          "type": "submit",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "result": "covered-in-form-pass"
+        }
+      ],
+      "forms": [
+        {
+          "index": 0,
+          "controls": [
+            {
+              "index": 0,
+              "tag": "input",
+              "type": "text",
+              "role": "combobox",
+              "label": "Customer *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 1,
+              "tag": "input",
+              "type": "date",
+              "role": "",
+              "label": "Due date *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "2026-12-11",
+              "checked": false
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "VAT registration",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "",
+              "role": "",
+              "label": "Discount",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "input",
+              "type": "number",
+              "role": "",
+              "label": "Discount %",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Add Line",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 6,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Notes",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Save Draft",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Send Invoice",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "beforeUrl": "https://www.salisauto.app/invoice-create",
+          "submitLabel": "Send Invoice",
+          "emptyValidation": [
+            "Check the highlighted fields2 fields need attention before this form can be saved.Customer",
+            "",
+            "Add at least one line item before sending."
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "customerName",
+              "id": ":r0:-customerName",
+              "label": "Customer *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794410171720"
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "dueDate",
+              "id": ":r0:-dueDate",
+              "label": "Due date *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "2026-12-01"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "buyerVatNumber",
+              "id": ":r0:-buyerVatNumber",
+              "label": "VAT registration",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "discount",
+              "id": ":r0:-discount",
+              "label": "Discount",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "number",
+              "name": "discountPercent",
+              "id": ":r0:-discountPercent",
+              "label": "Discount %",
+              "accept": "",
+              "min": "0",
+              "action": "fill",
+              "value": "0"
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "notes",
+              "id": ":r0:-notes",
+              "label": "Notes",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA audit demo submission. This is test data and may be discarded."
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/invoice-create",
+            "alerts": [
+              "Check the highlighted fields2 fields need attention before this form can be saved.Discount",
+              "Add at least one line item before sending."
+            ],
+            "dialogVisible": false,
+            "changed": true,
+            "text": "Invoices Create Invoice Number assigned on save ZATCA Ready Check the highlighted fields 2 fields need attention before this form can be saved. Discount Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR That is not an amount. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Add at least one line item before sending. Notes Invoice SummaryProvisional Subtotal SAR 0.00 VAT (15%) SAR 0.00 Total SAR 0.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued"
+          }
+        }
+      ],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/invoices"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/invoice-create",
+      "title": "SALIS AUTO",
+      "h1": "Create Invoice",
+      "text": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Invoices",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Bill ToCustomer *Due date *VAT registrationOptional. Required only for VAT-registered customers.DiscountSARFixed amount applied before VAT, by the server.Discount %%Percentage discount. The server applies whichever is greater.Line ItemsAdd LineDescriptionQtyUnit PriceTotalRemovePartLabourFeeSAR 310.",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "text",
+          "role": "combobox",
+          "label": "Customer *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "Due date *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "2026-12-11",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "VAT registration",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Discount",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Discount %",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Add Line",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Description",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Brake Pads (Front) — Repair",
+          "checked": false
+        },
+        {
+          "index": 9,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Kind",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "part",
+          "options": [
+            {
+              "value": "part",
+              "label": "Part"
+            },
+            {
+              "value": "labour",
+              "label": "Labour"
+            },
+            {
+              "value": "fee",
+              "label": "Fee"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Qty",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 11,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Unit Price",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "310",
+          "checked": false
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Remove: Brake Pads (Front) — Repair",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Description",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Oil Filter (Toyota) — Maintenance",
+          "checked": false
+        },
+        {
+          "index": 14,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Kind",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "part",
+          "options": [
+            {
+              "value": "part",
+              "label": "Part"
+            },
+            {
+              "value": "labour",
+              "label": "Labour"
+            },
+            {
+              "value": "fee",
+              "label": "Fee"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Qty",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "2",
+          "checked": false
+        },
+        {
+          "index": 16,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Unit Price",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "45",
+          "checked": false
+        },
+        {
+          "index": 17,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Remove: Oil Filter (Toyota) — Maintenance",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 18,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Description",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Air Filter (Universal)",
+          "checked": false
+        },
+        {
+          "index": 19,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Kind",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "part",
+          "options": [
+            {
+              "value": "part",
+              "label": "Part"
+            },
+            {
+              "value": "labour",
+              "label": "Labour"
+            },
+            {
+              "value": "fee",
+              "label": "Fee"
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Qty",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 21,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Unit Price",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "95",
+          "checked": false
+        },
+        {
+          "index": 22,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Remove: Air Filter (Universal)",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 23,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Description",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Diagnostics — 1.5h",
+          "checked": false
+        },
+        {
+          "index": 24,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Kind",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "labour",
+          "options": [
+            {
+              "value": "part",
+              "label": "Part"
+            },
+            {
+              "value": "labour",
+              "label": "Labour"
+            },
+            {
+              "value": "fee",
+              "label": "Fee"
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Qty",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 26,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Unit Price",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "225",
+          "checked": false
+        },
+        {
+          "index": 27,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Remove: Diagnostics — 1.5h",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 28,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Description",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Brake Repair — 2h Labor",
+          "checked": false
+        },
+        {
+          "index": 29,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Kind",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "labour",
+          "options": [
+            {
+              "value": "part",
+              "label": "Part"
+            },
+            {
+              "value": "labour",
+              "label": "Labour"
+            },
+            {
+              "value": "fee",
+              "label": "Fee"
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Qty",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 31,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Unit Price",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "360",
+          "checked": false
+        },
+        {
+          "index": 32,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Remove: Brake Repair — 2h Labor",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 33,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Description",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Multi-Point Inspection",
+          "checked": false
+        },
+        {
+          "index": 34,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Kind",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "labour",
+          "options": [
+            {
+              "value": "part",
+              "label": "Part"
+            },
+            {
+              "value": "labour",
+              "label": "Labour"
+            },
+            {
+              "value": "fee",
+              "label": "Fee"
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Qty",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 36,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Unit Price",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "170",
+          "checked": false
+        },
+        {
+          "index": 37,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Remove: Multi-Point Inspection",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 38,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Description",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "Maintenance — Oil Change",
+          "checked": false
+        },
+        {
+          "index": 39,
+          "tag": "select",
+          "type": "",
+          "role": "",
+          "label": "Kind",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "labour",
+          "options": [
+            {
+              "value": "part",
+              "label": "Part"
+            },
+            {
+              "value": "labour",
+              "label": "Labour"
+            },
+            {
+              "value": "fee",
+              "label": "Fee"
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Qty",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "1",
+          "checked": false
+        },
+        {
+          "index": 41,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Unit Price",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "590",
+          "checked": false
+        },
+        {
+          "index": 42,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Remove: Maintenance — Oil Change",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 43,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Notes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 44,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Save Draft",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 45,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Invoices",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "form",
+          "type": "",
+          "role": "",
+          "label": "Check the highlighted fields2 fields need attention before this form can be saved.DiscountBill ToCustomer *Due date *VAT registrationOptional. Required only for VAT-registered customers.DiscountSARThat is not an amount.Discount %%Percentage discount. The server applies whichever is greater.Line Item",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Discount",
+          "href": "#:r0:-discount",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "text",
+          "role": "combobox",
+          "label": "Customer *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "QA Audit 1794410171720",
+          "checked": false
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "date",
+          "role": "",
+          "label": "Due date *",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": true,
+          "value": "2026-12-01",
+          "checked": false
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "VAT registration",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 6,
+          "tag": "input",
+          "type": "",
+          "role": "",
+          "label": "Discount",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA Audit",
+          "checked": false
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "number",
+          "role": "",
+          "label": "Discount %",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "0",
+          "checked": false
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Add Line",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "textarea",
+          "type": "",
+          "role": "",
+          "label": "Notes",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "QA audit demo submission. This is test data and may be discarded."
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Save Draft",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "submit",
+          "role": "",
+          "label": "Send Invoice",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:16:39.226Z"
+    },
+    {
+      "route": "/job-card-detail?id=A3F8B2C1",
+      "label": "A3F8B2C1mediumToyota Camry 2022Ahmed Al-RashidUnassigned",
+      "startedAt": "2026-11-11T15:16:39.228Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T15:16:39.241Z"
+        },
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Print",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=A3F8B2C1",
+          "afterUrl": "https://www.salisauto.app/job-card-detail?id=A3F8B2C1",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards / A3F8B2C1 Print A3F8B2C1 In Progress Medium Priority Maintenance Toyota Camry 2022 · Ahmed Al-Rashid Continue check-in Plate RUH 4821 VIN — Odometer 42,180 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer A Ahmed Al-Rashid +966 55 210 4471 Not invoiced yet Totals appear once this job card is invoiced"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Continue check-in",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=A3F8B2C1",
+          "afterUrl": "https://www.salisauto.app/workshop-check-in?id=A3F8B2C1",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards / A3F8B2C1 Print A3F8B2C1 In Progress Medium Priority Maintenance Toyota Camry 2022 · Ahmed Al-Rashid Continue check-in Plate RUH 4821 VIN — Odometer 42,180 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer A Ahmed Al-Rashid +966 55 210 4471 Not invoiced yet Totals appear once this job card is invoiced"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Record a part",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=A3F8B2C1",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/dashboard",
+        "/job-cards",
+        "/workshop-check-in?id=A3F8B2C1"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/job-card-detail?id=A3F8B2C1",
+      "title": "SALIS AUTO",
+      "h1": "A3F8B2C1",
+      "text": "Dashboard / Job cards / A3F8B2C1 Print A3F8B2C1 In Progress Medium Priority Maintenance Toyota Camry 2022 · Ahmed Al-Rashid Continue check-in Plate RUH 4821 VIN — Odometer 42,180 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer A Ahmed Al-Rashid +966 55 210 4471 Not invoiced yet Totals appear once this job card is invoiced. Activity No activity yet Who moved this job card and why is read from the live API; this build has none. Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 55 210 4471",
+          "href": "tel:+966552104471",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Dashboard",
+          "href": "https://www.salisauto.app/dashboard"
+        },
+        {
+          "text": "Job cards",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "+966 55 210 4471",
+          "href": "tel:+966552104471"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 55 210 4471",
+          "href": "tel:+966552104471",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:16:43.524Z"
+    },
+    {
+      "route": "/job-card-detail?id=B7E4D9A2",
+      "label": "B7E4D9A2highNissan Patrol 2021Fatima Al-ZahraniUnassigned",
+      "startedAt": "2026-11-11T15:16:43.526Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Print",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=B7E4D9A2",
+          "afterUrl": "https://www.salisauto.app/job-card-detail?id=B7E4D9A2",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards / B7E4D9A2 Print B7E4D9A2 Pending High Priority Repair Nissan Patrol 2021 · Fatima Al-Zahrani Continue check-in Plate JED 9012 VIN — Odometer 68,540 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer F Fatima Al-Zahrani +966 50 887 2201 Not invoiced yet Totals appear once this job card is invoiced. Acti"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Continue check-in",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=B7E4D9A2",
+          "afterUrl": "https://www.salisauto.app/workshop-check-in?id=B7E4D9A2",
+          "printCalled": true,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Job cards / Vehicle Check-In B7E4D9A2 Vehicle Check-In 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Vehicle & customer Plate JED 9012 VIN — Vehicle Nissan Patrol 2021 Customer Fatima Al-Zahrani · +966 50 887 2201 Auto-filled from vehicle history Condition on arrival Odometer Reading Last recorded 68,540 km Fuel Level Empty 1/4 1/2 3/4 Full Reported Issues Personal Belongings Sunglasses Phone charger Documents Spare key GPS device Photos Exterior Condition Photograph the vehicle Photos are saved to the job card on the live API. Set VITE_API_URL to run against the API. Assignment Nothing here yet Nothing match"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Record a part",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/job-card-detail?id=B7E4D9A2",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/dashboard",
+        "/job-cards",
+        "/workshop-check-in?id=B7E4D9A2"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/job-card-detail?id=B7E4D9A2",
+      "title": "SALIS AUTO",
+      "h1": "B7E4D9A2",
+      "text": "Dashboard / Job cards / B7E4D9A2 Print B7E4D9A2 Pending High Priority Repair Nissan Patrol 2021 · Fatima Al-Zahrani Continue check-in Plate JED 9012 VIN — Odometer 68,540 km Technician — Expected done No estimate yet 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل Work items Nothing here yet Nothing matches the current filters. Technician notes No notes yet Nothing matches the current filters. Parts No parts recorded Parts appear here once they are billed to this job card. Replaced parts and warranty Record a part No replaced parts recorded Each part fitted on this job card is recorded here with its warranty. Customer F Fatima Al-Zahrani +966 50 887 2201 Not invoiced yet Totals appear once this job card is invoiced. Activity No activity yet Who moved this job card and why is read from the live API; this build has none. Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 50 887 2201",
+          "href": "tel:+966508872201",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "Dashboard",
+          "href": "https://www.salisauto.app/dashboard"
+        },
+        {
+          "text": "Job cards",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "+966 50 887 2201",
+          "href": "tel:+966508872201"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Job cards",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Print",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Continue check-in",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Record a part",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "+966 50 887 2201",
+          "href": "tel:+966508872201",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:16:47.478Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Invoices",
+      "path": "/invoices"
+    },
+    {
+      "label": "Dashboard",
+      "path": "/dashboard"
+    },
+    {
+      "label": "Job cards",
+      "path": "/job-cards"
+    },
+    {
+      "label": "Continue check-in",
+      "path": "/workshop-check-in?id=A3F8B2C1"
+    },
+    {
+      "label": "Continue check-in",
+      "path": "/workshop-check-in?id=B7E4D9A2"
+    }
+  ],
+  "blockedRequests": []
+}

@@ -472,7 +472,7 @@ function VehicleStep({
   onContinueUnknown: () => void
   onBack: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
 
   if (vehicles.length === 0) {
     return (
@@ -512,7 +512,7 @@ function VehicleStep({
         <h2 className="font-display text-xl font-bold text-heading">{t('Select Your Vehicle')}</h2>
         <p className="mt-1 text-sm text-muted">
           {customerName
-            ? `${t('Welcome back')}, ${customerName}`
+            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${customerName}`
             : t('Choose the vehicle for this visit')}
         </p>
       </div>

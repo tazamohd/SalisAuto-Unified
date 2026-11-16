@@ -1,0 +1,1059 @@
+{
+  "generatedAt": "2026-11-11T14:58:06.188Z",
+  "results": [
+    {
+      "route": "/obddiagnostics",
+      "label": "OBD Diagnosticsتشخيص OBD",
+      "startedAt": "2026-11-11T14:57:23.634Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Toyota Camry 2021RUH 4821 · Bay 32",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/obddiagnostics",
+          "afterUrl": "https://www.salisauto.app/obddiagnostics",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "OBD-II Live Diagnostics Connected scan tools across the workshop 2 streaming SCAN TOOLS Toyota Camry 2021 RUH 4821 · Bay 3 2 Nissan Patrol 2019 RUH 1190 · Bay 1 1 Hyundai Sonata 2022 JED 7734 · Bay 5 Ford F-150 2020 DMM 2245 · Bay 2 Pair a new tool Plug the dongle into the OBD port and hold the pair button for 3 seconds. Toyota Camry 2021 Live VIN JTNBE46K X 73012845 · Bay 3 · OBD-014 Last reading ENGINE RPM 820 COOLANT 92 °C BATTERY 14.1 V ENGINE LOAD 18 % Re-scan, clear codes and add-to-job are device commands the API does not expose yet. Trouble code reference 2 faults on this tool · codes below are the reference catalog P0301 Engine Freeze Frame Cylinder 1 misfire detected Procedure P0420 Emissions Freeze Frame Catalyst efficiency below threshold Procedure P0135 Emissions O2 sensor hea"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Nissan Patrol 2019RUH 1190 · Bay 11",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/obddiagnostics",
+          "afterUrl": "https://www.salisauto.app/obddiagnostics",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "OBD-II Live Diagnostics Connected scan tools across the workshop 2 streaming SCAN TOOLS Toyota Camry 2021 RUH 4821 · Bay 3 2 Nissan Patrol 2019 RUH 1190 · Bay 1 1 Hyundai Sonata 2022 JED 7734 · Bay 5 Ford F-150 2020 DMM 2245 · Bay 2 Pair a new tool Plug the dongle into the OBD port and hold the pair button for 3 seconds. Nissan Patrol 2019 Live VIN JN8AY2NY 5 K9102233 · Bay 1 · OBD-007 Last reading ENGINE RPM 0 COOLANT 78 °C BATTERY 12.6 V ENGINE LOAD 0 % Re-scan, clear codes and add-to-job are device commands the API does not expose yet. Trouble code reference 1 faults on this tool · codes below are the reference catalog P0301 Engine Freeze Frame Cylinder 1 misfire detected Procedure P0420 Emissions Freeze Frame Catalyst efficiency below threshold Procedure P0135 Emissions O2 sensor heate"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Hyundai Sonata 2022JED 7734 · Bay 5",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/obddiagnostics",
+          "afterUrl": "https://www.salisauto.app/obddiagnostics",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "OBD-II Live Diagnostics Connected scan tools across the workshop 2 streaming SCAN TOOLS Toyota Camry 2021 RUH 4821 · Bay 3 2 Nissan Patrol 2019 RUH 1190 · Bay 1 1 Hyundai Sonata 2022 JED 7734 · Bay 5 Ford F-150 2020 DMM 2245 · Bay 2 Pair a new tool Plug the dongle into the OBD port and hold the pair button for 3 seconds. Hyundai Sonata 2022 Idle VIN KMHL14JA 2 NA221876 · Bay 5 · OBD-021 Last reading ENGINE RPM 0 COOLANT 24 °C BATTERY 12.2 V ENGINE LOAD 0 % Re-scan, clear codes and add-to-job are device commands the API does not expose yet. Trouble code reference 0 faults on this tool · codes below are the reference catalog P0301 Engine Freeze Frame Cylinder 1 misfire detected Procedure P0420 Emissions Freeze Frame Catalyst efficiency below threshold Procedure P0135 Emissions O2 sensor heat"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Ford F-150 2020DMM 2245 · Bay 2",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/obddiagnostics",
+          "afterUrl": "https://www.salisauto.app/obddiagnostics",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "OBD-II Live Diagnostics Connected scan tools across the workshop 2 streaming SCAN TOOLS Toyota Camry 2021 RUH 4821 · Bay 3 2 Nissan Patrol 2019 RUH 1190 · Bay 1 1 Hyundai Sonata 2022 JED 7734 · Bay 5 Ford F-150 2020 DMM 2245 · Bay 2 Pair a new tool Plug the dongle into the OBD port and hold the pair button for 3 seconds. Ford F-150 2020 Offline VIN 1FTEW1EP 4 LFA88213 · Bay 2 · OBD-003 Last reading ENGINE RPM 0 COOLANT 0 °C BATTERY 0.0 V ENGINE LOAD 0 % Re-scan, clear codes and add-to-job are device commands the API does not expose yet. Trouble code reference 0 faults on this tool · codes below are the reference catalog P0301 Engine Freeze Frame Cylinder 1 misfire detected Procedure P0420 Emissions Freeze Frame Catalyst efficiency below threshold Procedure P0135 Emissions O2 sensor heater "
+        }
+      ],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/technician-kb",
+        "/technician-kb",
+        "/technician-kb",
+        "/technician-kb",
+        "/technician-kb"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/obddiagnostics",
+      "title": "SALIS AUTO",
+      "h1": "OBD-II Live Diagnostics",
+      "text": "OBD-II Live Diagnostics Connected scan tools across the workshop 2 streaming SCAN TOOLS Toyota Camry 2021 RUH 4821 · Bay 3 2 Nissan Patrol 2019 RUH 1190 · Bay 1 1 Hyundai Sonata 2022 JED 7734 · Bay 5 Ford F-150 2020 DMM 2245 · Bay 2 Pair a new tool Plug the dongle into the OBD port and hold the pair button for 3 seconds. Toyota Camry 2021 Live VIN JTNBE46K X 73012845 · Bay 3 · OBD-014 Last reading ENGINE RPM 820 COOLANT 92 °C BATTERY 14.1 V ENGINE LOAD 18 % Re-scan, clear codes and add-to-job are device commands the API does not expose yet. Trouble code reference 2 faults on this tool · codes below are the reference catalog P0301 Engine Freeze Frame Cylinder 1 misfire detected Procedure P0420 Emissions Freeze Frame Catalyst efficiency below threshold Procedure P0135 Emissions O2 sensor heater circuit (Bank 1) Procedure C1201 ABS Engine control system malfunction Procedure B1318 Body Battery voltage low Procedure",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Toyota Camry 2021RUH 4821 · Bay 32",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Nissan Patrol 2019RUH 1190 · Bay 11",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Hyundai Sonata 2022JED 7734 · Bay 5",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Ford F-150 2020DMM 2245 · Bay 2",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Procedure",
+          "href": "https://www.salisauto.app/technician-kb"
+        },
+        {
+          "text": "Procedure",
+          "href": "https://www.salisauto.app/technician-kb"
+        },
+        {
+          "text": "Procedure",
+          "href": "https://www.salisauto.app/technician-kb"
+        },
+        {
+          "text": "Procedure",
+          "href": "https://www.salisauto.app/technician-kb"
+        },
+        {
+          "text": "Procedure",
+          "href": "https://www.salisauto.app/technician-kb"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Toyota Camry 2021RUH 4821 · Bay 32",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Nissan Patrol 2019RUH 1190 · Bay 11",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Hyundai Sonata 2022JED 7734 · Bay 5",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Ford F-150 2020DMM 2245 · Bay 2",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Procedure",
+          "href": "/technician-kb",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:57:32.701Z"
+    },
+    {
+      "route": "/diagnostic-report",
+      "label": "Diagnostic Reportتقرير التشخيص",
+      "startedAt": "2026-11-11T14:57:32.783Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/diagnostic-report",
+      "title": "SALIS AUTO",
+      "h1": "Diagnostic Report",
+      "text": "Diagnostic Report From OBD scan to customer approval ROUTING CHAIN 1 Diagnostic check Saeed Al-Zahrani 26 Jul · 09:14 2 Reception review Lama Al-Shehri 26 Jul · 09:41 3 Parts pricing Yousef Al-Ghamdi 26 Jul · 10:26 4 Labour & time Faisal Al-Harbi 26 Jul · 11:08 5 Customer approval Khalid Al-Amri — Diagnostic findings Recorded by the technician from the OBD scan and visual inspection 3 Critical P0301 Engine Cylinder 1 misfire under load Critical P0420 Emissions Catalyst efficiency below threshold Advisory Brakes Front brake pads at 1.8 mm — below 2 mm limit Critical Brakes Front rotors scored beyond service limit Critical B1318 Electrical Battery resting voltage 12.1 V Due Now Parts required PART STOCK QTY UNIT PRICE Brake pads — front (genuine) BP-TC-2101 In Stock 1 SAR 420.00 Brake rotors — front (pair) BR-TC-4420 In Stock 2 SAR 310.00 Ignition coil — cylinder 1 IGC-TC-01 On Order 1 SAR 265.00 Iridium spark plugs (set of 4) SP-IR-4 In Stock 1 SAR 180.00 Brake fluid DOT 4 · 1L BF-D4-001 In Stock 1 SAR 65.00 Labour & time Brake pads & rotors — front 1.5 hr × 150.00 Ignition coil & plugs 1 hr × 150.00 Diagnostic scan & road test 0.5 hr × 150.00 Cost build-up The priced total, handling fee and VAT are computed and issued by the estimate the server generates from this report — never in the browser. This report exposes the line figures above; it does not expose a total. Totals live on the estimate, not this report. Distribution Every desk that holds a copy of this report. Reception 26 Jul · 09:41 Sent Customer 26 Jul · 09:52 Sent Vehicle history 26 Jul · 09:14 Saved Parts store 26 Jul · 09:58 Sent Supervisor 26 Jul · 10:26 Sent",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T14:57:34.604Z"
+    },
+    {
+      "route": "/oemintegrations",
+      "label": "OEM Diagnostic Softwareبرامج التشخيص من الشركات المصنّعة",
+      "startedAt": "2026-11-11T14:57:34.605Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/oemintegrations",
+      "title": "SALIS AUTO",
+      "h1": "OEM Integrations",
+      "text": "OEM Integrations Manufacturer system connections and data sync Connected Systems MANUFACTURER SCAN TOOL PROTOCOL COVERAGE LICENCE EXPIRES STATUS Toyota / Lexus Techstream J2534 · CAN 412 Active 2027-03-14 Connected Nissan / Infiniti CONSULT-III+ J2534 · CAN 288 Active 2026-11-02 Connected Hyundai / Kia GDS Mobile J2534 196 Active 2027-01-20 Connected Mercedes-Benz XENTRY J2534 · DoIP 74 Awaiting — Pending BMW ISTA J2534 · DoIP 61 Awaiting — Pending Volkswagen Group ODIS J2534 · UDS 38 Not set — Available Ford FDRS J2534 52 Not set — Available GM / Chevrolet GDS2 J2534 · GMLAN 44 Not set — Available Not recorded in this dataset: Last Sync, Records. Endpoint: GET /diagnostics/integrations Each manufacturer tool runs under its own licence and connects through a J2534 pass-thru interface. SALIS AUTO stores the session log and attaches the diagnostic report to the job card — it does not replace or emulate the manufacturer software.",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T14:57:36.689Z"
+    },
+    {
+      "route": "/system-integrations",
+      "label": "System Integrationsتكاملات الأنظمة",
+      "startedAt": "2026-11-11T14:57:36.691Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/system-integrations",
+      "title": "SALIS AUTO",
+      "h1": "Integration Center",
+      "text": "Integration Center One status for every integration The Integration Center needs the live API Whether an integration is connected is decided by the server from stored credentials and a health check. A fixture answer here would be the false “connected” this screen exists to remove. Connect the API — no data source yet: integration-center",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T14:57:38.813Z"
+    },
+    {
+      "route": "/lead-pipeline",
+      "label": "Lead Pipelineخط أنابيب العملاء المحتملين",
+      "startedAt": "2026-11-11T14:57:38.814Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New Lead",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-pipeline",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "CRM Lead Pipeline New Lead Open Pipeline SAR 650,000.00 Not yet closed Won SAR 180,000.00 Closed won Leads 8 All stages Win Rate 13% Won / total New 2 · SAR 107,000.00 Tariq Al-Dosari AutoFleet Solutions SAR 45,000.00 82 Fahad Al-Qahtani Eastern Province Cars SAR 62,000.00 68 Qualified 2 · SAR 215,000.00 Huda Al-Rashid Riyadh Motors Group SAR 120,000.00 91 Abdulaziz Al-Otaibi Saudi Express Delivery SAR 95,000.00 79 Proposal 1 · SAR 78,000.00 Mansour Al-Fahad Gulf Transport Co. SAR 78,000.00 75 Negotiation 1 · SAR 250,000.00 Reem Al-Sultan Al-Mamlaka Logistics SAR 250,000.00 88 Won 1 · SAR 180,000.00 Layla Al-Harbi Najd Fleet Services SAR 180,000.00 95 Lost 1 · SAR 340,000.00 Noura Al-Saud Royal Auto Services SAR 340,000.00 45"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T14:57:47.052Z"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "Tariq Al-DosariAutoFleet SolutionsSAR 45,000.0082",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Tariq%20Al-Dosari",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "CRM Lead Pipeline New Lead Open Pipeline SAR 650,000.00 Not yet closed Won SAR 180,000.00 Closed won Leads 8 All stages Win Rate 13% Won / total New 2 · SAR 107,000.00 Tariq Al-Dosari AutoFleet Solutions SAR 45,000.00 82 Fahad Al-Qahtani Eastern Province Cars SAR 62,000.00 68 Qualified 2 · SAR 215,000.00 Huda Al-Rashid Riyadh Motors Group SAR 120,000.00 91 Abdulaziz Al-Otaibi Saudi Express Delivery SAR 95,000.00 79 Proposal 1 · SAR 78,000.00 Mansour Al-Fahad Gulf Transport Co. SAR 78,000.00 75 Negotiation 1 · SAR 250,000.00 Reem Al-Sultan Al-Mamlaka Logistics SAR 250,000.00 88 Won 1 · SAR 180,000.00 Layla Al-Harbi Najd Fleet Services SAR 180,000.00 95 Lost 1 · SAR 340,000.00 Noura Al-Saud Royal Auto Services SAR 340,000.00 45"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "Fahad Al-QahtaniEastern Province CarsSAR 62,000.0068",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Fahad%20Al-Qahtani",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Lead Pipeline F Fahad Al-Qahtani Eastern Province Cars New Convert to Opportunity Edit Deal Value SAR 62,000.00 Lead Score 68 Lead Source LinkedIn Contact Information Company Eastern Province Cars Lead Source LinkedIn Created Jul 21, 2026 Deal Information Deal Value SAR 62,000.00 Stage New Lead Score 68 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Fahad Al-Qahtani created Lead Jul 21, 2026 Fahad Al-Qahtani added via LinkedIn Jul 21, 2026 Notes E Eastern Province Cars Jul 21, 2026 Initial contact from LinkedIn. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "Huda Al-RashidRiyadh Motors GroupSAR 120,000.0091",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Huda%20Al-Rashid",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Lead Pipeline H Huda Al-Rashid Riyadh Motors Group Qualified Convert to Opportunity Edit Deal Value SAR 120,000.00 Lead Score 91 Lead Source Referral Contact Information Company Riyadh Motors Group Lead Source Referral Created Jul 18, 2026 Deal Information Deal Value SAR 120,000.00 Stage Qualified Lead Score 91 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Huda Al-Rashid created Lead Jul 18, 2026 Huda Al-Rashid moved to Qualified Jul 18, 2026 Huda Al-Rashid added via Referral Jul 18, 2026 Notes R Riyadh Motors Group Jul 18, 2026 Initial contact from Referral. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "Abdulaziz Al-OtaibiSaudi Express DeliverySAR 95,000.0079",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Abdulaziz%20Al-Otaibi",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Lead Pipeline A Abdulaziz Al-Otaibi Saudi Express Delivery Qualified Convert to Opportunity Edit Deal Value SAR 95,000.00 Lead Score 79 Lead Source Website Contact Information Company Saudi Express Delivery Lead Source Website Created Jul 19, 2026 Deal Information Deal Value SAR 95,000.00 Stage Qualified Lead Score 79 Conversion Path New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Abdulaziz Al-Otaibi created Lead Jul 19, 2026 Abdulaziz Al-Otaibi moved to Qualified Jul 19, 2026 Abdulaziz Al-Otaibi added via Website Jul 19, 2026 Notes S Saudi Express Delivery Jul 19, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "Mansour Al-FahadGulf Transport Co.SAR 78,000.0075",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Mansour%20Al-Fahad",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Lead Pipeline M Mansour Al-Fahad Gulf Transport Co. Proposal Convert to Opportunity Edit Deal Value SAR 78,000.00 Lead Score 75 Lead Source Cold Call Contact Information Company Gulf Transport Co. Lead Source Cold Call Created Jul 15, 2026 Deal Information Deal Value SAR 78,000.00 Stage Proposal Lead Score 75 Conversion Path New جديد Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Mansour Al-Fahad created Lead Jul 15, 2026 Mansour Al-Fahad moved to Proposal Jul 15, 2026 Mansour Al-Fahad added via Cold Call Jul 15, 2026 Notes G Gulf Transport Co. Jul 15, 2026 Initial contact from Cold Call. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "Reem Al-SultanAl-Mamlaka LogisticsSAR 250,000.0088",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Reem%20Al-Sultan",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Lead Pipeline R Reem Al-Sultan Al-Mamlaka Logistics Negotiation Convert to Opportunity Edit Deal Value SAR 250,000.00 Lead Score 88 Lead Source Trade Show Contact Information Company Al-Mamlaka Logistics Lead Source Trade Show Created Jul 12, 2026 Deal Information Deal Value SAR 250,000.00 Stage Negotiation Lead Score 88 Conversion Path New جديد Qualified مؤهل Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Reem Al-Sultan created Lead Jul 12, 2026 Reem Al-Sultan moved to Negotiation Jul 12, 2026 Reem Al-Sultan added via Trade Show Jul 12, 2026 Notes A Al-Mamlaka Logistics Jul 12, 2026 Initial contact from Trade Show. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 7,
+          "label": "Layla Al-HarbiNajd Fleet ServicesSAR 180,000.0095",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Layla%20Al-Harbi",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Lead Pipeline L Layla Al-Harbi Najd Fleet Services Won Convert to Opportunity Edit Deal Value SAR 180,000.00 Lead Score 95 Lead Source Partner Contact Information Company Najd Fleet Services Lead Source Partner Created Jul 10, 2026 Deal Information Deal Value SAR 180,000.00 Stage Won Lead Score 95 Conversion Path New جديد Qualified مؤهل Proposal عرض Negotiation تفاوض 5 Won فاز Recent Activity Layla Al-Harbi created Lead Jul 10, 2026 Layla Al-Harbi moved to Won Jul 10, 2026 Layla Al-Harbi added via Partner Jul 10, 2026 Notes N Najd Fleet Services Jul 10, 2026 Initial contact from Partner. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        },
+        {
+          "kind": "button",
+          "index": 8,
+          "label": "Noura Al-SaudRoyal Auto ServicesSAR 340,000.0045",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/lead-pipeline",
+          "afterUrl": "https://www.salisauto.app/lead-detail?name=Noura%20Al-Saud",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Lead Pipeline N Noura Al-Saud Royal Auto Services Lost Convert to Opportunity Edit Deal Value SAR 340,000.00 Lead Score 45 Lead Source Referral Contact Information Company Royal Auto Services Lead Source Referral Created Jul 8, 2026 Deal Information Deal Value SAR 340,000.00 Stage Lost Lead Score 45 Conversion Path Lead lost This lead did not convert and has left the active pipeline. Recent Activity Noura Al-Saud created Lead Jul 8, 2026 Noura Al-Saud moved to Lost Jul 8, 2026 Noura Al-Saud added via Referral Jul 8, 2026 Notes R Royal Auto Services Jul 8, 2026 Initial contact from Referral. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New Lead",
+          "text": "New Lead This build reads demo data. Saving needs the API — set VITE_API_URL. Name * Company Source Select Website Referral Social Cold Call Other Stage Select New Qualified Proposal Negotiation Won Lost Score Add Lead Cancel Add Lead",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Name *CompanySourceSelectWebsiteReferralSocialCold CallOtherStageSelectNewQualifiedProposalNegotiationWonLostScoreAdd Lead",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Name *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Company",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 4,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Source",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "website",
+                  "label": "Website"
+                },
+                {
+                  "value": "referral",
+                  "label": "Referral"
+                },
+                {
+                  "value": "social",
+                  "label": "Social"
+                },
+                {
+                  "value": "cold-call",
+                  "label": "Cold Call"
+                },
+                {
+                  "value": "other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Stage",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "new",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "new",
+                  "label": "New"
+                },
+                {
+                  "value": "qualified",
+                  "label": "Qualified"
+                },
+                {
+                  "value": "proposal",
+                  "label": "Proposal"
+                },
+                {
+                  "value": "negotiation",
+                  "label": "Negotiation"
+                },
+                {
+                  "value": "won",
+                  "label": "Won"
+                },
+                {
+                  "value": "lost",
+                  "label": "Lost"
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Score",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 7,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "Add Lead",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Add Lead",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "Add Lead",
+          "emptyValidation": [
+            "Check the highlighted fields1 fields need attention before this form can be saved.Name",
+            ""
+          ],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "name",
+              "id": ":r0:-name",
+              "label": "Name *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794409037949"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "company",
+              "id": ":r0:-company",
+              "label": "Company",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "source",
+              "id": ":r0:-source",
+              "label": "Source",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "website",
+                "label": "Website",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "stage",
+              "id": ":r0:-stage",
+              "label": "Stage",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "new",
+                "label": "New",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "score",
+              "id": ":r0:-score",
+              "label": "Score",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            }
+          ],
+          "after": {
+            "url": "https://www.salisauto.app/lead-pipeline",
+            "alerts": [
+              "Check the highlighted fields1 fields need attention before this form can be saved.Score"
+            ],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "CRM Lead Pipeline New Lead Open Pipeline SAR 650,000.00 Not yet closed Won SAR 180,000.00 Closed won Leads 8 All stages Win Rate 13% Won / total New 2 · SAR 107,000.00 Tariq Al-Dosari AutoFleet Solutions SAR 45,000.00 82 Fahad Al-Qahtani Eastern Province Cars SAR 62,000.00 68 Qualified 2 · SAR 215,000.00 Huda Al-Rashid Riyadh Motors Group SAR 120,000.00 91 Abdulaziz Al-Otaibi Saudi Express Delivery SAR 95,000.00 79 Proposal 1 · SAR 78,000.00 Mansour Al-Fahad Gulf Transport Co. SAR 78,000.00 75 Negotiation 1 · SAR 250,000.00 Reem Al-Sultan Al-Mamlaka Logistics SAR 250,000.00 88 Won 1 · SAR 180,000.00 Layla Al-Harbi Najd Fleet Services SAR 180,000.00 95 Lost 1 · SAR 340,000.00 Noura Al-Saud Royal Auto Services SAR 340,000.00 45"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/lead-detail?name=Tariq%20Al-Dosari",
+        "/lead-detail?name=Fahad%20Al-Qahtani",
+        "/lead-detail?name=Huda%20Al-Rashid",
+        "/lead-detail?name=Abdulaziz%20Al-Otaibi",
+        "/lead-detail?name=Mansour%20Al-Fahad",
+        "/lead-detail?name=Reem%20Al-Sultan",
+        "/lead-detail?name=Layla%20Al-Harbi",
+        "/lead-detail?name=Noura%20Al-Saud"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/lead-pipeline",
+      "title": "SALIS AUTO",
+      "h1": "Lead Pipeline",
+      "text": "CRM Lead Pipeline New Lead Open Pipeline SAR 650,000.00 Not yet closed Won SAR 180,000.00 Closed won Leads 8 All stages Win Rate 13% Won / total New 2 · SAR 107,000.00 Tariq Al-Dosari AutoFleet Solutions SAR 45,000.00 82 Fahad Al-Qahtani Eastern Province Cars SAR 62,000.00 68 Qualified 2 · SAR 215,000.00 Huda Al-Rashid Riyadh Motors Group SAR 120,000.00 91 Abdulaziz Al-Otaibi Saudi Express Delivery SAR 95,000.00 79 Proposal 1 · SAR 78,000.00 Mansour Al-Fahad Gulf Transport Co. SAR 78,000.00 75 Negotiation 1 · SAR 250,000.00 Reem Al-Sultan Al-Mamlaka Logistics SAR 250,000.00 88 Won 1 · SAR 180,000.00 Layla Al-Harbi Najd Fleet Services SAR 180,000.00 95 Lost 1 · SAR 340,000.00 Noura Al-Saud Royal Auto Services SAR 340,000.00 45",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Lead",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Tariq Al-DosariAutoFleet SolutionsSAR 45,000.0082",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Fahad Al-QahtaniEastern Province CarsSAR 62,000.0068",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Huda Al-RashidRiyadh Motors GroupSAR 120,000.0091",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Abdulaziz Al-OtaibiSaudi Express DeliverySAR 95,000.0079",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Mansour Al-FahadGulf Transport Co.SAR 78,000.0075",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Reem Al-SultanAl-Mamlaka LogisticsSAR 250,000.0088",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Layla Al-HarbiNajd Fleet ServicesSAR 180,000.0095",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Noura Al-SaudRoyal Auto ServicesSAR 340,000.0045",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Lead",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Tariq Al-DosariAutoFleet SolutionsSAR 45,000.0082",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Fahad Al-QahtaniEastern Province CarsSAR 62,000.0068",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Huda Al-RashidRiyadh Motors GroupSAR 120,000.0091",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Abdulaziz Al-OtaibiSaudi Express DeliverySAR 95,000.0079",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Mansour Al-FahadGulf Transport Co.SAR 78,000.0075",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Reem Al-SultanAl-Mamlaka LogisticsSAR 250,000.0088",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Layla Al-HarbiNajd Fleet ServicesSAR 180,000.0095",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Noura Al-SaudRoyal Auto ServicesSAR 340,000.0045",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:58:06.188Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Tariq Al-DosariAutoFleet SolutionsSAR 45,000.0082",
+      "path": "/lead-detail?name=Tariq%20Al-Dosari"
+    },
+    {
+      "label": "Fahad Al-QahtaniEastern Province CarsSAR 62,000.0068",
+      "path": "/lead-detail?name=Fahad%20Al-Qahtani"
+    },
+    {
+      "label": "Huda Al-RashidRiyadh Motors GroupSAR 120,000.0091",
+      "path": "/lead-detail?name=Huda%20Al-Rashid"
+    },
+    {
+      "label": "Abdulaziz Al-OtaibiSaudi Express DeliverySAR 95,000.0079",
+      "path": "/lead-detail?name=Abdulaziz%20Al-Otaibi"
+    },
+    {
+      "label": "Mansour Al-FahadGulf Transport Co.SAR 78,000.0075",
+      "path": "/lead-detail?name=Mansour%20Al-Fahad"
+    },
+    {
+      "label": "Reem Al-SultanAl-Mamlaka LogisticsSAR 250,000.0088",
+      "path": "/lead-detail?name=Reem%20Al-Sultan"
+    },
+    {
+      "label": "Layla Al-HarbiNajd Fleet ServicesSAR 180,000.0095",
+      "path": "/lead-detail?name=Layla%20Al-Harbi"
+    },
+    {
+      "label": "Noura Al-SaudRoyal Auto ServicesSAR 340,000.0045",
+      "path": "/lead-detail?name=Noura%20Al-Saud"
+    }
+  ],
+  "blockedRequests": []
+}

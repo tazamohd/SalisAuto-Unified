@@ -119,6 +119,12 @@ Settings > Secrets and variables > Actions:
 | Variable | `API_DOMAIN` | the same hostname as in the VPS `.env` |
 | Variable | `STAGING_AUTO_DEPLOY` | optional; `true` deploys automatically after green CI on `main` when the API or its contract changed |
 
+Before setting or changing any of these, run the pre-flight in the
+[staging configuration checklist](CONFIGURATION_CHECKLIST.md). It validates the
+two database URLs and the UAT password by shape (scheme, user, password, host,
+database, percent-encoding, distinct roles) and prints no part of a value, so
+its output is safe to paste into a run log or an evidence record.
+
 ## 4. First deploy
 
 1. Create `/opt/salis/staging/.env` (section 2). `chmod 600` it.
@@ -176,7 +182,20 @@ schema the newer code left behind. If it can:
   healthy but failed verification, or a re-run after one, can never overwrite
   the last known-good image. Two tags: `salis-api:verified` (the newest
   verified image) and `salis-api:previous` (the verified image before it).
-  Pick the one that is **not** the broken image:
+  Prefer the guarded command to copy-pasting the steps — it refuses to roll
+  back onto the image that is already running, refuses without
+  schema-compatibility evidence, and writes the rollback event to
+  `ROLLBACK_LOG`:
+
+  ```bash
+  bash /opt/salis/staging/src/deploy/staging/rollback.sh \
+    --reason "what failed, and the check that showed it" \
+    --assume-additive "rehearsal record <stamp> phase C"
+  # --to previous when :verified itself is the broken one; --dry-run to rehearse
+  ```
+
+  Manually, the raw steps (what `rollback.sh` automates): pick the tag that is
+  **not** the broken image —
 
   ```bash
   cd /opt/salis/staging/src/deploy/staging
@@ -186,6 +205,10 @@ schema the newer code left behind. If it can:
   # docker tag salis-api:previous salis-api:staging
   docker compose --env-file /opt/salis/staging/.env up -d --no-build api
   ```
+
+  The full procedure set — schema compatibility, the recovery decision tree,
+  and the rehearsal that proves them with representative writes — is
+  `docs/29_OPERATIONS_DEVOPS/DEPLOY_ROLLBACK_REHEARSAL.md`.
 
 - **Stop the stack**: `docker compose --env-file /opt/salis/staging/.env down`
   (keeps volumes: media and certificates). Add `-v` only to destroy them.

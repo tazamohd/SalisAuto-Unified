@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { TechnicianLeaderboards } from '@/screens/hr/TechnicianLeaderboards'
-import { repository } from '@/data/repository'
+import { repository, removeFixtureRows, seedFixtureRows } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technician Leaderboards (BLK-004) — the screen no longer renders
@@ -12,8 +12,8 @@ import { renderWithProviders } from '../helpers/render'
  *
  *  A test that asserted "a table renders" would pass just as well against
  *  stored numbers, which is the thing being removed — so these cases create
- *  real technicians and real job cards against them through the repository and
- *  assert the ranking *follows the records*: completing a job moves someone up,
+ *  real technicians and real job cards against them through `seedFixtureRows`
+ *  and assert the ranking *follows the records*: completing a job moves someone up,
  *  an unfinished job does not count, a customer rating on their job becomes
  *  their average, and a technician with nothing completed is not ranked at all.
  *
@@ -23,51 +23,57 @@ import { renderWithProviders } from '../helpers/render'
  *  server, so it reads "—" rather than being summed in the browser.
  */
 
-type Created = { id: string; delete: () => Promise<void> }
+type Created = { id: string; delete: () => void }
 
-async function addTechnician(name: string): Promise<Created> {
-  const created = (await repository.technicians.create({
-    name,
-    specialty: 'Engine & Diagnostics',
-  } as never)) as { _id?: string }
-  const id = created._id
+function addTechnician(name: string): Created {
+  const [row] = seedFixtureRows(repository.technicians, [
+    {
+      name,
+      specialty: 'Engine & Diagnostics',
+    } as never,
+  ])
+  const id = (row as { _id?: string })._id
   if (!id) throw new Error('expected the fixture repository to assign an id')
-  return { id, delete: () => repository.technicians.delete(id) }
+  return { id, delete: () => removeFixtureRows(repository.technicians, (r) => r._id === id) }
 }
 
-async function addJob(job: {
+function addJob(job: {
   code: string
   status: string
   techId: string
-}): Promise<Created> {
-  const created = (await repository.jobs.create({
-    id: job.code,
-    cust: 'Leaderboard Customer',
-    veh: 'Toyota Camry 2022',
-    svc: 'maintenance',
-    st: job.status,
-    pr: 'medium',
-    assignedTechId: job.techId,
-  } as never)) as { _id?: string }
-  const id = created._id
+}): Created {
+  const [row] = seedFixtureRows(repository.jobs, [
+    {
+      id: job.code,
+      cust: 'Leaderboard Customer',
+      veh: 'Toyota Camry 2022',
+      svc: 'maintenance',
+      st: job.status,
+      pr: 'medium',
+      assignedTechId: job.techId,
+    } as never,
+  ])
+  const id = (row as { _id?: string })._id
   if (!id) throw new Error('expected the fixture repository to assign an id')
-  return { id, delete: () => repository.jobs.delete(id) }
+  return { id, delete: () => removeFixtureRows(repository.jobs, (r) => r._id === id) }
 }
 
-async function addFeedback(feedback: { rating: number; jobCardId: string }): Promise<Created> {
-  const created = (await repository.feedback.create({
-    rating: feedback.rating,
-    comment: 'Test feedback',
-    jobCardId: feedback.jobCardId,
-    customer: 'Leaderboard Customer',
-  } as never)) as { _id?: string }
-  const id = created._id
+function addFeedback(feedback: { rating: number; jobCardId: string }): Created {
+  const [row] = seedFixtureRows(repository.feedback, [
+    {
+      rating: feedback.rating,
+      comment: 'Test feedback',
+      jobCardId: feedback.jobCardId,
+      customer: 'Leaderboard Customer',
+    } as never,
+  ])
+  const id = (row as { _id?: string })._id
   if (!id) throw new Error('expected the fixture repository to assign an id')
-  return { id, delete: () => repository.feedback.delete(id) }
+  return { id, delete: () => removeFixtureRows(repository.feedback, (r) => r._id === id) }
 }
 
-async function cleanUp(created: Created[]): Promise<void> {
-  for (const row of created.reverse()) await row.delete()
+function cleanUp(created: Created[]): void {
+  for (const row of created.reverse()) row.delete()
 }
 
 async function rowFor(name: string): Promise<HTMLElement> {

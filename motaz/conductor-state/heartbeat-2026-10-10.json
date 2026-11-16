@@ -1,0 +1,11 @@
+{
+  "heartbeatAt": "2026-10-10T06:01:11.069Z",
+  "monitorStatus": "blocked-missing-script",
+  "missingPath": "C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\motaz\\mvp-conductor.ps1",
+  "quotaStatus": "unavailable-account-usage-tool-not-exposed-in-this-session",
+  "recordQuotaStatus": "not-run",
+  "workerLaunch": "disabled-pending-preflight",
+  "releaseVerification": "not-performed",
+  "taskCompletion": "none-inferred",
+  "otherProviderQuotas": "not-refreshed"
+}
