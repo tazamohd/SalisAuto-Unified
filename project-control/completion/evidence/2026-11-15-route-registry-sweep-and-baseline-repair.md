@@ -182,8 +182,15 @@ tip where they apply:
   not a content conflict — which is precisely why the hand-edits patch is the handoff.
 
 **In the shared tree** (`C:\Users\Salisco\SalisAuto-Unified`): this evidence file only.
-Nothing staged, committed or pushed; no dependency added; `project-control/BASELINE.json`
-untouched; no secret or env value read or changed.
+No dependency added; `project-control/BASELINE.json` untouched; no secret or env value
+read or changed.
+
+**Committed and pushed** (owner instruction, 2026-11-16): branch
+`feat/route-registry-gate-and-regenerated-set` from `origin/main` → **PR #280**
+(`https://github.com/tazamohd/SalisAuto-Unified/pull/280`), head `9ecfabd35`. Six
+commits: the gate + builder fix + test windows; the regenerated set; the restamp;
+the EOL comparison fix; the directory-order fix; and the regeneration that follows
+it. Nothing was pushed to `main` directly, and nothing was merged.
 
 ## 6. Acceptance — mapped against the backlog's own wording
 
@@ -228,9 +235,13 @@ untouched; no secret or env value read or changed.
 3. **SET-004** — supply the design source for archiving (export/revision, checksum,
    tokens, all variants), or say which supplied artefact is the source of truth.
 4. **DEF-091** — the GitHub Support ticket; without it no regeneration is enforced on
-   every merge, and the drift returns.
-5. **Commit the regenerated set** — 107 generated files plus the four hand edits, from
-   the clean worktree or by applying the exported patch.
+   every merge, and the drift returns. **Update 2026-11-16: GitHub Actions is running
+   again** — the Free-plan billing block appears to have been lifted, and the jobs on
+   PR #280 ran and reported. The ticket is still worth filing as the record of why
+   the tree drifted unnoticed for four weeks, and the *enforcement* (branch protection
+   or a required status check) is still missing — see MVP-05, which is owner-side.
+5. **Commit the regenerated set** — done in PR #280 (the regenerated set, the gate, and
+   the three toolchain fixes it needed are in that branch).
 
 ## 9. New gaps and the state of the long run
 
@@ -264,12 +275,57 @@ untouched; no secret or env value read or changed.
     ("a concurrent session could not reset the same test database underneath it");
     the slice was re-run against `salis_hermes_verify_mvp16b` and passed. **Two
     server suites on this host must use different `TEST_DATABASE` names.**
+  - The detached run reached **267 test files with 0 failures** at 04:24 local and was
+    still going. It is slower than the 82 minutes the 2026-11-01 evidence records,
+    because this host was also running the app suite and CI jobs. **No result is
+    claimed for it**; the CI `Server / Unit Tests` job on PR #280 is the authority.
 
-  Observed in hand: the contract suite green (212/212), the targeted server files
+Observed in hand: the contract suite green (212/212), the targeted server files
   green (51/51), the cluster's roles verified with RLS genuinely applying, and the
   full suite running without a failure so far.
 
-## 10. Next eligible
+## 10. What the push found that a local run could not
+
+The branch was pushed on the owner's instruction. **GitHub Actions is running again**
+(the Free-plan billing block behind DEF-091 appears to have been lifted), so for the
+first time in four weeks the jobs actually executed — and the documentation job
+failed **on the branch**, in a way no local run had reproduced. Two root causes, both
+machine-dependent, both invisible in a diff:
+
+1. **Line endings.** The generator writes LF; a document committed from a Windows
+   checkout holds CRLF, and the CI checkout hands the generator that CRLF file.
+   `lib/write.mjs` compared the two byte-exactly, so every generated file looked
+   changed (148 files of pure CRLF, on a tree `git diff` calls clean);
+   `generators/release.mjs` counted Mermaid blocks with `` /```mermaid\n(...)/ ``, so
+   on a CRLF checkout it found **none** — the master diagram index claimed *"0
+   diagrams across 0 documents"* where the tree holds 80 across 18 — and `check.mjs`
+   validated Mermaid with the same pattern, so on a CRLF checkout it **silently
+   validated none of them**. Fixed through one helper (`tools/docs/lib/eol.mjs`).
+2. **Directory order.** `readdirSync` hands back NTFS-sorted names on Windows and
+   ext4 hash order on CI's Linux runners. The lifecycle tables are built by walking
+   that listing, so `model.stateMachines` — and the state-machine registry, the
+   state-machine document and the gap report — came out in a different order per
+   platform. That was the last three files CI listed. Fixed through one helper
+   (`tools/docs/lib/order.mjs`), sorting **byte-wise**: a locale's collation is a
+   property of the machine, and this order is part of the committed output.
+
+Both are the same principle the repo had already applied to the document inventory
+("NTFS-sorted names on Windows and ext4 hash order on CI's Linux runners") — the
+other half of it had never been done. After the fixes, `node tools/docs/check.mjs`
+exits **0 in a fresh checkout** (2067 documents, 249 Mermaid diagrams — the same
+numbers CI reports), and CI's **Documentation matches the implementation** job is
+green, along with Backup/restore drill, Contract, **Live E2E (browser + API +
+PostgreSQL)**, Lockfiles, Secrets, Licence audit, Server Typecheck and
+legacy/salis-gms.
+
+**One pre-existing failure, recorded rather than hidden:**
+`tools/docs/tests/matching.test.mjs` → *"a lifecycle is placed by the contract its
+handlers use, not a table-name prefix"* fails on **pristine `origin/main`** too
+(verified in a clean worktree at `origin/main`). No CI job runs the docs tests, so
+it does not block the merge, but it is a real red test on `main` — and it is the
+kind of thing the four-week CI outage was hiding.
+
+## 11. Next eligible
 
 With SET-009's baseline work done and the route sweep closed, the next agent-executable
 item is the one the backlog leaves open after the owner decisions: **SET-007's mapping
