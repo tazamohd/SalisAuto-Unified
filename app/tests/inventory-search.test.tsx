@@ -103,5 +103,7 @@ describe('starting a movement', () => {
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
     expect(screen.getByText(/your role can view stock but not record movements/i)).toBeInTheDocument()
+    // Nothing on the page offers to record one anyway.
+    expect(screen.queryByRole('button', { name: /record movement/i })).not.toBeInTheDocument()
   })
 })

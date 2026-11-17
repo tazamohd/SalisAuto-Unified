@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -62384,6 +62384,7 @@
       "tests": [
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62426,6 +62427,7 @@
       "tests": [
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62466,6 +62468,7 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62506,6 +62509,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62615,6 +62619,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },

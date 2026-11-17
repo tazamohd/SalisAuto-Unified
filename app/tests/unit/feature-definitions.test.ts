@@ -6,22 +6,29 @@
  *
  *  `layouts.ts` and `FeatureLayouts.tsx` are not wired into the render path:
  *  `FeatureScreenView` draws only the header, tabs, stats and sections, and
- *  nothing imports `withLayout` (BLOCKERS BLK-010). So this file keeps only the
- *  data-integrity checks. The cases that measured how many routes the kit
- *  renders — a layout entry per kit route, and more than half the screens
- *  shaped — are gone: the routes they flagged (`/vin-decoder`,
- *  `/service-bay-dashboard`, `/vehicle-checklist`, …) graduated to their own
- *  screens, and no kit screen renders a layout to count. */
+ *  nothing imports `withLayout` (BLOCKERS BLK-010). So this file keeps the
+ *  data-integrity checks. A layout entry still names only a kit route: the
+ *  twenty that pointed at routes which graduated to their own screens
+ *  (`/vin-decoder`, `/service-bay-dashboard`, `/vehicle-checklist`, …) were
+ *  removed from `layouts.ts` rather than the check. The case that measured how
+ *  many kit screens are shaped is gone, since no kit screen renders a layout
+ *  to count. */
 import { describe, expect, it } from 'vitest'
 import { FEATURE_DEFS } from '@/screens/feature/definitions'
-import { withLayout } from '@/screens/feature/layouts'
+import { FEATURE_LAYOUTS, withLayout } from '@/screens/feature/layouts'
 import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
 import { mockRepository } from '@/data/repository'
 
 const routes = new Set([...SCREENS.map((s) => s.route), ...SPEC_SCREENS.map((s) => s.route)])
+const defRoutes = new Set(FEATURE_DEFS.map((d) => d.route))
 
 describe('feature layouts', () => {
+  it('only name routes the kit renders', () => {
+    const stale = Object.keys(FEATURE_LAYOUTS).filter((route) => !defRoutes.has(route))
+    expect(stale).toEqual([])
+  })
+
   it('link only to routes that exist', () => {
     const broken = FEATURE_DEFS.flatMap((def) =>
       (withLayout(def).quickLinks ?? []).filter((link) => !routes.has(link.to)).map((link) => `${def.route} → ${link.to}`)

@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge, ServiceBadge } from '@/components/ui/Badge'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -70,7 +70,10 @@ export function TechnicianPortal() {
           {stats.map((stat) => (
             <div key={stat.label} className="rounded-[10px] bg-white/10 p-2.5 text-center">
               <dd className="font-display text-xl font-black leading-none" dir="ltr">
-                {jobs.isLoading || appointments.isLoading ? '…' : stat.value}
+                {/* A numeral-sized placeholder, not an ellipsis: '…' reads as a
+                    value to a screen reader and jumps the tile when the
+                    figure lands. */}
+                {jobs.isLoading || appointments.isLoading ? <Skeleton className="mx-auto h-5 w-8" /> : stat.value}
               </dd>
               <dt className="mt-1 text-[10px] leading-tight opacity-80">{t(stat.label)}</dt>
             </div>

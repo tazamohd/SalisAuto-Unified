@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 887,
-    "cases": 9103,
+    "cases": 9105,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6747,
+      "UNIT_OR_API": 6749,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -6338,7 +6338,7 @@
         "Manage subscription links to the subscription page",
         "renders the header, the Change Password form with the right autocomplete hints",
         "validates the confirmation on blur, before any submit, and clears it once it matches",
-        "lists what the server recorded and pins IPs LTR",
+        "lists what the server recorded, groups entries by day, and pins IPs LTR",
         "filters by category chip and reports an honest empty state"
       ],
       "caseCount": 6,
@@ -7498,7 +7498,7 @@
         "CustomerAppShell"
       ],
       "cases": [
-        "holds a loading state until the collections land, then greets over the live hero",
+        "greets before the collections land, with the loading state under it, then the live hero",
         "lists the customer’s vehicles from the collection",
         "keeps the four board tabs and no operational sidebar"
       ],
@@ -14004,6 +14004,7 @@
       "describes": [
         "surfaceFor",
         "PortalShell surfaces",
+        "TechnicianPortal affordances",
         "TechnicianPortalMyJobs",
         "PurchaseAgentDashboard",
         "ClientPortalDashboard"
@@ -14014,11 +14015,12 @@
         "gives the technician five real tabs on the phone bar, on the flat routes too",
         "gives the purchase agent a surface whose brand link lands on a real route",
         "gives the client portal its five tabs, home first",
+        "shows skeleton numerals while loading, then the current job with Open Job as its action",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -16505,13 +16507,14 @@
         "feature layouts"
       ],
       "cases": [
+        "only name routes the kit renders",
         "link only to routes that exist",
         "bind only to collections the repository has",
         "carry at most one primary action per screen",
         "give every layout the block it renders from",
         "open a wizard only from a wizard action"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -44311,45 +44314,46 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "workflowDefinitions — writable collection, tenant-scoped"
+        "workflow definitions (workflowBuilder): writable collection, tenant-scoped"
       ],
       "cases": [
-        "lists the seeded definitions for the tenant",
-        "creates a workflow, defaults to draft with no steps, and reads it back",
-        "persists a step sequence as JSON and returns it exactly — the survives-reload contract",
-        "refuses a create from a role without the ai create grant",
-        "refuses an empty name rather than storing a nameless workflow",
+        "lists the definitions the tenant holds",
+        "creates a workflow, born a draft whatever the body says, and reads it back",
+        "persists a step sequence as JSON and returns it exactly: the survives-reload contract",
+        "refuses a create from a role without the aiadmin create grant",
+        "refuses an empty title rather than storing a nameless workflow",
         "never lists another tenant’s workflow definitions"
       ],
       "caseCount": 6,
       "touches": [
         {
+          "method": null,
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
           "method": "GET",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
         },
         {
           "method": "POST",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
         },
         {
           "method": "GET",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/api/v1/workflow-builder/${row._id}",
+          "norm": "workflow-builder/*"
         },
         {
           "method": "PATCH",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
-        },
-        {
-          "method": "DELETE",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/api/v1/workflow-builder/${row._id}",
+          "norm": "workflow-builder/*"
         }
       ],
       "touchesRoles": [
+        "procurement",
         "owner",
         "advisor"
       ]
