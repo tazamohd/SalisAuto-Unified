@@ -36,8 +36,8 @@
     "crudUpdate": 70,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 62,
-    "productionReady": 35
+    "orphanScreenFiles": 54,
+    "productionReady": 34
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -91,19 +91,11 @@
     "src/screens/workshop/CreateEstimatePanel.tsx",
     "src/screens/workshop/EstimateCustomerPanel.tsx",
     "src/screens/workshop/ScheduleTimeline.tsx",
-    "src/screens/workshop/VehiclePicker.tsx",
     "src/screens/workshop/delivery-parts.tsx",
     "src/screens/workshop/estimate-parts.tsx",
     "src/screens/workshop/inspection-parts.tsx",
     "src/screens/workshop/job-card-detail-parts.tsx",
     "src/screens/workshop/stage-chrome.tsx",
-    "src/screens/workshop/vehicle-catalog/american.ts",
-    "src/screens/workshop/vehicle-catalog/german.ts",
-    "src/screens/workshop/vehicle-catalog/index.ts",
-    "src/screens/workshop/vehicle-catalog/japanese.ts",
-    "src/screens/workshop/vehicle-catalog/korean.ts",
-    "src/screens/workshop/vehicle-catalog/other.ts",
-    "src/screens/workshop/vehicle-catalog/types.ts",
     "src/screens/workshop/workshop-qc-parts.tsx"
   ],
   "entries": [
@@ -15883,7 +15875,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": true,
+        "component": false,
         "integration": false,
         "e2e": true
       },
@@ -15893,7 +15885,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "PRODUCTION_READY",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

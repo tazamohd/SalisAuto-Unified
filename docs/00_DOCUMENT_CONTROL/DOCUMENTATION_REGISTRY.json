@@ -530,7 +530,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 16221,
+      "bytes": 15844,
       "lines": 130,
       "type": "GENERATED",
       "archived": false,
@@ -2004,8 +2004,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 76891,
-      "lines": 934,
+      "bytes": 76810,
+      "lines": 933,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3918,8 +3918,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 7832,
-      "lines": 155,
+      "bytes": 7399,
+      "lines": 147,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4061,7 +4061,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 69481,
+      "bytes": 69476,
       "lines": 476,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

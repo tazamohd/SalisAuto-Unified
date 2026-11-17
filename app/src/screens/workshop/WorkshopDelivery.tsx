@@ -1,9 +1,10 @@
 /* Design: project/finance-flow/JobBilling.dc.html (the delivery & billing
  * stage; the checklist, odometer and signature panels predate that board). */
 import { useEffect, useState } from 'react'
-import { DATE_TIME, formatDate } from '@/lib/format'
+import { DATE_TIME, formatDate, formatKm } from '@/lib/format'
 import { useNavigate } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { BiLabel } from '@/components/ui/BiLabel'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { MonoId } from '@/components/ui/MonoId'
@@ -71,6 +72,10 @@ type Invoice = RowOf<'invoices'> & {
 
 type Signoff = RowOf<'deliverySignoffs'>
 
+/** A value nobody wrote down. The house mark for "not recorded" — never a
+ *  reading of zero, which is a number an odometer can really show. */
+const NOT_RECORDED = '—'
+
 /** The pass that lets this vehicle out of the yard (MM-09). */
 type GatePass = RowOf<'gatePasses'>
 
@@ -88,11 +93,17 @@ type GatePass = RowOf<'gatePasses'>
  *  captured signature is refused outright: a hand-off record with no signature
  *  on it is not one.
  *
- *  The headings come from the shared `StageHeader` and `StagePanel`. The board
- *  draws no signature and no gate pass, but this screen has both and they are
- *  the real record of the hand-back, so they stay. */
+ *  The headings come from the shared `StageHeader` and `StagePanel`; the page
+ *  title and the checklist rows carry both languages, the way the Workshop
+ *  Flow canvas draws them. The board's odometer strip is live: the reading
+ *  the car arrived at — this job card's own check-in reading — beside the one
+ *  it leaves at, which is the field the advisor fills in. A card opened
+ *  without a check-in reading shows the not-recorded dash rather than the
+ *  board's drawn 42,180 km or a reading of zero. The board draws no signature
+ *  and no gate pass, but this screen has both and they are the real record of
+ *  the hand-back, so they stay. */
 export function WorkshopDelivery() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   /* Action-level RBAC (S3-3): the sign-off upload, the checklist PATCH and the
    * stage transition are all `jobcards:e` on the server. The capture and
    * complete controls are hidden, not disabled, from a role without it —
@@ -115,6 +126,8 @@ export function WorkshopDelivery() {
   const updateSignoff = useUpdate('deliverySignoffs')
 
   const jobCardId = stage.job?._id ?? ''
+  /* The reading the car arrived at, drawn beside the one it leaves at. */
+  const checkInKm = stage.job?.odometerKm ?? null
   const signoffs = useCollection('deliverySignoffs', { filter: { jobCardId } })
   const signoff = ((signoffs.data ?? []) as readonly Signoff[])[0]
   const { src: signatureSrc } = useAuthenticatedMediaUrl(signoff?.url)
@@ -301,6 +314,7 @@ export function WorkshopDelivery() {
         stage="Delivery"
         title="Vehicle Delivery"
         titleEn="Vehicle Delivery"
+        dual
         job={stage.job}
         breadcrumb={[
           { label: 'Workshop' },
@@ -366,32 +380,42 @@ export function WorkshopDelivery() {
           </StagePanel>
 
           <StagePanel icon="Gauge" title="Odometer at Delivery">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="odometer-out" className="text-sm font-semibold text-heading">
-                {t('Reading (km)')}
-              </label>
-              <Input
-                id="odometer-out"
-                value={odometerOut}
-                onChange={(e) => setOdometerOut(e.target.value)}
-                dir="ltr"
-                inputMode="numeric"
-                invalid={odometerInvalid}
-                aria-invalid={odometerInvalid || undefined}
-                aria-describedby="odometer-out-help"
-                className="font-mono"
-                trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
-              />
-              {odometerInvalid ? (
-                <span id="odometer-out-help" className="flex items-center gap-1.5 text-xs font-semibold text-orange-ink">
-                  <Icon name="AlertTriangle" size={14} className="flex-shrink-0" />
-                  {t('Enter a whole number of kilometres.')}
+            {/* The board's strip: where the car came in beside where it leaves. */}
+            <div className="flex flex-wrap items-start gap-3">
+              <div className="flex min-w-[140px] flex-1 flex-col gap-1.5">
+                <BiLabel label="At Check-In" size="sm" />
+                <span dir="ltr" className="flex min-h-11 items-center font-mono text-base font-bold text-heading">
+                  {checkInKm != null ? formatKm(checkInKm) : NOT_RECORDED}
                 </span>
-              ) : (
-                <span id="odometer-out-help" className="text-xs text-muted">
-                  {t('Optional. The reading as the car leaves, in whole kilometres.')}
-                </span>
-              )}
+              </div>
+              <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={16} className="mt-9 flex-shrink-0 text-muted" />
+              <div className="flex min-w-[180px] flex-1 flex-col gap-1.5">
+                <label htmlFor="odometer-out" className="text-heading">
+                  <BiLabel label="At Delivery" size="sm" />
+                </label>
+                <Input
+                  id="odometer-out"
+                  value={odometerOut}
+                  onChange={(e) => setOdometerOut(e.target.value)}
+                  dir="ltr"
+                  inputMode="numeric"
+                  invalid={odometerInvalid}
+                  aria-invalid={odometerInvalid || undefined}
+                  aria-describedby="odometer-out-help"
+                  className="font-mono"
+                  trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
+                />
+                {odometerInvalid ? (
+                  <span id="odometer-out-help" className="flex items-center gap-1.5 text-xs font-semibold text-orange-ink">
+                    <Icon name="AlertTriangle" size={14} className="flex-shrink-0" />
+                    {t('Enter a whole number of kilometres.')}
+                  </span>
+                ) : (
+                  <span id="odometer-out-help" className="text-xs text-muted">
+                    {t('Optional. The reading as the car leaves, in whole kilometres.')}
+                  </span>
+                )}
+              </div>
             </div>
             {/* A reading below the vehicle's highest earlier one is a rollback:
              * the server refuses it unless a supervisor gives a reason. The

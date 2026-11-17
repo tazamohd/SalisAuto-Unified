@@ -306,10 +306,23 @@ export function Inventory({
   const toolbar = (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
+        {/* Scanner-friendly: a barcode gun types a SKU and sends Enter, so the
+            box stays LTR (SKUs are Latin codes in either language), asks a soft
+            keyboard for capitals, and Enter on a search that lands on exactly
+            one listed part opens that part's ledger. Several matches leave the
+            list as it is; the search is case-insensitive either way. */}
         <Input
           type="search"
+          dir="ltr"
+          autoCapitalize="characters"
+          inputMode="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || listed.length !== 1) return
+            event.preventDefault()
+            openLedger(listed[0]!)
+          }}
           placeholder={t('Part name or SKU')}
           aria-label={t('Search parts')}
           className="min-w-0 flex-[1_1_320px]"
