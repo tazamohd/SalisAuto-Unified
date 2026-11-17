@@ -5,6 +5,9 @@ import { renderWithProviders } from './helpers/render'
 
 /** Workshop flow phase 5: quality control that is recorded.
  *
+ *  The ported board draws one checkbox per item: ticked is passed, unticked
+ *  is not, and that is what the record carries.
+ *
  *  The attempt — what was checked, and the decision — is recorded on the
  *  server before the card moves, because the move out of QC reads it (D-219).
  *  A return to repair needs its reason; a refused record moves nothing.
@@ -58,8 +61,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Test Drive/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /Cleaned/ }))
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
@@ -77,7 +80,7 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Cleaned/ }))
     const back = screen.getByRole('button', { name: /Return to Repair/ })
     expect(back).toBeDisabled()
 
@@ -100,8 +103,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockRejectedValue(new RepositoryError('rule_violated', 'A pass needs every item passed.'))
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Test Drive/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /Cleaned/ }))
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(await screen.findByText('A pass needs every item passed.')).toBeInTheDocument()

@@ -20,6 +20,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *
  *  Blue for live, orange for demo, each with an icon and a word — the colour
  *  never carries the meaning on its own (README §7). */
+const DATA_BACKED_RUNGS: ReadonlySet<string> = new Set(['DATA_BACKED', 'TESTED', 'VISUAL_VERIFIED', 'PRODUCTION_READY'])
+
 export const DataModeBadge = memo(function DataModeBadge({
   screen,
   apiConfigured,
@@ -31,7 +33,11 @@ export const DataModeBadge = memo(function DataModeBadge({
 }) {
   const { t } = usePreferences()
   const entry = REGISTRY.find((e) => e.name === screen)
-  const dataBacked = entry?.status === 'DATA_BACKED'
+  /* The status ladder is cumulative (app/scripts/build-registry.mjs): every
+   * rung above DATA_BACKED also reads a real collection, so a screen that
+   * climbed to TESTED or PRODUCTION_READY is no less live. BLOCKED hides the
+   * rung it would have held, so it stays Demo rather than guess. */
+  const dataBacked = entry ? DATA_BACKED_RUNGS.has(entry.status) : false
   const live = dataBacked && apiConfigured
 
   return (

@@ -45,7 +45,7 @@ describe('Quotes - phone composition', () => {
     try {
       renderWithProviders(<Quotes />, { role: 'owner' })
       expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/payments')
+      expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/dashboard')
       expect(screen.getAllByRole('button', { name: /New quote/ })).toHaveLength(1)
     } finally {
       setViewportWidth(1280)
