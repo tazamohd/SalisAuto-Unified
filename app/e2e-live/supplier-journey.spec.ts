@@ -49,7 +49,7 @@ test('a procurement agent raises a purchase order in the browser and it persists
   /* The ported board titles the page "Purchase order"; the supplier is the
    * form's first field rather than a section heading of its own. */
   await expect(page.getByRole('heading', { level: 1, name: 'Purchase order', exact: true })).toBeVisible()
-  await expect(page.getByLabel('Supplier')).toBeVisible()
+  await expect(page.getByLabel('Supplier', { exact: true })).toBeVisible()
 
   /* The seeded front brake pads are genuinely below their reorder point (18
    * on hand against 25), so the Stock Alert offers them. Ordering from the
@@ -62,7 +62,7 @@ test('a procurement agent raises a purchase order in the browser and it persists
   const lines = page.getByRole('table')
   await expect(lines.getByText('BP-FR-220')).toBeVisible()
 
-  await page.getByLabel('Supplier').selectOption(aljazira!._id)
+  await page.getByLabel('Supplier', { exact: true }).selectOption(aljazira!._id)
   const expected = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10)
   await page.getByLabel('Expected Delivery').fill(expected)
 
