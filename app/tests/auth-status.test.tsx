@@ -9,29 +9,61 @@ import { REDUCED_MOTION_QUERY } from '@/lib/useReducedMotion'
 import { renderWithProviders } from './helpers/render'
 
 describe('AccountLocked', () => {
-  it('counts down in mono mm:ss, pinned LTR, with a polite announcement', () => {
-    renderWithProviders(<AccountLocked />, { route: '/account-locked' })
+  /* Login opens this screen with the server's 429 `retry-after`; the
+   * default lockout is LOGIN_LOCKOUT_SECONDS = 300. */
+  function mount(state?: { retryAfterSeconds: number }) {
+    return renderWithProviders(
+      <Routes>
+        <Route path="/" element={<Navigate to="/account-locked" replace state={state} />} />
+        <Route path="/account-locked" element={<AccountLocked />} />
+      </Routes>,
+      { route: '/' }
+    )
+  }
+
+  it('counts down the server lock time in mono mm:ss, pinned LTR, with a polite announcement', () => {
+    mount({ retryAfterSeconds: 300 })
     const countdown = screen.getByTestId('lockout-countdown')
-    expect(countdown).toHaveTextContent('15:00')
+    expect(countdown).toHaveTextContent('05:00')
     expect(countdown).toHaveAttribute('dir', 'ltr')
     expect(countdown).toHaveAttribute('role', 'timer')
     expect(countdown.className).toContain('font-mono')
 
     const live = document.querySelector('[aria-live="polite"]')
-    expect(live).toHaveTextContent('Unlocks in 15:00')
+    expect(live).toHaveTextContent('Unlocks in 05:00')
   })
 
-  it('is live, not a static fifteen minutes', () => {
+  it('is live, not a static number', () => {
     vi.useFakeTimers()
     try {
-      renderWithProviders(<AccountLocked />, { route: '/account-locked' })
+      mount({ retryAfterSeconds: 300 })
       act(() => {
         vi.advanceTimersByTime(3000)
       })
-      expect(screen.getByTestId('lockout-countdown')).toHaveTextContent('14:57')
+      expect(screen.getByTestId('lockout-countdown')).toHaveTextContent('04:57')
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('says sign-in is open again once the lock runs out', () => {
+    vi.useFakeTimers()
+    try {
+      mount({ retryAfterSeconds: 2 })
+      act(() => {
+        vi.advanceTimersByTime(2000)
+      })
+      expect(screen.queryByTestId('lockout-countdown')).not.toBeInTheDocument()
+      expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent('You can sign in again now.')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('invents no unlock time it was not given', () => {
+    mount()
+    expect(screen.queryByTestId('lockout-countdown')).not.toBeInTheDocument()
+    expect(document.body.textContent).toContain('Contact support to unlock your account.')
   })
 })
 

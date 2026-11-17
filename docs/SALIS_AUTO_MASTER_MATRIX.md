@@ -96,7 +96,7 @@
 | LeadDetail | `/lead-detail` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | LeadPipeline | `/lead-pipeline` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | LoanReports | `/loan-reports` | app | execreports | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
-| Login | `/login` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Login | `/login` | auth | ungated | DONE | DONE | MISSING | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | LogoutConfirmation | `/logout-confirmation` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Maintenance | `/maintenance` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | ML-Fraud-Detection | `/ml-fraud-detection` | app | ai | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |

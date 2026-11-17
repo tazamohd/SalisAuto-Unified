@@ -90,6 +90,8 @@ test.describe('Live API — records past page 1 (DEF-002)', () => {
 
     /* The stage screens resolve their card through useJobStage. */
     await page.goto(`/workshop-check-in?id=${encodeURIComponent(last.id)}`)
-    await expect(page.getByText(`${last.id} · Deep Job ${stamp} #${COUNT}`)).toBeVisible()
+    const identity = page.getByTestId('stage-job-identity')
+    await expect(identity).toContainText(last.id)
+    await expect(identity).toContainText(`Deep Job ${stamp} #${COUNT}`)
   })
 })

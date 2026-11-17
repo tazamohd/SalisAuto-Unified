@@ -128,17 +128,15 @@ describe('rejecting a whole estimate fans out one declined job per line', () => 
     const manager = await harness.token('manager')
     const { estimate, lines } = await seedEstimate(advisor)
 
-    /* SAL-11: a decision may only be made on a quote that was put forward, so
-     * the estimate is sent before the whole job is declined. */
-    const sent = await api('PATCH', `/estimates/${estimate._id}`, advisor, { status: 'sent' })
-    expect(sent.statusCode, sent.body).toBe(200)
-
     const preDeclined = await api('POST', `/estimates/${estimate._id}/lines/${lines[0]!.id}/decline`, manager, {
       reasonCategory: 'timing',
     })
     expect(preDeclined.statusCode, preDeclined.body).toBe(201)
     const preDeclinedId = (preDeclined.json() as { _id: string })._id
 
+    /* A draft is not a quote yet: it is sent before it can be decided (SAL-11). */
+    const sent = await api('PATCH', `/estimates/${estimate._id}`, advisor, { status: 'sent' })
+    expect(sent.statusCode, sent.body).toBe(200)
     const rejected = await api('POST', `/estimates/${estimate._id}/reject`, manager, {
       reason: 'Customer declined the whole job at pickup.',
     })

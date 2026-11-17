@@ -5,6 +5,7 @@ import { AppointmentCalendar } from '@/screens/workshop/AppointmentCalendar'
 import { BookAppointment } from '@/screens/workshop/BookAppointment'
 import { TechnicianSchedule } from '@/screens/workshop/TechnicianSchedule'
 import { renderWithProviders } from '../helpers/render'
+import { acceptFixtureWrites } from '../helpers/fixture-writes'
 
 /** The schedule over the real `appointments` collection
  *  (AppointmentsCalendar.dc.html). */
@@ -88,7 +89,9 @@ describe('AppointmentCalendar', () => {
 
 /** The booking page (BookAppointment.dc.html) — the same form, as a page. */
 describe('BookAppointment', () => {
-  it('keeps a valid fixture booking open and reports that no appointment was saved', async () => {
+  it('books an appointment from the day strip and the time grid, and confirms it', async () => {
+    /* The fixture repository refuses writes (D1); the server's part is stood in for. */
+    acceptFixtureWrites('appointments')
     const user = userEvent.setup()
     renderWithProviders(<BookAppointment />, { role: 'owner' })
     expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
@@ -106,10 +109,9 @@ describe('BookAppointment', () => {
     await user.click(within(times).getByRole('radio', { name: /^9:00 AM/ }))
     expect(within(times).getByRole('radio', { name: /^9:00 AM/ })).toHaveAttribute('aria-checked', 'true')
     await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
-
-    expect(await screen.findByText(/This build reads demo data/)).toBeInTheDocument()
-    expect(screen.queryByText('Booking made')).toBeNull()
-    expect(screen.getByLabelText(/^Customer/)).toHaveValue('Test Customer')
+    const done = await screen.findByRole('status')
+    expect(within(done).getByText('Booking made')).toBeInTheDocument()
+    expect(within(done).getByRole('link', { name: /View in calendar/ })).toHaveAttribute('href', '/appointment-calendar')
   })
 
   it('refuses to book without a time, a service or a vehicle, and says what is missing', async () => {

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-16
 
-939 spec files containing 9362 test cases.
+939 spec files containing 9363 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 691 | 6863 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 691 | 6864 | Handler behaviour, repository seam, presentation |
 | E2E | 120 | 827 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 51 | 545 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 28 | 357 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 354 | 4657 |
-| app | 447 | 3764 |
+| app | 447 | 3765 |
 | browser | 138 | 941 |
 
 ## Suites
@@ -206,8 +206,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/auth-login.test.tsx` | UNIT_OR_API | 5 | — |
-| `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 7 | — |
-| `app/tests/auth-status.test.tsx` | UNIT_OR_API | 6 | — |
+| `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 6 | — |
+| `app/tests/auth-status.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/auth-verification.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/bank-import-section.test.tsx` | UNIT_OR_API | 7 | accountant, owner |
 | `app/tests/bank-recon-match.test.tsx` | UNIT_OR_API | 11 | accountant |

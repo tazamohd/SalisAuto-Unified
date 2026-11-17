@@ -11,12 +11,14 @@
 import { describe, expect, it } from 'vitest'
 import { NAV } from '@/data/generated/nav'
 import { AR } from '@/data/generated/ar'
+import { AR_SUPPLEMENT } from '@/data/ar-supplement'
 import { loadArOverrides } from '@/data/ar-overrides'
 import { JOURNEY_GROUPS, journeyNav } from '@/data/nav-journey'
 import { navFor } from '@/data/rbac'
 
 const AR_OVERRIDES = await loadArOverrides()
-const dictionary = new Set([...Object.keys(AR), ...Object.keys(AR_OVERRIDES)])
+/* The same three dictionaries `t()` merges. */
+const dictionary = new Set([...Object.keys(AR), ...Object.keys(AR_SUPPLEMENT), ...Object.keys(AR_OVERRIDES)])
 const text = (role: string) =>
   navFor(role)
     .flatMap((group) => [group.label, ...group.items.map((item) => item.label)])

@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 148 |
-| Documents authored by hand | 714 |
+| Documents authored by hand | 713 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 284 of 284 |
 | Relationships documented | 851 (410 FK-backed, 441 convention only) |
@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 347 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 939 containing 9362 cases |
+| Test suites catalogued | 939 containing 9363 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -156,8 +156,8 @@ Staleness alone would be tolerable. These are direct contradictions — one regi
 
 | Claim | Current reality |
 | --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 3 |
-| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 3 |
+| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 4 |
+| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 4 |
 
 A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 

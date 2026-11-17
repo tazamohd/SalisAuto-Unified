@@ -1272,6 +1272,7 @@ Superseded material, retained for history. Never current truth.
 | [`docs/_WRITING/PROJECT_DISCUSSION_2026-10-15.md`](../_WRITING/PROJECT_DISCUSSION_2026-10-15.md) | SALIS AUTO project review and discussion | `ARCHIVE` |
 | [`docs/2026-10-20.md`](../2026-10-20.md) | 2026-10-20.md | `ARCHIVE` |
 | [`docs/2026-10-25.md`](../2026-10-25.md) | 2026-10-25.md | `ARCHIVE` |
+| [`docs/A11Y_AUDIT.md`](../A11Y_AUDIT.md) | Accessibility Audit — SALIS AUTO ERP | `ARCHIVE` |
 | [`docs/certification-report.md`](../certification-report.md) | SALIS AUTO — W5 Certification Report | `ARCHIVE` |
 | [`docs/Customer Testimonials..md`](../Customer%20Testimonials..md) | Customer Testimonials..md | `ARCHIVE` |
 | [`docs/orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` |

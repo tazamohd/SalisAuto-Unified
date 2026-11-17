@@ -30,7 +30,6 @@ The documents here are views; these are the sources. When a number disagrees, th
 
 | Document | Title | Disposition |
 | --- | --- | --- |
-| [`docs/A11Y_AUDIT.md`](../A11Y_AUDIT.md) | Accessibility Audit — SALIS AUTO ERP | `UPDATE` |
 | [`docs/brand-guidelines.md`](../brand-guidelines.md) | SALIS AUTO — Brand Guidelines | `KEEP` |
 | [`docs/brand-kit/colour/salis-auto_colours.json`](../brand-kit/colour/salis-auto_colours.json) | salis-auto_colours.json | `KEEP` |
 | [`docs/brand-kit/README.md`](../brand-kit/README.md) | SALIS AUTO — Brand kit (vector masters) | `KEEP` |

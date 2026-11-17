@@ -46,7 +46,6 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/OBSERVABILITY.md`](../OBSERVABILITY.md) | Observability | `MERGE` → [`OBSERVABILITY.md`](OBSERVABILITY.md) |
 | [`docs/OPERATIONS.md`](../OPERATIONS.md) | Operations | `MOVE` |
 | [`docs/orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` |
-| [`docs/orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md`](../orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md) | S-04 — the committed database dump: purge and rotation runbook | `KEEP` |
 | [`docs/system/operations/backup-recovery.md`](../system/operations/backup-recovery.md) | Backup and Recovery | `KEEP` |
 | [`docs/system/operations/devops-guide.md`](../system/operations/devops-guide.md) | DevOps Guide | `KEEP` |
 | [`docs/system/operations/environment-setup.md`](../system/operations/environment-setup.md) | Environment Setup | `KEEP` |

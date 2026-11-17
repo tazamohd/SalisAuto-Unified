@@ -9,6 +9,7 @@ Computed from the registry. Every line is a query, not an opinion.
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
 | BLK-012 | HIGH | 3 rendering capabilities are visited but assert nothing | 07 | W2 |
+| BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
 | BLK-010 | MEDIUM | 62 screen files are unreachable from any route | 02 | W0 |
 
@@ -24,10 +25,10 @@ _None — every product screen has a backend collection._
 |---|---|---|
 | CONTENT_ONLY | 69 | auth or public surface: renders content, reads no collection by design |
 | NO_CONTENT_ASSERTION | 3 | the route is visited but nothing is asserted about it |
+| DESKTOP_ONLY | 1 | renders on desktop with no mobile treatment |
+| MOBILE_MISSING | 1 | a .Mobile design exists and is not built |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
-| DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
-| MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_BACKEND | 0 | shows the honest gap state: no collection exists yet for it to read |
 | NO_RBAC_MODULE | 0 | no RBAC module maps to this screen |

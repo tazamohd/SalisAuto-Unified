@@ -180,26 +180,26 @@ export const RULES = [
   { match: 'orchestration/ARCHITECTURE.md', action: 'MOVE', target: '29_OPERATIONS_DEVOPS', why: 'Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture.' },
   { match: 'orchestration/EVALUATION.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'A dated (2026-10-03) snapshot of the registries, used once to pick fleet work; point-in-time by nature.' },
   { match: 'orchestration/PARKED.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Owner decision dated 2026-10-12 to park the fleet; a point-in-time record, not a living document.' },
-  { match: 'orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Purge-and-rotation runbook for the committed database dump (S-04); an owner-run procedure, indexed from operations.' },
-  { match: 'orchestration/', action: 'KEEP', target: '04_PROJECT_MANAGEMENT', why: 'Live orchestration plan for the merged backlog (agent guide, assignments, decision gates, lane briefs, append-only run log); working records the agents write to by path.' },
 
-  // ── tasks/ — the sectioned backlog the orchestration plan executes
-  { match: 'tasks/', action: 'KEEP', target: '06_AGILE_DELIVERY', why: 'The merged backlog split by topic with its shared rules and manifest; preserved source text, not an execution order. Indexed from agile delivery.' },
+  // ── Remediation backlog (2026-11) — the 241-task sectioned backlog and its execution plan
+  { match: 'orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md', action: 'KEEP', target: '19_SECURITY', why: 'Purge-and-rotation runbook for the committed database dump (S-04); a security procedure awaiting the owner, indexed from the security section.' },
+  { match: 'orchestration/', action: 'KEEP', target: '04_PROJECT_MANAGEMENT', why: 'Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/.' },
+  { match: 'tasks/', action: 'KEEP', target: '05_PLANNING', why: 'The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/.' },
 
-  // ── engineering entry points and dated audits left at the docs/ root
-  { match: 'api.md', action: 'REGENERATE', target: '17_API_INTEGRATION/API_OVERVIEW.md', why: 'Hand-written endpoint reference; the endpoint catalogue is generated from the routes.' },
-  { match: 'architecture.md', action: 'MERGE', target: '14_SOLUTION_ARCHITECTURE', why: 'Architecture overview overlapping the numbered solution architecture; fold what it adds.' },
-  { match: 'documentation-index.md', action: 'MERGE', target: '00_DOCUMENT_CONTROL/DOCS_INDEX.md', why: 'Older hand-kept index; fold any link the generated index lacks, then archive.' },
-  { match: 'A11Y_AUDIT.md', action: 'UPDATE', target: '20_UI_UX_EXPERIENCE', why: 'Static accessibility pass over the shared UI; re-check against the axe sweeps before citing.' },
-  { match: 'certification-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W5 certification report dated 2026-08-29; point-in-time by nature.' },
-  { match: 'registry-audit.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W5 screen-registry audit dated 2026-08-29; superseded by the generated registry.' },
-  { match: 'release-blockers.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W5 blocker checklist dated 2026-08-29; the live register is BLOCKERS.json.' },
-  { match: 'performance-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Performance audit dated 2026-08-29; point-in-time by nature.' },
-  { match: 'security-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Security audit dated 2026-08-29; point-in-time by nature.' },
-  { match: 'pr48-reconciliation.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Record of what became of the closed PR #48; historical by nature.' },
+  // ── Point-in-time reports restored at the root of docs/
+  { match: 'A11Y_AUDIT.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'A static accessibility pass made without a browser; superseded by the axe sweeps CI runs on every route.' },
+  { match: 'certification-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W5 certification report dated 2026-08-29; a point-in-time audit.' },
+  { match: 'performance-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Performance audit dated 2026-08-29 against a Vite 5 build; point-in-time.' },
+  { match: 'security-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Security audit dated 2026-08-29; point-in-time. Current security material lives in 19_SECURITY.' },
+  { match: 'registry-audit.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Screen registry audit dated 2026-08-29; the generated screen registry supersedes it.' },
+  { match: 'release-blockers.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Release blocker checklist dated 2026-08-29; the live list is project-control/BLOCKERS.json.' },
+  { match: 'pr48-reconciliation.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Record of what happened to the closed PR #48 (2026-08-29); historical by nature.' },
+  { match: 'api.md', action: 'UPDATE', target: '17_API_INTEGRATION/API_OVERVIEW.md', why: 'Hand-written API reference overlapping the generated API overview and endpoint pages; keep only what the generator cannot derive.' },
+  { match: 'architecture.md', action: 'MERGE', target: '14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md', why: 'An older architecture overview with overlapping scope.' },
+  { match: 'documentation-index.md', action: 'MERGE', target: '00_DOCUMENT_CONTROL/DOCS_INDEX.md', why: 'An older hand-kept index; fold any link the generated index lacks, then archive.' },
   { match: '2026-10-25.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) editor daily note; nothing to migrate.' },
-  { match: 'Customer Testimonials..md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) editor note; nothing to migrate.' },
-  { match: 'salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) editor note named after a video; nothing to migrate.' },
+  { match: 'Customer Testimonials..md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) note; nothing to migrate.' },
+  { match: 'salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) note named after two video files; nothing to migrate.' },
 ]
 
 /** The rule for a legacy document path (relative to docs/), or null. */

@@ -1748,6 +1748,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY",
       "CONTENT_ONLY"
     ],
     "inNav": false,

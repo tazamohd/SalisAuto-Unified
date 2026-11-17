@@ -426,9 +426,9 @@ jobs:
       # e2e/live/estimate-approval.spec.ts read it from this file — the one the
       # "Start the API" step redirects into and the failure artifact uploads.
       # Reading it stands in for the customer's handset; nothing here claims an
-      # SMS was delivered. API_LOG_PATH is exported by the first step: the
-      # `runner` context is not available in a job-level env block, and a
-      # reference to it there makes GitHub reject the whole workflow.
+      # SMS was delivered. API_LOG_PATH is set by the first step: the runner
+      # context (runner.temp) is not available in a job-level env, and using it
+      # there makes GitHub reject the whole workflow before any job starts.
     steps:
       - name: Point API_LOG_PATH at the API log
         run: echo "API_LOG_PATH=$RUNNER_TEMP/api.log" >> "$GITHUB_ENV"

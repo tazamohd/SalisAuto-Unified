@@ -26,8 +26,8 @@
 | End-to-end covered | 471 | 471 |
 | Content-asserted (not just routed) | 468 | 471 |
 | Has a loading state | 347 | 471 |
-| Has an error state | 351 | 471 |
-| Has an empty state | 354 | 471 |
+| Has an error state | 354 | 471 |
+| Has an empty state | 353 | 471 |
 | Arabic verified | 471 | 471 |
 | RTL hazards | 0 | — |
 | Tablet verified | 471 | 471 |
@@ -69,7 +69,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-PORTALS | 41 | 39 | 39 | 39 | 39 | 41 |
 | CAP-AI | 22 | 13 | 13 | 15 | 17 | 22 |
 | CAP-PLATFORM | 56 | 51 | 51 | 51 | 51 | 56 |
-| CAP-IDENTITY | 30 | 3 | 3 | 7 | 9 | 30 |
+| CAP-IDENTITY | 30 | 3 | 3 | 10 | 8 | 30 |
 | CAP-WEBSITE | 43 | 4 | 4 | 8 | 4 | 43 |
 | CAP-CUSTOMERAPP | 11 | 10 | 11 | 11 | 11 | 11 |
 | CAP-DESIGNSYSTEM | 28 | 0 | 6 | 0 | 6 | 28 |
