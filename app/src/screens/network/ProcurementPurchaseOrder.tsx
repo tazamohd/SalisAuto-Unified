@@ -415,6 +415,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
           <div className="flex min-h-0 flex-1 flex-col">
             <div className={scroller}>
               <Form form={form} className="gap-3">
+                <p className="m-0 text-xs text-muted">{t('The order number is assigned by the server when the order is saved.')}</p>
                 {notices}
                 {lowStockChip}
                 <section className={phoneCard}>

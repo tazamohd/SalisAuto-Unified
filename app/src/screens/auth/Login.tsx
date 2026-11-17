@@ -1,18 +1,41 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
-import { AuthLayout, BrandMark } from '@/components/shell/AuthLayout'
+import { AuthLayout, BrandMark, FIRST_RUN_STEPS } from '@/components/shell/AuthLayout'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
+import { readStored, STORAGE_KEYS } from '@/lib/storage'
 
 /** The English sub-line under the Arabic heading (MASTER §3); shown in an
  *  Arabic session only, so it is not a string to translate. */
 const SIGN_IN_EN = 'Sign In'
+
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** The address a previous screen handed over — `SessionExpired` passes the
+ *  account the session belonged to — so the user does not retype it. */
+function emailFrom(state: unknown): string {
+  if (state && typeof state === 'object' && 'email' in state) {
+    const value = (state as { email?: unknown }).email
+    if (typeof value === 'string') return value
+  }
+  return ''
+}
+
+type FieldErrors = { email?: string; password?: string }
+
+/** English source strings; translated where they are shown. */
+function emailProblem(value: string): string | undefined {
+  const trimmed = value.trim()
+  if (!trimmed) return 'Please enter your email address.'
+  if (!EMAIL_SHAPE.test(trimmed)) return 'Please enter a valid email address.'
+  return undefined
+}
 
 /** Sign-in.
  *
@@ -33,12 +56,19 @@ const SIGN_IN_EN = 'Sign In'
  *  app/.env.development and app/vercel.json set the variable. */
 
 export function Login() {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const { signInWithPassword, live } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
+  const location = useLocation()
+  /* What the first three steps chose, so it can be changed from here. */
+  const region = readStored(STORAGE_KEYS.region) ?? 'Riyadh'
 
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(() => emailFrom(location.state))
+  const [errors, setErrors] = useState<FieldErrors>({})
+  /* The summary appears only after a refused submit; a blur shows the one
+   * field's message and nothing else. */
+  const [refused, setRefused] = useState(false)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
@@ -48,10 +78,18 @@ export function Login() {
     event.preventDefault()
     const normalized = email.trim().toLowerCase()
 
-    if (!normalized || !password) {
-      toast.show({ title: t('Error'), description: t('Please fill in all fields'), error: true })
+    const found: FieldErrors = {
+      email: emailProblem(email),
+      password: password ? undefined : 'Please enter your password.',
+    }
+    if (found.email || found.password) {
+      setErrors(found)
+      setRefused(true)
+      document.getElementById(found.email ? 'email' : 'pw')?.focus()
       return
     }
+    setErrors({})
+    setRefused(false)
 
     /* No API configured: say that, rather than posting into the void. There is
      * no local credential store to fall back to any more. */
@@ -67,6 +105,14 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPassword(normalized, password)
     setBusy(false)
+    if (!result.ok && result.lockedForSeconds) {
+      /* The server's lockout, with its own remaining time: the lockout screen
+       * counts that down rather than a number of its own. */
+      navigate('/account-locked', {
+        state: { retryAfterSeconds: result.lockedForSeconds, email: normalized },
+      })
+      return
+    }
     if (!result.ok) {
       /* Through `t`: the API's refusals are English strings, and the two this
        * screen shows most — the credential failure and OC-06's allowlist
@@ -90,7 +136,7 @@ export function Login() {
   }
 
   return (
-    <AuthLayout className="mx-auto max-w-[440px]">
+    <AuthLayout step={FIRST_RUN_STEPS.login} className="mx-auto max-w-[440px]">
       <div className="grid items-start gap-4" style={{ gridTemplateColumns: '1fr' }}>
         {/* ── Credentials ─────────────────────────────────────────────── */}
         <div className="rounded-lg border border-border bg-card">
@@ -111,7 +157,29 @@ export function Login() {
             </div>
           </div>
 
-          <form onSubmit={submit} className="flex flex-col gap-5 p-6">
+          <form onSubmit={submit} noValidate className="flex flex-col gap-5 p-6">
+            {refused ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded border border-salis-orange/40 bg-salis-orange/[.06] px-3 py-2.5 text-[13px] text-orange-ink"
+              >
+                <Icon name="AlertCircle" size={16} className="mt-0.5 flex-shrink-0" />
+                {/* The summary names the problem once; each field carries its
+                    own message, linked to it by aria-describedby. */}
+                <p className="m-0 font-semibold">{t('Please fill in all fields')}</p>
+              </div>
+            ) : null}
+
+            <p className="m-0 flex items-center justify-between gap-2 rounded border border-border bg-inset px-3 py-2 font-action text-[13px] text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="Globe" size={14} />
+                {`${language === 'ar' ? t('Arabic') : t('English')} · ${t(region)}`}
+              </span>
+              <Link to="/region-selection" className="inline-flex min-h-11 items-center font-semibold">
+                {t('Change')}
+              </Link>
+            </p>
+
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="email"
@@ -125,10 +193,17 @@ export function Login() {
                 autoComplete="email"
                 placeholder="your@email.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
+                }}
+                onBlur={() => setErrors((prev) => ({ ...prev, email: email ? emailProblem(email) : prev.email }))}
+                invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'email-error' : undefined}
                 icon={<Icon name="Mail" size={20} />}
                 dir="ltr"
               />
+              <FieldMessage id="email-error" message={errors.email} />
             </div>
 
             <div className="flex flex-col gap-2">
@@ -144,7 +219,12 @@ export function Login() {
                 autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }))
+                }}
+                invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'pw-error' : undefined}
                 icon={<Icon name="Lock" size={20} />}
                 dir="ltr"
                 trailing={
@@ -158,6 +238,7 @@ export function Login() {
                   </button>
                 }
               />
+              <FieldMessage id="pw-error" message={errors.password} />
             </div>
 
             <div className="flex items-center justify-between gap-3">
@@ -209,5 +290,18 @@ export function Login() {
 
       </div>
     </AuthLayout>
+  )
+}
+
+/** A field's own message, under it: orange, with an icon, so it does not rely
+ *  on colour alone. */
+function FieldMessage({ id, message }: { id: string; message?: string }) {
+  const { t } = usePreferences()
+  if (!message) return null
+  return (
+    <p id={id} className="m-0 flex items-center gap-1.5 text-[13px] text-orange-ink">
+      <Icon name="AlertCircle" size={14} className="flex-shrink-0" />
+      {t(message)}
+    </p>
   )
 }

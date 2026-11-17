@@ -52,7 +52,7 @@ test.describe('Call centre — agent console without a telephony feed', () => {
 
   test('the console offers call logging honestly and invents no queue', async ({ page }) => {
     await gotoReady(page, '/call-center')
-    await expect(page.getByRole('heading', { name: 'Agent Console' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^(Call Center|Incoming call)$/ })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Log a call' })).toBeVisible()
     await expect(
       page.getByText('Calls are recorded by the live API. This demo build records nothing.'),

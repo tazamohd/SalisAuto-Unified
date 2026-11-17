@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+import { acceptFixtureWrites } from '../helpers/fixture-writes'
 
 /** The five compliance registers besides Compliance Management (BLK-013 wave
  *  2, pack AF): ISO Quality Management, Environmental Compliance, Safety
@@ -35,6 +36,17 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 beforeEach(() => {
   live.api = null
+  /* The fixture repository refuses writes (D1); these cases walk the form to
+   * the stored row, so the server's part is stood in for here. */
+  for (const key of [
+    'qualityNonconformities',
+    'wasteDisposals',
+    'safetyIncidents',
+    'calibrationEquipment',
+    'contracts',
+  ] as const) {
+    acceptFixtureWrites(key)
+  }
 })
 
 function rowOf(text: string): HTMLElement {
