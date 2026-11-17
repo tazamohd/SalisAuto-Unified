@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9112,
+    "cases": 9117,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6756,
+      "UNIT_OR_API": 6761,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -13859,10 +13859,15 @@
         "idle reset"
       ],
       "cases": [
-        "checks a walk-in through to a ticket in demo mode",
-        "announces the countdown and clears the flow after a minute untouched"
+        "stays closed at step one when there are no workshop records to check against",
+        "announces the countdown politely after a minute untouched",
+        "clears the customer and returns to step one when the countdown runs out",
+        "restarts the minute on any touch, key or pointer input",
+        "cancels a running countdown when someone touches the screen",
+        "drops a booking that answers after the terminal has reset",
+        "does not run on step one, where nobody has been identified"
       ],
-      "caseCount": 2,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -13871,7 +13876,7 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "frontdesk"
       ]
     },
     {
