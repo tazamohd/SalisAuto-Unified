@@ -78,7 +78,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 
 | Document | Title | Disposition |
 | --- | --- | --- |
-| [`docs/api.md`](../api.md) | SALIS AUTO — API Reference | `UPDATE` |
+| [`docs/api.md`](../api.md) | SALIS AUTO — API Reference | `UPDATE` → [`API_OVERVIEW.md`](API_OVERVIEW.md) |
 | [`docs/gov-access/admin-ip-allowlist.md`](../gov-access/admin-ip-allowlist.md) | OC-06 — administrator IP allowlist: open questions | `KEEP` |
 | [`docs/gov-access/auth-device-history.md`](../gov-access/auth-device-history.md) | Sign-in device history — open questions | `KEEP` |
 | [`docs/gov-access/bank-feed.md`](../gov-access/bank-feed.md) | Live bank feed — open questions | `KEEP` |

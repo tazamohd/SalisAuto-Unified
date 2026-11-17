@@ -9,7 +9,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
 Superseded material, retained for history. Never current truth.
 
@@ -1280,6 +1280,7 @@ Superseded material, retained for history. Never current truth.
 | [`docs/performance-report.md`](../performance-report.md) | SALIS AUTO — Performance Audit Report | `ARCHIVE` |
 | [`docs/pr48-reconciliation.md`](../pr48-reconciliation.md) | PR #48 reconciliation — create-forms work vs. the parallel CRUD effort | `ARCHIVE` |
 | [`docs/registry-audit.md`](../registry-audit.md) | SALIS AUTO — Screen Registry Audit | `ARCHIVE` |
+| [`docs/release-blockers.md`](../release-blockers.md) | SALIS AUTO — Release Blocker Checklist | `ARCHIVE` |
 | [`docs/REPO_DIVERGENCE_REPORT.md`](../REPO_DIVERGENCE_REPORT.md) | SALIS AUTO — Repository Divergence Report | `ARCHIVE` |
 | [`docs/REPO_MERGE_PLAN.md`](../REPO_MERGE_PLAN.md) | SALIS AUTO — Repository Merge Plan | `ARCHIVE` |
 | [`docs/research/image-to-code-skill-research.md`](../research/image-to-code-skill-research.md) | Image-to-Code Skill Research | `ARCHIVE` |

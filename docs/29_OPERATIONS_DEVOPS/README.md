@@ -9,7 +9,7 @@
 
 # Operations and DevOps
 
-**Status:** GENERATED · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
 Environments, deployment, observability, backup, runbooks.
 

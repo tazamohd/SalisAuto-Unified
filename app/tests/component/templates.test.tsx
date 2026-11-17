@@ -73,8 +73,10 @@ describe('Templates', () => {
     })
     const { Templates } = await import('@/screens/admin/Templates')
     renderWithProviders(<Templates />, { role: 'owner' })
-    expect(await screen.findAllByText('Plain reminder')).toHaveLength(2)
-    /* No `placeholders` key at all: the open template renders its empty set. */
+    /* The screen lists templates beside the selected one's detail, so the
+     * name shows in the list and as the detail heading. */
+    expect(await screen.findByRole('heading', { level: 2, name: 'Plain reminder' })).toBeInTheDocument()
+    /* No `placeholders` key at all: the detail says so instead of crashing. */
     expect(screen.getByText('This template uses no placeholders.')).toBeInTheDocument()
   })
 

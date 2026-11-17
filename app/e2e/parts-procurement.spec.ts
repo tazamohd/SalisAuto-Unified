@@ -77,7 +77,7 @@ test.describe('Parts procurement lifecycle', () => {
 
 async function expectPurchaseOrderForm(page: import('@playwright/test').Page) {
   const text = await bodyText(page)
-  expect(text).toContain('Create Purchase Order')
+  expect(text).toContain('Order lines')
   expect(text).toContain('The order number is assigned by the server when the order is saved.')
   // The reorder alerts are the real stock positions, and each one can be
   // pulled onto the order.

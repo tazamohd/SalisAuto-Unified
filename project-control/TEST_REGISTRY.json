@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 939,
-    "cases": 9362,
+    "cases": 9374,
     "byKind": {
       "INVENTORY_INTEGRITY": 357,
       "ACCESSIBILITY": 22,
       "E2E": 827,
       "FINANCIAL_INTEGRITY": 545,
       "SECURITY": 334,
-      "UNIT_OR_API": 6863,
+      "UNIT_OR_API": 6875,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -6438,14 +6438,13 @@
       ],
       "cases": [
         "says which step this is and keeps the smoke heading",
-        "refuses to continue past an empty organisation name",
-        "drafts what is typed and says so",
+        "checks the shape of the commercial registration and VAT numbers",
         "advances with the values and comes back to them",
-        "reopens where the draft left off",
-        "has real switches on the preferences step",
-        "finishes on the dashboard and forgets the draft"
+        "has real toggles for the working days",
+        "reviews what was entered and says it was not stored",
+        "finishes on the dashboard"
       ],
-      "caseCount": 7,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -6471,14 +6470,16 @@
         "Splash"
       ],
       "cases": [
-        "counts down in mono mm:ss, pinned LTR, with a polite announcement",
-        "is live, not a static fifteen minutes",
+        "counts down the server lock time in mono mm:ss, pinned LTR, with a polite announcement",
+        "is live, not a static number",
+        "says sign-in is open again once the lock runs out",
+        "invents no unlock time it was not given",
         "shows the address the session belonged to and hands it to Login",
         "says nothing about an address it was not given",
         "animates by default",
         "skips the animation under reduced motion but still moves on after the same wait"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -7730,16 +7731,19 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "ComplianceManagement — fixture refusal (D1)",
         "ComplianceManagement"
       ],
       "cases": [
         "keeps an obligation create open and reports the fixture refusal",
         "offers only legal moves and leaves an open obligation open when the fixture refuses",
+        "records an obligation through the form, and it appears in the register",
+        "offers only the moves the transition table allows, and a move is a real write",
         "fixture build: explains the missing aggregates instead of counting the rows it holds",
         "live build: shows each register the role may view from its own server aggregate",
         "hides create and lifecycle controls from a role without the compliance grant"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -7752,26 +7756,36 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "ISOQualityManagement — fixture refusal (D1)",
         "ISOQualityManagement",
+        "EnvironmentalCompliance — fixture refusal (D1)",
         "EnvironmentalCompliance",
+        "SafetyIncidents — fixture refusal (D1)",
         "SafetyIncidents",
+        "EquipmentCalibration — fixture refusal (D1)",
         "EquipmentCalibration",
+        "ContractManagement — fixture refusal (D1)",
         "ContractManagement"
       ],
       "cases": [
         "refuses a fixture nonconformity without adding it or advancing its lifecycle",
+        "raises a nonconformity through the form and walks it one legal step",
         "fixture build names the aggregate; live build shows the server figures and no score",
         "gives a technician no write controls",
         "refuses a disposal create and leaves a seeded pending record unchanged",
+        "adds a disposal record through the form and offers only collect or cancel",
         "live build: names the unconfigured permit limits (D-071) instead of assuming one",
         "refuses a fixture incident and does not move a seeded report to investigating",
+        "reports an incident through the form and moves it to investigating",
         "live build: says \"none on record\" rather than counting days from nowhere",
         "refuses fixture equipment creation and an out-of-service transition",
+        "adds equipment with its own interval and takes it out of service",
         "live build: derives next due from the server and names the due-soon decision (D-070)",
         "refuses fixture contract creation and leaves a seeded draft inactive",
+        "drafts a contract with an other counterparty and activates it",
         "links to the fleet contracts rather than duplicating them, and gives owner read only"
       ],
-      "caseCount": 11,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -12096,14 +12110,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "WarrantyManagement (fixture build) — fixture refusal (D1)",
         "WarrantyManagement (fixture build)"
       ],
       "cases": [
         "keeps the create form open and shows the fixture refusal",
         "reports a refused claim without changing the active warranty",
+        "creates a warranty through the form, and it appears in the list",
+        "marks an active warranty claimed, a real status write rather than an optimistic label",
         "hides New Warranty, Edit and Mark as Claimed from a role with no accounting edit grant"
       ],
-      "caseCount": 3,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -12598,16 +12615,18 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "JobCards — New Job Card — fixture refusal (D1)",
         "JobCards — New Job Card"
       ],
       "cases": [
+        "reports the fixture refusal instead of closing a valid create as though it saved",
         "opens the create dialog rather than navigating somewhere hopeful",
         "refuses an empty submit and puts the message on the field",
-        "reports the fixture refusal instead of closing a valid create as though it saved",
+        "creates a job card when valid fields are submitted",
         "hides the CTA from a role without the create grant",
         "still offers the CTA on a phone, where the list is cards not a table"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -12766,6 +12785,7 @@
       "surface": "app",
       "describes": [
         "AppointmentCalendar",
+        "BookAppointment — fixture refusal (D1)",
         "BookAppointment",
         "TechnicianSchedule"
       ],
@@ -12778,12 +12798,13 @@
         "shows a picked booking in the panel, and opens it for editing with Open Job Card held back off-line",
         "keeps a booking’s own time when it is not on the half-hour grid",
         "keeps a valid fixture booking open and reports that no appointment was saved",
+        "books an appointment from the day strip and the time grid, and confirms it",
         "refuses to book without a time, a service or a vehicle, and says what is missing",
         "tells a role without the create grant that it cannot book",
         "lists technicians with a utilization bar",
         "groups a technician's appointments under them"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -12799,6 +12820,11 @@
           "method": null,
           "path": "/appointments/:id/job-card",
           "norm": "appointments/*/job-card"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
         }
       ],
       "touchesRoles": [
@@ -30563,7 +30589,7 @@
         },
         {
           "method": "PATCH",
-          "path": "/estimates/${code}",
+          "path": "/api/v1/estimates/${code}",
           "norm": "estimates/*"
         },
         {

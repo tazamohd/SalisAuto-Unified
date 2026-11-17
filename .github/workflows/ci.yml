@@ -419,9 +419,6 @@ jobs:
       # names it — the origin the proxied requests carry.
       LIVE_API_URL: http://127.0.0.1:3101
       LIVE_PREVIEW_PORT: '4273'
-    steps:
-      - uses: actions/checkout@v4
-
       # The customer-approval leg needs a one-time code. No messaging provider
       # is configured and none may be, so the API runs the development
       # transport (OTP_TRANSPORT below): it writes the code to its own log and
@@ -429,14 +426,14 @@ jobs:
       # e2e/live/estimate-approval.spec.ts read it from this file — the one the
       # "Start the API" step redirects into and the failure artifact uploads.
       # Reading it stands in for the customer's handset; nothing here claims an
-      # SMS was delivered.
-      #
-      # Set here rather than in the job's `env:`: the `runner` context is not
-      # available at job level, and `${{ runner.temp }}` there made GitHub
-      # reject the whole workflow file, so no CI job ran at all.
-      - name: Name the API log
-        working-directory: .
+      # SMS was delivered. API_LOG_PATH is set by the first step: the runner
+      # context (runner.temp) is not available in a job-level env, and using it
+      # there makes GitHub reject the whole workflow before any job starts.
+    steps:
+      - name: Point API_LOG_PATH at the API log
         run: echo "API_LOG_PATH=$RUNNER_TEMP/api.log" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:

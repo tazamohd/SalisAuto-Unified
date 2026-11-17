@@ -7,16 +7,39 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
-import { AuthLayout } from '@/components/shell/AuthLayout'
+import { AuthLayout, FIRST_RUN_STEPS } from '@/components/shell/AuthLayout'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { readStored, STORAGE_KEYS } from '@/lib/storage'
 import { AuthAside, AuthPhoneHeader, AuthSplit } from './auth-parts'
 
 /** The English sub-line under the Arabic heading (MASTER §3); shown in an
  *  Arabic session only, so it is not a string to translate. */
 const SIGN_IN_EN = 'Sign In'
+
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** The address a previous screen handed over — `SessionExpired` passes the
+ *  account the session belonged to — so the user does not retype it. */
+function emailFrom(state: unknown): string {
+  if (state && typeof state === 'object' && 'email' in state) {
+    const value = (state as { email?: unknown }).email
+    if (typeof value === 'string') return value
+  }
+  return ''
+}
+
+type FieldErrors = { email?: string; password?: string }
+
+/** English source strings; translated where they are shown. */
+function emailProblem(value: string): string | undefined {
+  const trimmed = value.trim()
+  if (!trimmed) return 'Please enter your email address.'
+  if (!EMAIL_SHAPE.test(trimmed)) return 'Please enter a valid email address.'
+  return undefined
+}
 
 /** Sign-in.
  *
@@ -38,38 +61,42 @@ const SIGN_IN_EN = 'Sign In'
  *  registration form (`POST /auth/register`). A build with no `VITE_API_URL`
  *  therefore cannot sign in at all, and this screen says so plainly. */
 export function Login() {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const { signInWithPassword, live } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const location = useLocation()
-  /* A session-expired screen hands over the address that signed out. */
-  const passed = (location.state as { email?: unknown } | null)?.email
+  /* What the first three steps chose, so it can be changed from here. */
+  const region = readStored(STORAGE_KEYS.region) ?? 'Riyadh'
 
-  const [email, setEmail] = useState(typeof passed === 'string' ? passed : '')
+  /* A session-expired screen hands over the address that signed out. */
+  const [email, setEmail] = useState(() => emailFrom(location.state))
+  const [errors, setErrors] = useState<FieldErrors>({})
+  /* The summary appears only after a refused submit; a blur shows the one
+   * field's message and nothing else. */
+  const [refused, setRefused] = useState(false)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [touched, setTouched] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-
-  /* Shape only: the server decides whether the account exists. */
-  const emailError = !email.trim()
-    ? 'Please enter your email address.'
-    : /^\S+@\S+\.\S+$/.test(email.trim())
-      ? null
-      : 'Please enter a valid email address.'
-  const passwordError = password ? null : 'Please enter your password.'
-  const showEmailError = (touched || submitted) && emailError
-  const showPasswordError = submitted && passwordError
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     const normalized = email.trim().toLowerCase()
-    setSubmitted(true)
-    if (!normalized || !password) return
+
+    const found: FieldErrors = {
+      email: emailProblem(email),
+      password: password ? undefined : 'Please enter your password.',
+    }
+    if (found.email || found.password) {
+      setErrors(found)
+      setRefused(true)
+      document.getElementById(found.email ? 'email' : 'pw')?.focus()
+      return
+    }
+    setErrors({})
+    setRefused(false)
 
     /* No API configured: say that, rather than posting into the void. */
     if (!live) {
@@ -84,6 +111,14 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPassword(normalized, password)
     setBusy(false)
+    if (!result.ok && result.lockedForSeconds) {
+      /* The server's lockout, with its own remaining time: the lockout screen
+       * counts that down rather than a number of its own. */
+      navigate('/account-locked', {
+        state: { retryAfterSeconds: result.lockedForSeconds, email: normalized },
+      })
+      return
+    }
     if (!result.ok) {
       /* Through `t`: the API's refusals are English strings; an untranslated
        * one falls back to the English it was given. */
@@ -103,14 +138,29 @@ export function Login() {
 
   const form = (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      {submitted && (emailError || passwordError) ? (
-        <p
+      {refused ? (
+        <div
           role="alert"
-          className="m-0 rounded-lg border border-orange-tint-border bg-orange-tint p-3 text-sm font-semibold text-orange-ink"
+          className="flex items-start gap-2 rounded-lg border border-orange-tint-border bg-orange-tint p-3 text-sm text-orange-ink"
         >
-          {t('Please fill in all fields')}
-        </p>
+          <Icon name="AlertCircle" size={16} className="mt-0.5 flex-shrink-0" />
+          {/* The summary names the problem once; each field carries its
+              own message, linked to it by aria-describedby. */}
+          <p className="m-0 font-semibold">{t('Please fill in all fields')}</p>
+        </div>
       ) : null}
+
+      {/* What the first three steps chose, with a way to change it. */}
+      <p className="m-0 flex items-center justify-between gap-2 rounded-lg border border-border bg-inset px-3 py-2 font-action text-[13px] text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <Icon name="Globe" size={14} />
+          {`${language === 'ar' ? t('Arabic') : t('English')} · ${t(region)}`}
+        </span>
+        <Link to="/region-selection" className="inline-flex min-h-11 items-center font-semibold">
+          {t('Change')}
+        </Link>
+      </p>
+
       <div className="flex flex-col gap-2">
         <label htmlFor="email" className="text-sm font-semibold leading-5 text-heading">
           {t('Email')}
@@ -121,18 +171,17 @@ export function Login() {
           autoComplete="email"
           placeholder="your@email.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onBlur={() => setTouched(true)}
-          invalid={Boolean(showEmailError)}
-          aria-describedby={showEmailError ? 'email-error' : undefined}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
+          }}
+          onBlur={() => setErrors((prev) => ({ ...prev, email: email ? emailProblem(email) : prev.email }))}
+          invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? 'email-error' : undefined}
           icon={<Icon name="Mail" size={20} />}
           dir="ltr"
         />
-        {showEmailError ? (
-          <span id="email-error" className="text-xs font-medium text-orange-ink">
-            {t(emailError as string)}
-          </span>
-        ) : null}
+        <FieldMessage id="email-error" message={errors.email} />
       </div>
 
       <div className="flex flex-col gap-2">
@@ -145,9 +194,12 @@ export function Login() {
           autoComplete="current-password"
           placeholder="••••••••"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          invalid={Boolean(showPasswordError)}
-          aria-describedby={showPasswordError ? 'pw-error' : undefined}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }))
+          }}
+          invalid={Boolean(errors.password)}
+          aria-describedby={errors.password ? 'pw-error' : undefined}
           icon={<Icon name="Lock" size={20} />}
           dir="ltr"
           trailing={
@@ -161,11 +213,7 @@ export function Login() {
             </button>
           }
         />
-        {showPasswordError ? (
-          <span id="pw-error" className="text-xs font-medium text-orange-ink">
-            {t(passwordError as string)}
-          </span>
-        ) : null}
+        <FieldMessage id="pw-error" message={errors.password} />
       </div>
 
       <div className="flex items-center justify-between gap-3">
@@ -228,7 +276,7 @@ export function Login() {
 
   if (isMobile) {
     return (
-      <AuthLayout className="mx-auto max-w-full !p-0">
+      <AuthLayout step={FIRST_RUN_STEPS.login} className="mx-auto max-w-full !p-0">
         <AuthPhoneHeader title="Sign In" titleEn={SIGN_IN_EN} />
         <div className="flex flex-col gap-5 p-4">
           <p className="m-0 text-sm text-muted">{t('Sign in to your workshop')}</p>
@@ -240,7 +288,7 @@ export function Login() {
   }
 
   return (
-    <AuthLayout className="mx-auto max-w-[1040px]">
+    <AuthLayout step={FIRST_RUN_STEPS.login} className="mx-auto max-w-[1040px]">
       <AuthSplit
         aside={
           <AuthAside
@@ -263,5 +311,18 @@ export function Login() {
         {links}
       </AuthSplit>
     </AuthLayout>
+  )
+}
+
+/** A field's own message, under it: orange, with an icon, so it does not rely
+ *  on colour alone. */
+function FieldMessage({ id, message }: { id: string; message?: string }) {
+  const { t } = usePreferences()
+  if (!message) return null
+  return (
+    <p id={id} className="m-0 flex items-center gap-1.5 text-[13px] text-orange-ink">
+      <Icon name="AlertCircle" size={14} className="flex-shrink-0" />
+      {t(message)}
+    </p>
   )
 }

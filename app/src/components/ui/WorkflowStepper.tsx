@@ -193,6 +193,8 @@ export function WorkflowStepper({ current, stages, flow = 'job', hrefs, label, c
                   {primary}
                 </span>
                 {secondary ? (
+                  /* The link's aria-label already names the stage in both
+                     languages, so the visible repeat is hidden from readers. */
                   <span aria-hidden="true" lang={rtl ? 'en' : 'ar'} className="text-xs text-muted">
                     {secondary}
                   </span>

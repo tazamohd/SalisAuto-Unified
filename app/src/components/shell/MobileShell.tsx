@@ -230,9 +230,12 @@ function TwoLineTitle({
   code?: boolean
   size: 'root' | 'detail'
 }) {
-  const { tPair } = usePreferences()
+  const { tPair, rtl } = usePreferences()
   const pair = tPair(title)
   const second = subtitle ?? pair.secondary
+  /* The pair's second reading is the other language; a caller's subtitle is in
+     the reading language and declares nothing. */
+  const secondLang = subtitle == null && pair.secondary ? (rtl ? 'en' : 'ar') : undefined
   return (
     <span className="flex min-w-0 flex-1 flex-col">
       <h1
@@ -245,7 +248,7 @@ function TwoLineTitle({
       >
         {code ? title : pair.primary}
       </h1>
-      {second ? <span className="truncate text-xs font-normal text-white/70">{second}</span> : null}
+      {second ? <span lang={secondLang} className="truncate text-xs font-normal text-white/70">{second}</span> : null}
     </span>
   )
 }

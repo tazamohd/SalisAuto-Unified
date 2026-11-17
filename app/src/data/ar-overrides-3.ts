@@ -513,7 +513,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Import from CSV": "استيراد من ملف CSV",
   "What to import": "ما الذي تريد استيراده",
   "Accepted columns:": "الأعمدة المقبولة:",
-  "Money is in halalas (SAR 18.40 is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Check file (dry run)": "فحص الملف (تشغيل تجريبي)",
   "Selected file:": "الملف المحدد:",
@@ -1607,7 +1606,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Loading your profile...": "جارٍ تحميل ملفك الشخصي...",
   "Loading staff...": "جارٍ تحميل الموظفين...",
   "Loading tasks...": "جارٍ تحميل المهام...",
-  "Loading service records...": "جارٍ تحميل سجلات الخدمة...",
   "No accounts, invoices or expenses are recorded yet, so every figure here is zero.": "لم تُسجَّل حسابات أو فواتير أو مصروفات بعد، لذا كل رقم هنا صفر.",
   "No job cards or appointments are recorded yet, so every count here is zero.": "لم تُسجَّل بطاقات عمل أو مواعيد بعد، لذا كل عدد هنا صفر.",
   "Nothing to report on yet": "لا يوجد ما يُبلَّغ عنه بعد",
@@ -3490,7 +3488,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Shop approval": "اعتماد الورشة",
   "Sign at the counter with an SMS code": "التوقيع في الاستقبال برمز رسالة نصية",
   "Signed": "موقّع",
-  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Sent. The provider accepted the message.": "أُرسلت. قبل مزوّد الخدمة الرسالة.",
   "Sent through the test messaging transport; no real message left the system.":
     "أُرسلت عبر قناة الرسائل التجريبية؛ لم تخرج أي رسالة حقيقية من النظام.",
@@ -5066,6 +5063,13 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "open bills": "فواتير مفتوحة",
   "Try a code, a name or a contact.": "جرّب الرمز أو الاسم أو جهة الاتصال.",
   "Suppliers you add here are the ones purchase orders are raised against.": "الموردون الذين تضيفهم هنا هم من تُصدر لهم أوامر الشراء.",
+  "Build estimate": "إعداد عرض السعر",
+  "Mark each check below. A Pass or Fail is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ نتيجة النجاح أو الإخفاق فور اختيارها.",
+  "Recommended from inspection": "موصى به من الفحص",
+  "Customer optional": "اختياري للعميل",
+  "Interior": "المقصورة الداخلية",
+  "File claim": "تقديم المطالبة",
+  "ZATCA Fatoora": "فاتورة · هيئة الزكاة والضريبة والجمارك",
   /* Inventory: low-stock table and automatic reordering. */
   "Parts at or below their reorder point, worst shortfall first.": "القطع عند حد إعادة الطلب أو دونه، الأشد نقصًا أولًا.",
   "Automatic Reordering": "إعادة الطلب التلقائية",
@@ -5180,4 +5184,9 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Complete the CR number": "أكمل رقم السجل التجاري",
   "Complete the VAT number": "أكمل الرقم الضريبي",
   "Pick at least one working day": "اختر يوم عمل واحداً على الأقل",
+  // Workshop estimate — the signature step (design port)
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
+  // Auth lockout countdown (sign-in screen)
+  "Try again in": "أعد المحاولة خلال",
+  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
 }

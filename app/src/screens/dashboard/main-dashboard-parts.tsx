@@ -183,7 +183,7 @@ function PanelTitle({ title, action }: { title: string; action?: ReactNode }) {
 function PanelLink({ to, label }: { to: string; label: string }) {
   const { t } = usePreferences()
   return (
-    <Link to={to} className="text-label font-semibold text-salis-blue">
+    <Link to={to} className="inline-flex min-h-11 min-w-11 items-center justify-center text-label font-semibold text-salis-blue">
       {t(label)}
     </Link>
   )
@@ -329,7 +329,7 @@ export function ActiveJobsPanel({ data, compact = false }: { data: MainDashboard
           {rows.map((job) => (
             <tr key={job.id} className="border-b border-border last:border-b-0 hover:bg-row-hover">
               <td className="px-6 py-3">
-                <Link to={JOB_CARD_ROUTE(job.id)} dir="ltr" className="font-mono text-id text-salis-blue">
+                <Link to={JOB_CARD_ROUTE(job.id)} dir="ltr" className="-my-3 inline-flex min-h-11 items-center font-mono text-id text-salis-blue">
                   {job.id}
                 </Link>
               </td>

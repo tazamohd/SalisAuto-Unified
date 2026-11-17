@@ -49,15 +49,13 @@ vi.mock('@/data/useCollection', async () => {
       error: null,
       refetch: () => undefined,
     }),
-    /* The invoice register reads the whole set (M2): the screen's totals and
-     * its export are figures over the register, so it reads every page rather
-     * than the first. This mock answers whichever hook the screen asks with,
-     * so the rows seeded here are the rows the screen sees. */
+    /* The invoice register reads the whole collection at once (it totals
+     * every row), through the same rows as `useCollection`. */
     useWholeCollection: (key: string) => ({
       data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
       isLoading: false,
       isError: rows.failing.includes(key),
-      error: null,
+      error: rows.failing.includes(key) ? new Error(`${key} unavailable`) : null,
       refetch: () => undefined,
     }),
     useEntity: (key: string, id?: string) => ({

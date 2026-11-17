@@ -70,8 +70,7 @@ describe('POST /estimates/:id/invoice', () => {
     expect(created.statusCode, created.body).toBe(201)
     const estimate = created.json() as { _id: string; id: string; totalHalalas: number }
 
-    /* SAL-11: a decision may only be made on a quote that was put forward, so
-     * the estimate is sent to the customer before it is approved. */
+    /* A draft is not a quote yet: it is sent before it can be decided (SAL-11). */
     const sent = await patch(`/estimates/${estimate._id}`, advisor, { status: 'sent' })
     expect(sent.statusCode, sent.body).toBe(200)
 
