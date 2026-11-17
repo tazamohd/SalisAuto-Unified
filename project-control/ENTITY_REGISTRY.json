@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50891,7 +50891,6 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
-        "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },

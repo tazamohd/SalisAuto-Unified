@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -583,7 +583,7 @@
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
-        "customer approval page loads with real approval lines",
+        "customer approval page without a link says no estimate is attached",
         "Customer portal lifecycle",
         "portal → booking → service tracking → wallet → orders"
       ],
