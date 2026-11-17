@@ -556,6 +556,9 @@ describe('applying a code to an invoice', () => {
     const estimateId = await draftEstimate(200_00)
     expect((await applyToEstimate(estimateId, code)).status).toBe(200)
 
+    /* A draft is not a quote yet: it is sent before it can be decided (SAL-11). */
+    const sent = await call(kit.app, 'PATCH', `/estimates/${estimateId}`, advisor, { status: 'sent' })
+    expect(sent.status, sent.raw).toBe(200)
     const approved = await call(kit.app, 'POST', `/estimates/${estimateId}/approve`, owner)
     expect(approved.status, approved.raw).toBe(200)
 

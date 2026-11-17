@@ -15,7 +15,7 @@ test.describe('Fleet Contract (Golden Path 12)', () => {
   test('fleet contract detail loads', async ({ page }) => {
     await gotoReady(page, '/fleet-contract')
     const text = await bodyText(page)
-    expect(text).toContain('Fleet Contract')
+    expect(text).toContain('Contract Details')
   })
 
   test('fleet tracking page loads', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('Fleet contract lifecycle', () => {
     expect(await bodyText(page)).toContain('Fleet Management')
 
     await gotoReady(page, '/fleet-contract')
-    expect(await bodyText(page)).toContain('Fleet Contract')
+    expect(await bodyText(page)).toContain('Contract Details')
 
     await gotoReady(page, '/fleet-tracking')
     expect(await bodyText(page)).toContain('Fleet Tracking')

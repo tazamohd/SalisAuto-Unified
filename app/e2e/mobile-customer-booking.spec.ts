@@ -62,8 +62,8 @@ test.describe('Mobile booking lifecycle', () => {
     await expect(firstOpenSlot).toHaveAttribute('aria-checked', 'true')
 
     // Step 4: notes — a real textarea, not decoration.
-    await page.getByLabel('Notes').fill('Please check the AC — it is not cooling well.')
-    await expect(page.getByLabel('Notes')).toHaveValue(/AC/)
+    await page.getByLabel('Note for the workshop (optional)').fill('Please check the AC — it is not cooling well.')
+    await expect(page.getByLabel('Note for the workshop (optional)')).toHaveValue(/AC/)
 
     // Every step is now filled with real user input. The honest ending in this
     // build: no live API, so the booking cannot actually be persisted, and the

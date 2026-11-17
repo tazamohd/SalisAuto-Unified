@@ -80,8 +80,12 @@ describe('crediting ScreenFrame query states', () => {
     expect(passesScreenFrameQuery(`<ScreenFrame toolbar={<Panel query={query} />} />`)).toBe(false)
   })
 
-  it.each(['Customers', 'Vehicles'])('credits the %s registry’s shared-frame query', (screen) => {
+  /* The Customers and Vehicles registries left the shared frame for their own
+   * list layout; their loading state now reaches the registry through the
+   * table's `loading` prop, so that is the credit they must keep earning. */
+  it.each(['Customers', 'Vehicles'])('credits the %s registry’s table loading in place of the frame', (screen) => {
     const src = readFileSync(resolve(process.cwd(), `src/screens/registry/${screen}.tsx`), 'utf8')
-    expect(passesScreenFrameQuery(src)).toBe(true)
+    expect(passesScreenFrameQuery(src)).toBe(false)
+    expect(passesTableLoading(src)).toBe(true)
   })
 })

@@ -66,6 +66,14 @@ describe('POST /estimates/:id/invoice', () => {
     expect(created.statusCode, created.body).toBe(201)
     const estimate = created.json() as { _id: string; id: string; totalHalalas: number }
 
+    /* A draft is not a quote yet: it is sent before it can be decided (SAL-11). */
+    const sent = await harness.app.inject({
+      method: 'PATCH',
+      url: `${API}/estimates/${estimate._id}`,
+      ...json(advisor, { status: 'sent' }),
+    })
+    expect(sent.statusCode, sent.body).toBe(200)
+
     const owner = await harness.token('owner')
     const approved = await post(`/estimates/${estimate._id}/approve`, owner, {})
     expect(approved.statusCode, approved.body).toBe(200)

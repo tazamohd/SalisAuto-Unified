@@ -35,7 +35,7 @@ test.describe('CRM Lead Conversion (Golden Path 10)', () => {
   test('campaigns page loads', async ({ page }) => {
     await gotoReady(page, '/campaigns')
     const text = await bodyText(page)
-    expect(text).toContain('Marketing')
+    expect(text).toContain('Campaigns & follow-up')
   })
 
   test('customer segments page loads', async ({ page }) => {
@@ -77,7 +77,7 @@ test.describe('CRM lead conversion lifecycle', () => {
     expect(await bodyText(page)).toContain('Opportunities')
 
     await gotoReady(page, '/campaigns')
-    expect(await bodyText(page)).toContain('Marketing')
+    expect(await bodyText(page)).toContain('Campaigns & follow-up')
 
     await gotoReady(page, '/customer-segments')
     expect(await bodyText(page)).toContain('Customer Segments')
