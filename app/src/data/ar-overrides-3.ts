@@ -3477,6 +3477,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Unit price (SAR, before VAT)": "سعر الوحدة (ريال، قبل الضريبة)",
   "Approval link": "رابط الموافقة",
   "Approved and signed. The job card moves to repair.": "معتمد وموقّع. تنتقل بطاقة العمل إلى الإصلاح.",
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
   "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
   "Link copied": "نُسخ الرابط",
