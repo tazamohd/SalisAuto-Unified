@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 337,
     "hasErrorState": 331,
     "hasEmptyState": 342,
-    "hasSuccessState": 91,
+    "hasSuccessState": 92,
     "axeSwept": 467,
     "successStateOwed": 0,
     "tabletVerified": 467,
@@ -31,9 +31,9 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 72,
+    "crudCreate": 73,
     "crudRead": 237,
-    "crudUpdate": 70,
+    "crudUpdate": 71,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 62,
@@ -15864,16 +15864,16 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "workflowBuilder"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

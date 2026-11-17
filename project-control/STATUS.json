@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "totals": {
     "capabilities": 467,
     "product": 408,
@@ -18,7 +18,7 @@
     "hasLoadingState": 337,
     "hasErrorState": 331,
     "hasEmptyState": 342,
-    "hasSuccessState": 91,
+    "hasSuccessState": 92,
     "axeSwept": 467,
     "successStateOwed": 0,
     "tabletVerified": 467,
@@ -29,9 +29,9 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 72,
+    "crudCreate": 73,
     "crudRead": 237,
-    "crudUpdate": 70,
+    "crudUpdate": 71,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 62,

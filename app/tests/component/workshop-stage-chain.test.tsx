@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { WorkshopCheckIn } from '@/screens/workshop/WorkshopCheckIn'
 import { WorkshopInspection } from '@/screens/workshop/WorkshopInspection'
 import { WorkshopEstimate } from '@/screens/workshop/WorkshopEstimate'
@@ -84,15 +84,24 @@ describe('WorkshopQC', () => {
     expect(screen.getByText('No billed work yet')).toBeInTheDocument()
   })
 
-  it('gives every checklist row the board’s bilingual status chip', async () => {
+  it('gives every checklist row the OK / Monitor / Needs repair choice, and no chip beside it', async () => {
     renderWithProviders(<WorkshopQC />, { route: '/x', role: 'manager' })
     await screen.findByRole('heading', { level: 1, name: /Quality Check/ })
-    // Six unticked rows, each wearing the board’s Pending chip in both
-    // languages — the joined form the canvas draws on a dense row.
-    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(6)
-    // Ticking one row flips its own chip and no other’s.
-    fireEvent.click(screen.getByRole('checkbox', { name: /Test Drive/ }))
-    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
-    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(5)
+    // One three-way radio group per standard check. The choice is the status:
+    // the board's old Pending chip would say the same thing twice.
+    const groups = screen.getAllByRole('radiogroup')
+    expect(groups).toHaveLength(6)
+    for (const group of groups) {
+      const options = within(group).getAllByRole('radio')
+      expect(options.map((o) => o.textContent)).toEqual([
+        expect.stringMatching(/^OK/),
+        expect.stringMatching(/^Monitor/),
+        expect.stringMatching(/^Needs repair/),
+      ])
+      expect(options.every((o) => o.getAttribute('aria-checked') === 'false')).toBe(true)
+    }
+    expect(screen.queryByText(/Pending · معلّق/)).toBeNull()
+    // The card is not at QC, so the choices are shown but not editable.
+    expect(within(screen.getByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ })).toBeDisabled()
   })
 })

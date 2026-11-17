@@ -1,21 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { WorkflowBuilder } from '@/screens/admin/WorkflowBuilder'
+import { WorkflowBuilder, approverRolesFor, stepKeys } from '@/screens/admin/WorkflowBuilder'
 import { renderScreen } from '../helpers/render'
 
-/** The live half of the MVP-14 / BLK-013 wiring. The screen reads and writes
- *  `workflowDefinitions` through the repository seam; this file mocks
- *  `@/data/repository` so that one collection is backed by a controllable
- *  store — everything else about the module (the spread keeps `repository`,
- *  `RepositoryError`, the session plumbing) is untouched.
- *
- *  What is pinned here is the persistence contract the blocker names: a
- *  workflow the UI builds reaches the collection's create/update with its
- *  step sequence as the definition JSON, so what a reload would list back is
- *  what was edited. */
+/** The Workflow Builder authors through the tenant's `/workflow-builder`
+ *  collection (`server/src/registry.ts`, contract `workflow.ts`): a new
+ *  definition is created as a draft, an edit goes back under the row's
+ *  version, and a status change is an edit like any other. The server's side
+ *  of that contract is pinned in `server/tests/workflow-builder.test.ts`; this
+ *  file pins what the screen sends, against a controllable
+ *  `repository.workflowBuilder` and nothing else of the module changed. */
 const store = vi.hoisted(() => {
-  const meta = { _id: '01JWORKFLOWDEFINITION01', _version: 1, _createdAt: '2026-10-01T00:00:00Z', _updatedAt: '2026-10-01T00:00:00Z' }
+  const meta = { _id: '01JWORKFLOWBUILDER000001', _version: 3, _createdAt: '2026-10-01T00:00:00Z', _updatedAt: '2026-10-01T00:00:00Z' }
   return {
     meta,
     rows: [] as Record<string, unknown>[],
@@ -23,54 +20,47 @@ const store = vi.hoisted(() => {
       this.rows = [
         {
           ...meta,
-          name: 'Job Card Lifecycle',
-          desc: 'Full job card workflow from check-in to delivery',
-          status: 'Active',
-          definition: {
-            steps: [
-              { icon: 'Car', label: 'Check-In' },
-              { icon: 'Wrench', label: 'Repair' },
-              { icon: 'Truck', label: 'Deliver' },
-            ],
-          },
+          id: '01JWORKFLOWBUILDER000001',
+          title: 'Parts approval',
+          nameAr: 'اعتماد القطع',
+          description: 'Two signatures before a requisition is approved',
+          status: 'draft',
+          appliesTo: 'requisition',
+          steps: [
+            { key: 'dept', title: 'Department sign-off', titleAr: 'اعتماد القسم', approverRole: 'procurement' },
+            { key: 'finance', title: 'Finance sign-off', approverRole: 'accountant' },
+          ],
+          stepCount: 2,
+          runnable: true,
+          notRunnableReason: '',
+          runCount: 4,
         },
       ]
     },
   }
 })
 
+const calls = vi.hoisted(() => ({
+  create: vi.fn(),
+  update: vi.fn(),
+}))
+
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
-  const apply = (patch: Record<string, unknown>) => {
-    const row = store.rows[0] as Record<string, unknown> | undefined
-    const next = { ...(row ?? {}), ...patch } as Record<string, unknown>
-    next._version = ((row?._version as number | undefined) ?? 0) + 1
-    next._updatedAt = '2026-10-02T00:00:00Z'
-    store.rows[0] = next
-    return next
-  }
   return {
     ...mod,
     repository: {
       ...mod.repository,
-      workflowDefinitions: {
+      workflowBuilder: {
         list: () =>
           Promise.resolve({
             rows: store.rows.slice(),
             page: { page: 1, pageSize: 100, total: store.rows.length, totalPages: 1 },
           }),
-        get: (id: string) =>
-          Promise.resolve(
-            store.rows.find((r) => r._id === id) ??
-            store.rows.find((r) => (r as { name?: string }).name === id) ??
-            store.rows[0]!,
-          ),
-        create: (input: Record<string, unknown>) => Promise.resolve(apply(input)),
-        update: (_id: string, patch: Record<string, unknown>) => Promise.resolve(apply(patch)),
-        delete: () => {
-          store.rows = []
-          return Promise.resolve()
-        },
+        get: (id: string) => Promise.resolve(store.rows.find((r) => r._id === id) ?? store.rows[0]!),
+        create: calls.create,
+        update: calls.update,
+        delete: () => Promise.reject(new Error('not deletable')),
         bulkCreate: () => Promise.resolve([]),
         bulkUpdate: () => Promise.resolve([]),
         bulkDelete: () => Promise.resolve(),
@@ -81,79 +71,183 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 beforeEach(() => {
   store.reset()
+  calls.create.mockImplementation((input: Record<string, unknown>) => {
+    const row = {
+      ...input,
+      _id: '01JWORKFLOWBUILDER000002',
+      _version: 1,
+      id: '01JWORKFLOWBUILDER000002',
+      nameAr: input.nameAr ?? '',
+      status: 'draft',
+      runCount: 0,
+    }
+    store.rows = [row, ...store.rows]
+    return Promise.resolve(row)
+  })
+  calls.update.mockImplementation((id: string, patch: Record<string, unknown>) => {
+    const index = store.rows.findIndex((r) => r._id === id)
+    const next = { ...store.rows[index], ...patch, _version: ((store.rows[index]?._version as number) ?? 0) + 1 }
+    store.rows[index] = next
+    return Promise.resolve(next)
+  })
 })
 
 afterEach(() => {
   vi.clearAllMocks()
 })
 
-describe('WorkflowBuilder — persisted through workflowDefinitions', () => {
-  it('renders the rows and step sequence the collection returned', async () => {
+async function chooseApprover(modal: HTMLElement, index: number, role: string) {
+  await userEvent.selectOptions(within(modal).getAllByRole('combobox', { name: 'Approver' })[index]!, role)
+}
+
+describe('WorkflowBuilder — authored through /workflow-builder', () => {
+  it('lists each definition with its steps, approvers and status', async () => {
     renderScreen(WorkflowBuilder, { role: 'owner' })
 
-    expect(await screen.findByText('Job Card Lifecycle')).toBeInTheDocument()
-    expect(screen.getByText('Full job card workflow from check-in to delivery')).toBeInTheDocument()
-    // The steps come from the definition JSON, in order.
-    expect(screen.getByText('Check-In')).toBeInTheDocument()
-    expect(screen.getByText('Repair')).toBeInTheDocument()
-    expect(screen.getByText('Deliver')).toBeInTheDocument()
+    expect(await screen.findByText('Parts approval')).toBeInTheDocument()
+    expect(screen.getByText('Two signatures before a requisition is approved')).toBeInTheDocument()
+    expect(screen.getByText('Department sign-off')).toBeInTheDocument()
+    expect(screen.getByText('Finance sign-off')).toBeInTheDocument()
+    expect(screen.getByText('Purchase requisitions')).toBeInTheDocument()
+    expect(screen.getByText('Draft')).toBeInTheDocument()
   })
 
-  it('saves an edited step sequence back through update — the survives-reload contract', async () => {
+  it('says why a definition will not run when it applies to nothing', async () => {
+    store.rows[0] = { ...store.rows[0], appliesTo: '', runnable: false, notRunnableReason: 'This workflow does not say what it applies to.' }
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+
+    expect(await screen.findByText('Choose what it applies to before it can run.')).toBeInTheDocument()
+    expect(screen.getByText('Nothing yet')).toBeInTheDocument()
+  })
+
+  it('saves an edited chain under the row’s version, keeping the keys runs recorded', async () => {
     const user = userEvent.setup()
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    await screen.findByText('Job Card Lifecycle')
+    await screen.findByText('Parts approval')
 
-    await user.click(screen.getByRole('button', { name: /Edit: Job Card Lifecycle/ }))
-
+    await user.click(screen.getByRole('button', { name: 'Edit: Parts approval' }))
     const modal = await screen.findByRole('dialog')
-    // The editor opens on the row the collection holds.
-    expect(within(modal).getByDisplayValue('Job Card Lifecycle')).toBeInTheDocument()
+    expect(within(modal).getByDisplayValue('Parts approval')).toBeInTheDocument()
+    expect(within(modal).getAllByLabelText('Step label').map((i) => (i as HTMLInputElement).value)).toEqual([
+      'Department sign-off',
+      'Finance sign-off',
+    ])
 
-    // Add a QC step to the sequence and label it.
     await user.click(within(modal).getByRole('button', { name: 'Add Step' }))
-    const stepInputs = within(modal).getAllByLabelText('Step label')
-    await user.type(stepInputs[stepInputs.length - 1]!, 'QC')
+    const labels = within(modal).getAllByLabelText('Step label')
+    await user.type(labels[2]!, 'Owner sign-off')
+    await chooseApprover(modal, 2, 'owner')
     await user.click(within(modal).getByRole('button', { name: 'Save Changes' }))
 
-    // The collection's update carried the edited definition — what the next
-    // list would return is the four-step workflow.
-    await screen.findByText('QC')
-    const saved = store.rows[0] as { definition: { steps: { label: string }[] } }
-    expect(saved.definition.steps.map((s) => s.label)).toEqual([
-      'Check-In',
-      'Repair',
-      'Deliver',
-      'QC',
-    ])
+    expect(calls.update).toHaveBeenCalledTimes(1)
+    const [id, patch, options] = calls.update.mock.calls[0]!
+    expect(id).toBe('01JWORKFLOWBUILDER000001')
+    expect(options).toMatchObject({ version: 3 })
+    expect(patch).toEqual({
+      title: 'Parts approval',
+      nameAr: 'اعتماد القطع',
+      description: 'Two signatures before a requisition is approved',
+      appliesTo: 'requisition',
+      steps: [
+        { key: 'dept', title: 'Department sign-off', titleAr: 'اعتماد القسم', approverRole: 'procurement' },
+        { key: 'finance', title: 'Finance sign-off', approverRole: 'accountant' },
+        { key: 'owner-sign-off', title: 'Owner sign-off', approverRole: 'owner' },
+      ],
+    })
+    expect(await screen.findByText('Owner sign-off')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('creates a new workflow through the collection with its steps as the definition', async () => {
+  it('creates a definition with its chain and no status — a new one is always a draft', async () => {
     const user = userEvent.setup()
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    await screen.findByText('Job Card Lifecycle')
+    await screen.findByText('Parts approval')
 
     await user.click(screen.getByRole('button', { name: 'New Workflow' }))
     const modal = await screen.findByRole('dialog')
-
-    // "Name *" — the required marker renders inside the label.
-    await user.type(within(modal).getByLabelText(/^Name/), 'Customer Onboarding')
-    await user.type(within(modal).getByLabelText('Description'), 'Registration and vehicle setup')
-    await user.click(within(modal).getByRole('button', { name: 'Add Step' }))
-    const stepInputs = within(modal).getAllByLabelText('Step label')
-    await user.type(stepInputs[0]!, 'Register')
+    await user.type(within(modal).getByLabelText('Name'), 'Tyre orders')
+    await user.selectOptions(within(modal).getByLabelText('Applies to'), 'requisition')
+    await user.type(within(modal).getAllByLabelText('Step label')[0]!, 'Manager sign-off')
+    await chooseApprover(modal, 0, 'manager')
     await user.click(within(modal).getByRole('button', { name: 'Create Workflow' }))
 
-    expect(await screen.findByText('Customer Onboarding')).toBeInTheDocument()
-    expect(screen.getByText('Register')).toBeInTheDocument()
-    const created = store.rows[0] as {
-      name: string
-      status: string
-      definition: { steps: { label: string }[] }
-    }
-    expect(created.name).toBe('Customer Onboarding')
-    /* The writer's defaults are the server's job; the client sends what the
-     *  builder produced. */
-    expect(created.definition.steps).toEqual([{ icon: 'Check', label: 'Register' }])
+    expect(calls.create).toHaveBeenCalledTimes(1)
+    expect(calls.create.mock.calls[0]![0]).toEqual({
+      title: 'Tyre orders',
+      appliesTo: 'requisition',
+      steps: [{ key: 'manager-sign-off', title: 'Manager sign-off', approverRole: 'manager' }],
+    })
+    expect(await screen.findByText('Tyre orders')).toBeInTheDocument()
+  })
+
+  it('will not send a step with no approver, and says what is missing', async () => {
+    const user = userEvent.setup()
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+    await screen.findByText('Parts approval')
+
+    await user.click(screen.getByRole('button', { name: 'New Workflow' }))
+    const modal = await screen.findByRole('dialog')
+    await user.type(within(modal).getByLabelText('Name'), 'Half done')
+    await user.type(within(modal).getAllByLabelText('Step label')[0]!, 'Check')
+    await user.click(within(modal).getByRole('button', { name: 'Create Workflow' }))
+
+    expect(within(modal).getByRole('alert')).toHaveTextContent('Each step needs a label and an approver who may decide it.')
+    expect(calls.create).not.toHaveBeenCalled()
+  })
+
+  it('offers only roles that may approve a requisition once the chain applies to one', async () => {
+    const user = userEvent.setup()
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+    await screen.findByText('Parts approval')
+    await user.click(screen.getByRole('button', { name: 'New Workflow' }))
+    const modal = await screen.findByRole('dialog')
+    const approver = within(modal).getAllByRole('combobox', { name: 'Approver' })[0]!
+    const offered = () => within(approver).getAllByRole('option').map((o) => (o as HTMLOptionElement).value).filter(Boolean)
+
+    expect(offered()).toContain('technician')
+    await user.selectOptions(within(modal).getByLabelText('Applies to'), 'requisition')
+    expect(offered()).toEqual(approverRolesFor('requisition'))
+    expect(offered()).not.toContain('technician')
+    expect(offered()).toEqual(expect.arrayContaining(['owner', 'manager', 'accountant', 'procurement']))
+  })
+
+  it('activates through an edit, and shows the server’s refusal when there is one', async () => {
+    const { RepositoryError } = await import('@/data/repository')
+    const user = userEvent.setup()
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+    await screen.findByText('Parts approval')
+
+    calls.update.mockRejectedValueOnce(new RepositoryError('conflict', 'Another workflow is already active for requisitions.'))
+    await user.click(screen.getByRole('button', { name: 'Activate: Parts approval' }))
+
+    expect(calls.update).toHaveBeenCalledWith('01JWORKFLOWBUILDER000001', { status: 'active' }, expect.objectContaining({ version: 3 }))
+    expect(await screen.findByText('Another workflow is already active for requisitions.')).toBeInTheDocument()
+    expect(screen.getByText('The workflow was not saved')).toBeInTheDocument()
+  })
+
+  it('gives a role without the authoring grant the list and nothing to change it with', async () => {
+    renderScreen(WorkflowBuilder, { role: 'manager' })
+    expect(await screen.findByText('Parts approval')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'New Workflow' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Edit:/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Activate:/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('stepKeys', () => {
+  it('keeps saved keys, derives new ones from the title, and never repeats one', () => {
+    expect(
+      stepKeys([
+        { key: 'dept', title: 'Department' },
+        { title: 'Dept' },
+        { title: 'dept' },
+        { title: 'اعتماد' },
+      ]),
+    ).toEqual(['dept', 'dept-2', 'dept-3', 'step-4'])
+  })
+
+  it('stays within the contract’s forty characters', () => {
+    const [key] = stepKeys([{ title: 'A very long approval step title that keeps going and going' }])
+    expect(key!.length).toBeLessThanOrEqual(40)
   })
 })

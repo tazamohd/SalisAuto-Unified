@@ -12,15 +12,15 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9112,
+    "cases": 9129,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6756,
-      "CONTRACT": 396,
+      "UNIT_OR_API": 6772,
+      "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
   },
@@ -10966,17 +10966,35 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "WorkflowBuilder — persisted through workflowDefinitions"
+        "WorkflowBuilder — authored through /workflow-builder",
+        "stepKeys"
       ],
       "cases": [
-        "renders the rows and step sequence the collection returned",
-        "saves an edited step sequence back through update — the survives-reload contract",
-        "creates a new workflow through the collection with its steps as the definition"
+        "lists each definition with its steps, approvers and status",
+        "says why a definition will not run when it applies to nothing",
+        "saves an edited chain under the row’s version, keeping the keys runs recorded",
+        "creates a definition with its chain and no status — a new one is always a draft",
+        "will not send a step with no approver, and says what is missing",
+        "offers only roles that may approve a requisition once the chain applies to one",
+        "activates through an edit, and shows the server’s refusal when there is one",
+        "gives a role without the authoring grant the list and nothing to change it with",
+        "keeps saved keys, derives new ones from the title, and never repeats one",
+        "stays within the contract’s forty characters"
       ],
-      "caseCount": 3,
-      "touches": [],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        }
+      ],
       "touchesRoles": [
-        "owner"
+        "procurement",
+        "accountant",
+        "owner",
+        "manager",
+        "technician"
       ]
     },
     {
@@ -11672,7 +11690,7 @@
         "offers no quality decision on a card that is not at repair or QC",
         "still warns a technician about the duty conflict before any request",
         "shows the record it is judging, not a constant",
-        "gives every checklist row the board’s bilingual status chip"
+        "gives every checklist row the OK / Monitor / Needs repair choice, and no chip beside it"
       ],
       "caseCount": 7,
       "touches": [
@@ -16374,7 +16392,9 @@
         "design nav"
       ],
       "cases": [
-        "draws option B: ten groups, twenty-seven links",
+        "draws option B: ten groups, twenty-eight links",
+        "leads the Workshop group with the job journey, one tab per stage in order",
+        "drops a journey stage a role may not open and keeps the rest in order",
         "points every link and tab at a registered screen on its own route",
         "opens each item on its first tab, and no route belongs to two items",
         "names every link in both languages with a registered icon",
@@ -16388,8 +16408,28 @@
         "finds the tab a path is on and tells nav roots from records",
         "matches a menu search against names and folded-in tabs"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
         {
           "method": null,
           "path": "/floor-board",
@@ -16977,12 +17017,13 @@
         "places every generated item exactly once",
         "names no key the generated nav lacks (a stale journey would hide nothing, but should not lie)",
         "keeps an item whose key the journey does not know, in its generated group",
+        "never shows one group name twice (leftovers join the journey group of the same name)",
         "translates every group and item label",
         "owner sees WORKSHOP and ACCOUNTING",
         "technician never sees ACCOUNTING",
         "has a group literally named Workshop, so the contract no longer rides on one item label"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -17698,15 +17739,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Workflow Builder — draft persistence"
+        "Workflow Builder — drafts left on the device"
       ],
       "cases": [
-        "saves a draft through the modal into device storage",
-        "restores drafts after a reload — a fresh mount reads storage first",
+        "lists a device draft and opens it in the editor with its steps",
+        "saves it to the organization, then removes the device copy",
+        "keeps the device copy when the server refuses the save",
+        "deletes a device draft from storage",
         "keeps a corrupted storage value from crashing the screen",
-        "deleting a draft removes it from storage so the next reload starts clean"
+        "writes nothing to device storage when a workflow is created"
       ],
-      "caseCount": 4,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -17715,7 +17758,8 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "manager"
       ]
     },
     {
@@ -17917,9 +17961,12 @@
       "cases": [
         "checks the garage’s own list and records the pass before moving the card",
         "needs a reason to send the car back, and records it with what failed",
-        "moves nothing when the server refuses the record"
+        "moves nothing when the server refuses the record",
+        "keeps one choice per item, and moves it when another is picked",
+        "will not pass a card with an item on Monitor, and records nothing",
+        "sends Monitor and Needs repair back as not passed, with the reason"
       ],
-      "caseCount": 3,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -44288,51 +44335,66 @@
       ]
     },
     {
-      "id": "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
-      "file": "server/tests/workflow-definitions.test.ts",
+      "id": "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
+      "file": "server/tests/workflow-builder.test.ts",
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "workflowDefinitions — writable collection, tenant-scoped"
+        "workflow-builder — authoring through the collection"
       ],
       "cases": [
-        "lists the seeded definitions for the tenant",
-        "creates a workflow, defaults to draft with no steps, and reads it back",
-        "persists a step sequence as JSON and returns it exactly — the survives-reload contract",
-        "refuses a create from a role without the ai create grant",
-        "refuses an empty name rather than storing a nameless workflow",
-        "never lists another tenant’s workflow definitions"
+        "creates a definition as a draft and returns its steps exactly as sent",
+        "saves an edited step sequence and serves it on the next read — the survives-reload contract",
+        "refuses an edit made against a stale version",
+        "refuses a nameless workflow and a chain with no steps",
+        "refuses two steps that share a key",
+        "lets only a role holding the aiadmin create grant author one",
+        "is not deletable: archiving is how a chain is retired",
+        "never lists another tenant’s definitions"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions",
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": null,
+          "path": "/workflow-definitions",
           "norm": "workflow-definitions"
         },
         {
           "method": "POST",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
         },
         {
           "method": "PATCH",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
         },
         {
           "method": "DELETE",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
         }
       ],
       "touchesRoles": [
+        "procurement",
+        "accountant",
         "owner",
+        "manager",
         "advisor"
       ]
     },
