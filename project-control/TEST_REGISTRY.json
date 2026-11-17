@@ -30589,7 +30589,7 @@
         },
         {
           "method": "PATCH",
-          "path": "/api/v1/estimates/${code}",
+          "path": "/estimates/${code}",
           "norm": "estimates/*"
         },
         {
