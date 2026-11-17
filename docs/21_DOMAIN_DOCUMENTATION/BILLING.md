@@ -107,7 +107,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 34 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 20 |
 | GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 23 |
-| GET | `/api/v1/payments` | payments:? | generated | — | 7 |
+| GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/payments/export` | payments:? | generated | — | 2 |

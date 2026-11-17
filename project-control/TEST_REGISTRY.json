@@ -10249,8 +10249,8 @@
       "touches": [
         {
           "method": null,
-          "path": "/payments",
-          "norm": "payments"
+          "path": "/dashboard",
+          "norm": "dashboard"
         }
       ],
       "touchesRoles": [
