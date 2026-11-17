@@ -157,6 +157,18 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
        * direct write could put stock on a shelf without the movement that
        * explains it. */
       await db.execute(sql.raw(`revoke insert, update, delete on part_branch_stock from "${role}"`))
+
+      /* RLS-gap (draft `drizzle/drafts/0156_rls_gap_tables.sql`): the plan
+       * catalogue, supplier applications and the system health samples are
+       * platform-owned, and no path in `src/` writes any of them — the app
+       * reads `plans` (billing/plans.ts) and `system_health`
+       * (routes/system-status.ts, platform principals only). The blanket grant
+       * above would hand every tenant request INSERT/UPDATE/DELETE on all
+       * three; they hold SELECT and nothing else. A future writer needs this
+       * back, deliberately and with its own reason. */
+      await db.execute(
+        sql.raw(`revoke insert, update, delete on plans, supplier_applications, system_health from "${role}"`),
+      )
     }
   } finally {
     await client.end({ timeout: 5 })
