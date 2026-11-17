@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9112,
+    "cases": 9113,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6756,
+      "UNIT_OR_API": 6757,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -25863,6 +25863,7 @@
         "registering",
         "verifying",
         "resending",
+        "when no provider can send the code",
         "what the new account can then see"
       ],
       "cases": [
@@ -25880,9 +25881,10 @@
         "answers a number nobody registered exactly as it answers a wrong code",
         "says the same thing for a registered number and a stranger",
         "is throttled",
+        "keeps nothing, so the retry is not throttled by a code that never went out",
         "reads its own empty portal, and nobody else’s rows"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [
         {
           "method": "POST",
