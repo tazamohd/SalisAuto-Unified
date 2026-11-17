@@ -46,7 +46,10 @@ test('a procurement agent raises a purchase order in the browser and it persists
 
   await signInLive(page, PROCUREMENT)
   await page.goto('/purchase-order')
-  await expect(page.getByRole('heading', { name: 'Supplier' }).first()).toBeVisible()
+  /* The screen's own heading, not the supplier field's label: the Purchasing
+   * design boards (#271) turned the former «Supplier» h2 into the plain label
+   * this test still selects by, further down, with getByLabel. */
+  await expect(page.getByRole('heading', { name: 'Purchase order' }).first()).toBeVisible()
 
   /* The seeded front brake pads are genuinely below their reorder point (18
    * on hand against 25), so the Stock Alert offers them. Ordering from the
