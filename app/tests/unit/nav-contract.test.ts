@@ -14,7 +14,8 @@ import { AR } from '@/data/generated/ar'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
 import { loadArOverrides } from '@/data/ar-overrides'
 import { JOURNEY_GROUPS, journeyNav } from '@/data/nav-journey'
-import { navFor } from '@/data/rbac'
+import { canScreen, featureOff, navFor } from '@/data/rbac'
+import { designNavFor } from '@/data/design-nav'
 
 const AR_OVERRIDES = await loadArOverrides()
 /* The same three dictionaries `t()` merges. */
@@ -69,7 +70,13 @@ describe('RBAC contracts the e2e suites read from the sidebar text', () => {
     expect(text('technician')).not.toContain('ACCOUNTING')
   })
 
+  /* The sidebar the e2e suites read is the design nav (`useDesignNav` in
+   * `components/shell/Sidebar.tsx`, since #259), not the generated `NAV` that
+   * `navFor` filters — that one still groups by department and has no
+   * "Workshop" group, and `journeyNav` is not wired into the shell. So the
+   * group is checked where the owner actually sees it. */
   it('has a group literally named Workshop, so the contract no longer rides on one item label', () => {
-    expect(navFor('owner').some((g) => g.label === 'Workshop')).toBe(true)
+    const sidebar = designNavFor((screen) => canScreen(screen, 'owner'), (screen) => featureOff(screen))
+    expect(sidebar.some((g) => g.en === 'Workshop')).toBe(true)
   })
 })

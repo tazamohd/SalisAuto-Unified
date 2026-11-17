@@ -1,18 +1,33 @@
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { JobCards } from '@/screens/workshop/JobCards'
+import { VehiclePicker } from '@/screens/workshop/VehiclePicker'
 import { renderWithProviders } from '../helpers/render'
 
-/** The catalogue picker inside the New Job Card form. It fills the Vehicle
- *  field with one canonical label and explains the car it picked; the field
- *  itself stays a text box, so a car the catalogue does not know can still be
- *  typed. */
-describe('JobCardForm — vehicle picker', () => {
+/** The catalogue picker. It fills a Vehicle field with one canonical label and
+ *  explains the car it picked; the field itself stays a text box, so a car the
+ *  catalogue does not know can still be typed.
+ *
+ *  The picker is not mounted in the current JobCardForm (which uses the
+ *  brand/series/model/year VehicleFields since the workshop-flow port), so it
+ *  is exercised here beside a plain Vehicle text box wired the way a host form
+ *  wires it: `onPick` writes the label into the field. */
+function PickerHarness() {
+  const [vehicle, setVehicle] = useState('')
+  return (
+    <div role="dialog" aria-label="New Job Card">
+      <label htmlFor="vehicle">Vehicle</label>
+      <input id="vehicle" value={vehicle} onChange={(event) => setVehicle(event.target.value)} />
+      <VehiclePicker onPick={(label) => setVehicle(label)} />
+    </div>
+  )
+}
+
+describe('VehiclePicker — catalogue picker beside a Vehicle field', () => {
   async function openForm() {
     const user = userEvent.setup()
-    renderWithProviders(<JobCards />, { role: 'owner' })
-    await user.click(await screen.findByRole('button', { name: /New Job Card/ }))
+    renderWithProviders(<PickerHarness />, { role: 'owner' })
     const dialog = await screen.findByRole('dialog')
     return { user, dialog }
   }
