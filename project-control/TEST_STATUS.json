@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "suites": {
     "unit": {
       "runner": "vitest",
@@ -39,9 +39,9 @@
     "goldenPaths": {
       "runner": "playwright",
       "present": true,
-      "covered": 0,
+      "covered": 23,
       "of": 23,
-      "note": "scripts/golden-paths.mjs — 0 failing, 23 unwritten"
+      "note": "scripts/golden-paths.mjs — 0 failing, 0 unwritten"
     },
     "mobile": {
       "runner": "playwright",

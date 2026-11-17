@@ -14,29 +14,29 @@
 
 | # | Journey | Spec | Last recorded status |
 | --- | --- | --- | --- |
-| 1 | New customer to paid invoice | `app/null` | **UNWRITTEN** |
-| 2 | Existing customer service | `app/null` | **UNWRITTEN** |
-| 3 | Mobile customer booking | `app/null` | **UNWRITTEN** |
-| 4 | Technician job completion | `app/null` | **UNWRITTEN** |
-| 5 | Customer estimate approval | `app/null` | **UNWRITTEN** |
-| 6 | Parts procurement | `app/null` | **UNWRITTEN** |
-| 7 | Inventory receiving | `app/null` | **UNWRITTEN** |
-| 8 | Inventory consumption | `app/null` | **UNWRITTEN** |
-| 9 | Supplier order | `app/null` | **UNWRITTEN** |
-| 10 | CRM lead conversion | `app/null` | **UNWRITTEN** |
-| 11 | Insurance claim | `app/null` | **UNWRITTEN** |
-| 12 | Fleet contract | `app/null` | **UNWRITTEN** |
-| 13 | Loan workflow | `app/null` | **UNWRITTEN** |
-| 14 | Employee onboarding | `app/null` | **UNWRITTEN** |
-| 15 | Organization / branch setup | `app/null` | **UNWRITTEN** |
-| 16 | User invitation + RBAC | `app/null` | **UNWRITTEN** |
-| 17 | Accounting reconciliation | `app/null` | **UNWRITTEN** |
-| 18 | Report generation | `app/null` | **UNWRITTEN** |
-| 19 | Customer portal | `app/null` | **UNWRITTEN** |
-| 20 | Technician portal | `app/null` | **UNWRITTEN** |
-| 21 | Supplier portal | `app/null` | **UNWRITTEN** |
-| 22 | Call center | `app/null` | **UNWRITTEN** |
-| 23 | Kiosk | `app/null` | **UNWRITTEN** |
+| 1 | New customer to paid invoice | `app/e2e/new-customer-to-paid-invoice.spec.ts` | passing |
+| 2 | Existing customer service | `app/e2e/existing-customer-service.spec.ts` | passing |
+| 3 | Mobile customer booking | `app/e2e/mobile-customer-booking.spec.ts` | passing |
+| 4 | Technician job completion | `app/e2e/technician-job-completion.spec.ts` | passing |
+| 5 | Customer estimate approval | `app/e2e/customer-estimate-approval.spec.ts` | passing |
+| 6 | Parts procurement | `app/e2e/parts-procurement.spec.ts` | passing |
+| 7 | Inventory receiving | `app/e2e/inventory-receiving.spec.ts` | passing |
+| 8 | Inventory consumption | `app/e2e/inventory-consumption.spec.ts` | passing |
+| 9 | Supplier order | `app/e2e/supplier-order.spec.ts` | passing |
+| 10 | CRM lead conversion | `app/e2e/crm-lead-conversion.spec.ts` | passing |
+| 11 | Insurance claim | `app/e2e/insurance-claim.spec.ts` | passing |
+| 12 | Fleet contract | `app/e2e/fleet-contract.spec.ts` | passing |
+| 13 | Loan workflow | `app/e2e/loan-workflow.spec.ts` | passing |
+| 14 | Employee onboarding | `app/e2e/employee-onboarding.spec.ts` | passing |
+| 15 | Organization / branch setup | `app/e2e/org-branch-setup.spec.ts` | passing |
+| 16 | User invitation + RBAC | `app/e2e/user-invitation-rbac.spec.ts` | passing |
+| 17 | Accounting reconciliation | `app/e2e/accounting-reconciliation.spec.ts` | passing |
+| 18 | Report generation | `app/e2e/report-generation.spec.ts` | passing |
+| 19 | Customer portal | `app/e2e/customer-portal.spec.ts` | passing |
+| 20 | Technician portal | `app/e2e/technician-portal.spec.ts` | passing |
+| 21 | Supplier portal | `app/e2e/supplier-portal.spec.ts` | passing |
+| 22 | Call center | `app/e2e/call-center.spec.ts` | passing |
+| 23 | Kiosk | `app/e2e/kiosk.spec.ts` | passing |
 
 ## Why these and not others
 

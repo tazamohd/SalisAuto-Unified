@@ -860,7 +860,10 @@
         "procurement",
         "test"
       ],
-      "goldenPaths": []
+      "goldenPaths": [
+        "e2e/inventory-receiving.spec.ts",
+        "e2e/inventory-consumption.spec.ts"
+      ]
     },
     {
       "id": "CAP-PROCUREMENT",
@@ -955,7 +958,7 @@
         "test"
       ],
       "goldenPaths": [
-        null
+        "e2e/parts-procurement.spec.ts"
       ]
     },
     {
@@ -1413,7 +1416,10 @@
         "accountant",
         "test"
       ],
-      "goldenPaths": []
+      "goldenPaths": [
+        "e2e/insurance-claim.spec.ts",
+        "e2e/accounting-reconciliation.spec.ts"
+      ]
     },
     {
       "id": "CAP-HR",
@@ -1810,7 +1816,9 @@
         "callcenter",
         "test"
       ],
-      "goldenPaths": []
+      "goldenPaths": [
+        "e2e/crm-lead-conversion.spec.ts"
+      ]
     },
     {
       "id": "CAP-REPORTING",
@@ -2092,7 +2100,9 @@
         "customer",
         "test"
       ],
-      "goldenPaths": []
+      "goldenPaths": [
+        "e2e/kiosk.spec.ts"
+      ]
     },
     {
       "id": "CAP-AI",
@@ -2191,8 +2201,8 @@
         "test"
       ],
       "goldenPaths": [
-        null,
-        null
+        "e2e/new-customer-to-paid-invoice.spec.ts",
+        "e2e/insurance-claim.spec.ts"
       ]
     },
     {
