@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 887,
-    "cases": 9103,
+    "suites": 886,
+    "cases": 9097,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6747,
+      "UNIT_OR_API": 6741,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -583,7 +583,7 @@
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
-        "customer approval page loads with real approval lines",
+        "customer approval link with no estimate says so and shows no work",
         "Customer portal lifecycle",
         "portal → booking → service tracking → wallet → orders"
       ],
@@ -44303,55 +44303,6 @@
         "parts",
         "technician",
         "customer"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
-      "file": "server/tests/workflow-definitions.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "workflowDefinitions — writable collection, tenant-scoped"
-      ],
-      "cases": [
-        "lists the seeded definitions for the tenant",
-        "creates a workflow, defaults to draft with no steps, and reads it back",
-        "persists a step sequence as JSON and returns it exactly — the survives-reload contract",
-        "refuses a create from a role without the ai create grant",
-        "refuses an empty name rather than storing a nameless workflow",
-        "never lists another tenant’s workflow definitions"
-      ],
-      "caseCount": 6,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
-        },
-        {
-          "method": "PATCH",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
-        },
-        {
-          "method": "DELETE",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "advisor"
       ]
     },
     {
