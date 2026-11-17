@@ -50,6 +50,10 @@ export function liveOtpTransport(input: {
   return {
     name: 'live',
     configured: Boolean(sms) || Boolean(email?.configured),
+    /* Mirrors the refusals in `send`: phone codes need the SMS sender, every
+     * other channel goes by email and needs `needEmail` to pass. */
+    canSend: (channel) =>
+      channel === 'sms' ? Boolean(sms) : Boolean(email && (email.configured || email.name === 'mock')),
     async send(message) {
       const locale = message.locale ?? integration.MESSAGING_DEFAULT_LOCALE
       if (message.channel === 'sms') {

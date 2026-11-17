@@ -56,6 +56,7 @@ import type { AuthConfig } from './config'
 import { deviceIdentity, recordLoginDevice } from './devices'
 import {
   ResendTooSoon,
+  assertCanDeliver,
   issueChallenge,
   peekRecoveryToken,
   recoveryToken,
@@ -1242,6 +1243,12 @@ export function createAuthService(deps: AuthDeps) {
       const policy = checkPasswordPolicy(input.password)
       if (policy) throw new RegistrationRefused('weak_password', policy.message, policy.field)
 
+      /* Before anything is written: with no provider for phone codes, the
+       * pending account and its challenge would be kept for a code that can
+       * never be sent, and the challenge would start the resend cooldown
+       * against the visitor's retry. */
+      assertCanDeliver(transport, 'sms')
+
       /* One message and one code for "no such garage", "suspended garage" and
        * "deleted garage" alike: an unauthenticated caller must not be able to
        * tell a real organization id from an invented one by the answer it
@@ -1372,18 +1379,16 @@ export function createAuthService(deps: AuthDeps) {
          * registration that then failed to write would leave a code in the
          * table for an account that does not exist — and a restart refused
          * by the cooldown changes nothing. */
-        const challenge = await issueChallenge(tx, { channel: 'sms', destination: phone }, config)
-        /* The send is inside it too. Sent after the commit, a refused send
-         * (no messaging provider, provider down) left the pending account and
-         * the challenge behind, and the challenge's `created_at` started the
-         * resend cooldown for a code that never went out — the visitor's
-         * second try was told to wait a minute. A failed send now rolls the
-         * whole attempt back. The reverse case, a code delivered for an
-         * attempt whose commit then fails, is harmless: the code matches no
-         * row, and nothing throttles the retry. */
-        await transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'registration' })
-        return challenge
+        return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
       })
+
+      /* After the commit, never inside it: a live send reserves its row in the
+       * message ledger in a transaction of its own on the same pool, so sending
+       * while this one held its connection could deadlock the pool (at once
+       * with DATABASE_POOL_MAX=1). A deployment with no provider was refused
+       * above; a provider failing here leaves the pending account, and the
+       * retry waits out the cooldown. */
+      await transport.send({ channel: 'sms', destination: phone, code: issued.code, purpose: 'registration' })
 
       const principal: Principal = {
         userId,
@@ -1477,6 +1482,9 @@ export function createAuthService(deps: AuthDeps) {
      *  and the caller is told nothing about whether the number is registered. */
     async resendCustomerCode(phone: string): Promise<void> {
       const destination = phone.trim()
+      /* Before the lookup, so a deployment with no provider answers every
+       * number alike instead of refusing only those awaiting a code. */
+      assertCanDeliver(transport, 'sms')
       const pending = await withAuthPlane(db, async (tx) =>
         tx
           .select({ id: users.id })
@@ -1496,12 +1504,11 @@ export function createAuthService(deps: AuthDeps) {
        * request, so it is not a free probe either. */
       if (pending.length === 0) return
 
-      /* Sent inside the transaction, as in `registerCustomer`: a refused send
-       * must not leave a challenge whose `created_at` throttles the retry. */
-      await withAuthPlane(db, async (tx) => {
-        const issued = await issueChallenge(tx, { channel: 'sms', destination }, config)
-        await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
-      })
+      const issued = await withAuthPlane(db, (tx) =>
+        issueChallenge(tx, { channel: 'sms', destination }, config),
+      )
+      /* After the commit, as in `registerCustomer`. */
+      await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
     },
 
     /** `GET /admin/staff` — the organization's own accounts, for the Users &

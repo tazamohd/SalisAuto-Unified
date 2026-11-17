@@ -78,6 +78,10 @@ export interface OtpTransport {
    *  `send`, so a worker never claims "reminder sent" for a message that was
    *  never delivered. */
   notify?(message: { channel: OtpChannel; destination: string; body: string }): Promise<void>
+  /** Whether `send` on this channel has a provider to try. `false` means `send`
+   *  would throw `TransportUnavailable` without attempting anything; omitted
+   *  means the transport carries every channel it is configured for. */
+  canSend?(channel: OtpChannel): boolean
 }
 
 export class TransportUnavailable extends Error {
@@ -87,6 +91,20 @@ export class TransportUnavailable extends Error {
     this.name = 'TransportUnavailable'
     this.detail = detail
   }
+}
+
+/** Refuses up front, before anything is written, when no provider could carry a
+ *  code on `channel`. Callers that write a challenge and then send — the send
+ *  must stay outside the transaction, since a live send opens its own ledger
+ *  transaction on the pool — use this so a deployment with no provider does not
+ *  leave behind a challenge whose `created_at` starts the resend cooldown for a
+ *  code that was never sent. */
+export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel): void {
+  if (transport.configured && transport.canSend?.(channel) !== false) return
+  throw new TransportUnavailable(
+    `No messaging provider on this deployment can deliver ${channel} codes. ` +
+      'Set OTP_TRANSPORT and the provider credentials for that channel.',
+  )
 }
 
 /** The default. Refuses rather than pretending. */

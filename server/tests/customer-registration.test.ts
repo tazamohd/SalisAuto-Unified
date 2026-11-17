@@ -327,21 +327,26 @@ describe('resending', () => {
   })
 })
 
-describe('when the code cannot be sent', () => {
+describe('when no provider can send the code', () => {
   it('keeps nothing, so the retry is not throttled by a code that never went out', async () => {
-    /* The send used to run after the commit: a refused send left the pending
-     * account and the challenge behind, and the challenge started the resend
-     * cooldown — the visitor's second try was told to wait a minute for a
-     * code nobody had sent. */
+    /* The refusal used to come from the send, after the commit: the pending
+     * account and the challenge stayed behind, and the challenge started the
+     * resend cooldown — the visitor's second try was told to wait a minute for
+     * a code nobody had sent. It now comes before anything is written. */
     const send = codes.send
+    let attempted = false
     codes.send = async () => {
+      attempted = true
       throw new TransportUnavailable('test: the provider refused')
     }
+    codes.canSend = (channel) => channel !== 'sms'
     try {
       const refused = await post('/api/v1/public/customers/register', registration())
       expect(refused.statusCode).toBe(503)
+      expect(attempted).toBe(false)
     } finally {
       codes.send = send
+      delete codes.canSend
     }
 
     expect(await accountFor(EMAIL)).toBeUndefined()

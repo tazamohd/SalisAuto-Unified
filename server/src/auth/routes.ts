@@ -605,10 +605,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         })
       }
       if (error instanceof TransportUnavailable) {
-        /* No SMS provider configured. The send runs inside the registration's
-         * transaction, so nothing was kept — no pending account, no challenge
-         * to start the cooldown; saying "sent" would be the fiction §40 exists
-         * to prevent. */
+        /* No SMS provider configured — refused before anything was written,
+         * so no pending account and no challenge to start the cooldown — or
+         * the provider refused the send itself; saying "sent" would be the
+         * fiction §40 exists to prevent. */
         return unavailable(reply, request, `${error.message} ${error.detail}`)
       }
       return authFailureReply(reply, request, error)
