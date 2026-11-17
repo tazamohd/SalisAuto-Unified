@@ -14,6 +14,9 @@ import { renderWithProviders } from './helpers/render'
  *  pins the matching rules; this pins the surface around them. */
 
 const live = vi.hoisted(() => ({ value: false }))
+/** A booking the test answers by hand, so one can still be in flight when the
+ *  terminal resets. */
+const booking = vi.hoisted(() => ({ settle: null as null | ((row: unknown) => void) }))
 
 const CAMRY = {
   _id: 'veh-ahmed', plate: 'ABC 1234', make: 'Toyota Camry 2023',
@@ -45,12 +48,27 @@ vi.mock('@/data/repository', async (importOriginal) => {
           return page([AHMED])
         },
       },
+      services: {
+        ...mod.repository.services,
+        async list() {
+          return page([['Wrench', 'Oil Change']])
+        },
+      },
+      appointments: {
+        ...mod.repository.appointments,
+        create(input: object) {
+          return new Promise((resolve) => {
+            booking.settle = () => resolve({ _id: 'apt-ahmed', ...input })
+          })
+        },
+      },
     },
   }
 })
 
 beforeEach(() => {
   live.value = false
+  booking.settle = null
 })
 
 describe('KioskCheckIn', () => {
@@ -155,6 +173,25 @@ describe('KioskCheckIn', () => {
       await advance(COUNTDOWN)
       expect(screen.getByRole('heading', { name: 'Select Your Vehicle' })).toBeInTheDocument()
       expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+    })
+
+    it('drops a booking that answers after the terminal has reset', async () => {
+      const user = await identifyAhmed()
+      await user.click(screen.getByRole('button', { name: /Toyota Camry 2023/ }))
+      await user.click(await screen.findByRole('button', { name: /Oil Change/ }))
+      await user.click(screen.getByRole('button', { name: /Confirm Check-In/ }))
+      expect(booking.settle).not.toBeNull()
+
+      // The server is slow; Ahmed walks away and the screen clears itself.
+      await advance(MINUTE + COUNTDOWN)
+      expect(screen.getByRole('heading', { name: 'Identify Yourself' })).toBeInTheDocument()
+
+      // His booking finally lands: it must not put his ticket on the blank terminal.
+      await act(async () => {
+        booking.settle?.(null)
+      })
+      expect(screen.queryByRole('heading', { name: 'Check-In Complete' })).toBeNull()
+      expect(screen.getByRole('heading', { name: 'Identify Yourself' })).toBeInTheDocument()
     })
 
     it('does not run on step one, where nobody has been identified', async () => {

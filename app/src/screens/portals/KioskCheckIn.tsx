@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -155,22 +155,31 @@ export function KioskCheckIn() {
   const [looking, setLooking] = useState(false)
   const [lookupError, setLookupError] = useState<string | null>(null)
 
+  /* Bumped by every restart. A lookup or booking still in flight when the
+   * terminal resets belongs to the walk-in who left: its late answer must not
+   * put their name, vehicles or ticket back on a screen the next person uses. */
+  const flowRef = useRef(0)
+
   const stepIndex = STEPS.indexOf(step)
 
   async function handleIdentify() {
     if (!phone.trim() && !plate.trim()) return
+    const flow = flowRef.current
     setLooking(true)
     setLookupError(null)
     try {
-      setIdentity(await identify(phone, plate))
+      const found = await identify(phone, plate)
+      if (flow !== flowRef.current) return
+      setIdentity(found)
       setStep('vehicle')
     } catch (cause) {
+      if (flow !== flowRef.current) return
       /* A failed lookup stays on this step. Advancing with an empty result
        * would be indistinguishable from "we have no record of you", and the two
        * want different answers from the person at the terminal. */
       setLookupError((cause as Error).message)
     } finally {
-      setLooking(false)
+      if (flow === flowRef.current) setLooking(false)
     }
   }
 
@@ -200,6 +209,7 @@ export function KioskCheckIn() {
     const vehicle = identity.vehicles.find((v) => v.id === selectedVehicle)
     const now = new Date()
     const timeLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    const flow = flowRef.current
     setConfirmError(null)
     try {
       await create.mutateAsync({
@@ -221,8 +231,10 @@ export function KioskCheckIn() {
           status: 'awaiting',
         } as unknown as Partial<RowOf<'appointments'>>,
       })
+      if (flow !== flowRef.current) return
       setStep('done')
     } catch (cause) {
+      if (flow !== flowRef.current) return
       setConfirmError((cause as Error).message)
     }
   }
@@ -231,6 +243,8 @@ export function KioskCheckIn() {
    *  included: the next person to walk up must not find the last one's name or
    *  their vehicles on the screen. */
   function handleRestart() {
+    flowRef.current += 1
+    setLooking(false)
     setStep('identify')
     setPhone('')
     setPlate('')
