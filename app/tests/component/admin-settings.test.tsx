@@ -5,11 +5,20 @@ import { MemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import type { AuditLogEntry } from '@/data/repository'
+import { PreferencesProvider } from '@/providers/PreferencesProvider'
+import { SessionProvider } from '@/providers/SessionProvider'
+import { RepositoryProvider } from '@/providers/RepositoryProvider'
+import { ToastProvider } from '@/components/ui/Toast'
+import { ModalProvider } from '@/components/ui/Modal'
+import { Settings } from '@/screens/admin/Settings'
+import { Profile } from '@/screens/admin/Profile'
+import { AuditLog } from '@/screens/admin/AuditLog'
 
 /** The audit log reads `GET /audit-log` and shows a gap on a build with no
  *  API. Its live describe below switches the read on for that block only, so
  *  Settings and Profile still render the demo (no-API) build the rest of this
- *  file asserts. */
+ *  file asserts. `vi.mock` is hoisted above the static imports at the top, which
+ *  stay static so the registry generator counts these screens as tested. */
 const audit = vi.hoisted(() => ({ live: false, list: vi.fn() }))
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
@@ -23,15 +32,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
     },
   }
 })
-
-const { PreferencesProvider } = await import('@/providers/PreferencesProvider')
-const { SessionProvider } = await import('@/providers/SessionProvider')
-const { RepositoryProvider } = await import('@/providers/RepositoryProvider')
-const { ToastProvider } = await import('@/components/ui/Toast')
-const { ModalProvider } = await import('@/components/ui/Modal')
-const { Settings } = await import('@/screens/admin/Settings')
-const { Profile } = await import('@/screens/admin/Profile')
-const { AuditLog } = await import('@/screens/admin/AuditLog')
 
 /** The settings family, mounted the way the app mounts it: session, toasts
  *  and the modal queue present, an owner signed in to the fixture build. */
