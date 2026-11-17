@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9129,
+    "cases": 9135,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6772,
+      "UNIT_OR_API": 6778,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6452,6 +6452,9 @@
         "starts Settings collapsed and toggles a group from its heading",
         "filters the menu by a link name or a page folded into it",
         "draws the folded-in pages as tabs and keeps the owning link lit",
+        "keeps the selected job card when moving between job-journey steps",
+        "opens a journey step with no card when none was chosen, and carries nothing elsewhere",
+        "does not carry a query into tabs of an item that does not ask for it",
         "draws no tab strip on a record below a tab",
         "opens the approvals inbox from the header",
         "marks the current route with aria-current and the blue fill",
@@ -6467,7 +6470,7 @@
         "lets a screen action bar take the bottom edge, then hands it back",
         "returns to the sidebar when the viewport widens"
       ],
-      "caseCount": 19,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -6498,6 +6501,16 @@
           "method": null,
           "path": "/receipts",
           "norm": "receipts"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
         },
         {
           "method": null,
@@ -10976,12 +10989,14 @@
         "creates a definition with its chain and no status — a new one is always a draft",
         "will not send a step with no approver, and says what is missing",
         "offers only roles that may approve a requisition once the chain applies to one",
+        "offers the roles the tenant’s own matrix lets approve, not the shipped defaults",
+        "does not ask for the matrix for a role that cannot author a chain",
         "activates through an edit, and shows the server’s refusal when there is one",
         "gives a role without the authoring grant the list and nothing to change it with",
         "keeps saved keys, derives new ones from the title, and never repeats one",
         "stays within the contract’s forty characters"
       ],
-      "caseCount": 10,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -17745,11 +17760,12 @@
         "lists a device draft and opens it in the editor with its steps",
         "saves it to the organization, then removes the device copy",
         "keeps the device copy when the server refuses the save",
+        "opens a draft longer than the limit whole, and will not save or forget it until steps are removed",
         "deletes a device draft from storage",
         "keeps a corrupted storage value from crashing the screen",
         "writes nothing to device storage when a workflow is created"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,

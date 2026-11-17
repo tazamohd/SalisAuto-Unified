@@ -117,6 +117,26 @@ describe('Workflow Builder — drafts left on the device', () => {
     expect(parseSavedWorkflows(window.localStorage.getItem(KEY))).toHaveLength(1)
   })
 
+  it('opens a draft longer than the limit whole, and will not save or forget it until steps are removed', async () => {
+    const long = { ...LEFT_ON_DEVICE, steps: Array.from({ length: 12 }, (_, i) => `Step ${i + 1}`) }
+    window.localStorage.setItem(KEY, JSON.stringify([long]))
+    const user = userEvent.setup()
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+
+    await user.click(screen.getByRole('button', { name: 'Open in editor: Rebuild estimate flow' }))
+    const modal = await screen.findByRole('dialog')
+    expect(within(modal).getAllByLabelText('Step label')).toHaveLength(12)
+    for (const approver of within(modal).getAllByRole('combobox', { name: 'Approver' })) {
+      await user.selectOptions(approver, 'manager')
+    }
+    await user.click(within(modal).getByRole('button', { name: 'Create Workflow' }))
+
+    expect(within(modal).getByRole('alert')).toHaveTextContent('A workflow can have at most 10 steps. Remove the extra steps before saving.')
+    expect(create).not.toHaveBeenCalled()
+    expect(parseSavedWorkflows(window.localStorage.getItem(KEY))[0]!.steps).toHaveLength(12)
+  })
+
   it('deletes a device draft from storage', async () => {
     window.localStorage.setItem(KEY, JSON.stringify([LEFT_ON_DEVICE]))
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')

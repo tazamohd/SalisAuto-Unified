@@ -19,6 +19,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
+import { getRbacMatrix, type RbacMatrix } from './api'
 
 /** A workflow drafted on this device before definitions were stored on the
  *  server, under `salis-workflows`. Nothing writes these any more; the screen
@@ -112,9 +113,16 @@ function readSteps(steps: readonly unknown[] | undefined): WorkflowStepRow[] {
 const SUBJECT_MODULE: Readonly<Record<string, string>> = { requisition: 'procurement' }
 const NOT_STAFF = new Set(['customer', 'supplier', 'test'])
 
-export function approverRolesFor(appliesTo: string): string[] {
+export function approverRolesFor(appliesTo: string, matrix?: RbacMatrix): string[] {
   const module = SUBJECT_MODULE[appliesTo]
-  return ROLES.filter((r) => !NOT_STAFF.has(r.id) && (!module || can(module, 'a', r.id))).map((r) => r.id)
+  const decides = (role: string) => {
+    if (!module) return true
+    // The tenant's own matrix when it could be read — the same one the
+    // server's `assertActivatable` judges against — else the shipped defaults.
+    if (matrix) return (matrix[module]?.[role] ?? '').includes('a')
+    return can(module, 'a', role)
+  }
+  return ROLES.filter((r) => !NOT_STAFF.has(r.id) && decides(r.id)).map((r) => r.id)
 }
 
 const STATUS_LABEL: Readonly<Record<string, string>> = { draft: 'Draft', active: 'Active', archived: 'Archived' }
@@ -164,6 +172,26 @@ export function WorkflowBuilder() {
   const [editor, setEditor] = useState<EditorState | null>(null)
   const [attempted, setAttempted] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [matrix, setMatrix] = useState<RbacMatrix | undefined>(undefined)
+
+  /* Which roles may approve is the tenant's call (`/admin/rbac-matrix`), so the
+   * editor offers what the organization has granted, not the shipped
+   * defaults. A role that cannot read the matrix keeps the defaults; the
+   * server checks the chain against the real matrix when it goes live. */
+  const mayReadMatrix = (mayCreate || mayEdit) && session.can('admin', 'v')
+  useEffect(() => {
+    if (!mayReadMatrix) return
+    let live = true
+    getRbacMatrix().then(
+      (m) => {
+        if (live) setMatrix(m)
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [mayReadMatrix])
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -229,16 +257,17 @@ export function WorkflowBuilder() {
       nameAr: '',
       description: draft.desc,
       appliesTo: '',
-      steps: draft.steps.length ? draft.steps.slice(0, MAX_STEPS).map((s) => blankStep(s)) : [blankStep()],
+      steps: draft.steps.length ? draft.steps.map((s) => blankStep(s)) : [blankStep()],
     })
   }
 
-  const allowedRoles = useMemo(() => approverRolesFor(editor?.appliesTo ?? ''), [editor?.appliesTo])
+  const allowedRoles = useMemo(() => approverRolesFor(editor?.appliesTo ?? '', matrix), [editor?.appliesTo, matrix])
 
   const problem = useMemo(() => {
     if (!editor) return null
     if (!editor.title.trim()) return t('Give the workflow a name.')
     if (editor.steps.length === 0) return t('A workflow needs at least one step.')
+    if (editor.steps.length > MAX_STEPS) return t('A workflow can have at most 10 steps. Remove the extra steps before saving.')
     if (editor.steps.some((s) => !s.title.trim() || !allowedRoles.includes(s.approverRole))) {
       return t('Each step needs a label and an approver who may decide it.')
     }

@@ -68,6 +68,10 @@ export interface DesignNavItem {
   /** The pages folded into this link, own route first. Absent or a single
    *  tab: no tab strip. */
   tabs?: readonly DesignNavTab[]
+  /** Query parameters a tab link keeps when moving between this item's tabs
+   *  — the job journey's steps all act on the card in `?id=`, so switching
+   *  step keeps that card. The sidebar link itself never carries them. */
+  carries?: readonly string[]
   /** The orange open-count badge. Called as a React hook — once per render,
    *  from that item's own component — so it may use react-query. Return
    *  `undefined` while unknown; no badge is drawn for 0 or undefined. */
@@ -150,6 +154,7 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
        * board rather than acting on a card nobody chose. */
       {
         key: 'journey', en: 'Job journey', ar: 'رحلة العمل', icon: 'Route', route: CHECK_IN_ROUTE, screen: CHECK_IN_SCREEN,
+        carries: ['id'],
         tabs: [
           tab('Check-in', 'الاستلام', CHECK_IN_ROUTE, CHECK_IN_SCREEN),
           tab('Inspection', 'الفحص', '/workshop-inspection', 'WorkshopInspection'),

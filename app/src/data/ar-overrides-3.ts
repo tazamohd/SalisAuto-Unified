@@ -5081,6 +5081,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
   "A new workflow is saved as a draft. Activate it from the list once it applies to something.": "يُحفَظ سير العمل الجديد كمسودة. فعّله من القائمة بعد أن تحدّد ما ينطبق عليه.",
   "A workflow needs at least one step.": "يحتاج سير العمل إلى خطوة واحدة على الأقل.",
+  "A workflow can have at most 10 steps. Remove the extra steps before saving.": "لا يزيد سير العمل على 10 خطوات. احذف الخطوات الزائدة قبل الحفظ.",
   "Approval steps, in order": "خطوات الاعتماد بالترتيب",
   "Approver": "المعتمِد",
   "Choose the approving role": "اختر الدور المعتمِد",

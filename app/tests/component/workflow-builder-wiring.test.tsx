@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { WorkflowBuilder, approverRolesFor, stepKeys } from '@/screens/admin/WorkflowBuilder'
 import { renderScreen } from '../helpers/render'
@@ -45,6 +45,13 @@ const calls = vi.hoisted(() => ({
   update: vi.fn(),
 }))
 
+const rbac = vi.hoisted(() => ({ matrix: vi.fn() }))
+
+vi.mock('@/screens/admin/api', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/screens/admin/api')>()
+  return { ...mod, getRbacMatrix: rbac.matrix }
+})
+
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
   return {
@@ -71,6 +78,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 beforeEach(() => {
   store.reset()
+  rbac.matrix.mockRejectedValue(new Error('The fixture build cannot perform this action.'))
   calls.create.mockImplementation((input: Record<string, unknown>) => {
     const row = {
       ...input,
@@ -209,6 +217,30 @@ describe('WorkflowBuilder — authored through /workflow-builder', () => {
     expect(offered()).toEqual(approverRolesFor('requisition'))
     expect(offered()).not.toContain('technician')
     expect(offered()).toEqual(expect.arrayContaining(['owner', 'manager', 'accountant', 'procurement']))
+  })
+
+  it('offers the roles the tenant’s own matrix lets approve, not the shipped defaults', async () => {
+    const { PERMS } = await import('@/data/generated/rbac')
+    const procurement = { ...(PERMS as Record<string, Record<string, string>>).procurement, technician: 'va', manager: 'v' }
+    rbac.matrix.mockResolvedValue({ ...PERMS, procurement })
+    const user = userEvent.setup()
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+    await screen.findByText('Parts approval')
+    await waitFor(() => expect(rbac.matrix).toHaveBeenCalled())
+
+    await user.click(screen.getByRole('button', { name: 'New Workflow' }))
+    const modal = await screen.findByRole('dialog')
+    await user.selectOptions(within(modal).getByLabelText('Applies to'), 'requisition')
+    const approver = within(modal).getAllByRole('combobox', { name: 'Approver' })[0]!
+    const offered = within(approver).getAllByRole('option').map((o) => (o as HTMLOptionElement).value).filter(Boolean)
+    expect(offered).toContain('technician')
+    expect(offered).not.toContain('manager')
+  })
+
+  it('does not ask for the matrix for a role that cannot author a chain', async () => {
+    renderScreen(WorkflowBuilder, { role: 'manager' })
+    await screen.findByText('Parts approval')
+    expect(rbac.matrix).not.toHaveBeenCalled()
   })
 
   it('activates through an edit, and shows the server’s refusal when there is one', async () => {
