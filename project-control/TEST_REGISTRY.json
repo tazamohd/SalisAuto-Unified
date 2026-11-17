@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 887,
-    "cases": 9105,
+    "cases": 9106,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6749,
+      "UNIT_OR_API": 6750,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -1645,6 +1645,11 @@
           "method": null,
           "path": "/vehicle-inspections",
           "norm": "vehicle-inspections"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-findings",
+          "norm": "inspection-findings"
         },
         {
           "method": "POST",
@@ -14850,6 +14855,7 @@
         "WorkshopCheckIn shows neither notice when the registers hold the job’s records",
         "WorkshopInspection says no findings are recorded yet",
         "WorkshopInspection shows no empty state while the findings read is pending",
+        "WorkshopInspection takes no verdict on a chosen card until its saved findings have loaded",
         "WorkshopSignature says no invoice is raised for the job",
         "says the assigned branch is missing rather than printing \"—\"",
         "names the branch when the read has it",
@@ -14858,7 +14864,7 @@
         "renders the empty state’s title and description translated, with no English left",
         "translates the WelcomePage empty state the same way"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-17
 
-887 spec files containing 9105 test cases.
+887 spec files containing 9106 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 669 | 6749 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 669 | 6750 | Handler behaviour, repository seam, presentation |
 | E2E | 99 | 738 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 45 | 515 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 26 | 334 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 351 | 4637 |
-| app | 422 | 3634 |
+| app | 422 | 3635 |
 | browser | 114 | 834 |
 
 ## Suites
@@ -482,7 +482,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/purchase-order-port.test.tsx` | UNIT_OR_API | 10 | procurement, accountant |
 | `app/tests/push-registration.test.tsx` | UNIT_OR_API | 14 | advisor |
 | `app/tests/rbac-matrix.test.ts` | SECURITY | 65 | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer, test |
-| `app/tests/read-empty-states.test.tsx` | UNIT_OR_API | 20 | owner, manager, hr |
+| `app/tests/read-empty-states.test.tsx` | UNIT_OR_API | 21 | owner, manager, hr |
 | `app/tests/register-payment.test.tsx` | FINANCIAL_INTEGRITY | 16 | customer, accountant, owner, frontdesk |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |

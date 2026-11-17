@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-17
 
 ## Purpose and scope
 
@@ -198,7 +198,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/gate-passes/export` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/gate-passes/scan` | jobcards:e | explicit | — | 2 |
-| GET | `/api/v1/inspection-findings` | jobcards:? | generated | — | 3 |
+| GET | `/api/v1/inspection-findings` | jobcards:? | generated | — | 4 |
 | POST | `/api/v1/inspection-findings` | jobcards:? | generated | — | 2 |
 | DELETE | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 5 |

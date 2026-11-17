@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 467 of 467 |
 | Screens wired to the live API | 330 of 467 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 8 of 467 |
-| Test suites catalogued | 887 containing 9105 cases |
+| Test suites catalogued | 887 containing 9106 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -141,16 +141,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-11-16; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-11-17; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 55 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 52 |
-| `project-control/BASELINE.json` | 2026-09-26 | 51 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 42 |
-| `project-control/RELEASE_GATES.json` | 2026-10-27 | 19 |
-| `project-control/GOLDEN_PATHS.json` | 2026-11-07 | 9 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 56 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 53 |
+| `project-control/BASELINE.json` | 2026-09-26 | 52 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 43 |
+| `project-control/RELEASE_GATES.json` | 2026-10-27 | 20 |
+| `project-control/GOLDEN_PATHS.json` | 2026-11-07 | 10 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 

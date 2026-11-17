@@ -41,6 +41,16 @@ async function expectFound(page: Page, name: string) {
   await expect(page.getByRole('table')).toContainText(name)
 }
 
+/** Templates is a master–detail board since #260: the stored templates are a
+ *  list beside the editor, read in one MAX_PAGE_SIZE page and searched in
+ *  that list, not a paged table. The row is found the same way — by name,
+ *  through the screen's own search. */
+async function expectTemplateFound(page: Page, name: string) {
+  const main = page.getByRole('main')
+  await main.getByRole('searchbox', { name: 'Search templates' }).fill(name)
+  await expect(main.getByRole('listitem').filter({ hasText: name })).toBeVisible()
+}
+
 test.describe('Live API — write integrity (Batch 1)', () => {
   test('SAL-01-live-template-create-reload', async ({ page, signIn, browser, baseURL }, testInfo) => {
     const stamp = uniq(testInfo)
@@ -57,14 +67,13 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     await expect(dialog).toBeHidden()
 
     await page.reload()
-    await expect(page.getByRole('table')).toBeVisible()
-    await expectFound(page, name)
+    await expectTemplateFound(page, name)
 
     const fresh = await freshEnglishPage(browser, baseURL!)
     try {
       await signIn(fresh.page)
       await fresh.page.goto('/templates')
-      await expectFound(fresh.page, name)
+      await expectTemplateFound(fresh.page, name)
     } finally {
       await fresh.context.close()
     }
@@ -106,7 +115,9 @@ test.describe('Live API — write integrity (Batch 1)', () => {
 
     await signIn(page)
     await page.goto('/vehicles')
-    await page.getByRole('button', { name: /Add Vehicle/ }).click()
+    // The ported registry (#260) names the page action "Add New Vehicle"; the
+    // dialog's submit below is still "Add Vehicle".
+    await page.getByRole('button', { name: 'Add New Vehicle' }).click()
 
     const dialog = page.getByRole('dialog')
     await dialog.locator('input[name="plate"]').fill(plate)
