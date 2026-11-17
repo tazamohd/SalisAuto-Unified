@@ -19,7 +19,7 @@ import { and, eq, inArray } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
-import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
+import { memoryTransport, TransportUnavailable, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
 import { customers, organizations, otpChallenges, partners, userSessions, users } from '../src/db/schema'
 import type { Env } from '../src/env'
@@ -168,8 +168,10 @@ describe('registering', () => {
   it('returns nothing a caller could not have known', async () => {
     const body = JSON.parse((await post('/api/v1/public/customers/register', registration())).payload)
     /* No id, no token, no organization name: the response says a code is on its
-     * way and when it expires, and nothing else. */
-    expect(Object.keys(body).sort()).toEqual(['expiresAt', 'message', 'status'])
+     * way, when it expires and when another may be asked for, and nothing else.
+     * The cooldown is the deployment's setting, not anything about this caller. */
+    expect(Object.keys(body).sort()).toEqual(['cooldownSeconds', 'expiresAt', 'message', 'status'])
+    expect(body.cooldownSeconds).toBe(Number(process.env.OTP_RESEND_SECONDS ?? 60))
     expect(JSON.stringify(body)).not.toContain(SEED.orgId)
   })
 
@@ -322,6 +324,36 @@ describe('resending', () => {
     const immediate = await post('/api/v1/public/customers/resend-otp', { phone: PHONE })
     expect(immediate.statusCode).toBe(429)
     expect(immediate.headers['retry-after']).toBeTruthy()
+  })
+})
+
+describe('when the code cannot be sent', () => {
+  it('keeps nothing, so the retry is not throttled by a code that never went out', async () => {
+    /* The send used to run after the commit: a refused send left the pending
+     * account and the challenge behind, and the challenge started the resend
+     * cooldown — the visitor's second try was told to wait a minute for a
+     * code nobody had sent. */
+    const send = codes.send
+    codes.send = async () => {
+      throw new TransportUnavailable('test: the provider refused')
+    }
+    try {
+      const refused = await post('/api/v1/public/customers/register', registration())
+      expect(refused.statusCode).toBe(503)
+    } finally {
+      codes.send = send
+    }
+
+    expect(await accountFor(EMAIL)).toBeUndefined()
+    const challenges = await admin.db
+      .select({ id: otpChallenges.id })
+      .from(otpChallenges)
+      .where(eq(otpChallenges.destination, PHONE))
+    expect(challenges).toHaveLength(0)
+
+    const retry = await post('/api/v1/public/customers/register', registration())
+    expect(retry.statusCode, retry.payload).toBe(202)
+    expect(codes.codeFor(PHONE)).toBeTruthy()
   })
 })
 

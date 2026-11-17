@@ -289,9 +289,11 @@ export interface PublicApi {
     phone: string
     email: string
     password: string
-  }): Promise<{ status: 'pending'; message: string; expiresAt: string }>
+  }): Promise<{ status: 'pending'; message: string; expiresAt: string; cooldownSeconds?: number }>
   verifyCustomer(input: { phone: string; code: string }): Promise<{ verified: boolean }>
-  resendCustomerCode(input: { phone: string }): Promise<unknown>
+  /** `cooldownSeconds` is the server's resend window, so the form counts down
+   *  the real wait rather than a guess that runs out before it. */
+  resendCustomerCode(input: { phone: string }): Promise<{ message?: string; cooldownSeconds?: number }>
 }
 
 export function createPublicApi(baseUrl: string): PublicApi {

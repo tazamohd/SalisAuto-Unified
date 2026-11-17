@@ -1372,10 +1372,18 @@ export function createAuthService(deps: AuthDeps) {
          * registration that then failed to write would leave a code in the
          * table for an account that does not exist — and a restart refused
          * by the cooldown changes nothing. */
-        return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
+        const challenge = await issueChallenge(tx, { channel: 'sms', destination: phone }, config)
+        /* The send is inside it too. Sent after the commit, a refused send
+         * (no messaging provider, provider down) left the pending account and
+         * the challenge behind, and the challenge's `created_at` started the
+         * resend cooldown for a code that never went out — the visitor's
+         * second try was told to wait a minute. A failed send now rolls the
+         * whole attempt back. The reverse case, a code delivered for an
+         * attempt whose commit then fails, is harmless: the code matches no
+         * row, and nothing throttles the retry. */
+        await transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'registration' })
+        return challenge
       })
-
-      await transport.send({ channel: 'sms', destination: phone, code: issued.code, purpose: 'registration' })
 
       const principal: Principal = {
         userId,
@@ -1488,10 +1496,12 @@ export function createAuthService(deps: AuthDeps) {
        * request, so it is not a free probe either. */
       if (pending.length === 0) return
 
-      const issued = await withAuthPlane(db, (tx) =>
-        issueChallenge(tx, { channel: 'sms', destination }, config),
-      )
-      await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
+      /* Sent inside the transaction, as in `registerCustomer`: a refused send
+       * must not leave a challenge whose `created_at` throttles the retry. */
+      await withAuthPlane(db, async (tx) => {
+        const issued = await issueChallenge(tx, { channel: 'sms', destination }, config)
+        await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
+      })
     },
 
     /** `GET /admin/staff` — the organization's own accounts, for the Users &

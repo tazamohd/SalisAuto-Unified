@@ -575,11 +575,16 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       const result = await service.registerCustomer(body, facts(request))
       /* 202, not 201: the account exists but cannot be used yet. The response
        * carries no id, no token and nothing about the organization — a public
-       * caller learns only that a code is on its way. */
+       * caller learns only that a code is on its way, when it expires, and how
+       * long before another may be asked for. The cooldown is the deployment's
+       * setting, the same for every caller; the form counts it down instead of
+       * guessing, since a guess shorter than the server's turned the resend
+       * button into a 429. */
       return reply.code(202).send({
         status: result.status,
         message: 'A one-time code has been sent to that number.',
         expiresAt: result.expiresAt.toISOString(),
+        cooldownSeconds: config.OTP_RESEND_SECONDS,
       })
     } catch (error) {
       if (error instanceof RegistrationRefused) {
@@ -600,8 +605,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         })
       }
       if (error instanceof TransportUnavailable) {
-        /* No SMS provider configured. The account was written and the code
-         * issued; saying "sent" would be the fiction §40 exists to prevent. */
+        /* No SMS provider configured. The send runs inside the registration's
+         * transaction, so nothing was kept — no pending account, no challenge
+         * to start the cooldown; saying "sent" would be the fiction §40 exists
+         * to prevent. */
         return unavailable(reply, request, `${error.message} ${error.detail}`)
       }
       return authFailureReply(reply, request, error)
@@ -639,7 +646,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       /* Always 202, whether or not that number has a pending account: a
        * different answer for a number nobody registered would make this an
        * oracle for which customers a workshop has. */
-      return reply.code(202).send({ message: 'If that number is awaiting verification, a new code has been sent.' })
+      return reply.code(202).send({
+        message: 'If that number is awaiting verification, a new code has been sent.',
+        cooldownSeconds: config.OTP_RESEND_SECONDS,
+      })
     } catch (error) {
       if (error instanceof ResendTooSoon) {
         reply.header('retry-after', String(error.retryAfterSeconds))
