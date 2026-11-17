@@ -46,7 +46,9 @@ test('a procurement agent raises a purchase order in the browser and it persists
 
   await signInLive(page, PROCUREMENT)
   await page.goto('/purchase-order')
-  await expect(page.getByRole('heading', { name: 'Supplier' }).first()).toBeVisible()
+  /* The board port (#271) heads the page "Purchase order"; Supplier is the
+   * picker's label now, which the order step below selects by. */
+  await expect(page.getByRole('heading', { name: 'Purchase order', level: 1 })).toBeVisible()
 
   /* The seeded front brake pads are genuinely below their reorder point (18
    * on hand against 25), so the Stock Alert offers them. Ordering from the

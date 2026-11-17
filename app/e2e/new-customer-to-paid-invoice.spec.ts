@@ -78,7 +78,10 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
   test('estimate totals read from the real linked estimate, honestly empty here', async ({ page }) => {
     await gotoReady(page, '/workshop-estimate')
     const text = await bodyText(page)
-    expect(text).toContain('Send for approval')
+    /* The board port (9486b07014) puts the quote forward as a preview: nothing
+     * on this screen delivers an estimate over any channel, so there is no
+     * "Send" here — the customer's link is issued from the estimate record. */
+    expect(text).toContain('Preview Customer Approval')
     // This build's check-in step above never persisted a job card (BLK-002:
     // no server yet), so no estimate carries this job card's `jobCardId` —
     // the same honest gap every other mutating step in this spec asserts,

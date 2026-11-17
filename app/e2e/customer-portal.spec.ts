@@ -107,14 +107,20 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     })
   })
 
-  test('customer approval page loads with real approval lines', async ({ browser }) => {
+  /* This build has no API, so no estimate exists to approve. A link with no
+   * estimate behind it gets the one honest answer (SAL-12) — and none of the
+   * recommended work, totals or approval controls a real estimate brings.
+   * The signed approval itself is proved against the live API by
+   * `e2e/live/workshop-full-flow.spec.ts` and `scripts/verify-live-api.mjs`. */
+  test('customer approval link with no estimate says so and shows no work', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'owner')
     const page = await ctx.newPage()
     await gotoReady(page, '/customer-approval')
     const text = await bodyText(page)
-    expect(text).toContain('What we found')
-    expect(text).toContain('Authorise the work')
+    expect(text).toContain('No estimate attached')
+    expect(text).not.toContain('What we found')
+    expect(text).not.toContain('Authorise the work')
     await ctx.close()
   })
 })

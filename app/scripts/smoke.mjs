@@ -1557,8 +1557,18 @@ Object.assign(EXPECTED_TEXT, {
   '/call-center': 'Log a call',
   '/inventory': 'Inventory & Parts',
   '/vehicles': 'Every vehicle registered with the workshop',
-  '/workshop-estimate': 'Recommended from inspection',
-  '/workshop-inspection': 'Multi-point inspection',
+  /* The Phase 2 board ports (9486b07014, 373b7cd002): the pair heading names
+   * the stage, and with no card chosen neither screen has findings to group,
+   * so the heading is the one text both always render. */
+  '/workshop-estimate': 'Cost Estimate',
+  '/workshop-inspection': 'Vehicle Inspection',
+  /* A link with no `?estimate=` has nothing to approve, and says so instead
+   * of showing fixture work (SAL-12). */
+  '/customer-approval': 'No estimate attached',
+  /* Opened without `?id=`, the record is not found — the honest state of a
+   * detail screen with no record named. */
+  '/supplier-bill-detail': 'Supplier bill not found',
+  '/purchase-order-detail': 'Purchase order not found',
   '/accounting/configuration': 'Accounting Settings',
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
