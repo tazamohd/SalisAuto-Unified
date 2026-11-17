@@ -79,7 +79,7 @@ export const JOURNEY_GROUPS: readonly JourneyGroup[] = [
     keys: [
       'ai-assistant', 'prompt-library', 'knowledge-base', 'workflow-builder', 'agent-dashboard',
       'agent-registry', 'conversation-history', 'model-settings', 'ai-analytics', 'ai-automation',
-      'ai-chatbot', 'ai-chatbot-assistant', 'ai-service-advisor', 'smart-damage-assessment',
+      'smart-damage-assessment',
       'ml-fraud-detection', 'neural-network-prediction', 'voice-commands', 'voice-command-interface',
     ],
   },

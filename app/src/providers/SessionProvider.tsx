@@ -121,7 +121,13 @@ export type SignInResult =
        *  instead of a dashboard they cannot load. */
       mustChangePassword: boolean
     }
-  | { ok: false; message: string }
+  | {
+      ok: false
+      message: string
+      /** Seconds until the server's brute-force lockout lifts: present only
+       *  when it answered 429 with a `retry-after`, never assumed. */
+      lockedForSeconds?: number
+    }
 
 export interface SessionUser {
   id: string
@@ -318,7 +324,7 @@ interface TokenResponse {
 async function authFetch(
   path: string,
   init: RequestInit & { token?: string; csrf?: boolean } = {},
-): Promise<{ ok: boolean; status: number; body: unknown }> {
+): Promise<{ ok: boolean; status: number; body: unknown; retryAfter?: number }> {
   const { token, csrf, ...rest } = init
   const headers = new Headers(rest.headers)
   headers.set('accept', 'application/json')
@@ -336,10 +342,12 @@ async function authFetch(
     return { ok: false, status: 0, body: null }
   }
   const text = await response.text()
+  const retryAfter = Number(response.headers?.get('retry-after') ?? NaN)
   return {
     ok: response.ok,
     status: response.status,
     body: text ? (JSON.parse(text) as unknown) : null,
+    ...(Number.isFinite(retryAfter) && retryAfter > 0 ? { retryAfter } : {}),
   }
 }
 
@@ -608,6 +616,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             result.status === 0
               ? 'The server could not be reached.'
               : errorMessage(result.body, 'That email or password is not correct.'),
+          ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
       const tokens = result.body as TokenResponse

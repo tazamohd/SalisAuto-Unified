@@ -132,7 +132,7 @@ export function BookingSlots() {
                 {index === 0 ? t('Today') : formatDate(day, language, { weekday: 'long' })}
               </span>
               {language === 'ar' && dual ? <span className="max-w-full truncate text-[11px] opacity-80">{dual.hijri}</span> : null}
-              <span dir="ltr" className="font-mono text-[11px] opacity-80">
+              <span dir="ltr" lang="en" className="font-mono text-[11px] opacity-80">
                 {formatDate(day, 'en', { weekday: 'short', day: 'numeric' })}
               </span>
             </button>

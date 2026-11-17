@@ -10,16 +10,16 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 24 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-16 · 24 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/change-password` | — | token | — | — | 4 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/delete-account` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/invite/:token` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/login` | — | public | — | — | 19 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/invite/:token` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/login` | — | public | — | — | 20 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | — | token | — | — | 10 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
@@ -27,7 +27,7 @@
 | POST | `/api/v1/auth/refresh` | — | public | — | — | 14 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/reset-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/reset-password` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
