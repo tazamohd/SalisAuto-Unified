@@ -123,6 +123,10 @@ describe('AuditLog', () => {
     const tuesday = days[0]!.closest('section') as HTMLElement
     expect(within(tuesday).getByText('logged in')).toBeInTheDocument()
     expect(within(tuesday).queryByText('created job card')).toBeNull()
+    // Row times read in the same zone as the headings: 23:30 UTC is 02:30 on
+    // the Riyadh Sunday, whatever zone the browser runs in.
+    const sunday = days[2]!.closest('section') as HTMLElement
+    expect(within(sunday).getByText('02:30 AM')).toBeInTheDocument()
     expect(screen.getAllByText('192.168.1.45')[0]).toHaveAttribute('dir', 'ltr')
   })
 

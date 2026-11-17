@@ -100,14 +100,16 @@ function detailOf(entry: AuditLogEntry): string {
   return [entry.entityId, entry.reason].filter(Boolean).join(' — ')
 }
 
-function timeOf(entry: AuditLogEntry, language: Language): string {
-  return formatTime(entry.at, language, { hour: '2-digit', minute: '2-digit' })
-}
-
 /** The workshop's day, read in Riyadh time like every other date the design
  *  pairs (`formatDualDate`), so a late-evening UTC entry does not land on
- *  tomorrow's heading. */
+ *  tomorrow's heading. Row times use the same zone, so a heading and the
+ *  times under it always describe the same day. */
 const WORKSHOP_TIME_ZONE = 'Asia/Riyadh'
+
+function timeOf(entry: AuditLogEntry, language: Language): string {
+  return formatTime(entry.at, language, { hour: '2-digit', minute: '2-digit', timeZone: WORKSHOP_TIME_ZONE })
+}
+
 const dayKeyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: WORKSHOP_TIME_ZONE })
 
 interface DayGroup {
