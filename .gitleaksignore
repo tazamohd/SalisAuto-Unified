@@ -32,3 +32,31 @@ f8568f364a700e57737b3e2d9a4b9a95b5c05122:server/tests/storage-s3.test.ts:aws-acc
 0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:motaz/conductor-state/snapshot.json:generic-api-key:406
 8cd9935045088ae9a3b913d84a1c528cf1696b03:motaz/conductor-state/snapshot.json:generic-api-key:405
 5cee2b7b638687ef920887c00d53b2d36b03ac80:motaz/conductor-state/snapshot.json:generic-api-key:408
+
+# project/2/API keys _ Google AI Studio.mhtml is a saved copy of the Google AI
+# Studio API-keys page, committed in the T00 preservation snapshot and no
+# longer tracked. Checked when untracked: it shows keys only in truncated form
+# (no complete key) and holds no OAuth, refresh or session token and no
+# private key; `generic-api-key` matches strings in the saved page. The owner chose
+# to allowlist these rather than rewrite history (PR #286, 2026-11-17).
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:483
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:565
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:600
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:608
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:617
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:633
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:668
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:676
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:685
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:701
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:737
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:745
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:754
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:770
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:805
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:822
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:942
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:950
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:959
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:975
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:18082
