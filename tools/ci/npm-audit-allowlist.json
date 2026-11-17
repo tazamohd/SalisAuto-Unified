@@ -22,5 +22,13 @@
     "reason": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings. In the app tree undici is reached only through jsdom (npm ls: jsdom -> undici), which is the vitest test environment and a devDependency; undici never ships in the browser bundle, and the advisory is a denial of service against undici's own fetch implementation, which the app does not run in production. The server workspace does not declare undici. If jsdom's tree changes, this entry expires and the audit blocks again.",
     "added": "2026-10-25",
     "expires": "2027-01-25"
+  },
+  {
+    "advisory": "GHSA-fc5q-39xc-vjpf",
+    "package": "picomatch",
+    "workspaces": ["app", "server", "packages/contract"],
+    "reason": "picomatch vulnerable to ReDoS through single-branch repeated extglobs. npm reports every version affected and 4.0.7, the latest release, is what all three trees resolve, so there is no fixed version to move to yet. Reachability read (2026-11-17): `npm ls picomatch` in app/, server/ and packages/contract/ shows it only under vite, vitest, tinyglobby and fdir — build, dev-server and test tooling, all devDependencies; no file in app/src, server/src or packages/contract/src imports it, so it ships in neither the browser bundle nor the server runtime. The patterns it compiles are our own vite and vitest config globs, which contain no extglobs (`*(`, `+(`, `?(`, `@(`, `!(`), so no pattern of the shape the advisory needs is ever built. When a fixed picomatch is published, a lockfile bump replaces this entry.",
+    "added": "2026-11-17",
+    "expires": "2027-02-17"
   }
 ]
