@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 939,
-    "cases": 9363,
+    "suites": 938,
+    "cases": 9360,
     "byKind": {
       "INVENTORY_INTEGRITY": 357,
       "ACCESSIBILITY": 22,
       "E2E": 827,
       "FINANCIAL_INTEGRITY": 545,
       "SECURITY": 334,
-      "UNIT_OR_API": 6864,
+      "UNIT_OR_API": 6861,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -9654,29 +9654,6 @@
       ],
       "caseCount": 5,
       "touches": [],
-      "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-ONBOARDING-BOARD-TEST-TSX",
-      "file": "app/tests/component/onboarding-board.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Onboarding — gated steps"
-      ],
-      "cases": [
-        "blocks Continue with a reason until name, CR and VAT are complete",
-        "steps the bay count and keeps it within bounds",
-        "refuses a malformed commercial registration without claiming to verify it"
-      ],
-      "caseCount": 3,
-      "touches": [
-        {
-          "method": null,
-          "path": "/onboarding",
-          "norm": "onboarding"
-        }
-      ],
       "touchesRoles": []
     },
     {
