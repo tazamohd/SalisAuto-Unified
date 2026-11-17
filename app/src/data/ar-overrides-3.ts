@@ -5071,4 +5071,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Automatic Reordering": "إعادة الطلب التلقائية",
   "Rules that raise a purchase order when stock crosses its reorder point.": "قواعد تُصدر أمر شراء عندما يتجاوز المخزون حد إعادة الطلب.",
   "Low stock alerts": "تنبيهات انخفاض المخزون",
+  /* Walk-in kiosk: the idle reset that clears an untouched terminal. */
+  "Still there? This screen clears in {seconds} seconds. Touch anywhere to continue.": "هل ما زلت هنا؟ ستُمسح هذه الشاشة خلال {seconds} ثانية. المس أي مكان للمتابعة.",
 }

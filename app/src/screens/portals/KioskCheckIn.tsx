@@ -8,6 +8,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { isLive, repository } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { todayIso, type CustomerRow, type VehicleRow } from './portal-data'
+import { KIOSK_COUNTDOWN_SECONDS, useKioskIdleReset } from './useKioskIdleReset'
 
 type Step = 'identify' | 'vehicle' | 'service' | 'done'
 const STEPS: Step[] = ['identify', 'vehicle', 'service', 'done']
@@ -240,6 +241,11 @@ export function KioskCheckIn() {
     setLookupError(null)
   }
 
+  /* Past step one the screen shows who the walk-in is. Left untouched, it
+   * clears itself rather than waiting for the next stranger to press
+   * "New Check-In". */
+  const idleSecondsLeft = useKioskIdleReset(step !== 'identify', handleRestart)
+
   return (
     <main id="main-content" className="flex min-h-viewport flex-col bg-page">
       {/* Header bar */}
@@ -306,6 +312,7 @@ export function KioskCheckIn() {
       {/* Step content */}
       <div className="flex flex-1 items-start justify-center px-4 py-6">
         <div className="w-full max-w-lg animate-fade-up motion-reduce:animate-none">
+          <IdleNotice secondsLeft={idleSecondsLeft} />
           {step === 'identify' ? (
             <IdentifyStep
               phone={phone}
@@ -344,6 +351,35 @@ export function KioskCheckIn() {
         </div>
       </div>
     </main>
+  )
+}
+
+/** The warning before an untouched terminal clears itself.
+ *
+ *  The live region is always mounted so assistive technology is listening
+ *  before the warning arrives, and it carries one sentence announced once per
+ *  countdown; the ticking number beside it is visual only, so a screen reader
+ *  is not read a new number every second. */
+function IdleNotice({ secondsLeft }: { secondsLeft: number | null }) {
+  const { t } = usePreferences()
+  const counting = secondsLeft !== null
+  return (
+    <div role="status" aria-live="polite" aria-atomic="true">
+      {counting ? (
+        <div className="mb-4 flex items-center gap-3 rounded-xl border border-salis-orange bg-tint-orange p-4 text-salis-orange-ink">
+          <Icon name="Timer" size={24} aria-hidden />
+          <p className="flex-1 text-start font-action text-sm font-medium">
+            {t('Still there? This screen clears in {seconds} seconds. Touch anywhere to continue.').replace(
+              '{seconds}',
+              String(KIOSK_COUNTDOWN_SECONDS),
+            )}
+          </p>
+          <span aria-hidden className="font-display text-2xl font-black tabular-nums" dir="ltr">
+            {secondsLeft}
+          </span>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
