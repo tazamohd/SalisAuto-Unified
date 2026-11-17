@@ -245,7 +245,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "STOCK": "المخزون",
   "STORE": "المستودع",
   "SUPPLIER": "مورّد",
-  "Saeed Al-Otaibi": "سعيد العتيبي",
   "Safety Incidents": "حوادث السلامة",
   "Salaries, deductions and payslips": "الرواتب والخصومات وقسائم الراتب",
   "Salary details are restricted for your role": "تفاصيل الراتب مقيّدة لدورك",
@@ -717,12 +716,10 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Technician Signature": "توقيع الفني",
   "Technician added": "تمت إضافة الفني",
   "Technician deleted": "تم حذف الفني",
-  "Technician details": "تفاصيل الفني",
   "Technician hours": "ساعات الفني",
   "Technician performance": "أداء الفني",
   "Technician portal": "بوابة الفني",
   "Technician portal · بوابة الفني": "بوابة الفني",
-  "Technician profile and certifications": "ملف الفني والشهادات",
   "Technician profile and performance": "ملف الفني والأداء",
   "Technician — فني": "فني",
   "Technologies": "التقنيات",
@@ -977,7 +974,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Total Equipment": "إجمالي المعدات",
   "Total Equity": "إجمالي حقوق الملكية",
   "Total Exports": "إجمالي التصديرات",
-  "Total Fleet": "إجمالي الأسطول",
   "Total Hours": "إجمالي الساعات",
   "Total Incidents": "إجمالي الحوادث",
   "Total Inspections": "إجمالي الفحوصات",
@@ -1032,7 +1028,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Toyota Camry": "تويوتا كامري",
   "Toyota Camry 2022": "تويوتا كامري 2022",
   "Toyota Camry — maintenance, in QC": "Toyota Camry — صيانة، في ضبط الجودة",
-  "Toyota Hilux": "تويوتا هايلكس",
   "Toyota Land Cruiser": "تويوتا لاند كروزر",
   "Track all system actions": "تتبّع جميع إجراءات النظام",
   "Track and approve expense submissions": "تتبّع واعتماد طلبات المصروفات",
@@ -1284,7 +1279,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Working offline and syncing later": "العمل دون اتصال والمزامنة لاحقًا",
   "Workloads": "أحمال العمل",
   "Workplace safety incident reporting and tracking": "الإبلاغ عن حوادث السلامة في مكان العمل وتتبّعها",
-  "Workshop Bay 2": "مسار خدمة الورشة 2",
   "Workshop Calendar": "تقويم الورشة",
   "Workshop Count": "عدد الورش",
   "Workshop Equipment": "معدات الورشة",
@@ -2556,7 +2550,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   // ── Arabic completeness pass (runtime audit, 2026-09) ──────────────────────
   "Digit": "الرقم",
   "Digits entered": "الأرقام المُدخلة",
-  "The raiser is notified. This cannot be undone.": "سيتم إشعار مُقدِّم الطلب. لا يمكن التراجع عن هذا الإجراء.",
   // ── Support Chat Dashboard real wiring (BLK-013, 2026-09) ──────────────────
   // "Assignee", "Priority", "Status", "Subject", "Messages" and "Unassigned"
   // already had Arabic — the ticket queue reuses them rather than restating them.

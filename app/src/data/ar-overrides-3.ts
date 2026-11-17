@@ -3695,7 +3695,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The other side of the match": "الجانب الآخر من المطابقة",
   "Active (this page)": "نشط (هذه الصفحة)",
   "On leave (this page)": "في إجازة (هذه الصفحة)",
-  "Items marked Needs repair go back with the reason you write here.": "تعود البنود المعلّمة «يحتاج إصلاح» مع السبب الذي تكتبه هنا.",
   "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
   "Signed in as": "تسجيل الدخول باسم",
   "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",

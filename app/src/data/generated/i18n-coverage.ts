@@ -15,7 +15,7 @@ export const I18N_COVERAGE: I18nCoverage = {
   "dictionaryEntries": {
     "generated": 2122,
     "supplement": 3919,
-    "overrides": 11253,
-    "total": 17103
+    "overrides": 11236,
+    "total": 17086
   }
 }

@@ -5,10 +5,13 @@ import userEvent from '@testing-library/user-event'
 import { Onboarding } from '@/screens/auth/Onboarding'
 import { renderWithProviders } from './helpers/render'
 
-/** Workshop setup is the four-step design (`WorkshopSetup.dc.html`). This
- *  deployment has no endpoint that creates an organization or a branch, so
- *  the wizard keeps what was typed while it is open, shows it back on the
- *  review step, and says plainly that nothing was stored. */
+/** Workshop setup is the board's wizard (`WorkshopSetup.dc.html`) less its
+ *  team step, which has no endpoint to call: business details, branch and
+ *  bays (with the working days and hours, as the board places them), and a
+ *  review. This deployment has no endpoint that creates an organization or a
+ *  branch, so the wizard keeps what was typed while it is open, shows it back
+ *  on the review step, and says plainly that nothing was stored. «Continue»
+ *  stays unavailable until the business details have a valid shape. */
 
 function mount() {
   return renderWithProviders(
@@ -20,19 +23,29 @@ function mount() {
   )
 }
 
-const currentStep = () => document.querySelector('li[aria-current="step"]')
+const steps = () => screen.getByRole('navigation', { name: 'Workshop setup steps' })
+const currentStep = () => steps().querySelector('[aria-current="step"]')
+const caption = (n: number) => screen.getByText((_, el) => el?.tagName === 'SPAN' && el.textContent === `Step ${n} of 3`)
 
-async function continueTimes(user: ReturnType<typeof userEvent.setup>, n: number) {
-  for (let i = 0; i < n; i += 1) await user.click(screen.getByRole('button', { name: 'Continue' }))
+/** A trade name, a 10-digit CR and a 15-digit VAT number starting and ending
+ *  in 3 — the least the first step lets through. */
+async function fillBusiness(user: ReturnType<typeof userEvent.setup>, english = '') {
+  await user.type(screen.getByLabelText(/Trade name — Arabic/), 'الإتقان')
+  if (english) await user.type(screen.getByLabelText(/Trade name — English/), english)
+  await user.type(screen.getByLabelText(/Commercial Registration/), '1010948123')
+  await user.type(screen.getByLabelText(/VAT Number/), '310458723600003')
 }
+
+const continueButton = () => screen.getByRole('button', { name: 'Continue' })
 
 describe('Onboarding', () => {
   it('says which step this is and keeps the smoke heading', () => {
     mount()
     expect(screen.getByRole('heading', { name: 'Welcome to SALIS AUTO' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Workshop')
-    expect(currentStep()).toHaveTextContent('Step 1 of 4')
-    expect(screen.getByRole('list', { name: 'Workshop setup steps' }).querySelectorAll('li')).toHaveLength(4)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Business details')
+    expect(caption(1)).toBeInTheDocument()
+    expect(steps().querySelectorAll('button')).toHaveLength(3)
+    expect(currentStep()).toHaveTextContent('Business details')
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
   })
 
@@ -60,22 +73,24 @@ describe('Onboarding', () => {
   it('advances with the values and comes back to them', async () => {
     const user = userEvent.setup()
     mount()
-    await user.type(screen.getByLabelText(/Trade name — English/), 'Salis Riyadh')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(currentStep()).toHaveTextContent('Step 2 of 4')
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Branch and bays')
-    expect(screen.getByLabelText(/Service Bays/)).toHaveAttribute('dir', 'ltr')
+    await fillBusiness(user, 'Salis Riyadh')
+    await user.click(continueButton())
+    expect(caption(2)).toBeInTheDocument()
+    expect(currentStep()).toHaveTextContent('Branch and bays')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Branch and bays')
+    expect(screen.getByLabelText(/Branch Name/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    expect(currentStep()).toHaveTextContent('Step 1 of 4')
+    expect(caption(1)).toBeInTheDocument()
     expect(screen.getByLabelText(/Trade name — English/)).toHaveValue('Salis Riyadh')
   })
 
   it('has real toggles for the working days', async () => {
     const user = userEvent.setup()
     mount()
-    await continueTimes(user, 2)
-    expect(currentStep()).toHaveTextContent('Step 3 of 4')
+    await fillBusiness(user)
+    await user.click(continueButton())
+    expect(caption(2)).toBeInTheDocument()
 
     const days = screen.getByRole('group', { name: 'Working days' })
     expect(days.querySelectorAll('button')).toHaveLength(7)
@@ -90,13 +105,13 @@ describe('Onboarding', () => {
   it('reviews what was entered and says it was not stored', async () => {
     const user = userEvent.setup()
     mount()
-    await user.type(screen.getByLabelText(/Trade name — English/), 'Salis Riyadh')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await fillBusiness(user, 'Salis Riyadh')
+    await user.click(continueButton())
     await user.type(screen.getByLabelText(/Branch Name/), 'Main Workshop')
-    await continueTimes(user, 2)
+    await user.click(continueButton())
 
-    expect(currentStep()).toHaveTextContent('Step 4 of 4')
-    expect(screen.getByText('Salis Riyadh')).toBeInTheDocument()
+    expect(caption(3)).toBeInTheDocument()
+    expect(screen.getByText(/Salis Riyadh/)).toBeInTheDocument()
     expect(screen.getByText('Main Workshop')).toBeInTheDocument()
     expect(document.body.textContent).toContain('nothing you entered was stored')
     expect(document.body.textContent).not.toContain('Workspace ready')
@@ -105,7 +120,9 @@ describe('Onboarding', () => {
   it('finishes on the dashboard', async () => {
     const user = userEvent.setup()
     mount()
-    await continueTimes(user, 3)
+    await fillBusiness(user)
+    await user.click(continueButton())
+    await user.click(continueButton())
     await user.click(screen.getByRole('button', { name: 'Get Started' }))
     expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
   })
