@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-11-17
 
 ## The chain
 
@@ -38,7 +38,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 2 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 18 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 41 | 0 | 9 |
-| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 16 |
+| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 17 |
 | OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 248 | 14 | 56 | 0 | 119 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 33 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 4 |

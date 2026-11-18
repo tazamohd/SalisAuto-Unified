@@ -17,11 +17,20 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
 import { fetchCannedJobLines } from './canned-job-api'
-import { StageNotice, stageBusy, stageLabel } from './StageNotice'
+import { CreateEstimatePanel } from './CreateEstimatePanel'
+import { EstimateCustomerPanel } from './EstimateCustomerPanel'
+import { StageNotice } from './StageNotice'
 import { useJobStage } from './useJobStage'
-import { fetchEstimateLines, replaceEstimateLines, RepositoryError, type EstimateLineRow } from './api'
+import {
+  approveEstimate,
+  fetchEstimateLines,
+  replaceEstimateLines,
+  RepositoryError,
+  type EstimateLineRow,
+} from './api'
 
 /** The live estimate row carries the VAT split the server computed from the
  *  lines (F-029); the fixture row carries only the pre-formatted `amount`, so
@@ -31,6 +40,8 @@ type Estimate = RowOf<'estimates'> & {
   totalHalalas?: number
   subtotalHalalas?: number
   taxHalalas?: number
+  /** When the customer signed it (link or SMS code); null until they do. */
+  customerSignedAt?: string | null
 }
 
 /** Stage 3 — price the work found during inspection.
@@ -55,6 +66,7 @@ export function WorkshopEstimate() {
   const client = useQueryClient()
   const [selectedCannedJobId, setSelectedCannedJobId] = useState('')
   const [applying, setApplying] = useState(false)
+  const [approving, setApproving] = useState(false)
 
   const estimates = useCollection('estimates', { filter: { jobCardId: stage.job?._id ?? '' } })
   const estimateRows = (estimates.data ?? []) as readonly Estimate[]
@@ -194,14 +206,40 @@ export function WorkshopEstimate() {
       navigate('/approval-inbox')
       return
     }
-    /* Approving the estimate is what releases the work, so the stage moves to
-     * `repair` — not to `qc`. The rail skips no gate: whoever moves the card
-     * out of repair is claiming to have done it, and that is the person the
-     * quality gate must not be (F-004). */
-    await stage.advance('repair', {
-      reason: `estimate approved by ${roleMeta.label}`,
-      then: '/workshop-qc',
-    })
+    /* The shop's approval of the spend (ceiling, segregation of duties,
+     * freshness — all the server's). It does not move the card itself: repair
+     * waits for this *and* the customer's signature (gate D-215), and the
+     * server moves the card when the second of the two lands. A hand move to
+     * repair is refused by the stage gate, so none is attempted here. */
+    setApproving(true)
+    try {
+      const after = (await approveEstimate(estimate._id ?? estimate.id)) as {
+        customerSignedAt?: string | null
+      }
+      await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+      await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
+      if (after.customerSignedAt && stage.job) {
+        toast.show({
+          title: t('Estimate approved'),
+          description: t('Approved and signed. The job card moves to repair.'),
+        })
+        navigate(`/job-card-detail?id=${encodeURIComponent(stage.job.id)}`)
+      } else {
+        toast.show({
+          title: t('Estimate approved'),
+          description: t('Repair starts once the customer signs.'),
+        })
+      }
+    } catch (cause) {
+      toast.show({
+        title: t("Couldn't approve"),
+        description:
+          cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        error: true,
+      })
+    } finally {
+      setApproving(false)
+    }
   }
 
   const pageName = useBiLabel('Cost Estimate')
@@ -277,6 +315,12 @@ export function WorkshopEstimate() {
       <WorkflowStepper current={stage.stageLabel} />
 
       <StageNotice stage={stage} />
+
+      {/* No estimate yet: the first line is typed at the counter or taken
+        * from a canned job, and the server opens the estimate from the card. */}
+      {!estimate && !estimates.isLoading && stage.job && stage.chosen && isLive && can('estimates', 'c') ? (
+        <CreateEstimatePanel job={stage.job} />
+      ) : null}
 
       <Panel icon="Package" title={pageParts}>
         <DataTable
@@ -372,11 +416,13 @@ export function WorkshopEstimate() {
         </div>
       </Card>
 
+      {/* The customer's half of the approval: the approval link, and the
+        * signature state the server reports back. */}
+      {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
+
       <div className={`flex gap-3 ${isMobile ? 'flex-col' : 'flex-wrap justify-end'}`}>
-        {/* Named "Preview", not "Send": nothing here delivers this to the
-            customer over any channel, and this screen's estimate is not yet
-            a real, savable record (§workshop-estimate — tracked separately),
-            so there is no id to link even in principle. */}
+        {/* Named "Preview", not "Send": the send is the customer-approval
+            panel above, which issues a real, single-use link. */}
         <Button variant="outline" size="lg" onClick={() => navigate('/customer-approval')} className={isMobile ? 'w-full' : ''}>
           <Icon name="ExternalLink" size={16} />
           {t('Preview Customer Approval')}
@@ -384,11 +430,21 @@ export function WorkshopEstimate() {
         <Button
           size="lg"
           onClick={() => void approve()}
-          disabled={!estimate || (mayApprove && stageBusy(stage))}
+          disabled={
+            !estimate ||
+            estimate.status === 'approved' ||
+            estimate.status === 'rejected' ||
+            approving ||
+            !stage.chosen
+          }
           className={isMobile ? 'w-full' : ''}
         >
           <Icon name="CheckCircle" size={18} />
-          {t(stageLabel(stage, 'Approve Estimate'))}
+          {estimate?.status === 'approved'
+            ? t('Approved')
+            : approving
+              ? t('Saving...')
+              : t('Approve Estimate')}
         </Button>
       </div>
 

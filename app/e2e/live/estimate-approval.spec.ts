@@ -31,6 +31,7 @@ import {
   apiCreateEstimate,
   apiIssueApprovalLink,
   apiLogOffset,
+  apiSendEstimate,
   apiToken,
   expect,
   freshEnglishPage,
@@ -59,13 +60,15 @@ test.describe('Live API — the customer signs for the work', () => {
       customerName,
       vehicleLabel: 'Toyota Camry 2024',
     })
+    await apiSendEstimate(page.request, token, estimate._id)
     const link = await apiIssueApprovalLink(page.request, token, estimate._id)
 
     /* ---- The customer's own view: no session, no account, just the token. */
     await page.goto(`/estimate-approval?token=${encodeURIComponent(link.token)}`)
     await expect(page.getByText(estimate.id)).toBeVisible()
-    // The money is the server's, rendered as it was computed: SAR 345.00.
-    await expect(page.getByText('SAR 345.00').first()).toBeVisible()
+    // The money is the server's, rendered as it was computed, in the app's
+    // money format (amount, then currency — the ported approval page, #260).
+    await expect(page.getByText('345.00 SAR').first()).toBeVisible()
 
     /* ---- Prove the phone. The code is logged, never sent. */
     const logOffset = apiLogOffset()
@@ -83,6 +86,9 @@ test.describe('Live API — the customer signs for the work', () => {
     await page.getByRole('textbox', { name: 'Full name' }).fill(customerName)
     await page.getByRole('checkbox').check()
 
+    /* The decision is the customer's explicit choice (#260's page offers
+     * approve, decline or request changes); the send action names it. */
+    await page.getByRole('radio', { name: /^Approve/ }).check()
     await page.getByRole('button', { name: /^Approve/ }).click()
     await expect(page.getByText('Estimate accepted')).toBeVisible()
 
@@ -95,7 +101,7 @@ test.describe('Live API — the customer signs for the work', () => {
     expect(signedRes.status(), 'read the estimate back').toBe(200)
     const signed = (await signedRes.json()) as { status: string; customerSignedAt: string | null }
     expect(signed.customerSignedAt, 'the customer signature as persisted').not.toBeNull()
-    expect(signed.status, 'the customer accepting is not the shop approving').toBe('draft')
+    expect(signed.status, 'the customer accepting is not the shop approving').toBe('sent')
 
     /* ---- Coherent failure recovery: the link was single-use and is spent.
      *      Reloading says so in the customer's own words rather than offering

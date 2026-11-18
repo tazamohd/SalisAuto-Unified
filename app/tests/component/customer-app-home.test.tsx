@@ -25,9 +25,12 @@ function mountInShell(route: string, element: JSX.Element) {
 }
 
 describe('CustomerAppHome', () => {
-  it('holds a loading state until the collections land, then greets over the live hero', async () => {
+  it('greets before the collections land, with the loading state under it, then the live hero', async () => {
     renderWithProviders(<CustomerAppHome />, { route: '/customer-app/home', role: 'customer' })
+    // Synchronous: the greeting renders on the first pass, with the loading state under it.
+    expect(screen.getByText('Welcome back')).toBeInTheDocument()
     expect(screen.getByRole('status')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Active Service' })).toBeNull()
 
     // The hero is the in-progress job, not the first vehicle.
     expect(await screen.findByRole('heading', { name: 'Active Service' })).toBeInTheDocument()

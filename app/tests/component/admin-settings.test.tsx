@@ -38,9 +38,13 @@ function entry(overrides: Partial<AuditLogEntry> & Pick<AuditLogEntry, 'id' | 'a
   }
 }
 
+/* Three workshop days, newest first as the server returns them. The last is
+ * 23:30 UTC, which is already the next morning in Riyadh: it heads its own day
+ * rather than joining the 7 November entries. */
 const TRAIL: AuditLogEntry[] = [
   entry({ id: 'a-1', action: 'create', entity: 'session', category: 'auth', ip: '192.168.1.45' }),
-  entry({ id: 'a-2', action: 'create', entity: 'job_card', category: 'data', entityId: 'JC-1042', ip: '10.0.0.7' }),
+  entry({ id: 'a-2', action: 'create', entity: 'job_card', category: 'data', entityId: 'JC-1042', ip: '10.0.0.7', at: '2026-11-09T10:15:00.000Z' }),
+  entry({ id: 'a-3', action: 'update', entity: 'org_settings', category: 'system', at: '2026-11-07T23:30:00.000Z' }),
 ]
 
 beforeEach(() => {
@@ -104,11 +108,25 @@ describe('Profile', () => {
 })
 
 describe('AuditLog', () => {
-  it('lists what the server recorded and pins IPs LTR', async () => {
+  it('lists what the server recorded, groups entries by day, and pins IPs LTR', async () => {
     renderWithProviders(<AuditLog />, { role: 'owner', route: '/audit-log' })
     expect(screen.getByRole('heading', { level: 1, name: 'Audit Log' })).toBeInTheDocument()
     expect(await screen.findByText('logged in')).toBeInTheDocument()
     expect(screen.getByText('created job card')).toBeInTheDocument()
+    // Three distinct workshop days, newest first, each a heading over its own entries.
+    const days = screen.getAllByRole('heading', { level: 2 })
+    expect(days.map((day) => day.textContent)).toEqual([
+      'Tuesday, Nov 10, 2026',
+      'Monday, Nov 9, 2026',
+      'Sunday, Nov 8, 2026',
+    ])
+    const tuesday = days[0]!.closest('section') as HTMLElement
+    expect(within(tuesday).getByText('logged in')).toBeInTheDocument()
+    expect(within(tuesday).queryByText('created job card')).toBeNull()
+    // Row times read in the same zone as the headings: 23:30 UTC is 02:30 on
+    // the Riyadh Sunday, whatever zone the browser runs in.
+    const sunday = days[2]!.closest('section') as HTMLElement
+    expect(within(sunday).getByText('02:30 AM')).toBeInTheDocument()
     expect(screen.getAllByText('192.168.1.45')[0]).toHaveAttribute('dir', 'ltr')
   })
 
