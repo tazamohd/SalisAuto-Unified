@@ -768,7 +768,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         },
       })
     }
-    return { deleted: true, sessionsRevoked: result.sessionsRevoked, devicesRemoved: result.devicesRemoved }
+    return reply.code(200).send({ deleted: true, sessionsRevoked: result.sessionsRevoked, devicesRemoved: result.devicesRemoved })
   })
 
   app.post('/auth/switch-role', async (request, reply) => {
@@ -1101,7 +1101,15 @@ export function authFailureReply(reply: FastifyReply, request: FastifyRequest, e
   if (error instanceof AuthFailure) {
     request.log.warn({ code: error.code }, error.message)
     return reply.code(401).send({
-      error: { code: 'unauthenticated', message: error.message, requestId: request.id },
+      /* `code` stays 'unauthenticated' — the contract every 401 carries — and
+       * the specific failure rides along as `reason`. A wrong second-factor
+       * code ('invalid_credentials') and an expired sign-in ticket
+       * ('session_invalid') both arrive here as 401, and the two-factor screen
+       * has to tell them apart without matching on prose. Additive: clients
+       * that predate the field read the envelope exactly as before, and the
+       * message is unchanged — a wrong password and an unknown address still
+       * answer identically. */
+      error: { code: 'unauthenticated', message: error.message, reason: error.code, requestId: request.id },
     })
   }
   throw error
