@@ -193,19 +193,19 @@ async function openFinding(page: Page, card: RegExp, item: string) {
   return dialog
 }
 
-/** Records every check on the inspection except `failed` as OK. Each verdict
- *  is saved as a finding, so a check already recorded on an earlier visit is
- *  left as it is; the screen submits only once all 22 are on the record. The
- *  failed check's Severity rungs are a radiogroup of their own, skipped here. */
+/** Records every check on the inspection except `failed` as a pass. Each
+ *  verdict is saved as a finding, so a check already recorded on an earlier
+ *  visit is left as it is; the screen submits only once all 22 are on the
+ *  record. Each check's verdicts are a radiogroup named "<check> — <section>". */
 async function markRestOk(page: Page, failed: string) {
-  const groups = page.locator('[role="radiogroup"]:not([aria-label="Severity"])')
+  const groups = page.locator('[role="radiogroup"]')
   await expect(groups).toHaveCount(22)
   for (let index = 0; index < 22; index += 1) {
     const group = groups.nth(index)
-    if ((await group.getAttribute('aria-label')) === failed) continue
-    const ok = group.getByRole('radio', { name: 'OK', exact: true })
-    if ((await ok.getAttribute('aria-checked')) !== 'true') await ok.click()
-    await expect(ok).toHaveAttribute('aria-checked', 'true')
+    if ((await group.getAttribute('aria-label'))?.startsWith(`${failed} — `)) continue
+    const pass = group.getByRole('radio', { name: 'Pass', exact: true })
+    if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
+    await expect(pass).toHaveAttribute('aria-checked', 'true')
   }
   await expect(page.getByText('22/22 checks recorded')).toBeVisible()
 }
@@ -287,12 +287,15 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       /* ---- Inspection: the brake discs fail, urgently. */
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
-      const failedGroup = advisor.getByRole('radiogroup', { name: failedCheck, exact: true })
-      await failedGroup.getByRole('radio', { name: 'Needs repair' }).click()
-      await expect(failedGroup.getByRole('radio', { name: 'Needs repair' })).toHaveAttribute('aria-checked', 'true')
-      const urgent = advisor.getByRole('radiogroup', { name: 'Severity' }).getByRole('radio', { name: 'Urgent', exact: true })
-      await urgent.click()
-      await expect(urgent).toHaveAttribute('aria-checked', 'true')
+      const failedGroup = advisor.getByRole('radiogroup', { name: `${failedCheck} — Brakes & Suspension`, exact: true })
+      await failedGroup.getByRole('radio', { name: 'Fail', exact: true }).click()
+      await expect(failedGroup.getByRole('radio', { name: 'Fail', exact: true })).toHaveAttribute('aria-checked', 'true')
+      // A fail offers its severity rungs beneath the check; the server saves the choice.
+      const severitySaved = advisor.waitForResponse(
+        (res) => /\/api\/v1\/inspection-findings\//.test(res.url()) && res.request().method() === 'PATCH' && res.ok(),
+      )
+      await advisor.getByRole('button', { name: 'Urgent', exact: true }).click()
+      expect(((await (await severitySaved).json()) as { severity?: string }).severity).toBe('urgent')
 
       // The photo goes with the request for a supervisor's check.
       let dialog = await openFinding(advisor, card, 'Brake Discs')
@@ -376,7 +379,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await customerPage.getByRole('button', { name: 'Verify and sign' }).click()
       await expect(customerPage.getByText('Verified', { exact: true })).toBeVisible()
       await customerPage.getByRole('radio', { name: /^Approve/ }).check()
-      await customerPage.getByRole('button', { name: /^Approve/ }).click()
+      await customerPage.getByRole('button', { name: /^Approve · / }).click()
       await expect(customerPage.getByText('Estimate accepted')).toBeVisible()
 
       // Signed by the customer, not yet approved by the shop: the card waits.

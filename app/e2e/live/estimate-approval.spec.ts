@@ -64,8 +64,8 @@ test.describe('Live API — the customer signs for the work', () => {
     /* ---- The customer's own view: no session, no account, just the token. */
     await page.goto(`/estimate-approval?token=${encodeURIComponent(link.token)}`)
     await expect(page.getByText(estimate.id)).toBeVisible()
-    // The money is the server's, rendered as it was computed: SAR 345.00.
-    await expect(page.getByText('SAR 345.00').first()).toBeVisible()
+    // The money is the server's, rendered as it was computed: 345.00 SAR.
+    await expect(page.getByText('345.00 SAR').first()).toBeVisible()
 
     /* ---- Prove the phone. The code is logged, never sent. */
     const logOffset = apiLogOffset()
@@ -83,7 +83,9 @@ test.describe('Live API — the customer signs for the work', () => {
     await page.getByRole('textbox', { name: 'Full name' }).fill(customerName)
     await page.getByRole('checkbox').check()
 
-    await page.getByRole('button', { name: /^Approve/ }).click()
+    // The decision is chosen first; the send button then names it and its total.
+    await page.getByRole('radio', { name: /^Approve/ }).check()
+    await page.getByRole('button', { name: 'Approve · 345.00 SAR' }).click()
     await expect(page.getByText('Estimate accepted')).toBeVisible()
 
     /* ---- The server's record, not the page's claim. The acceptance is
