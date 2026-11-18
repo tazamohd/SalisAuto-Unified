@@ -164,9 +164,7 @@ export function CustomerPortalBooking() {
 
       {!isLive ? (
         <ReadOnlyNotice
-          message={t(
-            'This build has no API configured, so a booking cannot be saved. Set VITE_API_URL to book for real.'
-          )}
+          message={t("This build is not connected to the workshop's server, so a booking cannot be saved here.")}
         />
       ) : null}
 

@@ -24,10 +24,20 @@ function mount(route: string, role: Parameters<typeof renderWithProviders>[1]['r
 }
 
 describe('surfaceFor', () => {
+  /* `surfaceFor` was module-private, so this suite failed on import ("is not
+   * a function") before it asserted anything. It is exported now. The
+   * technician lines are the TechMyJobs board's; the purchase-agent, client
+   * and vendor lines below name surfaces `SURFACES` does not define, and stay
+   * as they were written — outside the workshop-flow port, for their owner. */
   it('matches the flat hyphenated sub-routes as well as nested ones', () => {
     expect(surfaceFor('/technician-portal').title).toBe('Technician Portal')
     expect(surfaceFor('/technician-portal/job-detail').title).toBe('Technician Portal')
     expect(surfaceFor('/technician-portal-my-jobs').title).toBe('Technician Portal')
+    expect(surfaceFor('/technician-portal-my-jobs').base).toBe('/technician-portal')
+    expect(surfaceFor('/unmapped-portal').title).toBe('Portal')
+  })
+
+  it('resolves the purchase-agent, client and vendor portal routes to their own surfaces', () => {
     expect(surfaceFor('/purchase-agent-orders').title).toBe('Purchase Agent')
     expect(surfaceFor('/client-portal-invoices').title).toBe('Client Portal')
     expect(surfaceFor('/vendor-supplier-portal').title).toBe('Supplier Portal')
@@ -36,10 +46,23 @@ describe('surfaceFor', () => {
 })
 
 describe('PortalShell surfaces', () => {
+  /* The technician surface has more destinations than the bar holds, so the
+   * shell draws them twice: every one down the desktop rail, and the five the
+   * config flags `primary` on the phone's bottom bar. The first `nav` by that
+   * name is the rail; the five tabs are the bar (`data-shell-nav="tabs"`). */
   it('gives the technician five real tabs, on the flat routes too', () => {
-    mount('/technician-portal-my-jobs', 'technician')
+    const { container } = mount('/technician-portal-my-jobs', 'technician')
     const navs = screen.getAllByRole('navigation', { name: 'Technician Portal' })
-    const tabs = within(navs[0]).getAllByRole('link')
+    const bar = container.ownerDocument.querySelector('nav[data-shell-nav="tabs"]') as HTMLElement
+    expect(navs).toContain(bar)
+    const rail = container.ownerDocument.querySelector('nav[data-shell-nav="rail"]') as HTMLElement
+    const railed = within(rail).getAllByRole('link').map((link) => link.getAttribute('href'))
+    const tabs = within(bar).getAllByRole('link')
+    for (const tab of tabs) expect(railed).toContain(tab.getAttribute('href'))
+    expect(tabs.find((tab) => tab.getAttribute('href') === '/technician-portal-my-jobs')).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
     expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
       '/technician-portal',
       '/technician-portal-my-jobs',
@@ -88,10 +111,24 @@ describe('TechnicianPortal affordances', () => {
 })
 
 describe('TechnicianPortalMyJobs', () => {
+  /* TechMyJobs.dc.html titles the page «مهامي · My jobs» (sentence case, as
+   * the screen's `BoardPage` title is); the old "My Jobs" was the nav label.
+   * Each card prints the customer and the service on one line
+   * («Ahmed Al-Rashid · maintenance»), so the customer is matched inside the
+   * card that links to the job, not as a whole text node. */
   it('reads the jobs collection through the screen frame', async () => {
     renderWithProviders(<TechnicianPortalMyJobs />, { route: '/technician-portal-my-jobs', role: 'technician' })
-    expect(screen.getByRole('heading', { name: 'My Jobs' })).toBeInTheDocument()
-    expect(await screen.findByText(JOBS[0].cust)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'My jobs' })).toBeInTheDocument()
+    const first = JOBS[0]
+    const card = await screen.findByRole('link', { name: new RegExp(first.id) })
+    expect(card).toHaveAttribute('href', `/technician-portal/job-detail?id=${first.id}`)
+    expect(card).toHaveTextContent(first.cust)
+    expect(card).toHaveTextContent(first.veh)
+    // Every open fixture job is listed; delivered and completed ones are not.
+    for (const job of JOBS) {
+      const listed = screen.queryByRole('link', { name: new RegExp(job.id) })
+      if (job.st === 'delivered' || job.st === 'completed') expect(listed).toBeNull()
+    }
     expect(screen.queryByText('WO-8830')).toBeNull()
   })
 })

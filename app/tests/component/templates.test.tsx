@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
@@ -71,12 +72,19 @@ describe('Templates', () => {
       body: 'Your car is ready for pickup',
       status: 'active',
     })
+    const user = userEvent.setup()
     const { Templates } = await import('@/screens/admin/Templates')
     renderWithProviders(<Templates />, { role: 'owner' })
-    const name = await screen.findByText('Plain reminder')
-    expect(name).toBeInTheDocument()
-    /* No `placeholders` key at all: the row's own cell reads the em dash. */
-    expect(name.closest('tr')?.textContent).toContain('—')
+    /* The board draws the name twice — the list row and, once it is open, the
+     * editor's heading — so each is asked for in its own place. */
+    const row = await screen.findByRole('button', { name: /^Plain reminder/ })
+    expect(row.closest('ul')).not.toBeNull()
+    await user.click(row)
+    expect(row).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { level: 2, name: 'Plain reminder' })).toBeInTheDocument()
+    /* No `placeholders` key at all: the editor says so instead of crashing. */
+    const placeholders = screen.getByRole('heading', { level: 3, name: 'Placeholders' }).parentElement as HTMLElement
+    expect(within(placeholders).getByText('This template uses no placeholders.')).toBeInTheDocument()
   })
 
   it('offers no create button to a role that may only view', async () => {

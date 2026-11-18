@@ -21,7 +21,7 @@ import { RepositoryError, type DeliverySignoffChecklist, type EstimateRow } from
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
 import { StageNotice, stageBusy } from './StageNotice'
-import { ItemsLeftBadge, StageActions, StageHeader, StagePanel } from './StageFrame'
+import { StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
 import { GatePassQr } from './GatePassQr'
@@ -302,11 +302,6 @@ export function WorkshopDelivery() {
         title="Vehicle Delivery"
         titleEn="Vehicle Delivery"
         job={stage.job}
-        breadcrumb={[
-          { label: 'Workshop' },
-          { label: 'Job Cards', to: '/job-cards' },
-          { label: jobCode ?? 'Vehicle Delivery' },
-        ]}
         rail={<WorkflowStepper stages={BILLING_RAIL} current={railCurrent} hrefs={railHrefs} />}
         meta={
           <span className="flex flex-wrap items-center gap-2">
@@ -355,7 +350,12 @@ export function WorkshopDelivery() {
           <StagePanel
             icon="ListChecks"
             title="Delivery Checklist"
-            action={<ItemsLeftBadge left={DELIVERY_CHECKS.length - done} />}
+            /* The board's count in the heading — ticked over stored checks. */
+            action={
+              <span dir="ltr" className="font-mono text-sm font-semibold text-salis-blue">
+                {done} / {DELIVERY_CHECKS.length}
+              </span>
+            }
           >
             <Checklist
               items={DELIVERY_CHECKS}

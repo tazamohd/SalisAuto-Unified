@@ -20,6 +20,8 @@ import { useServerSearch } from '@/data/useServerSearch'
 import { RepositoryError, isLive } from '@/data/repository'
 import type { JobRow } from './stages'
 import { isOdometerRollback } from './odometer-rollback'
+import { VehiclePicker, type VehicleChoice } from './VehiclePicker'
+import { vehicleBrandByName } from '@/data/vehicle-catalog'
 import {
   VehicleFields,
   vehicleFormFields,
@@ -42,7 +44,10 @@ import {
  *
  *  The vehicle is four fields — brand, series, model, year (`VehicleFields`) —
  *  and the one-line `vehicleLabel` the API also takes is composed from them on
- *  submit. The odometer is the reading at check-in and is required: a card
+ *  submit. Above them, `VehiclePicker` looks the car up in the catalogue
+ *  (make → model → year → trim, with its generation, badge twin and factory
+ *  manual) and fills the four fields; they stay editable for a car the
+ *  catalogue does not know. The odometer is the reading at check-in and is required: a card
  *  without it cannot say what the car had done when it arrived, which every
  *  warranty and service-interval question later turns on.
  */
@@ -231,6 +236,16 @@ export function JobCardForm({
       : []),
   ]
 
+  /* The catalogue's pick, written into the four vehicle fields. A make the
+   * brand list lacks lands on "Other brand"; the series and the trim go in as
+   * typed, and the year only when one was chosen. */
+  const pickVehicle = (_label: string, choice: VehicleChoice) => {
+    form.setValue('vehicleBrand', vehicleBrandByName(choice.make)?.id ?? 'other')
+    form.setValue('vehicleSeries', choice.model)
+    form.setValue('vehicleModel', choice.trim ?? '')
+    if (choice.year !== undefined) form.setValue('vehicleYear', String(choice.year))
+  }
+
   const { confirmDiscard } = useUnsavedChangesGuard(open && form.dirty)
 
   const close = async () => {
@@ -315,14 +330,13 @@ export function JobCardForm({
     >
       {isLive ? null : (
         <ReadOnlyNotice
-          message={t(
-            'This build reads the design fixtures, which cannot be written to. Point VITE_API_URL at the API to save a job card.'
-          )}
+          message={t("This build shows demo data. Saving needs the workshop's server, which this build is not connected to.")}
         />
       )}
       <Form form={form}>
         <FormErrorSummary />
         <Field name="customerName" label="Customer" required placeholder={t('Ahmed Al-Rashid')} />
+        <VehiclePicker onPick={pickVehicle} />
         <VehicleFields />
         <Field
           name="odometerKm"

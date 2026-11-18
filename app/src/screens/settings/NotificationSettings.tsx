@@ -1,9 +1,10 @@
-import { useState } from 'react'
+// Design: project/workshop-flow/NotificationSettings.dc.html
+import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Card } from '@/components/ui/Card'
+import { BoardPage } from '@/components/shell/BoardPage'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
@@ -15,7 +16,6 @@ import {
   type NotificationPreferenceRow,
 } from '@/data/repository/apis-notification-preferences'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
 export const PREFERENCES_KEY = ['notification-preferences'] as const
 export const DEVICES_KEY = ['push-tokens'] as const
@@ -66,6 +66,15 @@ const PLATFORM_LABEL: Record<DeviceTokenRow['platform'], string> = { ios: 'iPhon
  *  this system and are said to be unavailable — no switch is drawn for them,
  *  because a switch that saved nothing would be a promise nobody keeps.
  *
+ *  Laid out as the workshop-flow board `NotificationSettings{,.Mobile}`: a
+ *  table of what reaches the caller and where, a quiet-hours card, and the
+ *  caller's devices. The board's six events (approval request, late vehicle,
+ *  ZATCA failure, low review, low stock, daily summary) and its WhatsApp and
+ *  mail columns have no server model — the server stores push per category
+ *  (job, appointment, invoice, stock, system) — so the rows are the real
+ *  categories, and the WhatsApp/mail columns and quiet hours are drawn as
+ *  "not available yet" notes rather than as switches that save nothing.
+ *
  *  The devices list is `GET /devices/push-tokens`: the caller's registered
  *  phones. The token itself never reaches the browser. */
 export function NotificationSettings() {
@@ -76,18 +85,18 @@ export function NotificationSettings() {
 
   const prefs = useQuery({
     queryKey: PREFERENCES_KEY,
-    queryFn: () => (notificationPreferencesApi as NonNullable<typeof notificationPreferencesApi>).list(),
+    queryFn: () => notificationPreferencesApi!.list(),
     enabled: notificationPreferencesApi !== null,
   })
   const devices = useQuery({
     queryKey: DEVICES_KEY,
-    queryFn: () => (notificationPreferencesApi as NonNullable<typeof notificationPreferencesApi>).devices(),
+    queryFn: () => notificationPreferencesApi!.devices(),
     enabled: notificationPreferencesApi !== null,
   })
 
   const save = useMutation({
     mutationFn: (input: NotificationPreferenceRow) =>
-      (notificationPreferencesApi as NonNullable<typeof notificationPreferencesApi>).setPush(
+      notificationPreferencesApi!.setPush(
         input.category,
         input.push,
       ),
@@ -100,137 +109,150 @@ export function NotificationSettings() {
     onSettled: () => setPending(null),
   })
 
-  const header = (
-    <PageHeader
+  const frame = (children: ReactNode) => (
+    <BoardPage
+      crumbs={[{ label: 'Approvals', to: '/approval-inbox' }]}
       title="Notification settings"
-      titleEn="Notification settings"
       subtitle="Choose what reaches your phone."
-    />
+      backTo="/approval-inbox"
+    >
+      {children}
+    </BoardPage>
   )
 
+  /* The choices live on the server; without it the board's first region
+   * («ماذا يصلني وأين · What reaches me, where») says so in plain words
+   * rather than printing the endpoint. */
   if (notificationPreferencesApi === null) {
-    return (
-      <div className="flex min-w-0 flex-col gap-6">
-        {header}
-        <ApiRequiredNotice
-          icon="Bell"
-          title="Notification settings need the live service"
-          description="Your choices are saved on the server, so there is nothing to show without it."
-          endpoint="GET /notification-preferences"
-        />
-      </div>
+    return frame(
+      <NotAvailable
+        title="What reaches me, where"
+        reason="Your notification choices are kept on the workshop's server, which this build is not connected to."
+      />
     )
   }
 
   const rows = prefs.data?.rows ?? []
   const deviceRows = devices.data?.rows ?? []
 
-  return (
-    <div className="flex min-w-0 flex-col gap-6">
-      {header}
-
-      <Card>
-        <div className="flex flex-col gap-1 border-b border-border px-6 py-4">
-          <Bilingual as="h2" inline en="Push notifications" ar="إشعارات الدفع" className="m-0 text-[20px] font-bold leading-7 text-heading" />
-          <p className="m-0 text-sm text-muted">{t('One switch for each kind of notice. Changes apply at once.')}</p>
+  return frame(
+    <>
+      {save.isSuccess ? (
+        <div
+          role="status"
+          className="rounded-xl border border-border bg-blue-tint p-3.5 text-sm font-semibold text-blue-ink"
+        >
+          {t('Your preferences are saved. They apply to you only.')}
         </div>
-        {prefs.isLoading ? (
-          <Loading label="Loading your preferences" />
-        ) : prefs.isError ? (
-          <ErrorState onRetry={() => void prefs.refetch()} />
-        ) : rows.length === 0 ? (
-          <EmptyState icon="BellOff" title="No notification categories" description="The server returned no categories." />
-        ) : (
-          <ul className="m-0 list-none p-0">
-            {rows.map((row) => {
-              const meta = CATEGORIES[row.category]
-              const label = meta ? meta.en : row.category
-              return (
-                <li
-                  key={row.category}
-                  className="flex min-h-[64px] items-center gap-4 border-b border-border px-6 py-3 last:border-b-0"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
-                    <Icon name={meta?.icon ?? 'Bell'} size={20} aria-hidden />
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <Bilingual en={label} ar={meta?.ar} />
-                    {meta ? <span className="text-xs leading-4 text-muted">{t(meta.hint)}</span> : null}
-                  </div>
-                  <span className="hidden text-xs text-muted desktop:inline">{t('WhatsApp and email: not available')}</span>
-                  <StatusChip tone={row.push ? 'progress' : 'neutral'}>{t(row.push ? 'On' : 'Off')}</StatusChip>
-                  <Toggle
-                    on={row.push}
-                    disabled={pending === row.category}
-                    onToggle={() => save.mutate({ category: row.category, push: !row.push })}
-                    label={`${t(label)} — ${t('Push notifications')}`}
-                  />
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </Card>
+      ) : null}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
+          <section className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-4">
+            <h2 className="m-0 text-base font-bold text-heading">{t('What reaches me, where')}</h2>
+            {prefs.isLoading ? (
+              <Loading label="Loading your preferences" />
+            ) : prefs.isError ? (
+              <ErrorState onRetry={() => void prefs.refetch()} />
+            ) : rows.length === 0 ? (
+              <EmptyState icon="BellOff" title="No notification categories" description="The server returned no categories." />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[300px] border-collapse text-[13px]">
+                  <thead>
+                    <tr>
+                      <th scope="col" className="py-2 text-start font-semibold text-body">
+                        {t('Event')}
+                      </th>
+                      <th scope="col" className="px-1 py-2 text-center font-semibold text-body">
+                        {t('App')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => {
+                      const meta = CATEGORIES[row.category]
+                      const label = meta ? meta.en : row.category
+                      return (
+                        <tr key={row.category}>
+                          <td className="border-0 border-t border-solid border-border py-1.5">
+                            <span className="flex flex-col">
+                              <Bilingual en={label} ar={meta?.ar} />
+                              {meta ? <span className="text-xs leading-4 text-muted">{t(meta.hint)}</span> : null}
+                            </span>
+                          </td>
+                          <td className="border-0 border-t border-solid border-border p-1 text-center">
+                            <Toggle
+                              on={row.push}
+                              disabled={pending === row.category}
+                              onToggle={() => save.mutate({ category: row.category, push: !row.push })}
+                              label={`${t(label)} — ${t('Push notifications')}`}
+                            />
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <NotAvailable
+              level={3}
+              title="WhatsApp and email"
+              reason="Email and SMS notices are not available. Push is the only channel this system sends on."
+            />
+          </section>
+        </div>
 
-      <Card dense>
-        <div className="flex items-start gap-3">
-          <Icon name="Info" size={20} className="mt-0.5 shrink-0 text-blue-ink" aria-hidden />
-          <div className="flex min-w-0 flex-col gap-1">
-            <Bilingual en="Email and SMS" ar="البريد والرسائل النصية" />
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+          <section className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-4">
+            <h2 className="m-0 text-base font-bold text-heading">{t('Quiet hours')}</h2>
+            <NotAvailable
+              level={3}
+              title="Quiet hours"
+              reason="Quiet hours are not stored yet. Turn a category off to stop its notices."
+            />
+          </section>
+
+          <section className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-4">
+            <h2 className="m-0 text-base font-bold text-heading">{t('Your devices')}</h2>
             <p className="m-0 text-sm text-muted">
-              {t('Email and SMS notices are not available. Push is the only channel this system sends on.')}
+              {t('Phones signed in to this account that can receive push notices.')}
             </p>
-          </div>
+            {devices.isLoading ? (
+              <Loading label="Loading your devices" />
+            ) : devices.isError ? (
+              <ErrorState onRetry={() => void devices.refetch()} />
+            ) : deviceRows.length === 0 ? (
+              <EmptyState
+                icon="Smartphone"
+                title="No devices registered"
+                description="Sign in on the mobile app and allow notifications to register a phone."
+              />
+            ) : (
+              <ul className="m-0 list-none p-0">
+                {deviceRows.map((device) => (
+                  <li
+                    key={device.id}
+                    className="flex min-h-[56px] items-center gap-3 border-0 border-t border-solid border-border py-2"
+                  >
+                    <Icon name="Smartphone" size={20} className="shrink-0 text-muted" aria-hidden />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-sm font-semibold text-body">{PLATFORM_LABEL[device.platform]}</span>
+                      <span className="text-xs leading-4 text-muted">
+                        {t('Last seen')}{' '}
+                        <span dir="ltr" className="font-mono">
+                          {device.lastSeenAt.slice(0, 16).replace('T', ' ')}
+                        </span>
+                      </span>
+                    </div>
+                    <StatusChip tone="neutral">{device.locale === 'ar' ? 'العربية' : 'English'}</StatusChip>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
-      </Card>
-
-      <Card dense>
-        <div className="flex items-start gap-3">
-          <Icon name="Moon" size={20} className="mt-0.5 shrink-0 text-muted" aria-hidden />
-          <div className="flex min-w-0 flex-col gap-1">
-            <Bilingual en="Quiet hours" ar="أوقات الهدوء" />
-            <p className="m-0 text-sm text-muted">{t('Quiet hours are not available. Turn a category off to stop its notices.')}</p>
-          </div>
-        </div>
-      </Card>
-
-      <Card>
-        <div className="flex flex-col gap-1 border-b border-border px-6 py-4">
-          <Bilingual as="h2" inline en="Your devices" ar="أجهزتك" className="m-0 text-[20px] font-bold leading-7 text-heading" />
-          <p className="m-0 text-sm text-muted">
-            {t('Phones signed in to this account that can receive push notices.')}
-          </p>
-        </div>
-        {devices.isLoading ? (
-          <Loading label="Loading your devices" />
-        ) : devices.isError ? (
-          <ErrorState onRetry={() => void devices.refetch()} />
-        ) : deviceRows.length === 0 ? (
-          <EmptyState
-            icon="Smartphone"
-            title="No devices registered"
-            description="Sign in on the mobile app and allow notifications to register a phone."
-          />
-        ) : (
-          <ul className="m-0 list-none p-0">
-            {deviceRows.map((device) => (
-              <li
-                key={device.id}
-                className="flex min-h-[56px] items-center gap-4 border-b border-border px-6 py-3 last:border-b-0"
-              >
-                <Icon name="Smartphone" size={20} className="shrink-0 text-muted" aria-hidden />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-semibold text-body">{PLATFORM_LABEL[device.platform]}</span>
-                  <span className="text-xs leading-4 text-muted">
-                    {t('Last seen')} <span dir="ltr" className="font-mono">{device.lastSeenAt.slice(0, 16).replace('T', ' ')}</span>
-                  </span>
-                </div>
-                <StatusChip tone="neutral">{device.locale === 'ar' ? 'العربية' : 'English'}</StatusChip>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-    </div>
+      </div>
+    </>
   )
 }

@@ -1,4 +1,6 @@
+// Design: project/workshop-flow/ShiftRoster.dc.html
 import { useState } from 'react'
+import { useQueries } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -6,14 +8,17 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { BoardPage } from '@/components/shell/BoardPage'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { cn } from '@/lib/cn'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { isLive } from '@/data/repository'
+import { isLive, repository } from '@/data/repository'
 import {
   MAX_PAGE_SIZE,
   RepositoryError,
@@ -22,13 +27,22 @@ import {
   useCreate,
   useDelete,
   usePagedCollection,
+  queryKeys,
   useUpdate,
   type RowOf,
 } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
-import { ConnectApi, ProvenanceNote } from './bits'
+import {
+  addDays,
+  buildGrid,
+  draftShiftIds,
+  onShiftCount,
+  weekDays,
+  weekStartOf,
+  type GridShift,
+} from './roster-week'
 
 /** Staff Scheduling (BLK-013, pack U) — the day's roster.
  *
@@ -57,13 +71,17 @@ import { ConnectApi, ProvenanceNote } from './bits'
  *  An end at or before the start means the next day (an overnight shift), which
  *  the form says before it is sent and the row marks with "+1 day".
  *
- *  With no API the screen shows `ConnectApi` naming the collection — never an
- *  invented roster.
+ *  With no API the screen shows the roster as a `NotAvailable` region — never
+ *  an invented roster.
  */
 
 type Shift = RowOf<'staffSchedules'>
 type Employee = RowOf<'employees'>
 type PublishedFilter = 'all' | 'published' | 'draft'
+
+const WEEKDAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const
+
+const ROTA_CRUMBS = [{ label: 'Technicians & bays', to: '/service-bay-dashboard' }] as const
 
 const MINUTES_PER_DAY = 1440
 
@@ -72,12 +90,6 @@ function todayIso(): string {
   const now = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
-
-function addDays(iso: string, days: number): string {
-  const at = new Date(`${iso}T00:00:00Z`)
-  at.setUTCDate(at.getUTCDate() + days)
-  return at.toISOString().slice(0, 10)
 }
 
 /** `'08:30'` → 510; null for anything that is not a time. */
@@ -89,21 +101,21 @@ function toMinutes(value: string): number | null {
 }
 
 export function StaffScheduling() {
-  const { t } = usePreferences()
   const { can } = useSession()
 
   if (!isLive) {
     return (
-      <div className="flex max-w-[860px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <PageHeader icon="Calendar" title="Staff Scheduling" subtitle={t('Shift and roster planning')} />
-        <ProvenanceNote />
-        <ConnectApi
-          icon="Calendar"
-          title="No shifts to show"
-          description="The roster is read from the staffSchedules collection, which needs the API. No shift is shown rather than an invented one."
-          collection="staffSchedules"
+      <BoardPage
+        crumbs={ROTA_CRUMBS}
+        title="Shift rota"
+        subtitle="Shift and roster planning"
+        backTo="/service-bay-dashboard"
+      >
+        <NotAvailable
+          title="Roster"
+          reason="Shifts are kept on the workshop's server, which this build is not connected to."
         />
-      </div>
+      </BoardPage>
     )
   }
 
@@ -131,6 +143,29 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
   const update = useUpdate('staffSchedules')
   const remove = useDelete('staffSchedules')
   const bulk = useBulk('staffSchedules')
+  const isMobile = useIsMobile()
+
+  /* The week grid. `workDate` filters on equality only, so a week is seven
+   * reads under the collection's own key prefix: a write that invalidates
+   * `staffSchedules` refreshes the grid with the day table. */
+  const days = weekDays(weekStartOf(day))
+  const weekReads = useQueries({
+    queries: days.map((workDate) => {
+      const query = { filter: { workDate }, sort: 'startMinute:asc', pageSize: MAX_PAGE_SIZE }
+      return {
+        queryKey: queryKeys.list('staffSchedules', query),
+        queryFn: () => repository.staffSchedules.list(query),
+        enabled: !isMobile,
+      }
+    }),
+  })
+  const weekLoading = weekReads.some((read) => read.isLoading)
+  const weekFailure = weekReads.find((read) => read.isError)
+  const weekShifts = weekReads.flatMap((read) => (read.data?.rows ?? []) as readonly Shift[])
+  const grid = buildGrid(weekShifts as readonly GridShift[], days)
+  const weekDrafts = draftShiftIds(
+    weekShifts.map((row) => ({ ...(row as GridShift), id: rowId(row) ?? undefined })),
+  )
 
   const rows: readonly Shift[] = shifts.data?.rows ?? []
   const total = shifts.data?.page.total ?? rows.length
@@ -157,8 +192,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
     }
   }
 
-  const publishAll = async () => {
-    const ids = drafts.map((row) => rowId(row)).filter((id): id is string => Boolean(id))
+  const publishIds = async (ids: string[]) => {
     if (ids.length === 0) return
     setBusyId('bulk')
     try {
@@ -170,6 +204,8 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
       setBusyId(null)
     }
   }
+  const publishAll = () => publishIds(drafts.map((row) => rowId(row)).filter((id): id is string => Boolean(id)))
+  const publishWeek = () => publishIds(weekDrafts)
 
   const deleteShift = async (shift: Shift) => {
     const id = rowId(shift)
@@ -212,14 +248,14 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
     return (
       <div className="flex flex-wrap gap-2">
         {mayEdit ? (
-          <Button size="sm" variant="subtle" disabled={busy} onClick={() => void togglePublished(shift)}>
+          <Button variant="subtle" disabled={busy} onClick={() => void togglePublished(shift)}>
             <Icon name={shift.published ? 'EyeOff' : 'Send'} size={13} />
             {shift.published ? t('Unpublish') : t('Publish')}
           </Button>
         ) : null}
         {mayDelete ? (
           <Button
-            size="sm"
+           
             variant="ghost"
             disabled={busy}
             aria-label={`${t('Delete shift')} ${shift.employeeName}`}
@@ -241,27 +277,149 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
     ...(mayEdit || mayDelete ? [{ header: 'Actions', cell: actionCell }] : []),
   ]
 
+  const publishRota = mayEdit ? (
+    <Button disabled={weekDrafts.length === 0 || busyId === 'bulk'} onClick={() => void publishWeek()}>
+      <Icon name="Send" size={14} />
+      {t('Publish rota')}
+      {weekDrafts.length > 0 ? ` (${weekDrafts.length})` : ''}
+    </Button>
+  ) : null
+
+  const weekNav = (
+    <>
+      <Button variant="outline" aria-label={t('Previous week')} onClick={() => setDay((d) => addDays(d, -7))}>
+        <Icon name="ChevronLeft" size={15} className="rtl:rotate-180" />
+      </Button>
+      <span dir="ltr" className="font-mono text-label text-muted">{`${days[0]} – ${days[6]}`}</span>
+      <Button variant="outline" aria-label={t('Next week')} onClick={() => setDay((d) => addDays(d, 7))}>
+        <Icon name="ChevronRight" size={15} className="rtl:rotate-180" />
+      </Button>
+    </>
+  )
+
+  const dayButton = (iso: string, index: number, compact: boolean) => (
+    <button
+      type="button"
+      aria-pressed={iso === day}
+      onClick={() => setDay(iso)}
+      className={cn(
+        'flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-px rounded-lg border border-solid px-1 text-xs font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+        compact ? '' : 'w-full',
+        iso === day ? 'border-salis-blue bg-salis-blue text-white' : 'border-border bg-card text-heading',
+      )}
+    >
+      <span>{t(WEEKDAYS[index])}</span>
+      <span dir="ltr" className="text-[11px] font-normal">{compact ? iso.slice(8) : iso.slice(5)}</span>
+    </button>
+  )
+
+  const weekGrid = weekFailure ? (
+    <ErrorState description={weekFailure.error?.message} onRetry={() => weekReads.forEach((read) => void read.refetch())} />
+  ) : weekLoading ? (
+    <Loading label="Loading the week..." />
+  ) : grid.length === 0 ? (
+    <EmptyState icon="Calendar" title={t('No shifts this week')} description={t('Shifts added to this week appear here.')} />
+  ) : (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[900px] border-separate border-spacing-1.5 text-sm">
+        <caption className="sr-only">{t('Shift rota for the week')}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="p-1 text-start font-semibold text-heading">{t('Technician')}</th>
+            {days.map((iso, index) => (
+              <th key={iso} scope="col" className="p-0">{dayButton(iso, index, false)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {grid.map((row) => (
+            <tr key={row.employeeId}>
+              <th scope="row" className="p-1 text-start font-normal">
+                <span className="flex flex-col">
+                  <span className="font-semibold text-heading">{row.name}</span>
+                  {row.role ? <span className="text-xs text-muted">{row.role}</span> : null}
+                </span>
+              </th>
+              {row.cells.map((cell, index) => (
+                <td key={days[index]} className="p-0">
+                  <span
+                    className={cn(
+                      'flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-xs font-semibold',
+                      cell.length === 0
+                        ? 'border border-solid border-border bg-inset text-muted'
+                        : cell.every((shift) => shift.published)
+                          ? 'bg-tint-blue text-salis-blue'
+                          : 'bg-tint-orange text-salis-orange-ink',
+                      days[index] === day && 'outline outline-2 outline-offset-1 outline-salis-navy',
+                    )}
+                  >
+                    {cell.length === 0 ? (
+                      <span>{t('Rest')}</span>
+                    ) : (
+                      cell.map((shift) => (
+                        <span key={`${shift.startTime}-${shift.endTime}`} dir="ltr" className="font-mono">
+                          {shift.startTime}–{shift.endTime}
+                        </span>
+                      ))
+                    )}
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="m-0 mt-2 flex flex-wrap gap-4 text-xs text-muted">
+        <span>{t('Blue: published')}</span>
+        <span>{t('Orange: draft')}</span>
+        <span>{`${t('On shift')} ${onShiftCount(grid, days.indexOf(day))} / ${grid.length}`}</span>
+      </p>
+    </div>
+  )
+
   return (
-    <div className="flex animate-fade-up flex-col gap-5 motion-reduce:animate-none">
-      <PageHeader icon="Calendar" title="Staff Scheduling" subtitle={t('Shift and roster planning')} />
-      <ProvenanceNote />
+    <BoardPage
+      crumbs={ROTA_CRUMBS}
+      title="Shift rota"
+      subtitle="Shift and roster planning"
+      backTo="/service-bay-dashboard"
+      actions={
+        <>
+          {weekNav}
+          {publishRota}
+        </>
+      }
+      actionBar={publishRota}
+    >
+      {isMobile ? (
+        <>
+          <div className="flex items-center justify-center gap-2">{weekNav}</div>
+          <div role="group" aria-label={t('Day of the week')} className="grid grid-cols-7 gap-1">
+            {days.map((iso, index) => (
+              <span key={iso} className="contents">{dayButton(iso, index, true)}</span>
+            ))}
+          </div>
+        </>
+      ) : (
+        <Card className="p-3">{weekGrid}</Card>
+      )}
 
       <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="flex items-end gap-2">
-          <Button size="sm" variant="outline" aria-label={t('Previous day')} onClick={() => setDay((d) => addDays(d, -1))}>
+          <Button variant="outline" aria-label={t('Previous day')} onClick={() => setDay((d) => addDays(d, -1))}>
             <Icon name="ChevronLeft" size={15} className="rtl:rotate-180" />
           </Button>
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t('Day')}
             <Input
               type="date"
-              inputSize="sm"
+             
               value={day}
               onChange={(event) => event.target.value && setDay(event.target.value)}
               aria-label={t('Roster day')}
             />
           </label>
-          <Button size="sm" variant="outline" aria-label={t('Next day')} onClick={() => setDay((d) => addDays(d, 1))}>
+          <Button variant="outline" aria-label={t('Next day')} onClick={() => setDay((d) => addDays(d, 1))}>
             <Icon name="ChevronRight" size={15} className="rtl:rotate-180" />
           </Button>
         </div>
@@ -287,7 +445,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
         <>
           {mayEdit && drafts.length > 0 ? (
             <div className="flex justify-end">
-              <Button size="sm" variant="outline" disabled={busyId === 'bulk'} onClick={() => void publishAll()}>
+              <Button variant="outline" disabled={busyId === 'bulk'} onClick={() => void publishAll()}>
                 <Icon name="Send" size={13} />
                 {t('Publish all drafts')} ({drafts.length})
               </Button>
@@ -322,7 +480,18 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
       )}
 
       {mayCreate ? <AddShiftForm day={day} /> : null}
-    </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <NotAvailable
+          title="Shift swap requests"
+          reason="Swap requests are not recorded yet, so there is nothing to approve or decline here."
+        />
+        <NotAvailable
+          title="Copy last week"
+          reason="Copying a whole week needs a server action that does not exist yet. Add shifts one by one above."
+        />
+      </div>
+    </BoardPage>
   )
 }
 
@@ -395,23 +564,23 @@ function AddShiftForm({ day }: { day: string }) {
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t('Starts')}
-            <Input type="time" inputSize="sm" value={start} invalid={invalidOn('startMinute')} onChange={(event) => setStart(event.target.value)} />
+            <Input type="time" value={start} invalid={invalidOn('startMinute')} onChange={(event) => setStart(event.target.value)} />
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t('Ends')}
-            <Input type="time" inputSize="sm" value={end} invalid={invalidOn('endMinute')} onChange={(event) => setEnd(event.target.value)} />
+            <Input type="time" value={end} invalid={invalidOn('endMinute')} onChange={(event) => setEnd(event.target.value)} />
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t('Role')}
-            <Input inputSize="sm" value={roleLabel} maxLength={80} onChange={(event) => setRoleLabel(event.target.value)} />
+            <Input value={roleLabel} maxLength={80} onChange={(event) => setRoleLabel(event.target.value)} />
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t('Bay')}
-            <Input inputSize="sm" value={bay} maxLength={32} onChange={(event) => setBay(event.target.value)} />
+            <Input value={bay} maxLength={32} onChange={(event) => setBay(event.target.value)} />
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t('Notes')}
-            <Input inputSize="sm" value={notes} maxLength={2000} onChange={(event) => setNotes(event.target.value)} />
+            <Input value={notes} maxLength={2000} onChange={(event) => setNotes(event.target.value)} />
           </label>
         </div>
       )}
@@ -424,7 +593,7 @@ function AddShiftForm({ day }: { day: string }) {
         </p>
       ) : null}
       <div className="flex justify-end">
-        <Button size="sm" disabled={!valid || create.isPending} onClick={() => void submit()}>
+        <Button disabled={!valid || create.isPending} onClick={() => void submit()}>
           <Icon name="Plus" size={13} />
           {create.isPending ? t('Saving...') : t('Add shift')}
         </Button>

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+import { expectServerGap } from '../helpers/server-gap'
 
 /** Pack AA finance screens (BLK-013 wave 2): Assets, Liabilities, Capital, the
  *  Profit and Loss Account, Partners' Current Account, the Cash Flow Statement
@@ -176,8 +177,8 @@ describe('fixture build: every screen names its endpoint and shows no money', ()
       const mod = (await import(path)) as Record<string, () => JSX.Element>
       const Screen = mod[name]!
       const { container } = renderWithProviders(<Screen />, { role: 'accountant' })
-      expect(await screen.findByText('Connect the API')).toBeInTheDocument()
-      expect(screen.getByText(endpoint)).toBeInTheDocument()
+      expect(await screen.findByRole('group', { name: / · Not available yet$/ })).toBeInTheDocument()
+      expectServerGap(endpoint)
       expect(container.textContent).not.toMatch(/SAR/)
     })
   }
@@ -185,7 +186,8 @@ describe('fixture build: every screen names its endpoint and shows no money', ()
   it('CashFlowStatement', async () => {
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     const { container } = renderWithProviders(<CashFlowStatement />, { role: 'accountant' })
-    expect(await screen.findByText('Connect the API')).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: / · Not available yet$/ })).toBeInTheDocument()
+    expectServerGap(/^GET \/accounting\/reports\/cash-flow /)
     expect(container.textContent).not.toMatch(/SAR/)
     expect(container.textContent).not.toContain('Operating Activities')
   })

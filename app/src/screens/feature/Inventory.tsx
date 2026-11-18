@@ -2,8 +2,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Section, TabBar } from '@/components/shell/FeatureScreen'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
 import { ScanButton } from '@/components/ui/CameraCapture'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
@@ -99,9 +98,9 @@ const NO_ZONE = '__none__'
  *  action «Reorder low stock», the four figures, the level filter, then the
  *  stock table — part and SKU, bin, available against the reorder point with
  *  its bar, unit cost, level, and «Reorder» on a low part. Phone:
- *  `MobileSubHeader` (back, title, low and out counts) over one scroller —
- *  views, search, filter, cards — over `MobileActionBar`. `/inventory` is in
- *  `OWNS_MOBILE_CHROME`.
+ *  the shell's app bar titled «Inventory», `PhoneBoard`'s `h1` with the low
+ *  and out counts, the views, search, filter and cards, over a
+ *  `BottomActionBar` holding «Receive goods» and «Add part».
  *
  *  Every part is read (`useWholeCollection`), not the first page: the figures
  *  and the filter counts are over the whole stock, and the search and the
@@ -137,7 +136,6 @@ export function Inventory({
 } = {}) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { can, canScreen, fieldHidden, user } = useSession()
   const { data: parts = [], isLoading, isError, refetch } = useWholeCollection('parts')
   // The headline SKU count is the server's own total for a one-row page, as
@@ -306,10 +304,22 @@ export function Inventory({
   const toolbar = (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
+        {/* Scanner-friendly: a barcode scanner types a SKU and sends Enter, so
+            the box is pinned LTR, asks the keyboard for capitals, and Enter on
+            a search that lands on one part opens that part's ledger. The
+            search matches the English name and the SKU, both LTR. */}
         <Input
           type="search"
+          dir="ltr"
+          autoCapitalize="characters"
+          inputMode="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || listed.length !== 1) return
+            event.preventDefault()
+            openLedger(listed[0]!)
+          }}
           placeholder={t('Part name or SKU')}
           aria-label={t('Search parts')}
           className="min-w-0 flex-[1_1_320px]"
@@ -475,9 +485,8 @@ export function Inventory({
   if (isMobile) {
     return (
       <>
-        <MobileSubHeader
-          backTo="/dashboard"
-          title={t('Inventory')}
+        <PhoneBoard
+          title="Inventory"
           subtitle={
             isLoading || isError ? undefined : (
               <>
@@ -493,31 +502,13 @@ export function Inventory({
               </>
             )
           }
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws its own tab bar's «More»; the shell's
-                   drawer is reached from here instead, as on the other ported
-                   screens — the tablet gate requires a visible menu button on
-                   every app-shell route at a phone width. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          actionBar={receiveGoods ?? addPart ?? undefined}
+          actionBarSecondary={receiveGoods ? addPart : undefined}
+        >
           <TabBar tabs={VIEWS} value={view} onChange={setView} />
           {readOnly}
           {panel}
-        </div>
-        {receiveGoods || addPart ? (
-          <MobileActionBar primary={receiveGoods ?? addPart} secondary={receiveGoods ? addPart : undefined} />
-        ) : null}
+        </PhoneBoard>
         {modals}
       </>
     )

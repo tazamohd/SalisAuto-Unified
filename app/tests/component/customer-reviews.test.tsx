@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+import { expectEndpointKept, expectNoDeveloperText } from '../helpers/server-gap'
 
 /** Customer Reviews & Ratings (BLK-013). Previously an honest GAP state;
  *  `feedback` is real, and the totals come from
@@ -55,7 +56,10 @@ describe('CustomerReviews', () => {
 
     expect(await screen.findByText('Faisal Al-Harbi')).toBeInTheDocument()
     expect(screen.getByText('Review totals are computed by the server')).toBeInTheDocument()
-    expect(screen.getByText('crm/reports/feedback-summary')).toBeInTheDocument()
+    expect(expectEndpointKept('crm/reports/feedback-summary')).toHaveTextContent(
+      "The review count and the average rating cover every review, so they are computed on the workshop's server, which this build is not connected to.",
+    )
+    expectNoDeveloperText()
     /* No KPI tile invented from the page. */
     expect(container.textContent).not.toContain('Average Rating')
   })

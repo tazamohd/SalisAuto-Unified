@@ -332,6 +332,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "FleetPortal",
+          "route": "/fleet-portal",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "NewCustomer",
           "route": "/customers/new",
           "status": "built",
@@ -368,6 +377,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "RecordPayment",
+          "route": "/invoice-payment",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Report-Export",
           "route": "/report-export",
           "status": "built",
@@ -400,6 +418,24 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Part-Detail",
+          "route": "/part-detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Goods-Receipt",
+          "route": "/goods-receipt",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -4318,8 +4354,8 @@
     }
   ],
   "totals": {
-    "total": 467,
-    "built": 467,
+    "total": 471,
+    "built": 471,
     "designedMobile": 114
   }
 }

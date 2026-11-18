@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 /** Live Chat (BLK-013 wave 2, pack AG). Was an honest `GapCard`; now threads
@@ -54,10 +55,16 @@ beforeEach(() => {
 })
 
 describe('Chat', () => {
-  it('fixture: names the missing API instead of inventing a conversation', async () => {
+  /* The fixture build has no chat server. The Inbox board's Conversations
+   * region says so in user words; the endpoint and "API" are not printed. */
+  it('fixture: says the conversations are not available instead of inventing one', async () => {
     const { Chat } = await import('@/screens/support/Chat')
-    renderWithProviders(<Chat />, { role: 'callcenter' })
-    expect(await screen.findByText('Chat needs the live API')).toBeInTheDocument()
+    const { container } = renderWithProviders(<Chat />, { role: 'callcenter' })
+    const region = await screen.findByRole('group', { name: 'Conversations · Not available yet' })
+    expect(within(region).getByRole('heading', { level: 2, name: 'Conversations' })).toBeInTheDocument()
+    expect(region).toHaveTextContent(/kept on the workshop's server/)
+    expect(container.textContent).not.toMatch(/support\/chat\/threads|\bAPI\b/)
+    expect(screen.queryByText('Reem Otaibi')).toBeNull()
   })
 
   it('live: lists threads, opens one, and shows each message with its real author', async () => {
@@ -109,5 +116,28 @@ describe('Chat', () => {
     live.api = { threads: vi.fn().mockRejectedValue(new Error('boom')) }
     renderWithProviders(<Chat />, { role: 'callcenter' })
     expect(await screen.findByText('Could not read conversations')).toBeInTheDocument()
+  })
+
+  it('is titled Inbox, as the board names it', async () => {
+    live.api = { threads: vi.fn().mockResolvedValue(LIST) }
+    const { Chat } = await import('@/screens/support/Chat')
+    renderWithProviders(<Chat />, { role: 'callcenter' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Inbox' })).toBeInTheDocument()
+  })
+
+  it('phone: keeps the Context panel under the open thread, as Inbox.Mobile draws it', async () => {
+    setViewportWidth(390)
+    live.api = { threads: vi.fn().mockResolvedValue(LIST), thread: vi.fn().mockResolvedValue(THREAD) }
+    const user = userEvent.setup()
+    const { Chat } = await import('@/screens/support/Chat')
+    renderWithProviders(<Chat />, { role: 'callcenter' })
+    expect(await screen.findByRole('heading', { name: 'Context' })).toBeInTheDocument()
+    await user.click(await screen.findByText('Reem Otaibi'))
+    expect(await screen.findByText('Your car is ready after 4pm.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Context' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Open the customer profile/ })).toHaveAttribute(
+      'href',
+      `/customer-detail?id=${encodeURIComponent(THREAD_ROW.customerId)}`,
+    )
   })
 })

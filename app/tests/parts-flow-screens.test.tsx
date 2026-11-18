@@ -237,10 +237,27 @@ describe('GoodsReceipt', () => {
     expect(within(alert).getByRole('button', { name: /Retry/ })).toBeInTheDocument()
   })
 
-  it('says receiving needs the live server on a fixture build', async () => {
-    mountReceipt({ api: null, partRequests: null })
-    expect(await screen.findByText('Receiving needs the live server')).toBeInTheDocument()
+  it('keeps the barcode scan, short-delivery choice and invoice photo as not-available regions', async () => {
+    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) })
+    await screen.findByRole('textbox', { name: /Receiving now/ })
+    for (const title of ['Scan part barcode', 'Short delivery: back-order or credit', 'Invoice photo']) {
+      const region = screen.getByRole('group', { name: `${title} · Not available yet` })
+      expect(within(region).getByRole('heading', { name: title })).toBeInTheDocument()
+    }
+    // No dead control stands in for them.
+    expect(screen.queryByRole('button', { name: /Scan|Invoice photo|Back-order|Credit/i })).toBeNull()
+  })
+
+  /* On a fixture build the board's two steps keep their headings and each
+   * says it is not available, in user words — no API URL is printed. */
+  it('keeps the board’s two steps as not-available regions on a fixture build', async () => {
+    const { container } = mountReceipt({ api: null, partRequests: null })
+    for (const title of ['Confirm receipt', 'Issue to job']) {
+      const region = await screen.findByRole('group', { name: `${title} · Not available yet` })
+      expect(within(region).getByRole('heading', { level: 2, name: title })).toBeInTheDocument()
+    }
     expect(screen.queryByRole('button', { name: /Confirm receipt and update stock/ })).not.toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/API URL|\bAPI\b/)
   })
 })
 
@@ -478,11 +495,47 @@ describe('PartDetail', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Brake Pads (Front)' })).toBeInTheDocument()
     expect(screen.getAllByText('BP-FR-220').length).toBeGreaterThan(0)
     expect(screen.getByRole('group', { name: /On hand/ })).toBeInTheDocument()
-    // No API: each live-only card says so instead of a zero.
-    expect(screen.getByText(/Branch stock is read from the live API/)).toBeInTheDocument()
+    // No server: each live-only card says so instead of a zero — in user
+    // words, never naming the API or the fixtures.
+    expect(screen.getByText(/Branch stock is kept on the workshop's server/)).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/\bAPI\b|design fixtures/)
     expect(screen.getByRole('button', { name: /Adjust stock/ })).toBeDisabled()
     // The one orange action asks the parts network for the part.
     expect(screen.getByRole('link', { name: /Source this part/ })).toHaveAttribute('href', '/parts-network/send-request')
+  })
+
+  it('keeps the board’s identity block, bin and reserved figures honest to the part row', async () => {
+    mountPart('BP-FR-220', { movements: null, branchStock: null, insights: null, procurement: null, partRequests: null })
+    await screen.findByRole('heading', { level: 1, name: 'Brake Pads (Front)' })
+    // No photo, category, OEM number or barcode on a part row: regions, never a placeholder.
+    for (const region of ['Part image', 'Category, OEM number and barcode', 'Reserved by location']) {
+      expect(screen.getByRole('group', { name: new RegExp(`^${region} · Not available yet$`) })).toBeInTheDocument()
+    }
+    // The bin is the part's own zoneCode (A1 in the fixture build).
+    const bin = screen.getByText('Bin').closest('div')!
+    expect(bin).toHaveTextContent('A1')
+    // «Suggestion only» heads the main column, not the aside.
+    const suggestion = screen.getByRole('group', { name: /^Suggestion only · Not available yet$/ })
+    expect(suggestion.closest('aside')).toBeNull()
+  })
+
+  it('shows the organization-wide reserved total beside the branch split, never a per-branch figure', async () => {
+    const branchStock = {
+      list: vi.fn(async () => ({
+        branches: [
+          { id: 'b1', name: 'Olaya main', nameAr: null, isMain: true },
+          { id: 'b2', name: 'Malaz branch', nameAr: null, isMain: false },
+        ],
+        rows: [
+          { partId: 'p1', sku: 'BP-FR-220', name: 'Brake Pads (Front)', reorderLevel: 25, totalOnHand: 18, reserved: 4, homeBranchId: 'b1', byBranch: { b1: 12, b2: 6 }, unallocated: 0 },
+        ],
+      })),
+    }
+    mountPart('BP-FR-220', { movements: null, branchStock: branchStock as never, insights: null, procurement: null, partRequests: null })
+    const table = await screen.findByRole('table', { name: /Stock on each branch shelf/ })
+    await within(table).findByText('Malaz branch')
+    expect(within(table).queryByText('4')).toBeNull()
+    expect(screen.getByText('Reserved').closest('div')!).toHaveTextContent('4')
   })
 
   it('lists movements newest first with the balance each one left', async () => {
@@ -493,6 +546,14 @@ describe('PartDetail', () => {
     // Header, then the consumption (newest) before the receipt.
     expect(rows[1]).toHaveTextContent('-8')
     expect(rows[2]).toHaveTextContent('+50')
+  })
+
+  it('orders the movement columns as the board does', async () => {
+    mountPart('BP-FR-220', { movements: fakeMovements(), branchStock: null, insights: null, procurement: null, partRequests: null })
+    const table = await screen.findByRole('table', { name: /Stock movements for this part/ })
+    await within(table).findByText('+50')
+    const headers = within(table).getAllByRole('columnheader').map((cell) => cell.textContent?.trim())
+    expect(headers).toEqual(['Date', 'Movement', 'Reference', 'Qty', 'Balance'])
   })
 
   it('opens the stock ledger dialog from Adjust stock', async () => {
@@ -553,5 +614,47 @@ describe('PartDetail', () => {
     expect(suppliersFromLines('BP-FR-220', orders, lines)).toEqual([
       { supplierName: 'A', orders: 2, lastUnitPriceHalalas: 3000, lastOrderCode: 'PO-2', lastOrderedAt: orders[0]!.orderedAt },
     ])
+  })
+})
+
+/* ═════════════════════════════════════ the static routes (`?po=` / `?id=`) */
+
+describe('GoodsReceipt on its static route', () => {
+  it('reads the order from ?po=', async () => {
+    const api = fakeProcurement([poLine()])
+    const loadOrder = vi.fn(async () => poRow())
+    const Screen = () => <GoodsReceipt api={api} loadOrder={loadOrder} partRequests={fakeRequests([])} />
+    mount(Screen, '/goods-receipt', '/goods-receipt?po=PO-2026-0090', 'procurement')
+
+    await screen.findByRole('textbox', { name: /Receiving now: Brake Pads \(Front\)/ })
+    expect(loadOrder).toHaveBeenCalledWith('PO-2026-0090')
+  })
+
+  it('with no order offers the purchase orders to choose from instead of loading one', async () => {
+    const api = fakeProcurement([poLine()])
+    const loadOrder = vi.fn(async () => poRow())
+    const Screen = () => <GoodsReceipt api={api} loadOrder={loadOrder} partRequests={fakeRequests([])} />
+    mount(Screen, '/goods-receipt', '/goods-receipt', 'procurement')
+
+    expect(await screen.findByText('Choose a purchase order to receive')).toBeInTheDocument()
+    expect(loadOrder).not.toHaveBeenCalled()
+    expect(api.receivePurchaseOrder).not.toHaveBeenCalled()
+  })
+})
+
+describe('PartDetail on its static route', () => {
+  const none = { movements: null, branchStock: null, insights: null, procurement: null, partRequests: null }
+
+  it('reads the part from ?id=', async () => {
+    const Screen = () => <PartDetail {...none} />
+    mount(Screen, '/part-detail', '/part-detail?id=BP-FR-220', 'manager')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Brake Pads (Front)' })).toBeInTheDocument()
+  })
+
+  it('with no part offers the parts to choose from rather than the first one', async () => {
+    const Screen = () => <PartDetail {...none} />
+    mount(Screen, '/part-detail', '/part-detail', 'manager')
+    expect(await screen.findByText('Choose a part')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 1, name: 'Brake Pads (Front)' })).toBeNull()
   })
 })

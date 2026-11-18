@@ -45,7 +45,8 @@ describe('DigitalVehicleWalkaround', () => {
     const { container } = renderWithProviders(<DigitalVehicleWalkaround />, { role: 'frontdesk' })
     expect(await screen.findByText('No walkarounds recorded yet')).toBeInTheDocument()
     expect(screen.getByText(/Sharing a walkaround with the customer and reviewing it are not tracked/)).toBeInTheDocument()
-    expect(screen.getByText('workshop/walkarounds/summary')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="workshop/walkarounds/summary"]')).not.toBeNull()
+    expect(screen.queryByText('workshop/walkarounds/summary')).toBeNull()
     for (const fabricated of ['Shared', 'Awaiting Review']) expect(container.textContent).not.toContain(fabricated)
   })
 

@@ -121,7 +121,16 @@ export type SignInResult =
        *  instead of a dashboard they cannot load. */
       mustChangePassword: boolean
     }
-  | { ok: false; message: string }
+  | {
+      ok: false
+      /** The server's English sentence. Not for display: a screen says the
+       *  refusal from `code` in the reader's language. */
+      message: string
+      /** The envelope's error code (`unauthenticated`, `rate_limited`, …),
+       *  `network` when the server could not be reached, `unsupported` on a
+       *  build with no API. */
+      code: string
+    }
 
 export interface SessionUser {
   id: string
@@ -251,6 +260,8 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. */
   signInWithPassword: (email: string, password: string) => Promise<SignInResult>
+  /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
+  completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
   /** Called by anything that receives a 401 from the API, so one rejected
    *  request ends the session rather than every subsequent one failing. */
@@ -341,6 +352,11 @@ async function authFetch(
     status: response.status,
     body: text ? (JSON.parse(text) as unknown) : null,
   }
+}
+
+function errorCode(body: unknown, fallback: string): string {
+  const envelope = body as { error?: { code?: string } } | null
+  return envelope?.error?.code ?? fallback
 }
 
 function errorMessage(body: unknown, fallback: string): string {
@@ -589,32 +605,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setDemoSignedIn(true)
   }, [])
 
-  const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<SignInResult> => {
+  /* Login and the SSO callback answer the same `TokenResponse`, adopted alike. */
+  const exchangeForSession = useCallback(
+    async (path: string, body: unknown, refused: string): Promise<SignInResult> => {
       if (!LIVE) {
         return {
           ok: false,
           message: 'This build has no API configured, so there is no account to sign in to.',
+          code: 'unsupported',
         }
       }
-      const result = await authFetch('/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
+      const result = await authFetch(path, { method: 'POST', body: JSON.stringify(body) })
       if (!result.ok) {
         return {
           ok: false,
-          message:
-            result.status === 0
-              ? 'The server could not be reached.'
-              : errorMessage(result.body, 'That email or password is not correct.'),
+          message: result.status === 0 ? 'The server could not be reached.' : errorMessage(result.body, refused),
+          code: result.status === 0 ? 'network' : errorCode(result.body, 'unauthenticated'),
         }
       }
       const tokens = result.body as TokenResponse
       adopt(tokens)
-      /* `isRoleId` guards the boundary: a role the client does not know is not
-       * silently treated as one it does. `roleMeta` fails closed on it either
-       * way, and the API decides regardless — this only picks a landing page. */
+      /* `isRoleId`: an unknown role is never treated as a known one. */
       return {
         ok: true,
         role: isRoleId(tokens.user?.role) ? tokens.user.role : DEFAULT_ROLE,
@@ -623,6 +634,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [adopt],
   )
+  const signInWithPassword = useCallback((email: string, password: string) =>
+    exchangeForSession('/login', { email, password }, 'That email or password is not correct.'), [exchangeForSession])
+  const completeSso = useCallback((code: string, state: string) =>
+    exchangeForSession('/sso/callback', { code, state }, 'Single sign-on was refused.'), [exchangeForSession])
 
   const signOut = useCallback(() => {
     if (LIVE) {
@@ -930,6 +945,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      completeSso,
       signOut,
       reportSessionInvalid,
       listDevices,
@@ -962,6 +978,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    completeSso,
     signOut,
     reportSessionInvalid,
     listDevices,

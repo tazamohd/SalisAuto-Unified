@@ -285,7 +285,7 @@ describe('sign-in, with the demo credentials gone', () => {
     await user.type(screen.getByLabelText('Password'), 'Salis-Demo-2026')
     await user.click(screen.getByRole('button', { name: 'Sign In' }))
 
-    expect(await screen.findByText(/no API configured/)).toBeInTheDocument()
+    expect(await screen.findByText(/This build is not connected to it, so there is no account to sign in to/)).toBeInTheDocument()
     /* The built-in fixture address and its old shared password get you
      * nowhere: that credential path is gone, not merely hidden. */
     expect(screen.getByText(/signedIn:/).textContent).toBe('signedIn:false status:anonymous')

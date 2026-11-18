@@ -27,11 +27,28 @@ describe('WorkshopDelivery (fixture build)', () => {
     }
   })
 
-  it('carries both languages on the heading and on every checklist row', async () => {
+  /* Delivery.dc.html's h1 holds one language — «تسليم المركبة» — and the
+   * English «Vehicle delivery» sits on the line under it. `PageHeader` draws
+   * exactly that: in an Arabic session the h1 is Arabic and the English line
+   * follows it (not inside it); in an English session the h1 is English and
+   * the line is not repeated. The old expectation of both languages inside one
+   * h1 predates the board port and contradicts the board. */
+  it('titles the page as the board does: one language in the h1, the English line under it in Arabic', async () => {
+    const { unmount } = renderWithProviders(<WorkshopDelivery />, { role: 'advisor', language: 'ar' })
+    const arabic = await screen.findByRole('heading', { level: 1 })
+    expect(arabic).toHaveTextContent(/^تسليم المركبة$/)
+    expect(arabic).not.toHaveTextContent('Vehicle Delivery')
+    expect(arabic.parentElement).toHaveTextContent('Vehicle Delivery')
+    unmount()
+
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
-    const heading = await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
-    expect(heading).toHaveTextContent('Vehicle Delivery')
-    expect(heading).toHaveTextContent('تسليم المركبة')
+    const english = await screen.findByRole('heading', { level: 1 })
+    expect(english).toHaveTextContent(/^Vehicle Delivery$/)
+  })
+
+  it('carries both languages on every checklist row', async () => {
+    renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
+    await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
     // The canvas draws a checklist row with both languages on one line.
     expect(screen.getByRole('checkbox', { name: /Customer Notified/ })).toHaveAccessibleName(
       /تم إبلاغ العميل/,
@@ -45,26 +62,31 @@ describe('WorkshopDelivery (fixture build)', () => {
     expect(screen.getByRole('button', { name: 'Capture Signature' })).toBeInTheDocument()
   })
 
-  it('draws the board’s odometer strip: the reading it arrived at beside the one it leaves at', async () => {
+  /* Delivery.dc.html (lines 92-103) draws no odometer strip — its aside holds
+   * Next service and Customer signature. The «At Check-In / At Delivery» strip
+   * this used to assert came from the pre-port screen. The screen keeps one
+   * odometer panel because `deliverySignoffs.odometerOut` is persisted (and a
+   * rollback needs a supervisor's reason), so that panel is what is asserted:
+   * one empty, labelled field the advisor fills in, and none of the board's
+   * drawn readings printed as if they were this car's. */
+  it('takes the leaving reading in its own labelled field, and prints no drawn reading', async () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
-    expect(screen.getByText('At Check-In')).toBeInTheDocument()
-    expect(screen.getByText('At Delivery')).toBeInTheDocument()
-    // The delivery reading is the field the advisor fills in, not a printed
-    // number — the board's own 42,195 km is a drawing.
-    expect(screen.getByLabelText(/At Delivery/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Odometer at Delivery/ })).toBeInTheDocument()
+    const field = screen.getByLabelText('Reading (km)')
+    expect(field).toHaveValue('')
+    expect(field).toHaveAttribute('inputmode', 'numeric')
+    expect(screen.queryByText('At Check-In')).not.toBeInTheDocument()
     expect(screen.queryByText(/42,195/)).not.toBeInTheDocument()
-    // The fixture job card records no check-in reading, so the left half says
-    // so rather than claiming a reading of zero — or the board's 42,180 km.
     expect(screen.queryByText(/42,180/)).not.toBeInTheDocument()
-    expect(screen.getAllByText('—').length).toBeGreaterThan(0)
+    expect(screen.queryByText(/58,210/)).not.toBeInTheDocument()
   })
 
   it('takes a real odometer reading', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
-    const input = screen.getByLabelText(/At Delivery/)
+    const input = screen.getByLabelText('Reading (km)')
     await user.type(input, '42195')
     expect(input).toHaveValue('42195')
   })
@@ -73,7 +95,7 @@ describe('WorkshopDelivery (fixture build)', () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor', route: '/x?id=A3F8B2C1' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
     expect(
-      await screen.findByText(/does not hold edit on job cards, or no API is configured/)
+      await screen.findByText(/does not hold edit on job cards, or this build is not connected to the workshop's server\.$/)
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Complete Delivery/ })).toBeDisabled()
   })

@@ -28,7 +28,9 @@ describe.each(STAGES)('$name', ({ Screen, action }) => {
   it('reads the job card from the query string instead of the design’s demo row', async () => {
     const second = JOBS[1]
     renderWithProviders(<Screen />, { route: `/x?id=${second.id}` })
-    expect(await screen.findByText(new RegExp(second.id))).toBeInTheDocument()
+    // The id is drawn twice on a stage desk: in the header and as the card's
+    // crumb in the trail above it (the boards' «Job cards / JC-… / page»).
+    expect((await screen.findAllByText(new RegExp(second.id))).length).toBeGreaterThan(0)
     expect(screen.queryByText(/JC-A3F8B2C1/)).toBeNull()
   })
 
@@ -37,7 +39,7 @@ describe.each(STAGES)('$name', ({ Screen, action }) => {
     // The notice appears once the job card resolves — the screen's own body is
     // readable throughout rather than blanked behind a spinner.
     expect(
-      await screen.findByText(/does not hold edit on job cards, or no API is configured/)
+      await screen.findByText(/does not hold edit on job cards, or this build is not connected to the workshop's server\.$/)
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: action })).toBeDisabled()
   })
@@ -45,7 +47,9 @@ describe.each(STAGES)('$name', ({ Screen, action }) => {
   it('opened with no job card, shows the first one but will not save against it', async () => {
     renderWithProviders(<Screen />, { route: '/x', role: 'owner' })
     // The first card is still shown for reference…
-    expect(await screen.findByText(new RegExp(FIRST.id))).toBeInTheDocument()
+    // The id is drawn twice on a stage desk: in the header and as the card's
+    // crumb in the trail above it (the boards' «Job cards / JC-… / page»).
+    expect((await screen.findAllByText(new RegExp(FIRST.id))).length).toBeGreaterThan(0)
     // …but the screen says no card was chosen and points to the floor board.
     expect(await screen.findByText('No job card chosen')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open the floor board' })).toHaveAttribute('href', '/floor-board')
@@ -77,7 +81,9 @@ describe('WorkshopQC', () => {
 
   it('shows the record it is judging, not a constant', async () => {
     renderWithProviders(<WorkshopQC />, { route: '/x' })
-    expect(await screen.findByText(new RegExp(FIRST.id))).toBeInTheDocument()
+    // The id is drawn twice on a stage desk: in the header and as the card's
+    // crumb in the trail above it (the boards' «Job cards / JC-… / page»).
+    expect((await screen.findAllByText(new RegExp(FIRST.id))).length).toBeGreaterThan(0)
     // The prototype's technician, work summary and prices were module
     // constants — the same three lines for every job card in the database.
     expect(screen.queryByText('Yousef Al-Otaibi')).toBeNull()

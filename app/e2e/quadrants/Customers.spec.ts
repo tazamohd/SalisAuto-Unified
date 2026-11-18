@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectDialogClean, expectNoEndpointText } from '../not-available'
 
 /** Customers, in all four theme × direction quadrants.
  *
@@ -36,6 +38,19 @@ async function open(
 }
 
 test.describe('Customers — desktop', () => {
+  test('opens its add, edit and delete dialogs with no developer wording', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info)
+    try {
+      const main = page.locator('main')
+      await expectDialogClean(page, main.getByRole('button', { name: say(lang, 'Add Customer') }).first())
+      await expectDialogClean(page, main.getByRole('button', { name: new RegExp(`^${say(lang, 'Edit')} `) }).first())
+      await expectDialogClean(page, main.getByRole('button', { name: new RegExp(`^${say(lang, 'Delete')} `) }).first())
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+
   test('renders the board’s breadcrumb, figures, filter and table', async ({ browser }, info) => {
     const { context, page } = await open(browser, info)
     try {
@@ -59,6 +74,7 @@ test.describe('Customers — desktop', () => {
       await expect(main.locator('table')).toHaveCount(1)
       // Every row opens the customer's profile.
       await expect(main.locator('tbody a[href^="/customer-detail?"]').first()).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -69,6 +85,7 @@ test.describe('Customers — desktop', () => {
     try {
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/2,418|1,136|18,420\.00|1,546\.75|RUH 4821 \+1|\+966 55 482 1190/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -81,6 +98,7 @@ test.describe('Customers — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -88,30 +106,23 @@ test.describe('Customers — desktop', () => {
 })
 
 test.describe('Customers — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, cards not a table, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's sub-header is the top of the
-      // viewport, holding the back link and the navigation opener. Counted,
-      // not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.locator('a[href="/dashboard"]')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Customers'))
 
       // Cards, not a table; each opens the profile.
       await expect(page.locator('table')).toHaveCount(0)
       await expect(page.locator('a[href^="/customer-detail?"]').first()).toBeVisible()
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -124,6 +135,7 @@ test.describe('Customers — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -138,6 +150,7 @@ test.describe('Customers — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
         .toBe(theme === 'dark')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

@@ -1532,9 +1532,11 @@ const EXPECTED_TEXT = {
   '/claims/new': "ClaimSubmit",
   '/fleet-plan': "FleetPlan",
   '/fleet-invoice': "FleetInvoice",
+  '/fleet-portal': "FleetPortal",
   '/customers/new': "NewCustomer",
   '/quotes/new': "Quote-New",
   '/daily-close': "Daily-Close",
+  '/invoice-payment': "RecordPayment",
   '/report-export': "Report-Export",
   '/accounting': "Accounting-Dashboard",
   '/accounting/configuration/import-odoo': "Odoo-Import",
@@ -1543,6 +1545,8 @@ const EXPECTED_TEXT = {
   '/accounting/configuration': "Accounting-Config",
   '/supplier-bill-detail': "Supplier-Bill-Detail",
   '/purchase-order-detail': "Purchase-Order-Detail",
+  '/part-detail': "Part-Detail",
+  '/goods-receipt': "Goods-Receipt",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1570,18 +1574,28 @@ Object.assign(EXPECTED_TEXT, {
   '/claims/new': 'New claim',
   '/fleet-plan': 'Bulk maintenance',
   '/fleet-invoice': 'Monthly statement',
+  '/fleet-portal': 'Fleet portal',
   '/customers/new': 'New customer',
   // PartsRequest port: the form's section title replaced «Part Details».
   '/parts-network/send-request': 'Requested part & availability',
   // PurchaseOrder port: the board's title replaced «Create Purchase Order».
   '/purchase-order': 'Purchase order',
   '/quotes/new': 'Quick quote',
-  '/daily-close': 'Branch cash box',
+  '/daily-close': 'Daily close',
+  // Receivables port: the board's title replaced «Accounts Receivable».
+  '/accounts-receivable': 'Receivables',
   '/report-export': 'Export reports',
   '/accounting': 'Accounting dashboard',
   '/odoo-import': 'from Odoo',
   '/notification-settings': 'Notification settings',
   '/system-status': 'System status',
+  // The three ungated public links, visited here with no token and (in the
+  // smoke build) no VITE_API_URL. Each must render its own refusal rather
+  // than a blank page or the sign-in screen. Estimate approval checks the API
+  // before the token, so its no-API state is the one this build shows.
+  '/estimate-approval': 'Customer approval not connected',
+  '/waiting-room': 'No display link',
+  '/shared-vehicle-history': 'No history link',
   // CC-01: both screens render their own heading, so the generated
   // screen-name assertion above has to be shadowed here like the rest.
   '/technician-portal-job-timer': 'Job Timer',

@@ -7,8 +7,7 @@ import { Money, parseSar } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, Loading } from '@/components/ui/States'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { segmentsApi, type SegmentChannel } from '@/data/repository'
@@ -234,7 +233,6 @@ function CampaignList({ campaigns, loading }: { campaigns: readonly BoardCampaig
 export function CampaignsBoard(props: CampaignsBoardProps) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const body = (
     <>
       <Kpis campaigns={props.campaigns} />
@@ -251,27 +249,7 @@ export function CampaignsBoard(props: CampaignsBoardProps) {
 
   if (isMobile) {
     return (
-      <>
-        <MobileSubHeader
-          backTo="/dashboard"
-          title={t('Campaigns & follow-up')}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* No overflow control on the phone board; the tablet gate
-                   requires a visible menu button on every app-shell route. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : undefined
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">{body}</div>
-      </>
+      <PhoneBoard title="Campaigns & follow-up">{body}</PhoneBoard>
     )
   }
 

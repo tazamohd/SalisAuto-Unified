@@ -1,6 +1,9 @@
+// Design: project/workshop-flow/TechnicianProfile.dc.html
+import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/ui/Avatar'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { BoardPage } from '@/components/shell/BoardPage'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -9,13 +12,14 @@ import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MAX_PAGE_SIZE, useCollection, useRecord, type RowOf } from '@/data/useCollection'
-import { railLabelFor, type JobRow } from '@/screens/workshop/stages'
+import { jobStatusFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
 
 type Tech = RowOf<'technicians'> & { _id?: string }
+
+const PROFILE_CRUMBS = [{ label: 'Technicians & bays', to: '/service-bay-dashboard' }] as const
 
 const FINISHED = new Set(['completed', 'delivered'])
 
@@ -29,7 +33,8 @@ const FINISHED = new Set(['completed', 'delivered'])
  *  daily-hours chart, a time log and certificates with expiry dates. None of
  *  those is held on the technician record or any collection this screen can
  *  read — the time clock is its own screen and certificates have no table —
- *  so they are not drawn here rather than drawn from constants. The jobs are
+ *  so each is a `NotAvailable` region rather than drawn from constants, as is
+ *  the board's suggestion card. The jobs are
  *  the job cards whose `assignedTechId` is this technician, read with a
  *  server-side filter. */
 export function TechnicianProfile({
@@ -52,7 +57,19 @@ export function TechnicianProfile({
     { enabled: Boolean(techId) },
   )
 
-  useMobileAppBar({ title: tech?.name ?? t('Technician') })
+
+  const frame = (children: ReactNode, actions?: ReactNode, subtitle?: ReactNode) => (
+    <BoardPage
+      crumbs={PROFILE_CRUMBS}
+      title={tech?.name ?? 'Technician'}
+      recordTitle={Boolean(tech)}
+      subtitle={subtitle}
+      backTo="/technician-management"
+      actions={actions}
+    >
+      {children}
+    </BoardPage>
+  )
 
   const back = (
     <Link to="/technician-management" className="text-sm font-semibold text-link">
@@ -61,21 +78,21 @@ export function TechnicianProfile({
   )
 
   if (record.isLoading) {
-    return (
+    return frame(
       <Card>
         <Loading label="Loading technician..." />
-      </Card>
+      </Card>,
     )
   }
   if (record.isError) {
-    return (
+    return frame(
       <Card>
         <ErrorState description={record.error?.message} onRetry={() => record.refetch()} />
-      </Card>
+      </Card>,
     )
   }
   if (!tech) {
-    return (
+    return frame(
       <Card>
         <EmptyState
           icon="UserX"
@@ -83,7 +100,7 @@ export function TechnicianProfile({
           description={t('It may have been deleted, or the link is out of date.')}
           action={back}
         />
-      </Card>
+      </Card>,
     )
   }
 
@@ -98,42 +115,60 @@ export function TechnicianProfile({
     { header: 'Stage', cell: (job) => t(railLabelFor(job.stage)) },
     {
       header: 'Status',
-      cell: (job) => <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>,
+      cell: (job) => <JobStatusChip job={job} />,
     },
   ]
 
-  return (
-    <div className="flex flex-col gap-6">
-      {isMobile ? null : (
-        <BreadcrumbNav items={[{ label: 'Technicians', to: '/technician-management' }, { label: tech.name }]} />
-      )}
+  const actions = (
+    <>
+      <Button variant="secondary" onClick={() => navigate('/staff-scheduling')}>
+        <Icon name="CalendarClock" size={18} />
+        {t('Shift rota')}
+      </Button>
+      {/* The board's «مهامه · His jobs» link. "My jobs" is the signed-in
+          technician's own list, so it would show the wrong person's work;
+          this technician's job cards are the section below. */}
+      <Button
+        variant="secondary"
+        onClick={() => {
+          const heading = document.getElementById('tech-jobs')
+          heading?.scrollIntoView({ block: 'start' })
+          heading?.focus()
+        }}
+      >
+        <Icon name="Wrench" size={18} />
+        {t('Their jobs')}
+      </Button>
+      <Button variant="secondary" onClick={() => navigate('/technician-schedule')}>
+        <Icon name="CalendarClock" size={18} />
+        {t('Technician Schedule')}
+      </Button>
+      {onEdit ? (
+        <Button onClick={() => onEdit(tech)}>
+          <Icon name="Pencil" size={18} />
+          {t('Edit Technician')}
+        </Button>
+      ) : null}
+    </>
+  )
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <Avatar name={tech.name} size={isMobile ? 48 : 64} />
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="m-0 truncate font-display text-2xl font-bold leading-8 text-heading desktop:text-[34px] desktop:leading-[40px]">
-              {tech.name}
-            </h1>
-            <p className="m-0 text-[15px] leading-6 text-muted">
-              {rtl ? <span lang="en">Technician · </span> : null}
-              {tech.specialty ? t(tech.specialty) : t('Technician')}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onClick={() => navigate('/technician-schedule')}>
-            <Icon name="CalendarClock" size={18} />
-            {t('Technician Schedule')}
-          </Button>
-          {onEdit ? (
-            <Button onClick={() => onEdit(tech)}>
-              <Icon name="Pencil" size={18} />
-              {t('Edit Technician')}
-            </Button>
-          ) : null}
+  return frame(
+    <>
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar name={tech.name} size={isMobile ? 48 : 64} />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[15px] text-muted">
+            {rtl ? <span lang="en">Technician · </span> : null}
+            {tech.specialty ? t(tech.specialty) : t('Technician')}
+          </span>
         </div>
       </div>
+      {isMobile ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+
+      <NotAvailable
+        title="This week: hours, efficiency and comebacks"
+        reason="Clocked and billed hours, efficiency and comebacks are not held per technician and week yet, so none is shown."
+      />
 
       <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
         <KpiCard label={t('Active Jobs')} labelEn="Active Jobs" value={String(tech.jobs ?? 0)} />
@@ -152,7 +187,7 @@ export function TechnicianProfile({
 
       <div className="flex flex-wrap items-start gap-6">
         <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-3" aria-labelledby="tech-jobs">
-          <h2 id="tech-jobs" className="m-0 font-display text-base font-bold leading-6 text-heading desktop:text-xl desktop:leading-7">
+          <h2 id="tech-jobs" tabIndex={-1} className="m-0 font-display text-base font-bold leading-6 text-heading desktop:text-xl desktop:leading-7">
             {t('Assigned job cards')}
             {rtl ? <span lang="en" className="font-ui text-sm font-normal text-muted"> · Assigned job cards</span> : null}
           </h2>
@@ -173,7 +208,7 @@ export function TechnicianProfile({
                   <MobileCardHeader
                     title={job.id}
                     code
-                    trailing={<StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>}
+                    trailing={<JobStatusChip job={job} />}
                   />
                   <MobileCardRow>{job.veh}</MobileCardRow>
                   <MobileCardRow label={t('Stage')}>{t(railLabelFor(job.stage))}</MobileCardRow>
@@ -198,8 +233,28 @@ export function TechnicianProfile({
               <p className="m-0 text-sm text-muted">{t('No specialty recorded')}</p>
             )}
           </Card>
+          <NotAvailable
+            title="Daily hours and today's time log"
+            reason="Daily hours and the time log are not available per technician yet."
+          />
+          <NotAvailable
+            title="Certificates"
+            reason="Certificates and their expiry dates are not recorded yet."
+          />
+          {/* The board's "Suggestion only" card: nothing produces suggestions. */}
+          <NotAvailable title="Suggestions" reason="There is no source for suggestions yet." />
         </aside>
       </div>
-    </div>
+    </>,
+    isMobile ? undefined : actions,
   )
+}
+
+/** A job card's board status, by the one rule the dashboard and the queue
+ *  use (`jobStatusFor`), so the label is a dictionary key and never a raw
+ *  status code. */
+function JobStatusChip({ job }: { job: JobRow }) {
+  const { t } = usePreferences()
+  const status = jobStatusFor(job)
+  return <StatusChip tone={toneOf(status.key)}>{t(status.label)}</StatusChip>
 }

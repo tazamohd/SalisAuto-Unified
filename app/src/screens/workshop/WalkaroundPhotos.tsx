@@ -80,7 +80,7 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
           onFile={firstPhoto}
           busy={uploading}
           disabled={blocked}
-          title={isLive ? t('Photograph the vehicle') : t('Set VITE_API_URL to run against the API')}
+          title={isLive ? t('Photograph the vehicle') : t("Photos need the workshop's server, which this build is not connected to.")}
           className="h-[120px] w-full flex-col bg-inset"
         >
           <span className="text-xs">{t('Photograph the vehicle')}</span>
@@ -89,7 +89,7 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
       <span className="text-xs text-muted">
         {isLive
           ? t('Photos are saved to this job card. Tap a photo to mark damage on it.')
-          : t('Photos are saved to the job card on the live API. Set VITE_API_URL to run against the API.')}
+          : t("Photos are saved to the job card on the workshop's server, which this build is not connected to.")}
       </span>
     </div>
   )

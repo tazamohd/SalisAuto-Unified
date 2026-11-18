@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -12,6 +12,7 @@ import { ModalProvider } from '@/components/ui/Modal'
 import { Settings } from '@/screens/admin/Settings'
 import { Profile } from '@/screens/admin/Profile'
 import { AuditLog } from '@/screens/admin/AuditLog'
+import { STORAGE_KEYS } from '@/lib/storage'
 
 /** The settings family, mounted the way the app mounts it: session, toasts
  *  and the modal queue present, an owner signed in to the fixture build. */
@@ -34,8 +35,13 @@ function renderAdmin(ui: ReactElement, route = '/settings') {
   )
 }
 
+/* English, explicitly. With no stored language `initialLanguage()` opens an
+ * Arabic session (the product default), and `afterEach` clears storage, so
+ * without this every test here rendered Arabic. Same seed as
+ * `tests/helpers/render.tsx`. */
 beforeEach(() => {
-  localStorage.setItem('salis-role', 'owner')
+  localStorage.setItem(STORAGE_KEYS.role, 'owner')
+  localStorage.setItem(STORAGE_KEYS.lang, 'en')
 })
 
 afterEach(() => {
@@ -44,57 +50,54 @@ afterEach(() => {
 })
 
 describe('Settings (workshop)', () => {
-  it('keeps the smoke contract: the Settings H1, the Workshop Profile card and the section nav', () => {
+  /* The SettingsHome board (design port T10): the Settings H1, the category
+   * cards, the workshop's own settings and, beside them, integrations, the
+   * plan and the audit log. The fixture build has no settings server, so the
+   * settings region is the canonical not-available panel with its heading
+   * kept, and every aside card says so in user words. */
+  it('keeps the smoke contract: the Settings H1, the category cards and the aside', () => {
     renderAdmin(<Settings />)
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Workshop Profile' })).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Settings sections' })
-    expect(within(nav).getByRole('link', { name: /Workshop/ })).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('link', { name: /Billing/ })).toHaveAttribute('href', '/subscription')
+    const categories = screen.getByRole('region', { name: 'Settings categories' })
+    expect(within(categories).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/branches',
+      '/zatca-settings',
+      '/templates',
+      '/vat-settings',
+    ])
+    const aside = screen.getByRole('complementary')
+    expect(within(aside).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Integrations',
+      'Subscription',
+      'Audit log',
+    ])
   })
 
-  it('demo mode shows a read-only notice but keeps the inputs editable, and Save arms only once dirty', async () => {
-    const user = userEvent.setup()
+  it('on the demo build, shows the workshop settings as not available rather than a form that cannot save', () => {
     renderAdmin(<Settings />)
-    expect(screen.getByText(/Demo mode/)).toBeInTheDocument()
-
-    const save = screen.getByRole('button', { name: 'Save Changes' })
-    expect(save).toBeDisabled()
-
-    const name = screen.getByLabelText(/Workshop Name/)
-    expect(name).not.toBeDisabled()
-    await user.type(name, ' KSA')
-    expect(save).toBeEnabled()
+    const region = screen.getByRole('group', { name: 'Workshop settings · Not available yet' })
+    expect(within(region).getByRole('heading', { level: 2, name: 'Workshop settings' })).toBeInTheDocument()
+    expect(within(region).getByText('Not available yet')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save Changes' })).toBeNull()
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 
-  it('Manage Billing links to the subscription page', () => {
+  it('Manage subscription links to the subscription page', () => {
     renderAdmin(<Settings />)
-    expect(screen.getByRole('button', { name: 'Manage Billing' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Manage subscription' })).toHaveAttribute('href', '/subscription')
+    expect(screen.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations')
+    expect(screen.getByRole('link', { name: 'Open audit log' })).toHaveAttribute('href', '/audit-log')
   })
 
-  it('danger zone reset needs the typed word, then reloads the page', async () => {
-    const user = userEvent.setup()
-    const reload = vi.fn()
-    const original = window.location
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: { ...original, reload },
-    })
-    try {
-      renderAdmin(<Settings />)
-      expect(screen.getByRole('heading', { level: 2, name: 'Danger zone' })).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Reset demo data' }))
-
-      const dialog = screen.getByRole('dialog')
-      const confirm = within(dialog).getByRole('button', { name: 'Reload and reset' })
-      expect(confirm).toBeDisabled()
-
-      await user.type(within(dialog).getByLabelText(/Type the word to confirm/), 'reset')
-      expect(confirm).toBeEnabled()
-      await user.click(confirm)
-      expect(reload).toHaveBeenCalledTimes(1)
-    } finally {
-      Object.defineProperty(window, 'location', { configurable: true, value: original })
+  it('says in user words why the aside is empty, and prints no developer wording', () => {
+    const { container } = renderAdmin(<Settings />)
+    const aside = screen.getByRole('complementary')
+    expect(
+      within(aside).getAllByText("Read from the workshop's server, which this build is not connected to, so nothing is shown."),
+    ).toHaveLength(3)
+    expect(container.textContent).not.toMatch(/\bAPI\b|VITE_API_URL|\b(?:GET|POST|PATCH|PUT|DELETE) \//)
+    for (const el of container.querySelectorAll('[title],[aria-label]')) {
+      expect(`${el.getAttribute('title') ?? ''} ${el.getAttribute('aria-label') ?? ''}`).not.toMatch(/\bAPI\b|VITE_API_URL/)
     }
   })
 })

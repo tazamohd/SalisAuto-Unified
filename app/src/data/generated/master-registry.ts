@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-14'
+export const REGISTRY_GENERATED_AT = '2026-11-18'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -197,8 +197,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": "project/ApprovalInbox.dc.html",
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Approvals.dc.html",
+    "designMobileSource": "project/workshop-flow/Approvals.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -403,10 +403,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/BiometricSetup.dc.html",
     "designMobileSource": "project/BiometricSetup.Mobile.dc.html",
@@ -1503,8 +1501,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": "project/InvoiceDetail.dc.html",
-    "designMobileSource": "project/InvoiceDetail.Mobile.dc.html",
+    "designSource": "project/workshop-flow/InvoiceDetail.dc.html",
+    "designMobileSource": "project/workshop-flow/InvoiceDetail.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -1538,13 +1536,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
-    "designSource": "project/Invoices.dc.html",
-    "designMobileSource": "project/Invoices.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Invoices.dc.html",
+    "designMobileSource": "project/workshop-flow/Invoices.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -1751,15 +1747,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "TESTED",
     "flags": [
       "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "CONTENT_ONLY"
+      "DESKTOP_ONLY"
     ],
     "inNav": false,
-    "designSource": "project/Login.dc.html",
-    "designMobileSource": "project/Login.Mobile.dc.html",
+    "designSource": "project/workshop-flow/SignIn.dc.html",
+    "designMobileSource": "project/workshop-flow/SignIn.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -1972,13 +1967,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
-    "designSource": "project/Onboarding.dc.html",
-    "designMobileSource": "project/Onboarding.Mobile.dc.html",
+    "designSource": "project/workshop-flow/WorkshopSetup.dc.html",
+    "designMobileSource": "project/workshop-flow/WorkshopSetup.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -2071,13 +2064,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
-    "designSource": "project/OTPVerification.dc.html",
-    "designMobileSource": "project/OTPVerification.Mobile.dc.html",
+    "designSource": "project/workshop-flow/VerifyCode.dc.html",
+    "designMobileSource": "project/workshop-flow/VerifyCode.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -2484,10 +2475,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "website",
     "owner": "17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2568,10 +2557,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "website",
     "owner": "17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/PublicPortal.Contact.dc.html",
     "designMobileSource": null,
@@ -2965,10 +2952,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "website",
     "owner": "17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3319,8 +3304,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Reports.dc.html",
-    "designMobileSource": "project/Reports.Mobile.dc.html",
+    "designSource": "project/workshop-flow/ReportsHome.dc.html",
+    "designMobileSource": "project/workshop-flow/ReportsHome.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -3396,13 +3381,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
-    "designSource": "project/RolesPermissions.dc.html",
-    "designMobileSource": "project/RolesPermissions.Mobile.dc.html",
+    "designSource": "project/workshop-flow/SettingsRoles.dc.html",
+    "designMobileSource": "project/workshop-flow/SettingsRoles.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -3420,8 +3403,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/SalesReports.dc.html",
-    "designMobileSource": "project/SalesReports.Mobile.dc.html",
+    "designSource": "project/workshop-flow/RevenueReport.dc.html",
+    "designMobileSource": "project/workshop-flow/RevenueReport.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -3556,10 +3539,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/SSOLogin.dc.html",
     "designMobileSource": "project/SSOLogin.Mobile.dc.html",
@@ -3694,8 +3675,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/TechnicianKB.dc.html",
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/RepairGuide.dc.html",
+    "designMobileSource": "project/workshop-flow/RepairGuide.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4801,10 +4782,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -4906,6 +4885,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-FleetPortal",
+    "name": "FleetPortal",
+    "title": "FleetPortal",
+    "route": "/fleet-portal",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": "project/workshop-flow/FleetPortal.dc.html",
+    "designMobileSource": "project/workshop-flow/FleetPortal.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-NewCustomer",
     "name": "NewCustomer",
     "title": "NewCustomer",
@@ -4939,8 +4937,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Quotes.dc.html",
+    "designMobileSource": "project/workshop-flow/Quotes.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4958,8 +4956,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/QuoteNew.dc.html",
+    "designMobileSource": "project/workshop-flow/QuoteNew.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4974,13 +4972,30 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/DailyClose.dc.html",
+    "designMobileSource": "project/workshop-flow/DailyClose.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-RecordPayment",
+    "name": "RecordPayment",
+    "title": "RecordPayment",
+    "route": "/invoice-payment",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "payments",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": "project/workshop-flow/RecordPayment.dc.html",
+    "designMobileSource": "project/workshop-flow/RecordPayment.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4995,13 +5010,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/ReportExport.dc.html",
+    "designMobileSource": "project/workshop-flow/ReportExport.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -5035,13 +5048,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/NotificationSettings.dc.html",
+    "designMobileSource": "project/workshop-flow/NotificationSettings.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -5056,13 +5067,49 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Part-Detail",
+    "name": "Part-Detail",
+    "title": "Part-Detail",
+    "route": "/part-detail",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "inventory",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": false,
+    "designSource": "project/workshop-flow/PartDetail.dc.html",
+    "designMobileSource": "project/workshop-flow/PartDetail.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Goods-Receipt",
+    "name": "Goods-Receipt",
+    "title": "Goods-Receipt",
+    "route": "/goods-receipt",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "procurement",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": false,
+    "designSource": "project/workshop-flow/GoodsReceipt.dc.html",
+    "designMobileSource": "project/workshop-flow/GoodsReceipt.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -5077,10 +5124,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerEstimate.dc.html",
     "designMobileSource": null,
@@ -5099,9 +5144,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5119,11 +5162,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_CONTENT_ASSERTION",
-      "CONTENT_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5467,8 +5507,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/InspectionTemplates.dc.html",
+    "designMobileSource": "project/workshop-flow/InspectionTemplates.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/022-Vehicle-Checklist.png"
   },
   {
@@ -5828,8 +5868,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/TechBoard.dc.html",
+    "designMobileSource": "project/workshop-flow/TechBoard.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/043-Service-Bay-Dashboard.png"
   },
   {
@@ -6588,8 +6628,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/TechMyJobs.dc.html",
+    "designMobileSource": "project/workshop-flow/TechMyJobs.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/091-Technician-Portal-My-Jobs.png"
   },
   {
@@ -6740,8 +6780,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/TechnicianProfile.dc.html",
+    "designMobileSource": "project/workshop-flow/TechnicianProfile.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/099-Technician-Management.png"
   },
   {
@@ -7348,8 +7388,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/ShiftRoster.dc.html",
+    "designMobileSource": "project/workshop-flow/ShiftRoster.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/137-Staff-Scheduling.png"
   },
   {
@@ -7497,10 +7537,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7518,10 +7556,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7599,8 +7635,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Receivables.dc.html",
+    "designMobileSource": "project/workshop-flow/Receivables.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/152-Accounts-Receivable.png"
   },
   {
@@ -7618,8 +7654,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/SupplierBills.dc.html",
+    "designMobileSource": "project/workshop-flow/SupplierBills.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/153-Accounts-Payable.png"
   },
   {
@@ -8093,8 +8129,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Inbox.dc.html",
+    "designMobileSource": "project/workshop-flow/Inbox.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/179-Chat.png"
   },
   {

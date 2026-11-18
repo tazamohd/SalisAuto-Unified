@@ -62,7 +62,7 @@ describe('ApprovalInbox', () => {
 
   it('renders the queue as cards on a phone with the same stats', async () => {
     renderWithProviders(<ApprovalInbox />, { role: 'owner' })
-    const heading = await screen.findByRole('heading', { name: 'Approval Inbox' })
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Approvals' })
     expect(heading).toBeInTheDocument()
     // Stats strip is always present. The header now stands while the queue
     // loads, so the stats are awaited rather than read with the heading.

@@ -1,5 +1,8 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBarForRecord, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
+import { JOBS } from '../../src/data/generated/tables'
 
 /** JobCardDetail, in all four theme × direction quadrants.
  *
@@ -43,6 +46,19 @@ async function open(
 }
 
 test.describe('JobCardDetail — desktop', () => {
+  test('opened by id, shows that card with no developer wording', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const id = JOBS[0]!.id
+      await gotoReady(page, `/job-card-detail?id=${encodeURIComponent(id)}`)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.locator('main').getByText(id, { exact: true }).first()).toBeVisible()
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+
   test('renders the board’s header, hero and rail', async ({ browser }, info) => {
     const { context, page } = await open(browser, info)
     try {
@@ -62,6 +78,7 @@ test.describe('JobCardDetail — desktop', () => {
 
       // The six-step rail, with the record's own stage marked.
       await expect(page.locator('[aria-current="step"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -86,6 +103,7 @@ test.describe('JobCardDetail — desktop', () => {
       // by its label: a fabricated promise would show one.
       const dl = await page.locator('dl').first().innerText()
       expect(dl).not.toMatch(/\d{1,2}:\d{2}/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -118,6 +136,7 @@ test.describe('JobCardDetail — desktop', () => {
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/SAR|ر\.س/)
       expect(body).not.toMatch(/1,546\.75/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -130,6 +149,7 @@ test.describe('JobCardDetail — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -137,42 +157,26 @@ test.describe('JobCardDetail — desktop', () => {
 })
 
 test.describe('JobCardDetail — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the stage strip, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // `/job-card-detail` is in OWNS_MOBILE_CHROME, so the shell renders no
-      // MobileHeader and this screen's navy sub-header is the top of the
-      // viewport. Before the port both were on screen at once.
-      //
-      // The header holds the back link and exactly one button: the control the
-      // board draws as "More", which is the navigation opener here. Counted,
-      // not named — `e2e/tablet.spec.ts` matches its English label because it
-      // seeds English; this file runs in Arabic too.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
+      // The shell's one navy app bar, titled with the record the page's
+      // `h1` names, and its menu opener; no navy header of the screen's own.
+      await expectShellAppBarForRecord(page)
 
-      // The board's six-segment stage bar: decorative, with the stage named in
-      // words beside it, so the bars are aria-hidden and carry no meaning.
-      const bar = page.locator('[aria-hidden="true"].grid-cols-6')
+      // The board's six-segment stage bar (`StageProgressBar`): one
+      // progressbar named for the job stage that says "n of 6" in words, its
+      // six segments aria-hidden so they carry no meaning of their own.
+      const bar = page.getByRole('progressbar', { name: say(lang, 'Job stage') })
       await expect(bar).toHaveCount(1)
-      await expect(bar.locator('> span')).toHaveCount(6)
+      await expect(bar).toHaveAttribute('aria-valuemax', '6')
+      await expect(bar.locator('> span[aria-hidden="true"]')).toHaveCount(6)
 
-      // `main` must not scroll vertically. The screen's own body is the
-      // scroller; a second one above it scrolls the page behind the navy
-      // header and carries the action bar off the bottom.
-      //
-      // Asserted on `main` rather than by counting scrollers: CSS computes the
-      // other axis of a non-visible overflow to `auto`, so a naive count finds
-      // innocent elements.
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -194,6 +198,7 @@ test.describe('JobCardDetail — mobile', () => {
       const heading = page.getByRole('heading', { level: 1 })
       await expect(heading).toBeVisible()
       await expect(heading).toHaveAttribute('dir', 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -208,6 +213,7 @@ test.describe('JobCardDetail — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

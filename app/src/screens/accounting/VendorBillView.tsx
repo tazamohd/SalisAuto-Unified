@@ -133,30 +133,18 @@ export function VendorBillView({
   return <BillForm bill={bill.data as SupplierBillRow} summary={summary} listHref={listHref} actions={actions} />
 }
 
-function BillForm({
-  bill,
-  summary,
-  listHref,
-  actions,
-}: {
-  bill: SupplierBillRow
-  summary: PayablesSummary | undefined
-  listHref: string
-  actions: VendorBillActions
-}) {
-  const { t } = usePreferences()
+/** The purchase-order match of one bill, derived and never stored.
+ *
+ *  The order's lines (`GET /procurement/purchase-orders/:id/lines`) give what
+ *  was received; the other bills on the same order give what is already
+ *  claimed. The bill's net is then compared with the received value not yet
+ *  billed, which is the comparison the post route enforces. The bill form and
+ *  the supplier-bills board both read the match through this one hook, so the
+ *  list can never say "matched" about a bill the form would call a difference. */
+export function useBillMatch(bill: SupplierBillRow) {
   const { can } = useSession()
-  const mayEdit = can('accounting', 'e')
   const mayReadOrders = can('procurement', 'v')
   const linked = Boolean(bill.purchaseOrderId)
-  const authority = summary?.authority
-  const ceiling = authority?.ceilingHalalas ?? null
-  const withinCeiling = ceiling === null || bill.grossHalalas <= ceiling
-
-  const supplier = useRecord('suppliers', bill.supplierId)
-  const accounts = useCollection('chartOfAccounts', { pageSize: 200 })
-  const accountName = (code: string) => (accounts.data ?? []).find((a) => a.code === code)?.name
-
   const lines = useQuery({
     queryKey: ['purchaseOrders', 'lines', bill.purchaseOrderId],
     queryFn: async () => (await procurement!.purchaseOrderLines(bill.purchaseOrderId as string)).rows,
@@ -185,6 +173,48 @@ function BillForm({
   const overBilled = matchKnown && bill.status === 'draft' && bill.netHalalas > available
   const lineDifferences = orderLines.filter((l) => l.receivedQty !== l.qty).length
   const differences = lineDifferences + (overBilled ? 1 : 0)
+  return {
+    linked,
+    mayReadOrders,
+    lines,
+    siblings,
+    orderLines,
+    receivedValue,
+    fullyReceived,
+    matchKnown,
+    available,
+    overBilled,
+    lineDifferences,
+    differences,
+  }
+}
+
+function BillForm({
+  bill,
+  summary,
+  listHref,
+  actions,
+}: {
+  bill: SupplierBillRow
+  summary: PayablesSummary | undefined
+  listHref: string
+  actions: VendorBillActions
+}) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const mayEdit = can('accounting', 'e')
+  const mayReadOrders = can('procurement', 'v')
+  const linked = Boolean(bill.purchaseOrderId)
+  const authority = summary?.authority
+  const ceiling = authority?.ceilingHalalas ?? null
+  const withinCeiling = ceiling === null || bill.grossHalalas <= ceiling
+
+  const supplier = useRecord('suppliers', bill.supplierId)
+  const accounts = useCollection('chartOfAccounts', { pageSize: 200 })
+  const accountName = (code: string) => (accounts.data ?? []).find((a) => a.code === code)?.name
+
+  const { lines, siblings, orderLines, receivedValue, fullyReceived, matchKnown, available, overBilled, differences } =
+    useBillMatch(bill)
 
   const canPost = isLive && Boolean(authority?.canPost) && withinCeiling && !overBilled
   const postTitle = !isLive

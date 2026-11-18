@@ -3,8 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { VehicleStatus } from '@contract'
 import { useCommand, type Command } from '@/components/shell/commands'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { ScanButton } from '@/components/ui/CameraCapture'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -39,9 +38,9 @@ import { derived, refuseDemoWrite, rowId } from './writes'
  *  Desktop: breadcrumb with the Customers link, the title with «New vehicle»,
  *  the figures, the search with the status chips, then one row per vehicle —
  *  plate, vehicle, owner, odometer, last visit, next service and status. Phone:
- *  `MobileSubHeader` (back, title, total) over one scroller — search, chips,
- *  cards — over `MobileActionBar`, whose primary is the new vehicle.
- *  `/vehicles` is in `OWNS_MOBILE_CHROME`.
+ *  the shell's app bar titled «Vehicles», then `PhoneBoard`'s `h1` with the
+ *  total, the search, chips and cards, over a `BottomActionBar` whose primary
+ *  is the new vehicle.
  *
  *  Searched, filtered and paged on the server (DEF-008): the search reaches
  *  plate, make and model, owner and VIN across every row, and a status chip is
@@ -88,7 +87,6 @@ export function Vehicles() {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
-  const openNav = useMobileNav()
 
   const [status, setStatus] = useState<StatusFilter>('all')
   const serverFilter = useMemo(() => (status === 'all' ? undefined : { status }), [status])
@@ -292,9 +290,8 @@ export function Vehicles() {
   if (isMobile) {
     return (
       <>
-        <MobileSubHeader
-          backTo="/dashboard"
-          title={t('Vehicles')}
+        <PhoneBoard
+          title="Vehicles"
           subtitle={
             <>
               {`${t('Total')} · `}
@@ -303,27 +300,11 @@ export function Vehicles() {
               </span>
             </>
           }
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at a
-                   phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          actionBar={newVehicle ?? undefined}
+        >
           {searchAndFilter}
           {table}
-        </div>
-        {newVehicle ? <MobileActionBar primary={newVehicle} /> : null}
+        </PhoneBoard>
         {modals}
       </>
     )

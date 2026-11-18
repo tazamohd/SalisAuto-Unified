@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
+import { expectEndpointKept, expectNoServerGap, expectServerGap } from './helpers/server-gap'
 
 /** The tranche-5 wiring: each report shows the server-computed aggregate on the
  *  live path and keeps the honest AGGREGATE_GAP notice on the fixture path.
@@ -184,8 +185,10 @@ describe('SalesReports — invoicesSummary', () => {
   it('fixture: discloses the period gap, no server total', async () => {
     const { SalesReports } = await import('@/screens/accounting/ReportSuite')
     renderScreen(SalesReports, { role: 'accountant' })
-    expect(screen.getByText(GAP_HEADING)).toBeInTheDocument()
-    expect(screen.getByText(/GET \/invoices\/summary/)).toBeInTheDocument()
+    // The revenue board's totals card is a `NotAvailable` region in plain
+    // words; the endpoint path is not printed to the user.
+    expect(screen.getByRole('group', { name: 'Period totals · Not available yet' })).toBeInTheDocument()
+    expect(screen.queryByText(/GET \/invoices\/summary/)).not.toBeInTheDocument()
     expect(screen.queryByText(LIVE_HEADING)).not.toBeInTheDocument()
   })
 
@@ -209,7 +212,7 @@ describe('TaxManagement — taxReturn', () => {
     const { TaxManagement } = await import('@/screens/finance/TaxManagement')
     renderScreen(TaxManagement, { role: 'accountant' })
     expect(screen.getByText(GAP_HEADING)).toBeInTheDocument()
-    expect(screen.getByText(/GET \/accounting\/tax\/return/)).toBeInTheDocument()
+    expectEndpointKept(/GET \/accounting\/tax\/return/)
   })
 
   it('live: shows output VAT at the rate and honours inputVatModelled:false (no net payable)', async () => {
@@ -231,7 +234,7 @@ describe('ReportsAnalytics — trialBalance', () => {
     const { ReportsAnalytics } = await import('@/screens/accounting/ReportSuite')
     renderScreen(ReportsAnalytics, { role: 'owner' })
     expect(screen.getByText(GAP_HEADING)).toBeInTheDocument()
-    expect(screen.getByText(/GET \/accounting\/reports\/trial-balance/)).toBeInTheDocument()
+    expectEndpointKept(/GET \/accounting\/reports\/trial-balance/)
   })
 
   it('live: renders F-008’s imbalance honestly and drops the gap', async () => {
@@ -293,7 +296,7 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
     rows.expenses = [{ category: 'Rent', amount: '5,000 SAR' }]
     const { FinancialReports } = await import('@/screens/accounting/Reports')
     renderScreen(FinancialReports, { role: 'accountant' })
-    expect(screen.getByText(/GET \/expenses\/summary/)).toBeInTheDocument()
+    expectEndpointKept(/GET \/expenses\/summary/)
     expect(screen.queryByText('Rent')).not.toBeInTheDocument()
   })
 })
@@ -349,7 +352,7 @@ describe('GeneralLedger — one account’s journal items', () => {
   it('fixture: names the gap, invents no lines', async () => {
     const { GeneralLedger } = await import('@/screens/accounting/GeneralLedger')
     renderScreen(GeneralLedger, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
+    expectServerGap(/^GET \/accounting\/reports\/trial-balance /)
     expect(screen.queryByText('Counter sale')).not.toBeInTheDocument()
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
@@ -361,7 +364,8 @@ describe('GeneralLedger — one account’s journal items', () => {
     const { GeneralLedger } = await import('@/screens/accounting/GeneralLedger')
     renderScreen(GeneralLedger, { role: 'accountant', route: '/general-ledger?accountId=acc-cash' })
     expect(screen.queryByText('Connect the API')).not.toBeInTheDocument()
-    expect(screen.getByText(/accounting\/reports\/general-ledger/)).toBeInTheDocument()
+    expectNoServerGap()
+    expectEndpointKept(/accounting\/reports\/general-ledger/)
     expect(screen.getByText('Counter sale')).toBeInTheDocument()
     expect(screen.getByText('Bank deposit')).toBeInTheDocument()
     // Running balance after the first item, and the closing balance it ends on.
@@ -374,8 +378,7 @@ describe('TrialBalance — by period', () => {
   it('fixture: names the gap, invents no account rows', async () => {
     const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
     renderScreen(TrialBalance, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
-    expect(screen.getByText(/accounting\/reports\/trial-balance/)).toBeInTheDocument()
+    expectServerGap(/accounting\/reports\/trial-balance/)
     expect(screen.queryByText('Owner Equity')).not.toBeInTheDocument()
   })
 
@@ -384,7 +387,7 @@ describe('TrialBalance — by period', () => {
     finance.tbp = TB_PERIOD
     const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
     renderScreen(TrialBalance, { role: 'accountant' })
-    expect(screen.getByText(/accounting\/reports\/trial-balance-by-period/)).toBeInTheDocument()
+    expectEndpointKept(/accounting\/reports\/trial-balance-by-period/)
     expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
     expect(screen.getAllByText('500.00 SAR').length).toBeGreaterThan(0) // initial
     expect(
@@ -407,8 +410,7 @@ describe('BalanceSheet — trialBalance accounts', () => {
   it('fixture: names the gap, invents no line items', async () => {
     const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
     renderScreen(BalanceSheet, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
-    expect(screen.getByText(/accounting\/reports\/trial-balance/)).toBeInTheDocument()
+    expectServerGap(/accounting\/reports\/trial-balance/)
     expect(screen.queryByText('Fixed Assets')).not.toBeInTheDocument()
   })
 
@@ -486,8 +488,7 @@ describe('IncomeStatement — trialBalance accounts', () => {
   it('fixture: names the gap, invents no line items', async () => {
     const { IncomeStatement } = await import('@/screens/accounting/IncomeStatement')
     renderScreen(IncomeStatement, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
-    expect(screen.getByText(/accounting\/reports\/trial-balance/)).toBeInTheDocument()
+    expectServerGap(/accounting\/reports\/trial-balance/)
     expect(screen.queryByText('Parts Sales')).not.toBeInTheDocument()
   })
 
@@ -518,7 +519,7 @@ describe('CashFlowStatement — no activity classification is invented', () => {
   it('fixture: names the gap, invents no line items', async () => {
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
+    expectServerGap(/^GET \/accounting\/reports\/cash-flow /)
     expect(screen.queryByText('Operating Activities')).not.toBeInTheDocument()
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
@@ -528,7 +529,7 @@ describe('CashFlowStatement — no activity classification is invented', () => {
     finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
+    expectServerGap(/^GET \/accounting\/reports\/cash-flow /)
     expect(screen.queryByText('Operating Activities')).not.toBeInTheDocument()
   })
 })

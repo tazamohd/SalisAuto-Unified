@@ -1,10 +1,8 @@
 import { Button } from '@/components/ui/Button'
-import { EndpointRef } from '@/components/ui/EndpointRef'
-import { EmptyState } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { formatSar } from '@/components/ui/Money'
-import { Section } from '@/components/shell/FeatureScreen'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** Controls shared by every reporting surface — the date range, the export and
@@ -101,13 +99,16 @@ export function ExportPrintActions({
 /** The honest stand-in for a period total. A report screen wants to print
  *  "revenue this quarter"; the server owns that sum and exposes no endpoint for
  *  it, and a browser adding up the rows it holds would be adding up one page.
- *  So the figure is named as absent, with the endpoint that would provide it,
- *  rather than faked. Blue and informational — this is a known boundary, not an
+ *  So the figure is named as absent rather than faked; the endpoint that would
+ *  provide it rides on `data-endpoint` and is never printed. Blue and informational — this is a known boundary, not an
  *  error. */
 export function AggregateGapNotice({ endpoint }: { endpoint: string }) {
   const { t } = usePreferences()
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3">
+    <div
+      data-endpoint={endpoint}
+      className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3"
+    >
       <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
         <Icon name="Info" size={16} />
       </span>
@@ -115,10 +116,8 @@ export function AggregateGapNotice({ endpoint }: { endpoint: string }) {
         <p className="font-semibold text-heading">{t('Period totals are computed by the server')}</p>
         <p className="mt-0.5 text-muted">
           {t(
-            'Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet:',
+            'Each figure below is a value the server computed for one record. A total across records for the selected range is not computed by the server yet.',
           )}{' '}
-          <EndpointRef value={endpoint} className="text-xs" />
-          {'. '}
           {t('The rows here are exact and exportable; sum them in your ledger, not the browser.')}
         </p>
       </div>
@@ -128,12 +127,17 @@ export function AggregateGapNotice({ endpoint }: { endpoint: string }) {
 
 /** The live counterpart to `AggregateGapNotice`: the server aggregate is now
  *  connected, so this confirms the totals beside it were summed server-side over
- *  the selected range — not in the browser — and names the endpoint that did it.
- *  Blue and informational, the same tone as the gap it replaces. */
+ *  the selected range — not in the browser. The endpoint that did it is kept
+ *  on the element (`data-endpoint`) for whoever inspects the page and is never
+ *  printed: an API path means nothing to the person reading the note. Blue and
+ *  informational, the same tone as the gap it replaces. */
 export function ServerTotalsNote({ endpoint }: { endpoint: string }) {
   const { t } = usePreferences()
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3">
+    <div
+      data-endpoint={endpoint}
+      className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3"
+    >
       <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
         <Icon name="Calculator" size={16} />
       </span>
@@ -141,11 +145,8 @@ export function ServerTotalsNote({ endpoint }: { endpoint: string }) {
         <p className="font-semibold text-heading">{t('Totals computed by the server')}</p>
         <p className="mt-0.5 text-muted">
           {t(
-            'Each total below is summed by the server over your whole organization for the selected range, not from the page of rows shown here:',
-          )}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-xs text-body">
-            {endpoint}
-          </span>
+            'Each total below is summed by the server over your whole organization for the selected range, not from the page of rows shown here.',
+          )}
         </p>
       </div>
     </div>
@@ -158,28 +159,26 @@ export function ServerTotalsNote({ endpoint }: { endpoint: string }) {
  *  all — not a missing period total (`AggregateGapNotice` covers that), but
  *  nothing behind the screen yet. Shared by every report that reads a
  *  server-only aggregate (`useFinanceReports.ts`) and has no fixture fallback
- *  to fall back to, so a build with no API names the gap instead of a mock. */
+ *  to fall back to, so a build with no API names the gap instead of a mock.
+ *  It is the canonical `NotAvailable` region under the report's own title;
+ *  the aggregate it waits on stays in `data-endpoint`, never on screen. */
 export function ReportGap({
-  icon,
   title,
   collection,
   detail,
 }: {
-  icon: string
+  /** Ignored: the canonical not-available region draws its own neutral icon.
+   *  Still accepted so the report screens' calls stay unchanged. */
+  icon?: string
   title: string
   collection: string
   detail: string
 }) {
   const { t } = usePreferences()
   return (
-    <Section title={t('Connect the API')}>
-      <EmptyState icon={icon} title={t(title)} description={t(detail)} />
-      <p className="flex items-start justify-center gap-1.5 text-xs text-muted">
-        <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-        {t('Server aggregate:')}{' '}
-        <EndpointRef value={collection} />
-      </p>
-    </Section>
+    <div data-endpoint={collection} className="flex flex-col">
+      <NotAvailable title={title} reason={t(detail)} />
+    </div>
   )
 }
 

@@ -2,8 +2,8 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { MobileActionBar, MobileCardHeader, MobileCardRow, MobilePageHeader, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -616,8 +616,8 @@ type Expense = RowOf<'expenses'>
  *
  *  Desktop: breadcrumb, title and the board's two cross-links over two
  *  columns — the board's "New expense" and its "Recent". Phone:
- *  `MobileSubHeader` over one scroller over `MobileActionBar`;
- *  `/expenses` is in `OWNS_MOBILE_CHROME`.
+ *  the shell's app bar titled «Expenses», `PhoneBoard`'s `h1` over the recent
+ *  list, and "New expense" in a `BottomActionBar` for a role that may add one.
  *
  *  The board's inline form is not drawn. Its cost centre, reclaimable-VAT
  *  switch, supplier VAT number and receipt photo have no column on an expense
@@ -631,7 +631,6 @@ export function Expenses() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { data: expenses = [], isLoading, isError, error, refetch } = useCollection('expenses')
   const { query, setQuery, filtered } = useFilter(expenses, (e) => [e.id, e.category, e.vendor])
   const [creatingExpense, setCreatingExpense] = useState(false)
@@ -701,30 +700,9 @@ export function Expenses() {
   if (isMobile) {
     return (
       <>
-        <MobileSubHeader
-          backTo="/dashboard"
-          title={t('Expenses')}
-          subtitle={t(ACCOUNTING)}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at a
-                   phone width, so it is added here as on the stage screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        <PhoneBoard title="Expenses" subtitle={ACCOUNTING} actionBar={mayCreate ? newExpense : undefined}>
           {recent}
-        </div>
-        {mayCreate ? <MobileActionBar primary={newExpense} /> : null}
+        </PhoneBoard>
         {modal}
       </>
     )

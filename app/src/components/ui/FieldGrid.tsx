@@ -12,19 +12,24 @@ export function Panel({
   children,
   className,
   action,
+  headingLevel = 2,
 }: {
   icon: string
   title: string
   children: ReactNode
   className?: string
   action?: ReactNode
+  /** 3 for a panel that is a part of the section above it rather than a
+   *  section of its own — the page outline then reads it as one. */
+  headingLevel?: 2 | 3
 }) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2'
   return (
     <Card className={cn('flex flex-col gap-3.5 rounded-lg p-5', className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Icon name={icon} size={16} className="text-salis-blue" />
-          <h2 className="text-sm font-bold text-heading">{title}</h2>
+          <Heading className="text-sm font-bold text-heading">{title}</Heading>
         </div>
         {action}
       </div>

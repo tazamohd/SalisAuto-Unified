@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import {
   RepositoryError,
   removeFixtureRows,
@@ -81,7 +81,8 @@ describe('QualityControl', () => {
   it('fixture build: shows no tile and says the figures need the server', async () => {
     const { QualityControl } = await import('@/screens/workshop-ops/QualityControl')
     const { container } = renderWithProviders(<QualityControl />, { role: 'qc' })
-    expect(await screen.findByText('workshop/qc/summary')).toBeInTheDocument()
+    await waitFor(() => expect(document.querySelector('[data-endpoint="workshop/qc/summary"]')).not.toBeNull())
+    expect(screen.queryByText('workshop/qc/summary')).toBeNull()
     expect(screen.getByText('Recent Checks')).toBeInTheDocument()
     expect(screen.getByText('Quality checks are read from the server')).toBeInTheDocument()
     for (const tile of ['Checks This Month', 'Passed First Time', 'Returned to Repair', 'Avg Turnaround']) {

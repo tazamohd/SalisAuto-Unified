@@ -94,8 +94,32 @@ export async function applyTenantContext(tx: Tx, principal: Principal): Promise<
       set_config('app.branch_id', ${principal.branchId ?? ''}, true),
       set_config('app.user_id',   ${principal.userId},         true),
       set_config('app.scope',     ${principal.scope},          true),
-      set_config('app.customer_id', ${principal.customerId ?? ''}, true)
+      set_config('app.customer_id', ${principal.customerId ?? ''}, true),
+      set_config('app.fleet_id',    '',                          true)
   `)
+  await applyFleetContext(tx, principal)
+}
+
+/** Publishes `app.fleet_id` for a fleet portal manager and for no one else
+ *  (`drizzle/0162`, `0164`).
+ *
+ *  Only a self-scoped principal with a linked customer is looked at, and the
+ *  read is the customer's OWN row — which `r_self` already lets them see — so
+ *  it runs under the context just set and cannot reach another customer or
+ *  another tenant. The flag is staff-set (`PUT /fleets/:id/portal-settings`);
+ *  a client cannot assert it. Anyone else keeps the '' set above, so
+ *  `app_fleet()` is NULL and the fleet predicates match nothing. */
+async function applyFleetContext(tx: Tx, principal: Principal): Promise<void> {
+  if (principal.scope !== 'self' || !principal.customerId) return
+  const rows = (await tx.execute(sql`
+    select fleet_id from customers
+     where id = ${principal.customerId}
+       and fleet_portal_manager
+       and fleet_id is not null
+       and deleted_at is null
+  `)) as unknown as Array<{ fleet_id: string }>
+  const fleetId = rows[0]?.fleet_id
+  if (fleetId) await tx.execute(sql`select set_config('app.fleet_id', ${fleetId}, true)`)
 }
 
 /** Runs `fn` in a transaction scoped to `principal`.

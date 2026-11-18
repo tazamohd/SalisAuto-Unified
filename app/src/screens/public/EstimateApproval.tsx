@@ -153,7 +153,7 @@ export function EstimateApproval() {
           <EmptyState
             icon="Link"
             title={t('Customer approval not connected')}
-            description={t('Connect VITE_API_URL to enable customer-side approval. The screen renders against the API.')}
+            description={t("Approving an estimate needs the workshop's server, which this build is not connected to.")}
           />
         </Card>
       </Frame>

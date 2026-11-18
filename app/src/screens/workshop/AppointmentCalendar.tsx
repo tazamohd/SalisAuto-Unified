@@ -4,8 +4,8 @@ import { Link, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobileActionBar, MobileFilterPills, MobileTopHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import { MobileFilterPills } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -61,10 +61,9 @@ import { labelOfMinute, minuteOf, type Appointment } from './schedule'
  *  (a bay out of service has no time range), and the "Suggestion only"
  *  earlier-slot card (no suggestion source). See WAVE-0's appointments gap list.
  *
- *  Phone is the board's own composition: a navy header with the arrivals link,
- *  a five-day strip, the bay filter, the day's bookings as cards that open in
- *  place, and "Book appointment" in the action bar. `/appointment-calendar`
- *  is in `OWNS_MOBILE_CHROME`. */
+ *  Phone, under the shell's app bar: `PhoneBoard`'s `h1` with the arrivals
+ *  link beside it, a five-day strip, the bay filter, the day's bookings as
+ *  cards that open in place, and "Book appointment" in a `BottomActionBar`. */
 const NAV_BUTTON =
   'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-body ' +
   'transition-colors duration-200 hover:bg-row-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 ' +
@@ -109,7 +108,9 @@ export function AppointmentCalendar() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
-  const appointments = useCollection('appointments')
+  /* The page ceiling, not the 25-row default: a busy week has more bookings
+   * than one default page, and the grid must not quietly drop them. */
+  const appointments = useCollection('appointments', { pageSize: MAX_PAGE_SIZE, sort: 'startMinute:asc' })
   const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE })
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const update = useUpdate('appointments')
@@ -479,7 +480,6 @@ function MobileCalendar({
   onOpen: (appt: Appointment) => void
 }) {
   const { t, language } = usePreferences()
-  const openNav = useMobileNav()
   const [bay, setBay] = useState('all')
   const [open, setOpen] = useState<string | null>(null)
   const [today] = useState(() => new Date())
@@ -495,35 +495,27 @@ function MobileCalendar({
   const dual = formatDualDate(cursor)
 
   return (
-    <>
-      <MobileTopHeader
-        title="Appointments"
-        subtitle={dual?.hijri}
-        action={
-          <span className="flex items-center gap-1">
-            <Link
-              to="/reception-queue"
-              className="inline-flex h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-salis-bright no-underline hover:no-underline"
-            >
-              {t('Arrivals')}
-            </Link>
-            {openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board's header carries only the arrivals link; the
-                   tablet gate requires a visible menu button on every app-shell
-                   route at a phone width, so it is added here. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null}
-          </span>
-        }
-      />
-      <div role="tablist" aria-label={t('Day')} className="flex flex-shrink-0 gap-1.5 bg-salis-navy px-4 pb-3">
+    <PhoneBoard
+      title="Appointments"
+      subtitle={dual?.hijri}
+      titleAction={
+        <Link
+          to="/reception-queue"
+          className="inline-flex h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-link no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+        >
+          {t('Arrivals')}
+        </Link>
+      }
+      actionBar={
+        canCreate ? (
+          <Link to="/book-appointment" className={cn(BOOK_LINK, 'h-13 w-full')}>
+            <Icon name="Plus" size={18} />
+            {t('Book appointment')}
+          </Link>
+        ) : undefined
+      }
+    >
+      <div role="tablist" aria-label={t('Day')} className="flex gap-1.5">
         {strip.map((day, index) => {
           const on = sameDay(day, cursor)
           return (
@@ -534,11 +526,11 @@ function MobileCalendar({
               aria-selected={on}
               onClick={() => onPickDay(day)}
               className={cn(
-                'flex min-h-[52px] flex-1 cursor-pointer flex-col items-center justify-center gap-px rounded-lg border px-0 py-1 font-ui',
-                on ? 'border-salis-blue bg-salis-blue text-white' : 'border-white/15 bg-transparent text-white/80',
+                'flex min-h-[52px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-px rounded-lg border px-0 py-1 font-ui',
+                on ? 'border-salis-blue bg-salis-blue text-white' : 'border-border bg-card text-body',
               )}
             >
-              <span className="text-xs font-semibold">
+              <span className="max-w-full truncate text-xs font-semibold">
                 {index === 0 ? t('Today') : formatDate(day, language, { weekday: 'long' })}
               </span>
               <span dir="ltr" className="font-mono text-[11px]">
@@ -556,8 +548,7 @@ function MobileCalendar({
           pills={[{ id: 'all', label: 'All' }, ...bays.map((lane) => ({ id: lane.key, label: lane.label || 'No bay' }))]}
         />
       )}
-      {/* The only scrolling region; `min-h-0` keeps the action bar on screen. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+      <div className="flex flex-col gap-2.5">
         {state ??
           (items.length === 0 ? (
             <p className="m-0 py-8 text-center text-sm text-muted">{t('No bookings on this day')}</p>
@@ -630,16 +621,6 @@ function MobileCalendar({
             })
           ))}
       </div>
-      {canCreate ? (
-        <MobileActionBar
-          primary={
-            <Link to="/book-appointment" className={cn(BOOK_LINK, 'h-13 w-full')}>
-              <Icon name="Plus" size={18} />
-              {t('Book appointment')}
-            </Link>
-          }
-        />
-      ) : null}
-    </>
+    </PhoneBoard>
   )
 }

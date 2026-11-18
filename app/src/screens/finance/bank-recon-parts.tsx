@@ -324,10 +324,6 @@ export function NoSourcePanel() {
           {t('Import statement')}
         </Button>
       </div>
-      <p className="m-0 flex items-start gap-1.5 text-[11px] text-muted">
-        <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-        {t('Missing server collection: bankStatements (imported statement lines and a matching endpoint).')}
-      </p>
     </Card>
   )
 }

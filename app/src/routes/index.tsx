@@ -302,6 +302,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'FleetContract',
     'FleetPlan',
     'FleetInvoice',
+    'FleetPortal',
     'NewCustomer',
     'LeadDetail',
     'CRMCalendar',
@@ -382,6 +383,7 @@ export const SCREEN_ENTRIES = composeScreens({
     /* The purchase order's own document (routed below, in FLOOR_ROUTES). */
     'Purchase-Order-Detail',
     // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
+    'RecordPayment',
     'Quotes',
     'Quote-New',
     'Daily-Close',
@@ -690,6 +692,9 @@ const FLEET_INSURANCE_ROUTES = [
    * keyed by `?id=` like `/fleet-contract`. */
   { name: 'FleetPlan', path: '/fleet-plan' },
   { name: 'FleetInvoice', path: '/fleet-invoice' },
+  /* The fleet manager's portal (FleetPortal board): a customer-role login whose
+   * customer row is a fleet portal manager. Gated on `portalcustomer`. */
+  { name: 'FleetPortal', path: '/fleet-portal' },
   /* The new customer & vehicle page (NewCustomer board), carved out of the
    * customer and vehicle modals `Customers` opens (PLAN.md §2, class B′). A
    * `crm` screen like the two fleet pages above, routed the same way. */
@@ -705,6 +710,7 @@ const FINANCE_ROUTES = [
   { name: 'Quotes', path: '/quotes' },
   { name: 'Quote-New', path: '/quotes/new' },
   { name: 'Daily-Close', path: '/daily-close' },
+  { name: 'RecordPayment', path: '/invoice-payment' },
   { name: 'Report-Export', path: '/report-export' },
   { name: 'Accounting-Dashboard', path: '/accounting' },
 ] as const
@@ -735,6 +741,11 @@ const PARTS_FLOW_ROUTES = [
   { name: 'Part-Detail', path: '/parts/:id' },
   { name: 'Parts-Quotes', path: '/parts-quotes/:requestId' },
   { name: 'Goods-Receipt', path: '/goods-receipt/:poId' },
+  /* The same two screens on static paths that read `?id=` / `?po=`, like
+   * `/claims/detail`: a `:param` route cannot be registered or swept, and
+   * with no id each shows the real records to choose from. */
+  { name: 'Part-Detail', path: '/part-detail' },
+  { name: 'Goods-Receipt', path: '/goods-receipt' },
 ] as const
 // ── end Workshop Flow · parts ──
 
@@ -873,7 +884,7 @@ function AppRouteTable() {
           const Screen = SCREEN_ENTRIES[name]?.component
           return (
             <Route
-              key={name}
+              key={path}
               path={path}
               element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
             />

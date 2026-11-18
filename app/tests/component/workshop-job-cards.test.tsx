@@ -19,10 +19,16 @@ describe('JobCards — New Job Card', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText(/^Customer/)).toBeInTheDocument()
     /* The vehicle is four fields — brand, series, model, year — plus the
-     * odometer read at check-in, never one "Vehicle" box. */
+     * odometer read at check-in, never one "Vehicle" box. The board's
+     * catalogue picker sits above them and fills them; it has a Model control
+     * of its own, so the form's Model field is the one outside the picker. */
+    const picker = within(dialog).getByRole('group', { name: 'Pick from the catalogue' })
     expect(within(dialog).getByLabelText(/^Brand/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Series/)).toBeInTheDocument()
-    expect(within(dialog).getByLabelText(/^Model$|^Model \*/)).toBeInTheDocument()
+    const modelFields = within(dialog)
+      .getAllByLabelText(/^Model$|^Model \*/)
+      .filter((field) => !picker.contains(field))
+    expect(modelFields).toHaveLength(1)
     expect(within(dialog).getByLabelText(/^Model Year/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Odometer/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Service/)).toBeInTheDocument()
@@ -41,7 +47,15 @@ describe('JobCards — New Job Card', () => {
     expect(await screen.findByText('Enter the customer name.')).toBeInTheDocument()
   })
 
-  it('creates a job card when valid fields are submitted', async () => {
+  /* The fixture repository refuses every write (D1, `refuseWrite` in
+   * `data/repository/mock.ts`): a write reported as saved would be a success
+   * the next reload contradicts. So on this build a valid card is not
+   * "created" — the old expectation that the dialog closes was a claimed save.
+   * What a valid submit must do here is pass every field check, reach the
+   * repository, and show the refusal it gets back in the form, with the
+   * dialog still open and nothing announced as saved. The live create path is
+   * the server's `POST /jobs` suite. */
+  it('submits valid fields to the repository and shows the fixture refusal instead of claiming a save', async () => {
     const user = userEvent.setup()
     const { container } = renderWithProviders(<JobCards />, { role: 'owner' })
     await user.click(await screen.findByRole('button', { name: /New Job Card/ }))
@@ -56,9 +70,17 @@ describe('JobCards — New Job Card', () => {
     await user.type(within(dialog).getByLabelText(/^Odometer/), '42180')
     await user.click(container.ownerDocument.querySelector('button[type="submit"]') as HTMLElement)
 
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
+    // Every field passed: no field-level message is shown.
+    expect(within(dialog).queryByText('Enter the customer name.')).not.toBeInTheDocument()
+    expect(within(dialog).queryByText(/Enter the odometer reading/)).not.toBeInTheDocument()
+    // The repository's refusal is the form-level alert, and the dialog stays.
+    const alert = await within(dialog).findByRole('alert')
+    expect(alert).toHaveTextContent(
+      "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+    )
+    expect(screen.getByRole('dialog')).toBe(dialog)
+    // Nothing claims the card was opened.
+    expect(screen.queryByRole('status', { name: /New Job Card/ })).not.toBeInTheDocument()
   })
 
   it('hides the CTA from a role without the create grant', async () => {

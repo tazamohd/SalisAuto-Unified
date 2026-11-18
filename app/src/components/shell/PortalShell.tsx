@@ -336,7 +336,10 @@ function claims(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }
 
-function surfaceFor(pathname: string): PortalConfig {
+/** The surface a route belongs to: the first whose base or claimed routes
+ *  own the path, else the unregistered fallback. Exported so the routing table
+ *  can be checked without mounting the shell. */
+export function surfaceFor(pathname: string): PortalConfig {
   return (
     SURFACES.find(
       (surface) =>

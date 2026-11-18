@@ -34,7 +34,8 @@ describe('VehicleStorage', () => {
     const { container } = renderWithProviders(<VehicleStorage />, { role: 'frontdesk' })
     expect(await screen.findByText('Nothing in storage')).toBeInTheDocument()
     expect(screen.getByText('No storage slots yet')).toBeInTheDocument()
-    expect(screen.getByText('vehicle-storage/summary')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="vehicle-storage/summary"]')).not.toBeNull()
+    expect(screen.queryByText('vehicle-storage/summary')).toBeNull()
     expect(container.textContent).not.toContain('Accrued Fees')
   })
 

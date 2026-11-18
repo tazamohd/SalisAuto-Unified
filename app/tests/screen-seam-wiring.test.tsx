@@ -10,6 +10,7 @@ import { MarketingHub } from '@/screens/marketing/MarketingHub'
 import { SMSIntegration } from '@/screens/integrations/SMSIntegration'
 import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { Reports } from '@/screens/accounting/ReportSuite'
+import { expectEndpointKept, expectNoDeveloperText } from './helpers/server-gap'
 
 /** Screens moved off a hardcoded local array and onto the repository seam.
  *
@@ -66,7 +67,8 @@ describe('the Integration Center refuses to answer from fixtures', () => {
     renderScreen(SystemIntegrations, { role: 'owner' })
 
     expect(await screen.findByText(/needs the live API/i)).toBeInTheDocument()
-    expect(screen.getByText('integration-center')).toBeInTheDocument()
+    expect(expectEndpointKept('integration-center')).toHaveTextContent("Shown once this build is connected to the workshop's server.")
+    expectNoDeveloperText()
   })
 
   it('GAP: shows no provider and no status claim without the API', async () => {

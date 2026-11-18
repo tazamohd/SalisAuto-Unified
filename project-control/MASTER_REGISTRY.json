@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-18",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 467,
-    "product": 408,
+    "capabilities": 471,
+    "product": 412,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 467,
+    "rendered": 471,
     "placeholder": 0,
     "designedMobileOwed": 2,
     "untested": 0,
-    "mockOnly": 6,
-    "noBackend": 2,
-    "dataBacked": 330,
-    "e2eCovered": 467,
-    "contentAsserted": 464,
-    "renderedWithoutAssertion": 3,
-    "hasLoadingState": 338,
-    "hasErrorState": 332,
-    "hasEmptyState": 339,
+    "mockOnly": 0,
+    "noBackend": 0,
+    "dataBacked": 352,
+    "e2eCovered": 471,
+    "contentAsserted": 471,
+    "renderedWithoutAssertion": 0,
+    "hasLoadingState": 345,
+    "hasErrorState": 339,
+    "hasEmptyState": 348,
     "hasSuccessState": 91,
-    "axeSwept": 467,
+    "axeSwept": 471,
     "successStateOwed": 0,
-    "tabletVerified": 467,
-    "arabicVerified": 467,
+    "tabletVerified": 471,
+    "arabicVerified": 471,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -32,12 +32,12 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 72,
-    "crudRead": 237,
-    "crudUpdate": 70,
+    "crudRead": 242,
+    "crudUpdate": 71,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 63,
-    "productionReady": 35
+    "orphanScreenFiles": 51,
+    "productionReady": 42
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -51,8 +51,6 @@
     "src\\screens\\ai\\AIServiceAdvisor.tsx",
     "src\\screens\\ai\\SmartPartsRecommendations.tsx",
     "src\\screens\\auth\\AuthFormField.tsx",
-    "src\\screens\\auth\\firstRun.ts",
-    "src\\screens\\auth\\OneTimeCodeInput.tsx",
     "src\\screens\\dashboard\\OperationalDashboard.tsx",
     "src\\screens\\feature\\FeatureLayouts.tsx",
     "src\\screens\\feature\\layouts.ts",
@@ -94,17 +92,7 @@
     "src\\screens\\workshop\\estimate-parts.tsx",
     "src\\screens\\workshop\\EstimateCustomerPanel.tsx",
     "src\\screens\\workshop\\inspection-parts.tsx",
-    "src\\screens\\workshop\\job-card-detail-parts.tsx",
     "src\\screens\\workshop\\ScheduleTimeline.tsx",
-    "src\\screens\\workshop\\stage-chrome.tsx",
-    "src\\screens\\workshop\\vehicle-catalog\\american.ts",
-    "src\\screens\\workshop\\vehicle-catalog\\german.ts",
-    "src\\screens\\workshop\\vehicle-catalog\\index.ts",
-    "src\\screens\\workshop\\vehicle-catalog\\japanese.ts",
-    "src\\screens\\workshop\\vehicle-catalog\\korean.ts",
-    "src\\screens\\workshop\\vehicle-catalog\\other.ts",
-    "src\\screens\\workshop\\vehicle-catalog\\types.ts",
-    "src\\screens\\workshop\\VehiclePicker.tsx",
     "src\\screens\\workshop\\workshop-qc-parts.tsx"
   ],
   "entries": [
@@ -211,15 +199,13 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
-        "brand-profile/branches/:id",
-        "diagnostics/devices/:id",
         "integrations",
-        "integrations/oem-subscriptions/summary",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization"
+        "organization",
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -429,7 +415,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "pdpl/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -572,13 +558,12 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointment-reminders/:id/send",
         "assistant/actions/:id/confirm",
+        "assistant/actions/:id/reject",
         "assistant/threads",
-        "insurance-claims/:id/reject",
-        "pdpl/settings",
-        "support/chat/threads",
-        "support/chat/threads/:id"
+        "assistant/threads/:id",
+        "assistant/threads/:id/messages",
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -785,8 +770,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/ApprovalInbox.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Approvals.dc.html",
+      "designMobileSource": "project/workshop-flow/Approvals.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Approve/reject items above your delegated limit",
@@ -803,8 +788,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "estimates",
-        "platform/registrations"
+        "approvals",
+        "estimates"
       ],
       "crud": {
         "create": false,
@@ -1030,8 +1015,8 @@
       "dataSource": [
         "parts-catalog/lookups",
         "parts-catalog/search",
-        "parts/:id/catalog-references/:id",
-        "status"
+        "parts-catalog/status",
+        "parts/:id/catalog-references/:id"
       ],
       "crud": {
         "create": false,
@@ -1101,6 +1086,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/aging",
         "accounting/tax/return"
       ],
       "crud": {
@@ -1247,7 +1233,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "platform/registrations"
+        "audit-log"
       ],
       "crud": {
         "create": false,
@@ -1318,7 +1304,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "pdpl/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -1384,8 +1370,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/referrals",
-        "platform/registrations"
+        "backup/drills"
       ],
       "crud": {
         "create": false,
@@ -1588,13 +1573,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/biometric/enrol"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -1608,7 +1595,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1618,13 +1605,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Branches",
@@ -1954,10 +1939,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "accountGroups",
+        "chartOfAccounts"
       ],
       "crud": {
         "create": true,
@@ -2166,7 +2149,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -2592,7 +2575,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "video-estimates"
+        "customer-app/insurance"
       ],
       "crud": {
         "create": false,
@@ -2814,9 +2797,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/notifications",
         "customer-app/notifications/:id/read",
-        "customer-app/notifications/read-all",
-        "platform/registrations"
+        "customer-app/notifications/read-all"
       ],
       "crud": {
         "create": false,
@@ -3111,9 +3094,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/wallet",
         "customer-app/wallet/tokens",
-        "sales-targets/:id",
-        "video-estimates"
+        "customer-app/wallet/tokens/:id"
       ],
       "crud": {
         "create": false,
@@ -5724,8 +5707,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/InvoiceDetail.dc.html",
-      "designMobileSource": "project/InvoiceDetail.Mobile.dc.html",
+      "designSource": "project/workshop-flow/InvoiceDetail.dc.html",
+      "designMobileSource": "project/workshop-flow/InvoiceDetail.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Full invoice — line items + totals + ZATCA",
@@ -5875,8 +5858,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Invoices.dc.html",
-      "designMobileSource": "project/Invoices.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Invoices.dc.html",
+      "designMobileSource": "project/workshop-flow/Invoices.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Invoice ledger",
@@ -5891,8 +5874,12 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "invoices",
+        "invoices/summary",
+        "jobs"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -5916,13 +5903,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-JobCardDetail",
@@ -5970,6 +5955,7 @@
       "dataBacked": true,
       "dataSource": [
         "customers",
+        "estimates",
         "invoiceLines",
         "invoices",
         "jobs",
@@ -6050,6 +6036,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "technicians"
       ],
       "crud": {
@@ -6667,8 +6654,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Login.dc.html",
-      "designMobileSource": "project/Login.Mobile.dc.html",
+      "designSource": "project/workshop-flow/SignIn.dc.html",
+      "designMobileSource": "project/workshop-flow/SignIn.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Sign in — 14 demo roles fill credentials",
@@ -6678,13 +6665,17 @@
       "responsive": "MISSING",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/login",
+        "auth/request-otp",
+        "auth/verify-otp"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -6708,14 +6699,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
         "MOBILE_MISSING",
-        "DESKTOP_ONLY",
-        "CONTENT_ONLY"
+        "DESKTOP_ONLY"
       ]
     },
     {
@@ -6880,7 +6870,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
@@ -6954,9 +6944,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "job-timer/settings",
         "outputs",
-        "pdpl/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -7167,7 +7156,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
@@ -7330,7 +7319,6 @@
         "diagnostics/devices/:id/readings",
         "diagnostics/integrations",
         "dtcCodes",
-        "estimates/:id",
         "obdDevices"
       ],
       "crud": {
@@ -7446,8 +7434,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Onboarding.dc.html",
-      "designMobileSource": "project/Onboarding.Mobile.dc.html",
+      "designSource": "project/workshop-flow/WorkshopSetup.dc.html",
+      "designMobileSource": "project/workshop-flow/WorkshopSetup.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Multi-step onboarding",
@@ -7457,13 +7445,18 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/me",
+        "org-settings",
+        "org-settings/org",
+        "organization"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -7487,13 +7480,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-OperationalReports",
@@ -7796,8 +7787,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/OTPVerification.dc.html",
-      "designMobileSource": "project/OTPVerification.Mobile.dc.html",
+      "designSource": "project/workshop-flow/VerifyCode.dc.html",
+      "designMobileSource": "project/workshop-flow/VerifyCode.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "6-digit OTP verify (email or SMS)",
@@ -7807,13 +7798,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/verify-otp"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -7837,13 +7830,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsNetwork",
@@ -9274,13 +9265,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/leads"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -9304,13 +9297,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.Careers",
@@ -9530,13 +9521,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/leads"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -9560,13 +9553,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.FindGarage",
@@ -10746,13 +10737,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/leads"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -10776,13 +10769,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.Resources",
@@ -11851,8 +11842,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Reports.dc.html",
-      "designMobileSource": "project/Reports.Mobile.dc.html",
+      "designSource": "project/workshop-flow/ReportsHome.dc.html",
+      "designMobileSource": "project/workshop-flow/ReportsHome.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Standard operational reports",
@@ -12125,8 +12116,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/RolesPermissions.dc.html",
-      "designMobileSource": "project/RolesPermissions.Mobile.dc.html",
+      "designSource": "project/workshop-flow/SettingsRoles.dc.html",
+      "designMobileSource": "project/workshop-flow/SettingsRoles.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Editable RBAC matrix (14 roles × 28 modules)",
@@ -12136,13 +12127,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "admin/staff"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12156,7 +12149,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12166,13 +12159,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SalesReports",
@@ -12195,8 +12186,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/SalesReports.dc.html",
-      "designMobileSource": "project/SalesReports.Mobile.dc.html",
+      "designSource": "project/workshop-flow/RevenueReport.dc.html",
+      "designMobileSource": "project/workshop-flow/RevenueReport.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Revenue reports",
@@ -12347,9 +12338,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "brand-profile/branches/:id",
-        "diagnostics/devices/:id",
         "org-settings",
+        "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
         "organization"
@@ -12687,13 +12677,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/sso"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12707,7 +12699,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12717,13 +12709,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Subscription",
@@ -12763,8 +12753,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "subscription/requests",
-        "video-estimates"
+        "subscription",
+        "subscription/requests"
       ],
       "crud": {
         "create": false,
@@ -13047,11 +13037,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integration-center",
         "integration-center/:id/credentials",
         "integration-center/:id/events",
         "integration-center/:id/health-check",
-        "integration-center/:id/sync",
-        "platform/registrations"
+        "integration-center/:id/sync"
       ],
       "crud": {
         "create": false,
@@ -13179,8 +13169,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/TechnicianKB.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/RepairGuide.dc.html",
+      "designMobileSource": "project/workshop-flow/RepairGuide.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Technician knowledge base (procedures, torque, DTCs)",
@@ -13344,8 +13334,8 @@
       "dataSource": [
         "invoiceLines",
         "invoices",
-        "jobs",
-        "time-clock/current"
+        "job-timer/current",
+        "jobs"
       ],
       "crud": {
         "create": false,
@@ -15956,8 +15946,8 @@
         "customers",
         "inspectionFindings",
         "inspectionMedia",
-        "public/vehicle-history/:id",
-        "vehicles"
+        "vehicles",
+        "workshop/check-in-policy"
       ],
       "crud": {
         "create": false,
@@ -17144,13 +17134,20 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "DONE",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accountGroups",
+        "accountJournals",
+        "accountTaxes",
+        "chartOfAccounts",
+        "partners",
+        "paymentTerms"
+      ],
       "crud": {
         "create": true,
         "read": true,
@@ -17174,13 +17171,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Claim-Settlement",
@@ -17546,6 +17541,80 @@
       "flags": []
     },
     {
+      "screenId": "D-FleetPortal",
+      "name": "FleetPortal",
+      "title": "FleetPortal",
+      "route": "/fleet-portal",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/FleetPortal.dc.html",
+      "designMobileSource": "project/workshop-flow/FleetPortal.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "portal/fleet/estimates/:id/decision",
+        "portal/fleet/overview"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
       "screenId": "D-NewCustomer",
       "name": "NewCustomer",
       "title": "NewCustomer",
@@ -17646,8 +17715,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Quotes.dc.html",
+      "designMobileSource": "project/workshop-flow/Quotes.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17721,8 +17790,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/QuoteNew.dc.html",
+      "designMobileSource": "project/workshop-flow/QuoteNew.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17743,7 +17812,7 @@
       ],
       "crud": {
         "create": true,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -17793,8 +17862,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/DailyClose.dc.html",
+      "designMobileSource": "project/workshop-flow/DailyClose.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17809,8 +17878,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "daily-close"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -17834,13 +17905,84 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
+    },
+    {
+      "screenId": "D-RecordPayment",
+      "name": "RecordPayment",
+      "title": "RecordPayment",
+      "route": "/invoice-payment",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "payments",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "advisor:vc",
+        "accountant:vcedax",
+        "frontdesk:vc",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/RecordPayment.dc.html",
+      "designMobileSource": "project/workshop-flow/RecordPayment.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "invoices",
+        "jobs"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
     },
     {
       "screenId": "D-Report-Export",
@@ -17868,8 +18010,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/ReportExport.dc.html",
+      "designMobileSource": "project/workshop-flow/ReportExport.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17879,16 +18021,21 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "estimates",
+        "expenses",
+        "invoices",
+        "receipts"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -17909,13 +18056,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Accounting-Dashboard",
@@ -17956,8 +18101,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/payables/summary",
         "bankStatements",
-        "integrations/oem-subscriptions/summary",
         "invoices/summary",
         "journalEntries"
       ],
@@ -18010,8 +18155,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/NotificationSettings.dc.html",
+      "designMobileSource": "project/workshop-flow/NotificationSettings.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -18026,8 +18171,12 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "devices/push-tokens",
+        "notification-preferences",
+        "notification-preferences/:id"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18051,13 +18200,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-System-Status",
@@ -18095,8 +18242,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "integration-center",
+        "system/status"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18120,13 +18270,162 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
+    },
+    {
+      "screenId": "D-Part-Detail",
+      "name": "Part-Detail",
+      "title": "Part-Detail",
+      "route": "/part-detail",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/PartDetail.dc.html",
+      "designMobileSource": "project/workshop-flow/PartDetail.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "partWarranties",
+        "parts",
+        "purchaseOrders",
+        "requisitions"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-Goods-Receipt",
+      "name": "Goods-Receipt",
+      "title": "Goods-Receipt",
+      "route": "/goods-receipt",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/GoodsReceipt.dc.html",
+      "designMobileSource": "project/workshop-flow/GoodsReceipt.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "purchaseOrders",
+        "requisitions"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
     },
     {
       "screenId": "D-EstimateApproval",
@@ -18161,7 +18460,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "estimates/:id",
         "public/estimates/:id/quote",
         "public/estimates/:id/request-otp",
         "public/estimates/:id/sign",
@@ -18184,19 +18482,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-WaitingRoomBoard",
@@ -18250,7 +18546,7 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
@@ -18260,9 +18556,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SharedVehicleHistory",
@@ -18295,8 +18589,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/vehicle-history/:id"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18314,20 +18610,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION",
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-001",
@@ -18831,8 +19124,7 @@
         "crm/referrals",
         "crm/referrals/:id/cancel",
         "crm/referrals/:id/reward",
-        "crm/referrals/codes",
-        "video-estimates"
+        "crm/referrals/codes"
       ],
       "crud": {
         "create": false,
@@ -18904,8 +19196,7 @@
       "dataBacked": true,
       "dataSource": [
         "crm/loyalty/settings",
-        "integrations/oem-subscriptions/summary",
-        "pdpl/settings"
+        "crm/loyalty/summary"
       ],
       "crud": {
         "create": false,
@@ -19049,10 +19340,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointment-reminders",
         "appointment-reminders/:id/send",
         "appointments",
-        "appointments/:id/reminders",
-        "platform/registrations"
+        "appointments/:id/reminders"
       ],
       "crud": {
         "create": false,
@@ -19639,8 +19930,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/InspectionTemplates.dc.html",
+      "designMobileSource": "project/workshop-flow/InspectionTemplates.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/022-Vehicle-Checklist.png",
       "mobileType": "B-responsive",
       "purpose": "Standardized pre-service vehicle walkaround checklists.",
@@ -19664,7 +19955,7 @@
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -19811,7 +20102,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "video-estimates"
+        "vehicle-health"
       ],
       "crud": {
         "create": false,
@@ -20039,10 +20330,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "vehicles",
         "vin/decode",
         "vin/decodes/:id/save-to-vehicle",
+        "vin/decodes/summary",
         "vinDecodes"
       ],
       "crud": {
@@ -20349,9 +20640,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "towProviders",
-        "towRequests"
+        "towRequests",
+        "towing/summary"
       ],
       "crud": {
         "create": true,
@@ -20427,10 +20718,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "towProviders",
         "towRequests",
-        "towTrucks"
+        "towTrucks",
+        "towing/summary"
       ],
       "crud": {
         "create": true,
@@ -20734,7 +21025,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
+        "diagnostics/hub-summary",
         "obdDevices",
         "obdReadings"
       ],
@@ -21105,8 +21396,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/TechBoard.dc.html",
+      "designMobileSource": "project/workshop-flow/TechBoard.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/043-Service-Bay-Dashboard.png",
       "mobileType": "B-responsive",
       "purpose": "Real-time status of all workshop service bays.",
@@ -21651,8 +21942,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoices",
-        "platform/registrations"
+        "credit-notes",
+        "invoices"
       ],
       "crud": {
         "create": false,
@@ -22917,7 +23208,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "part-requests/:id/:id",
         "portal/supplier/overview"
       ],
       "crud": {
@@ -23944,7 +24234,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary"
+        "procurement/reports/summary"
       ],
       "crud": {
         "create": false,
@@ -24078,8 +24368,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/TechMyJobs.dc.html",
+      "designMobileSource": "project/workshop-flow/TechMyJobs.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/091-Technician-Portal-My-Jobs.png",
       "mobileType": "B-responsive",
       "purpose": "List of assigned tasks for the technician.",
@@ -24096,8 +24386,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs",
-        "time-clock/current"
+        "job-timer/current",
+        "jobs"
       ],
       "crud": {
         "create": false,
@@ -24168,10 +24458,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -24390,7 +24680,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -24463,8 +24752,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "time-clock/current",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -24665,8 +24954,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/TechnicianProfile.dc.html",
+      "designMobileSource": "project/workshop-flow/TechnicianProfile.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/099-Technician-Management.png",
       "mobileType": "B-responsive",
       "purpose": "Managing technician teams and assignments.",
@@ -24900,10 +25189,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "jobs",
         "portal/technician/parts",
-        "time-clock/current"
+        "time-clock/current",
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -24974,10 +25263,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -25122,7 +25411,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -26990,8 +27278,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/ShiftRoster.dc.html",
+      "designMobileSource": "project/workshop-flow/ShiftRoster.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/137-Staff-Scheduling.png",
       "mobileType": "B-responsive",
       "purpose": null,
@@ -27587,8 +27875,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/general-ledger",
+        "accounting/reports/trial-balance-by-period"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27612,13 +27903,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-148",
@@ -27657,8 +27946,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/trial-balance-by-period"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27682,13 +27973,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-149",
@@ -27924,8 +28213,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Receivables.dc.html",
+      "designMobileSource": "project/workshop-flow/Receivables.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/152-Accounts-Receivable.png",
       "mobileType": "B-responsive",
       "purpose": null,
@@ -27942,6 +28231,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/aging",
         "invoices",
         "invoices/summary"
       ],
@@ -27995,8 +28285,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/SupplierBills.dc.html",
+      "designMobileSource": "project/workshop-flow/SupplierBills.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/153-Accounts-Payable.png",
       "mobileType": "B-responsive",
       "purpose": null,
@@ -28013,8 +28303,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/payables/summary",
         "chartOfAccounts",
-        "integrations/oem-subscriptions/summary",
         "purchaseOrders",
         "supplierBills",
         "suppliers"
@@ -28159,8 +28449,7 @@
       "dataSource": [
         "accounting/reports/statements",
         "budgets",
-        "budgets/:id/transition",
-        "integrations/oem-subscriptions"
+        "budgets/:id/transition"
       ],
       "crud": {
         "create": false,
@@ -28934,9 +29223,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions",
         "invoices",
         "invoices/summary",
+        "sales-targets",
         "sales-targets/:id"
       ],
       "crud": {
@@ -29077,7 +29366,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -29435,8 +29723,7 @@
         "crm/automation/rules",
         "crm/automation/rules/:id",
         "crm/automation/rules/:id/run",
-        "crm/automation/runs:id",
-        "integrations/oem-subscriptions"
+        "crm/automation/runs:id"
       ],
       "crud": {
         "create": false,
@@ -29774,8 +30061,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Inbox.dc.html",
+      "designMobileSource": "project/workshop-flow/Inbox.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/179-Chat.png",
       "mobileType": "B-responsive",
       "purpose": null,
@@ -29792,10 +30079,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/portal-messages",
-        "integration-center/:id",
         "support/chat/threads",
         "support/chat/threads/:id",
+        "support/chat/threads/:id/messages",
         "support/chat/threads/:id/status"
       ],
       "crud": {
@@ -30090,8 +30376,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
-        "organization"
+        "organization",
+        "status",
+        "submissions"
       ],
       "crud": {
         "create": false,
@@ -30162,7 +30449,6 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/tax/return",
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -30233,7 +30519,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -32065,15 +32350,14 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "fuel-logs/import",
-        "vehicle-costs/export:id"
+        "data-import/:id"
       ],
       "crud": {
         "create": false,
@@ -32139,8 +32423,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/referrals",
-        "platform/registrations"
+        "backup/drills"
       ],
       "crud": {
         "create": false,
@@ -32287,9 +32570,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
-        "integrations/oem-subscriptions/summary",
-        "organization"
+        "organization",
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -32436,7 +32718,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary"
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -33023,9 +33305,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/notification-preferences/marketing-consent",
-        "org-decisions/:id",
-        "public/vehicle-history/:id"
+        "customer-app/notification-preferences",
+        "customer-app/notification-preferences/:id/:id",
+        "customer-app/notification-preferences/marketing-consent"
       ],
       "crud": {
         "create": false,
@@ -33318,10 +33600,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/privacy-requests/:id/withdraw",
-        "discount-codes:id",
-        "public/vehicle-history/:id",
-        "repair-cases/:id/submit"
+        "customer-app/privacy-requests",
+        "customer-app/privacy-requests/:id/withdraw"
       ],
       "crud": {
         "create": false,

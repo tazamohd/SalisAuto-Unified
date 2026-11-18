@@ -45,10 +45,11 @@ export interface MovementApi {
  *  no server to ask, no ledger to read, and the fixture repository refuses
  *  writes by design rather than pretending they landed. Saying that plainly is
  *  the honest state — better than a disabled button with no reason, and far
- *  better than a form that appears to save. */
+ *  better than a form that appears to save. The sentence is user wording, a
+ *  catalogue key callers pass through `t()`. */
 export function movementUnavailableReason(): string | null {
   if (!API_URL) {
-    return 'Stock movements need the API. This build is reading design fixtures, which hold no ledger and refuse writes.'
+    return "Stock movements are kept on the workshop's server, which this build is not connected to."
   }
   return null
 }

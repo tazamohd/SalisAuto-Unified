@@ -12,8 +12,7 @@ import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { PARTS_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { useCollection } from '@/data/useCollection'
@@ -80,15 +79,15 @@ const BACK_TO = '/inventory'
  *  «needs approval» note is the raiser's own approval ceiling, which is the
  *  threshold the server enforces.
  *
- *  Phone: `MobileSubHeader` back to Inventory, the four-segment stage bar, one
- *  scroller, Raise Order and Save Draft in `MobileActionBar`.
+ *  Phone: the shell's app bar titled «Purchase order» with the stage as its
+ *  caption, `PhoneBoard`'s `h1`, the four-segment stage bar and the form, and
+ *  Raise Order and Save Draft in a `BottomActionBar`.
  *
  *  `api` is injected only by tests. */
 export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null } = {}) {
   const { t } = usePreferences()
   const { role, can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const toast = useToast()
   const client = useQueryClient()
   const [params] = useSearchParams()
@@ -287,7 +286,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
     </Button>
   )
   const draftButton = (
-    /* Natural width on the phone: `MobileActionBar` gives the primary the
+    /* Natural width on the phone: the action bar gives the primary the
        remaining width, and a full-width secondary would leave it none. */
     <Button variant="outline" size="lg" className={isMobile ? undefined : 'w-full'} disabled={form.pending || !api} onClick={() => submitAs(false)}>
       <Icon name="Save" size={14} />
@@ -302,7 +301,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
     </p>
   )
   const noApiNote = !api ? (
-    <p className="m-0 text-[11px] text-muted">{t('Saving is disabled: this build has no API to carry the order.')}</p>
+    <p className="m-0 text-[11px] text-muted">{t("Saving is disabled: this build is not connected to the workshop's server, which carries the order.")}</p>
   ) : null
   const previewNote = (
     <p className="m-0 text-[11px] text-muted">
@@ -381,39 +380,24 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
 
   if (isMobile) {
     const n = PARTS_STAGES.indexOf(STAGE) + 1
-    const scroller = 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
     const phoneCard = 'flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5'
+    const creating = !body && mayCreate
     return (
       <>
-        <MobileSubHeader
-          backTo={BACK_TO}
-          title={t('Purchase order')}
+        <PhoneBoard
+          title="Purchase order"
           subtitle={`${n} ${t('of')} ${PARTS_STAGES.length}`}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at
-                   a phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <StageProgressBar current={n} total={PARTS_STAGES.length} className="flex-shrink-0 border-b border-border bg-card py-2.5" />
-        {body ? (
-          <div className={scroller}>{body}</div>
-        ) : mayCreate ? (
-          /* The receiving panel stays outside the creation form, as on desktop:
-             its receipt modal portals out of the DOM, but React still bubbles
-             the receipt's submit through this tree into an enclosing form. */
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className={scroller}>
+          actionBar={creating ? raiseButton : undefined}
+          actionBarSecondary={creating ? draftButton : undefined}
+        >
+          <StageProgressBar current={n} total={PARTS_STAGES.length} className="flex-shrink-0 rounded-lg border border-border bg-card py-2.5" />
+          {body ? (
+            <div className="flex flex-col gap-3">{body}</div>
+          ) : mayCreate ? (
+            /* The receiving panel stays outside the creation form, as on desktop:
+               its receipt modal portals out of the DOM, but React still bubbles
+               the receipt's submit through this tree into an enclosing form. */
+            <div className="flex flex-col gap-3">
               <Form form={form} className="gap-3">
                 {notices}
                 {lowStockChip}
@@ -438,14 +422,13 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
               </Form>
               {approvals}
             </div>
-            <MobileActionBar primary={raiseButton} secondary={draftButton} />
-          </div>
-        ) : (
-          <div className={scroller}>
-            {notices}
-            {approvals}
-          </div>
-        )}
+          ) : (
+            <div className="flex flex-col gap-3">
+              {notices}
+              {approvals}
+            </div>
+          )}
+        </PhoneBoard>
         {modals}
       </>
     )

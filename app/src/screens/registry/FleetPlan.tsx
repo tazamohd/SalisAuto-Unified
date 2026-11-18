@@ -2,10 +2,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useCollection, useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -19,9 +17,9 @@ import { rowId } from './writes'
  *  the fleet account's «Plan maintenance».
  *
  *  Desktop: breadcrumb back to the fleet, title, then `FleetBulkMaintenance`'s
- *  two columns. Phone: `MobileSubHeader` over one scroller over
- *  `MobileActionBar`, which holds the booking action; `/fleet-plan` is in
- *  `OWNS_MOBILE_CHROME`.
+ *  two columns. Phone: the shell's app bar titled «Bulk maintenance» with the
+ *  fleet's name as its caption, `PhoneBoard`'s `h1` over the content, and a
+ *  `BottomActionBar` holding the booking action.
  *
  *  PLAN.md filed this board as class D ("nothing books several vehicles into
  *  one day against bay capacity"). Half of that was already wrong: the bulk
@@ -31,7 +29,6 @@ import { rowId } from './writes'
 export function FleetPlan() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { can } = useSession()
   const ref = useFleetRef()
 
@@ -46,32 +43,9 @@ export function FleetPlan() {
   const accountHref = fleet ? fleetHref('account', fleet) : '/fleet-management'
 
   const mobileFrame = (content: ReactNode, action?: ReactNode) => (
-    <>
-      <MobileSubHeader
-        backTo={accountHref}
-        title={title}
-        subtitle={fleet?.name}
-        action={
-          openNav ? (
-            <button
-              type="button"
-              onClick={openNav}
-              /* The phone board draws no overflow control; the tablet gate
-                 requires a visible menu button on every app-shell route at a
-                 phone width, as on the other ported screens. */
-              aria-label={t('Open menu')}
-              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-            >
-              <Icon name="MoreHorizontal" size={20} />
-            </button>
-          ) : null
-        }
-      />
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-        {content}
-      </div>
-      {action ? <MobileActionBar primary={action} /> : null}
-    </>
+    <PhoneBoard title="Bulk maintenance" subtitle={fleet?.name} actionBar={action}>
+      {content}
+    </PhoneBoard>
   )
 
   const desktopFrame = (content: ReactNode) => (

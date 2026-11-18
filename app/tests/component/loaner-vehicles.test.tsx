@@ -46,7 +46,8 @@ describe('LoanerVehicles', () => {
     const { container } = renderWithProviders(<LoanerVehicles />, { role: 'frontdesk' })
     expect(await screen.findByText('No loaner vehicles')).toBeInTheDocument()
     expect(screen.getByText('Loaner Register')).toBeInTheDocument()
-    expect(screen.getByText('loaners/summary')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="loaners/summary"]')).not.toBeNull()
+    expect(screen.queryByText('loaners/summary')).toBeNull()
     expect(container.textContent).not.toContain('loanerVehicles')
   })
 

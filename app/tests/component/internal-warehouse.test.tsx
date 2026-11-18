@@ -127,7 +127,7 @@ describe('InternalWarehouse (fixture build)', () => {
      * refusal instead of moving the label: the toast names the fix, the bay
      * stays Active, and the return action is never offered for it. */
     expect(await screen.findByText('Could not update zone')).toBeInTheDocument()
-    expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+    expect(screen.getByText(/This build shows demo data\. Saving needs the workshop's server, which this build is not connected to\./)).toBeInTheDocument()
     expect(screen.queryByText('Zone under maintenance')).toBeNull()
     expect(within(await rowFor('Hazmat')).getByText('Active')).toBeInTheDocument()
     expect(within(await rowFor('Hazmat')).queryByRole('button', { name: /Return to Service/ })).toBeNull()

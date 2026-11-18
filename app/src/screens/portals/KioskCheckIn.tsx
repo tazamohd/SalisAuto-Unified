@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -10,6 +10,11 @@ import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { todayIso, type CustomerRow, type VehicleRow } from './portal-data'
 
 type Step = 'identify' | 'vehicle' | 'service' | 'done'
+/** A public terminal clears itself after this long untouched, with a visible
+ *  countdown over the last `IDLE_WARN_MS`, so the next person to walk up never
+ *  finds the last one's step, number or vehicles on the screen. */
+const IDLE_RESET_MS = 60_000
+const IDLE_WARN_MS = 10_000
 const STEPS: Step[] = ['identify', 'vehicle', 'service', 'done']
 
 /** A vehicle the identify step actually found, and who it belongs to. */
@@ -117,6 +122,26 @@ async function identify(phone: string, plate: string): Promise<Identity> {
     customerName: String(customer.name ?? '') || null,
     vehicles: (owned.rows as readonly VehicleRow[]).map(toFound),
   }
+}
+
+/* The kiosk is a public terminal: whoever types a plate or a phone number is
+ * not necessarily its owner. What it shows back is just enough for the owner
+ * to recognise themselves — each name part's first letter, and a plate's last
+ * three characters — never the full name or plate of somebody else's record.
+ * The booking itself still carries the real record. */
+export function maskName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => `${Array.from(part)[0] ?? ''}•••`)
+    .join(' ')
+}
+
+export function maskPlate(plate: string): string {
+  const chars = Array.from(plate.replace(/\s+/g, ''))
+  if (chars.length <= 3) return '•••'
+  return `•••${chars.slice(-3).join('')}`
 }
 
 function toFound(row: VehicleRow): FoundVehicle {
@@ -240,8 +265,48 @@ export function KioskCheckIn() {
     setLookupError(null)
   }
 
+  /* Idle reset. Only armed once something has been entered or a step taken. */
+  const inUse = step !== 'identify' || phone.trim() !== '' || plate.trim() !== ''
+  const lastTouch = useRef(Date.now())
+  const [idleLeftMs, setIdleLeftMs] = useState<number | null>(null)
+  useEffect(() => {
+    if (!inUse) {
+      setIdleLeftMs(null)
+      return
+    }
+    lastTouch.current = Date.now()
+    const touch = () => {
+      lastTouch.current = Date.now()
+      setIdleLeftMs(null)
+    }
+    window.addEventListener('pointerdown', touch)
+    window.addEventListener('keydown', touch)
+    const timer = window.setInterval(() => {
+      const left = IDLE_RESET_MS - (Date.now() - lastTouch.current)
+      if (left <= 0) {
+        handleRestart()
+        return
+      }
+      setIdleLeftMs(left <= IDLE_WARN_MS ? left : null)
+    }, 1000)
+    return () => {
+      window.removeEventListener('pointerdown', touch)
+      window.removeEventListener('keydown', touch)
+      window.clearInterval(timer)
+    }
+    // handleRestart only sets state; re-arming on each step keeps the window fresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inUse, step])
+
   return (
     <main id="main-content" className="flex min-h-viewport flex-col bg-page">
+      {idleLeftMs !== null ? (
+        <p role="status" aria-live="polite" className="m-0 bg-tint-orange px-6 py-2 text-center text-sm font-semibold text-heading">
+          {t('Screen resets in')}{' '}
+          <span dir="ltr" className="font-mono">{Math.ceil(idleLeftMs / 1000)}</span>{' '}
+          {t('seconds. Touch the screen to keep going.')}
+        </p>
+      ) : null}
       {/* Header bar */}
       <header className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
         <div className="flex items-center gap-3">
@@ -438,6 +503,13 @@ function IdentifyStep({
         </p>
       ) : null}
 
+      {!isLive ? (
+        <p role="status" className="flex items-center gap-1.5 text-sm text-muted">
+          <Icon name="Info" size={16} />
+          {t('Self check-in needs the workshop’s live server, and this build has none. Please check in at the front desk.')}
+        </p>
+      ) : null}
+
       <Button
         size="lg"
         className="h-14 w-full text-base"
@@ -512,7 +584,7 @@ function VehicleStep({
         <h2 className="font-display text-xl font-bold text-heading">{t('Select Your Vehicle')}</h2>
         <p className="mt-1 text-sm text-muted">
           {customerName
-            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${customerName}`
+            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${maskName(customerName)}`
             : t('Choose the vehicle for this visit')}
         </p>
       </div>
@@ -530,7 +602,7 @@ function VehicleStep({
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold text-heading">{v.make}</p>
-              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{v.plate}</p>
+              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{maskPlate(v.plate)}</p>
             </div>
             <Icon name="ChevronRight" size={20} className="text-muted" aria-hidden />
           </button>

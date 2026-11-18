@@ -4,42 +4,47 @@ import userEvent from '@testing-library/user-event'
 import { KioskCheckIn } from '@/screens/portals/KioskCheckIn'
 import { renderWithProviders } from './helpers/render'
 
-/** The kiosk against the in-memory repository: the whole flow works without
- *  an API (the old `!isLive` disabling is gone, the "Demo mode" chip says why),
- *  the keypad types into the phone field, and an untouched screen resets. */
+/** The kiosk's own chrome. A build with no API cannot look anybody up or file
+ *  a check-in, so the kiosk says so and sends the walk-in to the front desk
+ *  rather than walking them through a check-in nobody records. With an API the
+ *  identify step and the idle reset work. The identify logic
+ *  itself — exact plate and phone matching — is `kiosk-identify.test.tsx`. */
+
+const flags = vi.hoisted(() => ({ live: false }))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...mod,
+    get isLive() {
+      return flags.live
+    },
+  }
+})
+
 describe('KioskCheckIn', () => {
-  it('checks a walk-in through to a ticket in demo mode', async () => {
+  beforeEach(() => {
+    flags.live = false
+  })
+
+  it('says it cannot check anyone in without the live server, and keeps Find disabled', async () => {
     const user = userEvent.setup()
     renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'owner' })
 
     expect(screen.getByRole('heading', { name: 'Self Check-In' })).toBeInTheDocument()
-    expect(screen.getByText('Demo mode')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/needs the workshop’s live server/)
 
-    const find = screen.getByRole('button', { name: /Find My Vehicle/ })
-    expect(find).toBeDisabled()
-
-    // The keypad types into the phone field.
-    await user.click(screen.getByRole('button', { name: '5' }))
-    await user.click(screen.getByRole('button', { name: '0' }))
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
     const phone = screen.getByLabelText('Phone Number')
-    expect(phone).toHaveValue('5')
-    expect(phone).toHaveAttribute('inputmode', 'tel')
-    expect(screen.getByLabelText('License Plate')).toHaveAttribute('autocapitalize', 'characters')
+    expect(phone).toHaveAttribute('type', 'tel')
+    expect(screen.getByLabelText('License Plate')).toHaveAttribute('dir', 'ltr')
 
-    await user.click(find)
-    await user.click(await screen.findByRole('button', { name: /Toyota Camry 2023/ }))
-    await user.click(await screen.findByRole('radio', { name: 'Oil Change' }))
-    await user.click(screen.getByRole('button', { name: /Confirm Check-In/ }))
-
-    expect(await screen.findByText('Check-In Complete')).toBeInTheDocument()
-    // No server promised a wait, so none is invented.
-    expect(screen.getByText("We'll call you")).toBeInTheDocument()
-    expect(screen.queryByText(/15/)).toBeNull()
+    await user.type(phone, '0501234567')
+    expect(screen.getByRole('button', { name: /Find My Vehicle/ })).toBeDisabled()
   })
 
   describe('idle reset', () => {
     beforeEach(() => {
+      flags.live = true
       vi.useFakeTimers({ shouldAdvanceTime: true })
     })
     afterEach(() => {
@@ -49,10 +54,12 @@ describe('KioskCheckIn', () => {
     it('announces the countdown and clears the flow after a minute untouched', async () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
       renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'owner' })
+      expect(screen.queryByText(/needs the workshop’s live server/)).not.toBeInTheDocument()
 
       await user.type(screen.getByLabelText('Phone Number'), '0501234567')
       await user.click(screen.getByRole('button', { name: /Find My Vehicle/ }))
-      expect(await screen.findByText('Select Your Vehicle')).toBeInTheDocument()
+      // No record matches this number, so the walk-in is offered a plain visit.
+      expect(await screen.findByRole('button', { name: /Continue as a walk-in/ })).toBeInTheDocument()
 
       await act(async () => {
         vi.advanceTimersByTime(50_000)

@@ -173,9 +173,9 @@ function rowId(row: unknown): string {
  *  `NoWritesNotice` string (`registry/writes.tsx`), translated in
  *  `ar-overrides-2.ts`, so the refusal on submit says what the notice beside
  *  the form already said. */
-const DEMO_WRITE_REFUSAL = 'This build reads demo data. Saving needs the API — set VITE_API_URL.'
+const DEMO_WRITE_REFUSAL = "This build shows demo data. Saving needs the workshop's server, which this build is not connected to."
 const DEMO_WRITE_REFUSAL_AR =
-  'تقرأ هذه النسخة بيانات تجريبية. يتطلب الحفظ واجهة API — عيّن VITE_API_URL.'
+  'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.'
 
 function refuseWrite(): never {
   throw new RepositoryError('unsupported', DEMO_WRITE_REFUSAL, {

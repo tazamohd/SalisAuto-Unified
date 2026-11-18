@@ -1,22 +1,24 @@
-import { useMemo, useState } from 'react'
+// Design: project/workshop-flow/Approvals.dc.html
+import { useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
-import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { BoardPage } from '@/components/shell/BoardPage'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { useModal } from '@/components/ui/Modal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
-import { canApprove, approvalLimit } from '@/data/rbac'
+import { canApprove, approvalLimit, canScreen } from '@/data/rbac'
 import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { approvals, type ApprovalItem, type ApprovalQueue } from '@/data/repository'
@@ -59,30 +61,23 @@ interface InboxItem {
   mayReject: boolean
 }
 
-/** What each source is called, so the copy names the document in front of the
- *  user rather than always saying "estimate".
- *
- *  Each entry is a **whole** translatable string, not a noun to be concatenated
- *  into a sentence. Translating a verb phrase and its object separately and
- *  joining them happens to read correctly in English and Arabic, and would not
- *  survive a third language. These are still reached through a dynamic lookup,
- *  which `check-i18n` cannot follow — it only sees literal keys — so every
- *  value below is in `ar-overrides.ts`, checked by hand rather than by the
- *  gate. (The scanner reads comments too: spelling a key out in prose here
- *  would report it as an untranslated string.) */
-const KIND_REJECT_TITLE: Record<ApprovalItem['kind'], string> = {
-  estimate: 'Reject estimate?',
-  requisition: 'Reject requisition?',
-  purchase_order: 'Reject purchase order?',
-  insurance_claim: 'Reject insurance claim?',
-}
-
 /** The badge on the row. */
 const KIND_LABEL: Record<ApprovalItem['kind'], string> = {
   estimate: 'Estimate',
   requisition: 'Requisition',
   purchase_order: 'Purchase order',
   insurance_claim: 'Insurance claim',
+}
+
+/** The row's status as the queue's four sources report it. Every row is
+ *  waiting on a decision, so a status this list does not name reads as that
+ *  rather than as a raw code. */
+const STATUS_LABEL: Readonly<Record<string, string>> = {
+  sent: 'Sent',
+  submitted: 'Submitted',
+  draft: 'Draft',
+  under_review: 'Under review',
+  expired: 'Expired',
 }
 
 /** Why the approve button is unavailable when the role simply lacks authority
@@ -101,43 +96,60 @@ const KIND_ICON: Record<ApprovalItem['kind'], string> = {
   insurance_claim: 'Shield',
 }
 
-/** The approval inbox — everything waiting on the signer's authority.
+/** One filter on the queue: everything, what is above the caller's ceiling, or
+ *  one source of approvals. */
+type Filter = 'all' | 'overLimit' | ApprovalItem['kind']
+
+const LINK_BUTTON =
+  'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-card px-4 text-[14px] font-semibold text-heading no-underline hover:border-salis-blue'
+
+/** The approval inbox — everything waiting on the signer's authority, ported
+ *  from the workshop-flow board `Approvals{,.Mobile}.dc.html`.
  *
- *  The design paints a cross-domain queue. Four sources are real, approvable
- *  documents with a ceiling-gated server action behind them — estimates,
- *  requisitions, purchase orders and insurance claims — and `GET /approvals`
- *  aggregates all four, each row naming the endpoint that decides it. The
- *  server folds a source in only when the caller may view that source's own
- *  module, so this screen renders whatever came back rather than filtering.
+ *  The board's «Waiting on you» card is the queue: a filter rail, then one row
+ *  per document with its source, party and amount and, for a row the caller
+ *  may decide, Approve and a Reject that needs a written reason (the server
+ *  requires one; the reason typed here is the one sent). Four sources are real,
+ *  approvable documents with a ceiling-gated server action behind them —
+ *  estimates, requisitions, purchase orders and insurance claims — and
+ *  `GET /approvals` aggregates all four, each row naming the endpoint that
+ *  decides it. The server folds a source in only when the caller may view that
+ *  source's own module, so this screen renders whatever came back rather than
+ *  filtering.
  *
- *  Payroll runs and journal entries are still absent, and deliberately: posting
- *  a payroll run is gated on `hr:e` as an edit, not on a ceiling, and journal
- *  entries are written by the business event that caused them. Neither has an
- *  approval to show, so neither gets an unactionable row. The gap is recorded
- *  in `workshop-approval-gaps.test.ts`.
+ *  What the board draws and this screen does NOT:
+ *  - the rules list (a 5 % discount, a purchase order over 10,000, a stock
+ *    adjustment, a refund after close) and the «Suggestion only» note: they are
+ *    fixtures. No per-tenant approval rule or discount request exists on the
+ *    server, and the suggestion has no source. The rules card shows what is
+ *    true and read from the session instead: the caller's own ceiling and the
+ *    two controls the server enforces. «Edit rules» opens the roles screen for
+ *    a role that may open it.
+ *  - the board's discount, stock-adjustment and refund rows: those documents
+ *    have no approval route, so they are not in the queue.
+ *  - the requester's note on a row: no queue row carries one.
+ *  Payroll runs and journal entries are absent too: posting a payroll run is
+ *  gated on `hr:e` as an edit, not on a ceiling, and journal entries are
+ *  written by the business event that caused them.
  *
  *  The approve button is gated with `canApprove(role, amount, 'estimates')`,
- *  which the F-002 fix made answer *both* questions the server asks: does the
- *  role hold `estimates:a`, and is the amount within its ceiling. Authority and
- *  ceiling are separate — a role can approve estimates yet be stopped by the
- *  amount — so an over-ceiling item shows "Escalate", disabled, rather than a
- *  button that would 403.
+ *  which answers *both* questions the server asks: does the role hold
+ *  `estimates:a`, and is the amount within its ceiling. An over-ceiling item
+ *  shows "Escalate", disabled, rather than a button that would 403, and the
+ *  reason it is unavailable is written on the row, not only in a tooltip.
  *
  *  Segregation of duties is enforced by the server over the estimate's
- *  submitter (`requireDifferentApprover`). The client cannot preflight it: the
- *  estimate row does not carry `submittedBy`, and there is no
- *  `GET /estimates/:id/history` to read the trail (F-004). So the SoD banner
- *  states the control is server-side and does not fake a per-row flag. */
+ *  submitter (`requireDifferentApprover`). The client cannot preflight it in the
+ *  fixture build, so the banner states the control is server-side. */
 export function ApprovalInbox() {
   const { t } = usePreferences()
   const { role } = useSession()
   const isMobile = useIsMobile()
-  useMobileAppBar({ title: t('Approval Inbox') })
   const toast = useToast()
-  const { confirm } = useModal()
   const client = useQueryClient()
-  const [filter, setFilter] = useState<'all' | 'overLimit'>('all')
+  const [filter, setFilter] = useState<Filter>('all')
   const [busy, setBusy] = useState<string | null>(null)
+  const [reasons, setReasons] = useState<Readonly<Record<string, string>>>({})
 
   const clientCeiling = approvalLimit(role)
 
@@ -212,9 +224,18 @@ export function ApprovalInbox() {
       })
   }, [live.data, estimates.data, clientCeiling, role])
 
+  /* One chip per source that actually has a row, so a filter never leads to an
+   * empty list the caller could not have predicted. */
+  const kinds = useMemo(() => [...new Set(queue.map((row) => row.kind))], [queue])
+  const active: Filter = filter === 'all' || filter === 'overLimit' || kinds.includes(filter) ? filter : 'all'
   const shown = useMemo(
-    () => (filter === 'overLimit' ? queue.filter((row) => !row.withinCeiling) : queue),
-    [queue, filter]
+    () =>
+      active === 'all'
+        ? queue
+        : active === 'overLimit'
+          ? queue.filter((row) => !row.withinCeiling)
+          : queue.filter((row) => row.kind === active),
+    [queue, active]
   )
 
   const isLoading = approvals ? live.isLoading : estimates.isLoading
@@ -225,39 +246,25 @@ export function ApprovalInbox() {
   /* Ceiling to display: the server's standing when live (identical across rows
    * for one caller), else the client limit. */
   const ceiling =
-    approvals && queue[0]?.ceilingHalalas != null
-      ? queue[0].ceilingHalalas / 100
-      : clientCeiling
+    approvals && queue[0]?.ceilingHalalas != null ? queue[0].ceilingHalalas / 100 : clientCeiling
 
   async function decide(item: InboxItem, action: 'approve' | 'reject') {
     const { key, rejectPath } = item
-    if (action === 'reject') {
-      /* A source with no reject route never offers the button; this guard keeps
-       * that true if the two ever drift. */
-      if (!rejectPath) return
-      const reason = await confirm({
-        title: KIND_REJECT_TITLE[item.kind],
-        description: `${item.reference} — ${item.party}. ${t('The raiser is notified. This cannot be undone.')}`,
-        icon: 'X',
-        confirmLabel: 'Reject',
-        destructive: true,
-        variant: 'lifecycle',
-      })
-      if (!reason) return
-    }
+    const reason = (reasons[key] ?? '').trim()
+    /* A source with no reject route never offers the button, and a reject
+     * without a reason is refused by the server; both guards keep the UI and
+     * the API from drifting. */
+    if (action === 'reject' && (!rejectPath || !reason)) return
     setBusy(key)
     try {
       if (action === 'approve') {
         await approveQueueItem(item.approvePath)
         toast.show({ title: t('Approved'), description: `${item.reference} · ${formatSar(item.amountSar)}` })
       } else {
-        // The server requires a reason; the confirmation is the intent, and the
-        // reason is recorded server-side. A dedicated reason field is a future
-        // refinement — noted in the gaps test.
-        /* Non-null by the guard above: `action === 'reject'` returns early when
-         * the source has no reject route. */
-        await rejectQueueItem(rejectPath!, 'Rejected from the approval inbox.')
+        /* Non-null by the guard above. */
+        await rejectQueueItem(rejectPath!, reason)
         toast.show({ title: t('Rejected'), description: `${item.reference}`, error: true })
+        setReasons((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => k !== key)))
       }
       void client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
       if (approvals) void client.invalidateQueries({ queryKey: ['approvals', 'queue'] })
@@ -272,126 +279,99 @@ export function ApprovalInbox() {
     }
   }
 
-  const overCount = queue.filter((row) => !row.withinCeiling).length
-
-  const header = (
-    <PageHeader
-      title="Approval Inbox"
-      titleEn="Approvals"
-      subtitle="Everything waiting on your signature"
-      compact={isMobile}
-      breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Approval Inbox' }]}
-    />
+  const canEditRules = canScreen('RolesPermissions', role)
+  const settingsLink = (
+    <Link to="/notification-settings" className={LINK_BUTTON}>
+      <Icon name="Bell" size={16} />
+      {t('Notification settings')}
+    </Link>
   )
 
+  /** The shared board frame; the settings shortcut sits in the header on a
+   *  wide screen and under the content on a phone. */
+  const frame = (subtitle: ReactNode, children: ReactNode) => (
+    <BoardPage
+      crumbs={[{ label: 'Dashboard', to: '/dashboard' }]}
+      title="Approvals"
+      subtitle={subtitle}
+      backTo="/dashboard"
+      actions={settingsLink}
+      phoneActions={settingsLink}
+    >
+      {children}
+    </BoardPage>
+  )
+
+  const intro = 'Everything waiting on your signature'
+
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-6">
-        {header}
-        <Card>
-          <Loading label="Loading approvals..." />
-        </Card>
-      </div>
+    return frame(
+      intro,
+      <Card>
+        <Loading label="Loading approvals..." />
+      </Card>
     )
   }
 
   if (isError) {
-    return (
-      <div className="flex flex-col gap-6">
-        {header}
-        <Card>
-          <ErrorState title={t("Couldn't load this")} description={errorMessage} onRetry={retry} />
-        </Card>
-      </div>
+    return frame(
+      intro,
+      <Card>
+        <ErrorState title={t("Couldn't load this")} description={errorMessage} onRetry={retry} />
+      </Card>
     )
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      {header}
-
-      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : 'xl:grid-cols-3'}>
-        <KpiCard label={t('Awaiting me')} labelEn="Awaiting me" value={String(queue.length)} />
-        <KpiCard
-          label={t('Above my limit')}
-          labelEn="Above my limit"
-          value={String(overCount)}
-          tone={overCount > 0 ? 'attention' : 'default'}
-        />
-        <KpiCard
-          label={t('My ceiling')}
-          labelEn="My ceiling"
-          value={ceiling === null ? t('Unlimited') : formatSar(ceiling, { bare: true })}
-        />
-      </KpiGrid>
-
-      {/* Segregation of duties is a server control here, not a client flag. */}
-      <div
-        role="note"
-        className="flex items-start gap-3 rounded-lg border border-orange-tint-border bg-orange-tint p-4 text-orange-ink"
-      >
-        <Icon name="AlertTriangle" size={18} className="mt-0.5 flex-shrink-0" />
-        <div className="min-w-0">
-          <p className="m-0 text-sm font-bold">{t('Segregation of duties')}</p>
-          <p className="m-0 mt-0.5 text-sm leading-6">
-            {approvals
-              ? t(
-                  'A document raised by you cannot be approved by you. The queue flags one you raised from the server standing, and the server refuses it on submit either way.'
-                )
-              : t(
-                  'An estimate raised by you cannot be approved by you. The server refuses that on submit — this inbox cannot show it in advance, because the estimate does not carry who raised it.'
-                )}
-          </p>
-        </div>
-      </div>
-
-      <ChipGroup label={t('Filter')}>
-        <Chip label={t('All')} selected={filter === 'all'} onToggle={() => setFilter('all')} />
-        <Chip label={t('Above my limit')} selected={filter === 'overLimit'} onToggle={() => setFilter('overLimit')} />
+  const queueCard = (
+    <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4">
+      <h2 className="m-0 flex flex-wrap items-baseline gap-2 text-base font-bold text-heading">
+        {t('Waiting on you')}
+        <span className="font-mono text-xs font-normal text-muted" dir="ltr">
+          {queue.length}
+        </span>
+      </h2>
+      <ChipGroup label={t('Filter')} className="overflow-x-auto">
+        <Chip label={t('All')} selected={active === 'all'} onToggle={() => setFilter('all')} />
+        <Chip label={t('Above my limit')} selected={active === 'overLimit'} onToggle={() => setFilter('overLimit')} />
+        {kinds.map((kind) => (
+          <Chip key={kind} label={t(KIND_LABEL[kind])} selected={active === kind} onToggle={() => setFilter(kind)} />
+        ))}
       </ChipGroup>
-
       {shown.length === 0 ? (
-        <Card>
-          <EmptyState
-            icon="CheckCircle"
-            title={t('Everything is handled')}
-            description={t('Nothing is waiting on a decision. New requests show up here.')}
-          />
-        </Card>
+        <EmptyState
+          icon="CheckCircle"
+          title={t('Everything is handled')}
+          description={t('Nothing is waiting on a decision. New requests show up here.')}
+        />
       ) : (
-        <Card className="overflow-hidden p-0">
-          <ul className="m-0 flex list-none flex-col p-0">
-            {shown.map((item, index) => {
-              const blocked = !item.withinCeiling
-              const allowed = item.canApprove && item.mayApprove
-              const isBusy = busy === item.key
-              /* Why the approve button is unavailable, in the row's own terms:
-               * a row whose state does not allow the decision at all; an
-               * over-ceiling item escalates; the raiser cannot approve their
-               * own; otherwise the role simply lacks the authority. */
-              const refusal = !item.mayApprove
-                ? t('This estimate has to be sent before it can be decided.')
-                : item.isSubmitter
-                  ? t('You raised this — it needs a different approver.')
-                  : blocked
-                    ? `${t('Above your approval limit')} (${formatSar(ceiling ?? 0)}) — ${t('escalate to a manager')}`
-                    : t(KIND_NO_AUTHORITY[item.kind])
-              return (
-                <li
-                  key={item.key}
-                  className={
-                    'flex flex-wrap items-start gap-3 px-6 py-4 transition-colors duration-200 hover:bg-row-hover sm:flex-nowrap ' +
-                    (index ? 'border-0 border-t border-solid border-border' : '')
-                  }
-                >
-                  <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
-                    <Icon name={KIND_ICON[item.kind]} size={16} />
-                  </span>
-                  <div className="min-w-0 flex-1">
+        <ul className="m-0 flex list-none flex-col p-0">
+          {shown.map((item) => {
+            const blocked = !item.withinCeiling
+            const allowed = item.canApprove && item.mayApprove
+            const isBusy = busy === item.key
+            const reason = reasons[item.key] ?? ''
+            /* Why the approve button is unavailable, in the row's own terms:
+             * a row whose state does not allow the decision at all; the raiser
+             * cannot approve their own; an over-ceiling item escalates;
+             * otherwise the role simply lacks the authority. */
+            const refusal = !item.mayApprove
+              ? t('This estimate has to be sent before it can be decided.')
+              : item.isSubmitter
+                ? t('You raised this — it needs a different approver.')
+                : blocked
+                  ? `${t('Above your approval limit')} (${formatSar(ceiling ?? 0)}) — ${t('escalate to a manager')}`
+                  : t(KIND_NO_AUTHORITY[item.kind])
+            return (
+              <li key={item.key} className="flex flex-col gap-2 border-0 border-t border-solid border-border py-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
+                        <Icon name={KIND_ICON[item.kind]} size={14} />
+                      </span>
                       <MonoId id={item.reference} />
                       <StatusChip tone="neutral">{t(KIND_LABEL[item.kind])}</StatusChip>
-                      <StatusChip tone={toneOf(item.status)}>{t(item.status)}</StatusChip>
+                      <StatusChip tone={toneOf(item.status)}>{t(STATUS_LABEL[item.status] ?? 'Awaiting decision')}</StatusChip>
                       {blocked ? (
                         <StatusChip tone="attention" icon={<Icon name="ArrowUp" size={12} />}>
                           {t('Above limit')}
@@ -403,46 +383,135 @@ export function ApprovalInbox() {
                         </StatusChip>
                       ) : null}
                     </div>
-                    <p className="m-0 mt-1 text-sm font-semibold text-heading">{item.party}</p>
-                    {item.subject ? (
-                      <p className="m-0 mt-0.5 text-xs text-muted">{item.subject}</p>
+                    <p className="m-0 text-sm font-semibold text-heading">{item.party}</p>
+                    {item.subject ? <p className="m-0 text-xs text-muted">{item.subject}</p> : null}
+                  </div>
+                  <Money sar={item.amountSar} className="flex-shrink-0 text-sm font-semibold text-heading" />
+                </div>
+                {allowed ? (
+                  <div className="flex flex-wrap gap-2">
+                    {/* One orange primary per view (master §1.3): a row's
+                        decision is a secondary, there may be twenty rows. */}
+                    <Button variant="secondary" onClick={() => void decide(item, 'approve')} disabled={isBusy}>
+                      <Icon name="Check" size={14} />
+                      {t(isBusy ? 'Saving...' : 'Approve')}
+                    </Button>
+                    {item.rejectPath && item.mayReject ? (
+                      <>
+                        <Input
+                          className="min-w-0 flex-1 basis-40"
+                          value={reason}
+                          onChange={(e) => {
+                            const next = e.target.value
+                            setReasons((prev) => ({ ...prev, [item.key]: next }))
+                          }}
+                          aria-label={t('Reason for rejecting')}
+                          placeholder={t('Reason for rejecting (required)')}
+                        />
+                        <Button
+                          variant="secondary"
+                          className="text-orange-ink"
+                          onClick={() => void decide(item, 'reject')}
+                          disabled={isBusy || reason.trim() === ''}
+                        >
+                          {t('Reject')}
+                        </Button>
+                      </>
                     ) : null}
                   </div>
-                  <div className="min-w-[96px] flex-shrink-0 text-end">
-                    <Money sar={item.amountSar} className="text-sm font-semibold text-heading" />
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="subtle" disabled>
+                      <Icon name="Lock" size={14} />
+                      {blocked && !item.isSubmitter ? t('Escalate') : t('Approve')}
+                    </Button>
+                    <span className="min-w-0 flex-1 text-xs font-semibold text-orange-ink">{refusal}</span>
                   </div>
-                  <div className="flex flex-shrink-0 gap-1.5">
-                    {allowed ? (
-                      /* One orange primary per view (master §1.3): a row's
-                         decision is a secondary, there may be twenty rows. */
-                      <Button variant="secondary" size="sm" onClick={() => void decide(item, 'approve')} disabled={isBusy}>
-                        <Icon name="Check" size={13} />
-                        {t(isBusy ? 'Saving...' : 'Approve')}
-                      </Button>
-                    ) : (
-                      <Button variant="subtle" size="sm" disabled title={refusal}>
-                        <Icon name="Lock" size={13} />
-                        {blocked && !item.isSubmitter ? t('Escalate') : t('Approve')}
-                      </Button>
-                    )}
-                    {allowed && item.rejectPath && item.mayReject ? (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="text-orange-ink"
-                        onClick={() => void decide(item, 'reject')}
-                        disabled={isBusy}
-                      >
-                        {t('Reject')}
-                      </Button>
-                    ) : null}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </Card>
+                )}
+              </li>
+            )
+          })}
+        </ul>
       )}
+    </section>
+  )
+
+  const rulesCard = (
+    <section className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-5 py-4">
+      <h2 className="m-0 text-base font-bold text-heading">{t('Approval rules')}</h2>
+      {[
+        [t('Your approval limit'), ceiling === null ? t('Unlimited') : formatSar(ceiling)],
+        [t('A document you raised'), t('needs a different approver')],
+        [t('Above your limit'), t('escalate to a manager')],
+      ].map(([label, value]) => (
+        <div
+          key={label}
+          className="flex min-h-10 items-center justify-between gap-2 border-0 border-t border-solid border-border text-[13px]"
+        >
+          <span className="text-body">{label}</span>
+          <span className="text-end font-semibold text-heading">{value}</span>
+        </div>
+      ))}
+      <NotAvailable
+        level={3}
+        title="Rules per workshop"
+        reason="Discount, purchase order, stock adjustment and refund thresholds are not stored per workshop yet."
+      />
+      <NotAvailable level={3} title="Suggestions" reason="There is no source for suggestions yet." />
+      {canEditRules ? (
+        <Link to="/roles-permissions" className="py-2 text-[13px] font-semibold text-link no-underline">
+          {t('Edit rules')}
+        </Link>
+      ) : null}
+    </section>
+  )
+
+  /* Segregation of duties is a server control here, not a client flag. */
+  const note = (
+    <div
+      role="note"
+      className="flex items-start gap-3 rounded-lg border border-orange-tint-border bg-orange-tint p-4 text-orange-ink"
+    >
+      <Icon name="AlertTriangle" size={18} className="mt-0.5 flex-shrink-0" />
+      <div className="min-w-0">
+        <p className="m-0 text-sm font-bold">{t('Segregation of duties')}</p>
+        <p className="m-0 mt-0.5 text-sm leading-6">
+          {approvals
+            ? t(
+                'A document raised by you cannot be approved by you. The queue flags one you raised from the server standing, and the server refuses it on submit either way.'
+              )
+            : t(
+                'An estimate raised by you cannot be approved by you. The server refuses that on submit — this inbox cannot show it in advance, because the estimate does not carry who raised it.'
+              )}
+        </p>
+      </div>
     </div>
+  )
+
+  const phoneSubtitle = queue.length > 0 ? <>{`${queue.length} ${t('waiting on your decision')}`}</> : intro
+
+  return frame(
+    isMobile ? phoneSubtitle : intro,
+    <>
+      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : 'xl:grid-cols-3'}>
+        <KpiCard label={t('Awaiting me')} labelEn="Awaiting me" value={String(queue.length)} />
+        <KpiCard
+          label={t('Above my limit')}
+          labelEn="Above my limit"
+          value={String(queue.filter((row) => !row.withinCeiling).length)}
+          tone={queue.some((row) => !row.withinCeiling) ? 'attention' : 'default'}
+        />
+        <KpiCard
+          label={t('My ceiling')}
+          labelEn="My ceiling"
+          value={ceiling === null ? t('Unlimited') : formatSar(ceiling, { bare: true })}
+        />
+      </KpiGrid>
+      {note}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{queueCard}</div>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">{rulesCard}</div>
+      </div>
+    </>
   )
 }

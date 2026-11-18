@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Icon } from '@/components/ui/Icon'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import type { InsuranceClaimRow, InsurancePolicyRow } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -36,54 +33,6 @@ export function usePolicyIndex(): ReadonlyMap<string, InsurancePolicyRow> {
   const index = new Map<string, InsurancePolicyRow>()
   for (const p of rows) if (p._id) index.set(p._id, p)
   return index
-}
-
-/** The phone header every claim board draws: back chevron, then title and
- *  subtitle on navy (`MobileSubHeader`). No board draws an overflow control, so
- *  the menu opener is the tablet gate's addition, as on every ported
- *  sub-screen. */
-export function ClaimsSubHeader({
-  backTo,
-  title,
-  subtitle,
-  code,
-}: {
-  backTo: string
-  title: string
-  subtitle?: ReactNode
-  code?: boolean
-}) {
-  const { t } = usePreferences()
-  const openNav = useMobileNav()
-  return (
-    <MobileSubHeader
-      backTo={backTo}
-      title={title}
-      subtitle={subtitle}
-      code={code}
-      action={
-        openNav ? (
-          <button
-            type="button"
-            onClick={openNav}
-            aria-label={t('Open menu')}
-            className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-          >
-            <Icon name="MoreHorizontal" size={20} />
-          </button>
-        ) : null
-      }
-    />
-  )
-}
-
-/** The one scroller under the phone header. */
-export function MobileScroller({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-      {children}
-    </div>
-  )
 }
 
 /** The desktop breadcrumb: a trail of links, the current page last. */

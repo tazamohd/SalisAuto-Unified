@@ -479,6 +479,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       id: row.code,
       cust: row.customerName,
       veh: row.vehicleLabel,
+      /* The linked customer and vehicle records, when the card was opened
+       * against them — so a screen fetches the right person and car by id
+       * instead of matching a display name that two customers can share. */
+      customerId: row.customerId ?? null,
+      vehicleId: row.vehicleId ?? null,
       /* The label's parts and the check-in odometer (0052). Null on a card
        * that was opened with a label only. */
       vehicleBrand: row.vehicleBrand ?? null,

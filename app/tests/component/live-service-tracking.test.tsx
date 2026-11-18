@@ -51,7 +51,8 @@ describe('LiveServiceTracking', () => {
     expect(first).toBeTruthy()
     expect((await screen.findAllByText(first!.veh)).length).toBeGreaterThan(0)
     expect(screen.getByText(/There is no GPS or telematics source/)).toBeInTheDocument()
-    expect(screen.getByText('reports/workshop')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="reports/workshop"]')).not.toBeNull()
+    expect(screen.queryByText('reports/workshop')).toBeNull()
     for (const fabricated of ['Customers Watching', 'ETA', 'km away']) expect(container.textContent).not.toContain(fabricated)
   })
 
@@ -62,7 +63,7 @@ describe('LiveServiceTracking', () => {
     /* checkin + repair + qc = 20 on the floor across the tenant. */
     expect(await screen.findByText('20')).toBeInTheDocument()
     expect(screen.getByText('11')).toBeInTheDocument()
-    expect(screen.queryByText('reports/workshop')).not.toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="reports/workshop"]')).toBeNull()
   })
 
   it('shows the error state when jobs cannot be read', async () => {

@@ -58,8 +58,40 @@ describe('Login — live API never exposes the demo password', () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith('https://api.test/auth/login', expect.anything()),
     )
-    expect(await screen.findByText('Invalid credentials.')).toBeInTheDocument()
+    expect(await screen.findByText('That email or password is not correct.')).toBeInTheDocument()
+    expect(screen.queryByText('Invalid credentials.')).toBeNull()
     expect(document.body.textContent).not.toContain(DEMO_PASSWORD)
     expect(screen.queryByText('Pick a demo role to fill valid credentials.')).toBeNull()
+  })
+})
+
+describe('Login — a refused sign-in is said in the reader’s language', () => {
+  async function refuse(body: unknown, status: number, language: 'en' | 'ar' = 'en') {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(body), { status }))
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<Login />, { route: '/login', language })
+    await user.type(container.querySelector('#email') as HTMLInputElement, 'someone@example.sa')
+    await user.type(container.querySelector('#pw') as HTMLInputElement, 'not-the-password')
+    await user.click(container.querySelector('button[type="submit"]') as HTMLButtonElement)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+  }
+
+  it('says a lockout from its code, not the server’s sentence', async () => {
+    await refuse({ error: { code: 'rate_limited', message: 'Too many failed sign-in attempts. Try again in 840s.' } }, 429)
+    expect(await screen.findByText('Too many attempts. Wait a minute and try again.')).toBeInTheDocument()
+    expect(screen.queryByText(/840s/)).toBeNull()
+  })
+
+  it('keeps the allowlist refusal apart from a wrong password', async () => {
+    const refusal = 'This organization only allows administrator sign-ins from its own networks. This address is not one of them.'
+    await refuse({ error: { code: 'unauthenticated', message: refusal } }, 401)
+    expect(await screen.findByText(refusal)).toBeInTheDocument()
+    expect(screen.queryByText('That email or password is not correct.')).toBeNull()
+  })
+
+  it('says a wrong password in Arabic', async () => {
+    await refuse({ error: { code: 'unauthenticated', message: 'Invalid credentials.' } }, 401, 'ar')
+    expect(await screen.findByText('البريد الإلكتروني أو كلمة المرور غير صحيحة.')).toBeInTheDocument()
+    expect(screen.queryByText('Invalid credentials.')).toBeNull()
   })
 })

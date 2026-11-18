@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BackLink } from '@/components/ui/BackLink'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -12,6 +11,7 @@ import { Money, SummaryRow } from '@/components/ui/Money'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -20,8 +20,10 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { fetchCannedJobLines } from './canned-job-api'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
+import { StageTrail } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { fetchEstimateLines, replaceEstimateLines, RepositoryError, type EstimateLineRow } from './api'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /** The live estimate row carries the VAT split the server computed from the
  *  lines (F-029); the fixture row carries only the pre-formatted `amount`, so
@@ -45,8 +47,19 @@ type Estimate = RowOf<'estimates'> & {
  *  Approval is bounded by the signed-in role's SAR limit: an advisor (5,000)
  *  can approve this estimate, a technician (0) never can, and anything above a
  *  role's ceiling routes to the Approval Inbox instead (README §4). */
+/** How an open finding's rung reads — the inspection screen's own words. */
+const SEVERITY_LABEL: Record<string, string> = {
+  monitor: 'Monitor',
+  attention: 'Attention',
+  urgent: 'Urgent',
+  unsafe: 'Unsafe',
+}
+
 export function WorkshopEstimate() {
   const { t } = usePreferences()
+  /* The shell's phone app bar names the page; this screen draws no header of
+   * its own above the page's `h1`. */
+  useMobileAppBar({ title: t('Cost Estimate') })
   const { can, canApprove, roleMeta } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
@@ -93,6 +106,14 @@ export function WorkshopEstimate() {
     }
     return ids
   }, [jobFindings.data])
+  /* The board's third group. A finding the inspection marked for attention
+   * that no estimate line answers yet is work the customer may still be
+   * offered; once a line is raised for it, it is priced in Parts or Labour
+   * and wears the Recommended mark there instead. Read straight off the
+   * findings — nothing here is priced, because nothing has been. */
+  const openFindings = ((jobFindings.data ?? []) as readonly RowOf<'inspectionFindings'>[]).filter(
+    (finding) => finding.severity !== 'ok' && !finding.estimateLineId,
+  )
 
   const cannedJobs = useCollection('cannedJobs')
   const activeCannedJobs = ((cannedJobs.data ?? []) as readonly RowOf<'cannedJobs'>[]).filter((j) => j.active)
@@ -167,7 +188,9 @@ export function WorkshopEstimate() {
         !ref
           ? t('No estimate is linked to this job card yet.')
           : lines.isError
-            ? t('Line items load from the API. Connect a live server to see them.')
+            ? lines.error?.code === 'unsupported'
+              ? t("Line items are read from the workshop's server, which this build is not connected to.")
+              : t("Line items load from the workshop's server. They could not be read just now.")
             : t('This estimate has no line items yet.')
       }
     />
@@ -203,6 +226,8 @@ export function WorkshopEstimate() {
   const pageName = useBiLabel('Cost Estimate')
   const pageParts = useBiLabel('Parts').both
   const pageLabour = useBiLabel('Labor').both
+  const pageRecommended = useBiLabel('Recommended from inspection').both
+  const pageSummary = useBiLabel('Summary').both
 
   const partsColumns: Column<EstimateLineRow>[] = [
     {
@@ -236,7 +261,7 @@ export function WorkshopEstimate() {
 
   return (
     <div className="flex max-w-[1200px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
+      <StageTrail stage="Estimate" title="Cost Estimate" job={stage.job} />
 
       <div className="flex items-center gap-3">
         {!isMobile && (
@@ -270,7 +295,8 @@ export function WorkshopEstimate() {
         </div>
       </div>
 
-      <WorkflowStepper current={stage.stageLabel} />
+      {/* On a phone the stage bar above stands in for the rail. */}
+      {isMobile ? null : <WorkflowStepper current={stage.stageLabel} />}
 
       <StageNotice stage={stage} />
 
@@ -316,6 +342,36 @@ export function WorkshopEstimate() {
         />
       </Panel>
 
+      <Panel
+        icon="SearchCheck"
+        title={pageRecommended}
+        action={
+          <span className="inline-flex h-7 items-center whitespace-nowrap rounded-full bg-orange-tint px-3 font-action text-xs font-semibold text-salis-orange-ink">
+            {t('Customer optional')}
+          </span>
+        }
+      >
+        {jobFindings.isLoading ? (
+          <Loading inline label="Loading saved findings..." />
+        ) : openFindings.length === 0 ? (
+          <EmptyState icon="SearchCheck" title="No findings" />
+        ) : (
+          <ul className="m-0 flex list-none flex-col p-0">
+            {openFindings.map((finding) => (
+              <li
+                key={finding._id ?? `${finding.category}-${finding.item}`}
+                className="flex min-h-11 flex-wrap items-center gap-3 border-0 border-t border-solid border-border py-2 first:border-t-0"
+              >
+                <span className="min-w-0 flex-1 truncate text-[13px] text-body">{t(finding.item)}</span>
+                <span className="inline-flex h-6 items-center whitespace-nowrap rounded bg-orange-tint px-2 font-action text-xs font-semibold text-salis-orange-ink">
+                  {t(SEVERITY_LABEL[finding.severity] ?? finding.severity)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
       {mayEditEstimate ? (
         <Panel icon="PackagePlus" title={t('Apply a Canned Job')}>
           {cannedJobs.isLoading ? (
@@ -354,6 +410,7 @@ export function WorkshopEstimate() {
       ) : null}
 
       <Card className={`flex flex-col gap-2.5 p-6 ${isMobile ? 'w-full' : 'self-end sm:min-w-[360px]'}`}>
+        <h2 className="m-0 text-sm font-bold text-heading">{pageSummary}</h2>
         {lineRows.length > 0 ? (
           <>
             <SummaryRow label={t('Parts')} sar={partsSar} />
