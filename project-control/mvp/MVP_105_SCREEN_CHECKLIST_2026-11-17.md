@@ -204,3 +204,32 @@ Remaining (not complete) = **57 / 105**.
 4. Notifications: per-user read state (migration) — owner decision.
 5. Two-Factor Verification live path → `POST /auth/2fa/verify`.
 6. Re-run the app suite once other agents' shell/settings/auth work lands; 33 files failing today.
+
+---
+
+## Independent acceptance audit, 2026-11-18 (observed results only)
+
+Full audit: `audit-2026-11-18/00-MVP-ACCEPTANCE-AUDIT.md`. Every status below was re-derived
+from commands run on 2026-11-18; the statuses in the tables above are this file's 2026-11-17
+labels and are superseded here where they differ.
+
+Recalculated tally: **56 PASS · 43 FAIL · 4 BLOCKED · 2 NOT VERIFIED = 105 (53.3% PASS)**.
+(Six screens that pass their component tests were downgraded to FAIL because their primary
+golden-path browser journeys are red: D-CustomerPortal, D-CustomerPortal.Booking, F-118,
+D-PurchaseOrder, D-ProcurementPortal.Requisitions, D-TechnicianPortal.JobDetail.)
+
+Label corrections vs the 2026-11-17 tables (all verified at committed HEAD `cb9e3149a1`):
+
+- Now PASS (2026-11-17 said incomplete because the *dirty tree* failed, not the screen):
+  F-137 (hr-fixture green), D-JobCards, D-WorkshopDelivery, D-BookAppointment,
+  D-CustomerApp.Appointments/Garage, D-Inventory's inventory-search test.
+- Now FAIL (2026-11-17 said complete): F-111 family shells' portal-surfaces is partly red but
+  F-111/F-124's own tests pass — the complete→fail corrections are: D-TechnicianPortal was already
+  incomplete (portal-surfaces red), and **F-167 Accounting Integration** (2 seam cases red),
+  **D-TechnicianSchedule stays complete**, **F-091 Technician My Jobs** (technician-jobs-redirect
+  3/3 red), **D-OrganizationSelection → NOT VERIFIED** (auth-chain contains no case for it).
+- Newly found this session, independent of the checklist: the committed **production build is
+  broken** (`app/src/styles/index.css:219` `.print\\:hidden` → `vite build` fails; no CI caught it
+  because every GitHub workflow is in startup_failure), and the working tree is an **unresolved
+  merge** whose 19 conflicted files stop the app suite from loading even one test file.
+
