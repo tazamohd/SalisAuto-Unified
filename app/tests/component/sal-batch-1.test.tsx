@@ -25,7 +25,9 @@ describe('SAL Batch 1 — row rendering', () => {
 
     const row = await screen.findByRole('button', { name: new RegExp(LEAD_NAME) })
     expect(row).toBeInTheDocument()
-    expect(row).toHaveTextContent('SAR 0.00')
+    // `0.00 SAR` — the one money format the Workshop Flow design set for the
+    // whole app (Money.tsx: "every money figure reads one way").
+    expect(row).toHaveTextContent('0.00 SAR')
   })
 
   it('SAL-02 lead detail tolerates an incomplete stage value', async () => {

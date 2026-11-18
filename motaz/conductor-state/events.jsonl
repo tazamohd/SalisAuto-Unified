@@ -14,3 +14,5 @@
 {"head":"30d0c16815fbb388503e770e191d52c9df6e89a6","kind":"snapshot-changed","at":"2026-10-25T06:04:53.1880573Z"}
 {"kind":"snapshot-changed","at":"2026-11-13T05:58:53.4942791Z","head":"a936a1b89bce08dcd40b75384737e006807faeaa"}
 {"kind":"snapshot-changed","head":"c026ad42ca32775eb1d3f0afcaa5ad05890d406a","at":"2026-11-14T06:03:20.2459252Z"}
+{"at":"2026-11-17T05:57:29.9069488Z","kind":"snapshot-changed","head":"fed4e98047c03d8013cd0fed8213f8009e86b860"}
+{"head":"1a24fac892faed86aa1301ea2e9c987ccd0132dc","at":"2026-11-18T05:58:01.8725092Z","kind":"snapshot-changed"}
