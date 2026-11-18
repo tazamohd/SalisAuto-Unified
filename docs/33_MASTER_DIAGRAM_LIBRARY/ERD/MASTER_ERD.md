@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-19
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -71,6 +71,7 @@ erDiagram
     varchar email
     varchar type
     varchar fleet_id FK
+    boolean fleet_portal_manager
     integer vehicle_count
     bigint total_spent_halalas
     timestamptz last_visit_at

@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-11-19
 
-PostgreSQL, accessed through Drizzle ORM. 284 tables, 5214 columns, 162 migrations.
+PostgreSQL, accessed through Drizzle ORM. 285 tables, 5233 columns, 165 migrations.
 
 ## Migrations
 
@@ -178,24 +178,27 @@ PostgreSQL, accessed through Drizzle ORM. 284 tables, 5214 columns, 162 migratio
 | `server/drizzle/0159_bank_statement_match_targets.sql` | — |
 | `server/drizzle/0160_bank_match_one_use.sql` | — |
 | `server/drizzle/0161_opening_balance_single_entry.sql` | — |
+| `server/drizzle/0162_fleet_portal_terms.sql` | — |
+| `server/drizzle/0163_fleet_estimate_decisions.sql` | — |
+| `server/drizzle/0164_fleet_portal_scope.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 309 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 309 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 310 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 310 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 309 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 310 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 264 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 82 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 265 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **410 of 851** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 441 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **413 of 855** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 442 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -393,6 +396,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `year_end_closes` | `year_end_closes_org_year_idx` | yes | orgId, fiscalYear |
 | `year_end_closes` | `year_end_closes_org_idx` | no | orgId, fiscalYear |
 | `year_end_closes` | `year_end_closes_entry_idx` | no | orgId, journalEntryId |
+| `fleet_estimate_decisions` | `fleet_estimate_decisions_final_idx` | yes | orgId, estimateId |
+| `fleet_estimate_decisions` | `fleet_estimate_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
 | `budgets` | `budgets_org_code_idx` | yes | orgId, code |
 | `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
 | `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |

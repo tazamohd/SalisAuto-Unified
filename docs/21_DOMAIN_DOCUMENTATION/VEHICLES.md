@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-19
 
 ## Purpose and scope
 
@@ -301,7 +301,7 @@ stateDiagram-v2
 | F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
 | F-026 | `/vehicle-storage` | app | yes | yes | yes | yes | verified | yes |
 | F-027 | `/vin-decoder` | app | yes | yes | yes | yes | verified | yes |
-| F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
+| F-029 | `/fleet-tracking` | app | **mock** | — | — | yes | verified | yes |
 | F-030 | `/tire-management` | app | yes | yes | yes | yes | verified | yes |
 | F-031 | `/loaner-vehicles` | app | yes | yes | yes | yes | verified | yes |
 | F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |

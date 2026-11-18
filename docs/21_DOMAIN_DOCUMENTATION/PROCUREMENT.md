@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-19
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 16 screens, 38 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 17 screens, 38 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -166,6 +166,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-PurchaseOrder | `/purchase-order` | app | yes | yes | yes | yes | verified | yes |
 | D-Purchase-Order-Detail | `/purchase-order-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-Goods-Receipt | `/goods-receipt` | app | yes | yes | yes | yes | verified | yes |
 | F-056 | `/parts-auto-reorder` | app | yes | yes | yes | yes | verified | yes |
 | F-060 | `/automated-reordering` | app | yes | yes | yes | yes | verified | yes |
 | F-068 | `/suppliers` | app | yes | yes | yes | yes | verified | yes |

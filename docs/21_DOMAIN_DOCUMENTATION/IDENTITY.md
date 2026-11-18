@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-19
 
 ## Purpose and scope
 
@@ -72,20 +72,20 @@ _No lifecycle in the contract belongs to this domain._
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
-| D-BiometricSetup | `/biometric-setup` | auth | **mock** | — | — | yes | verified | yes |
+| D-BiometricSetup | `/biometric-setup` | auth | yes | yes | yes | yes | verified | yes |
 | D-CookiePolicy | `/cookie-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-CreatePIN | `/create-pin` | auth | **mock** | — | — | yes | verified | yes |
+| D-CreatePIN | `/create-pin` | auth | **mock** | — | — | — | verified | yes |
 | D-CustomerRegister | `/customer-register` | auth | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
 | D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
 | D-InviteAcceptance | `/invite-acceptance` | auth | **mock** | — | — | — | verified | yes |
 | D-LanguageSelection | `/language-selection` | auth | **mock** | — | — | — | verified | yes |
-| D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
+| D-Login | `/login` | auth | yes | yes | yes | yes | verified | yes |
 | D-LogoutConfirmation | `/logout-confirmation` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
-| D-Onboarding | `/onboarding` | auth | **mock** | — | — | — | verified | yes |
+| D-Onboarding | `/onboarding` | auth | yes | yes | yes | yes | verified | yes |
 | D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | verified | yes |
-| D-OTPVerification | `/otpverification` | auth | **mock** | — | — | yes | verified | yes |
+| D-OTPVerification | `/otpverification` | auth | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-ProfileCompletion | `/profile-completion` | auth | yes | yes | yes | yes | verified | yes |
 | D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | verified | yes |
@@ -95,18 +95,18 @@ _No lifecycle in the contract belongs to this domain._
 | D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
 | D-SocialLogin | `/social-login` | auth | **mock** | — | — | — | verified | yes |
 | D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
-| D-SSOLogin | `/ssologin` | auth | **mock** | — | — | — | verified | yes |
+| D-SSOLogin | `/ssologin` | auth | yes | yes | yes | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
-| D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | yes | verified | yes |
+| D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | — | verified | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
 | D-WorkspaceSelection | `/workspace-selection` | auth | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **27 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **22 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **27 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **22 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

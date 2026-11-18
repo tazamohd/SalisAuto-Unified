@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-19
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 12 screens, 73 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 73 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -185,6 +185,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Parts-Catalogue | `/parts-catalogue` | app | yes | yes | yes | yes | verified | yes |
 | D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
+| D-Part-Detail | `/part-detail` | app | yes | yes | yes | yes | verified | yes |
 | F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
 | F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |

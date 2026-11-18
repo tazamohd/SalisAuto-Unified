@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 467,
-    "screensTotal": 467,
-    "endpointsMapped": 1536,
-    "endpointsTotal": 1536
+    "screensMapped": 471,
+    "screensTotal": 471,
+    "endpointsMapped": 1541,
+    "endpointsTotal": 1541
   },
   "capabilities": [
     {
@@ -464,7 +464,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 31,
+      "endpointCount": 34,
       "endpoints": [
         "API-CUSTOMERS-GET-LIST",
         "API-CUSTOMERS-POST-LIST",
@@ -483,6 +483,9 @@
         "API-FLEETS-PATCHID",
         "API-GET-FLEETS-ID-HISTORY",
         "API-GET-FLEETS-ID-METRICS",
+        "API-GET-FLEETS-ID-PORTAL-DECISIONS",
+        "API-GET-FLEETS-ID-PORTAL-SETTINGS",
+        "API-PUT-FLEETS-ID-PORTAL-SETTINGS",
         "API-POST-FLEETS-ID-RENEW",
         "API-GET-FLEETS-ID-VERSIONS",
         "API-POST-FLEETS-ID-VERSIONS",
@@ -813,10 +816,11 @@
         "API-GET-WORKSHOP-TOOLS-MAINTENANCE-DUE",
         "API-GET-WORKSHOP-TOOLS-SUMMARY"
       ],
-      "screenCount": 12,
+      "screenCount": 13,
       "screens": [
         "D-Parts-Catalogue",
         "D-Inventory",
+        "D-Part-Detail",
         "F-054",
         "F-055",
         "F-059",
@@ -828,7 +832,7 @@
         "F-067",
         "F-232"
       ],
-      "dataBackedScreens": 12,
+      "dataBackedScreens": 13,
       "entities": [
         "parts",
         "reorderRules",
@@ -913,10 +917,11 @@
         "API-SUPPLIERS-GETEXPORT",
         "API-GET-PROCUREMENT-TASKS"
       ],
-      "screenCount": 16,
+      "screenCount": 17,
       "screens": [
         "D-PurchaseOrder",
         "D-Purchase-Order-Detail",
+        "D-Goods-Receipt",
         "F-056",
         "F-060",
         "F-068",
@@ -932,7 +937,7 @@
         "F-088",
         "F-089"
       ],
-      "dataBackedScreens": 16,
+      "dataBackedScreens": 17,
       "entities": [
         "partWarrantyClaims",
         "purchaseOrders",
@@ -1031,7 +1036,7 @@
         "API-GET-ZATCA-SUBMISSIONS",
         "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
-      "screenCount": 12,
+      "screenCount": 13,
       "screens": [
         "D-InvoiceCreate",
         "D-InvoiceDetail",
@@ -1041,12 +1046,13 @@
         "D-Receipts",
         "D-FleetInvoice",
         "D-Daily-Close",
+        "D-RecordPayment",
         "F-052",
         "F-053",
         "F-152",
         "F-166"
       ],
-      "dataBackedScreens": 9,
+      "dataBackedScreens": 12,
       "entities": [
         "invoiceLines",
         "invoices",
@@ -1373,7 +1379,7 @@
         "F-212",
         "F-238"
       ],
-      "dataBackedScreens": 39,
+      "dataBackedScreens": 42,
       "entities": [
         "accountGroups",
         "chartOfAccounts",
@@ -1854,7 +1860,7 @@
         "F-133",
         "F-192"
       ],
-      "dataBackedScreens": 17,
+      "dataBackedScreens": 18,
       "entities": [],
       "rules": [],
       "roles": [
@@ -2033,7 +2039,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 41,
+      "screenCount": 42,
       "screens": [
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
@@ -2047,6 +2053,7 @@
         "D-SupplierPortal.Orders",
         "D-TechnicianPortal",
         "D-TechnicianPortal.JobDetail",
+        "D-FleetPortal",
         "F-070",
         "F-093",
         "F-094",
@@ -2077,7 +2084,7 @@
         "F-240",
         "F-241"
       ],
-      "dataBackedScreens": 39,
+      "dataBackedScreens": 40,
       "entities": [],
       "rules": [],
       "roles": [
@@ -2219,7 +2226,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 248,
+      "endpointCount": 250,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2433,6 +2440,8 @@
         "API-POST-PLATFORM-REGISTRATIONS-ID-REGISTRY-CHECK",
         "API-POST-PLATFORM-REGISTRATIONS-ID-VERIFICATION-STATE",
         "API-GET-PORTAL-CUSTOMER-JOB-CARDS-ID-GATE-PASS",
+        "API-POST-PORTAL-FLEET-ESTIMATES-ID-DECISION",
+        "API-GET-PORTAL-FLEET-OVERVIEW",
         "API-GET-PROCUREMENT-REPORTS-PRICE-COMPARE",
         "API-GET-PUBLIC-ESTIMATES-TOKEN",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-QUOTE",
@@ -2529,7 +2538,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 47,
+      "dataBackedScreens": 50,
       "entities": [
         "departments",
         "branches",
@@ -2637,7 +2646,7 @@
         "D-Welcome",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 3,
+      "dataBackedScreens": 8,
       "entities": [],
       "rules": [],
       "roles": [],
@@ -2706,7 +2715,7 @@
         "D-WaitingRoomBoard",
         "D-SharedVehicleHistory"
       ],
-      "dataBackedScreens": 3,
+      "dataBackedScreens": 7,
       "entities": [],
       "rules": [],
       "roles": [],

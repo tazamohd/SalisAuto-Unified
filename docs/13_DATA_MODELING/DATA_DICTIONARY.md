@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-19
 
-Every column of every table, 5214 in total.
+Every column of every table, 5233 in total.
 
 ## `organizations`
 
@@ -262,6 +262,8 @@ The devices an account has signed in from, one row per device per user. What a "
 | `contact_name` | varchar(200) | nullable | — | — | — |
 | `contact_phone` | varchar(32) | nullable | — | — | — |
 | `contact_email` | varchar(254) | nullable | — | — | — |
+| `monthly_budget_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `auto_approval_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -398,6 +400,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `email` | varchar(254) | nullable | — | — | — |
 | `type` | varchar(16) | NOT NULL | — | 'individual' | — |
 | `fleet_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `fleet_portal_manager` | boolean | NOT NULL | — | false | — |
 | `vehicle_count` | integer | NOT NULL | — | 0 | — |
 | `total_spent_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `last_visit_at` | timestamptz | nullable | — | — | — |
@@ -2608,6 +2611,34 @@ One fiscal year an organization has closed, and the entry that closed it (`drizz
 | `year_end_closes_org_year_idx` | yes | orgId, fiscalYear |
 | `year_end_closes_org_idx` | no | orgId, fiscalYear |
 | `year_end_closes_entry_idx` | no | orgId, journalEntryId |
+
+## `fleet_estimate_decisions`
+
+A fleet manager's decision on an estimate over the fleet's auto-approval limit (`drizzle/0163`). Append-only in spirit: one FINAL decision (`approved` | `declined`) per estimate, enforced by a partial unique index, and any number of `question` rows. It never moves `estimates.status`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `estimate_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `decision` | varchar(12) | NOT NULL | — | — | — |
+| `note` | text | nullable | — | — | — |
+| `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `decided_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `decided_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_estimate_decisions_final_idx` | yes | orgId, estimateId |
+| `fleet_estimate_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
 
 ## `budgets`
 
@@ -4858,7 +4889,7 @@ Every provider webhook delivery this API accepted, keyed by the provider's own e
 
 ## `message_deliveries`
 
-One outbound SMS / WhatsApp / email, from reservation to delivery report. Doubles as the per-number rate limiter: the count of rows for a recipient in the last hour is the budget check. The number itself is not stored — `recipient_hash` is a SHA-256 of the normalised address, enough to count and to match a delivery report, and `recipient_masked` is what a human reading the table sees. Not tenant-owned, like `otp_challenges`: a sign-in code goes out before there is a tenant, so the table carries no tenant column at all. A campaign's messages are attributed through `campaign_id`, which is only ever read after the campaign itself was resolved under RLS.
+One outbound SMS / WhatsApp / email, from reservation to delivery report. Doubles as the per-number rate limiter: the count of rows for a recipient in the last hour is the budget check. The number itself is not stored — `recipient_hash` is a SHA-256 of the normalised address, enough to count and to match a delivery report, and `recipient_masked` is what a human reading the table sees. Not tenant-owned, like `otp_challenges`: a sign-in code goes out before there is a tenant, so the table carries no tenant column at all. A campaign's messages are attributed through `campaign_id`, which is only ever read after the campaign itself was resolved under RLS. **That last sentence is an invariant this table cannot enforce.** With no org_id there is no policy to fall back on, and `scripts/migrate.ts` grants the application role blanket SELECT, so a query keyed on `campaign_id`, `recipient_masked` or `purpose` that has *not* already resolved the campaign under RLS reads every tenant's rows and the database will not object. The campaign lookup is the fence — see `GET /crm/campaigns/:id/deliveries` in `routes/messaging.ts`, which does it in that order on purpose. Note also that a campaign row's tenant *is* known when the row is written (`integrations/messaging.ts` passes the caller's `campaignId`), so the "before there is a tenant" reasoning above covers the sign-in and receipt rows, not these.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
