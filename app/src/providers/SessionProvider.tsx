@@ -122,10 +122,43 @@ export type SignInResult =
       mustChangePassword: boolean
     }
   | {
+      ok: true
+      /** The password was right, and the sign-in stops here: this account has
+       *  a second factor, so the server answered 200 with a ticket instead of
+       *  tokens. The caller lands the user on `/two-factor-verification` with
+       *  the ticket in router state, and `verifyTwoFactor` redeems it. */
+      mfaRequired: true
+      /** The five-minute signed ticket to redeem at `POST /auth/2fa/verify`.
+       *  It is not a session: it proves the password was right and nothing
+       *  more. */
+      mfaToken: string
+      /** The factors this account holds ('totp', 'recovery_code'), as the
+       *  server listed them. */
+      methods: string[]
+    }
+  | {
       ok: false
       message: string
       /** Seconds until the server's brute-force lockout lifts: present only
        *  when it answered 429 with a `retry-after`, never assumed. */
+      lockedForSeconds?: number
+    }
+
+/** The result of redeeming a two-factor ticket. Success is the same shape as
+ *  a password sign-in's, and the caller routes on the role the server
+ *  returned. `reason` distinguishes the failures that need different handling:
+ *  a wrong `code` is retried in place, an `expired` ticket is recovered by
+ *  signing in again (the ticket lives five minutes), and `unavailable` means
+ *  this deployment cannot verify the factor at all — the server answered 503
+ *  naming what is missing. */
+export type TwoFactorResult =
+  | { ok: true; role: RoleId; mustChangePassword: boolean }
+  | {
+      ok: false
+      message: string
+      reason?: 'code' | 'expired' | 'unavailable'
+      /** As on `SignInResult`: the server's own `retry-after`, present only
+       *  when it answered 429. */
       lockedForSeconds?: number
     }
 
@@ -255,8 +288,15 @@ interface SessionValue {
   /** Create an account from scratch and sign in as it. */
   register: (input: RegisterInput) => Promise<RegisterResult>
   /** Live mode. The role in the success case comes from the server's response,
-   *  so the caller can route on it without having guessed it from the form. */
+   *  so the caller can route on it without having guessed it from the form.
+   *  When the account has a second factor the result is the `mfaRequired`
+   *  variant instead, and the sign-in continues through `verifyTwoFactor`. */
   signInWithPassword: (email: string, password: string) => Promise<SignInResult>
+  /** The second half of a sign-in that returned `mfaRequired`: redeem the
+   *  ticket at `POST /auth/2fa/verify`. Success adopts the token pair exactly
+   *  as `signInWithPassword` does — the ticket is spent, and the session it
+   *  opens is an ordinary one. */
+  verifyTwoFactor: (mfaToken: string, code: string) => Promise<TwoFactorResult>
   signOut: () => void
   /** Called by anything that receives a 401 from the API, so one rejected
    *  request ends the session rather than every subsequent one failing. */
@@ -319,6 +359,15 @@ interface TokenResponse {
   refreshToken?: string
   expiresIn: number
   user: SessionUser
+}
+
+/** `POST /auth/login`'s answer for an account with a second factor enrolled:
+ *  200 and no tokens — the ticket to redeem at `/auth/2fa/verify`, and the
+ *  methods the account holds. */
+interface MfaChallenge {
+  mfaRequired: true
+  mfaToken: string
+  methods?: string[]
 }
 
 async function authFetch(
@@ -619,11 +668,81 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
-      const tokens = result.body as TokenResponse
+      const body = result.body as TokenResponse | MfaChallenge
+      if ('mfaRequired' in body && body.mfaRequired === true) {
+        /* 200 with no tokens: the password was right, the sign-in is not
+         * finished. This body must not reach `adopt` — it carries no access
+         * token, and treating it as one would open a session on nothing. The
+         * sign-in continues at `/two-factor-verification`, which redeems the
+         * ticket through `verifyTwoFactor`. */
+        return {
+          ok: true,
+          mfaRequired: true,
+          mfaToken: body.mfaToken,
+          methods: Array.isArray(body.methods) ? body.methods : [],
+        }
+      }
+      const tokens = body as TokenResponse
       adopt(tokens)
       /* `isRoleId` guards the boundary: a role the client does not know is not
        * silently treated as one it does. `roleMeta` fails closed on it either
        * way, and the API decides regardless — this only picks a landing page. */
+      return {
+        ok: true,
+        role: isRoleId(tokens.user?.role) ? tokens.user.role : DEFAULT_ROLE,
+        mustChangePassword: tokens.user?.mustChangePassword === true,
+      }
+    },
+    [adopt],
+  )
+
+  /** The second half of a two-factor sign-in: redeem at `POST /auth/2fa/verify`
+   *  the ticket `signInWithPassword` returned. Success adopts the token pair
+   *  exactly as password sign-in does. */
+  const verifyTwoFactor = useCallback(
+    async (mfaToken: string, code: string): Promise<TwoFactorResult> => {
+      if (!LIVE) {
+        return {
+          ok: false,
+          message: 'This build has no API configured, so there is no account to sign in to.',
+        }
+      }
+      const result = await authFetch('/2fa/verify', {
+        method: 'POST',
+        body: JSON.stringify({ mfaToken, code }),
+      })
+      if (!result.ok) {
+        if (result.status === 0) {
+          return { ok: false, message: 'The server could not be reached.' }
+        }
+        if (result.status === 429) {
+          /* The per-user second-factor throttle is spent. The screen routes
+           * to the account-lock screen with the server's own wait. */
+          return {
+            ok: false,
+            message: errorMessage(result.body, 'Too many attempts. Try again later.'),
+            ...(result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
+          }
+        }
+        if (result.status === 503) {
+          /* This deployment cannot verify the factor — the server's own
+           * message names what is missing (`AUTH_ENCRYPTION_KEY`) for the
+           * operator reading the response. The screen states availability
+           * with its own translated strings. */
+          return { ok: false, message: errorMessage(result.body, ''), reason: 'unavailable' }
+        }
+        /* A wrong code and an expired ticket are both 401 'unauthenticated';
+         * the envelope's `reason` — the server's `AuthFailure` code — tells
+         * them apart without matching on prose. */
+        const envelope = result.body as { error?: { reason?: unknown } } | null
+        return {
+          ok: false,
+          message: errorMessage(result.body, 'That code is not correct.'),
+          reason: envelope?.error?.reason === 'session_invalid' ? 'expired' : 'code',
+        }
+      }
+      const tokens = result.body as TokenResponse
+      adopt(tokens)
       return {
         ok: true,
         role: isRoleId(tokens.user?.role) ? tokens.user.role : DEFAULT_ROLE,
@@ -939,6 +1058,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      verifyTwoFactor,
       signOut,
       reportSessionInvalid,
       listDevices,
@@ -971,6 +1091,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    verifyTwoFactor,
     signOut,
     reportSessionInvalid,
     listDevices,

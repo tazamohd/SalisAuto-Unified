@@ -122,6 +122,17 @@ export function Login() {
       toast.show({ title: t('Sign in failed'), description: t(result.message), error: true })
       return
     }
+    if ('mfaRequired' in result) {
+      /* The password was right, and the account has a second factor: the
+       * server answered 200 with a five-minute ticket instead of tokens. The
+       * verification screen redeems it at `POST /auth/2fa/verify`; the ticket
+       * and the address it belongs to ride in router state, so that screen
+       * never has to invent either. */
+      navigate('/two-factor-verification', {
+        state: { mfaToken: result.mfaToken, methods: result.methods, email: normalized },
+      })
+      return
+    }
     if (result.mustChangePassword) {
       /* An administrator reset this password, so the server refuses every
        * other route to this session (OC-05/T13). Landing them on a dashboard

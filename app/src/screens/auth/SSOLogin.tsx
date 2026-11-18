@@ -10,11 +10,20 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 
 /** SSO / enterprise login — enter company domain and redirect.
  *
- *  Previously fired a fake "Redirecting to SSO provider…" toast
- *  whenever `isLive`, with no actual redirect or API call — no SSO/OAuth
- *  mechanism exists anywhere in the API contract or session provider,
- *  live or not. Now shows the same honest "not available yet" message
- *  unconditionally, instead of only when offline. */
+ *  The server side of this exists: OIDC authorization-code with PKCE at
+ *  `POST /auth/sso/start` and `POST /auth/sso/callback`
+ *  (`server/src/auth/sso.ts`), with the redirect URI checked against the
+ *  `SSO_REDIRECT_URIS` allow-list, the tenant fixed by organization slug at
+ *  start, and no auto-provisioning — an identity the IdP vouches for that no
+ *  existing account matches is refused, not created. What does not exist is
+ *  the browser half: this screen does not start the redirect, and no route
+ *  receives the callback to post `code` and `state` back. Wiring that is a
+ *  real piece of work (a registered redirect URI per deployment, the start
+ *  redirect, a callback route), not a copy change.
+ *
+ *  Until then the screen shows the same honest "not available yet" message
+ *  unconditionally, instead of the fake "Redirecting to SSO provider…" toast
+ *  it once fired whenever `isLive`, with no actual redirect or API call. */
 export function SSOLogin() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()

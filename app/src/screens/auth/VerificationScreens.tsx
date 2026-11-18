@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { API_URL } from '@/data/repository'
+import { destinationFor } from '@/data/rbac'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 
@@ -233,41 +234,163 @@ export function OTPVerification() {
   )
 }
 
+/** What `Login` hands over in router state: the five-minute signed ticket
+ *  `POST /auth/login` returns instead of tokens for an account with a second
+ *  factor, the factors the account holds, and the address the attempt belongs
+ *  to (so a lockout can carry it to the account-lock screen). */
+interface MfaChallengeState {
+  mfaToken: string
+  methods: string[]
+  email: string
+}
+
+/** Reads the challenge from router state. Absent or malformed means the screen
+ *  was opened without a sign-in to complete — a direct visit, or a reload that
+ *  dropped the state — which the live screen says rather than offering a form
+ *  that cannot work. The server won't parse a ticket shorter than twenty
+ *  characters, so a shorter one is not a challenge to attempt but no
+ *  challenge. */
+function challengeFrom(state: unknown): MfaChallengeState | null {
+  if (state && typeof state === 'object' && 'mfaToken' in state) {
+    const candidate = state as { mfaToken?: unknown; methods?: unknown; email?: unknown }
+    if (typeof candidate.mfaToken === 'string' && candidate.mfaToken.length >= 20) {
+      return {
+        mfaToken: candidate.mfaToken,
+        methods: Array.isArray(candidate.methods)
+          ? candidate.methods.filter((m): m is string => typeof m === 'string')
+          : [],
+        email: typeof candidate.email === 'string' ? candidate.email : '',
+      }
+    }
+  }
+  return null
+}
+
 /** Authenticator-app code, for accounts with 2FA enabled.
  *
- *  TOTP has no server-side enrolment store and no adapter: `POST /auth/2fa/*`
- *  answers 503 naming what is missing. So against a live API this screen says
- *  the factor is unavailable instead of accepting a code nothing could check,
- *  and in the fixture build it verifies against a locally-issued code the same
- *  way `OTPVerification` does. */
+ *  Live, this is the second half of sign-in rather than a screen of its own:
+ *  `POST /auth/login` answered 200 with a ticket instead of tokens, `Login`
+ *  handed the ticket over in router state, and the code is redeemed at
+ *  `POST /auth/2fa/verify` through the session provider. Each refusal the
+ *  server has gets its own handling:
+ *
+ *  - a wrong code is refused beside the field, which is cleared;
+ *  - an expired ticket (it lives five minutes) says the sign-in has to start
+ *    again, and the link below goes back to it;
+ *  - the per-user throttle answers 429 with a `retry-after`, and the
+ *    account-lock screen counts that down exactly as for a password lockout;
+ *  - a deployment without `AUTH_ENCRYPTION_KEY` answers 503 — the factor
+ *    cannot be verified there, and the screen says the factor is unavailable
+ *    rather than accepting a code nothing checked.
+ *
+ *  The fixture build has no server to verify against, so it verifies against a
+ *  locally-issued code the same way `OTPVerification` does — labelled as
+ *  exactly that. */
 export function TwoFactorVerification() {
   const { t } = usePreferences()
   const navigate = useNavigate()
-  const { live } = useSession()
+  const location = useLocation()
+  const { live, verifyTwoFactor } = useSession()
   const isMobile = useIsMobile()
   const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
   const [localCode, setLocalCode] = useState(() => (live ? null : issueLocalCode()))
   const [error, setError] = useState<string | null>(null)
 
-  function verify(submitted: string) {
-    const entered = submitted.replace(/\s/g, '')
-    if (entered.length < CODE_LENGTH) {
-      setError(t('Enter the 6-digit code'))
-      return
-    }
-    if (live) {
-      setCode('')
-      setError(
-        t('Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.')
-      )
-      return
-    }
-    if (entered !== localCode) {
-      setCode('')
-      setError(t('That code is not correct.'))
-      return
-    }
-    navigate('/dashboard', { replace: true })
+  const challenge = challengeFrom(location.state)
+
+  /* A rejected code is cleared so the next attempt starts empty, and the
+   * reason stays on screen next to the field rather than in a toast. */
+  const reject = useCallback((message: string) => {
+    setCode('')
+    setError(message)
+  }, [])
+
+  const verify = useCallback(
+    async (submitted: string) => {
+      const entered = submitted.replace(/\s/g, '')
+      if (entered.length < CODE_LENGTH) {
+        setError(t('Enter the 6-digit code'))
+        return
+      }
+      setError(null)
+
+      if (!live) {
+        if (entered !== localCode) {
+          reject(t('That code is not correct.'))
+          return
+        }
+        navigate('/dashboard', { replace: true })
+        return
+      }
+      if (!challenge) return
+
+      setBusy(true)
+      const result = await verifyTwoFactor(challenge.mfaToken, entered)
+      setBusy(false)
+
+      if (!result.ok) {
+        if (result.lockedForSeconds) {
+          /* The server's own throttle, with its remaining wait: the lockout
+           * screen counts that down rather than a number of its own. */
+          navigate('/account-locked', {
+            state: { retryAfterSeconds: result.lockedForSeconds, email: challenge.email },
+          })
+          return
+        }
+        if (result.reason === 'expired') {
+          /* The ticket lived five minutes and is spent: no code redeems it
+           * now, and the recovery is to sign in again — which is what the
+           * message says and where the link below goes. */
+          reject(t('Your session has expired. Please sign in again.'))
+          return
+        }
+        if (result.reason === 'unavailable') {
+          reject(`${t('Two-Factor Verification')}: ${t('Not available on this deployment')}`)
+          return
+        }
+        /* Through `t`: the server's refusals are English strings, and the one
+         * this screen shows most — 'That code is not correct.' — has Arabic
+         * in the catalogue. An untranslated key falls back to the English it
+         * was given. */
+        reject(t(result.message))
+        return
+      }
+      if (result.mustChangePassword) {
+        /* An administrator reset this password, so the session the ticket
+         * just opened may go exactly one place (OC-05/T13). */
+        navigate('/force-password-change', { replace: true })
+        return
+      }
+      /* Where they land follows from the role the server returned. */
+      navigate(destinationFor(result.role), { replace: true })
+    },
+    [challenge, live, localCode, navigate, reject, t, verifyTwoFactor],
+  )
+
+  if (live && !challenge) {
+    /* Opened directly, or after a reload dropped the router state: there is
+     * no sign-in in progress to verify. The honest answer is to start again,
+     * not a code form with nothing behind it. */
+    return (
+      <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
+        <AuthCard
+          center
+          icon="ShieldCheck"
+          title={t('Two-Factor Verification')}
+          titleEn="Two-Factor Verification"
+          description={t('Your session has expired. Please sign in again.')}
+          footer={
+            <Link to="/login" className="mt-4 block text-center font-action text-[13px] font-medium">
+              {t('Back to Sign In')}
+            </Link>
+          }
+          className={isMobile ? 'p-4' : undefined}
+        >
+          {null}
+        </AuthCard>
+      </AuthLayout>
+    )
   }
 
   return (
@@ -278,6 +401,15 @@ export function TwoFactorVerification() {
         title={t('Two-Factor Verification')}
         titleEn="Two-Factor Verification"
         description={t('Enter the code from your authenticator app')}
+        footer={
+          live ? (
+            /* The way out of a ticket that cannot be redeemed: back to the
+             * password. */
+            <Link to="/login" className="mt-4 block text-center font-action text-[13px] font-medium">
+              {t('Back to Sign In')}
+            </Link>
+          ) : undefined
+        }
         className={isMobile ? 'p-4' : undefined}
       >
         <OneTimeCodeInput
@@ -286,15 +418,16 @@ export function TwoFactorVerification() {
             setCode(next)
             if (error) setError(null)
           }}
-          onComplete={verify}
+          onComplete={(entered) => void verify(entered)}
           length={CODE_LENGTH}
           autoFocus
           label={t('Verification code')}
           invalid={error !== null || undefined}
+          disabled={busy}
         />
         <CodeError message={error} />
-        <Button size="lg" className="w-full" onClick={() => verify(code)}>
-          {t('Verify')}
+        <Button size="lg" className="w-full" onClick={() => void verify(code)} disabled={busy}>
+          {busy ? t('Verifying…') : t('Verify')}
         </Button>
         {localCode ? (
           <p className="mt-3 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
@@ -332,19 +465,24 @@ function CodeError({ message }: { message: string | null }) {
   )
 }
 
-/** Device PIN entry with an on-screen keypad. */
+/** Device PIN entry with an on-screen keypad.
+ *
+ *  **Nothing here is saved.** No product decision authorizes a device-PIN
+ *  credential — there is no column for one, no route that verifies one, and
+ *  no screen that navigates here — so the four dots used to advance to
+ *  biometric enrolment on their own, as though a PIN had just been set. That
+ *  was a success claim for work that did not happen. The screen now says the
+ *  feature is not available on this deployment once four digits are in, and
+ *  leaves the move to `/biometric-setup` an explicit choice rather than a
+ *  silent consequence of typing. If a PIN is ever decided on, it is a
+ *  server-side credential with its own verification route, and this note goes
+ *  with the decision record that authorizes it. */
 export function CreatePIN() {
   const { t } = usePreferences()
-  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const [pin, setPin] = useState('')
 
-  // Four digits in and the PIN is set — advance to biometric enrolment.
-  useEffect(() => {
-    if (pin.length < 4) return
-    const timer = setTimeout(() => navigate('/biometric-setup'), 300)
-    return () => clearTimeout(timer)
-  }, [pin, navigate])
+  const complete = pin.length === 4
 
   const press = (key: string) => {
     if (key === '⌫') setPin((p) => p.slice(0, -1))
@@ -385,6 +523,19 @@ export function CreatePIN() {
             )
           )}
         </div>
+
+        {complete ? (
+          <>
+            {/* The honest state: four digits were typed and nothing was saved,
+                because there is nothing that could save them. */}
+            <p role="status" className="m-0 max-w-[280px] text-center text-[13px] text-muted">
+              {t('Create PIN')}: {t('Not available on this deployment')}
+            </p>
+            <Link to="/biometric-setup" className="font-action text-[13px] font-semibold">
+              {t('Continue')}
+            </Link>
+          </>
+        ) : null}
       </div>
     </AuthLayout>
   )
