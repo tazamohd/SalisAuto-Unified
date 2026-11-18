@@ -8,6 +8,11 @@ import {
   type CollectionKey,
 } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { ServiceBayDashboard } from '@/screens/workshop-ops/ServiceBayDashboard'
 
 /** Service Bay Dashboard (BLK-013 wave 2 · pack AC). Was a zero-stat kit; now
  *  bays are `serviceBays` and occupancy comes from `GET /workshop/bays/board`,

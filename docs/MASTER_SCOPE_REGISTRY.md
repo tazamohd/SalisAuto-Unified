@@ -24,7 +24,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | rendered without assertion | 0 |
 | has loading state | 345 |
 | has error state | 339 |
-| has empty state | 348 |
+| has empty state | 349 |
 | has success state | 91 |
 | axe swept | 471 |
 | success state owed | 0 |

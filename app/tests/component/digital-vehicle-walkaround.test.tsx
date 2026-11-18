@@ -8,6 +8,11 @@ import {
   type CollectionKey,
 } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { DigitalVehicleWalkaround } from '@/screens/workshop-ops/DigitalVehicleWalkaround'
 
 /** Digital Vehicle Walkaround (BLK-013 wave 2 · pack AC). Walkarounds are a
  *  real collection with damage marks and A1-stored photos; totals come from

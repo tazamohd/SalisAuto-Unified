@@ -3,6 +3,11 @@ import { screen } from '@testing-library/react'
 import { repository, RepositoryError } from '@/data/repository'
 import { JOBS } from '@/data/generated/tables'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { LiveServiceTracking } from '@/screens/workshop-ops/LiveServiceTracking'
 
 /** Live Service Tracking (BLK-013 wave 2 · pack AC). "Live" is the job card's
  *  own stage, read from `jobs`; the whole-workshop counts come from the

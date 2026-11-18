@@ -4812,6 +4812,18 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter your workspace ID.": "يرجى إدخال معرّف مساحة العمل.",
   "Your administrator can tell you your workspace ID.": "يمكن لمسؤول النظام إخبارك بمعرّف مساحة العمل.",
   "Contacting your identity provider…": "جارٍ الاتصال بمزوّد الهوية…",
+  // The workspace-slug example the SSO field shows. The slug itself is typed
+  // in Latin (dir="ltr"), but the example is the brand's own name and city, so
+  // Arabic gets the transliteration rather than an exemption.
+  "salis-riyadh": "صالس-الرياض",
   "Single sign-on is not configured on this server.": "تسجيل الدخول الموحّد غير مُعدّ على هذا الخادم.",
+  // Fleet Tracking (F-029) after its honesty fix: the screen says there is no
+  // telematics feed and points at the fleet register, which is real.
+  "Live vehicle positions": "مواقع المركبات الحيّة",
+  "No position feed is connected": "لا يوجد اتصال بمزوّد مواقع",
+  "Fleet tracking needs a telematics provider this deployment does not have. No vehicle reports where it is, so no location, driver or status is shown rather than invented.":
+    "يتطلب تتبّع الأسطول مزوّد تِليَماتِريا غير متوفر في هذه النسخة. لا تُبلِّغ أي مركبة عن موقعها، لذلك لا يُعرض موقع ولا سائق ولا حالة بدلاً من اختلاقها.",
+  "The fleet register itself is on the Fleet Management screen; vehicles and their service history are real there.":
+    "سجلّ الأسطول نفسه في شاشة إدارة الأسطول؛ المركبات وسجلّ صيانتها حقيقي هناك.",
   "Single sign-on did not complete. Start again.": "لم يكتمل تسجيل الدخول الموحّد. ابدأ من جديد.",
 }

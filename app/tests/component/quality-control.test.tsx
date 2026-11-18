@@ -8,6 +8,11 @@ import {
   type QualityControlRow,
 } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { QualityControl } from '@/screens/quality-control/QualityControl'
 
 /** Quality Control (F-045, MVP-15). The four tiles used to be fixed at 0, 0%,
  *  0 and 0h; they now come from `GET /workshop/qc/summary`. The cases pin that

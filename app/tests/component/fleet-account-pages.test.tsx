@@ -1,6 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { FleetContract } from '@/screens/registry/FleetContract'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { FleetPlan } from '@/screens/registry/FleetPlan'
 
 /** The fleet account and its two pages, as ported to the workshop-flow boards
  *  (`FleetAccount`, `FleetPlan`, `FleetInvoice`).
@@ -54,9 +64,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-const { FleetContract } = await import('@/screens/registry/FleetContract')
 const { FleetInvoice } = await import('@/screens/registry/FleetInvoice')
-const { FleetPlan } = await import('@/screens/registry/FleetPlan')
 const { monthWindow } = await import('@/screens/registry/fleet-account')
 
 /** Totals that are deliberately NOT the sum of the rows: a screen that added

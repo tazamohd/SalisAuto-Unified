@@ -3,6 +3,16 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setViewportWidth } from '@/test-setup'
 import { renderScreen } from './helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { Quotes } from '@/screens/finance/Quotes'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { QuoteNew } from '@/screens/finance/QuoteNew'
 
 /** `Quotes` and `QuoteNew` (finance/) — quotes are estimates with no job card.
  *
@@ -24,8 +34,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-const { Quotes } = await import('@/screens/finance/Quotes')
-const { QuoteNew } = await import('@/screens/finance/QuoteNew')
 
 const page = (rows: unknown[]) => ({ rows, page: { page: 1, pageSize: 200, total: rows.length, totalPages: 1 } })
 

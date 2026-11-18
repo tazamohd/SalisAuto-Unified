@@ -590,6 +590,37 @@ const mobileImplemented = (() => {
     if (!names.has(wrapper) && names.has(target)) names.add(wrapper)
   }
 
+  /* Page-frame delegation: a screen whose whole page frame is `OpsPage` has
+   * the mobile layout, because OpsKit's own file branches on useIsMobile and
+   * renders the MobilePageHeader frame (the same claim Vehicles.tsx makes in
+   * its own file). The wrapper rule above cannot see this — a screen body
+   * composes many children besides the frame, and that rule deliberately
+   * refuses compositions. Mounting the frame is the different signal: the
+   * frame decides the page's layout at every width, whatever the body holds.
+   * OpsPage is listed by name rather than by scanning for "any component from
+   * a useIsMobile file", which would credit a screen for mounting one small
+   * mobile-aware widget while its page stayed desktop-only. */
+  const screensMountingOpsPage = (() => {
+    const mounted = new Set()
+    const walk2 = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) { walk2(full); continue }
+        if (!entry.name.endsWith('.tsx')) continue
+        try {
+          const src = fs.readFileSync(full, 'utf8')
+          if (!/<OpsPage\b/.test(src)) continue
+          for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
+            mounted.add(m[1])
+          }
+        } catch (_) { /* skip unreadable */ }
+      }
+    }
+    walk2(screensDir)
+    return mounted
+  })()
+  if (names.has('OpsPage')) for (const name of screensMountingOpsPage) names.add(name)
+
   // Also resolve domain barrel aliases: a barrel maps ScreenName → ImportedComponent,
   // so if the ImportedComponent is in our set, the ScreenName should be too.
   for (const [screenName, componentName] of BARREL_ALIASES) {
@@ -2188,8 +2219,15 @@ for (const s of SPEC_SCREENS) {
     purpose: s.purpose,
     desktop: owned ? 'DONE' : kit ? 'PARTIAL' : 'MISSING',
     tablet: tabletStateOf(s.name, s.route, owned || kit),
-    mobile: owned || kit ? 'PARTIAL' : 'MISSING',
-    responsive: owned || kit ? 'PARTIAL' : 'MISSING',
+    /* The same `mobileImplemented` verdict the design loop above reads: an
+     * owned spec screen whose file carries a real useIsMobile branch has a
+     * mobile layout, and the hard 'PARTIAL' this used to be could never see
+     * it — a featuremap screen was capped at TESTED by construction, however
+     * much responsive code its owner wrote. The kit fallback keeps PARTIAL:
+     * the generic kit renders one responsive table and claims no designed
+     * mobile layout of its own. */
+    mobile: owned && mobileImplemented.has(s.name) ? 'DONE' : owned || kit ? 'PARTIAL' : 'MISSING',
+    responsive: owned && mobileImplemented.has(s.name) ? 'DONE' : owned || kit ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, owned || kit),
     rtl: rtlStateOf(s.name, s.route, owned || kit),
     loadingState: loadStateOf(s.name, owned || kit, 'loading'),

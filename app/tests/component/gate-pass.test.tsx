@@ -2,6 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { GatePass } from '@/screens/workshop/GatePass'
 
 /** The barrier — the guard's screen (MM-09).
  *
@@ -46,7 +51,6 @@ vi.mock('@/data/useCollection', async () => {
   }
 })
 
-const { GatePass } = await import('@/screens/workshop/GatePass')
 
 function pass(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
