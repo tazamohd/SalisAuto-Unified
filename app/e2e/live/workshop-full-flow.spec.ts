@@ -310,7 +310,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       // The estimate waits on the finding under review: the server refuses.
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       await markRestOk(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Build estimate' }).click()
+      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor.getByRole('alert').filter({ hasText: 'The server refused this' })).toBeVisible()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')
@@ -325,7 +325,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await advisor.goto(`/job-card-detail?id=${encodeURIComponent(code)}`)
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await markRestOk(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Build estimate' }).click()
+      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectCardAt(advisor, managerToken, code, 'estimate')
 

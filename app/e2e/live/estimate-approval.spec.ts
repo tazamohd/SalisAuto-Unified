@@ -97,7 +97,8 @@ test.describe('Live API — the customer signs for the work', () => {
     expect(signedRes.status(), 'read the estimate back').toBe(200)
     const signed = (await signedRes.json()) as { status: string; customerSignedAt: string | null }
     expect(signed.customerSignedAt, 'the customer signature as persisted').not.toBeNull()
-    expect(signed.status, 'the customer accepting is not the shop approving').toBe('draft')
+    // Issuing the link sent the quote (SAL-11); signing it does not approve it.
+    expect(signed.status, 'the customer accepting is not the shop approving').toBe('sent')
 
     /* ---- Coherent failure recovery: the link was single-use and is spent.
      *      Reloading says so in the customer's own words rather than offering

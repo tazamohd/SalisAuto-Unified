@@ -5083,4 +5083,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
   "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
   "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
+  // Estimate screen: the shop approved before the customer signed.
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
 }
