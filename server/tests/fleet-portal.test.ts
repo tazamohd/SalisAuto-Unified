@@ -243,11 +243,19 @@ describe('isolation', () => {
   })
 
   it('does not let the widened read become a write', async () => {
+    /* Refused outright, not silently narrowed to nothing. 0164 widened only
+     * the USING half of `r_self` and left WITH CHECK as it was — in its own
+     * words, "a self-scoped UPDATE of another customer’s row fails its check".
+     * So the manager's UPDATE now *finds* the row through the widened read and
+     * is then rejected by the check, where before the widening it matched
+     * nothing and returned an empty array. The security property is unchanged
+     * and stricter: the write never lands either way, which is what the row
+     * assertion below actually proves. */
     await expect(
       withTenant(harness.handle.db, principalOfManagerA(), (tx) =>
         tx.update(estimates).set({ notes: 'tampered' }).where(eq(estimates.id, ids.bigEstimate)).returning({ id: estimates.id }),
       ),
-    ).resolves.toEqual([])
+    ).rejects.toThrow()
     const [row] = await asPlatform((tx) => tx.select({ notes: estimates.notes }).from(estimates).where(eq(estimates.id, ids.bigEstimate)))
     expect(row!.notes).not.toBe('tampered')
   })
