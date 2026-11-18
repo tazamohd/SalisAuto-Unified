@@ -62,7 +62,8 @@ test('a procurement agent raises a purchase order in the browser and it persists
   const lines = page.getByRole('table')
   await expect(lines.getByText('BP-FR-220')).toBeVisible()
 
-  await page.getByLabel('Supplier').selectOption(aljazira!._id)
+  /* exact: the stage strip's «Step 2 of 4: Supplier quotes» link also carries the word. */
+  await page.getByLabel('Supplier', { exact: true }).selectOption(aljazira!._id)
   const expected = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10)
   await page.getByLabel('Expected Delivery').fill(expected)
 

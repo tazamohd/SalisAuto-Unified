@@ -24,6 +24,7 @@ import { isOrganizationKind, type OrganizationKind } from '@/data/organization-k
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
+import { authFetch } from './auth-fetch'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
@@ -130,6 +131,9 @@ export type SignInResult =
        *  `network` when the server could not be reached, `unsupported` on a
        *  build with no API. */
       code: string
+      /** Seconds until the server's brute-force lockout lifts: present only
+       *  when it answered 429 with a `retry-after`, never assumed. */
+      lockedForSeconds?: number
     }
 
 export interface SessionUser {
@@ -313,10 +317,6 @@ const SessionContext = createContext<SessionValue | null>(null)
 
 const LIVE = API_URL !== ''
 
-function authUrl(path: string): string {
-  return `${API_URL.replace(/\/$/, '')}/auth${path}`
-}
-
 interface TokenResponse {
   accessToken: string
   /** Absent under the server's cookie transport: the token is then an httpOnly
@@ -324,34 +324,6 @@ interface TokenResponse {
   refreshToken?: string
   expiresIn: number
   user: SessionUser
-}
-
-async function authFetch(
-  path: string,
-  init: RequestInit & { token?: string; csrf?: boolean } = {},
-): Promise<{ ok: boolean; status: number; body: unknown }> {
-  const { token, csrf, ...rest } = init
-  const headers = new Headers(rest.headers)
-  headers.set('accept', 'application/json')
-  if (rest.body) headers.set('content-type', 'application/json')
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  /* The server's cookie transport refuses refresh and logout without it: a
-   * custom header forces a CORS preflight that only allowed origins pass. Sent
-   * in body mode too, where it is ignored, so switching the server over needs
-   * no client release. */
-  if (csrf) headers.set('x-salis-csrf', '1')
-  let response: Response
-  try {
-    response = await fetch(authUrl(path), { ...rest, headers, credentials: 'include' })
-  } catch {
-    return { ok: false, status: 0, body: null }
-  }
-  const text = await response.text()
-  return {
-    ok: response.ok,
-    status: response.status,
-    body: text ? (JSON.parse(text) as unknown) : null,
-  }
 }
 
 function errorCode(body: unknown, fallback: string): string {
@@ -621,6 +593,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ok: false,
           message: result.status === 0 ? 'The server could not be reached.' : errorMessage(result.body, refused),
           code: result.status === 0 ? 'network' : errorCode(result.body, 'unauthenticated'),
+          ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
       const tokens = result.body as TokenResponse

@@ -320,7 +320,7 @@ export function CustomerPortalBooking() {
                       : 'bg-inset text-body hover:bg-salis-blue/[.06]'
                   )}
                 >
-                  <span className="text-xs opacity-70">{day.weekday}</span>
+                  <span className="text-xs">{day.weekday}</span>
                   <span className="text-base font-bold" dir="ltr">
                     {day.dayOfMonth}
                   </span>

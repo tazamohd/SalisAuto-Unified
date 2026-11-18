@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -8,6 +8,29 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 /** The four terminal-state screens: 403, session timeout, lockout, and the
  *  logout confirmation. They share a centred-card shape, so they live together
  *  rather than in four near-identical files. */
+
+/** A string field from router state, or null when the screen was not given one. */
+function stateString(state: unknown, key: string): string | null {
+  if (state && typeof state === 'object' && key in state) {
+    const value = (state as Record<string, unknown>)[key]
+    if (typeof value === 'string' && value.length > 0) return value
+  }
+  return null
+}
+
+function stateSeconds(state: unknown, key: string): number | null {
+  if (state && typeof state === 'object' && key in state) {
+    const value = (state as Record<string, unknown>)[key]
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) return Math.ceil(value)
+  }
+  return null
+}
+
+function mmss(total: number): string {
+  const minutes = Math.floor(total / 60)
+  const seconds = total % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
 
 function StatusFrame({
   children,
@@ -107,6 +130,10 @@ export function Unauthorized() {
 export function SessionExpired() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
+  const location = useLocation()
+  /* The account the session belonged to, when the screen that sent us here
+   * knew it. Handed on to Login so it does not have to be retyped. */
+  const email = stateString(location.state, 'email')
   const [at] = useState(() => {
     const now = new Date()
     return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
@@ -146,8 +173,17 @@ export function SessionExpired() {
         {rtl ? 'انتهت الجلسة الساعة ' : 'Timed out at '}
         {at}
       </p>
+      {email ? (
+        <p className="font-action text-[13px] text-muted">
+          {t('Signed in as')}{' '}
+          <span dir="ltr" className="font-semibold text-heading">
+            {email}
+          </span>
+        </p>
+      ) : null}
       <Link
         to="/login"
+        state={email ? { email } : undefined}
         className={`mt-2 inline-flex items-center justify-center whitespace-nowrap rounded bg-salis-gradient font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:text-white hover:no-underline ${isMobile ? 'h-10 px-5' : 'h-11 px-6'}`}
       >
         {t('Sign In')}
@@ -162,11 +198,30 @@ export function SessionExpired() {
  *  5-dot "Failed attempts" indicator as if they were real incident data,
  *  plus a countdown seeded from an invented 15-minute policy — no
  *  lockout-tracking backend exists anywhere in this deployment to back
- *  any of the three. Replaced with an honest note; the real actions
- *  (sign in again, contact support) are unchanged. */
+ *  any of the three. The countdown is back only where it is true: Login
+ *  sends the server's own `retry-after` from the 429 that locked it, and this
+ *  counts that down. Reached any other way, the screen keeps the honest note;
+ *  the real actions (sign in again, contact support) are unchanged. */
 export function AccountLocked() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const location = useLocation()
+  /* The server's remaining lockout, from the 429 `retry-after` Login was
+   * refused with. Without it there is no unlock time to show. */
+  const lockedFor = stateSeconds(location.state, 'retryAfterSeconds')
+  const [remaining, setRemaining] = useState(lockedFor)
+  const running = remaining !== null && remaining > 0
+
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => setRemaining((s) => (s === null ? s : Math.max(0, s - 1))), 1000)
+    return () => clearInterval(timer)
+  }, [running])
+
+  /* Announced at the start and then once a minute, rounded up, so a screen
+   * reader hears the wait without hearing every second of it. */
+  const announced =
+    remaining === null || remaining === lockedFor ? remaining : Math.ceil(remaining / 60) * 60
 
   return (
     <StatusFrame
@@ -192,13 +247,34 @@ export function AccountLocked() {
         </p>
       </div>
 
-      <div className={`box-border rounded-lg border border-border bg-card text-start ${isMobile ? 'p-3' : 'p-4'}`}>
-        <p className="m-0 text-[13px] leading-relaxed text-muted">
-          {t(
-            'We don’t track lockout details (reference, attempt count, unlock time) for this deployment yet. Contact support to unlock your account.'
-          )}
-        </p>
-      </div>
+      {remaining !== null ? (
+        <div className={`box-border flex flex-col items-center gap-1 rounded-lg border border-border bg-card ${isMobile ? 'p-3' : 'p-4'}`}>
+          <p className="m-0 text-[13px] text-muted">{remaining > 0 ? t('Try again in') : t('You can sign in again now.')}</p>
+          {remaining > 0 ? (
+            <span
+              data-testid="lockout-countdown"
+              role="timer"
+              dir="ltr"
+              className="font-mono text-3xl font-bold text-heading"
+            >
+              {mmss(remaining)}
+            </span>
+          ) : null}
+          {/* The timer itself is not live, or it would be read every second;
+              this sentence is announced at the minute marks and at zero. */}
+          <p aria-live="polite" className="sr-only">
+            {running && announced !== null ? `${t('Unlocks in')} ${mmss(announced)}` : t('You can sign in again now.')}
+          </p>
+        </div>
+      ) : (
+        <div className={`box-border rounded-lg border border-border bg-card text-start ${isMobile ? 'p-3' : 'p-4'}`}>
+          <p className="m-0 text-[13px] leading-relaxed text-muted">
+            {t(
+              'We don’t track lockout details (reference, attempt count, unlock time) for this deployment yet. Contact support to unlock your account.'
+            )}
+          </p>
+        </div>
+      )}
 
       <div className={`flex w-full gap-2.5 ${isMobile ? 'flex-col' : ''}`}>
         <Link

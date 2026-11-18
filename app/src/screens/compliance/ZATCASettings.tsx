@@ -320,7 +320,7 @@ export function ZATCASettings() {
       </>
     )
 
-  const subtitle = unit ? `ZATCA Fatoora · EGS ${unit.commonName}` : 'ZATCA Fatoora'
+  const subtitle = unit ? `${t('ZATCA Fatoora')} · EGS ${unit.commonName}` : t('ZATCA Fatoora')
 
   const sections = (
     <>

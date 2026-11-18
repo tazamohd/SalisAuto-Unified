@@ -78,7 +78,7 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
   test('estimate totals read from the real linked estimate, honestly empty here', async ({ page }) => {
     await gotoReady(page, '/workshop-estimate')
     const text = await bodyText(page)
-    expect(text).toContain('Cost Estimate')
+    expect(text).toContain('Send for approval')
     // This build's check-in step above never persisted a job card (BLK-002:
     // no server yet), so no estimate carries this job card's `jobCardId` —
     // the same honest gap every other mutating step in this spec asserts,

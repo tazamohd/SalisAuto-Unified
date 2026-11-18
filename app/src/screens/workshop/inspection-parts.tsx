@@ -111,7 +111,7 @@ export function CategoryPanel({
   parts: Parts
   className?: string
 }) {
-  const { t, tPair } = usePreferences()
+  const { t, tPair, rtl } = usePreferences()
   const { findingByKey } = parts
   const heading = tPair(category.label)
 
@@ -148,7 +148,7 @@ export function CategoryPanel({
             {heading.primary}
           </span>
           {heading.secondary ? (
-            <span className="font-normal text-label text-muted">{heading.secondary}</span>
+            <span lang={rtl ? 'en' : 'ar'} className="font-normal text-label text-muted">{heading.secondary}</span>
           ) : null}
         </h2>
         <span
@@ -178,7 +178,7 @@ export function ChecklistRow({
   item: string
   parts: Parts
 }) {
-  const { t, tPair } = usePreferences()
+  const { t, tPair, rtl } = usePreferences()
   const { findingByKey, mediaByFinding, mayInspect, busyKeys, rowDisabled, setVerdict, saveNotes } =
     parts
   const [expanded, setExpanded] = useState(false)
@@ -196,7 +196,7 @@ export function ChecklistRow({
         <span className="flex min-w-0 flex-col">
           <span className="text-label font-semibold text-body tablet:text-copy">{name.primary}</span>
           {name.secondary ? (
-            <span className="text-caption text-muted tablet:text-label">{name.secondary}</span>
+            <span lang={rtl ? 'en' : 'ar'} className="text-caption text-muted tablet:text-label">{name.secondary}</span>
           ) : null}
         </span>
         <span className="flex flex-shrink-0 items-center gap-1">

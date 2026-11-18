@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { JobCards } from '@/screens/workshop/JobCards'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
+import { acceptFixtureWrites } from '../helpers/fixture-writes'
 
 /** "New Job Card" was one of the 23 dead CTAs: it routed to a check-in screen
  *  that kept everything in component state. These pin the two properties that
@@ -82,6 +83,29 @@ describe('JobCards — New Job Card', () => {
     // Nothing claims the card was opened.
     expect(screen.queryByRole('status', { name: /New Job Card/ })).not.toBeInTheDocument()
   })
+
+  it('creates a job card when valid fields are submitted', async () => {
+    /* The fixture repository refuses writes (D1); the server's part is stood in for. */
+    acceptFixtureWrites('jobs')
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<JobCards />, { role: 'owner' })
+    await user.click(await screen.findByRole('button', { name: /New Job Card/ }))
+    const dialog = await screen.findByRole('dialog')
+
+    await user.type(within(dialog).getByLabelText(/^Customer/), 'Ahmed Al-Rashid')
+    /* The brand's native select sits behind the visual picker; the series
+     * is a combobox that takes typing; the year is a select. */
+    await user.selectOptions(within(dialog).getByLabelText(/^Brand/), 'toyota')
+    await user.type(within(dialog).getByLabelText(/^Series/), 'Camry')
+    await user.selectOptions(within(dialog).getByLabelText(/^Model Year/), '2022')
+    await user.type(within(dialog).getByLabelText(/^Odometer/), '42180')
+    await user.click(container.ownerDocument.querySelector('button[type="submit"]') as HTMLElement)
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
 
   it('hides the CTA from a role without the create grant', async () => {
     // A technician may view the queue and may not open a card. The server

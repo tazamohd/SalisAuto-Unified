@@ -162,7 +162,7 @@ function ColumnBlock({
     .join(' · ')
   const body = (
     <>
-      <span dir="ltr" className="block truncate text-start font-mono text-[11px] font-semibold leading-4">
+      <span dir="ltr" lang="en" className="block truncate text-start font-mono text-[11px] font-semibold leading-4">
         {rangeLabel(appt)}
       </span>
       <span className="flex items-center gap-1 truncate text-[13px] font-semibold leading-5">

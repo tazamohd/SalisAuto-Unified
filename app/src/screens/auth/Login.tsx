@@ -128,9 +128,19 @@ export function Login() {
       return
     }
 
+    const normalized = email.trim().toLowerCase()
     setBusy(true)
-    const result = await signInWithPassword(email.trim().toLowerCase(), password)
+    const result = await signInWithPassword(normalized, password)
     setBusy(false)
+    if (!result.ok && result.lockedForSeconds) {
+      /* The server's lockout, with its own remaining time: the lockout screen
+       * counts that down rather than a number of its own. A 429 without a
+       * `retry-after` has no time to count, so it stays a toast below. */
+      navigate('/account-locked', {
+        state: { retryAfterSeconds: result.lockedForSeconds, email: normalized },
+      })
+      return
+    }
     if (!result.ok) {
       /* The API's refusals are English sentences, so the toast says the one
        * for the error's code (`signInRefusal`), never the server's raw words. */

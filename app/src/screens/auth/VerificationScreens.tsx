@@ -355,33 +355,28 @@ export function OTPVerification() {
  *  way `OTPVerification` does. */
 export function TwoFactorVerification() {
   const { t } = usePreferences()
-  const toast = useToast()
   const navigate = useNavigate()
   const { live } = useSession()
   const isMobile = useIsMobile()
   const [code, setCode] = useState('')
-  const [invalid, setInvalid] = useState(false)
   const [localCode, setLocalCode] = useState(() => (live ? null : issueLocalCode()))
+  const [error, setError] = useState<string | null>(null)
 
   function verify(entered: string) {
     if (entered.length < CODE_LENGTH) {
-      toast.show({ title: t('Error'), description: t('Enter the 6-digit code'), error: true })
+      setError(t('Enter the 6-digit code'))
       return
     }
     if (live) {
-      toast.show({
-        title: t('Two-Factor Verification'),
-        description: t(
-          'Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.'
-        ),
-        error: true,
-      })
+      setCode('')
+      setError(
+        t('Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.')
+      )
       return
     }
     if (entered !== localCode) {
-      setInvalid(true)
       setCode('')
-      toast.show({ title: t('Error'), description: t('That code is not correct.'), error: true })
+      setError(t('That code is not correct.'))
       return
     }
     navigate('/dashboard', { replace: true })
@@ -401,14 +396,15 @@ export function TwoFactorVerification() {
           value={code}
           onChange={(next) => {
             setCode(next)
-            if (next) setInvalid(false)
+            if (error) setError(null)
           }}
           onComplete={verify}
           length={CODE_LENGTH}
-          label={t('Verification code')}
-          invalid={invalid}
           autoFocus
+          label={t('Verification code')}
+          invalid={error !== null || undefined}
         />
+        <CodeError message={error} />
         <Button size="lg" className="w-full" onClick={() => verify(code)}>
           {t('Verify')}
         </Button>
@@ -432,6 +428,19 @@ export function TwoFactorVerification() {
         </p>
       </AuthCard>
     </AuthLayout>
+  )
+}
+
+/** The reason a code was refused, beside the field it belongs to: orange with
+ *  an icon, and announced, because a toast is gone before a screen reader
+ *  finishes it. */
+function CodeError({ message }: { message: string | null }) {
+  if (!message) return null
+  return (
+    <p role="alert" className="-mt-3 mb-4 flex items-center justify-center gap-1.5 text-[13px] text-orange-ink">
+      <Icon name="AlertCircle" size={14} />
+      {message}
+    </p>
   )
 }
 

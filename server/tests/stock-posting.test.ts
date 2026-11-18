@@ -120,7 +120,8 @@ describe('a stock movement reaches the chart of accounts', () => {
     expect(row.type).toBe('in')
     expect(row.valuedHalalas).toBe(15_000) // 5 units at a cost of 3,000 halalas
     expect(row.postedAccounts).toEqual(['1200', '2000'])
-    expect(row.journalEntryCode).toMatch(/^JE-/)
+    // Filed in the general journal (STOCK_POSTING_JOURNAL), numbered as its entries are.
+    expect(row.journalEntryCode).toMatch(/^MISC\/\d{4}\/\d{5}$/)
 
     /* The entry itself is a posted, balanced double entry. */
     const entry = await entryOf(row.id)

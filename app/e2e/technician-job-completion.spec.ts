@@ -23,7 +23,7 @@ test.describe('Technician Job Completion (Golden Path 4)', () => {
 
   test('job detail renders the real stage rail and progress bar', async ({ page }) => {
     await gotoReady(page, '/technician-portal/job-detail')
-    await expect(page.getByRole('heading', { name: 'Job Detail' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /Toyota Camry 2022/ })).toBeVisible()
     const progress = page.getByRole('progressbar', { name: 'Tasks' })
     await expect(progress).toBeVisible()
     await expect(progress).toHaveAttribute('aria-valuemax', /\d+/)

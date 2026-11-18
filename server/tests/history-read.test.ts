@@ -88,6 +88,15 @@ describe('GET /estimates/:id/history', () => {
     expect(create.statusCode, create.body).toBe(201)
     const code = (create.json() as { id: string }).id
 
+    /* A draft is not a quote yet: it is sent before it can be decided (SAL-11). */
+    const sent = await app.inject({
+      method: 'PATCH',
+      url: `/api/v1/estimates/${code}`,
+      headers: { authorization: `Bearer ${manager}`, 'content-type': 'application/json' },
+      payload: JSON.stringify({ status: 'sent' }),
+    })
+    expect(sent.statusCode, sent.body).toBe(200)
+
     const owner = await token('owner', OWNER)
     const approve = await post(`/estimates/${code}/approve`, owner, {})
     expect(approve.statusCode, approve.body).toBe(200)

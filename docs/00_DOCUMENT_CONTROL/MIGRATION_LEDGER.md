@@ -8,21 +8,21 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
-Every one of the 1814 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1856 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 271 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 300 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
-| `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
+| `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
 | `REGENERATE` | 3 | States facts a generator now derives. Superseded by the generated document. |
-| `UPDATE` | 6 | Right destination, stale content. Rewrite against the implementation, then move. |
-| `ARCHIVE` | 1248 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
+| `UPDATE` | 7 | Right destination, stale content. Rewrite against the implementation, then move. |
+| `ARCHIVE` | 1258 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
 | `DELETE_DUPLICATE` | 0 | Byte-equal or near-equal copy of a surviving document. |
 | _unclassified_ | 0 | Must be zero. |
 
@@ -1302,11 +1302,17 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
 | [`2026-10-20.md`](../2026-10-20.md) | 2026-10-20.md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) editor daily note; nothing to migrate. |
+| [`2026-10-25.md`](../2026-10-25.md) | 2026-10-25.md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) editor daily note; nothing to migrate. |
+| [`A11Y_AUDIT.md`](../A11Y_AUDIT.md) | Accessibility Audit — SALIS AUTO ERP | `ARCHIVE` | `99_ARCHIVE` | A static accessibility pass made without a browser; superseded by the axe sweeps CI runs on every route. |
 | [`AI_GOVERNANCE.md`](../AI_GOVERNANCE.md) | AI Governance | `MOVE` | `26_LEGAL_COMPLIANCE` | Governance of AI features — a compliance concern. |
 | [`AI_PROJECT_HANDOFF.md`](../AI_PROJECT_HANDOFF.md) | SALIS AUTO AI Project Handoff | `KEEP` | `00_DOCUMENT_CONTROL` | AI-facing operating map over the generated registries. Orientation prose, not derived fact — when it and a registry disagree, the registry wins. |
+| [`api.md`](../api.md) | SALIS AUTO — API Reference | `UPDATE` | `17_API_INTEGRATION/API_OVERVIEW.md` | Hand-written API reference overlapping the generated API overview and endpoint pages; keep only what the generator cannot derive. |
+| [`architecture.md`](../architecture.md) | SALIS AUTO — Architecture Overview | `MERGE` | `14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md` | An older architecture overview with overlapping scope. |
 | [`BACKUP_RESTORE.md`](../BACKUP_RESTORE.md) | Backup and Restore | `MOVE` | `29_OPERATIONS_DEVOPS` | Backup and restore procedure. |
 | [`brand-guidelines.md`](../brand-guidelines.md) | SALIS AUTO — Brand Guidelines | `KEEP` | `20_UI_UX_EXPERIENCE` | Brand rules, paired with brand-kit/ and the HTML brand boards. |
+| [`certification-report.md`](../certification-report.md) | SALIS AUTO — W5 Certification Report | `ARCHIVE` | `99_ARCHIVE` | W5 certification report dated 2026-08-29; a point-in-time audit. |
 | [`components.md`](../components.md) | SALIS AUTO — Component Reference | `UPDATE` | `20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md` | Overlaps the generated screen registry; keep the rationale worth keeping. |
+| [`Customer Testimonials..md`](../Customer%20Testimonials..md) | Customer Testimonials..md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) note; nothing to migrate. |
 | [`DATA_MODEL.md`](../DATA_MODEL.md) | Data Model | `MERGE` | `13_DATA_MODELING/ENTITY_CATALOG.md` | Keep the modelling rationale; the table facts are generated. |
 | [`DATABASE.md`](../DATABASE.md) | Database | `MERGE` | `18_DATABASE/DATABASE_DESIGN.md` | Keep the design rationale; drop the transcribed schema. |
 | [`DEPLOYMENT.md`](../DEPLOYMENT.md) | Deployment | `MERGE` | `29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md` | Overlaps the numbered environments and deployment document. |
@@ -1315,6 +1321,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`DISASTER_RECOVERY.md`](../DISASTER_RECOVERY.md) | Disaster Recovery | `MOVE` | `29_OPERATIONS_DEVOPS` | Disaster recovery. |
 | [`DOCS_INDEX.md`](../DOCS_INDEX.md) | Engineering Documentation Index | `MERGE` | `00_DOCUMENT_CONTROL/DOCS_INDEX.md` | Older engineering index; fold any link the generated index lacks, then archive. |
 | [`DOCUMENTATION_MIGRATION_MANIFEST.md`](../DOCUMENTATION_MIGRATION_MANIFEST.md) | SALIS AUTO — Documentation Migration Manifest | `KEEP` | `00_DOCUMENT_CONTROL` | The migration plan in prose; this file is the same plan per document. |
+| [`documentation-index.md`](../documentation-index.md) | SALIS AUTO -- Documentation Index | `MERGE` | `00_DOCUMENT_CONTROL/DOCS_INDEX.md` | An older hand-kept index; fold any link the generated index lacks, then archive. |
 | [`domains.md`](../domains.md) | SALIS AUTO — Domain Reference | `UPDATE` | `21_DOMAIN_DOCUMENTATION` | Overlaps the generated domain documents; keep the rationale worth keeping. |
 | [`ERROR_HANDLING.md`](../ERROR_HANDLING.md) | Error Handling | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
 | [`FILES_STORAGE.md`](../FILES_STORAGE.md) | Files and Storage | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
@@ -1335,12 +1342,18 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`NOTIFICATIONS.md`](../NOTIFICATIONS.md) | Notifications and Message Delivery | `MOVE` | `16_SYSTEM_DESIGN` | Cross-cutting mechanism. |
 | [`OBSERVABILITY.md`](../OBSERVABILITY.md) | Observability | `MERGE` | `29_OPERATIONS_DEVOPS/OBSERVABILITY.md` | Same title and subject as the numbered document. |
 | [`OPERATIONS.md`](../OPERATIONS.md) | Operations | `MOVE` | `29_OPERATIONS_DEVOPS` | Operations guide. |
+| [`performance-report.md`](../performance-report.md) | SALIS AUTO — Performance Audit Report | `ARCHIVE` | `99_ARCHIVE` | Performance audit dated 2026-08-29 against a Vite 5 build; point-in-time. |
+| [`pr48-reconciliation.md`](../pr48-reconciliation.md) | PR #48 reconciliation — create-forms work vs. the parallel CRUD effort | `ARCHIVE` | `99_ARCHIVE` | Record of what happened to the closed PR #48 (2026-08-29); historical by nature. |
+| [`registry-audit.md`](../registry-audit.md) | SALIS AUTO — Screen Registry Audit | `ARCHIVE` | `99_ARCHIVE` | Screen registry audit dated 2026-08-29; the generated screen registry supersedes it. |
+| [`release-blockers.md`](../release-blockers.md) | SALIS AUTO — Release Blocker Checklist | `ARCHIVE` | `99_ARCHIVE` | Release blocker checklist dated 2026-08-29; the live list is project-control/BLOCKERS.json. |
 | [`REPO_DIVERGENCE_REPORT.md`](../REPO_DIVERGENCE_REPORT.md) | SALIS AUTO — Repository Divergence Report | `ARCHIVE` | `99_ARCHIVE` | Generated 2026-09-16 by app/scripts/compare-repos.mjs for the consolidation; a point-in-time comparison. |
 | [`REPO_MERGE_PLAN.md`](../REPO_MERGE_PLAN.md) | SALIS AUTO — Repository Merge Plan | `ARCHIVE` | `99_ARCHIVE` | Repository consolidation plan; the consolidation is done, historical by nature like unification/. |
 | [`SALIS_AUTO_EXECUTION_PLAN.md`](../SALIS_AUTO_EXECUTION_PLAN.md) | SALIS AUTO — Master Rebuild & Production Execution Plan | `MOVE` | `05_PLANNING` | Execution plan. |
 | [`SALIS_AUTO_MASTER_MATRIX.md`](../SALIS_AUTO_MASTER_MATRIX.md) | SALIS AUTO — Master Capability Matrix | `UPDATE` | `07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md` | Hand-kept capability matrix overlapping the generated capability map; keep only what the generator cannot derive. |
 | [`SALIS_V5_BUILD_PLAN.md`](../SALIS_V5_BUILD_PLAN.md) | SALIS AUTO — v5.0 Build Plan | `KEEP` | `05_PLANNING` | The v5.0 build plan the task programme runs against. |
 | [`SALIS_V5_HANDOFF.md`](../SALIS_V5_HANDOFF.md) | SALIS AUTO v5.0 — Session Handoff | `KEEP` | `04_PROJECT_MANAGEMENT` | v5.0 session handoff; a working record beside salis/. |
+| [`salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md`](../salis-auto_yt_video_overview_1920x1080_en_v01.mp4,%20_ar_v01.mp4.md) | salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md | `ARCHIVE` | `99_ARCHIVE` | An empty (0-byte) note named after two video files; nothing to migrate. |
+| [`security-report.md`](../security-report.md) | SALIS AUTO — Security Audit Report | `ARCHIVE` | `99_ARCHIVE` | Security audit dated 2026-08-29; point-in-time. Current security material lives in 19_SECURITY. |
 | [`SECURITY.md`](../SECURITY.md) | Security | `KEEP` | `19_SECURITY` | Engineering entry point rescued from docs/docs/ (manifest §3); indexed from the security section. |
 | [`server-request-lifecycle.sequence.json`](../server-request-lifecycle.sequence.json) | server-request-lifecycle.sequence.json | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Diagram source for server-request-lifecycle.html. |
 | [`STATE_MACHINES.md`](../STATE_MACHINES.md) | State Machines | `REGENERATE` | `12_UML_BPMN_MODELS/STATE_MACHINES.md` | Lifecycles are generated from the contract entities. |
@@ -1520,6 +1533,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`gov-access/mm-13-entry.md`](../gov-access/mm-13-entry.md) | mm-13-entry.md | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/mojaz-inspection-records.md`](../gov-access/mojaz-inspection-records.md) | Mojaz — periodic technical inspection records | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/moroor-traffic-records.md`](../gov-access/moroor-traffic-records.md) | Moroor (General Department of Traffic) — traffic records and report references | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
+| [`gov-access/mvp-canvas-dependencies.md`](../gov-access/mvp-canvas-dependencies.md) | MVP design canvas — open questions for dependencies without an earlier row | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/najm-accident-reports.md`](../gov-access/najm-accident-reports.md) | Najm — accident reports and liability determination | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/online-payment.md`](../gov-access/online-payment.md) | Online payment of an invoice balance | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/part-warranty.md`](../gov-access/part-warranty.md) | Part warranties and supplier/OEM claims: open questions (GL-07) | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
@@ -1577,11 +1591,13 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`knowledge-base/reference/api-cookbook.md`](../knowledge-base/reference/api-cookbook.md) | API Cookbook | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/changelog-template.md`](../knowledge-base/reference/changelog-template.md) | Changelog Template | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/configuration-reference.md`](../knowledge-base/reference/configuration-reference.md) | Configuration Reference | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
+| [`knowledge-base/reference/data-dictionary.md`](../knowledge-base/reference/data-dictionary.md) | Data Dictionary | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/design-system.md`](../knowledge-base/reference/design-system.md) | Design System Reference | `KEEP` | `20_UI_UX_EXPERIENCE` | Design system reference. |
 | [`knowledge-base/reference/faq.md`](../knowledge-base/reference/faq.md) | Frequently Asked Questions | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/glossary.md`](../knowledge-base/reference/glossary.md) | Glossary | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/keyboard-shortcuts.md`](../knowledge-base/reference/keyboard-shortcuts.md) | Keyboard Shortcuts & Interactions | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 | [`knowledge-base/reference/rbac-matrix.md`](../knowledge-base/reference/rbac-matrix.md) | RBAC Matrix | `REGENERATE` (done) | `19_SECURITY/RBAC_MATRIX.md` | Reduced to a pointer at the generated matrix. |
+| [`knowledge-base/reference/screen-catalog.md`](../knowledge-base/reference/screen-catalog.md) | Screen Catalog | `KEEP` | `23_BUSINESS_OPERATIONS` | Support and how-to material for operators. |
 
 ### `docs/knowledge-base/troubleshooting/`
 
@@ -1599,6 +1615,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`legal/acceptable-use-policy.md`](../legal/acceptable-use-policy.md) | SALIS AUTO -- Acceptable Use Policy | `KEEP` | `26_LEGAL_COMPLIANCE` | Legal ownership, not documentation ownership — moving needs the owner’s agreement (OWNER_ACTIONS.md). |
 | [`legal/cookie-policy.md`](../legal/cookie-policy.md) | SALIS AUTO -- Cookie Policy | `KEEP` | `26_LEGAL_COMPLIANCE` | Legal ownership, not documentation ownership — moving needs the owner’s agreement (OWNER_ACTIONS.md). |
 | [`legal/counsel-handoff-dpa-moyasar-2026-10-15.md`](../legal/counsel-handoff-dpa-moyasar-2026-10-15.md) | Counsel Handoff Package — Payment Processor Correction (Stripe → Moyasar) | `KEEP` | `26_LEGAL_COMPLIANCE` | Legal ownership, not documentation ownership — moving needs the owner’s agreement (OWNER_ACTIONS.md). |
+| [`legal/counsel-handoff-dpa-subprocessors-2026-11-12.md`](../legal/counsel-handoff-dpa-subprocessors-2026-11-12.md) | Counsel Handoff Package — Sub-processor Identification and Residency Constraint | `KEEP` | `26_LEGAL_COMPLIANCE` | Legal ownership, not documentation ownership — moving needs the owner’s agreement (OWNER_ACTIONS.md). |
 | [`legal/data-processing-agreement.md`](../legal/data-processing-agreement.md) | SALIS AUTO -- Data Processing Agreement | `KEEP` | `26_LEGAL_COMPLIANCE` | Legal ownership, not documentation ownership — moving needs the owner’s agreement (OWNER_ACTIONS.md). |
 | [`legal/end-user-license-agreement.md`](../legal/end-user-license-agreement.md) | SALIS AUTO -- End User License Agreement | `KEEP` | `26_LEGAL_COMPLIANCE` | Legal ownership, not documentation ownership — moving needs the owner’s agreement (OWNER_ACTIONS.md). |
 | [`legal/privacy-policy.md`](../legal/privacy-policy.md) | SALIS AUTO -- Privacy Policy | `KEEP` | `26_LEGAL_COMPLIANCE` | Legal ownership, not documentation ownership — moving needs the owner’s agreement (OWNER_ACTIONS.md). |
@@ -1759,9 +1776,16 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
+| [`orchestration/AGENT-GUIDE.md`](../orchestration/AGENT-GUIDE.md) | Agent guide — read this before you touch a file | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
 | [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` | `29_OPERATIONS_DEVOPS` | Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture. |
+| [`orchestration/ASSIGNMENTS.md`](../orchestration/ASSIGNMENTS.md) | Assignment matrix — 241 tasks | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
+| [`orchestration/DECISION-GATES.md`](../orchestration/DECISION-GATES.md) | Decision gates — work no agent can close | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
 | [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` | `99_ARCHIVE` | A dated (2026-10-03) snapshot of the registries, used once to pick fleet work; point-in-time by nature. |
+| [`orchestration/LANE-BRIEFS.md`](../orchestration/LANE-BRIEFS.md) | Lane briefs | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
 | [`orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` | `99_ARCHIVE` | Owner decision dated 2026-10-12 to park the fleet; a point-in-time record, not a living document. |
+| [`orchestration/README.md`](../orchestration/README.md) | SALIS AUTO — backlog orchestration plan | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
+| [`orchestration/RUN-LOG.md`](../orchestration/RUN-LOG.md) | Run log | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
+| [`orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md`](../orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md) | S-04 — the committed database dump: purge and rotation runbook | `KEEP` | `19_SECURITY` | Purge-and-rotation runbook for the committed database dump (S-04); a security procedure awaiting the owner, indexed from the security section. |
 
 ### `docs/project-management/agile/`
 
@@ -1989,7 +2013,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`salis/LOAD_TEST.json`](../salis/LOAD_TEST.json) | LOAD_TEST.json | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/MIGRATION_CHECKS.md`](../salis/MIGRATION_CHECKS.md) | Migration checks — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/MONITORING_ALERTS.md`](../salis/MONITORING_ALERTS.md) | Monitoring and alert list — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
-| [`salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance run — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
+| [`salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance runs — recorded results | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/README.md`](../salis/README.md) | Readiness checks (V5-25, items P7-02..P7-10) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/RELEASE_APPROVAL_CHECKLIST.md`](../salis/RELEASE_APPROVAL_CHECKLIST.md) | Release approval checklist (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/RLS_COVERAGE.json`](../salis/RLS_COVERAGE.json) | RLS_COVERAGE.json | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
@@ -2065,6 +2089,29 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`system/security/authorization-matrix.md`](../system/security/authorization-matrix.md) | Authorization Matrix | `MOVE` | `19_SECURITY` | Security guides. |
 | [`system/security/data-protection.md`](../system/security/data-protection.md) | Data Protection | `MOVE` | `19_SECURITY` | Security guides. |
 | [`system/security/security-architecture.md`](../system/security/security-architecture.md) | Security Architecture | `MOVE` | `19_SECURITY` | Security guides. |
+
+### `docs/tasks/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`tasks/00-SHARED-RULES.md`](../tasks/00-SHARED-RULES.md) | Shared rules and source governance | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/01-repository-baseline-and-recovery.md`](../tasks/01-repository-baseline-and-recovery.md) | 01 — Repository baseline & recovery | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/02-engineering-ci-and-test-foundations.md`](../tasks/02-engineering-ci-and-test-foundations.md) | 02 — Engineering, CI & test foundations | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/03-database-migrations-and-contracts.md`](../tasks/03-database-migrations-and-contracts.md) | 03 — Database, migrations & contracts | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/04-security-permissions-and-isolation.md`](../tasks/04-security-permissions-and-isolation.md) | 04 — Security, permissions & isolation | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/05-design-system-navigation-and-localization.md`](../tasks/05-design-system-navigation-and-localization.md) | 05 — Design system, navigation & localization | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/06-data-provenance-and-demo-policy.md`](../tasks/06-data-provenance-and-demo-policy.md) | 06 — Data provenance & demo-write policy | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/07-workshop-jobs-and-approvals.md`](../tasks/07-workshop-jobs-and-approvals.md) | 07 — Workshop, jobs & approvals | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/08-customers-vehicles-and-crm.md`](../tasks/08-customers-vehicles-and-crm.md) | 08 — Customers, vehicles & CRM | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/09-inventory-procurement-and-suppliers.md`](../tasks/09-inventory-procurement-and-suppliers.md) | 09 — Inventory, procurement & suppliers | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/10-finance-dashboards-and-reporting.md`](../tasks/10-finance-dashboards-and-reporting.md) | 10 — Finance, dashboards & reporting | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/11-administration-hr-and-templates.md`](../tasks/11-administration-hr-and-templates.md) | 11 — Administration, HR & templates | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/12-ai-automation-and-integrations.md`](../tasks/12-ai-automation-and-integrations.md) | 12 — AI, automation & integrations | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/13-public-content-legal-and-compliance.md`](../tasks/13-public-content-legal-and-compliance.md) | 13 — Public content, legal & compliance | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/14-qa-operations-documentation-and-release.md`](../tasks/14-qa-operations-documentation-and-release.md) | 14 — QA, operations, documentation & release | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/MANIFEST.json`](../tasks/MANIFEST.json) | MANIFEST.json | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/README.md`](../tasks/README.md) | SALIS AUTO — sectioned task backlog | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
+| [`tasks/SALIS-AUTO-Grouped-Backlog.md`](../tasks/SALIS-AUTO-Grouped-Backlog.md) | SALIS AUTO — grouped task backlog | `KEEP` | `05_PLANNING` | The sectioned remediation backlog (shared rules, fourteen topic sections, manifest). Task briefs are planning records; their IDs are cited by orchestration/. |
 
 ### `docs/testing/`
 

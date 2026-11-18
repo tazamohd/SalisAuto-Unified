@@ -75,7 +75,7 @@ export function RoleSelection() {
             </span>
             <span className="font-action text-sm font-bold">{roleLabel}</span>
           </div>
-          <p className="text-xs leading-[1.4] opacity-75">{t(purpose)}</p>
+          <p className="text-xs leading-[1.4] text-salis-blue-ink">{t(purpose)}</p>
         </div>
 
         {/* Who sets it */}

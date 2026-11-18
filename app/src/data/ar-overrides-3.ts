@@ -513,7 +513,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Import from CSV": "استيراد من ملف CSV",
   "What to import": "ما الذي تريد استيراده",
   "Accepted columns:": "الأعمدة المقبولة:",
-  "Money is in halalas (SAR 18.40 is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Check file (dry run)": "فحص الملف (تشغيل تجريبي)",
   "Selected file:": "الملف المحدد:",
@@ -1598,7 +1597,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Loading your profile...": "جارٍ تحميل ملفك الشخصي...",
   "Loading staff...": "جارٍ تحميل الموظفين...",
   "Loading tasks...": "جارٍ تحميل المهام...",
-  "Loading service records...": "جارٍ تحميل سجلات الخدمة...",
   "No accounts, invoices or expenses are recorded yet, so every figure here is zero.": "لم تُسجَّل حسابات أو فواتير أو مصروفات بعد، لذا كل رقم هنا صفر.",
   "No job cards or appointments are recorded yet, so every count here is zero.": "لم تُسجَّل بطاقات عمل أو مواعيد بعد، لذا كل عدد هنا صفر.",
   "Nothing to report on yet": "لا يوجد ما يُبلَّغ عنه بعد",
@@ -3473,7 +3471,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Shop approval": "اعتماد الورشة",
   "Sign at the counter with an SMS code": "التوقيع في الاستقبال برمز رسالة نصية",
   "Signed": "موقّع",
-  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Sent. The provider accepted the message.": "أُرسلت. قبل مزوّد الخدمة الرسالة.",
   "Sent through the test messaging transport; no real message left the system.":
     "أُرسلت عبر قناة الرسائل التجريبية؛ لم تخرج أي رسالة حقيقية من النظام.",
@@ -5047,6 +5044,13 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "open bills": "فواتير مفتوحة",
   "Try a code, a name or a contact.": "جرّب الرمز أو الاسم أو جهة الاتصال.",
   "Suppliers you add here are the ones purchase orders are raised against.": "الموردون الذين تضيفهم هنا هم من تُصدر لهم أوامر الشراء.",
+  "Build estimate": "إعداد عرض السعر",
+  "Mark each check below. A Pass or Fail is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ نتيجة النجاح أو الإخفاق فور اختيارها.",
+  "Recommended from inspection": "موصى به من الفحص",
+  "Customer optional": "اختياري للعميل",
+  "Interior": "المقصورة الداخلية",
+  "File claim": "تقديم المطالبة",
+  "ZATCA Fatoora": "فاتورة · هيئة الزكاة والضريبة والجمارك",
   /* Inventory: low-stock table and automatic reordering. */
   "Parts at or below their reorder point, worst shortfall first.": "القطع عند حد إعادة الطلب أو دونه، الأشد نقصًا أولًا.",
   "Automatic Reordering": "إعادة الطلب التلقائية",
@@ -5408,8 +5412,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Checklists are started, answered and completed on the workshop's server, which this build is not connected to.": "تُبدأ قوائم الفحص وتُجاب وتُكمَل على خادم الورشة، وهذه النسخة غير متصلة به.",
   "That email or password is not correct.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "The workshop overview does not send the plate.": "لا ترسل نظرة الورشة العامة رقم اللوحة.",
-  "Recommended from inspection": "موصى به من الفحص",
-  "Customer optional": "اختياري للعميل",
   "Unticked checks go back as not passed, with the reason you write here.": "تعود البنود غير المؤشَّر عليها على أنها لم تجتز الفحص، مع السبب الذي تكتبه هنا.",
   /* acceptance-fix: plain not-available wording in place of the connect-the-API gap cards on the HR, insurance, report and settings boards. */
   "Adding an employee needs the workshop's server, which this build is not connected to.": "تتطلب إضافة موظف خادم الورشة، وهذه النسخة غير متصلة به.",
@@ -5481,4 +5483,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Line items load from the workshop's server. They could not be read just now.": "تُحمَّل البنود من خادم الورشة. تعذّرت قراءتها الآن.",
   "Line items are read from the workshop's server, which this build is not connected to.": "تُقرأ البنود من خادم الورشة، وهذه النسخة غير متصلة به.",
   "Spending is computed on the workshop’s server, which this build is not connected to.": "يُحسب الإنفاق على خادم الورشة، وهذه النسخة غير متصلة به.",
+  "Try again in": "أعد المحاولة خلال",
+  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
 }

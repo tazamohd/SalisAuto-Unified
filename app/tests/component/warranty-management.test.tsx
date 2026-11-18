@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { WarrantyManagement } from '@/screens/accounting/WarrantyManagement'
 import { renderWithProviders } from '../helpers/render'
+import { acceptFixtureWrites } from '../helpers/fixture-writes'
 
 /** Equipment warranties (BLK-004) — the screen no longer reads the fabricated
  *  `MOCK_WARRANTIES` array; it reads and writes `equipmentWarranties`
@@ -18,6 +19,12 @@ import { renderWithProviders } from '../helpers/render'
  *  below works on a uniquely-named record of its own rather than asserting
  *  an absolute row count. */
 describe('WarrantyManagement (fixture build)', () => {
+  beforeEach(() => {
+    /* The fixture repository refuses writes (D1); these cases walk the form to
+     * the stored row, so the server's part is stood in for here. */
+    acceptFixtureWrites('equipmentWarranties')
+  })
+
   it('creates a warranty through the form, and it appears in the list', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WarrantyManagement />, { role: 'accountant' })

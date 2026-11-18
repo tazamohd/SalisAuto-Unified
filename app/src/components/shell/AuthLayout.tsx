@@ -1,8 +1,26 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
+import { BackLink } from '@/components/ui/BackLink'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { BrandLogo } from '@/components/shell/BrandLogo'
+
+/** Where a screen sits in the first-run chain (Welcome → Language → Region →
+ *  Login). `index` is 1-based so the caption reads "Step 2 of 4". */
+export interface AuthStep {
+  index: number
+  of: number
+  /** Route of the previous step. Omitted on the first one. */
+  back?: string
+}
+
+/** The first-run chain, in order: each screen passes its own entry. */
+export const FIRST_RUN_STEPS = {
+  welcome: { index: 1, of: 4 },
+  language: { index: 2, of: 4, back: '/welcome' },
+  region: { index: 3, of: 4, back: '/language-selection' },
+  login: { index: 4, of: 4, back: '/region-selection' },
+} as const satisfies Record<string, AuthStep>
 
 /** Centred frame shared by every unauthenticated screen.
  *
@@ -13,10 +31,14 @@ export function AuthLayout({
   className,
   /** Some screens (Splash) hide the toggles. */
   controls = true,
+  /** Screens in the first-run chain pass their step, which draws the dot
+   *  progress row and a direction-aware back link above the content. */
+  step,
 }: {
   children: ReactNode
   className?: string
   controls?: boolean
+  step?: AuthStep
 }) {
   return (
     <div className="relative flex min-h-viewport items-center justify-center overflow-hidden bg-page font-ui">
@@ -32,8 +54,45 @@ export function AuthLayout({
           className
         )}
       >
+        {step ? <AuthProgress step={step} /> : null}
         {children}
       </main>
+    </div>
+  )
+}
+
+/** Dots and a back link. The dots are decorative for sighted users and a
+ *  "Step 2 of 4" caption for everyone else; `aria-current="step"` marks the
+ *  one the screen is on. */
+export function AuthProgress({ step }: { step: AuthStep }) {
+  const { t } = usePreferences()
+  const dots = Array.from({ length: step.of }, (_, at) => at + 1)
+  return (
+    <div className="mb-4 flex min-h-11 w-full items-center gap-4">
+      {step.back ? (
+        <span className="inline-flex min-h-11 items-center">
+          <BackLink to={step.back} label="Back" />
+        </span>
+      ) : null}
+      <ol aria-label={t('Progress')} className="m-0 flex list-none items-center gap-1.5 p-0" data-testid="auth-progress">
+        {dots.map((at) => {
+          const state = at < step.index ? 'done' : at === step.index ? 'current' : 'upcoming'
+          return (
+            <li
+              key={at}
+              aria-current={state === 'current' ? 'step' : undefined}
+              className={cn(
+                'h-2 rounded-full transition-all duration-200 motion-reduce:transition-none',
+                state === 'current' ? 'w-5 bg-salis-blue' : 'w-2',
+                state === 'done' && 'bg-salis-blue/50',
+                state === 'upcoming' && 'bg-border'
+              )}
+            >
+              <span className="sr-only">{`${t('Step')} ${at} ${t('of')} ${step.of}`}</span>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

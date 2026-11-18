@@ -7,7 +7,7 @@
     "externalDependency": 31,
     "rendered": 471,
     "placeholder": 0,
-    "designedMobileOwed": 2,
+    "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
@@ -35,17 +35,17 @@
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 51,
-    "productionReady": 42
+    "productionReady": 107
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 62,
-      "DATA_BACKED": 236,
-      "TESTED": 72,
+      "DATA_BACKED": 194,
+      "TESTED": 49,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 42,
+      "PRODUCTION_READY": 107,
       "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },
@@ -75,7 +75,7 @@
       "total": 345,
       "rendered": 345,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 345,
       "dataBacked": 315
     },
@@ -165,7 +165,7 @@
       "total": 48,
       "rendered": 48,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 48,
       "dataBacked": 48
     },
@@ -287,7 +287,7 @@
       "total": 7,
       "rendered": 7,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 7,
       "dataBacked": 7
     },

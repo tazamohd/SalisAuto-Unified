@@ -399,6 +399,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                the receipt's submit through this tree into an enclosing form. */
             <div className="flex flex-col gap-3">
               <Form form={form} className="gap-3">
+                <p className="m-0 text-xs text-muted">{t('The order number is assigned by the server when the order is saved.')}</p>
                 {notices}
                 {lowStockChip}
                 <section className={phoneCard}>

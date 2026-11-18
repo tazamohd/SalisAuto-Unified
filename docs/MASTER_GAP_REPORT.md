@@ -8,7 +8,7 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-006 | HIGH | 2 built screens owe their designed mobile layout | 18 | W3 |
+| BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
 | BLK-010 | MEDIUM | 51 screen files are unreachable from any route | 02 | W0 |
 
@@ -23,8 +23,8 @@ _None — every product screen has a backend collection._
 | Flag | Count | Meaning |
 |---|---|---|
 | CONTENT_ONLY | 62 | auth or public surface: renders content, reads no collection by design |
-| DESKTOP_ONLY | 2 | renders on desktop with no mobile treatment |
-| MOBILE_MISSING | 2 | a .Mobile design exists and is not built |
+| DESKTOP_ONLY | 1 | renders on desktop with no mobile treatment |
+| MOBILE_MISSING | 1 | a .Mobile design exists and is not built |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
 | DUPLICATE | 0 | two entries claim one route |
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |

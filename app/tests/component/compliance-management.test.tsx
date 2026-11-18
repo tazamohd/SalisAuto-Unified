@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+import { acceptFixtureWrites } from '../helpers/fixture-writes'
 
 /** Compliance Management (BLK-013 wave 2, pack AF) — was an honest `GapCard`.
  *
@@ -58,6 +59,9 @@ const SAFETY = {
 
 beforeEach(() => {
   live.api = null
+  /* The fixture repository refuses writes (D1); these cases walk the form to
+   * the stored row, so the server's part is stood in for here. */
+  acceptFixtureWrites('complianceObligations')
 })
 
 describe('ComplianceManagement', () => {
