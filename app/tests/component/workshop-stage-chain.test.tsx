@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { WorkshopCheckIn } from '@/screens/workshop/WorkshopCheckIn'
 import { WorkshopInspection } from '@/screens/workshop/WorkshopInspection'
 import { WorkshopEstimate } from '@/screens/workshop/WorkshopEstimate'
@@ -90,15 +90,25 @@ describe('WorkshopQC', () => {
     expect(screen.getByText('No billed work yet')).toBeInTheDocument()
   })
 
-  it('gives every checklist row the board’s bilingual status chip', async () => {
+  it('gives every checklist row the bilingual three-state control', async () => {
     renderWithProviders(<WorkshopQC />, { route: '/x', role: 'manager' })
     await screen.findByRole('heading', { level: 1, name: /Quality Check/ })
-    // Six unticked rows, each wearing the board’s Pending chip in both
-    // languages — the joined form the canvas draws on a dense row.
-    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(6)
-    // Ticking one row flips its own chip and no other’s.
-    fireEvent.click(screen.getByRole('checkbox', { name: /Test Drive/ }))
-    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
-    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(5)
+    // The per-row Pending / QC Pass chip was replaced by a three-state radio
+    // group per check (OK · Monitor · Needs repair), each option in both
+    // languages. One group per standard check, none answered on arrival.
+    const groups = screen.getAllByRole('radiogroup')
+    expect(groups).toHaveLength(6)
+    const testDrive = screen.getByRole('radiogroup', { name: 'Test Drive' })
+    const options = within(testDrive).getAllByRole('radio')
+    expect(options).toHaveLength(3)
+    expect(options[0]).toHaveTextContent('OK')
+    expect(options[0]).toHaveTextContent('سليم')
+    expect(options[2]).toHaveTextContent('Needs repair')
+    expect(options[2]).toHaveTextContent('يحتاج إصلاح')
+    for (const option of screen.getAllByRole('radio')) {
+      expect(option).toHaveAttribute('aria-checked', 'false')
+    }
+    // The fixture card is not at QC, so the checks cannot be answered yet.
+    for (const option of options) expect(option).toBeDisabled()
   })
 })

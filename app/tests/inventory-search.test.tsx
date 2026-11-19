@@ -5,37 +5,49 @@ import { Inventory } from '@/screens/feature/Inventory'
 import { PARTS } from '@/data/generated/tables'
 import { renderWithProviders } from './helpers/render'
 
-/** The Inventory header: scanner-friendly search, the quick filters and the
- *  page's one primary action.
+/** The Inventory header: the SKU search, the level filter and the page's one
+ *  primary action, as the routed screen (`/inventory`, ported from the
+ *  workshop-flow board in #266) draws them.
  *
- *  A barcode scanner types a SKU and sends Enter, so Enter on a search that
- *  lands on one part must open that part's ledger without a second tap. The
- *  "Below reorder point" figure narrows the table, never the KPIs. A movement
- *  is only ever checked against a part's own figures, which live on its
- *  ledger, so the ledger opens from the part's row. */
+ *  A native build scans into the search through the camera button beside it
+ *  (absent in a browser, so not drawn here); typed
+ *  text matches a part's name or SKU in any case, so a lower-case SKU still
+ *  finds its part, and the row then opens that part's ledger. The level chips
+ *  are a single-choice radio group that narrows the table. The one orange
+ *  action is «Reorder low stock», offered only to a role that can reach Parts
+ *  Auto-Reorder.
+ *
+ *  The board-port in #260 also carried an `Enter`-opens-the-part search and a
+ *  «Record Movement» picker in `screens/inventory/InventoryScreen.tsx`; that
+ *  component is not routed, so it is not what this suite asserts on. */
 
 const LOW_STOCK = PARTS.filter((part) => part.stock <= part.reorder)
 const HEALTHY = PARTS.filter((part) => part.stock > part.reorder)
 
-describe('scanner-friendly SKU search', () => {
-  it('pins the search box LTR and asks the keyboard for capitals', async () => {
+describe('SKU search', () => {
+  it('is a labelled search box for a part name or SKU', async () => {
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    const box = screen.getByRole('searchbox')
-    expect(box).toHaveAttribute('dir', 'ltr')
-    expect(box).toHaveAttribute('autocapitalize', 'characters')
-    expect(box).toHaveAttribute('inputmode', 'text')
+    const box = screen.getByRole('searchbox', { name: 'Search parts' })
+    expect(box).toHaveAttribute('placeholder', 'Part name or SKU')
+    // The camera scanner beside it is native-only, so a browser build has none.
+    expect(screen.queryByRole('button', { name: 'Scan part barcode' })).toBeNull()
   })
 
-  it('opens the one matching part on Enter, as a scanner would', async () => {
+  it('finds a part by its SKU in any case, and its row opens that part\'s ledger', async () => {
     const user = userEvent.setup()
     const part = PARTS[1]!
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    await user.type(screen.getByRole('searchbox'), `${part.sku.toLowerCase()}{Enter}`)
+    await user.type(screen.getByRole('searchbox'), part.sku.toLowerCase())
+    expect(screen.getByText(part.name)).toBeInTheDocument()
+    for (const other of PARTS.filter((entry) => !entry.sku.toLowerCase().includes(part.sku.toLowerCase()))) {
+      expect(screen.queryByText(other.name)).not.toBeInTheDocument()
+    }
 
+    await user.click(screen.getByText(part.name))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(part.sku)).toBeInTheDocument()
     expect(within(dialog).getByText(part.name)).toBeInTheDocument()
@@ -54,28 +66,24 @@ describe('scanner-friendly SKU search', () => {
 })
 
 describe('quick filters', () => {
-  it('narrows the table to parts under their reorder point, and back', async () => {
+  it('narrows the table to parts at or under their reorder point, and back', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
     expect(LOW_STOCK.length).toBeGreaterThan(0)
     expect(HEALTHY.length).toBeGreaterThan(0)
 
-    /* The board's orange "Below reorder point · Show list" figure is the
-     * filter: pressed, it lists only the parts at or under their reorder
-     * point (an empty shelf included); pressed again, every part. */
-    const tile = screen.getByRole('button', { name: /below reorder point/i })
-    expect(tile).toHaveAttribute('aria-pressed', 'false')
-    expect(within(tile).getByText(String(LOW_STOCK.length))).toBeInTheDocument()
-    await user.click(tile)
-    expect(tile).toHaveAttribute('aria-pressed', 'true')
-    const table = screen.getByRole('table')
-    for (const part of LOW_STOCK) expect(within(table).getByText(part.name)).toBeInTheDocument()
-    for (const part of HEALTHY) expect(within(table).queryByText(part.name)).not.toBeInTheDocument()
+    const levels = screen.getByRole('radiogroup', { name: 'Filter by stock level' })
+    const low = within(levels).getByRole('radio', { name: /^Low \(/ })
+    expect(low).toHaveAccessibleName(`Low (${LOW_STOCK.length})`)
+    await user.click(low)
+    expect(low).toHaveAttribute('aria-checked', 'true')
+    for (const part of LOW_STOCK) expect(screen.getByText(part.name)).toBeInTheDocument()
+    for (const part of HEALTHY) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
 
-    await user.click(tile)
-    expect(tile).toHaveAttribute('aria-pressed', 'false')
-    for (const part of HEALTHY) expect(within(table).getByText(part.name)).toBeInTheDocument()
+    await user.click(within(levels).getByRole('radio', { name: /^All \(/ }))
+    expect(low).toHaveAttribute('aria-checked', 'false')
+    for (const part of HEALTHY) expect(screen.getByText(part.name)).toBeInTheDocument()
   })
 
   it('offers no reservation chip when the dataset records no reservations', async () => {
@@ -87,34 +95,18 @@ describe('quick filters', () => {
   })
 })
 
-describe('the part ledger', () => {
-  /* The board has no "Record movement" button: its header actions are
-   * Receive goods, Add part and Reorder low stock, and a movement is recorded
-   * from the part's own ledger, which its row opens. */
-  it('opens a part’s ledger from its row', async () => {
-    const user = userEvent.setup()
-    const part = PARTS[2]!
+describe('the primary action', () => {
+  it('sends a parts role to Parts Auto-Reorder to restock the low parts', async () => {
     renderWithProviders(<Inventory api={null} />, { role: 'parts' })
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
-    expect(screen.queryByRole('button', { name: /record movement/i })).not.toBeInTheDocument()
 
-    const row = within(screen.getByRole('table')).getByText(part.name).closest('tr') as HTMLElement
-    await user.click(row)
-
-    const ledger = await screen.findByRole('dialog')
-    expect(within(ledger).getByText(part.sku)).toBeInTheDocument()
-    expect(within(ledger).getByText(/the stock ledger is unavailable/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Reorder low stock' })).toHaveAttribute('href', '/parts-auto-reorder')
   })
 
-  it('offers Add Part only to a role that may create parts', async () => {
-    const { unmount } = renderWithProviders(<Inventory api={null} />, { role: 'parts' })
-    await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
-    expect(screen.getByRole('button', { name: /add part/i })).toBeInTheDocument()
-    unmount()
-
+  it('is not offered to a role that cannot reorder', async () => {
     renderWithProviders(<Inventory api={null} />, { role: 'technician' })
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
-    expect(screen.queryByRole('button', { name: /add part/i })).not.toBeInTheDocument()
-    expect(screen.getByText('Read-only — your role can view stock but not record movements.')).toBeInTheDocument()
+
+    expect(screen.queryByRole('link', { name: 'Reorder low stock' })).not.toBeInTheDocument()
   })
 })

@@ -64,8 +64,8 @@ test.describe('Live API — the customer signs for the work', () => {
     /* ---- The customer's own view: no session, no account, just the token. */
     await page.goto(`/estimate-approval?token=${encodeURIComponent(link.token)}`)
     await expect(page.getByText(estimate.id)).toBeVisible()
-    // The money is the server's, rendered as it was computed: SAR 345.00.
-    await expect(page.getByText('SAR 345.00').first()).toBeVisible()
+    // The money is the server's, rendered as it was computed: 345.00 SAR.
+    await expect(page.getByText('345.00 SAR').first()).toBeVisible()
 
     /* ---- Prove the phone. The code is logged, never sent. */
     const logOffset = apiLogOffset()
@@ -83,7 +83,9 @@ test.describe('Live API — the customer signs for the work', () => {
     await page.getByRole('textbox', { name: 'Full name' }).fill(customerName)
     await page.getByRole('checkbox').check()
 
-    await page.getByRole('button', { name: /^Approve/ }).click()
+    // The decision is chosen first; the send button then names it and its total.
+    await page.getByRole('radio', { name: /^Approve/ }).check()
+    await page.getByRole('button', { name: 'Approve · 345.00 SAR' }).click()
     await expect(page.getByText('Estimate accepted')).toBeVisible()
 
     /* ---- The server's record, not the page's claim. The acceptance is
@@ -95,7 +97,8 @@ test.describe('Live API — the customer signs for the work', () => {
     expect(signedRes.status(), 'read the estimate back').toBe(200)
     const signed = (await signedRes.json()) as { status: string; customerSignedAt: string | null }
     expect(signed.customerSignedAt, 'the customer signature as persisted').not.toBeNull()
-    expect(signed.status, 'the customer accepting is not the shop approving').toBe('draft')
+    // Issuing the link sent the quote (SAL-11); signing it does not approve it.
+    expect(signed.status, 'the customer accepting is not the shop approving').toBe('sent')
 
     /* ---- Coherent failure recovery: the link was single-use and is spent.
      *      Reloading says so in the customer's own words rather than offering

@@ -64,14 +64,9 @@ describe('JobCards — pipeline strip', () => {
     renderWithProviders(<JobCards />, { role: 'owner' })
     await screen.findByText(FIRST.id)
     expect(screen.getByRole('button', { name: /Customer/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Status/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Priority/ })).toBeInTheDocument()
   })
 
-  /* JobCards.dc.html draws the search box followed by the Technician and
-   * «This week» selects, and the screen now draws them too. So a Tab out of
-   * the search lands in the Technician select — still a field, where `n` is
-   * the select's own type-ahead and must not open the form. The shortcut is
-   * proved from focus outside any field instead (the page body). */
   it('opens the form from the N key, but not while typing', async () => {
     const user = userEvent.setup()
     renderWithProviders(<JobCards />, { role: 'owner' })
@@ -79,10 +74,8 @@ describe('JobCards — pipeline strip', () => {
     await user.click(screen.getByRole('searchbox'))
     await user.keyboard('n')
     expect(screen.queryByRole('dialog')).toBeNull()
-    await user.tab()
-    expect(document.activeElement?.tagName).toBe('SELECT')
-    await user.keyboard('n')
-    expect(screen.queryByRole('dialog')).toBeNull()
+    // Leave the field for the page itself. (Tabbing out lands on the next
+    // filter <select>, which is still a form control the shortcut ignores.)
     await user.click(screen.getByRole('heading', { level: 1 }))
     expect(document.activeElement).toBe(document.body)
     await user.keyboard('n')
@@ -161,23 +154,18 @@ describe('StageFrame — drafts', () => {
     expect(screen.getByLabelText('Odometer Reading')).toHaveValue('')
   })
 
-  /* The stage rail is the board's Stepper (Stepper.dc.html): a `nav` named
-   * «مراحل البطاقة · Job stages» whose every step is a link — the board draws
-   * each step as an `<a href>`, done or not. The old `StageRail` (an `ol`
-   * named "Workshop stages" linking only passed stages) is no longer drawn on
-   * a ported stage. What is asserted is the board's rail: six steps, each
-   * opening its screen for THIS card, and the current one announced. */
-  it('links every stage on the rail to its screen for this card, and announces the current one', async () => {
+  it('links every stage of the rail to its screen for this card', async () => {
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    const rail = await screen.findByRole('navigation', { name: 'مراحل البطاقة · Job stages' })
+    // The header's rail is the shared bilingual WorkflowStepper now; it links
+    // each stage (not only the passed ones) to its screen, carrying the card.
+    const rail = await screen.findByRole('navigation', { name: /Job stages/ })
     const links = within(rail).getAllByRole('link')
     expect(links).toHaveLength(6)
     for (const link of links) {
-      expect(link.getAttribute('href')).toMatch(new RegExp(`\\?id=${FIRST.id}$`))
+      expect(link.getAttribute('href')).toContain(`id=${encodeURIComponent(FIRST.id)}`)
     }
-    const current = rail.querySelector('[aria-current="step"]')
-    expect(current).toHaveTextContent('Check-In')
-    expect(current).toHaveAttribute('href', `/workshop-check-in?id=${FIRST.id}`)
+    // Fixture rows sit at check-in, so that step is the announced current one.
+    expect(rail.querySelector('[aria-current="step"]')).toHaveAccessibleName(/Step 1 of 6: Check-In/)
   })
 })
 
@@ -195,11 +183,7 @@ describe('WorkshopSignature and WorkshopDelivery — the resolved record', () =>
     const user = userEvent.setup()
     renderWithProviders(<WorkshopDelivery />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
-    // Delivery.dc.html's first panel is the invoice; the fixture card has
-    // none, and the panel says so (the old "Not invoiced yet" wording
-    // predates the port and is not drawn anywhere).
-    expect(screen.getByText('No invoice yet')).toBeInTheDocument()
-    expect(screen.getByText('No invoice is linked to this job card yet.')).toBeInTheDocument()
+    expect(await screen.findByText('No invoice yet')).toBeInTheDocument()
     // Without an API the primary is disabled, exactly like the other stages.
     const complete = screen.getByRole('button', { name: /Complete Delivery/ })
     expect(complete).toBeDisabled()

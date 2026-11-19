@@ -25,8 +25,7 @@ describe('SAL Batch 1 — row rendering', () => {
 
     const row = await screen.findByRole('button', { name: new RegExp(LEAD_NAME) })
     expect(row).toBeInTheDocument()
-    // `0.00 SAR` — the one money format the Workshop Flow design set for the
-    // whole app (Money.tsx: "every money figure reads one way").
+    // formatSar renders amount-first ("0.00 SAR"), see components/ui/Money.tsx.
     expect(row).toHaveTextContent('0.00 SAR')
   })
 

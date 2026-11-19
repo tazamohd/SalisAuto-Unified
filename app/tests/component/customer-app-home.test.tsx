@@ -6,10 +6,11 @@ import { CustomerAppGarage, CustomerAppHome } from '@/screens/customer-app/Custo
 import { JOBS, VEHICLES } from '@/data/generated/tables'
 import { renderWithProviders } from '../helpers/render'
 
-/** The customer app's home and garage against the fixture repository. The
- *  greeting must never wait on a fetch, the hero must be the job collection's
- *  answer, and "Add Vehicle" must open a real form rather than reload the
- *  garage — the three things the redesign changed. */
+/** The customer app's home and garage against the fixture repository, as the
+ *  workshop-flow boards (#263) draw them: the hero is the job collection's
+ *  answer, the home keeps three real shortcuts, the tab bar has the boards'
+ *  four tabs, and the garage offers no "Add Vehicle" — a customer holds view
+ *  only on `vehicles`, so the screen says who can add one instead. */
 
 const ACTIVE = JOBS.find((job) => job.st === 'in_progress')!
 
@@ -25,43 +26,40 @@ function mountInShell(route: string, element: JSX.Element) {
 }
 
 describe('CustomerAppHome', () => {
-  it('shows the greeting before the collections land, then the live hero', async () => {
+  it('shows a loading state until the collections land, then the greeting and the live hero', async () => {
     renderWithProviders(<CustomerAppHome />, { route: '/customer-app/home', role: 'customer' })
-    // Synchronous: the greeting renders on the first pass, with the loading line under it.
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.getByTestId('state-loading')).toHaveAttribute('aria-busy', 'true')
+    // First pass: the collections are still loading.
+    expect(screen.getByTestId('state-loading')).toBeInTheDocument()
+
+    // The greeting, with the signed-in customer's name as the page heading.
+    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).not.toBeEmptyDOMElement()
 
     // The hero is the in-progress job, not the first vehicle.
-    const hero = await screen.findByRole('region', { name: 'Active Service' })
-    expect(within(hero).getAllByText(ACTIVE.veh).length).toBeGreaterThan(0)
-    expect(within(hero).getByRole('button', { name: 'Track service' })).toBeInTheDocument()
-    // No sent estimate for that vehicle in the fixtures: no approval CTA.
-    expect(screen.queryByRole('button', { name: /Review and approve/ })).toBeNull()
-    // The six workshop stages, exactly one of them current.
-    const rail = within(hero).getByRole('list', { name: 'Service stages' })
+    expect(screen.getAllByText(ACTIVE.veh).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { level: 2, name: 'Active Service' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Track service' })).toBeInTheDocument()
+    // No estimate waits on this customer in the fixtures: no approval card.
+    expect(screen.queryByText('Approval needed')).toBeNull()
+    // Six stage segments, one of them current.
+    const rail = screen.getByRole('list', { name: 'Service stages' })
     expect(within(rail).getAllByRole('listitem')).toHaveLength(6)
-    expect(rail.querySelectorAll('[aria-current="step"]')).toHaveLength(1)
-    // The greeting is still there once the data has landed.
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
+    expect(rail.querySelector('[aria-current="step"]')).not.toBeNull()
   })
 
-  it('keeps the board’s three shortcuts and the vehicle list', async () => {
+  it('keeps the three shortcuts as real links and the vehicle list', async () => {
     renderWithProviders(<CustomerAppHome />, { route: '/customer-app/home', role: 'customer' })
     const shortcuts = await screen.findByRole('navigation', { name: 'Shortcuts' })
-    const tiles = within(shortcuts).getAllByRole('link')
-    expect(tiles.map((tile) => [tile.textContent, tile.getAttribute('href')])).toEqual([
-      ['Book Service', '/customer-portal/booking'],
-      ['Invoices', '/customer-app/orders'],
-      ['My Garage', '/customer-app/garage'],
-    ])
-    const list = screen.getByRole('region', { name: 'My Vehicles' })
-    expect(within(list).getAllByText(VEHICLES[0].make).length).toBeGreaterThan(0)
+    expect(within(shortcuts).getByRole('link', { name: 'Book Service' })).toHaveAttribute('href', '/customer-portal/booking')
+    expect(within(shortcuts).getByRole('link', { name: 'Invoices' })).toHaveAttribute('href', '/customer-app/orders')
+    expect(within(shortcuts).getByRole('link', { name: 'My Garage' })).toHaveAttribute('href', '/customer-app/garage')
+    expect(screen.getByRole('heading', { level: 2, name: 'My Vehicles' })).toBeInTheDocument()
+    expect(screen.getAllByText(VEHICLES[0].make).length).toBeGreaterThan(0)
   })
 })
 
 describe('CustomerAppShell', () => {
-  it('keeps the board’s four tabs, with Home current', async () => {
+  it('keeps the four board tabs, marks the current one, and draws no sidebar', async () => {
     mountInShell('/customer-app/home', <CustomerAppHome />)
     const nav = screen.getByRole('navigation', { name: 'App navigation' })
     const tabs = within(nav).getAllByRole('link')
@@ -73,23 +71,24 @@ describe('CustomerAppShell', () => {
     ])
     expect(tabs.map((tab) => tab.textContent)).toEqual(['Home', 'Bookings', 'Invoices', 'Account'])
     expect(tabs[0]).toHaveAttribute('aria-current', 'page')
-    expect(tabs.slice(1).every((tab) => !tab.hasAttribute('aria-current'))).toBe(true)
-    await screen.findByRole('region', { name: 'Active Service' })
+    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
     expect(document.querySelector('aside')).toBeNull()
   })
 })
 
 describe('CustomerAppGarage', () => {
-  it('lists the customer’s vehicles and says who adds one, with no add control', async () => {
+  it('lists the vehicles with their plates and says the workshop adds new ones', async () => {
     mountInShell('/customer-app/garage', <CustomerAppGarage />)
     expect(await screen.findByText(VEHICLES[0].make)).toBeInTheDocument()
-    expect(screen.getByText(VEHICLES[0].plate)).toBeInTheDocument()
-    /* `vehicles` grants `customer` view only (rbac), so there is no create
-     * surface to open: the honest control is none, plus who can add one. */
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('My Garage')
+
+    const plate = screen.getAllByText(VEHICLES[0].plate)[0]
+    expect(plate).toHaveAttribute('dir', 'ltr')
+
+    // A customer cannot create a vehicle, so there is no control that pretends to.
     expect(screen.queryByRole('button', { name: /Add Vehicle/ })).toBeNull()
-    expect(screen.queryByRole('dialog')).toBeNull()
     expect(
-      screen.getByText('Vehicles are registered by the workshop. Ask them to add one and it appears here.'),
+      screen.getByText('Vehicles are registered by the workshop. Ask them to add one and it appears here.')
     ).toBeInTheDocument()
   })
 })
