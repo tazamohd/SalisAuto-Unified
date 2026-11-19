@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 248 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 251 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -64,6 +64,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:? | generated | — | **0** |
 | POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/account-groups/export` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/bank-accounts/summary` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 7 |
 | POST | `/api/v1/accounting/coa` | accounting:? | generated | — | 5 |
 | DELETE | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |
@@ -74,11 +75,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/coa/bulk-update` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/coa/export` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses` | accounting:? | generated | — | 3 |
-| GET | `/api/v1/accounting/expenses/:id` | accounting:? | generated | — | 2 |
+| GET | `/api/v1/accounting/expenses/:id` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | explicit | — | 2 |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v | explicit | — | 1 |
 | POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 3 |
 | GET | `/api/v1/accounting/expenses/export` | accounting:? | generated | — | 2 |
+| GET | `/api/v1/accounting/expenses/summary` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 7 |
 | POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 6 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
@@ -96,7 +98,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journals/export` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/opening-balances` | accounting:v | explicit | — | **0** |
 | POST | `/api/v1/accounting/opening-balances` | accounting:c | explicit | — | **0** |
-| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 2 |
+| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 1 |
 | POST | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 1 |
 | DELETE | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | generated | — | 1 |
@@ -136,13 +138,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/settings` | accounting:v | explicit | — | 2 |
 | PATCH | `/api/v1/accounting/settings` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/accounting/supplier-bills` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 8 |
+| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 9 |
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | generated | — | 2 |
 | PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/supplier-bills/:id/lines` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
-| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 8 |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 9 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 4 |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids` | accounting:? | generated | — | 1 |
@@ -184,14 +186,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/contracts/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/contracts/summary` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/equipment-warranties` | accounting:? | generated | — | 3 |
-| POST | `/api/v1/equipment-warranties` | accounting:? | generated | — | 4 |
-| DELETE | `/api/v1/equipment-warranties/:id` | accounting:? | generated | — | 2 |
-| GET | `/api/v1/equipment-warranties/:id` | accounting:? | generated | — | 3 |
+| POST | `/api/v1/equipment-warranties` | accounting:? | generated | — | 5 |
+| DELETE | `/api/v1/equipment-warranties/:id` | accounting:? | generated | — | 3 |
+| GET | `/api/v1/equipment-warranties/:id` | accounting:? | generated | — | 4 |
 | PATCH | `/api/v1/equipment-warranties/:id` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/equipment-warranties/:id/history` | accounting:v | explicit | — | 1 |
 | POST | `/api/v1/equipment-warranties/bulk-delete` | accounting:? | generated | — | 2 |
 | POST | `/api/v1/equipment-warranties/bulk-update` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/equipment-warranties/export` | accounting:? | generated | — | 3 |
+| GET | `/api/v1/equipment-warranties/summary` | accounting:v | explicit | — | 4 |
 | GET | `/api/v1/insurance-case-events` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/insurance-case-events/:id` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/insurance-case-events/:id/history` | insurance:v | explicit | — | **0** |
@@ -491,7 +494,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **53 of 248 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **53 of 251 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -502,7 +505,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/expenses.ts`, `server/src/routes/ledger.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/bank.ts`, `server/src/routes/expenses.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

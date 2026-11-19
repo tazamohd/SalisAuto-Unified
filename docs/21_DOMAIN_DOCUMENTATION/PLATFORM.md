@@ -285,7 +285,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | explicit | — | 2 |
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
-| GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
 | GET | `/api/v1/public/estimates/:token` | — | explicit | — | 7 |
 | POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 4 |

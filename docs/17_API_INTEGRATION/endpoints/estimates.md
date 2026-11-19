@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16 · 46 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-19 · 46 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -39,8 +39,8 @@
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/estimates` | estimates:c | token | — | — | 27 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/estimates` | estimates:c | token | — | — | 28 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:? | token | `estimates` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 16 | `server/src/routes/estimates.ts` |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 1 | `server/src/routes/promotions.ts` |

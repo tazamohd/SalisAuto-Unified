@@ -21,10 +21,10 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 281 | 31 | 50 of 51 |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 34 | 3 | 5 of 5 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 |
-| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 73 | 6 | 13 of 13 |
-| Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 38 | 4 | 17 of 17 |
+| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 |
+| Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 39 | 4 | 16 of 17 |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 60 | 4 | 12 of 13 |
-| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 248 | 29 | 42 of 43 |
+| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 251 | 29 | 42 of 43 |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 111 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 |

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 931,
-    "cases": 9543,
+    "suites": 945,
+    "cases": 9683,
     "byKind": {
-      "INVENTORY_INTEGRITY": 334,
+      "INVENTORY_INTEGRITY": 430,
       "ACCESSIBILITY": 22,
       "E2E": 922,
-      "FINANCIAL_INTEGRITY": 590,
+      "FINANCIAL_INTEGRITY": 603,
       "SECURITY": 342,
-      "UNIT_OR_API": 6919,
+      "UNIT_OR_API": 6950,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -5122,6 +5122,11 @@
         },
         {
           "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
           "path": "/vehicles",
           "norm": "vehicles"
         }
@@ -6762,6 +6767,29 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-AUTH-VERIFICATION-LIVE-TEST-TSX",
+      "file": "app/tests/auth-verification-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OTPVerification — live API"
+      ],
+      "cases": [
+        "maps the server refusal and attempts count into the reader’s language",
+        "says a transport failure without exposing the thrown English error",
+        "disables a second submit while the live request is pending"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/otpverification",
+          "norm": "otpverification"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-AUTH-VERIFICATION-TEST-TSX",
       "file": "app/tests/auth-verification.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7386,6 +7414,22 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-AI-RECOMMENDERS-TEST-TSX",
+      "file": "app/tests/component/ai-recommenders.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "shows the honest gap and nothing invented",
+        "carries its gap and subtitle in Arabic too"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
       "file": "app/tests/component/app-shell.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7513,6 +7557,35 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
+      "file": "app/tests/component/appointments-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments board"
+      ],
+      "cases": [
+        "renders the seeded bookings with plate tags and statuses",
+        "counts each status out of the fixture, not out of a round number",
+        "narrows the table to the status the chip names",
+        "opens the booking form only for a role that may create appointments",
+        "hides New Appointment from a technician",
+        "titles the board bilingually"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PORT-TEST-TSX",
       "file": "app/tests/component/appointments-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7585,13 +7658,16 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "BankAccountManagement (fixture build)"
+        "BankAccountManagement (fixture build)",
+        "BankAccountManagement (live)"
       ],
       "cases": [
-        "groups real statement lines into a directory by their real account label",
-        "counts unreconciled lines in the KPIs"
+        "names the server read and shows no account or figure without the API",
+        "lists each account the server grouped, by its real account label",
+        "shows the server totals in the KPIs and claims movement, not a balance",
+        "shows the read failure with a retry"
       ],
-      "caseCount": 2,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -9558,6 +9634,82 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-INVENTORY-PROCUREMENT-SCREENS-TEST-TSX",
+      "file": "app/tests/component/inventory-procurement-screens.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "SparePartsList",
+        "Interactive3DParts",
+        "PurchaseOrdersList",
+        "PurchaseAgentDashboard",
+        "PurchaseAgentOrders",
+        "PurchaseAgentSuppliers",
+        "PurchaseAgentInventory",
+        "DynamicPricing",
+        "IntelligentPriceOptimizer",
+        "SmartInventoryForecasting"
+      ],
+      "cases": [
+        "renders the catalogue with its stock-derived statuses",
+        "shows an honest empty state",
+        "shows the read failure with a retry",
+        "shows a loading state while the read is open",
+        "renders Arabic",
+        "renders mobile cards at 390px",
+        "lists real parts beside the viewer, naming the unrecorded fields",
+        "shows an honest empty state",
+        "shows the read failure",
+        "renders Arabic",
+        "renders mobile at 390px",
+        "renders orders with the server status vocabulary and totals",
+        "shows an honest empty state",
+        "shows the read failure",
+        "shows a loading state while the read is open",
+        "renders Arabic",
+        "renders mobile cards at 390px",
+        "derives its KPIs from the real collections",
+        "shows an honest empty state",
+        "shows the read failure",
+        "renders Arabic",
+        "renders mobile cards at 390px",
+        "renders the agent order list",
+        "shows an honest empty state",
+        "shows the read failure",
+        "renders Arabic",
+        "renders mobile cards at 390px",
+        "renders the supplier directory and names the unrecorded columns",
+        "shows an honest empty state",
+        "shows the read failure",
+        "renders Arabic, preferring the Arabic supplier name",
+        "renders mobile cards at 390px",
+        "renders stock rows and low-stock alerts from the parts collection",
+        "shows an honest empty state",
+        "shows the read failure",
+        "renders Arabic",
+        "renders mobile cards at 390px",
+        "renders recorded cost, sell price and margin per part",
+        "shows an honest empty state",
+        "shows the read failure",
+        "renders Arabic",
+        "renders mobile cards at 390px",
+        "renders margin suggestions from recorded figures",
+        "shows an honest empty state for the selected position",
+        "says so when no margin band is configured",
+        "shows the read failure",
+        "renders Arabic",
+        "renders mobile cards at 390px",
+        "renders the computed forecast rows",
+        "shows an honest empty state when there is no history",
+        "shows the read failure",
+        "renders Arabic",
+        "renders mobile at 390px"
+      ],
+      "caseCount": 53,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
       "file": "app/tests/component/journal-entry-search.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10447,6 +10599,42 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
+      "file": "app/tests/component/registry-boards.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Estimates board",
+        "Fleet Management board"
+      ],
+      "cases": [
+        "renders the seeded estimates with their status badges",
+        "offers New Estimate only to a role that may create one",
+        "hides New Estimate from a technician, who may read but not raise estimates",
+        "titles the board bilingually — the Arabic dictionary carries the word",
+        "renders the seeded fleet accounts with their vehicle counts",
+        "opens the fleet-account form only for a role that may create vehicles",
+        "hides Add Fleet Account from a technician"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": null,
+          "path": "/fleet-management",
+          "norm": "fleet-management"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-RETAINED-EARNINGS-TEST-TSX",
       "file": "app/tests/component/retained-earnings.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11331,6 +11519,25 @@
         "technician",
         "manager",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/technician-portal-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianPortalDashboard"
+      ],
+      "cases": [
+        "renders the technician job cards the fixture holds",
+        "counts Assigned and Completed over the same rows the table renders",
+        "draws none of the KPI figures the design invented and nothing backs"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
       ]
     },
     {
@@ -12587,7 +12794,7 @@
         "OBDDiagnostics — live commands and integration status",
         "CustomerApproval — live OTP e-signature (estimateOtp)",
         "CustomerApproval — the linked estimate itself (estimates.get)",
-        "PurchaseAgentPayments — live purchase orders (purchaseOrders.list)"
+        "PurchaseAgentPayments — live open-payables report"
       ],
       "cases": [
         "renders the server rows the unified queue returned",
@@ -12613,8 +12820,8 @@
         "refuses to sign an expired estimate",
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason",
-        "renders the real supplier, amount and status for an open order",
-        "excludes draft and closed orders from the owed total"
+        "renders the supplier, amount and status the report states",
+        "prints the committed total and the captured total as two figures"
       ],
       "caseCount": 25,
       "touches": [
@@ -14422,6 +14629,42 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-INVENTORY-VALUATION-TEST-TSX",
+      "file": "app/tests/inventory-valuation.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the board prints the server\\'s valuation",
+        "the management dashboard reads the server",
+        "the screens on a phone and in Arabic",
+        "accessibility"
+      ],
+      "cases": [
+        "shows the stock value the server stated, in halalas, not a sum over the rows it holds",
+        "shows the low and out counts the server counted",
+        "shows the server\\'s open purchase-order count and committed value",
+        "gives a role that may see neither cost nor price the units on hand the server counted",
+        "keeps the tile and the filter chip on the same count",
+        "takes its KPIs from the server",
+        "lists the server\\'s low-stock parts, not the fixture\\'s",
+        "pages the list through the server",
+        "says the server\\'s units on hand when the role may see no money",
+        "renders the board at 390px",
+        "renders the management dashboard at 390px",
+        "renders the board in Arabic, right to left",
+        "renders the management dashboard in Arabic",
+        "names the figures region and the filter tiles, and marks the pressed one",
+        "gives the low-stock table an accessible caption"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": [
+        "procurement",
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVITE-ACCEPTANCE-TEST-TSX",
       "file": "app/tests/invite-acceptance.test.tsx",
       "kind": "UNIT_OR_API",
@@ -14623,21 +14866,28 @@
       "surface": "app",
       "describes": [
         "Login — live API never exposes the demo password",
-        "Login — a refused sign-in is said in the reader’s language"
+        "Login — a refused sign-in is said in the reader’s language",
+        "Login — server lockout navigation"
       ],
       "cases": [
         "renders no demo password, role cards or demo badge (${language})",
         "a failed sign-in goes to the API and still shows no demo password or demo hint",
         "says a lockout from its code, not the server’s sentence",
         "keeps the allowlist refusal apart from a wrong password",
-        "says a wrong password in Arabic"
+        "says a wrong password in Arabic",
+        "opens the real lockout countdown and posts the normalized email"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
           "path": "/login",
           "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/account-locked",
+          "norm": "account-locked"
         }
       ],
       "touchesRoles": []
@@ -15164,7 +15414,7 @@
         "PortalInvoices reads invoices",
         "CustomerAppVehicles reads vehicles",
         "CustomerAppPayments reads invoices",
-        "PurchaseAgentPayments reads purchase orders",
+        "PurchaseAgentPayments reads the open-payables report",
         "VehiclesList reads vehicles"
       ],
       "cases": [
@@ -15185,12 +15435,11 @@
         "GAP: drops the invented insurance, colours and mileage roll-up",
         "renders the invoice the collection returned, at the server amount",
         "GAP: drops the invented transaction history and card numbers",
-        "names the missing accounts-payable capability rather than inventing one",
-        "shows the honest empty state rather than a fabricated row when there are no orders",
+        "names the endpoint it cannot read rather than inventing a total",
         "renders the owner the projection actually carries",
         "counts the contract status vocabulary and the server total"
       ],
-      "caseCount": 21,
+      "caseCount": 20,
       "touches": [],
       "touchesRoles": [
         "customer",
@@ -15866,6 +16115,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-PURCHASE-AGENT-PAYMENTS-TEST-TSX",
+      "file": "app/tests/purchase-agent-payments.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the two money figures are two different figures",
+        "the capture goes through the supplier-bill boundary",
+        "the list pages through the server",
+        "on a phone, in Arabic, and for a screen reader"
+      ],
+      "cases": [
+        "shows the committed total and the captured total apart",
+        "keeps an order total and a bill balance apart",
+        "says the difference in a sentence rather than subtracting it",
+        "records the payment against the bill, with an idempotency key",
+        "offers the action disabled, with the reason, where no bill exists",
+        "offers the action disabled, with the reason, for a bill already paid",
+        "offers the action disabled, with the reason, to a role that may not capture",
+        "says so when the server refuses the capture, and keeps the dialog open",
+        "asks the server for the next page",
+        "renders at 390px",
+        "renders in Arabic, right to left",
+        "names the capture action after the order it belongs to",
+        "gives the table an accessible caption"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
       "file": "app/tests/purchase-order-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16286,7 +16567,7 @@
       "describes": [
         "OEM Integrations reads oemTools",
         "the Integration Center refuses to answer from fixtures",
-        "Accounting Integrations reads integrations, filtered to ERP",
+        "Accounting Integrations requires authoritative server capability evidence",
         "Marketing Hub reads campaigns",
         "SMS Integration reads integrations, filtered to Messaging",
         "Expenses Management reads expenses",
@@ -16298,8 +16579,8 @@
         "GAP: drops the sync clock and record count it cannot source, and names the read",
         "names the live read it needs instead of listing connectors",
         "GAP: shows no provider and no status claim without the API",
-        "renders the real ERP connectors, none of them fabricated as Connected",
-        "GAP: shows no last-sync clock or record count, and names the read",
+        "does not present a fixture provider as a selected connection without the API",
+        "names the missing provider authorization without fabricating sync evidence",
         "renders the real campaigns, with totals computed from the rows",
         "GAP: invents no hardcoded KPI tiles the old array used to print",
         "renders the real messaging connectors, none of them fabricated as Connected",
@@ -19596,6 +19877,21 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ACCOUNTING-INTEGRATION-BOUNDARY-TEST-TS",
+      "file": "server/tests/accounting-integration-boundary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "accounting adapter boundary"
+      ],
+      "cases": [
+        "ignores stale successful health and sync evidence for an adapter that does not ship"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
       "file": "server/tests/accounting-settings.test.ts",
       "kind": "UNIT_OR_API",
@@ -22307,6 +22603,34 @@
       "caseCount": 9,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS",
+      "file": "server/tests/bank-account-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /accounting/bank-accounts/summary"
+      ],
+      "cases": [
+        "groups signed halalas movement by account label with reconciled halves separate",
+        "keeps the totals stable across repeated reads of the same dataset",
+        "gates the summary on accounting:v"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/bank-accounts/summary",
+          "norm": "accounting/bank-accounts/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "frontdesk",
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
@@ -28688,6 +29012,42 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EQUIPMENT-WARRANTY-SUMMARY-TEST-TS",
+      "file": "server/tests/equipment-warranty-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /equipment-warranties/summary"
+      ],
+      "cases": [
+        "derives active, expiring, claimed and expired totals from status and coverage end",
+        "gates the summary on accounting:v"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/equipment-warranties",
+          "norm": "equipment-warranties"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/equipment-warranties/${doomed._id}",
+          "norm": "equipment-warranties/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/equipment-warranties/summary",
+          "norm": "equipment-warranties/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "frontdesk",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ERASURE-REQUESTS-TEST-TS",
       "file": "server/tests/erasure-requests.test.ts",
       "kind": "UNIT_OR_API",
@@ -29284,6 +29644,32 @@
         "owner",
         "manager",
         "advisor",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
+      "file": "server/tests/expenses-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /accounting/expenses/summary"
+      ],
+      "cases": [
+        "counts every live row by status and category, deleted rows excluded",
+        "answers zeroed counts for an empty ledger and gates on accounting:v"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "frontdesk",
         "technician"
       ]
     },
@@ -32040,6 +32426,77 @@
         "parts",
         "advisor",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
+      "file": "server/tests/inventory-valuation.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the valuation covers the whole stock, not the first page",
+        "the low-stock counts use the rule the screens draw",
+        "the low-stock list paginates",
+        "the field rules decide what the wire carries",
+        "a concurrent movement is not lost",
+        "another tenant has its own stock"
+      ],
+      "cases": [
+        "counts every part, so more than 25 records cannot hide behind the page size",
+        "sums the money in exact integer halalas",
+        "counts reserved units as on hand but not as available",
+        "counts a part at or below its reorder level, and one with nothing on hand",
+        "lists the same parts the count names, worst shortfall first",
+        "serves more than 25 records over several pages without losing or repeating a row",
+        "refuses a page size the contract does not allow",
+        "hides the money from a role that may not see it, and says so in the basis",
+        "gives a role that may see cost the cost figure",
+        "refuses a role with no inventory grant at all",
+        "refuses the low-stock list to a role with no inventory grant",
+        "adds every concurrent receipt exactly once",
+        "lets only one of two concurrent issues take the last units",
+        "does not count the other organization\\'s parts",
+        "does not list the other organization\\'s low-stock parts"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/reports/valuation",
+          "norm": "inventory/reports/valuation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/reports/low-stock",
+          "norm": "inventory/reports/low-stock"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/${partId}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/${partId}/reservation",
+          "norm": "inventory/*/reservation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "parts",
+        "hr",
+        "callcenter"
       ]
     },
     {
@@ -38341,6 +38798,116 @@
         "parts",
         "advisor",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
+      "file": "server/tests/procurement-open-payables.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the committed total covers every open order",
+        "a capture needs a bill that is on the books and still owes",
+        "the standing of the caller decides whether a capture is available",
+        "the report is a staff view",
+        "which orders count as open",
+        "the whole procurement flow, end to end",
+        "another tenant keeps its own orders"
+      ],
+      "cases": [
+        "sums more than 25 orders, not the page",
+        "pages the orders without losing or repeating a row",
+        "keeps the committed total and the captured total apart",
+        "says which of the four reasons applies",
+        "never reports the total of an order as the balance of a bill",
+        "says a capture is unavailable to a role that may not move cash",
+        "says a capture is available to a role that may",
+        "refuses a role with no procurement grant",
+        "refuses a portal login, which holds procurement:v but not staff standing",
+        "counts a draft as nothing and a received order as still open",
+        "counts a closed order as nothing",
+        "follows a requisition to a paid bill and reports both sums",
+        "does not count them and does not list them"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/reports/open-payables${query}",
+          "norm": "procurement/reports/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/purchase-orders/${order._id}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/purchase-orders/${orderId}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/purchase-orders/${orderId}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/supplier-bills/${id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/supplier-bills/${id}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/payables/summary",
+          "norm": "accounting/payables/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/reports/open-payables",
+          "norm": "procurement/reports/open-payables"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions/${req._id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions/${req._id}/approve",
+          "norm": "procurement/requisitions/*/approve"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "accountant",
+        "technician",
+        "supplier"
       ]
     },
     {
