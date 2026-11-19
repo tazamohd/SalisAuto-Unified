@@ -287,6 +287,12 @@ const SURFACES: readonly PortalConfig[] = [
     base: '/supplier-portal',
     title: 'Supplier Portal',
     icon: 'Truck',
+    /* The vendor's entry route is registered flat, not under the base as a
+     * path segment — the same shape the technician screens use — so it is
+     * claimed here rather than by `base` alone. Without it the supplier's
+     * own landing screen rendered under the generic "Portal" chrome with no
+     * navigation at all. */
+    routes: ['/vendor-supplier-portal'],
     nav: [
       { to: '/supplier-portal', icon: 'Home', label: 'Home', screen: 'SupplierPortal', end: true },
       {
@@ -315,6 +321,77 @@ const SURFACES: readonly PortalConfig[] = [
         label: 'Requisitions',
         screen: 'ProcurementPortal.Requisitions',
       },
+    ],
+  },
+  /* The purchase agent's and the client portal's screens are registered flat
+   * (`/purchase-agent-orders`, `/client-portal-invoices`, …), so `base` alone
+   * would miss every one of them and leave real, built screens under the
+   * `UNREGISTERED` chrome — titled "Portal", no navigation. Their surfaces
+   * were left out of the workshop-flow port "for their owner"; these are that
+   * owner's entries. Every nav destination names a screen the feature
+   * definitions already register, and every label is one the Arabic
+   * dictionaries already carry (the two surface titles are added to
+   * `ar-supplement.ts` from the terms those dictionaries already use:
+   * وكيل المشتريات, بوابة العميل).
+   *
+   * Five items each — under `RAIL_THRESHOLD`, so they render as inline tabs
+   * on desktop and every item is a phone tab, which is what these two
+   * roles' handful of destinations calls for. */
+  {
+    base: '/purchase-agent-dashboard',
+    title: 'Purchase Agent',
+    icon: 'ShoppingCart',
+    routes: [
+      '/purchase-agent-tasks',
+      '/purchase-agent-quotations',
+      '/purchase-agent-payments',
+      '/purchase-agent-delivery',
+      '/purchase-agent-orders',
+      '/purchase-agent-suppliers',
+      '/purchase-agent-inventory',
+      '/purchase-agent-price-compare',
+      '/purchase-agent-tracking',
+    ],
+    nav: [
+      {
+        to: '/purchase-agent-dashboard',
+        icon: 'LayoutDashboard',
+        label: 'Dashboard',
+        screen: 'Purchase-Agent-Dashboard',
+        end: true,
+      },
+      { to: '/purchase-agent-tasks', icon: 'ClipboardList', label: 'Tasks', screen: 'Purchase-Agent-Tasks' },
+      { to: '/purchase-agent-quotations', icon: 'FileText', label: 'Quotations', screen: 'Purchase-Agent-Quotations' },
+      { to: '/purchase-agent-payments', icon: 'CreditCard', label: 'Payments', screen: 'Purchase-Agent-Payments' },
+      { to: '/purchase-agent-delivery', icon: 'Truck', label: 'Delivery', screen: 'Purchase-Agent-Delivery' },
+    ],
+  },
+  {
+    base: '/client-portal-dashboard',
+    title: 'Client Portal',
+    icon: 'Car',
+    routes: [
+      '/client-portal-vehicles',
+      '/client-portal-appointments',
+      '/client-portal-invoices',
+      '/client-portal-profile',
+      '/client-portal-service-history',
+      '/client-portal-live-tracking',
+      '/client-portal-reminders',
+      '/client-portal-review-chat',
+    ],
+    nav: [
+      {
+        to: '/client-portal-dashboard',
+        icon: 'LayoutDashboard',
+        label: 'Dashboard',
+        screen: 'Client-Portal-Dashboard',
+        end: true,
+      },
+      { to: '/client-portal-vehicles', icon: 'Car', label: 'Vehicles', screen: 'Client-Portal-Vehicles' },
+      { to: '/client-portal-appointments', icon: 'CalendarCheck', label: 'Appointments', screen: 'Client-Portal-Appointments' },
+      { to: '/client-portal-invoices', icon: 'FileText', label: 'Invoices', screen: 'Client-Portal-Invoices' },
+      { to: '/client-portal-profile', icon: 'User', label: 'Profile', screen: 'Client-Portal-Profile' },
     ],
   },
 ]

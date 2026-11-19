@@ -11,9 +11,9 @@
     "component": {
       "runner": "vitest+RTL",
       "present": true,
-      "covered": 197,
+      "covered": 196,
       "of": 471,
-      "note": "197 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
+      "note": "196 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
     },
     "integration": {
       "runner": "vitest+MSW",
@@ -27,7 +27,7 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "356 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "359 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",

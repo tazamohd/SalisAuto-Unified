@@ -1729,6 +1729,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Checked in": "تم الاستلام",
   "Inbound Deliveries": "التوريدات الواردة",
   "Purchase Agent Orders": "أوامر وكيل المشتريات",
+  /* The two portal surface titles PortalShell renders in its header and nav
+   * labels. Not new translations: both reuse the term the dictionaries
+   * already give this role and this portal (وكيل المشتريات above, and
+   * بوابة العميل in the Client Portal screen titles below). */
+  "Purchase Agent": "وكيل المشتريات",
+  "Client Portal": "بوابة العميل",
   "All purchase orders with full lifecycle tracking": "جميع أوامر الشراء مع تتبع كامل لدورة حياتها",
   "No purchase orders": "لا توجد أوامر شراء",
   "Purchase Agent Suppliers": "موردو وكيل المشتريات",

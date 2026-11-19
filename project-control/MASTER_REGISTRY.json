@@ -32,12 +32,12 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 72,
-    "crudRead": 240,
+    "crudRead": 239,
     "crudUpdate": 71,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 51,
-    "productionReady": 107
+    "productionReady": 106
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -28374,11 +28374,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bankStatements"
+        "accounting/bank-accounts/summary"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -28389,7 +28389,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": true,
+        "component": false,
         "integration": false,
         "e2e": true
       },
@@ -28399,7 +28399,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29147,6 +29147,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/expenses/:id/approve",
+        "accounting/expenses/:id/pay",
+        "accounting/expenses/summary",
         "expenses"
       ],
       "crud": {
