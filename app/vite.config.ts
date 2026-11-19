@@ -10,6 +10,13 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      /* The auth entity alone, for the modules on the entry chunk's static
+       *  import chain. Importing '@contract' from one of those drags all 130
+       *  zod entities in the package into the first paint: a schema is a
+       *  top-level call the bundler cannot prove pure, and the package
+       *  declares no `sideEffects`, so nothing is shaken. It must sit above
+       *  '@contract', or the shorter alias matches first. */
+      '@contract/auth': fileURLToPath(new URL('../packages/contract/src/entities/auth', import.meta.url)),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },

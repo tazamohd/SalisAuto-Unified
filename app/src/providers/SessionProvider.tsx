@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { normalizeLoginPhone } from '@contract'
+import { normalizeLoginPhone } from '@contract/auth'
 import {
   DEFAULT_ROLE,
   can,

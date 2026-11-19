@@ -1,4 +1,4 @@
-import { normalizeLoginPhone } from '@contract'
+import { normalizeLoginPhone } from '@contract/auth'
 import { API_URL } from '@/data/repository'
 import { authFetch } from './auth-fetch'
 
