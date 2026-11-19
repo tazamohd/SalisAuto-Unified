@@ -32,7 +32,7 @@ Evidence classes, kept separate in every row:
 | Screens BLOCKED | **4 / 105 (3.8%)** (CreatePIN owner decision, SocialLogin provider, SystemIntegrations provider, OBD bridge) |
 | Screens NOT VERIFIED | **2 / 105 (1.9%)** (D-PublicPortal.BookDemo, D-OrganizationSelection — no test exists at all) |
 | Golden-path browser journeys | 8 / 23 passing (§2.5) |
-| Overall go/no-go | **NO-GO** — five P0s open (D-0 unresolved merge, D-1 RLS gaps, D-2 red contract suite, D-3 red app suite, D-25 broken production build), 49 of 105 screens not passing |
+| Overall go/no-go | **NO-GO** — P0s open at audit time (D-0 unresolved merge [closed 2026-11-19, see postscript], D-1 RLS gaps, D-3 red app suite, D-25 broken production build; D-2 downgraded to P2 on 2026-11-19 — contract red was untracked WIP, committed tree green), 49 of 105 screens not passing |
 
 The 2026-11-17 checklist's own labels (48 complete / 40 incomplete / 5 blocked / 12 not
 re-verified) do not survive re-verification: 12 screens it counts "complete" fail on the committed
@@ -76,7 +76,7 @@ the branch tip; the working tree's merge state is itself audited as defect D-0.
 | Package | Command | Result |
 |---|---|---|
 | packages/contract | `npm run typecheck` | PASS |
-| packages/contract | `npm test` | **FAIL — 4 failed / 258 passed (262)**. `test/bank-account-summary.test.ts` expects `contract.bankAccountSummary` (does not exist — the server-aggregate work for F-154 is test-first red); `test/equipment-warranty.test.ts` ×3 proves `warrantyCreate` accepts `2026-02-30`, reversed dates, caller-owned claim status/timestamps/tenant keys. |
+| packages/contract | `npm test` | **FAIL — 4 failed / 258 passed (262)** *on the working tree*. `test/bank-account-summary.test.ts` expects `contract.bankAccountSummary`; `test/equipment-warranty.test.ts` ×3 proves `warrantyCreate` accepts `2026-02-30`, reversed dates, caller-owned claim status/timestamps/tenant keys. **Correction (2026-11-19):** these 4 tests are *untracked* test-first WIP files, not committed code — at committed `4574b9e142` the contract suite is **25/25 files, 258/258 tests PASS** (verified in a clean worktree). See postscript. |
 | server | `npm run typecheck` | PASS |
 | server | `npm test` (real Postgres 55432) | §2.4 |
 | server | `npm run db:snapshot` | PASS — wrote `meta/0164_snapshot.json` |
@@ -248,7 +248,7 @@ P3 = quality/copy/volume-limitation. Owner: file that must change.
 |---|---|---|---|
 | D-0 | **P0** | Working tree mid-merge: 19 unmerged files, app suite cannot load a single test file (437/437 fail), `check-design-coverage` crashes on conflicted JSON. Repro: `git status` → "You have unmerged paths"; `npm test` in app/. | whoever left the merge; needs human decision (resolve or abort) |
 | D-1 | **P0** | 7 tenant-adjacent tables without RLS + `migrate.ts` blanket-grants; fix drafted but unapplied. Repro: `select relname,relrowsecurity from pg_class where relname in ('plans','supplier_applications','system_health','otp_challenges','auth_challenges','webhook_events','message_deliveries')` → all false. | `server/drizzle/drafts/0156_rls_gap_tables.sql` + `scripts/migrate.ts` |
-| D-2 | **P0** | Contract suite red on committed tree: `contract.bankAccountSummary` missing; `warrantyCreate` accepts impossible dates and caller-owned claim status/tenant keys. Repro: `npm test` in packages/contract. | `packages/contract/src/entities/*` |
+| D-2 | ~~P0~~ **P2 (corrected 2026-11-19)** | Contract suite red **on the working tree only**: the 4 failing tests are untracked test-first WIP (`bankAccountSummary` aggregate for F-154; `warrantyCreate` validation gaps are real gaps those tests demand). At committed `4574b9e142`: **258/258 PASS** (clean worktree). Downgraded from P0 — the committed tree was never red here. | `packages/contract/src/entities/*` (land the WIP with its entities) |
 | D-3 | **P0** | App suite red on committed tree: 62 tests / 20 files (§2.3). Attribution (§2.7): 61 of 62 pre-exist at the parent commit — chronic redness; only F-167's 2 seam tests regressed in the newest commit. | per failing file |
 | D-4 | P1 | `POST /invoices/:id/checkout` has no idempotency key → retry can double-open charges. | `server/src/routes/payments.ts:326-373` |
 | D-5 | P1 | Parts-network order total computed as float multiply (inconsistent rounding vs contract half-up rule). | `server/src/writers.ts:1375-1378` |
@@ -452,10 +452,10 @@ Evidence column: `S`=source+registry verified · `A`=automated test executed at 
 4. **Apply the RLS draft (D-1)** — promote `0156_rls_gap_tables.sql`, add its REVOKEs to
    `migrate.ts`, run `npm run db:snapshot && npm run check-migrations`, re-run the RBAC lab.
 5. **Fix the two money P1s (D-4, D-5)** and make the checkout route require an idempotency key.
-6. **Repair the 20 red app files (D-3)** (61 of 62 chronic; F-167's 2 cases regressed newest), plus
-   the 4 red contract tests (D-2) — the bank summary entity and warranty validation are already
-   specified by the failing tests. Then the 15 red golden journeys (§2.5) and Arabic coverage
-   (D-19, 1,050 strings).
+6. **Repair the 20 red app files (D-3)** (61 of 62 chronic; F-167's 2 cases regressed newest), then
+   land the in-flight contract/server WIP with its entities (D-2/P2 — the bank summary entity and
+   warranty validation are already specified by the untracked tests). Then the 15 red golden
+   journeys (§2.5) and Arabic coverage (D-19, 1,050 strings).
 7. **Wire the four unwired behaviours (D-7, D-8, D-9, D-15)** and add the BookDemo test (D-16).
 8. **Server aggregates for the five client-summed money screens (D-11)**; per-user notification
    read state decision (D-12); approve/reject for timesheets and expenses (D-13).
@@ -485,7 +485,26 @@ Evidence column: `S`=source+registry verified · `A`=automated test executed at 
 
 ## Appendix — raw run artifacts (paths)
 
-- `audit-2026-11-18-server-run.log`, `audit-2026-11-18-contract-run.log`,
-  `audit-2026-11-18-app-gates.log`, `audit-2026-11-18-app-test.log` (dirty tree),
-  `audit-2026-11-18-server-migrations.log` (repo root)
-- `%TEMP%\salis-audit-head\app-test.log`, `golden.log` (clean commit `cb9e3149a1`)
+- `audit-2026-11-18/logs/*.log.gz` (in this directory; moved from the repo root and gzipped
+  2026-11-19): server runs 1–3, contract run, app gates, app test (dirty tree), server migrations
+- `%TEMP%\salis-audit-head\app-test.log`, `golden.log` (clean commit `cb9e3149a1`; worktree
+  removed after the audit — figures preserved in §2)
+
+## Postscript — 2026-11-19 (corrections and follow-through, kept separate from the 2026-11-18 record)
+
+1. **D-0 closed**: the stalled merge was concluded and pushed (`e61c077ce3` by a concurrent
+   agent, `c9553158c6` carrying the verified resolution; post-resolution checks: 0 markers, app
+   typecheck PASS, 262/262 on previously-conflicted suites). The app suite can load again.
+2. **D-2 downgraded P0→P2**: the 4 red contract tests are untracked test-first WIP; at committed
+   `4574b9e142` the contract suite is **258/258 PASS** (verified in a clean worktree this
+   morning). The validation gaps they demand (warranty dates/claim-status, bank summary entity)
+   remain real work, tracked as D-2/P2.
+3. **D-27 observed fixed**: `4574b9e142` "test(fleet-portal): the blocked write is refused, not
+   silently narrowed away" addresses the fleet-portal isolation contract.
+4. Repair work is landing live on the branch (untracked WIP seen 2026-11-19: `expense.ts`
+   contract entity, `equipment-warranties.ts` route, six new server summary tests, the G-22 gov
+   doc, new app tests for the exact screens this audit flagged) — consistent with §8.
+5. **Repo cleaned**: 128 accidental shell-fragment files deleted, 8 ambiguous files quarantined
+   to `_quarantine-2026-11-19/` (untracked, recoverable), per-policy script
+   `audit-2026-11-18/scripts/cleanup-untracked.mjs`. No tracked file was touched.
+6. The NO-GO verdict is unchanged: D-1, D-3, D-25 remain open P0s at this writing.
