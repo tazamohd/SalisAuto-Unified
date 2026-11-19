@@ -23,7 +23,14 @@ import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
-const FUEL_LEVELS = ['1/4', '1/2', '3/4', 'Full'] as const
+/** The five levels the Workshop Flow canvas's check-in board offers — one more
+ *  than this list had: there was no way to record an **empty** tank, so a
+ *  vehicle that arrived dry was logged as a quarter full. The board draws the
+ *  glyphs `E · 1/4 · 1/2 · 3/4 · F`; they are words here because the glyphs are
+ *  abbreviations, and `Empty`/`Full` already carry Arabic (`فارغ`/`كامل`) where
+ *  `E`/`F` would be two new keys that mean nothing to read aloud in either
+ *  language. */
+const FUEL_LEVELS = ['Empty', '1/4', '1/2', '3/4', 'Full'] as const
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
 
 /** The odometer as typed: empty (not read), or a whole number of kilometres.
