@@ -3392,4 +3392,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Sign above to send your decision": "وقّع أعلاه لإرسال قرارك",
   "Send decision": "إرسال القرار",
   "Back to tracking": "العودة للتتبع",
+  // Workshop Flow canvas · job card detail board — CC-08's server-owned finish
+  // estimate cell, ported to the detail screen's record cells and mobile stat.
+  "Est. Completion": "الموعد المتوقع",
 }

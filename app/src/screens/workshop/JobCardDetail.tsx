@@ -304,24 +304,22 @@ function MobileLayout({
             <p className="m-0 mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted">
               <span className="truncate">{job.veh}</span>
               {vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : null}
+              {/* The board's phone layout drops the odometer; the reading is
+                  real check-in data, so it rides the vehicle line rather than
+                  being lost with the cell the board never drew. */}
+              {job.odometerKm !== null && job.odometerKm !== undefined ? (
+                <span dir="ltr">{formatKm(job.odometerKm)}</span>
+              ) : null}
             </p>
           </div>
         </Card>
 
+        {/* The board's two mobile quick stats: the creation stamp and CC-08's
+            live finish estimate. The odometer moved to the vehicle line above
+            rather than being dropped, as the board's artboard does. */}
         <div className="grid grid-cols-2 gap-2">
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
-          <Stat
-            label={t('Odometer Reading')}
-            value={
-              job.odometerKm !== null && job.odometerKm !== undefined ? (
-                <span dir="ltr">{formatKm(job.odometerKm)}</span>
-              ) : vehicle ? (
-                <span dir="ltr">{vehicle.mileage}</span>
-              ) : (
-                NOT_RECORDED
-              )
-            }
-          />
+          <Stat label={t('Est. Completion')} value={<Eta job={job} short />} />
         </div>
 
         <Card dense className="flex items-center gap-3">
@@ -464,10 +462,12 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
       <AssignTechnicianControl job={job} currentName={technician?.name} />
 
       <div className="grid grid-cols-2 gap-2.5">
-        {/* Check-In Time is the record's own creation stamp. The design's other
-            three cells — Est. Completion, Service Advisor, Bay — have no column
-            in `job_cards`; service and priority are what the record does carry. */}
+        {/* Check-In Time is the record's own creation stamp. Est. Completion
+            is CC-08's server-owned `etaAt`, withdrawn as `Paused` while
+            `etaPaused` is true — the timer routes write it, a PATCH cannot.
+            Still without a column in `job_cards`: Service Advisor and Bay. */}
         <Cell label={rtl ? AR.checkInTime : 'Check-In Time'} value={<CreatedAt value={job._createdAt} />} />
+        <Cell label={t('Est. Completion')} value={<Eta job={job} />} />
         <Cell label={t('Last Updated')} value={<CreatedAt value={job._updatedAt} />} />
         <Cell
           label={t('Service')}
@@ -660,6 +660,21 @@ function CreatedAt({ value, short }: { value?: string; short?: boolean }) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return <>{NOT_RECORDED}</>
   return <span>{formatDate(date, language, short ? SHORT_STAMP : DATE_TIME)}</span>
+}
+
+/** The finish estimate the board draws in its blue cell — CC-08's server-owned
+ *  `etaAt`, withdrawn as `Paused` while `etaPaused` is true, an em dash when
+ *  the server cannot state one. A paused estimate is not an estimate, so it
+ *  never renders a stale instant. */
+function Eta({ job, short }: { job: JobRow; short?: boolean }) {
+  const { t } = usePreferences()
+  if (job.etaPaused) return <>{t('Paused')}</>
+  if (!job.etaAt) return <>{NOT_RECORDED}</>
+  return (
+    <span className="font-semibold text-blue-ink">
+      <CreatedAt value={job.etaAt} short={short} />
+    </span>
+  )
 }
 
 /* In the reader's language. The server's own `dateUS` strings reach Arabic
