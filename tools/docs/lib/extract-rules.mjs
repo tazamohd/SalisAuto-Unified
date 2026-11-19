@@ -35,9 +35,18 @@ function citedSection(source) {
   return m ? m[1].trim() : null
 }
 
+/* .sort() on every readdirSync below, here and in extractStateMachines: the
+ * order the directory is read in is the order these arrays are built in, and
+ * so the order STATE_MACHINE_REGISTRY.json and STATE_MACHINES.md are written
+ * in. readdirSync does not promise an order, and it does not give the same one
+ * everywhere: NTFS hands back names sorted, ext4 hands them back in directory
+ * order. A tree generated on Windows therefore failed the documentation gate
+ * on the Linux runner with three files drifting and no source change between
+ * them — the flip-flop control.mjs already notes. Sorting pins it to one
+ * order on every platform. */
 export function extractRules() {
   const rules = []
-  for (const file of readdirSync(P.contractRules).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of readdirSync(P.contractRules).filter((f) => f.endsWith('.ts') && f !== 'index.ts').sort()) {
     const abs = join(P.contractRules, file)
     const source = readFileSync(abs, 'utf8')
     const domain = file.replace(/\.ts$/, '')
@@ -86,7 +95,7 @@ export function extractRules() {
 /** State machines, read from the transition tables in the entity contracts. */
 export function extractStateMachines() {
   const machines = []
-  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts').sort()) {
     const abs = join(P.contractEntities, file)
     const source = readFileSync(abs, 'utf8')
     const entity = file.replace(/\.ts$/, '')
@@ -130,7 +139,7 @@ export function extractStateMachines() {
   // set whose shape is not a lifecycle table at all (a deduped alias such as
   // `leaveStatus`, which shares the timesheets' decision machine). The gap
   // report counts what remains.
-  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts').sort()) {
     const abs = join(P.contractEntities, file)
     const source = readFileSync(abs, 'utf8')
     const entity = file.replace(/\.ts$/, '')
