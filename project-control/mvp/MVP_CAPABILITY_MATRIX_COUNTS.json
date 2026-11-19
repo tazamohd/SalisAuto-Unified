@@ -1,27 +1,27 @@
 {
-  "total": 467,
+  "total": 471,
   "counts": {
-    "DONE": 169,
-    "NEEDS OWNERSHIP FIX": 226,
-    "MVP GAP": 13,
+    "DONE": 212,
+    "NEEDS OWNERSHIP FIX": 195,
+    "MVP GAP": 5,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
   "scopeClasses": {
-    "MVP": 299,
+    "MVP": 303,
     "FULL": 140,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-19",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
       "screens": 42,
-      "dataBacked": 39,
-      "endpoints": 248
+      "dataBacked": 42,
+      "endpoints": 251
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -59,8 +59,8 @@
       "capability": "CAP-BILLING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 11,
-      "dataBacked": 9,
+      "screens": 12,
+      "dataBacked": 12,
       "endpoints": 60
     },
     {
@@ -109,7 +109,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 31
+      "endpoints": 34
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -164,24 +164,24 @@
       "slice": "AUTH",
       "scope": "MVP_REQUIRED",
       "screens": 30,
-      "dataBacked": 3,
+      "dataBacked": 8,
       "endpoints": 23
     },
     {
       "capability": "CAP-INVENTORY",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 12,
-      "dataBacked": 12,
-      "endpoints": 73
+      "screens": 13,
+      "dataBacked": 13,
+      "endpoints": 75
     },
     {
       "capability": "CAP-PLATFORM",
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
       "screens": 50,
-      "dataBacked": 46,
-      "endpoints": 248
+      "dataBacked": 49,
+      "endpoints": 250
     },
     {
       "capability": "CAP-PLATFORM",
@@ -203,8 +203,8 @@
       "capability": "CAP-PORTALS",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 39,
-      "dataBacked": 39,
+      "screens": 40,
+      "dataBacked": 40,
       "endpoints": 17
     },
     {
@@ -219,16 +219,16 @@
       "capability": "CAP-PROCUREMENT",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 16,
+      "screens": 17,
       "dataBacked": 16,
-      "endpoints": 38
+      "endpoints": 39
     },
     {
       "capability": "CAP-REPORTING",
       "slice": "ALL",
       "scope": "NOT_FROZEN",
       "screens": 18,
-      "dataBacked": 17,
+      "dataBacked": 18,
       "endpoints": 5
     },
     {
@@ -260,7 +260,7 @@
       "slice": "ACQUISITION_ENTRY",
       "scope": "MVP_REQUIRED",
       "screens": 4,
-      "dataBacked": 1,
+      "dataBacked": 4,
       "endpoints": 2
     },
     {
@@ -268,7 +268,7 @@
       "slice": "MARKETING_CONTENT",
       "scope": "NOT_FROZEN",
       "screens": 39,
-      "dataBacked": 2,
+      "dataBacked": 3,
       "endpoints": 0
     },
     {
@@ -298,13 +298,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 467,
-      "attributed": 467,
+      "total": 471,
+      "attributed": 471,
       "ok": true
     },
     "endpoints": {
-      "total": 1536,
-      "attributed": 1536,
+      "total": 1547,
+      "attributed": 1547,
       "ok": true
     },
     "surfaces": [
