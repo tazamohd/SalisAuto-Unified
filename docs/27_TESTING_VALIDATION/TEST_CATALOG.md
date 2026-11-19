@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-19
 
-946 spec files containing 9687 test cases.
+945 spec files containing 9683 test cases.
 
 ## What this document claims, and what it does not
 
@@ -25,7 +25,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | UNIT_OR_API | 690 | 6950 | Handler behaviour, repository seam, presentation |
 | E2E | 123 | 922 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 53 | 603 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 31 | 434 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 30 | 430 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 396 | The shared rule functions both sides depend on |
 | SECURITY | 19 | 342 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 359 | 4717 |
+| server | 358 | 4713 |
 | app | 446 | 3917 |
 | browser | 141 | 1053 |
 
@@ -885,7 +885,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/posting-roles.test.ts` | UNIT_OR_API | 13 | accountant, owner, procurement, hr |
 | `server/tests/predictive-rules.test.ts` | CONTRACT | 3 | — |
 | `server/tests/predictive.test.ts` | UNIT_OR_API | 4 | owner, manager, parts, advisor, hr |
-| `server/tests/procurement-inventory-chain.test.ts` | INVENTORY_INTEGRITY | 4 | owner, procurement, accountant, technician, advisor |
 | `server/tests/procurement-open-payables.test.ts` | INVENTORY_INTEGRITY | 13 | owner, procurement, accountant, technician, supplier |
 | `server/tests/procurement-receipt-cost.test.ts` | INVENTORY_INTEGRITY | 3 | owner, procurement |
 | `server/tests/procurement-receive-regression.test.ts` | INVENTORY_INTEGRITY | 1 | owner, procurement |
