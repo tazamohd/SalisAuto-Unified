@@ -1,4 +1,4 @@
-// ar-overrides shard 1 of 3 — see ar-overrides.ts for why this is split.
+// ar-overrides shard 1 of 4 — see ar-overrides.ts for why this is split.
 // Roughly: workshop and service surfaces, the public-site overhaul, approvals.
 export const AR_OVERRIDES_1: Record<string, string> = {
   // Workshop Flow shell (Topbar, mobile tab bar) — wording from the design canvas.

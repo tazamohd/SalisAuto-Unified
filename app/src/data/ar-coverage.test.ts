@@ -23,7 +23,7 @@ function sourceFiles(dir: string): string[] {
 
 /** Every non-dictionary, non-test source file under src/, concatenated once.
  *  The dictionaries themselves are skipped — a key always "appears" in the
- *  file that defines it. The overrides were sharded into ar-overrides-{1,2,3}.ts
+ *  file that defines it. The overrides were sharded into ar-overrides-{1,2,3,4}.ts
  *  (one lazy chunk each; see ar-overrides.ts), so the whole family is excluded
  *  by prefix rather than by exact path. */
 const DICTIONARIES = new Set(
@@ -34,6 +34,7 @@ const DICTIONARIES = new Set(
     'data/ar-overrides-1.ts',
     'data/ar-overrides-2.ts',
     'data/ar-overrides-3.ts',
+    'data/ar-overrides-4.ts',
   ].map((f) => resolve(srcDir, f)),
 )
 function allSource(dir: string): string[] {

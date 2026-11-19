@@ -1,4 +1,4 @@
-// ar-overrides shard 2 of 3 — see ar-overrides.ts for why this is split.
+// ar-overrides shard 2 of 4 — see ar-overrides.ts for why this is split.
 // Roughly: homepage redesign, technician/inventory wiring, bay terminology.
 export const AR_OVERRIDES_2: Record<string, string> = {
   "Raise receipt": "رفع سند قبض",
