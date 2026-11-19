@@ -23,6 +23,7 @@ import {
   ORGANIZATION_KIND_META,
   accountExpired,
   defaultServicesFor,
+  normalizeLoginPhone,
   ROLE_IDS,
   roleId,
   scopeOf,
@@ -185,7 +186,7 @@ export const SWITCHABLE_TARGET_ROLES: readonly RoleId[] = ROLE_IDS.filter(
 )
 
 export class RegistrationRefused extends Error {
-  readonly code: 'email_taken' | 'weak_password' | 'unknown_garage'
+  readonly code: 'email_taken' | 'weak_password' | 'unknown_garage' | 'invalid_phone'
   readonly field: string
   constructor(code: RegistrationRefused['code'], message: string, field: string) {
     super(message)
@@ -301,7 +302,7 @@ export interface MfaChallenge {
 }
 
 /** How a session was opened, for the audit row. */
-export type SignInMethod = 'password' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
+export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
 
 export interface RequestFacts {
   ip?: string
@@ -1093,6 +1094,14 @@ export function createAuthService(deps: AuthDeps) {
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; organizationKind: OrganizationKind }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
+      const phone = input.phone?.trim() ? normalizeLoginPhone(input.phone) : null
+      if (input.phone?.trim() && !phone) {
+        throw new RegistrationRefused(
+          'invalid_phone',
+          'Enter a valid mobile number, including the country code.',
+          'phone',
+        )
+      }
       const policy = checkPasswordPolicy(input.password)
       if (policy) throw new RegistrationRefused('weak_password', policy.message, policy.field)
 
@@ -1147,6 +1156,7 @@ export function createAuthService(deps: AuthDeps) {
             orgId,
             branchId,
             email,
+            phone,
             name,
             role: 'owner',
             passwordHash,
@@ -1238,7 +1248,14 @@ export function createAuthService(deps: AuthDeps) {
     ): Promise<{ status: 'pending'; expiresAt: Date }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
-      const phone = input.phone.trim()
+      const phone = normalizeLoginPhone(input.phone)
+      if (!phone) {
+        throw new RegistrationRefused(
+          'invalid_phone',
+          'Enter a valid mobile number, including the country code.',
+          'phone',
+        )
+      }
 
       const policy = checkPasswordPolicy(input.password)
       if (policy) throw new RegistrationRefused('weak_password', policy.message, policy.field)
@@ -1351,6 +1368,7 @@ export function createAuthService(deps: AuthDeps) {
               orgId: garage.id,
               branchId: garage.branchId,
               name,
+              phone,
               customerId,
               passwordHash,
               status: 'pending',
@@ -1364,6 +1382,7 @@ export function createAuthService(deps: AuthDeps) {
             orgId: garage.id,
             branchId: garage.branchId,
             email,
+            phone,
             name,
             role: 'customer',
             customerId,
@@ -1421,7 +1440,10 @@ export function createAuthService(deps: AuthDeps) {
      *  code is simply wrong: a caller must not learn which phone numbers have
      *  registered here by watching the error change. */
     async verifyCustomer(phone: string, code: string, facts: RequestFacts): Promise<void> {
-      const destination = phone.trim()
+      const destination = normalizeLoginPhone(phone)
+      if (!destination) {
+        throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
+      }
       const verdict = await withAuthPlane(db, (tx) =>
         verifyChallenge(tx, { destination, code: code.trim(), channel: 'sms' }, config),
       )
@@ -1481,10 +1503,11 @@ export function createAuthService(deps: AuthDeps) {
     /** Another code to the same number. `issueChallenge` enforces the cooldown,
      *  and the caller is told nothing about whether the number is registered. */
     async resendCustomerCode(phone: string): Promise<void> {
-      const destination = phone.trim()
+      const destination = normalizeLoginPhone(phone)
       /* Before the lookup, so a deployment with no provider answers every
        * number alike instead of refusing only those awaiting a code. */
       assertCanDeliver(transport, 'sms')
+      if (!destination) return
       const pending = await withAuthPlane(db, async (tx) =>
         tx
           .select({ id: users.id })
@@ -2763,25 +2786,77 @@ export function createAuthService(deps: AuthDeps) {
       channel: Extract<OtpChannel, 'email' | 'sms'>
       destination: string
       locale?: 'ar' | 'en'
+      purpose?: 'login'
     }): Promise<{ cooldownSeconds: number; transport: string }> {
+      let destination = input.destination
+      if (input.channel === 'sms' && input.purpose === 'login') {
+        const normalized = normalizeLoginPhone(destination)
+        if (!normalized) {
+          throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+        }
+        destination = normalized
+      }
+      assertCanDeliver(transport, input.channel)
       const challenge = await withAuthPlane(db, async (tx) =>
-        issueChallenge(tx, { channel: input.channel, destination: input.destination }, config),
+        issueChallenge(tx, { channel: input.channel, destination }, config),
       )
       await transport.send({
         channel: input.channel,
-        destination: input.destination,
+        destination,
         code: challenge.code,
-        purpose: 'verification',
+        purpose: input.purpose ?? 'verification',
         locale: input.locale,
       })
       return { cooldownSeconds: config.OTP_RESEND_SECONDS, transport: transport.name }
     },
 
-    /** `POST /auth/verify-otp`. */
+    /** `POST /auth/verify-otp` without a login purpose: verification only. */
     async verifyOtp(input: { destination: string; code: string }) {
       return withAuthPlane(db, async (tx) =>
         verifyChallenge(tx, { destination: input.destination, code: input.code }, config),
       )
+    },
+
+    /** Exchange a fresh SMS code for an ordinary session. The code, account
+     * status, account expiry, tenant status, administrator allowlist and device
+     * audit all pass through the same guards as every other sign-in method. */
+    async loginWithOtp(
+      input: { destination: string; code: string },
+      facts: RequestFacts,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const destination = normalizeLoginPhone(input.destination)
+      if (!destination) {
+        throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+      }
+      const throttleKeys: ThrottleKeys = { account: destination, ip: facts.ip }
+      await throttle.reserve(throttleKeys)
+
+      const verdict = await withAuthPlane(db, (tx) =>
+        verifyChallenge(tx, { destination, code: input.code, channel: 'sms' }, config),
+      )
+      if (verdict.kind !== 'verified') {
+        throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+      }
+
+      const matched = await withAuthPlane(db, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.phone, destination), isNull(users.deletedAt))),
+      )
+      if (matched.length !== 1) {
+        /* As with email, a number linked to more than one tenant is never a
+         * licence to guess which organization the caller meant. */
+        throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+      }
+      const row = matched[0]
+      if (row.status !== 'active') {
+        throw new AuthFailure('account_disabled', 'This account is not active.')
+      }
+      assertAccountNotExpired(row)
+      const user = toUser(row)
+      await throttle.succeed(throttleKeys)
+      return startSession(user, facts, 'otp')
     },
 
     /* ── OC-07: support impersonation ── */

@@ -144,6 +144,7 @@ export * from './commission'
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
+export * from './auth'
 /* ── OC-06: the admin IP allowlist ── */
 export * from './admin-ip-allowlist'
 /* ── end OC-06 ── */

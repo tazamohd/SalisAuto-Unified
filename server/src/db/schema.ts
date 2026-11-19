@@ -221,6 +221,9 @@ export const users = pgTable(
   {
     ...tenant,
     email: varchar('email', { length: 254 }).notNull(),
+    /** Canonical E.164 mobile number used for OTP sign-in. Null until the
+     * account registers or verifies one; unique within a tenant, like email. */
+    phone: varchar('phone', { length: 32 }),
     name: varchar('name', { length: 200 }).notNull(),
     nameAr: varchar('name_ar', { length: 200 }),
     /** One of the `RBAC.md` roles. */
@@ -280,6 +283,9 @@ export const users = pgTable(
   },
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
+    phonePerOrg: uniqueIndex('users_org_phone_idx')
+      .on(t.orgId, t.phone)
+      .where(sql`phone IS NOT NULL AND deleted_at IS NULL`),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
     bySupplier: index('users_supplier_idx').on(t.orgId, t.supplierId),
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`

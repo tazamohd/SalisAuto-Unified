@@ -1,6 +1,7 @@
 // Design: project/workshop-flow/SignIn.dc.html
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { normalizeLoginPhone } from '@contract'
 import { cn } from '@/lib/cn'
 import { REFUSAL_FALLBACK } from '@/lib/refusal-text'
 import { Icon } from '@/components/ui/Icon'
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary } from '@/components/ui/ValidationSummary'
-import { NotAvailable } from '@/components/shell/NotAvailable'
+// Phone and password sign-in share the same session provider.
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
@@ -75,23 +76,16 @@ function signInRefusal(result: { message: string; code: string }): string {
 
 /** Sign-in (`SignIn.dc.html` and its Dark and Mobile boards).
  *
- *  One path: the credentials go to `POST /auth/login`, which decides. The role
- *  arrives in a signed token; nothing on this screen picks one.
- *
- *  The board opens on a mobile-number tab that sends a code. The server has
- *  `POST /auth/request-otp` and `POST /auth/verify-otp`, but verifying a code
- *  answers `{ verified: true }` and opens no session — there is no sign-in by
- *  mobile number to send anyone to. So the tab is drawn, keeps its place, and
- *  says it is not available; the screen opens on the email tab, the one that
- *  works.
+ *  Email posts to `POST /auth/login`. Mobile uses the existing OTP endpoints
+ *  with `purpose: 'login'`, which makes verification return the same audited
+ *  token pair instead of a bare `{ verified: true }`. The role always comes
+ *  from the server; nothing on this screen picks one.
  *
  *  A build with no `VITE_API_URL` cannot sign in at all, and this screen says
- *  so plainly rather than failing at the network. That configuration is the
- *  test suite's, not a deployment's: both app/.env.development and
- *  app/vercel.json set the variable. */
+ *  so plainly rather than failing at the network. */
 export function Login() {
   const { t, rtl, theme, toggleTheme, toggleLanguage } = usePreferences()
-  const { signInWithPassword, live } = useSession()
+  const { signInWithPassword, requestPhoneSignInCode, signInWithPhone, live } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
@@ -104,6 +98,18 @@ export function Login() {
   const [busy, setBusy] = useState(false)
   const [touched, setTouched] = useState({ email: false, password: false })
   const [submitted, setSubmitted] = useState(false)
+  const [phone, setPhone] = useState('')
+  const [otp, setOtp] = useState('')
+  const [phoneStep, setPhoneStep] = useState<'enter' | 'verify'>('enter')
+  const [phoneTouched, setPhoneTouched] = useState(false)
+  const [phoneSubmitted, setPhoneSubmitted] = useState(false)
+  const [resendAfter, setResendAfter] = useState(0)
+
+  useEffect(() => {
+    if (resendAfter <= 0) return
+    const timer = window.setInterval(() => setResendAfter((value) => Math.max(0, value - 1)), 1000)
+    return () => window.clearInterval(timer)
+  }, [resendAfter])
 
   const errors = { email: emailError(email), password: passwordError(password) }
   const shown = {
@@ -111,20 +117,43 @@ export function Login() {
     password: (touched.password || submitted) && errors.password ? errors.password : null,
   }
   const refused = submitted && Boolean(errors.email || errors.password)
+  const normalizedPhone = normalizeLoginPhone(phone)
+  const phoneError = !phone.trim()
+    ? 'Please enter your mobile number.'
+    : normalizedPhone
+      ? null
+      : 'Enter a valid mobile number, including the country code.'
+  const otpError = /^\d{6}$/.test(otp) ? null : 'Enter the six-digit code.'
+  const currentPhoneError = phoneStep === 'enter' ? phoneError : otpError
+  const shownPhoneError = (phoneTouched || phoneSubmitted) && currentPhoneError ? currentPhoneError : null
+  const phoneRefused = phoneSubmitted && Boolean(currentPhoneError)
+
+  function liveServerRefusal() {
+    toast.show({
+      title: t('Sign in failed'),
+      description: t('Needs the live server. This build is not connected to it, so there is no account to sign in to.'),
+      error: true,
+    })
+  }
+
+  function phoneRefusal(result: { message: string; code: string }): string {
+    if (CATALOGUED_SIGN_IN_REFUSALS.has(result.message)) return result.message
+    const messages: Record<string, string> = {
+      network: 'The server could not be reached.',
+      unauthenticated: 'That phone number or code is not correct.',
+      rate_limited: 'Too many attempts. Wait a minute and try again.',
+      external_dependency_unavailable:
+        'SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.',
+    }
+    return messages[result.code] ?? REFUSAL_FALLBACK
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     setSubmitted(true)
     if (errors.email || errors.password) return
-
-    /* No API configured: say that, rather than posting into the void. There is
-     * no local credential store to fall back to any more. */
     if (!live) {
-      toast.show({
-        title: t('Sign in failed'),
-        description: t('Needs the live server. This build is not connected to it, so there is no account to sign in to.'),
-        error: true,
-      })
+      liveServerRefusal()
       return
     }
 
@@ -133,28 +162,69 @@ export function Login() {
     const result = await signInWithPassword(normalized, password)
     setBusy(false)
     if (!result.ok && result.lockedForSeconds) {
-      /* The server's lockout, with its own remaining time: the lockout screen
-       * counts that down rather than a number of its own. A 429 without a
-       * `retry-after` has no time to count, so it stays a toast below. */
       navigate('/account-locked', {
         state: { retryAfterSeconds: result.lockedForSeconds, email: normalized },
       })
       return
     }
     if (!result.ok) {
-      /* The API's refusals are English sentences, so the toast says the one
-       * for the error's code (`signInRefusal`), never the server's raw words. */
       toast.show({ title: t('Sign in failed'), description: t(signInRefusal(result)), error: true })
       return
     }
     if (result.mustChangePassword) {
-      /* An administrator reset this password, so the server refuses every
-       * other route to this session (OC-05/T13). */
       navigate('/force-password-change', { replace: true })
       return
     }
-    /* Where they land follows from the role the server returned, never from
-     * anything typed into this form. */
+    navigate(destinationFor(result.role), { replace: true })
+  }
+
+  async function sendPhoneCode() {
+    setPhoneSubmitted(true)
+    if (phoneError || !normalizedPhone) return
+    if (!live) {
+      liveServerRefusal()
+      return
+    }
+    setBusy(true)
+    const result = await requestPhoneSignInCode(normalizedPhone, rtl ? 'ar' : 'en')
+    setBusy(false)
+    if (!result.ok) {
+      if (result.lockedForSeconds) setResendAfter(result.lockedForSeconds)
+      toast.show({ title: t('Code not sent'), description: t(phoneRefusal(result)), error: true })
+      return
+    }
+    setPhone(normalizedPhone)
+    setOtp('')
+    setPhoneStep('verify')
+    setPhoneTouched(false)
+    setPhoneSubmitted(false)
+    setResendAfter(result.resendAfterSeconds)
+  }
+
+  async function submitPhone(event: FormEvent) {
+    event.preventDefault()
+    if (phoneStep === 'enter') {
+      await sendPhoneCode()
+      return
+    }
+
+    setPhoneSubmitted(true)
+    if (otpError || !normalizedPhone) return
+    if (!live) {
+      liveServerRefusal()
+      return
+    }
+    setBusy(true)
+    const result = await signInWithPhone(normalizedPhone, otp)
+    setBusy(false)
+    if (!result.ok) {
+      toast.show({ title: t('Sign in failed'), description: t(phoneRefusal(result)), error: true })
+      return
+    }
+    if (result.mustChangePassword) {
+      navigate('/force-password-change', { replace: true })
+      return
+    }
     navigate(destinationFor(result.role), { replace: true })
   }
 
@@ -248,16 +318,119 @@ export function Login() {
           </div>
 
           {method === 'phone' ? (
-            <div id="signin-panel-phone" role="tabpanel" className="flex flex-col gap-4">
-              <NotAvailable
-                title="Sign in with a mobile number"
-                reason="This server has no sign-in by mobile number and code yet. Sign in with your email and password."
-              />
-            </div>
+            <form
+              id="signin-panel-phone"
+              role="tabpanel"
+              aria-labelledby="signin-tab-phone"
+              onSubmit={submitPhone}
+              noValidate
+              className="flex flex-col gap-4"
+            >
+              {phoneRefused ? (
+                <ValidationSummary
+                  title="Check the highlighted fields."
+                  issues={[
+                    {
+                      fieldId: phoneStep === 'enter' ? 'phone' : 'otp',
+                      message: t(phoneStep === 'enter' ? 'Mobile number' : 'One-time code'),
+                    },
+                  ]}
+                />
+              ) : null}
+
+              {phoneStep === 'enter' ? (
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="phone" className="text-sm font-semibold leading-5 text-heading">
+                    {t('Mobile number')}
+                  </label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    size="lg"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    placeholder="+966 5XXXXXXXX"
+                    value={phone}
+                    invalid={Boolean(shownPhoneError)}
+                    aria-describedby={shownPhoneError ? 'phone-message' : undefined}
+                    onChange={(event) => setPhone(event.target.value)}
+                    onBlur={() => setPhoneTouched(true)}
+                    icon={<Icon name="Phone" size={20} />}
+                    dir="ltr"
+                  />
+                  {shownPhoneError ? (
+                    <span id="phone-message" className="text-[13px] font-medium text-orange-ink">
+                      {t(shownPhoneError)}
+                    </span>
+                  ) : null}
+                </div>
+              ) : (
+                <>
+                  <p id="otp-note" className="m-0 text-sm leading-6 text-muted">
+                    {t('Enter the six-digit code sent to your mobile number.')} <span dir="ltr">{normalizedPhone}</span>
+                  </p>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="otp" className="text-sm font-semibold leading-5 text-heading">
+                      {t('One-time code')}
+                    </label>
+                    <Input
+                      id="otp"
+                      type="text"
+                      size="lg"
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={otp}
+                      invalid={Boolean(shownPhoneError)}
+                      aria-describedby={`otp-note${shownPhoneError ? ' otp-message' : ''}`}
+                      onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                      onBlur={() => setPhoneTouched(true)}
+                      icon={<Icon name="KeyRound" size={20} />}
+                      dir="ltr"
+                    />
+                    {shownPhoneError ? (
+                      <span id="otp-message" className="text-[13px] font-medium text-orange-ink">
+                        {t(shownPhoneError)}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void sendPhoneCode()}
+                      disabled={busy || resendAfter > 0}
+                      className="min-h-11 border-none bg-transparent p-0 text-sm font-semibold text-salis-blue disabled:cursor-not-allowed disabled:text-muted"
+                    >
+                      {resendAfter > 0 ? `${t('Resend code')} (${resendAfter}s)` : t('Resend code')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhoneStep('enter')
+                        setOtp('')
+                        setPhoneTouched(false)
+                        setPhoneSubmitted(false)
+                        setResendAfter(0)
+                      }}
+                      className="min-h-11 border-none bg-transparent p-0 text-sm font-semibold text-body"
+                    >
+                      {t('Change mobile number')}
+                    </button>
+                  </div>
+                </>
+              )}
+
+              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                {busy
+                  ? t(phoneStep === 'enter' ? 'Sending code…' : 'Verifying…')
+                  : t(phoneStep === 'enter' ? 'Send code' : 'Verify and sign in')}
+              </Button>
+            </form>
           ) : (
             <form
               id="signin-panel-email"
               role="tabpanel"
+              aria-labelledby="signin-tab-email"
               onSubmit={submit}
               noValidate
               className="flex flex-col gap-4"

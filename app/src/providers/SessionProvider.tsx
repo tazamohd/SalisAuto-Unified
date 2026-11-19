@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { normalizeLoginPhone } from '@contract'
 import {
   DEFAULT_ROLE,
   can,
@@ -25,6 +26,7 @@ import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
 import { authFetch } from './auth-fetch'
+import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
@@ -135,6 +137,8 @@ export type SignInResult =
        *  when it answered 429 with a `retry-after`, never assumed. */
       lockedForSeconds?: number
     }
+
+export type { RequestPhoneCodeResult } from './phone-auth'
 
 export interface SessionUser {
   id: string
@@ -264,6 +268,10 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. */
   signInWithPassword: (email: string, password: string) => Promise<SignInResult>
+  /** Send a login code through the server's configured SMS transport. */
+  requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en') => Promise<RequestPhoneCodeResult>
+  /** Exchange the SMS code for the same token pair as password sign-in. */
+  signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
   completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
@@ -609,6 +617,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
   const signInWithPassword = useCallback((email: string, password: string) =>
     exchangeForSession('/login', { email, password }, 'That email or password is not correct.'), [exchangeForSession])
+  const signInWithPhone = useCallback(
+    async (phone: string, code: string): Promise<SignInResult> => {
+      const destination = normalizeLoginPhone(phone)
+      if (!destination) {
+        return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
+      }
+      return exchangeForSession(
+        '/verify-otp',
+        { destination, otp: code, purpose: 'login' },
+        'That phone number or code is not correct.',
+      )
+    },
+    [exchangeForSession],
+  )
   const completeSso = useCallback((code: string, state: string) =>
     exchangeForSession('/sso/callback', { code, state }, 'Single sign-on was refused.'), [exchangeForSession])
 
@@ -918,6 +940,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      requestPhoneSignInCode,
+      signInWithPhone,
       completeSso,
       signOut,
       reportSessionInvalid,
@@ -951,6 +975,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    requestPhoneSignInCode,
+    signInWithPhone,
     completeSso,
     signOut,
     reportSessionInvalid,

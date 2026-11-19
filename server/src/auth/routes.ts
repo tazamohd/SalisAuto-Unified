@@ -30,6 +30,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   PERMS,
   ROLE_META,
+  authOtpRequest,
+  authOtpVerification,
   organizationKind,
   publicCustomerRegister,
   publicCustomerResend,
@@ -160,15 +162,8 @@ const resetBody = z.object({
   token: z.string().min(10).max(512),
   password: z.string().min(1).max(200),
 })
-const requestOtpBody = z.object({
-  channel: z.enum(['email', 'sms']),
-  destination: z.string().trim().min(3).max(254),
-  locale: z.enum(['ar', 'en']).optional(),
-})
-const verifyOtpBody = z.object({
-  destination: z.string().trim().min(3).max(254),
-  otp: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
-})
+const requestOtpBody = authOtpRequest
+const verifyOtpBody = authOtpVerification
 /** Re-authentication for account deletion: the password, and nothing that
  *  could be replayed from a request log to mean anything else. */
 const deleteAccountBody = z.object({ password: z.string().min(1).max(200) })
@@ -532,12 +527,24 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       if (error instanceof TransportUnavailable) {
         return unavailable(reply, request, `${error.message} ${error.detail}`)
       }
-      throw error
+      return authFailureReply(reply, request, error)
     }
   })
 
   app.post('/auth/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(verifyOtpBody, request.body)
+    if (body.purpose === 'login') {
+      try {
+        const result = await service.loginWithOtp(
+          { destination: body.destination, code: body.otp },
+          signInFacts(request, reply, production),
+        )
+        return sendTokens(request, reply, 200, result.tokens, result.user)
+      } catch (error) {
+        return authFailureReply(reply, request, error)
+      }
+    }
+
     const verdict = await service.verifyOtp({ destination: body.destination, code: body.otp })
     if (verdict.kind === 'verified') {
       return reply.code(200).send({ verified: true, destination: verdict.destination })
