@@ -321,16 +321,26 @@ export function SummaryPanel({
   subtotal,
   vat,
   total,
+  partsSar,
+  labourSar,
 }: {
   subtotal: number
   vat: number
   total: number
+  /** The two group subtotals the boards' summary opens with, before the
+   *  line: parts, then labour. Optional — absent, the card reads exactly as
+   *  before. They are display aids over the caller's own draft lines; the
+   *  authoritative subtotal, VAT and total below stay the server's. */
+  partsSar?: number
+  labourSar?: number
 }) {
   const { t } = usePreferences()
 
   return (
     <Card className="flex flex-col gap-2.5 p-6">
       <h2 className="m-0 mb-1.5 font-display text-title-md text-heading">{t('Summary')}</h2>
+      {partsSar !== undefined ? <SummaryRow label={t('Parts')} sar={partsSar} /> : null}
+      {labourSar !== undefined ? <SummaryRow label={t('Labour')} sar={labourSar} /> : null}
       <SummaryRow label={t('Subtotal')} sar={subtotal} />
       <SummaryRow label={t('VAT (15%)')} sar={vat} />
       <div className="flex items-baseline justify-between border-t border-border pt-3">

@@ -171,6 +171,11 @@ export function WorkshopEstimate() {
 
   const parts = lineRows.filter((row) => row.kind !== 'labour')
   const labour = lineRows.filter((row) => row.kind === 'labour')
+  /* The boards' summary opens with the group subtotals before the line. These
+   * are display aids over this draft's own lines — the authoritative subtotal,
+   * VAT and total below are the server's (F-029). */
+  const partsSar = parts.reduce((sum, row) => sum + (row.qty * row.unitPriceHalalas) / 100, 0)
+  const labourSar = labour.reduce((sum, row) => sum + (row.qty * row.unitPriceHalalas) / 100, 0)
 
   const subtotal = (estimate?.subtotalHalalas ?? 0) / 100
   const vat = (estimate?.taxHalalas ?? 0) / 100
@@ -353,7 +358,13 @@ export function WorkshopEstimate() {
 
   const aside = (
     <>
-      <SummaryPanel subtotal={subtotal} vat={vat} total={grandTotal} />
+      <SummaryPanel
+        subtotal={subtotal}
+        vat={vat}
+        total={grandTotal}
+        partsSar={partsSar}
+        labourSar={labourSar}
+      />
       {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
       <SendPanel
         phone={customer?.phone}
