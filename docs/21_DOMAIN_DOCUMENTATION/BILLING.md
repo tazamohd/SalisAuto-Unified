@@ -66,7 +66,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 8 |
+| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 9 |
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
@@ -81,7 +81,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 4 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 3 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 10 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 11 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 4 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines` | invoices:? | generated | — | 2 |
@@ -101,7 +101,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 43 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 44 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 34 |

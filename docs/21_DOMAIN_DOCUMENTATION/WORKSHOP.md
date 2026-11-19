@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-19
 
 ## Purpose and scope
 
@@ -88,8 +88,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | **0** |
-| GET | `/api/v1/appointments` | appointments:? | generated | — | 14 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 15 |
+| GET | `/api/v1/appointments` | appointments:? | generated | — | 15 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 16 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 5 |
 | PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
@@ -176,13 +176,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | **0** |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
-| GET | `/api/v1/estimates` | estimates:? | generated | — | 10 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 27 |
+| GET | `/api/v1/estimates` | estimates:? | generated | — | 11 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 29 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 9 |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 16 |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 17 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 16 |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 17 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 8 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 6 |

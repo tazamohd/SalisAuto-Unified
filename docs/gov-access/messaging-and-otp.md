@@ -21,6 +21,19 @@ credential missing **does not fall back to the mock**; it stays unconfigured and
 (`server/src/integrations/config.ts:339-355`). A WhatsApp send refuses on its own
 credentials while SMS keeps working — that is the documented behaviour, not an accident.
 
+### Passwordless mobile sign-in consumer
+
+The login screen's **Mobile number** tab (`app/src/screens/auth/Login.tsx`) now requests
+an SMS code and exchanges a verified code for an ordinary session through
+`server/src/auth/service.ts` (`requestOtp` and `loginWithOtp`). Saudi local numbers are
+normalized to E.164 before both issuing and verification; a verified code is consumed
+once and must match exactly one active user phone. Email sign-in is unchanged. This
+consumer reuses the existing `MessagingTransport` / `OtpTransport` boundary and adds no
+provider endpoint or credential. With no configured OTP delivery transport, the request
+still returns the honest 503 above and the screen opens no session. Component and API
+tests cover the flow; live SMS delivery remains unverified until the owner actions below
+are completed.
+
 ### Webhook and security
 
 - Signature: HMAC-SHA256 of the **raw** request body, hex digest, constant-time

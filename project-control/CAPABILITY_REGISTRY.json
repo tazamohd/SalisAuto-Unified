@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1541,
-    "endpointsTotal": 1541
+    "endpointsMapped": 1547,
+    "endpointsTotal": 1547
   },
   "capabilities": [
     {
@@ -740,7 +740,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 73,
+      "endpointCount": 75,
       "endpoints": [
         "API-GET-AI-PREDICT-INVENTORY",
         "API-PARTS-GET-LIST",
@@ -758,6 +758,8 @@
         "API-PARTS-POSTBULK-UPDATE",
         "API-PARTS-GETEXPORT",
         "API-GET-INVENTORY-REPORTS-AVAILABILITY",
+        "API-GET-INVENTORY-REPORTS-LOW-STOCK",
+        "API-GET-INVENTORY-REPORTS-VALUATION",
         "API-POST-PART-REQUESTS-ID-ISSUE",
         "API-GET-PARTS-CATALOG-LOOKUPS",
         "API-GET-PARTS-CATALOG-SEARCH",
@@ -876,7 +878,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 38,
+      "endpointCount": 39,
       "endpoints": [
         "API-POST-PART-WARRANTIES-ID-CLAIMS",
         "API-PARTWARRANTYCLAIMS-GET-LIST",
@@ -894,6 +896,7 @@
         "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-LINES",
         "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-RECEIVE",
         "API-PURCHASEORDERS-GETEXPORT",
+        "API-GET-PROCUREMENT-REPORTS-OPEN-PAYABLES",
         "API-GET-PROCUREMENT-REPORTS-SUMMARY",
         "API-REQUISITIONS-GET-LIST",
         "API-POST-PROCUREMENT-REQUISITIONS",
@@ -937,7 +940,7 @@
         "F-088",
         "F-089"
       ],
-      "dataBackedScreens": 17,
+      "dataBackedScreens": 16,
       "entities": [
         "partWarrantyClaims",
         "purchaseOrders",
@@ -1082,7 +1085,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 248,
+      "endpointCount": 251,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1093,6 +1096,7 @@
         "API-ACCOUNTGROUPS-POSTBULK-DELETE",
         "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
         "API-ACCOUNTGROUPS-GETEXPORT",
+        "API-GET-ACCOUNTING-BANK-ACCOUNTS-SUMMARY",
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-POST-LIST",
         "API-CHARTOFACCOUNTS-DELETEID",
@@ -1108,6 +1112,7 @@
         "API-GET-ACCOUNTING-EXPENSES-ID-HISTORY",
         "API-POST-ACCOUNTING-EXPENSES-ID-PAY",
         "API-EXPENSES-GETEXPORT",
+        "API-GET-ACCOUNTING-EXPENSES-SUMMARY",
         "API-JOURNALENTRIES-GET-LIST",
         "API-POST-ACCOUNTING-JOURNAL-ENTRIES",
         "API-JOURNALENTRIES-GETID",
@@ -1221,6 +1226,7 @@
         "API-EQUIPMENTWARRANTIES-POSTBULK-DELETE",
         "API-EQUIPMENTWARRANTIES-POSTBULK-UPDATE",
         "API-EQUIPMENTWARRANTIES-GETEXPORT",
+        "API-GET-EQUIPMENT-WARRANTIES-SUMMARY",
         "API-INSURANCECASEEVENTS-GET-LIST",
         "API-INSURANCECASEEVENTS-GETID",
         "API-GET-INSURANCE-CASE-EVENTS-ID-HISTORY",

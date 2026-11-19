@@ -46,16 +46,12 @@ export function Checklist({
             key={item.label}
             className="flex items-center gap-2.5 border-b border-border py-2.5 last:border-b-0"
           >
-            <label className="relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5">
-              {/* Transparent and stretched over the row rather than `sr-only`:
-               * the clipped 1px box of `sr-only` cannot itself be clicked, so
-               * anything that targets the checkbox directly (a switch-access
-               * pointer, Playwright's `check()`) timed out on it. */}
+            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
               <input
                 type="checkbox"
                 checked={on}
                 onChange={() => onToggle(item.label)}
-                className="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0"
+                className="peer sr-only"
               />
               <span
                 aria-hidden

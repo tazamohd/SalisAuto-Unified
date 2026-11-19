@@ -267,13 +267,16 @@ export function JobCards() {
     { header: 'Vehicle', cell: (job) => job.veh },
     {
       header: 'Service',
-      cell: (job) => (
-        <span className="flex flex-wrap items-center gap-1.5">
-          <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
-          <PriorityBadge value={job.pr} label={t(job.pr)} />
-        </span>
-      ),
+      cell: (job) => <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />,
       sortValue: (job) => job.svc,
+    },
+    {
+      /* Priority stands in its own column, as the board's header row draws
+       *  it — folded into Service it could not be sorted, and a queue's
+       *  urgency is exactly what a counter wants to order by. */
+      header: 'Priority',
+      cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} />,
+      sortValue: (job) => job.pr,
     },
     {
       header: 'Status',

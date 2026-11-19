@@ -4,6 +4,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
   "Force password change": "تغيير كلمة المرور إلزامي",
+  "Please enter your mobile number.": "يرجى إدخال رقم الجوال.",
+  "Enter a valid mobile number, including the country code.": "أدخل رقم جوال صحيحًا متضمنًا رمز الدولة.",
+  "Enter the six-digit code.": "أدخل الرمز المكوّن من ستة أرقام.",
+  "Enter the six-digit code sent to your mobile number.": "أدخل الرمز المكوّن من ستة أرقام المرسل إلى رقم جوالك.",
+  "Resend code": "إعادة إرسال الرمز",
+  "Change mobile number": "تغيير رقم الجوال",
+  "Sending code…": "جارٍ إرسال الرمز…",
+  "Verify and sign in": "تحقق وسجّل الدخول",
+  "Code not sent": "لم يُرسل الرمز",
+  "That phone number or code is not correct.": "رقم الجوال أو الرمز غير صحيح.",
+  "SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.": "خدمة الرسائل النصية غير مُعدّة على هذا الخادم. اطلب من المشرف إعداد الرسائل، أو استخدم البريد الإلكتروني وكلمة المرور.",
   "Job detail": "تفاصيل العمل",
   "Bulk actions": "إجراءات جماعية",
   "Suggestion only": "اقتراح فقط",

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-19
 
-PostgreSQL, accessed through Drizzle ORM. 285 tables, 5233 columns, 165 migrations.
+PostgreSQL, accessed through Drizzle ORM. 285 tables, 5234 columns, 166 migrations.
 
 ## Migrations
 
@@ -181,6 +181,7 @@ PostgreSQL, accessed through Drizzle ORM. 285 tables, 5233 columns, 165 migratio
 | `server/drizzle/0162_fleet_portal_terms.sql` | — |
 | `server/drizzle/0163_fleet_estimate_decisions.sql` | — |
 | `server/drizzle/0164_fleet_portal_scope.sql` | — |
+| `server/drizzle/0165_user_login_phones.sql` | — |
 
 ## Structural guarantees
 
@@ -209,6 +210,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `tenant_feature_flags` | `tenant_feature_flags_org_idx` | no | orgId, key |
 | `branches` | `branches_org_idx` | no | orgId |
 | `users` | `users_org_email_idx` | yes | orgId, email |
+| `users` | `users_org_phone_idx` | yes | orgId, phone |
 | `users` | `users_customer_idx` | no | orgId, customerId |
 | `users` | `users_supplier_idx` | no | orgId, supplierId |
 | `users` | `users_org_id_key` | yes | orgId, id |

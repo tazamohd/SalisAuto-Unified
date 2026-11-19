@@ -574,7 +574,13 @@ export function WorkshopDelivery() {
       </div>
 
       <StageActions
-        note={billing.invoicing ? t('The invoice is still to be raised or issued.') : undefined}
+        note={
+          !mayDeliver
+            ? t('Your role does not hold edit on job cards, or no API is configured — this screen cannot complete a delivery.')
+            : billing.invoicing
+              ? t('The invoice is still to be raised or issued.')
+              : undefined
+        }
         primary={
           mayDeliver ? (
             <Button
@@ -591,7 +597,15 @@ export function WorkshopDelivery() {
               <Icon name="CheckCircle" size={18} />
               <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />
             </Button>
-          ) : null
+          ) : (
+            /* The action stays visible and disabled rather than vanishing: a
+             *  reader who cannot act still learns the action exists and that
+             *  their role — not the work — is what withholds it. */
+            <Button size="lg" variant="primary" className={isMobile ? 'flex-1' : 'min-w-[240px]'} disabled>
+              <Icon name="CheckCircle" size={18} />
+              <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />
+            </Button>
+          )
         }
       />
     </div>

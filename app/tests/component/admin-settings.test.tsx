@@ -84,7 +84,11 @@ describe('Settings (workshop hub, demo build)', () => {
 
   it('with no API says so instead of rendering an invented settings form', () => {
     renderAdmin(<Settings />)
-    expect(screen.getByText('Settings needs the API')).toBeInTheDocument()
+    /* The hub's own words for the gap — the `NotAvailable` panel the whole
+     *  repo uses, not a bespoke sentence. */
+    expect(
+      screen.getByText(/kept on the workshop's server, which this build is not connected to/),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save Changes' })).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
   })
@@ -94,8 +98,11 @@ describe('Settings (workshop hub, demo build)', () => {
     expect(screen.getByRole('link', { name: 'Manage subscription' })).toHaveAttribute('href', '/subscription')
     expect(screen.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations')
     expect(screen.getByRole('link', { name: 'Open audit log' })).toHaveAttribute('href', '/audit-log')
-    // Nothing is read on a build with no API, and each card says so.
-    expect(screen.getAllByText('Read from the API. This build has none, so nothing is shown.')).toHaveLength(3)
+    // Nothing is read on a build with no API, and each card says so — in the
+    // words the aside renders.
+    expect(
+      screen.getAllByText("Read from the workshop's server, which this build is not connected to, so nothing is shown."),
+    ).toHaveLength(3)
   })
 })
 

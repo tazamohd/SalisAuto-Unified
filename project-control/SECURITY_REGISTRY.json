@@ -11813,7 +11813,8 @@
       "server/drizzle/0161_opening_balance_single_entry.sql",
       "server/drizzle/0162_fleet_portal_terms.sql",
       "server/drizzle/0163_fleet_estimate_decisions.sql",
-      "server/drizzle/0164_fleet_portal_scope.sql"
+      "server/drizzle/0164_fleet_portal_scope.sql",
+      "server/drizzle/0165_user_login_phones.sql"
     ]
   },
   "authenticationSurface": [

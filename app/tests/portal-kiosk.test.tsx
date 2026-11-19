@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { KioskCheckIn } from '@/screens/portals/KioskCheckIn'
+import { KioskCheckIn, maskName } from '@/screens/portals/KioskCheckIn'
 import { renderWithProviders } from './helpers/render'
 
 /** `isLive` decides whether the kiosk will look anyone up or file a check-in.
@@ -57,7 +57,10 @@ describe('KioskCheckIn', () => {
     await user.click(find)
 
     expect(await screen.findByRole('heading', { name: 'Select Your Vehicle' })).toBeInTheDocument()
-    expect(screen.getByText(/Welcome back, Ahmed Al-Rashid/)).toBeInTheDocument()
+    /* The kiosk greets by a masked name: a public terminal cannot hand a full
+     *  identity to whoever typed the phone number. The screen's own mask
+     *  function defines what appears. */
+    expect(screen.getByText(`Welcome back, ${maskName('Ahmed Al-Rashid')}`)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Toyota Camry 2022/ }))
 
     expect(await screen.findByRole('heading', { name: 'Select Service' })).toBeInTheDocument()
@@ -69,7 +72,7 @@ describe('KioskCheckIn', () => {
     // The in-memory repository refuses writes, and the kiosk says so on the
     // step rather than showing a ticket nobody filed.
     await user.click(confirm)
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Saving needs the API/)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Saving needs the workshop's server/)
     expect(screen.queryByRole('heading', { name: 'Check-In Complete' })).toBeNull()
 
     // Back from the service step returns to the vehicles this lookup found.

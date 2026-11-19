@@ -52,6 +52,7 @@ erDiagram
   users {
     varchar id PK
     varchar email
+    varchar phone
     varchar name
     varchar name_ar
     varchar role

@@ -35,9 +35,13 @@ describe('CustomerAppHome', () => {
     expect(await screen.findByText('Welcome back')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).not.toBeEmptyDOMElement()
 
+    /* The greeting lives in the shell, so finding it does not mean the
+     *  screen's collections have landed — the hero heading is the
+     *  synchronization point for everything below it. */
+    expect(await screen.findByRole('heading', { level: 2, name: 'Active Service' })).toBeInTheDocument()
+
     // The hero is the in-progress job, not the first vehicle.
     expect(screen.getAllByText(ACTIVE.veh).length).toBeGreaterThan(0)
-    expect(screen.getByRole('heading', { level: 2, name: 'Active Service' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Track service' })).toBeInTheDocument()
     // No estimate waits on this customer in the fixtures: no approval card.
     expect(screen.queryByText('Approval needed')).toBeNull()

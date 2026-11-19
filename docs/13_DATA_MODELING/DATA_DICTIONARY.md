@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-19
 
-Every column of every table, 5233 in total.
+Every column of every table, 5234 in total.
 
 ## `organizations`
 
@@ -126,6 +126,7 @@ One feature flag for one tenant (OC-04). A row with `source: 'plan'` is the defa
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `email` | varchar(254) | NOT NULL | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
 | `name` | varchar(200) | NOT NULL | — | — | — |
 | `name_ar` | varchar(200) | nullable | — | — | — |
 | `role` | varchar(32) | NOT NULL | — | — | — |
@@ -141,6 +142,7 @@ One feature flag for one tenant (OC-04). A row with `source: 'plan'` is the defa
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `users_org_email_idx` | yes | orgId, email |
+| `users_org_phone_idx` | yes | orgId, phone |
 | `users_customer_idx` | no | orgId, customerId |
 | `users_supplier_idx` | no | orgId, supplierId |
 | `users_org_id_key` | yes | orgId, id |

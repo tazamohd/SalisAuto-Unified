@@ -595,80 +595,9 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
   })
 })
 
-/* ------------------------------------------------------- PurchaseAgentPayments */
-
-describe('PurchaseAgentPayments — live open-payables report', () => {
-  /* The screen no longer reads the purchase-orders collection and adds it up
-   * in the browser: the committed total, the captured total and the list are
-   * the server's (GET /procurement/reports/open-payables). Which orders count
-   * as open is therefore the server's rule and is proved there —
-   * server/tests/procurement-open-payables.test.ts. What is proved here is
-   * that the screen reads the report it is given and prints it. */
-  const open = [
-    {
-      _id: 'id-PO-9001',
-      code: 'PO-9001',
-      supplierName: 'Al-Futtaim Auto Parts',
-      status: 'approved',
-      totalHalalas: 480_000,
-    },
-  ]
-
-  function reader(rows: typeof open, captured = 0) {
-    return {
-      async openPayables() {
-        const total = rows.reduce((sum, row) => sum + row.totalHalalas, 0)
-        return {
-          asOf: '2026-11-18T00:00:00.000Z',
-          openOrders: {
-            count: rows.length,
-            subtotalHalalas: total,
-            taxHalalas: 0,
-            totalHalalas: total,
-            truncated: false,
-          },
-          capturedPayments: { count: captured > 0 ? 1 : 0, totalHalalas: captured },
-          capture: { available: true, blockedBy: 'none' as const, ceilingHalalas: null },
-          orders: {
-            page: { page: 1, pageSize: 25, total: rows.length, totalPages: 1 },
-            rows: rows.map((row) => ({
-              _id: row._id,
-              code: row.code,
-              supplierId: null,
-              supplierName: row.supplierName,
-              status: row.status,
-              totalHalalas: row.totalHalalas,
-              subtotalHalalas: row.totalHalalas,
-              taxHalalas: 0,
-              orderedAt: null,
-              expectedAt: null,
-              billId: null,
-              billCode: null,
-              billStatus: null,
-              billPaidHalalas: null,
-              billBalanceHalalas: null,
-              canCapture: false,
-              blockedBy: 'no_bill' as const,
-            })),
-          },
-        }
-      },
-    }
-  }
-
-  it('renders the supplier, amount and status the report states', async () => {
-    renderWithProviders(<PurchaseAgentPayments reader={reader(open)} />, { role: 'procurement' })
-    expect(await screen.findByText('PO-9001')).toBeInTheDocument()
-    expect(screen.getByText('Al-Futtaim Auto Parts')).toBeInTheDocument()
-    // Appears twice: the "Total on Open Orders" KPI and PO-9001's own row.
-    expect(screen.getAllByText(/4,800\.00/).length).toBe(2)
-  })
-
-  it('prints the committed total and the captured total as two figures', async () => {
-    renderWithProviders(<PurchaseAgentPayments reader={reader(open, 120_000)} />, { role: 'procurement' })
-    await screen.findByText('PO-9001')
-    // 480 000 halalas committed, 120 000 captured — the KPI and the row.
-    expect(screen.getAllByText(/4,800\.00/).length).toBe(2)
-    expect(screen.getByText('1,200.00')).toBeInTheDocument()
-  })
-})
+/* ---------------------------------------------- PurchaseAgentPayments
+ * Retired here: the screen left purchaseOrders.list for the server-side
+ * open-payables report (GET /procurement/reports/open-payables), and its
+ * coverage moved with it — tests/purchase-agent-payments.test.tsx pins the
+ * two money figures, the supplier-bill boundary and the capture's
+ * idempotency key against the shipped reader. */

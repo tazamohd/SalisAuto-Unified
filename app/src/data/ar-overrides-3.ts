@@ -5315,7 +5315,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Send invites": "إرسال الدعوات",
   "Set up in about 10 minutes": "الإعداد في نحو 10 دقائق",
   "Several branches under one account": "فروع متعددة بحساب واحد",
-  "Sign in with a mobile number": "الدخول برقم الجوال",
   "Sign-in method": "طريقة الدخول",
   "That code has expired. Request a new one.": "انتهت صلاحية هذا الرمز. اطلب رمزًا جديدًا.",
   "That email address already has an account in this workshop.": "لهذا البريد الإلكتروني حساب في هذه الورشة بالفعل.",
@@ -5328,7 +5327,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The server refused one of the values. Check them and try again.": "رفض الخادم إحدى القيم. راجعها وحاول مرة أخرى.",
   "The working days and hours are saved to your workshop settings when you continue. The branch name and bay count are not stored by this step.": "تُحفظ أيام وساعات العمل في إعدادات ورشتك عند المتابعة. لا تحفظ هذه الخطوة اسم الفرع وعدد المنصات.",
   "There is no code waiting for this number. Request a new code.": "لا يوجد رمز بانتظار هذا الرقم. اطلب رمزًا جديدًا.",
-  "This server has no sign-in by mobile number and code yet. Sign in with your email and password.": "لا يدعم هذا الخادم الدخول برقم الجوال والرمز بعد. سجّل الدخول ببريدك وكلمة المرور.",
   "This was changed somewhere else. Reload the page and try again.": "تغيّر هذا من مكان آخر. أعد تحميل الصفحة وحاول مرة أخرى.",
   "Too many attempts. Wait a minute and try again.": "محاولات كثيرة جدًا. انتظر دقيقة وحاول مرة أخرى.",
   "Too many incorrect attempts. Request a new code.": "محاولات خاطئة كثيرة جدًا. اطلب رمزًا جديدًا.",
@@ -5412,7 +5410,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Checklists are started, answered and completed on the workshop's server, which this build is not connected to.": "تُبدأ قوائم الفحص وتُجاب وتُكمَل على خادم الورشة، وهذه النسخة غير متصلة به.",
   "That email or password is not correct.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "The workshop overview does not send the plate.": "لا ترسل نظرة الورشة العامة رقم اللوحة.",
-  "Unticked checks go back as not passed, with the reason you write here.": "تعود البنود غير المؤشَّر عليها على أنها لم تجتز الفحص، مع السبب الذي تكتبه هنا.",
   /* acceptance-fix: plain not-available wording in place of the connect-the-API gap cards on the HR, insurance, report and settings boards. */
   "Adding an employee needs the workshop's server, which this build is not connected to.": "تتطلب إضافة موظف خادم الورشة، وهذه النسخة غير متصلة به.",
   "Employee records are kept on the workshop's server, which this build is not connected to.": "تُحفظ سجلات الموظفين على خادم الورشة، وهذه النسخة غير متصلة به.",
@@ -5511,12 +5508,18 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Bank balances are summed server-side from every imported statement line.": "تُحسب أرصدة البنوك من جهة الخادم عبر جميع أسطر كشف الحساب المستوردة.",
   "Approving...": "جارٍ الاعتماد...",
   "Paying...": "جارٍ الدفع...",
-  "Resend available in": "إعادة الإرسال متاحة خلال",
-  "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
   // Welcome (first-run step 1): the three value lines under the brand.
   "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
   "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
   "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
   // Estimate screen: the shop approved before the customer signed.
   "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
+  /* WorkshopDelivery's refusal for a role the matrix withholds the edit
+   *  from — the note names the role, not the person, as the reason. */
+  "Your role does not hold edit on job cards, or no API is configured — this screen cannot complete a delivery.":
+    "لا يمنح دورك صلاحية التعديل على بطاقات العمل، أو لا توجد واجهة برمجية مهيّأة — لا يمكن لهذه الشاشة إتمام التسليم.",
+  /* WorkshopQC's checklist note (their branch's wording replaced the
+   *  "Unticked checks" sentence this file used to carry). */
+  "Items marked Needs repair go back with the reason you write here.":
+    "تعود البنود المعلَّمة بـ«يحتاج إصلاحًا» مع السبب الذي تكتبه هنا.",
 }

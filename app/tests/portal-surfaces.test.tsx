@@ -74,10 +74,13 @@ describe('PortalShell surfaces', () => {
 
   /* No surface claims the purchase-agent or client-portal routes yet, so they
    * get the unregistered chrome: the shell still renders, with identity and
-   * sign-out, and no nav. */
+   * sign-out, and no nav. The purchase-agent and client-portal routes those
+   * cases used to stand for now carry their own surfaces in `SURFACES`
+   * (titles, nav, real destinations), so the fallback is pinned here on
+   * routes genuinely nobody claims. */
   it.each([
-    ['/purchase-agent-dashboard', 'procurement'],
-    ['/client-portal-vehicles', 'customer'],
+    ['/unmapped-portal-demo', 'owner'],
+    ['/another-unclaimed-portal', 'technician'],
   ] as const)('still gives an unclaimed portal route (%s) working chrome', (route, role) => {
     mount(route, role)
     expect(within(brand()).getByText('Portal')).toBeInTheDocument()
@@ -87,14 +90,34 @@ describe('PortalShell surfaces', () => {
   })
 })
 
+describe('the surfaces this shell now claims', () => {
+  /* The routes the fix lane recorded as "unclaimed — yet": real, built
+   * screens that fell through to the generic chrome until the surfaces
+   * below landed. Each gets its own title and its five real destinations. */
+  it.each([
+    ['/purchase-agent-dashboard', 'procurement', 'Purchase Agent'],
+    ['/client-portal-vehicles', 'customer', 'Client Portal'],
+  ] as const)('claims (%s) with its own surface', (route, role, title) => {
+    mount(route, role)
+    expect(within(brand()).getByText(title)).toBeInTheDocument()
+    /* Desktop inline tabs and the phone bar both carry the surface's name —
+     * one navigation at least is the claim being asserted. */
+    expect(screen.getAllByRole('navigation', { name: title }).length).toBeGreaterThan(0)
+  })
+})
+
 describe('TechnicianPortal', () => {
   const CURRENT = JOBS.find((job) => job.st === 'in_progress')!
 
   it('holds the figures while the collections load, then shows the job in hand', async () => {
     renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
-    // Before the reads resolve, no figure is a number nobody counted.
-    expect(screen.getAllByText('…')).toHaveLength(4)
+    // Before the reads resolve, no figure is a number nobody counted: each
+    // stat tile holds a skeleton block, never an ellipsis a reader could
+    // parse as data or a screen reader could announce.
+    const skeletons = () => document.querySelectorAll('dd span[aria-hidden]')
+    expect(skeletons().length).toBeGreaterThan(0)
     await screen.findByText(CURRENT.cust)
+    expect(skeletons()).toHaveLength(0)
     expect(screen.queryByText('…')).toBeNull()
     expect(screen.getByText('Current Job')).toBeInTheDocument()
   })
@@ -113,7 +136,7 @@ describe('TechnicianPortal', () => {
 describe('TechnicianPortalMyJobs', () => {
   it('reads the jobs collection through the screen frame', async () => {
     renderWithProviders(<TechnicianPortalMyJobs />, { route: '/technician-portal-my-jobs', role: 'technician' })
-    expect(screen.getByRole('heading', { name: /My Jobs/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /My jobs/ })).toBeInTheDocument()
     // A card's second line is the customer and the service, «Ahmed Al-Rashid · maintenance».
     expect(await screen.findByText(new RegExp(`^${JOBS[0].cust} · `))).toBeInTheDocument()
     expect(screen.queryByText('WO-8830')).toBeNull()
