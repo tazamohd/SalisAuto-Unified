@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { PortalShell, surfaceFor } from '@/components/shell/PortalShell'
@@ -6,7 +6,14 @@ import { TechnicianPortal } from '@/screens/portals/TechnicianPortal'
 import { TechnicianPortalMyJobs } from '@/screens/portals/technician/TechnicianPortalMyJobs'
 import { PurchaseAgentDashboard } from '@/screens/portals/purchase/PurchaseAgentDashboard'
 import { ClientPortalDashboard } from '@/screens/portals/client/ClientPortalDashboard'
-import { JOBS } from '@/data/generated/tables'
+import { APPOINTMENTS, JOBS } from '@/data/generated/tables'
+import {
+  removeFixtureRows,
+  repository,
+  seedFixtureRows,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from './helpers/render'
 
 /** The portal surfaces the redesign added or repaired: the technician's flat
@@ -90,11 +97,48 @@ describe('PortalShell surfaces', () => {
 describe('TechnicianPortal affordances', () => {
   const CURRENT = JOBS.find((job) => job.st === 'in_progress')!
 
+  /* The shift chip reads the technician's punches, and the fixture holds none
+   *  by design — a punch is stamped by the server's clock, so a demo build has
+   *  nothing honest to put there. The side door seeds one open shift for these
+   *  two tests and takes it back afterwards, the same arrangement
+   *  technician-time-clock.test.tsx uses. */
+  const entries = (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)
+    .timeClockEntries
+  beforeEach(() => {
+    seedFixtureRows(entries, [
+      {
+        technicianId: '01TECH00000000000000000001',
+        technicianName: 'Saeed Al-Zahrani',
+        workDate: '2026-09-26',
+        clockInAt: '2026-09-26T05:00:00.000Z',
+        clockOutAt: null,
+        onBreakSince: null,
+        breakMinutes: 0,
+        workedMinutes: null,
+        status: 'open',
+        note: '',
+        corrected: false,
+        correctedAt: null,
+        correctionReason: null,
+        originalClockInAt: null,
+        originalClockOutAt: null,
+      },
+    ])
+  })
+  afterEach(() => {
+    removeFixtureRows(entries, (row) => row.technicianId === '01TECH00000000000000000001')
+  })
+
   it('shows skeleton numerals while loading and the shift chip to the time clock', async () => {
     renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
     // Before the collections resolve, the stat tiles hold skeletons, not '…'.
     expect(screen.queryByText('…')).toBeNull()
-    expect(screen.getByRole('link', { name: /On shift/ })).toHaveAttribute('href', '/technician-portal-time-clock')
+    /* The chip renders once the punches have answered — it states a fact about
+     * the seeded open shift, so it cannot appear before the read lands. */
+    expect(await screen.findByRole('link', { name: /On shift/ })).toHaveAttribute(
+      'href',
+      '/technician-portal-time-clock',
+    )
     await screen.findByText(CURRENT.cust)
     expect(screen.getByText('Current Job')).toBeInTheDocument()
   })
@@ -136,8 +180,14 @@ describe('TechnicianPortalMyJobs', () => {
 describe('PurchaseAgentDashboard', () => {
   it('reads purchase orders and shows the honest empty state on a fixture build', async () => {
     renderWithProviders(<PurchaseAgentDashboard />, { route: '/purchase-agent-dashboard', role: 'procurement' })
-    expect(screen.getByRole('heading', { name: 'Purchase Dashboard' })).toBeInTheDocument()
-    expect(await screen.findByText('No purchase orders yet')).toBeInTheDocument()
+    /* The screen is data-backed now (it was BLK-004's mock-only KPI board), so
+     *  both assertions wait for the collections: the heading after the load
+     *  state clears, then the empty state the fixture's zero orders produce.
+     *  The empty copy is the dashboard's own ("found", the wording
+     *  PurchaseOrdersList and PurchaseAgentOrders share), not the orders
+     *  board's "yet". */
+    expect(await screen.findByRole('heading', { name: 'Purchase Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByText('No purchase orders found')).toBeInTheDocument()
     expect(screen.queryByText('PO-2401')).toBeNull()
   })
 })
@@ -145,8 +195,21 @@ describe('PurchaseAgentDashboard', () => {
 describe('ClientPortalDashboard', () => {
   it('counts the customer collections instead of constants', async () => {
     renderWithProviders(<ClientPortalDashboard />, { route: '/client-portal-dashboard', role: 'customer' })
-    expect(screen.getByRole('heading', { name: 'My Dashboard' })).toBeInTheDocument()
-    expect(await screen.findByText('Next appointment')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My Dashboard' })).toBeInTheDocument()
+    /* The appointments tile's figure is the collection's own count: the
+     *  fixture rows carry no `scheduledDate`, so every one the customer can
+     *  read counts as upcoming — the number printed must be that count,
+     *  computed here from the same fixture the screen reads, never a
+     *  constant. Walked to the tile so the digit is asserted beside its
+     *  label rather than anywhere on the page. */
+    const label = await screen.findByText('Appointments')
+    const tile = label.closest('div.rounded-2xl, div.rounded-xl, section, article') as HTMLElement | null
+    /* `toHaveTextContent` reads the tile's flattened text, where the label and
+     *  the figure sit adjacently ("Appointments7") — anchored on the label so
+     *  a stray identical digit elsewhere on the page cannot satisfy it. */
+    expect(tile ?? document.body, 'the appointments tile carries its counted figure').toHaveTextContent(
+      new RegExp(`Appointments\\s*${APPOINTMENTS.length}`),
+    )
     expect(screen.queryByText('Invoice #INV-4821 Payment Due')).toBeNull()
   })
 })

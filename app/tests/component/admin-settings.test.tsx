@@ -123,15 +123,19 @@ describe('Profile', () => {
     expect(confirm).toHaveAccessibleDescription('Passwords do not match')
   })
 
-  it('says "Password changed" and clears the form on success', async () => {
+  it('refuses honestly on the demo build rather than claiming a change', async () => {
     const user = userEvent.setup()
     renderAdmin(<Profile />, '/profile')
     await user.type(screen.getByLabelText('Current Password'), 'old-password-1')
     await user.type(screen.getByLabelText('New Password'), 'correct-horse-1')
     await user.type(screen.getByLabelText('Confirm Password'), 'correct-horse-1')
     await user.click(screen.getByRole('button', { name: 'Change Password' }))
-    expect(await screen.findByText('Password changed')).toBeInTheDocument()
-    expect(screen.getByLabelText('New Password')).toHaveValue('')
+    /* The harness has no API, so there is no account behind the picked role
+     *  and no password to change: the button says so in a toast instead of
+     *  pretending. 'Password changed' is a claim only the server can make —
+     *  the live lane (e2e/live) is where a real change is proven. */
+    expect(await screen.findByText('Not available on this deployment')).toBeInTheDocument()
+    expect(screen.queryByText('Password changed')).toBeNull()
   })
 })
 
