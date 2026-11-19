@@ -5485,4 +5485,30 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Spending is computed on the workshop’s server, which this build is not connected to.": "يُحسب الإنفاق على خادم الورشة، وهذه النسخة غير متصلة به.",
   "Try again in": "أعد المحاولة خلال",
   "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+
+  // ── Inventory valuation and the open-payables report (§A10) ────────────────
+  // The figures the server states: the stock value, the low-stock counts and
+  // the two money sums the Purchase Agent Payments screen keeps apart.
+  "The server did not answer": "لم يستجب الخادم",
+  "parts have no cost on record": "قطعًا ليس لها تكلفة مسجّلة",
+  "Captured Payments": "الدفعات المُحصَّلة",
+  "Supplier Bill": "فاتورة المورّد",
+  "owes": "المستحق:",
+  "Your role may not capture supplier payments.": "لا يسمح دورك بتحصيل دفعات المورّدين.",
+  "No supplier bill for this order yet. This system pays against the supplier invoice, not against the order.": "لا توجد فاتورة مورّد لهذا الطلب بعد. يدفع هذا النظام مقابل فاتورة المورّد، لا مقابل الطلب.",
+  "This bill is not on the books yet. Post it before paying it.": "هذه الفاتورة لم تُقيَّد في الدفاتر بعد. قيّدها قبل دفعها.",
+  "This bill is already paid.": "هذه الفاتورة مدفوعة بالفعل.",
+  "The payment is recorded against the supplier bill, which is the workshop payable document. The purchase order keeps its own total.": "تُسجَّل الدفعة على فاتورة المورّد، وهي مستند الذمم الدائنة للورشة. ويبقى لأمر الشراء مجموعه الخاص.",
+  "Total on Open Orders is what the workshop has committed on purchase orders that are neither a draft nor closed. Captured Payments is what has actually been paid, recorded against supplier bills. The two are not subtracted: an order and a bill are different documents, and only a bill can be paid.": "إجمالي الطلبات المفتوحة هو ما التزمت به الورشة على أوامر الشراء التي ليست مسودة ولا مغلقة. أما الدفعات المُحصَّلة فهي ما دُفع فعلًا، ويُسجَّل مقابل فواتير المورّدين. ولا يُطرح أحدهما من الآخر: الطلب والفاتورة مستندان مختلفان، ولا تُدفع إلا الفاتورة.",
+  "Approve": "اعتماد",
+  "Could not update expense": "تعذر تحديث المصروف",
+  "Loading bank accounts...": "جارٍ تحميل الحسابات البنكية...",
+  "Edit": "تعديل",
+  "Mark as Claimed": "تسجيل المطالبة",
+  "Net Movement": "صافي الحركة",
+  "Imported statement movement — not a verified bank available balance.": "صافي الحركة من كشف الحساب المستورد — ليس رصيدًا متاحًا مؤكدًا لدى البنك.",
+  "Bank balances require the live API": "أرصدة البنوك تتطلب الاتصال بالخادم",
+  "Bank balances are summed server-side from every imported statement line.": "تُحسب أرصدة البنوك من جهة الخادم عبر جميع أسطر كشف الحساب المستوردة.",
+  "Approving...": "جارٍ الاعتماد...",
+  "Paying...": "جارٍ الدفع...",
 }

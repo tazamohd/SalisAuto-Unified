@@ -86,26 +86,22 @@ describe('the Integration Center refuses to answer from fixtures', () => {
 })
 
 
-describe('Accounting Integrations reads integrations, filtered to ERP', () => {
-  it('renders the real ERP connectors, none of them fabricated as Connected', async () => {
+describe('Accounting Integrations requires authoritative server capability evidence', () => {
+  it('does not present a fixture provider as a selected connection without the API', async () => {
     renderScreen(AccountingIntegration, { role: 'owner' })
-
-    expect(await screen.findByText('QuickBooks')).toBeInTheDocument()
-    expect(screen.getByText('SAP Business One')).toBeInTheDocument()
-    // No live adapter exists, so nothing here is the fabricated "Connected".
+    expect(await screen.findByText('Accounting connection status requires the live API')).toBeInTheDocument()
+    expect(screen.queryByText('QuickBooks')).not.toBeInTheDocument()
+    expect(screen.queryByText('SAP Business One')).not.toBeInTheDocument()
     expect(screen.queryByText('Connected')).not.toBeInTheDocument()
-    // Rows outside ERP (e.g. ZATCA under Government) stay on their own screen.
-    expect(screen.queryByText('ZATCA E-Invoicing')).not.toBeInTheDocument()
+    expect(screen.queryByText('Live')).not.toBeInTheDocument()
   })
 
-  it('GAP: shows no last-sync clock or record count, and names the read', async () => {
+  it('names the missing provider authorization without fabricating sync evidence', async () => {
     renderScreen(AccountingIntegration, { role: 'owner' })
-    await screen.findByText('QuickBooks')
-
-    // The old array's invented figures.
+    expect(await screen.findByText(/Select a provider and obtain authorized access/)).toBeInTheDocument()
     expect(screen.queryByText('2026-08-18 09:30')).not.toBeInTheDocument()
     expect(screen.queryByText('12,450')).not.toBeInTheDocument()
-    expect(screen.getByText(/GET \/diagnostics\/integrations/)).toBeInTheDocument()
+    expect(expectEndpointKept('GET /integration-center')).toBeInTheDocument()
   })
 })
 
@@ -179,7 +175,7 @@ describe('Expenses Management reads expenses', () => {
     expect(screen.queryByText('Salaries & Wages')).not.toBeInTheDocument()
     expect(screen.queryByText('90,000.00 SAR')).not.toBeInTheDocument()
     expect(screen.queryByText('Under Budget')).not.toBeInTheDocument()
-    expect(screen.getByText(/GET \/accounting\/expenses\/summary/)).toBeInTheDocument()
+    expect(expectEndpointKept('GET /accounting/expenses/summary')).toBeInTheDocument()
   })
 
   it('counts records rather than summing money', async () => {

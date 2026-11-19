@@ -148,6 +148,7 @@ export * from './user-access'
 export * from './admin-ip-allowlist'
 /* ── end OC-06 ── */
 export * from './emerging'
+export * from './expense'
 
 /* ── GV-02: vehicle and driver document verification ── */
 export * from './document-verification'

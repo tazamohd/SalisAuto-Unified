@@ -43,6 +43,7 @@
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { expenseSummary } from '@salis/contract'
 import { postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { expenses } from '../db/schema'
@@ -67,6 +68,49 @@ function def() {
 }
 
 export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* ------------------------------------------------------- whole-scope counts */
+
+  /** `GET /accounting/expenses/summary`
+   *
+   *  The status totals for the Expenses Management board (F-165), counted in
+   *  SQL over every expense the caller's tenant holds — never from a page of
+   *  rows. Counts only; the money stays on each row. Categories are the
+   *  free-text category, with the empty category reported as an empty string. */
+  app.get('/accounting/expenses/summary', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, EXPENSE_MODULE, 'v')
+    const rows = await withTenant(deps.db, principal, (tx) =>
+      tx.execute<{
+        status: string
+        category: string
+        count: number
+      }>(sql`
+        select status, coalesce(category, '') as category, count(*)::int as count
+        from expenses
+        where org_id = ${principal.orgId} and deleted_at is null
+        group by status, coalesce(category, '')
+      `),
+    )
+    const statuses = new Map<string, number>()
+    const byCategory = new Map<string, number>()
+    for (const row of rows) {
+      statuses.set(row.status, (statuses.get(row.status) ?? 0) + row.count)
+      byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + row.count)
+    }
+    const categories = [...byCategory.entries()]
+      .map(([category, count]) => ({ category, count }))
+      .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))
+    return expenseSummary.parse({
+      total: rows.reduce((sum, row) => sum + row.count, 0),
+      pending: statuses.get('pending') ?? 0,
+      approved: statuses.get('approved') ?? 0,
+      paid: statuses.get('paid') ?? 0,
+      rejected: statuses.get('rejected') ?? 0,
+      categoryCount: categories.length,
+      categories,
+    })
+  })
+
   /* ------------------------------------------------------ approve an expense */
   app.post('/accounting/expenses/:id/approve', async (request) => {
     const principal = principalOf(request)

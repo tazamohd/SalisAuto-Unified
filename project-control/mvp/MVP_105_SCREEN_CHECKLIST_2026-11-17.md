@@ -33,6 +33,8 @@ Full app suite: 97 failed / 7050 passed (33 files failing). Server: see the fina
 | Client/Portal invoices (F-111, F-124) | Amount Due / Outstanding from `GET /portal/customer/summary` (server sum) instead of a permanent dash | `portal-invoices-outstanding.test.tsx` (4) |
 | Appointment Calendar, Technician My Jobs | Read at the page ceiling (200) instead of the 25-row default | existing tests |
 | Registry labels | Detector now credits `POST /public/leads` and passkey enrolment as write-only endpoints | Book Demo, Contact, Request Demo, Biometric Setup no longer CONTENT_ONLY |
+| Inventory valuation (D-Inventory, F-054) | New server endpoints: `GET /inventory/reports/valuation` (stock value, low/out counts, reserved units — all in integer halalas, summed in SQL over every part the caller can see) and `GET /inventory/reports/low-stock` (the low-stock list, paginated). The boards print the server's figures; the browser sum survives only on a build with no server, where the collection holds the whole dataset | `server/src/routes/inventory.ts`, `app/src/data/stock-reports.ts`, `inventory-valuation.test.tsx` (15), server `inventory-valuation.test.ts` (15) |
+| Purchase Agent Payments (F-082) | New server endpoint `GET /procurement/reports/open-payables`: the committed open-order total and the captured-payment total as two separate figures, never subtracted from each other. A capture goes through the existing `POST /accounting/supplier-bills/:id/payments` boundary; where that boundary cannot be used (no bill, a bill not yet on the books, a bill already paid, a role that may not move cash) the action is shown disabled and says which of the four reasons applies | `server/src/routes/procurement-reports.ts`, `app/src/screens/portals/purchase/PurchaseAgentPayments.tsx`, `purchase-agent-payments.test.tsx` (13), server `procurement-open-payables.test.ts` (11) |
 
 ## Checklist
 
@@ -102,8 +104,8 @@ Columns: screenId · screen · required MVP behaviour · existing behaviour · t
 ### Inventory (3)
 | screenId | screen | required MVP behaviour | existing behaviour | test evidence | actual gap | owner files | status |
 |---|---|---|---|---|---|---|---|
-| D-Inventory | Inventory | stock list, movements | whole collection, server counts, real movements | many component + e2e + server tests; inventory-search.test failing on tree | Stock Value summed in browser (no server valuation) | feature/Inventory.tsx | incomplete |
-| F-054 | Inventory Management | KPIs, low stock | page 1 only | inventory-management.test | KPIs + money from 25 rows | inventory/InventoryManagement.tsx | incomplete |
+| D-Inventory | Inventory | stock list, movements | whole collection for the list; the **server's** valuation for the figures (low/out counts and stock value in halalas) and the server's open-order total | many component + e2e + server tests; inventory-valuation.test.tsx (15) + server inventory-valuation.test.ts (15) | none found | feature/Inventory.tsx, feature/inventory/stock-list.tsx | complete |
+| F-054 | Inventory Management | KPIs, low stock | **server** valuation KPIs and the **server's** paginated low-stock list | inventory-management.test; inventory-valuation.test.tsx (15) | none found | inventory/InventoryManagement.tsx | complete |
 | F-063 | Internal Warehouse | zones | real zones + PATCH | internal-warehouse + server test | zones page 1 (minor) | inventory/InternalWarehouse.tsx | complete |
 
 ### Platform and administration (18)
@@ -153,7 +155,7 @@ Columns: screenId · screen · required MVP behaviour · existing behaviour · t
 |---|---|---|---|---|---|---|---|
 | D-PurchaseOrder | Purchase Order | raise PO | real POST, server total | purchase-order-port, procurement + server tests | none found | network/ProcurementPurchaseOrder.tsx | complete |
 | F-081 | Purchase Agent Quotations | review quotes | read-only list | purchase-agent-quotations | counts page 1 (minor) | PurchaseAgentQuotations.tsx | complete |
-| F-082 | Purchase Agent Payments | procurement payments | open PO totals | portal-seam-wiring | money summed in browser from page 1; no payment capture | PurchaseAgentPayments.tsx | incomplete |
+| F-082 | Purchase Agent Payments | procurement payments | the **server's** open-payables report: the committed open-order total and the captured-payment total as two separate figures; a capture goes through the existing supplier-bill payment boundary, and where that boundary cannot be used the action is shown disabled with the reason | portal-seam-wiring; purchase-agent-payments.test.tsx (13) + server procurement-open-payables.test.ts (11) | none found | PurchaseAgentPayments.tsx | complete |
 
 ### Vehicles (1)
 | screenId | screen | required MVP behaviour | existing behaviour | test evidence | actual gap | owner files | status |
@@ -193,13 +195,13 @@ Columns: screenId · screen · required MVP behaviour · existing behaviour · t
 
 ## Tally
 
-complete 48 · incomplete 40 · blocked 5 · not re-verified 12 = 105.
-Remaining (not complete) = **57 / 105**.
+complete 51 · incomplete 37 · blocked 5 · not re-verified 12 = 105.
+Remaining (not complete) = **54 / 105**.
 
 ## Next steps for a following session
 
 1. SSO Login: done 2026-11-18 (unit/component tested; needs a real IdP run).
-2. Server aggregates for client-summed money: bank balances (F-154), open PO total (F-082), customer Total Paid (F-120), stock value (F-054, D-Inventory).
+2. Server aggregates for client-summed money: bank balances (F-154), customer Total Paid (F-120). Done in this session: open PO total and captured payments (F-082), stock value and low-stock counts (F-054, D-Inventory).
 3. Parts network: server `direction` filter + paging (requests.tsx).
 4. Notifications: per-user read state (migration) — owner decision.
 5. Two-Factor Verification live path → `POST /auth/2fa/verify`.

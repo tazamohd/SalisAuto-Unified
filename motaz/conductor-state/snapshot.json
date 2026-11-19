@@ -1,87 +1,85 @@
 {
-  "head": "1a24fac892faed86aa1301ea2e9c987ccd0132dc",
+  "head": "716b817cd0050455f2695042695a3b4a374e96f6",
   "modules": [
     {
-      "total": 8,
       "module": "certification-and-pilot",
+      "blocked": 0,
       "complete": 0,
+      "total": 8,
       "proposedProviders": [
         "Codex",
         "GLM",
         "Human"
-      ],
-      "blocked": 0
+      ]
     },
     {
-      "total": 8,
       "module": "customer-and-garage",
+      "blocked": 0,
       "complete": 0,
+      "total": 8,
       "proposedProviders": [
         "Antigravity",
         "Copilot",
         "GLM"
-      ],
-      "blocked": 0
+      ]
     },
     {
-      "total": 8,
       "module": "devices-and-coordination",
+      "blocked": 0,
       "complete": 0,
+      "total": 8,
       "proposedProviders": [
         "Codex",
         "GLM",
         "Human"
-      ],
-      "blocked": 0
+      ]
     },
     {
-      "total": 8,
       "module": "integration-and-validation",
+      "blocked": 0,
       "complete": 0,
+      "total": 8,
       "proposedProviders": [
         "Copilot",
         "GLM"
-      ],
-      "blocked": 0
+      ]
     },
     {
-      "total": 8,
       "module": "platform-and-security",
+      "blocked": 0,
       "complete": 0,
+      "total": 8,
       "proposedProviders": [
         "Antigravity",
         "Claude",
         "Copilot",
         "Human"
-      ],
-      "blocked": 0
+      ]
     },
     {
-      "total": 8,
       "module": "providers-and-operations",
+      "blocked": 0,
       "complete": 0,
+      "total": 8,
       "proposedProviders": [
         "Copilot",
         "GLM",
         "Human"
-      ],
-      "blocked": 0
+      ]
     },
     {
-      "total": 6,
       "module": "supplier-and-erp",
+      "blocked": 0,
       "complete": 0,
+      "total": 6,
       "proposedProviders": [
         "Copilot",
         "GLM"
-      ],
-      "blocked": 0
+      ]
     }
   ],
   "capabilityCatalog": [
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "jobcards",
         "appointments",
@@ -89,94 +87,94 @@
       ],
       "screenCount": 51,
       "usageReceiptCount": 0,
-      "endpointCount": 281,
-      "name": "Workshop operations",
       "id": "CAP-WORKSHOP",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 281,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Workshop operations",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "customers"
       ],
       "screenCount": 5,
       "usageReceiptCount": 0,
-      "endpointCount": 31,
-      "name": "Customer management",
       "id": "CAP-CUSTOMERS",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 34,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Customer management",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "vehicles"
       ],
       "screenCount": 19,
       "usageReceiptCount": 0,
-      "endpointCount": 135,
-      "name": "Vehicle management",
       "id": "CAP-VEHICLES",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 135,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Vehicle management",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "inventory"
       ],
-      "screenCount": 12,
+      "screenCount": 13,
       "usageReceiptCount": 0,
-      "endpointCount": 73,
-      "name": "Parts and inventory",
       "id": "CAP-INVENTORY",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 73,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Parts and inventory",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "procurement"
       ],
-      "screenCount": 15,
+      "screenCount": 17,
       "usageReceiptCount": 0,
-      "endpointCount": 38,
-      "name": "Procurement",
       "id": "CAP-PROCUREMENT",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 38,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Procurement",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "invoices",
         "payments"
       ],
-      "screenCount": 12,
+      "screenCount": 13,
       "usageReceiptCount": 0,
-      "endpointCount": 60,
-      "name": "Invoicing and payments",
       "id": "CAP-BILLING",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 60,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Invoicing and payments",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "accounting",
         "insurance"
       ],
-      "screenCount": 42,
+      "screenCount": 43,
       "usageReceiptCount": 0,
-      "endpointCount": 244,
-      "name": "Accounting and finance",
       "id": "CAP-ACCOUNTING",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 248,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Accounting and finance",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "hr",
         "technicians",
@@ -185,42 +183,42 @@
       ],
       "screenCount": 22,
       "usageReceiptCount": 0,
-      "endpointCount": 130,
-      "name": "HR and payroll",
       "id": "CAP-HR",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 130,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "HR and payroll",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "crm",
         "callcenter"
       ],
       "screenCount": 30,
       "usageReceiptCount": 0,
-      "endpointCount": 111,
-      "name": "CRM and sales",
       "id": "CAP-CRM",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 111,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "CRM and sales",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "reports",
         "execreports"
       ],
       "screenCount": 18,
       "usageReceiptCount": 0,
-      "endpointCount": 5,
-      "name": "Reporting and analytics",
       "id": "CAP-REPORTING",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 5,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Reporting and analytics",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "approvals",
         "audit",
@@ -230,14 +228,14 @@
       ],
       "screenCount": 8,
       "usageReceiptCount": 0,
-      "endpointCount": 71,
-      "name": "Approvals, governance and compliance",
       "id": "CAP-GOVERNANCE",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 71,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Approvals, governance and compliance",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "portaltech",
         "portalcustomer",
@@ -245,30 +243,30 @@
         "portalprocure",
         "kiosk"
       ],
-      "screenCount": 41,
+      "screenCount": 42,
       "usageReceiptCount": 0,
-      "endpointCount": 17,
-      "name": "Portals and channels",
       "id": "CAP-PORTALS",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 17,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Portals and channels",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "ai",
         "aiadmin"
       ],
       "screenCount": 22,
       "usageReceiptCount": 0,
-      "endpointCount": 42,
-      "name": "AI and automation",
       "id": "CAP-AI",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 42,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "AI and automation",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "admin",
         "departments",
@@ -281,138 +279,140 @@
       ],
       "screenCount": 56,
       "usageReceiptCount": 0,
-      "endpointCount": 247,
-      "name": "Administration and platform",
       "id": "CAP-PLATFORM",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 250,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Administration and platform",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [
         "auth"
       ],
       "screenCount": 30,
       "usageReceiptCount": 0,
-      "endpointCount": 23,
-      "name": "Identity and access",
       "id": "CAP-IDENTITY",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 23,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Identity and access",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [],
       "screenCount": 43,
       "usageReceiptCount": 0,
-      "endpointCount": 2,
-      "name": "Public website and acquisition",
       "id": "CAP-WEBSITE",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 2,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Public website and acquisition",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [],
       "screenCount": 11,
       "usageReceiptCount": 0,
-      "endpointCount": 21,
-      "name": "Customer mobile application",
       "id": "CAP-CUSTOMERAPP",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 21,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Customer mobile application",
+      "recordedTokens": null
     },
     {
-      "recordedTokens": null,
-      "providerUsage": [],
       "modules": [],
       "screenCount": 28,
       "usageReceiptCount": 0,
-      "endpointCount": 0,
-      "name": "Design system and reference surfaces",
       "id": "CAP-DESIGNSYSTEM",
-      "coverage": "registry-inventory-not-implementation-certification"
+      "endpointCount": 0,
+      "coverage": "registry-inventory-not-implementation-certification",
+      "providerUsage": [],
+      "name": "Design system and reference surfaces",
+      "recordedTokens": null
     }
   ],
   "budgets": [
     {
-      "usedPercent": null,
       "observedAt": null,
-      "mode": "unknown-no-unattended-dispatch",
-      "provider": "BytePlus"
+      "provider": "BytePlus",
+      "usedPercent": null,
+      "mode": "unknown-no-unattended-dispatch"
     },
     {
-      "usedPercent": 75.0,
       "observedAt": "2026-10-06T07:36:02.0613474Z",
-      "mode": "stale-refresh-required",
-      "provider": "Claude"
+      "provider": "Claude",
+      "usedPercent": 75.0,
+      "mode": "stale-refresh-required"
     },
     {
-      "usedPercent": 31.0,
-      "observedAt": "2026-11-17T05:57:50.3094193Z",
-      "mode": "stale-refresh-required",
-      "provider": "Codex"
+      "observedAt": "2026-11-18T05:58:25.2368184Z",
+      "provider": "Codex",
+      "usedPercent": 47.0,
+      "mode": "stale-refresh-required"
     },
     {
-      "usedPercent": null,
       "observedAt": null,
-      "mode": "unknown-no-unattended-dispatch",
-      "provider": "CommandCode"
+      "provider": "CommandCode",
+      "usedPercent": null,
+      "mode": "unknown-no-unattended-dispatch"
     },
     {
-      "usedPercent": null,
       "observedAt": null,
-      "mode": "unknown-no-unattended-dispatch",
-      "provider": "Copilot"
+      "provider": "Copilot",
+      "usedPercent": null,
+      "mode": "unknown-no-unattended-dispatch"
     },
     {
-      "usedPercent": null,
       "observedAt": null,
-      "mode": "unknown-no-unattended-dispatch",
-      "provider": "GLM"
+      "provider": "GLM",
+      "usedPercent": null,
+      "mode": "unknown-no-unattended-dispatch"
     },
     {
-      "usedPercent": null,
       "observedAt": null,
-      "mode": "unknown-no-unattended-dispatch",
-      "provider": "Kimi"
+      "provider": "Kimi",
+      "usedPercent": null,
+      "mode": "unknown-no-unattended-dispatch"
     },
     {
-      "usedPercent": null,
       "observedAt": null,
-      "mode": "unknown-no-unattended-dispatch",
-      "provider": "MiniMax"
+      "provider": "MiniMax",
+      "usedPercent": null,
+      "mode": "unknown-no-unattended-dispatch"
     },
     {
-      "usedPercent": null,
       "observedAt": null,
-      "mode": "unknown-no-unattended-dispatch",
-      "provider": "OpenCodeGo"
+      "provider": "OpenCodeGo",
+      "usedPercent": null,
+      "mode": "unknown-no-unattended-dispatch"
     }
   ],
   "usageReceiptCount": 0,
   "gateArtifact": {
     "certifiableClaim": false,
-    "verification": "checked-in-artifact-only",
-    "generatedAt": "2026-10-27T16:20:06.47Z",
     "summary": {
-      "PASS": 4,
-      "FAIL": 3,
+      "PASS": 3,
+      "FAIL": 4,
       "UNCHECKABLE": 7
-    }
+    },
+    "verification": "checked-in-artifact-only",
+    "generatedAt": "2026-11-18T17:08:09.743Z"
   },
   "artifactHashes": {
-    "project-control/RELEASE_GATES.json": "2B1F3E9034A8EBB020A1E6CCCC34C2C77B913A6138CDB47B9B6D76237A1BA8B9",
-    "project-control/GOLDEN_PATHS.json": "9B38664514ADF662E6DB4B3E799ABEAD4911AB839DCBB9D9629978398C0A2C77",
+    "project-control/STATUS.json": "BF954CA5D917767F6B4952DC9CEB9A61D7CFD57086DBFA1E2E3FE2881EEF52BA",
+    "project-control/DEFECTS.json": "7B57034B0D349E0A551FA3DF34512F0D3C65482CBDA1D0447374F61459D17A44",
     "project-control/SECRET_ROTATION_LOG.json": "0C2A274BBEC39D3F90DEBBB4996A3FDF2ACAA3DC0E603D738D4ACB1D9E1E4D56",
-    "project-control/STATUS.json": "B01CF5405678BD3445783D817AA5158219820FF4F0920977861134C1B9C7B0B1",
-    "project-control/DEFECTS.json": "7B57034B0D349E0A551FA3DF34512F0D3C65482CBDA1D0447374F61459D17A44"
+    "project-control/GOLDEN_PATHS.json": "9B38664514ADF662E6DB4B3E799ABEAD4911AB839DCBB9D9629978398C0A2C77",
+    "project-control/RELEASE_GATES.json": "0B053FC0BEAC3E52BB8166B10CED20CB53B61B841780D306C4B351179ADDF2F8"
   },
   "readyAssignments": [
     {
       "module": "devices-and-coordination",
-      "task": "T01",
       "owner": "C/A, Q supplies B inventory",
       "state": "proposed-not-running",
+      "task": "T01",
       "provider": "Codex"
     }
   ],
