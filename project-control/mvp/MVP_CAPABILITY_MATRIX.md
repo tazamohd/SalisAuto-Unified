@@ -1,13 +1,13 @@
 # MVP Capability Matrix
 
-Generated: 2026-11-19 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-11-21 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 212 | 45.0% |
-| NEEDS OWNERSHIP FIX | 195 | 41.4% |
+| DONE | 328 | 69.6% |
+| NEEDS OWNERSHIP FIX | 79 | 16.8% |
 | MVP GAP | 5 | 1.1% |
 | EXTERNAL DEPENDENCY | 7 | 1.5% |
 | POST-MVP | 28 | 5.9% |
@@ -28,9 +28,9 @@ Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
-| PRODUCTION_READY | 106 | DONE |
-| TESTED | 48 | DONE |
-| DATA_BACKED | 195 | NEEDS OWNERSHIP FIX |
+| PRODUCTION_READY | 176 | DONE |
+| TESTED | 94 | DONE |
+| DATA_BACKED | 79 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 63 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |

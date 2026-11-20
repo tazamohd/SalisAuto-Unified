@@ -3,6 +3,11 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders, arabic } from '../helpers/render'
 import { RepositoryError } from '@/data/repository'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { Organizations } from '@/screens/admin/Organizations'
 
 /** Organizations (BLK-013 pack Q). Was MOCK_ONLY (an invented org tree), then
  *  an honest gap; now the platform operator's tenant directory over
