@@ -291,7 +291,15 @@ export function RolesPermissions() {
                 <Icon name={role.icon} size={14} />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-semibold">{rtl ? role.ar : role.label}</span>
-                  {isMobile ? null : <span className="text-xs opacity-85">{rtl ? role.label : role.ar}</span>}
+                  {/* The other language on purpose, as the nav's own labels
+                    * are. `lang` is what tells a screen reader to switch
+                    * voice for it, and what reads it as deliberate rather
+                    * than as English left behind on an Arabic page. */}
+                  {isMobile ? null : (
+                    <span lang={rtl ? 'en' : 'ar'} className="text-xs opacity-85">
+                      {rtl ? role.label : role.ar}
+                    </span>
+                  )}
                 </span>
               </span>
               {count !== undefined ? (

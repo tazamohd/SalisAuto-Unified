@@ -13,6 +13,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/cn'
+import { formatDate } from '@/lib/format'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { useAging, useInvoicesSummary } from './useFinanceReports'
@@ -101,7 +102,7 @@ function oldestBucket(row: AgingPartnerRow): AgingBucket | null {
 }
 
 export function AccountsReceivable() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
@@ -149,7 +150,11 @@ export function AccountsReceivable() {
     { header: 'Customer', cell: (r) => <span className="font-medium text-heading">{r.customer}</span> },
     { header: 'Invoice', cell: (r) => r.invoice, code: true },
     { header: 'Amount', cell: (r) => <span dir="ltr" className="font-mono font-medium text-heading">{formatSar(fromHalalas(r.amountHalalas))}</span>, className: 'text-end' },
-    { header: 'Due Date', cell: (r) => <span dir="ltr" className="font-mono text-muted">{r.dueDate || '—'}</span> },
+    /* Through the shared formatter: the fixture carries a pre-formatted
+     * English date and the server an ISO one, and either read as English on
+     * an Arabic page. A missing date stays the em dash rather than becoming
+     * a date that is not there. */
+    { header: 'Due Date', cell: (r) => <span dir="ltr" className="font-mono text-muted">{r.dueDate ? formatDate(r.dueDate, language) : '—'}</span> },
     { header: 'Days Overdue', cell: (r) => <span dir="ltr" className="font-mono text-heading">{r.daysOverdue || '—'}</span>, className: 'text-end' },
     { header: 'Status', cell: (r) => (
       <StatusChip tone={r.status === 'overdue' ? 'attention' : 'progress'}>{t(AGE_STATUS_LABEL[r.status])}</StatusChip>

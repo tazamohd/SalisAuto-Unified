@@ -72,7 +72,9 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
     await page.locator('[name=amount]').fill('2116.00')
     await page.locator('[name=method]').selectOption('Cash')
     await page.getByRole('button', { name: 'Record payment' }).click()
-    await expect(page.getByRole('status')).toContainText('Payment recorded')
+    /* The settled card's own status line, not the toast: both say «Payment
+     * recorded», and the toast lives outside `#main-content`. */
+    await expect(page.locator('#main-content').getByRole('status')).toContainText('Payment recorded')
     await page.getByRole('button', { name: 'Back to the invoice' }).click()
     await expect(page).toHaveURL(/\/invoice-detail\?id=INV-/)
 
