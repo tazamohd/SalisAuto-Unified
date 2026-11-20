@@ -69,7 +69,7 @@ const taxForm = z
     priceInclude: v.priceInclude === 'yes',
     active: v.active !== 'no',
   }))
-  .pipe(accountTaxCreate)
+  .pipe(accountTaxCreate as unknown as z.ZodType<z.output<typeof accountTaxCreate>, any>)
 
 type TaxFormValues = z.input<typeof taxForm>
 

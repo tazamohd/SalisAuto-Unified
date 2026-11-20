@@ -48,7 +48,7 @@ const flagKey = z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/, 'Not a valid 
 
 const flagPut = z.object({
   enabled: z.boolean(),
-  config: z.record(z.unknown()).nullable().optional(),
+  config: z.record(z.string(), z.unknown()).nullable().optional(),
 })
 
 /** API path prefixes that belong to a switchable feature, mirrored on the

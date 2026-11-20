@@ -48,7 +48,7 @@ const entryForm = z
     position: v.position.trim() === '' ? 0 : Number(v.position),
     published: v.published === 'yes',
   }))
-  .pipe(playbookEntryCreate)
+  .pipe(playbookEntryCreate as unknown as z.ZodType<z.output<typeof playbookEntryCreate>, any>)
 
 /** Author or edit a playbook entry. `publishedAt` is never sent — the server
  *  derives it from `published`. */

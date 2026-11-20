@@ -300,7 +300,7 @@ const API_PREFIX = '/api/v1'
 
 interface ZodLike {
   name: string
-  issues: { message: string; path: (string | number)[] }[]
+  issues: { message: string; path: PropertyKey[] }[]
 }
 
 function isZodError(error: unknown): error is ZodLike {
