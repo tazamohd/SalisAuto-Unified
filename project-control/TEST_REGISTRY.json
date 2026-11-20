@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9134,
+    "cases": 9140,
     "byKind": {
       "INVENTORY_INTEGRITY": 335,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6776,
+      "UNIT_OR_API": 6782,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -13905,13 +13905,20 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "KioskCheckIn"
+        "KioskCheckIn",
+        "idle reset"
       ],
       "cases": [
         "stays closed at step one when there are no workshop records to check against",
-        "checks a walk-in through to a ticket that promises no invented wait"
+        "checks a walk-in through to a ticket that promises no invented wait",
+        "announces the countdown politely after a minute untouched",
+        "clears the customer and returns to step one when the countdown runs out",
+        "restarts the minute on any touch, key or pointer input",
+        "cancels a running countdown when someone touches the screen",
+        "drops a booking that answers after the terminal has reset",
+        "does not run on step one, where nobody has been identified"
       ],
-      "caseCount": 2,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
