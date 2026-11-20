@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-11-17
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-11-20
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -24,7 +24,7 @@
 | Mock-only (design fixtures) | 0 | 471 |
 | No backend collection yet | 0 | 471 |
 | End-to-end covered | 471 | 471 |
-| Content-asserted (not just routed) | 465 | 471 |
+| Content-asserted (not just routed) | 468 | 471 |
 | Has a loading state | 347 | 471 |
 | Has an error state | 354 | 471 |
 | Has an empty state | 353 | 471 |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-11-20",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -15,8 +15,8 @@
     "noBackend": 0,
     "dataBacked": 347,
     "e2eCovered": 471,
-    "contentAsserted": 465,
-    "renderedWithoutAssertion": 6,
+    "contentAsserted": 468,
+    "renderedWithoutAssertion": 3,
     "hasLoadingState": 347,
     "hasErrorState": 354,
     "hasEmptyState": 353,
@@ -37,7 +37,7 @@
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 60,
-    "productionReady": 263
+    "productionReady": 266
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -17975,19 +17975,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Accounting-Dashboard",
@@ -18343,19 +18341,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Goods-Receipt",
@@ -18421,19 +18417,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-EstimateApproval",

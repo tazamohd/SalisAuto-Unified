@@ -30,8 +30,9 @@ const GRADUATED = new Set([
 /** How many kit screens are shaped (not a plain list) today. The original
  *  bar — more than half of `FEATURE_DEFS` — was set against that 48-screen
  *  kit; main's kit has ~185 definitions, so it is a ratchet now: shaping more
- *  screens raises it, and losing one fails. */
-const SHAPED_FLOOR = 25
+ *  screens raises it, and losing one fails. 24 since /ar-repair-guide
+ *  graduated to its own screen (workshop/RepairGuide.tsx) and left the kit. */
+const SHAPED_FLOOR = 24
 
 describe('feature layouts', () => {
   it('only name routes the kit renders', () => {
