@@ -2373,7 +2373,11 @@ function reachableScreenFiles() {
   const screensDir = path.join(APP, 'src/screens')
   const all = []
   ;(function walk(dir) {
-    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    // Code-point order, as Linux readdir already returns it: Windows returns
+    // case-insensitive order, which reshuffled BLK-010 on every Windows run.
+    const entries = fs.readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    for (const f of entries) {
       const p = path.join(dir, f.name)
       if (f.isDirectory()) walk(p)
       else if (f.name.endsWith('.tsx') || f.name.endsWith('.ts')) all.push(p)

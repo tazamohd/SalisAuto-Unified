@@ -352,10 +352,11 @@ export function Inventory({
   const toolbar = (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        {/* Scanner-friendly: a barcode scanner types a SKU and sends Enter, so
-            the box is pinned LTR, asks the keyboard for capitals, and Enter on
-            a search that lands on one part opens that part's ledger. The
-            search matches the English name and the SKU, both LTR. */}
+        {/* Scanner-friendly: a barcode gun types a SKU and sends Enter, so the
+            box stays LTR (SKUs are Latin codes in either language), asks a soft
+            keyboard for capitals, and Enter on a search that lands on exactly
+            one listed part opens that part's ledger. Several matches leave the
+            list as it is; the search is case-insensitive either way. */}
         <Input
           type="search"
           dir="ltr"

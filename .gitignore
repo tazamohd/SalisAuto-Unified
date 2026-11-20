@@ -70,6 +70,16 @@ app/.npm-cache/
 .work/
 .manus/
 
+# Repo-cleanup 2026-11-20: local worktree/scratch dirs and debug logs that
+# keep reappearing in the root; never track them. (.claude-flow/,
+# .fleet-worktrees/ and .manus/ are already ignored above.)
+.blitz-worktree/
+.zwork/
+_quarantine-*/
+_review-scratch/
+firebase-debug.log
+audit-*/logs/
+
 # Knowledge graph built by `graphify update .`. Regenerated from the tracked
 # sources on demand, and graph.json alone is over GitHub's 100 MB file limit,
 # so a `git add -A` that swept it in would fail the push outright.

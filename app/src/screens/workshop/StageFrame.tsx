@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { biLabelBoth } from '@/components/ui/BiLabel'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -303,6 +304,7 @@ export function StageHeader({
   showPlate = true,
   breadcrumb,
   rail,
+  dual,
   className,
 }: {
   stage: WorkshopStage
@@ -322,9 +324,14 @@ export function StageHeader({
   /** Desktop rail in place of the six-stage stepper, for a stage whose board
    *  continues the rail past the workshop (delivery into billing). */
   rail?: ReactNode
+  /** Draw the title the way the Workshop Flow canvas does: both languages in
+   *  the one heading, the session's first — «Vehicle Delivery · تسليم
+   *  المركبة». A screen opts in once its board is ported; the phone app bar
+   *  keeps the single-language title, which is all its one line can hold. */
+  dual?: boolean
   className?: string
 }) {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, ar } = usePreferences()
   const isMobile = useIsMobile()
   const n = WORKSHOP_STAGES.indexOf(stage) + 1
   const total = WORKSHOP_STAGES.length
@@ -335,8 +342,8 @@ export function StageHeader({
     <div className={cn('flex flex-col gap-4', className)}>
       {isMobile ? <StageProgressBar current={n} total={total} className="px-0 py-0" /> : null}
       <PageHeader
-        title={title}
-        titleEn={titleEn}
+        title={dual ? biLabelBoth(title, rtl, ar) : title}
+        titleEn={dual ? undefined : titleEn}
         compact={isMobile}
         breadcrumb={isMobile ? undefined : (breadcrumb ?? stageCrumbs(title, job))}
       >

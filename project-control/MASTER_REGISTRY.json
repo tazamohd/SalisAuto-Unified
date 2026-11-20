@@ -33,7 +33,7 @@
     "goldenPathsUnwritten": 0,
     "crudCreate": 73,
     "crudRead": 239,
-    "crudUpdate": 71,
+    "crudUpdate": 72,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 49,
@@ -16103,7 +16103,7 @@
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

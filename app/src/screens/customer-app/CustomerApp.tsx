@@ -115,9 +115,9 @@ export function CustomerAppHome() {
   const appointments = useCollection('appointments')
   const work = useCustomerWork()
 
+  /* The greeting is the session's, not a collection's, so it never waits on a
+   * fetch: it draws on the first pass, with the loading or error state under it. */
   const today = formatDualDate(new Date())
-  /* The greeting is the session's, not a fetch's: it renders on the first
-   * pass, and the loading line or the error sits under it. */
   const greeting = (
     <div className="flex items-center gap-3">
       <Avatar name={userName} size={44} />

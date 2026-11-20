@@ -107,18 +107,17 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     })
   })
 
-  /* The page is reached from the one-time link in the customer's SMS. Opened
-   * bare, with no link token, it has no estimate to show and says so rather
-   * than rendering a design-fixture estimate as if it were the customer's. */
-  test('customer approval page without a link says no estimate is attached', async ({ browser }) => {
+  test('customer approval page loads with real approval lines', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'owner')
     const page = await ctx.newPage()
-    await gotoReady(page, '/customer-approval')
+    // A real approval link names its estimate; the bare route is the empty
+    // link (SAL-12), asserted in customer-estimate-approval.spec.ts.
+    await gotoReady(page, '/customer-approval?estimate=EST-0231')
     const text = await bodyText(page)
-    expect(text).toContain('No estimate attached')
-    expect(text).toContain('Ask your advisor to send you a new link')
-    expect(text).not.toContain('Authorise the work')
+    expect(text).toContain('EST-0231')
+    expect(text).toContain('What we found')
+    expect(text).toContain('Authorise the work')
     await ctx.close()
   })
 })

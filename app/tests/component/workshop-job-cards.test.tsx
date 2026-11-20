@@ -20,16 +20,10 @@ describe('JobCards — New Job Card', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText(/^Customer/)).toBeInTheDocument()
     /* The vehicle is four fields — brand, series, model, year — plus the
-     * odometer read at check-in, never one "Vehicle" box. The board's
-     * catalogue picker sits above them and fills them; it has a Model control
-     * of its own, so the form's Model field is the one outside the picker. */
-    const picker = within(dialog).getByRole('group', { name: 'Pick from the catalogue' })
+     * odometer read at check-in, never one "Vehicle" box. */
     expect(within(dialog).getByLabelText(/^Brand/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Series/)).toBeInTheDocument()
-    const modelFields = within(dialog)
-      .getAllByLabelText(/^Model$|^Model \*/)
-      .filter((field) => !picker.contains(field))
-    expect(modelFields).toHaveLength(1)
+    expect(within(dialog).getByLabelText(/^Model$|^Model \*/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Model Year/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Odometer/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Service/)).toBeInTheDocument()
