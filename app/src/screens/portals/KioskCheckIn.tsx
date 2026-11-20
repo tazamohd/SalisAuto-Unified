@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -8,13 +8,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { isLive, repository } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { todayIso, type CustomerRow, type VehicleRow } from './portal-data'
+import { KIOSK_COUNTDOWN_SECONDS, useKioskIdleReset } from './useKioskIdleReset'
 
 type Step = 'identify' | 'vehicle' | 'service' | 'done'
-/** A public terminal clears itself after this long untouched, with a visible
- *  countdown over the last `IDLE_WARN_MS`, so the next person to walk up never
- *  finds the last one's step, number or vehicles on the screen. */
-const IDLE_RESET_MS = 60_000
-const IDLE_WARN_MS = 10_000
 const STEPS: Step[] = ['identify', 'vehicle', 'service', 'done']
 
 /** A vehicle the identify step actually found, and who it belongs to. */
@@ -179,22 +175,31 @@ export function KioskCheckIn() {
   const [looking, setLooking] = useState(false)
   const [lookupError, setLookupError] = useState<string | null>(null)
 
+  /* Bumped by every restart. A lookup or booking still in flight when the
+   * terminal resets belongs to the walk-in who left: its late answer must not
+   * put their name, vehicles or ticket back on a screen the next person uses. */
+  const flowRef = useRef(0)
+
   const stepIndex = STEPS.indexOf(step)
 
   async function handleIdentify() {
     if (!phone.trim() && !plate.trim()) return
+    const flow = flowRef.current
     setLooking(true)
     setLookupError(null)
     try {
-      setIdentity(await identify(phone, plate))
+      const found = await identify(phone, plate)
+      if (flow !== flowRef.current) return
+      setIdentity(found)
       setStep('vehicle')
     } catch (cause) {
+      if (flow !== flowRef.current) return
       /* A failed lookup stays on this step. Advancing with an empty result
        * would be indistinguishable from "we have no record of you", and the two
        * want different answers from the person at the terminal. */
       setLookupError((cause as Error).message)
     } finally {
-      setLooking(false)
+      if (flow === flowRef.current) setLooking(false)
     }
   }
 
@@ -224,6 +229,7 @@ export function KioskCheckIn() {
     const vehicle = identity.vehicles.find((v) => v.id === selectedVehicle)
     const now = new Date()
     const timeLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    const flow = flowRef.current
     setConfirmError(null)
     try {
       await create.mutateAsync({
@@ -245,8 +251,10 @@ export function KioskCheckIn() {
           status: 'awaiting',
         } as unknown as Partial<RowOf<'appointments'>>,
       })
+      if (flow !== flowRef.current) return
       setStep('done')
     } catch (cause) {
+      if (flow !== flowRef.current) return
       setConfirmError((cause as Error).message)
     }
   }
@@ -255,6 +263,8 @@ export function KioskCheckIn() {
    *  included: the next person to walk up must not find the last one's name or
    *  their vehicles on the screen. */
   function handleRestart() {
+    flowRef.current += 1
+    setLooking(false)
     setStep('identify')
     setPhone('')
     setPlate('')
@@ -265,48 +275,13 @@ export function KioskCheckIn() {
     setLookupError(null)
   }
 
-  /* Idle reset. Only armed once something has been entered or a step taken. */
-  const inUse = step !== 'identify' || phone.trim() !== '' || plate.trim() !== ''
-  const lastTouch = useRef(Date.now())
-  const [idleLeftMs, setIdleLeftMs] = useState<number | null>(null)
-  useEffect(() => {
-    if (!inUse) {
-      setIdleLeftMs(null)
-      return
-    }
-    lastTouch.current = Date.now()
-    const touch = () => {
-      lastTouch.current = Date.now()
-      setIdleLeftMs(null)
-    }
-    window.addEventListener('pointerdown', touch)
-    window.addEventListener('keydown', touch)
-    const timer = window.setInterval(() => {
-      const left = IDLE_RESET_MS - (Date.now() - lastTouch.current)
-      if (left <= 0) {
-        handleRestart()
-        return
-      }
-      setIdleLeftMs(left <= IDLE_WARN_MS ? left : null)
-    }, 1000)
-    return () => {
-      window.removeEventListener('pointerdown', touch)
-      window.removeEventListener('keydown', touch)
-      window.clearInterval(timer)
-    }
-    // handleRestart only sets state; re-arming on each step keeps the window fresh.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inUse, step])
+  /* Past step one the screen shows who the walk-in is. Left untouched, it
+   * clears itself rather than waiting for the next stranger to press
+   * "New Check-In". */
+  const idleSecondsLeft = useKioskIdleReset(step !== 'identify', handleRestart)
 
   return (
     <main id="main-content" className="flex min-h-viewport flex-col bg-page">
-      {idleLeftMs !== null ? (
-        <p role="status" aria-live="polite" className="m-0 bg-tint-orange px-6 py-2 text-center text-sm font-semibold text-heading">
-          {t('Screen resets in')}{' '}
-          <span dir="ltr" className="font-mono">{Math.ceil(idleLeftMs / 1000)}</span>{' '}
-          {t('seconds. Touch the screen to keep going.')}
-        </p>
-      ) : null}
       {/* Header bar */}
       <header className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
         <div className="flex items-center gap-3">
@@ -371,6 +346,7 @@ export function KioskCheckIn() {
       {/* Step content */}
       <div className="flex flex-1 items-start justify-center px-4 py-6">
         <div className="w-full max-w-lg animate-fade-up motion-reduce:animate-none">
+          <IdleNotice secondsLeft={idleSecondsLeft} />
           {step === 'identify' ? (
             <IdentifyStep
               phone={phone}
@@ -409,6 +385,35 @@ export function KioskCheckIn() {
         </div>
       </div>
     </main>
+  )
+}
+
+/** The warning before an untouched terminal clears itself.
+ *
+ *  The live region is always mounted so assistive technology is listening
+ *  before the warning arrives, and it carries one sentence announced once per
+ *  countdown; the ticking number beside it is visual only, so a screen reader
+ *  is not read a new number every second. */
+function IdleNotice({ secondsLeft }: { secondsLeft: number | null }) {
+  const { t } = usePreferences()
+  const counting = secondsLeft !== null
+  return (
+    <div role="status" aria-live="polite" aria-atomic="true">
+      {counting ? (
+        <div className="mb-4 flex items-center gap-3 rounded-xl border border-salis-orange bg-tint-orange p-4 text-salis-orange-ink">
+          <Icon name="Timer" size={24} aria-hidden />
+          <p className="flex-1 text-start font-action text-sm font-medium">
+            {t('Still there? This screen clears in {seconds} seconds. Touch anywhere to continue.').replace(
+              '{seconds}',
+              String(KIOSK_COUNTDOWN_SECONDS),
+            )}
+          </p>
+          <span aria-hidden className="font-display text-2xl font-black tabular-nums" dir="ltr">
+            {secondsLeft}
+          </span>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
