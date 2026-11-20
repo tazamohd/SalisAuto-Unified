@@ -381,6 +381,11 @@ export function ApprovalInbox() {
           <ul className="m-0 flex list-none flex-col p-0">
             {shown.map((item, index) => {
               const blocked = !item.withinCeiling
+              /*  The board puts what is being asked beside the reference chip,
+               *  so a title that is only the reference again is not a headline
+               *  - it is the same string twice in one row. Estimates come back
+               *  that way, where the document is all the queue knows. */
+              const headline = item.title && item.title !== item.reference ? item.title : null
               const allowed = item.canApprove && item.mayApprove
               const isBusy = busy === item.key
               /* Why the approve button is unavailable, in the row's own terms:
@@ -421,13 +426,13 @@ export function ApprovalInbox() {
                         </StatusChip>
                       ) : null}
                     </div>
-                    {item.title ? (
-                      <p className="m-0 mt-1 text-sm font-semibold text-heading">{item.title}</p>
+                    {headline ? (
+                      <p className="m-0 mt-1 text-sm font-semibold text-heading">{headline}</p>
                     ) : null}
                     <p
                       className={
                         'm-0 text-sm ' +
-                        (item.title ? 'mt-0.5 font-normal text-muted' : 'mt-1 font-semibold text-heading')
+                        (headline ? 'mt-0.5 font-normal text-muted' : 'mt-1 font-semibold text-heading')
                       }
                     >
                       {item.party}
