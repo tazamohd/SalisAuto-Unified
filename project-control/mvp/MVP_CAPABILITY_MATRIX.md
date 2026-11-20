@@ -6,13 +6,13 @@ Generated: 2026-11-20 from `project-control/MASTER_REGISTRY.json` (generator: `a
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 185 | 39.4% |
-| NEEDS OWNERSHIP FIX | 213 | 45.4% |
-| MVP GAP | 12 | 2.6% |
+| DONE | 371 | 78.8% |
+| NEEDS OWNERSHIP FIX | 38 | 8.1% |
+| MVP GAP | 3 | 0.6% |
 | EXTERNAL DEPENDENCY | 7 | 1.5% |
-| POST-MVP | 28 | 6.0% |
+| POST-MVP | 28 | 5.9% |
 | FUTURE | 24 | 5.1% |
-| **TOTAL** | **469** | 100% |
+| **TOTAL** | **471** | 100% |
 
 ## Scope classes
 
@@ -20,18 +20,18 @@ The three words the owner is asked to accept. `MVP` is a step of a frozen journe
 
 | Scope class | Screens | Share |
 |---|---:|---:|
-| MVP | 300 | 64.0% |
-| FULL | 141 | 30.1% |
-| REFERENCE | 28 | 6.0% |
+| MVP | 302 | 64.1% |
+| FULL | 141 | 29.9% |
+| REFERENCE | 28 | 5.9% |
 
 Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
-| PRODUCTION_READY | 37 | DONE |
-| TESTED | 81 | DONE |
-| DATA_BACKED | 213 | NEEDS OWNERSHIP FIX |
-| IMPLEMENTED | 79 | DONE (auth content) or MVP GAP |
+| PRODUCTION_READY | 266 | DONE |
+| TESTED | 39 | DONE |
+| DATA_BACKED | 38 | NEEDS OWNERSHIP FIX |
+| IMPLEMENTED | 69 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
 
@@ -43,12 +43,12 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 | Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |
 |---|---|---|---|---:|---:|---:|
-| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 42 | 39 | 248 |
+| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 42 | 42 | 248 |
 | CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 | CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
 | CAP-AI | FUTURE | FUTURE | FULL | 8 | 0 | 0 |
-| CAP-BILLING | ALL | MVP_REQUIRED | MVP | 12 | 10 | 60 |
+| CAP-BILLING | ALL | MVP_REQUIRED | MVP | 12 | 12 | 60 |
 | CAP-BILLING | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
 | CAP-CRM | ALL | NOT_FROZEN | FULL | 26 | 26 | 111 |
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
@@ -62,26 +62,26 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | MVP | 12 | 12 | 48 |
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 19 |
 | CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 3 | 23 |
-| CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 12 | 12 | 73 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 50 | 46 | 248 |
+| CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 13 | 13 | 73 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 50 | 50 | 248 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 39 | 39 | 17 |
 | CAP-PORTALS | NATIVE | NOT_FROZEN | FULL | 2 | 0 | 0 |
-| CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 16 | 16 | 38 |
+| CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 17 | 17 | 38 |
 | CAP-REPORTING | ALL | NOT_FROZEN | FULL | 18 | 18 | 5 |
 | CAP-VEHICLES | ALL | MVP_REQUIRED | MVP | 14 | 14 | 135 |
 | CAP-VEHICLES | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 3 | 1 | 0 |
 | CAP-VEHICLES | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
 | CAP-WEBSITE | ACQUISITION_ENTRY | MVP_REQUIRED | MVP | 4 | 1 | 2 |
-| CAP-WEBSITE | MARKETING_CONTENT | NOT_FROZEN | FULL | 39 | 2 | 0 |
+| CAP-WEBSITE | MARKETING_CONTENT | NOT_FROZEN | FULL | 39 | 3 | 0 |
 | CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 49 | 49 | 281 |
 | CAP-WORKSHOP | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-WORKSHOP | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 
 ## Reconciliation
 
-Screens: 469 of 469 attributed. Endpoints: 1536 of 1536. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 471 of 471 attributed. Endpoints: 1536 of 1536. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

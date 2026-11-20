@@ -35,7 +35,7 @@
 | State machines | `packages/contract/src/entities/*.ts` | 105 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 996 policies |
 | Test catalogue | the spec files | 938 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 469 screens |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
 | Capability map, requirements, traceability | all of the above | 389 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.

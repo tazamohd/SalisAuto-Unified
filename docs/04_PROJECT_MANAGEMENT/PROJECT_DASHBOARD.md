@@ -22,46 +22,34 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 469 | `STATUS.json` |
-| Rendering | 469 of 469 | `STATUS.json` |
-| Wired to the API | 335 of 469 | `STATUS.json` |
-| Reading design fixtures | 5 of 469 | `STATUS.json` |
-| Product screens still to connect | 7 of 469 | `MASTER_REGISTRY.json` |
-| Screens with no backend collection (BLK-013) | 2 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 469 of 469 | `STATUS.json` |
+| Registered capabilities | 471 | `STATUS.json` |
+| Rendering | 471 of 471 | `STATUS.json` |
+| Wired to the API | 347 of 471 | `STATUS.json` |
+| Reading design fixtures | 0 of 471 | `STATUS.json` |
+| Product screens still to connect | 0 of 471 | `MASTER_REGISTRY.json` |
+| Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
+| End-to-end covered | 471 of 471 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 469 of 469 | `STATUS.json` |
-| Tablet verified | 469 of 469 | `STATUS.json` |
+| Arabic verified | 471 of 471 | `STATUS.json` |
+| Tablet verified | 471 of 471 | `STATUS.json` |
 | API endpoints | 1536 | the route files |
 | Test cases | 9363 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 6 | `BLOCKERS.json` |
+| Open blockers | 3 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 4 of 14 (measured 2026-10-27) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**7 of 469 product screens are still not connected to the API** (2 with no backend collection, 5 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 471 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
-| BLK-004 | CRITICAL | 5 rendered capabilities are mock-only | They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands. | 05 |
-| BLK-013 | HIGH | 2 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
 | BLK-012 | HIGH | 3 rendering capabilities are visited but assert nothing | The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test. | 07 |
-| BLK-006 | HIGH | 1 built screens owe their designed mobile layout | A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables. | 18 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | Design files with no SCREEN_MAP entry: PublicPortal.Marketplace | 02 |
 | BLK-010 | MEDIUM | 52 screen files are unreachable from any route | src/screens/admin/SettingsShell.tsx, src/screens/admin/useSystemIntegrations.ts, src/screens/ai/AIAutomation.tsx, src/screens/ai/AIChatbot.tsx, src/screens/ai/AIChatbotAssistant.tsx, src/screens/ai/AIServiceAdvisor.tsx, src/screens/ai/SmartPartsRecommendations.tsx, src/screens/auth/AuthFormField.tsx, src/screens/auth/firstRun.ts, src/screens/dashboard/OperationalDashboard.tsx, src/screens/feature/FeatureLayouts.tsx, src/screens/feature/layouts.ts, src/screens/hr/StaffGap.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/inventory/AddPartModal.tsx, src/screens/inventory/InventoryBits.tsx, src/screens/inventory/InventoryReportPanels.tsx, src/screens/inventory/InventoryReportTable.tsx, src/screens/inventory/InventoryScreen.tsx, src/screens/inventory/MovementDrawer.tsx, src/screens/inventory/MovementHistory.tsx, src/screens/inventory/MovementModal.tsx, src/screens/inventory/PartsTable.tsx, src/screens/inventory/PricingTab.tsx, src/screens/inventory/RecordMovementModal.tsx, src/screens/inventory/ReservationModal.tsx, src/screens/inventory/ledger.ts, src/screens/inventory/movementApi.ts, src/screens/inventory/movementKinds.ts, src/screens/inventory/partFields.ts, src/screens/parts/PartsNetworkDashboardSpec.tsx, src/screens/parts/PartsNetworkIncomingRequests.tsx, src/screens/parts/PartsNetworkMyRequests.tsx, src/screens/public/Marketplace.tsx, src/screens/public/sections/CtaBanner.tsx, src/screens/public/sections/Hero.tsx, src/screens/public/sections/HowItWorks.tsx, src/screens/public/sections/LeadField.tsx, src/screens/public/sections/LeadOutcome.tsx, src/screens/public/sections/PartnerLogos.tsx, src/screens/public/sections/Testimonials.tsx, src/screens/public/sections/TrustBand.tsx, src/screens/public/sections/ValueProposition.tsx, src/screens/registry/registryShared.tsx, src/screens/workshop/ScheduleTimeline.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/estimate-parts.tsx, src/screens/workshop/inspection-parts.tsx, src/screens/workshop/job-card-detail-parts.tsx, src/screens/workshop/stage-chrome.tsx, src/screens/workshop/workshop-qc-parts.tsx | 02 |
-
-## BLK-013 — per-screen inventory
-
-**2 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
-
-| Screen ID | Name | Route | Surface | Module | Domain | Purpose |
-| --- | --- | --- | --- | --- | --- | --- |
-| F-146 | General-Ledger | `/general-ledger` | app | accounting | featuremap | — |
-| F-148 | Trial-Balance | `/trial-balance` | app | accounting | featuremap | — |
 
 ## Open risks
 

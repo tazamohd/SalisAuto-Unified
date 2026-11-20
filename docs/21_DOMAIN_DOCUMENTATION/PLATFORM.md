@@ -472,15 +472,15 @@ stateDiagram-v2
 | D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
-| D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
+| D-RolesPermissions | `/roles-permissions` | app | yes | yes | yes | yes | verified | yes |
 | D-Settings | `/settings` | app | yes | yes | yes | yes | verified | yes |
 | D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
 | D-SuperAdmin | `/super-admin` | app | yes | yes | yes | yes | verified | yes |
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
-| D-Notification-Settings | `/notification-settings` | app | **mock** | yes | yes | yes | verified | yes |
-| D-System-Status | `/system-status` | app | **mock** | yes | yes | yes | verified | yes |
+| D-Notification-Settings | `/notification-settings` | app | yes | yes | yes | yes | verified | yes |
+| D-System-Status | `/system-status` | app | yes | yes | yes | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
 | F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
@@ -504,7 +504,7 @@ stateDiagram-v2
 | F-222 | `/data-backup` | app | yes | yes | yes | yes | verified | yes |
 | F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-225 | `/system-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-226 | `/user-settings` | app | **mock** | yes | yes | — | verified | yes |
+| F-226 | `/user-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-228 | `/security-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
 | F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
@@ -512,12 +512,12 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **9 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **5 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **9 of 248 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **6 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

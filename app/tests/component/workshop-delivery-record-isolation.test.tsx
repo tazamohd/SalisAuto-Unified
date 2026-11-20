@@ -20,7 +20,9 @@ describe('Delivery record isolation', () => {
     )
     await screen.findAllByText(new RegExp(first.id))
     fireEvent.click(screen.getByRole('checkbox', { name: /Keys Returned/ }))
-    fireEvent.change(screen.getByLabelText('Reading (km)'), { target: { value: '50000' } })
+    /*  The odometer strip labels its one field «At Delivery», beside the
+     *  read-only check-in reading; «Reading (km)» was the pre-board label. */
+    fireEvent.change(screen.getByLabelText(/At Delivery/), { target: { value: '50000' } })
     fireEvent.change(screen.getByLabelText('Supervisor override reason'), {
       target: { value: 'Replacement instrument cluster on the first vehicle' },
     })
@@ -29,7 +31,7 @@ describe('Delivery record isolation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Select another job' }))
     await screen.findAllByText(new RegExp(second.id))
     expect(screen.getByRole('checkbox', { name: /Keys Returned/ })).not.toBeChecked()
-    expect(screen.getByLabelText('Reading (km)')).toHaveValue('')
+    expect(screen.getByLabelText(/At Delivery/)).toHaveValue('')
     expect(screen.getByLabelText('Supervisor override reason')).toHaveValue('')
   })
 })
