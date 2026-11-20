@@ -2443,8 +2443,20 @@ const RETAINED_REFERENCE = [
 ].map((f) => path.normalize(f))
 
 const unreached = screenFiles.filter((f) => !reached.has(f)).map((f) => path.relative(APP, f))
-const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f))
-const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f))
+/*  Both lists reach MASTER_REGISTRY.json, BLOCKERS.json and the gap report,
+ *  which are committed and then checked against a fresh generation - so
+ *  neither may carry anything the platform decided. `path.relative` gives
+ *  `src\screens\...` here and `src/screens/...` on the runner, and an
+ *  unsorted list carries whatever order the directory walk returned,
+ *  case-insensitive on NTFS and something else elsewhere. `localeCompare`
+ *  splits the same way: a full-ICU Node orders `StaffGap.tsx` against
+ *  `staff-modals.tsx` differently from a small-ICU one. Either difference
+ *  fails the check for whoever did not generate the file. Forward slashes and
+ *  a code-unit sort read the same everywhere. */
+const toPosix = (f) => f.split(path.sep).join('/')
+const byPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f)).map(toPosix).sort(byPath)
+const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f)).map(toPosix).sort(byPath)
 
 // A path that stops existing should fail loudly rather than sit in the list
 // forever pretending to protect something.
@@ -3101,8 +3113,8 @@ outputs.push(write(path.join(DOCS, 'MASTER_GAP_REPORT.md'),
     : `_Never measured. \`project-control/GOLDEN_PATHS.json\` does not exist, so all ${GOLDEN_PATH_NAMES.length} read UNWRITTEN — ` +
       'which is "nobody has checked", not "checked and passing" and not "checked and failing". Run `npm run golden`._'}` +
   `\n\n## Designs not in the registry\n\n${unregistered.length ? unregistered.map((u) => `- \`project/${u}.dc.html\``).join('\n') : '_None — the registry covers every design file._'}` +
-  `\n\n## Screen files no route reaches\n\n${orphanFiles.length ? orphanFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
-  `\n\n## Retained as reference, deliberately not routed\n\nPre-kit implementations of feature-map routes that render \`FeatureScreenView\` today. Kept as the reference for building the real screen; routing one would put a legacy screen back in front of users. See \`RETAINED_REFERENCE\` in \`app/scripts/build-registry.mjs\`.\n\n${retainedFiles.length ? retainedFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
+  `\n\n## Screen files no route reaches\n\n${orphanFiles.length ? orphanFiles.map((o) => `- \`app/${o}\``).join('\n') : '_None._'}` +
+  `\n\n## Retained as reference, deliberately not routed\n\nPre-kit implementations of feature-map routes that render \`FeatureScreenView\` today. Kept as the reference for building the real screen; routing one would put a legacy screen back in front of users. See \`RETAINED_REFERENCE\` in \`app/scripts/build-registry.mjs\`.\n\n${retainedFiles.length ? retainedFiles.map((o) => `- \`app/${o}\``).join('\n') : '_None._'}` +
   `\n\n## Placeholder routes by domain\n\n| Domain | Placeholder | Total |\n|---|---|---|\n` +
   Object.entries(byDomain).filter(([, v]) => v.placeholder).sort((a, b) => b[1].placeholder - a[1].placeholder)
     .map(([k, v]) => `| ${DOMAIN_LABEL[k] ?? k} | ${v.placeholder} | ${v.total} |`).join('\n') + '\n'))
