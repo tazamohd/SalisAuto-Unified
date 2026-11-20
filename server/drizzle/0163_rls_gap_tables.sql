@@ -100,3 +100,22 @@ REVOKE INSERT, UPDATE, DELETE ON system_health FROM salis_app;
 --   USING ((SELECT app_scope()) <> 'self')
 --   WITH CHECK ((SELECT app_scope()) <> 'self');
 -- (repeat for auth_challenges, webhook_events, message_deliveries)
+
+--> statement-breakpoint
+-- The deny-by-default rule for portal logins, which
+-- tests/portal-supplier.test.ts pins for EVERY RLS-enabled table: an
+-- `r_external` restrictive policy, so a supplier principal is narrowed here
+-- by name and not merely by the absence of a permissive policy. The plan
+-- catalogue is workshop-facing (every tenant may read it); no external portal
+-- has business with any of the three.
+CREATE POLICY r_external ON plans AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'external')
+  WITH CHECK ((SELECT app_scope()) <> 'external');
+--> statement-breakpoint
+CREATE POLICY r_external ON supplier_applications AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'external')
+  WITH CHECK ((SELECT app_scope()) <> 'external');
+--> statement-breakpoint
+CREATE POLICY r_external ON system_health AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'external')
+  WITH CHECK ((SELECT app_scope()) <> 'external');
