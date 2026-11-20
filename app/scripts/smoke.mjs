@@ -1590,12 +1590,19 @@ Object.assign(EXPECTED_TEXT, {
   // PurchaseOrder port: the board's title replaced «Create Purchase Order».
   '/purchase-order': 'Purchase order',
   '/quotes/new': 'Quick quote',
-  '/daily-close': 'Branch cash box',
+  // The eight-lane finance pass gave the close its own «Daily close» page
+  // header in place of the board's «Branch cash box» panel title.
+  '/daily-close': 'Daily close',
   '/report-export': 'Export reports',
   '/accounting': 'Accounting dashboard',
   '/odoo-import': 'from Odoo',
   '/notification-settings': 'Notification settings',
   '/system-status': 'System status',
+  // Routed finance and parts screens: each renders its own page header,
+  // in every state, not the registry name the generated entry asserts.
+  '/record-payment': 'Record payment',
+  '/parts/:id': 'Part detail',
+  '/goods-receipt/:poId': 'Goods receipt',
   // CC-01: both screens render their own heading, so the generated
   // screen-name assertion above has to be shadowed here like the rest.
   '/technician-portal-job-timer': 'Job Timer',
