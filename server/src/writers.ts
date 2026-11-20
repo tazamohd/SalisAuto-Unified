@@ -117,6 +117,7 @@ import {
 import {
   checkBayFree,
   checkTransition,
+  lineAmountHalalas,
   payrollLineNetHalalas,
   type LifecycleKey,
   type TransitionOptions,
@@ -1360,7 +1361,11 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
         const qty = Number(value.qty ?? existing?.qty ?? 1)
         const unit = Number(value.unitPriceHalalas ?? existing?.unitPriceHalalas ?? 0)
-        value.totalHalalas = qty * unit
+        /* D-5: exact thousandths arithmetic, rounded half-up once — the
+         * contract's own line rule. The float multiply this replaces gave
+         * `0.7 × 115` as 80.49999…, which a bigint column then truncated
+         * against the half-up rule every other money path follows. */
+        value.totalHalalas = lineAmountHalalas({ qty, unitPriceHalalas: unit })
       }
       if ('status' in value) {
         const status = value.status
