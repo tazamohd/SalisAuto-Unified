@@ -29,7 +29,9 @@ jobs:
   build:
     name: Typecheck, build and gates
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The app suite alone takes about 18 minutes (7,135 tests), so 20 left
+    # no room for the build and gates that follow it.
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: app
