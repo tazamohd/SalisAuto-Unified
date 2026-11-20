@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-20
 
-889 spec files containing 9141 test cases.
+889 spec files containing 9147 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 671 | 6782 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 671 | 6788 | Handler behaviour, repository seam, presentation |
 | E2E | 99 | 738 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 45 | 516 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 26 | 335 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 352 | 4646 |
-| app | 423 | 3661 |
+| app | 423 | 3667 |
 | browser | 114 | 834 |
 
 ## Suites
@@ -462,7 +462,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
-| `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 2 | frontdesk |
+| `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 8 | frontdesk |
 | `app/tests/portal-seam-wiring.test.tsx` | UNIT_OR_API | 21 | customer, owner, procurement |
 | `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 13 | customer, technician, procurement, parts, owner |
 | `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 9 | technician, procurement, customer |

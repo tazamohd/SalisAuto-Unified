@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { KioskCheckIn } from '@/screens/portals/KioskCheckIn'
 import { renderWithProviders } from './helpers/render'
@@ -15,6 +15,9 @@ import { renderWithProviders } from './helpers/render'
 
 const live = vi.hoisted(() => ({ value: false }))
 const created = vi.fn()
+/** When `hold` is set, a check-in stays in flight until the test settles it
+ *  by hand, so one can still be pending when the terminal resets itself. */
+const booking = vi.hoisted(() => ({ hold: false, settle: null as null | (() => void) }))
 
 const CAMRY = {
   _id: 'veh-ahmed', plate: 'ABC 1234', make: 'Toyota Camry 2023',
@@ -50,7 +53,10 @@ vi.mock('@/data/repository', async (importOriginal) => {
         ...mod.repository.appointments,
         create: (input: Record<string, unknown>) => {
           created(input)
-          return Promise.resolve({ ...input, _id: 'apt-1' }) as Promise<never>
+          if (!booking.hold) return Promise.resolve({ ...input, _id: 'apt-1' }) as Promise<never>
+          return new Promise((resolve) => {
+            booking.settle = () => resolve({ ...input, _id: 'apt-1' })
+          }) as Promise<never>
         },
       },
     },
@@ -60,6 +66,8 @@ vi.mock('@/data/repository', async (importOriginal) => {
 beforeEach(() => {
   created.mockClear()
   live.value = false
+  booking.hold = false
+  booking.settle = null
 })
 
 describe('KioskCheckIn', () => {
@@ -104,5 +112,126 @@ describe('KioskCheckIn', () => {
     // No server computed a wait, so none is shown.
     expect(screen.queryByText('Estimated Wait Time')).toBeNull()
     expect(screen.queryByText(/\b15\b/)).toBeNull()
+  })
+
+  /** The identify step puts a customer's name and vehicles on a public
+   *  screen, so an untouched screen past step one must clear itself. */
+  describe('idle reset', () => {
+    const MINUTE = 60_000
+    const COUNTDOWN = 15_000
+    const WARNING = /This screen clears in 15 seconds/
+
+    beforeEach(() => {
+      live.value = true
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    async function advance(ms: number) {
+      await act(async () => {
+        vi.advanceTimersByTime(ms)
+      })
+    }
+
+    /** Identifies Ahmed, which puts his name and car on the screen. */
+    async function identifyAhmed() {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'frontdesk' })
+      await user.type(screen.getByLabelText('Phone Number'), '0552104471')
+      await user.click(screen.getByRole('button', { name: /Find My Vehicle/ }))
+      expect(await screen.findByRole('heading', { name: 'Select Your Vehicle' })).toBeInTheDocument()
+      expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+      return user
+    }
+
+    it('announces the countdown politely after a minute untouched', async () => {
+      await identifyAhmed()
+      const status = screen.getByRole('status')
+      expect(status).toHaveAttribute('aria-live', 'polite')
+      expect(status).toHaveTextContent('')
+
+      await advance(MINUTE - 1_000)
+      expect(screen.queryByText(WARNING)).toBeNull()
+
+      await advance(1_000)
+      expect(status).toHaveTextContent(WARNING)
+      // Nothing is cleared while the warning is up.
+      expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+    })
+
+    it('clears the customer and returns to step one when the countdown runs out', async () => {
+      await identifyAhmed()
+
+      await advance(MINUTE + COUNTDOWN)
+
+      expect(screen.getByRole('heading', { name: 'Identify Yourself' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Phone Number')).toHaveValue('')
+      expect(screen.queryByText(/Ahmed Al-Rashid/)).toBeNull()
+      expect(screen.queryByText(/Toyota Camry/)).toBeNull()
+      expect(screen.queryByText(WARNING)).toBeNull()
+    })
+
+    it('restarts the minute on any touch, key or pointer input', async () => {
+      await identifyAhmed()
+
+      await advance(MINUTE - 5_000)
+      fireEvent.pointerDown(document.body)
+      await advance(10_000)
+      expect(screen.queryByText(WARNING)).toBeNull()
+
+      fireEvent.keyDown(document.body, { key: 'Tab' })
+      await advance(MINUTE - 1_000)
+      expect(screen.queryByText(WARNING)).toBeNull()
+
+      await advance(1_000)
+      expect(screen.getByText(WARNING)).toBeInTheDocument()
+    })
+
+    it('cancels a running countdown when someone touches the screen', async () => {
+      await identifyAhmed()
+
+      await advance(MINUTE + 5_000)
+      expect(screen.getByText(WARNING)).toBeInTheDocument()
+
+      fireEvent.touchStart(document.body)
+      expect(screen.queryByText(WARNING)).toBeNull()
+
+      await advance(COUNTDOWN)
+      expect(screen.getByRole('heading', { name: 'Select Your Vehicle' })).toBeInTheDocument()
+      expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+    })
+
+    it('drops a booking that answers after the terminal has reset', async () => {
+      booking.hold = true
+      const user = await identifyAhmed()
+      await user.click(screen.getByRole('button', { name: /Toyota Camry 2023/ }))
+      await user.click(await screen.findByRole('button', { name: /Maintenance/ }))
+      await user.click(screen.getByRole('button', { name: /Confirm Check-In/ }))
+      expect(booking.settle).not.toBeNull()
+
+      // The server is slow; Ahmed walks away and the screen clears itself.
+      await advance(MINUTE + COUNTDOWN)
+      expect(screen.getByRole('heading', { name: 'Identify Yourself' })).toBeInTheDocument()
+
+      // His booking finally lands: it must not put his ticket on the blank terminal.
+      await act(async () => {
+        booking.settle?.()
+      })
+      expect(screen.queryByRole('heading', { name: 'Check-In Complete' })).toBeNull()
+      expect(screen.getByRole('heading', { name: 'Identify Yourself' })).toBeInTheDocument()
+    })
+
+    it('does not run on step one, where nobody has been identified', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'frontdesk' })
+      await user.type(screen.getByLabelText('Phone Number'), '055')
+
+      await advance(MINUTE + COUNTDOWN)
+
+      expect(screen.queryByText(WARNING)).toBeNull()
+      expect(screen.getByLabelText('Phone Number')).toHaveValue('055')
+    })
   })
 })
