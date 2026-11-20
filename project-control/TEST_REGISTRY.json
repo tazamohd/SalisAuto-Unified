@@ -10981,12 +10981,12 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "WorkflowBuilder — reads the workflowBuilder collection"
+        "WorkflowBuilder — persisted through workflowDefinitions"
       ],
       "cases": [
-        "renders the rows the collection returned: title, status, runs and description",
-        "reports a failed read with a retry instead of an empty register",
-        "keeps an authored workflow as a device draft and never writes it to the collection"
+        "renders the rows and step sequence the collection returned",
+        "saves an edited step sequence back through update — the survives-reload contract",
+        "creates a new workflow through the collection with its steps as the definition"
       ],
       "caseCount": 3,
       "touches": [],

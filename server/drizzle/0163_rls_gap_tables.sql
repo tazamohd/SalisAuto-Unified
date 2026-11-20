@@ -76,12 +76,19 @@ CREATE POLICY r_self ON system_health AS RESTRICTIVE FOR ALL
 -- this reason. A REVOKE in a SQL migration alone would be re-granted on the
 -- next deploy. Put these REVOKEs in migrate.ts beside the otp_challenges block,
 -- and keep them here too so the database is correct when the migration runs
--- alone.
-REVOKE INSERT, UPDATE, DELETE ON plans FROM salis_app;
---> statement-breakpoint
-REVOKE INSERT, UPDATE, DELETE ON supplier_applications FROM salis_app;
---> statement-breakpoint
-REVOKE INSERT, UPDATE, DELETE ON system_health FROM salis_app;
+-- alone. Guarded: on a freshly built database (the backup/restore drill, a
+-- first deploy) migrations run before migrate.ts creates the role, and an
+-- unguarded REVOKE aborts the whole run with `role "salis_app" does not
+-- exist`. When the role is created later, migrate.ts applies the same
+-- narrowing right after its blanket grant.
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'salis_app') THEN
+    REVOKE INSERT, UPDATE, DELETE ON plans FROM salis_app;
+    REVOKE INSERT, UPDATE, DELETE ON supplier_applications FROM salis_app;
+    REVOKE INSERT, UPDATE, DELETE ON system_health FROM salis_app;
+  END IF;
+END $$;
 
 --> statement-breakpoint
 -- B. NOT APPLIED. Pre-tenant auth-plane tables. Enable only after confirming
