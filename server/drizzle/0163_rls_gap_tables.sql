@@ -1,7 +1,5 @@
--- DRAFT — not in drizzle/meta/_journal.json, so migrate.ts will not run it.
--- Review, then move it to drizzle/ with the next journal entry.
---
--- Closes the row-level-security gap found on salis_auto: seven tables had no
+-- 0163 (promoted 2026-11-20 from drizzle/drafts/0156_rls_gap_tables.sql,
+-- unchanged in substance; D-1). Closes the row-level-security gap found on salis_auto: seven tables had no
 -- RLS at all, and salis_app held write grants on six of them.
 --
 -- Policy shape follows the existing conventions:
