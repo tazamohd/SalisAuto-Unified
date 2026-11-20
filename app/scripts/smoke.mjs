@@ -155,7 +155,7 @@ const EXPECTED_TEXT = {
   '/customer-app/appointments': "CustomerApp · Appointments",
   '/customer-app/insurance': "CustomerApp · Insurance",
   '/customer-app/loans': "CustomerApp · Loans",
-  '/customer-approval': "No estimate attached",
+  '/customer-approval': "What we found",
   '/customer-detail': "CustomerDetail",
   '/customer-feedback': "Service Feedback",
   '/customer-portal': "CustomerPortal",
@@ -1541,8 +1541,8 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
-  '/supplier-bill-detail': "Supplier bill not found",
-  '/purchase-order-detail': "Purchase order not found",
+  '/supplier-bill-detail': "Supplier-Bill-Detail",
+  '/purchase-order-detail': "Purchase-Order-Detail",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1557,8 +1557,19 @@ Object.assign(EXPECTED_TEXT, {
   '/call-center': 'Log a call',
   '/inventory': 'Inventory & Parts',
   '/vehicles': 'Every vehicle registered with the workshop',
+  // The estimate and inspection boards (#260) title the page itself; the
+  // older screens' section headings these entries named are gone with them.
   '/workshop-estimate': 'Cost Estimate',
   '/workshop-inspection': 'Vehicle Inspection',
+  // SAL-12: the bare approval link carries no estimate, so it says so rather
+  // than drawing work lines. The estimate itself (`?estimate=`) is asserted
+  // in e2e/customer-estimate-approval.spec.ts and the customer-portal golden
+  // path.
+  '/customer-approval': 'No estimate attached',
+  // Both detail pages are opened from a row (`?id=`); bare, they render
+  // their own not-found state, which is still their screen and not a crash.
+  '/supplier-bill-detail': 'Supplier bill not found',
+  '/purchase-order-detail': 'Purchase order not found',
   '/accounting/configuration': 'Accounting Settings',
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',

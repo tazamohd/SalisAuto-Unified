@@ -28,6 +28,7 @@ import {
   vehicleIsLegacy,
   vehicleSave,
 } from './VehicleFields'
+import { VehicleReference } from './VehicleReference'
 
 /** Opening a job card, for real.
  *
@@ -42,7 +43,9 @@ import {
  *
  *  The vehicle is four fields — brand, series, model, year (`VehicleFields`) —
  *  and the one-line `vehicleLabel` the API also takes is composed from them on
- *  submit. The odometer is the reading at check-in and is required: a card
+ *  submit. Under them, `VehicleReference` reads back what the reference
+ *  catalogue knows about the car named — its generation, regional trims,
+ *  badge twin and factory manual — without writing to the form. The odometer is the reading at check-in and is required: a card
  *  without it cannot say what the car had done when it arrived, which every
  *  warranty and service-interval question later turns on.
  */
@@ -324,6 +327,7 @@ export function JobCardForm({
         <FormErrorSummary />
         <Field name="customerName" label="Customer" required placeholder={t('Ahmed Al-Rashid')} />
         <VehicleFields />
+        <VehicleReference />
         <Field
           name="odometerKm"
           label="Odometer"

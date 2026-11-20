@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -77,7 +77,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/recommend/assignment` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/ai/recommend/parts` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/ai/recommend/schedule` | appointments:v | explicit | — | 1 |
-| GET | `/api/v1/appointment-reminders` | appointments:v | explicit | — | 2 |
+| GET | `/api/v1/appointment-reminders` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series` | appointments:? | generated | — | 1 |
 | POST | `/api/v1/appointment-series` | appointments:c | explicit | — | 1 |
@@ -198,7 +198,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/gate-passes/export` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/gate-passes/scan` | jobcards:e | explicit | — | 2 |
-| GET | `/api/v1/inspection-findings` | jobcards:? | generated | — | 3 |
+| GET | `/api/v1/inspection-findings` | jobcards:? | generated | — | 4 |
 | POST | `/api/v1/inspection-findings` | jobcards:? | generated | — | 2 |
 | DELETE | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 5 |
@@ -270,7 +270,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/part-warranties/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/part-warranty-settings` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/portal/technician/part-requests` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/quality-control` | jobcards:? | generated | — | 2 |
+| GET | `/api/v1/quality-control` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/quality-control/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/quality-control/export` | jobcards:? | generated | — | 1 |
@@ -333,7 +333,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicle-walkarounds/:id/history` | jobcards:v | explicit | — | **0** |
 | POST | `/api/v1/vehicle-walkarounds/:id/photos` | — | explicit | — | 1 |
 | GET | `/api/v1/vehicle-walkarounds/export` | jobcards:? | generated | — | 1 |
-| GET | `/api/v1/video-estimates` | estimates:v | explicit | — | 2 |
+| GET | `/api/v1/video-estimates` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/waiting-room/displays` | appointments:v | explicit | — | **0** |
 | POST | `/api/v1/waiting-room/displays` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/waiting-room/displays/:id/revoke` | appointments:e | explicit | — | 1 |
