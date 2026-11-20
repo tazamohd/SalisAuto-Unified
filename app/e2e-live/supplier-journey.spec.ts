@@ -46,9 +46,12 @@ test('a procurement agent raises a purchase order in the browser and it persists
 
   await signInLive(page, PROCUREMENT)
   await page.goto('/purchase-order')
-  /* The board port (#271) heads the page "Purchase order"; Supplier is the
-   * picker's label now, which the order step below selects by. */
-  await expect(page.getByRole('heading', { name: 'Purchase order', level: 1 })).toBeVisible()
+  /* The ported board (#260) titles itself "Purchase order" and takes the
+   * supplier as a labelled field in the order form, not under a heading.
+   * Exact, because the parts-flow stepper above it links "Supplier quotes". */
+  await expect(page.getByRole('heading', { level: 1, name: 'Purchase order' })).toBeVisible()
+  const supplierField = page.getByRole('combobox', { name: 'Supplier', exact: true })
+  await expect(supplierField).toBeVisible()
 
   /* The seeded front brake pads are genuinely below their reorder point (18
    * on hand against 25), so the Stock Alert offers them. Ordering from the
@@ -61,7 +64,7 @@ test('a procurement agent raises a purchase order in the browser and it persists
   const lines = page.getByRole('table')
   await expect(lines.getByText('BP-FR-220')).toBeVisible()
 
-  await page.getByLabel('Supplier').selectOption(aljazira!._id)
+  await supplierField.selectOption(aljazira!._id)
   const expected = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10)
   await page.getByLabel('Expected Delivery').fill(expected)
 

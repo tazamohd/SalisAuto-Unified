@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { PortalShell, surfaceFor } from '@/components/shell/PortalShell'
+import { TechnicianPortal } from '@/screens/portals/TechnicianPortal'
 import { TechnicianPortalMyJobs } from '@/screens/portals/technician/TechnicianPortalMyJobs'
 import { PurchaseAgentDashboard } from '@/screens/portals/purchase/PurchaseAgentDashboard'
 import { ClientPortalDashboard } from '@/screens/portals/client/ClientPortalDashboard'
@@ -92,6 +93,23 @@ describe('PortalShell surfaces', () => {
     expect(tabs).toHaveLength(5)
     expect(tabs[0]).toHaveAttribute('href', '/client-portal-dashboard')
     expect(screen.getByRole('link', { name: /SALIS AUTO/ })).toHaveAttribute('href', '/client-portal-dashboard')
+  })
+})
+
+describe('TechnicianPortal affordances', () => {
+  const CURRENT = JOBS.find((job) => job.st === 'in_progress')!
+
+  /* The shift chip and the parts/photo shortcuts this case once asked for
+   * belong to the TechMyJobs board (`project/workshop-flow/TechMyJobs.dc.html`),
+   * which no screen has been ported to yet; they are not asserted here. */
+  it('shows skeleton numerals while loading, then the current job with Open Job as its action', async () => {
+    renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
+    // Before the collections resolve, the stat tiles hold skeletons, not '…'.
+    expect(screen.queryByText('…')).toBeNull()
+    expect((await screen.findAllByText(CURRENT.cust)).length).toBeGreaterThan(0)
+    expect(screen.getByText('Current Job')).toBeInTheDocument()
+    const open = screen.getByRole('link', { name: /Open Job/ })
+    expect(open.getAttribute('href')).toMatch(/^\/technician-portal\/job-detail\?id=/)
   })
 })
 

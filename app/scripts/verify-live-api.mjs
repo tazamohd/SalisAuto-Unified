@@ -10,14 +10,12 @@
 //   technician POST /invoices         →  403 (RBAC re-checked server-side)
 //   POST /appointments → /appointments/:id/job-card (booking → check-in; a
 //                       second card from the same booking is 409)
-//   stage walk to `estimate`; repair before an approved, signed estimate is 422
-//   estimate → sent → approval link → public OTP (wrong code 401, the real code
-//                       from the API log) → customer signs → link_used on re-sign →
-//                       manager approves (the submitter may not: 403) → 409 on repeat;
-//                       the card moves to `repair` by itself
-//   owner marks the approved lines done and moves `qc`; the repairer passing
-//                       their own QC is 403 (segregation of duties, from the audit
-//                       trail); `qc` records the pass and moves `delivery`
+//   stage walk with three actors: owner drives into `repair`, manager moves
+//                       `qc`, `qc` passes the gate; the repairer passing their
+//                       own QC is 403 (segregation of duties, from the audit trail)
+//   estimate → approval link → public OTP (wrong code 401, the real code from
+//                       the API log) → customer signs → link_used on re-sign →
+//                       manager approves (the submitter may not: 403) → 409 on repeat
 //   POST /estimates/:id/invoice (job at delivery, else 422) → issue → payment,
 //                       replayed Idempotency-Key returns the first payment
 //   delivery sign-off (multipart PNG; a second is 409) and its read-back
@@ -309,8 +307,8 @@ async function main() {
    * JOURNEY. One customer, one vehicle, one booking, walked from the counter
    * to the gate — every leg against the same persistent rows, with the
    * refusals a repeat or a wrong actor meets on the way. The cast is the
-   * matrix's: the owner raises the work, performs the repair and moves the
-   * job into the QC bay, a manager approves the estimate (a different
+   * matrix's: the owner raises the work and performs the repair, a manager
+   * moves the job into the QC bay and approves the estimate (a different
    * approver from the submitter), and the qc role passes the gate — the role
    * that did the work cannot pass its own quality check, which the audit
    * trail proves below, not just the permission matrix. */
@@ -389,24 +387,66 @@ async function main() {
   const apptAfter = await json(apptAfterRes)
   check('the booking reads back completed', apptAfter?.status === 'completed', apptAfter?.status)
 
-  // 11) The stage walk, first leg. The owner moves the card through
-  //     inspection to the estimate stage. Repair is gated (D-215,
-  //     `customerApproval`): it waits for an estimate the customer has signed
-  //     and the shop has approved, so asking for it now is a 422 — and the
-  //     card moves on by itself once both are in (step 12).
-  async function transitionAs(bearer, to, expectStatus) {
-    const res = await fetch(`${BASE}/jobs/${journeyJobRef}/transition`, {
+  // 11) The stage walk, three actors, every stage gate met the way a garage
+  //     meets it. The owner checks the car in and moves it to estimate. Repair
+  //     is not a move anyone makes by hand: the job reaches it by itself once
+  //     the shop has approved the estimate and the customer has signed it
+  //     (step 12). Whoever moves a job into or out of `repair` has claimed the
+  //     work (the audit rows say so), so the manager moves it to the QC bay;
+  //     the qc role — which holds the approve the gate needs and none of the
+  //     repair — records the pass and hands it to delivery. A repairer passing
+  //     their own work is a 403, proved on a second card so the journey card
+  //     itself stays clean.
+  async function moveJob(jobRef, bearer, to) {
+    const res = await fetch(`${BASE}/jobs/${jobRef}/transition`, {
       method: 'POST',
       headers: asUser(bearer),
       body: JSON.stringify({ to }),
     })
-    const body = await json(res)
+    return { res, body: await json(res) }
+  }
+
+  async function transitionAs(bearer, to, expectStatus) {
+    const { res, body } = await moveJob(journeyJobRef, bearer, to)
     check(
       `transition to ${to} returns ${expectStatus}`,
       res.status === expectStatus,
       `status ${res.status} ${body?.error?.code ?? body?.stage ?? ''}`,
     )
     return body
+  }
+
+  async function stageOf(jobRef) {
+    const res = await fetch(`${BASE}/jobs/${jobRef}`, { headers: authed() })
+    return (await json(res))?.stage
+  }
+
+  /** Every approved line on the card marked done — the repair → qc gate. */
+  async function finishWorkLines(jobRef, bearer) {
+    const res = await fetch(`${BASE}/jobs/${jobRef}/work-lines`, { headers: asUser(bearer) })
+    const rows = (await json(res))?.rows ?? []
+    let done = 0
+    for (const line of rows) {
+      const doneRes = await fetch(`${BASE}/jobs/${jobRef}/work-lines/${line.lineId}/done`, {
+        method: 'POST',
+        headers: asUser(bearer),
+        body: '{}',
+      })
+      if (doneRes.status === 200) done += 1
+    }
+    return { status: res.status, rows: rows.length, done }
+  }
+
+  /** The qc role's checklist, every item passed — the qc → delivery gate. */
+  async function recordQcPass(jobRef, bearer) {
+    const listRes = await fetch(`${BASE}/workshop/qc-checklist`, { headers: asUser(bearer) })
+    const items = (await json(listRes))?.items ?? []
+    const res = await fetch(`${BASE}/jobs/${jobRef}/qc-result`, {
+      method: 'POST',
+      headers: asUser(bearer),
+      body: JSON.stringify({ result: 'pass', items: items.map((item) => ({ key: item.key, passed: true })) }),
+    })
+    return { status: res.status, items: items.length }
   }
 
   async function loginAs(email) {
@@ -425,28 +465,17 @@ async function main() {
 
   await transitionAs(token, 'inspection', 200)
   await transitionAs(token, 'estimate', 200)
-  const earlyRepairRes = await fetch(`${BASE}/jobs/${journeyJobRef}/transition`, {
-    method: 'POST',
-    headers: jsonHeaders(),
-    body: JSON.stringify({ to: 'repair' }),
-  })
-  const earlyRepair = await json(earlyRepairRes)
-  check(
-    'repair before an approved, signed estimate is refused 422 rule_violated',
-    earlyRepairRes.status === 422 && earlyRepair?.error?.code === 'rule_violated',
-    `status ${earlyRepairRes.status} ${earlyRepair?.error?.code}`,
-  )
+  // With no estimate approved and signed, the repair gate names what is missing.
+  await transitionAs(token, 'repair', 422)
 
   // 12) The estimate and the customer's decision. The owner raises the
-  //     estimate against the journey card and puts it forward (`sent`: a
-  //     decision is only made on a quote the customer was sent, SAL-11); the
-  //     approval link goes out; the customer's phone receives a one-time code
-  //     through the log transport (no messaging provider is configured — the
-  //     log line says the code was sent nowhere else, which is exactly the
-  //     boundary this lane may test); a wrong code is refused with attempts
-  //     left; the right one verifies; the signature lands as the customer's
-  //     acceptance — deliberately not the shop's approval — and a second sign
-  //     finds the link spent.
+  //     estimate against the journey card; the approval link goes out; the
+  //     customer's phone receives a one-time code through the log transport
+  //     (no messaging provider is configured — the log line says the code was
+  //     sent nowhere else, which is exactly the boundary this lane may test);
+  //     a wrong code is refused with attempts left; the right one verifies;
+  //     the signature lands as the customer's acceptance — deliberately not
+  //     the shop's approval — and a second sign finds the link spent.
   const estimateRes = await fetch(`${BASE}/estimates`, {
     method: 'POST',
     headers: jsonHeaders(),
@@ -468,13 +497,22 @@ async function main() {
     `status ${estimateRes.status} total ${journeyEstimate?.totalHalalas}`,
   )
 
-  const sentRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}`, {
-    method: 'PATCH',
-    headers: jsonHeaders(),
-    body: JSON.stringify({ status: 'sent' }),
-  })
-  const sent = await json(sentRes)
-  check('the estimate is put forward to the customer (sent)', sentRes.status === 200 && sent?.status === 'sent', `status ${sentRes.status} ${sent?.status}`)
+  // SAL-11: the quote is priced first and put forward second — a decision may
+  // only be made on an estimate that was sent to the customer.
+  async function sendEstimate(estimateRef) {
+    const res = await fetch(`${BASE}/estimates/${estimateRef}`, {
+      method: 'PATCH',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ status: 'sent' }),
+    })
+    return { res, body: await json(res) }
+  }
+  const sent = await sendEstimate(journeyEstimate._id)
+  check(
+    'the estimate is put to the customer (sent) before anyone decides on it',
+    sent.res.status === 200 && sent.body?.status === 'sent',
+    `status ${sent.res.status} ${sent.body?.status}`,
+  )
 
   const linkRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}/issue-approval-link`, {
     method: 'POST',
@@ -498,6 +536,11 @@ async function main() {
     process.exit(1)
   }
   const { readFileSync, statSync } = await import('node:fs')
+  // The code the development transport wrote, read only from the log lines
+  // written after this run asked for it — an earlier run's code for another
+  // phone must never sign this estimate.
+  const codeWrittenSince = (offset) =>
+    [...readFileSync(otpLog, 'utf8').slice(offset).matchAll(/code (\d{4,8}) for sms:/g)].map((m) => m[1]).pop()
   const logOffset = statSync(otpLog).size
 
   const otpRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/request-otp`, {
@@ -524,11 +567,7 @@ async function main() {
     `status ${wrongVerifyRes.status} attempts left ${wrongVerify?.attemptsLeft}`,
   )
 
-  // The code the development transport wrote, read only from the log lines
-  // written after this run asked for it — an earlier run's code for another
-  // phone must never sign this estimate.
-  const logTail = readFileSync(otpLog, 'utf8').slice(logOffset)
-  const otpCode = [...logTail.matchAll(/code (\d{4,8}) for sms:/g)].map((m) => m[1]).pop()
+  const otpCode = codeWrittenSince(logOffset)
   check('the development transport wrote exactly one code to the API log', Boolean(otpCode), otpCode ?? 'none found')
 
   const verifyRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/verify-otp`, {
@@ -600,65 +639,100 @@ async function main() {
   })
   check('approving the approved estimate again is refused 409', reApproveRes.status === 409, `status ${reApproveRes.status}`)
 
-  // 12b) The stage walk, second leg. Signed and approved, the card moved to
-  //      repair by itself (the automatic move runs the same gate). The owner
-  //      does the work — every approved line marked done, the `workDone`
-  //      gate — and moves the card out of repair into the QC bay. Whoever
-  //      moves a job into or out of `repair` has claimed the work (the audit
-  //      rows say so), so the owner passing their own QC is a 403: the control
-  //      the role matrix cannot express, read from the audit trail. The qc
-  //      role — which holds the approve the gate needs and none of the
-  //      repair — records the pass and releases the car to delivery.
-  const atRepairRes = await fetch(`${BASE}/jobs/${journeyJobRef}`, { headers: authed() })
-  const atRepair = await json(atRepairRes)
-  check('the signed, approved estimate moved the job to repair by itself', atRepair?.stage === 'repair', atRepair?.stage)
+  // The shop's approval and the customer's signature together release the
+  // work: nobody moves the card to repair, the system does.
+  const atRepair = await stageOf(journeyJobRef)
+  check('approved and signed, the job moves to repair by itself', atRepair === 'repair', atRepair)
 
-  const workLinesRes = await fetch(`${BASE}/jobs/${journeyJobRef}/work-lines`, { headers: authed() })
-  const workLines = (await json(workLinesRes))?.rows ?? []
-  check('the approved estimate lines are the job’s work lines', workLinesRes.status === 200 && workLines.length === 2, `status ${workLinesRes.status} lines ${workLines.length}`)
-  let linesDone = 0
-  for (const line of workLines) {
-    const doneRes = await fetch(`${BASE}/jobs/${journeyJobRef}/work-lines/${line.lineId}/done`, {
-      method: 'POST',
-      headers: jsonHeaders(),
-      body: '{}',
-    })
-    if (doneRes.status === 200) linesDone += 1
-  }
-  check('the repairer marks every approved line done', linesDone === workLines.length && linesDone > 0, `${linesDone} of ${workLines.length}`)
-
-  await transitionAs(token, 'qc', 200)
-
-  const sodRes = await fetch(`${BASE}/jobs/${journeyJobRef}/transition`, {
-    method: 'POST',
-    headers: jsonHeaders(),
-    body: JSON.stringify({ to: 'delivery' }),
-  })
-  const sod = await json(sodRes)
+  // The work: every approved line done, the manager moves it to the QC bay,
+  // the qc role records a pass and hands it to delivery.
+  const work = await finishWorkLines(journeyJobRef, token)
   check(
-    'the repairer passing their own QC is refused 403',
-    sodRes.status === 403,
-    `status ${sodRes.status} ${sod?.error?.code ?? ''}`,
+    'every approved line on the journey card is marked done',
+    work.status === 200 && work.rows === 2 && work.done === 2,
+    `status ${work.status} ${work.done}/${work.rows} done`,
   )
-
-  const checklistRes = await fetch(`${BASE}/workshop/qc-checklist`, { headers: asUser(qcToken) })
-  const checklist = (await json(checklistRes))?.items ?? []
-  const qcResultRes = await fetch(`${BASE}/jobs/${journeyJobRef}/qc-result`, {
-    method: 'POST',
-    headers: asUser(qcToken),
-    body: JSON.stringify({ result: 'pass', items: checklist.map((item) => ({ key: item.key, passed: true })) }),
-  })
-  check(
-    'the qc role records the pass against the garage’s checklist',
-    checklistRes.status === 200 && checklist.length > 0 && qcResultRes.status === 201,
-    `checklist ${checklistRes.status} (${checklist.length} items) result ${qcResultRes.status}`,
-  )
-
+  await transitionAs(managerToken, 'qc', 200)
+  const qcPass = await recordQcPass(journeyJobRef, qcToken)
+  check('the qc role records a passing inspection', qcPass.status === 201 && qcPass.items > 0, `status ${qcPass.status}`)
   const delivered = await transitionAs(qcToken, 'delivery', 200)
   check(
     'the job is at delivery, completed',
     delivered?.stage === 'delivery' && delivered?.st === 'completed',
     `${delivered?.stage} ${delivered?.st}`,
+  )
+
+  // The control the matrix cannot express: the same actor drives a second
+  // card out of repair and then tries to pass its quality gate. The second
+  // card meets every gate the first did — its own sent, signed and approved
+  // estimate, its lines done, a QC pass on record — so the one thing left
+  // to refuse it is the audit trail, not the role table and not a gate. It
+  // belongs to its own customer: a second code to the journey customer's
+  // phone inside a minute would meet the resend cooldown, not this control.
+  const sodStamp = String((Number(journeyStamp) + 1) % 100_000_000).padStart(8, '0')
+  const sodCustomer = await json(
+    await fetch(`${BASE}/customers`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ name: `Second-card Customer ${sodStamp}`, phone: `+966 5${sodStamp}` }),
+    }),
+  )
+  const sodJobRes = await fetch(`${BASE}/jobs`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({
+      customerId: sodCustomer._id,
+      customerName: sodCustomer.name,
+      vehicleLabel: 'Toyota Camry 2024',
+      service: 'maintenance',
+    }),
+  })
+  const sodJob = await json(sodJobRes)
+  for (const to of ['inspection', 'estimate']) await moveJob(sodJob._id, token, to)
+  const sodEstimate = await json(
+    await fetch(`${BASE}/estimates`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({
+        jobCardId: sodJob._id,
+        customerId: sodCustomer._id,
+        customerName: sodCustomer.name,
+        vehicleLabel: 'Toyota Camry 2024',
+        lines: [{ description: 'Second-card oil service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+      }),
+    }),
+  )
+  await sendEstimate(sodEstimate._id)
+  const sodLink = await json(
+    await fetch(`${BASE}/estimates/${sodEstimate._id}/issue-approval-link`, { method: 'POST', headers: jsonHeaders(), body: '{}' }),
+  )
+  const sodToken = encodeURIComponent(sodLink.token)
+  const sodOffset = statSync(otpLog).size
+  const sodOtp = await json(
+    await fetch(`${BASE}/public/estimates/${sodToken}/request-otp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }),
+  )
+  const publicPost = (path, payload) =>
+    fetch(`${BASE}/public/estimates/${sodToken}/${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ challengeId: sodOtp.challengeId, ...payload }),
+    })
+  await publicPost('verify-otp', { code: codeWrittenSince(sodOffset) })
+  await publicPost('sign', { action: 'approve', signatureShape: 'typed', fullName: sodCustomer.name, consent: true })
+  await fetch(`${BASE}/estimates/${sodEstimate._id}/approve`, { method: 'POST', headers: asUser(managerToken), body: '{}' })
+  const sodWork = await finishWorkLines(sodJob._id, token)
+  const sodToQc = await moveJob(sodJob._id, token, 'qc')
+  const sodQc = await recordQcPass(sodJob._id, qcToken)
+  check(
+    'the second card meets every gate: approved and signed, work done, the owner moves it to QC, QC passed',
+    sodWork.done === sodWork.rows && sodWork.rows === 1 && sodToQc.res.status === 200 && sodQc.status === 201,
+    `lines ${sodWork.done}/${sodWork.rows} to-qc ${sodToQc.res.status} ${sodToQc.body?.error?.message ?? ''} qc ${sodQc.status}`,
+  )
+  const sod = await moveJob(sodJob._id, token, 'delivery')
+  check(
+    'the repairer passing their own QC is refused 403',
+    sod.res.status === 403,
+    `status ${sod.res.status} ${sod.body?.error?.code ?? ''}`,
   )
 
   // 13) Invoice from the estimate. The job is at delivery, so the stage gate

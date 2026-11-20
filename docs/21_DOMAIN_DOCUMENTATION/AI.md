@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-17
 
 ## Purpose and scope
 
@@ -86,13 +86,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/next-gen-technologies/:id` | ai:? | generated | — | 1 |
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
 | GET | `/api/v1/next-gen-technologies/export` | ai:? | generated | — | 1 |
-| GET | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 3 |
-| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 3 |
-| GET | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 1 |
-| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 1 |
+| GET | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 4 |
+| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 4 |
+| GET | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
+| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
 | POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:? | generated | — | **0** |
-| GET | `/api/v1/workflow-builder/export` | aiadmin:? | generated | — | 1 |
+| GET | `/api/v1/workflow-builder/export` | aiadmin:? | generated | — | 2 |
 
 ## Business rules
 

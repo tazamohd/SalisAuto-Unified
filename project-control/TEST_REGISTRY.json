@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 886,
-    "cases": 9097,
+    "suites": 887,
+    "cases": 9106,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6741,
+      "UNIT_OR_API": 6750,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -583,7 +583,7 @@
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
-        "customer approval link with no estimate says so and shows no work",
+        "customer approval page loads with real approval lines",
         "Customer portal lifecycle",
         "portal → booking → service tracking → wallet → orders"
       ],
@@ -1645,6 +1645,11 @@
           "method": null,
           "path": "/vehicle-inspections",
           "norm": "vehicle-inspections"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-findings",
+          "norm": "inspection-findings"
         },
         {
           "method": "POST",
@@ -6338,7 +6343,7 @@
         "Manage subscription links to the subscription page",
         "renders the header, the Change Password form with the right autocomplete hints",
         "validates the confirmation on blur, before any submit, and clears it once it matches",
-        "lists what the server recorded and pins IPs LTR",
+        "lists what the server recorded, groups entries by day, and pins IPs LTR",
         "filters by category chip and reports an honest empty state"
       ],
       "caseCount": 6,
@@ -7498,7 +7503,7 @@
         "CustomerAppShell"
       ],
       "cases": [
-        "holds a loading state until the collections land, then greets over the live hero",
+        "greets before the collections land, with the loading state under it, then the live hero",
         "lists the customer’s vehicles from the collection",
         "keeps the four board tabs and no operational sidebar"
       ],
@@ -14004,6 +14009,7 @@
       "describes": [
         "surfaceFor",
         "PortalShell surfaces",
+        "TechnicianPortal affordances",
         "TechnicianPortalMyJobs",
         "PurchaseAgentDashboard",
         "ClientPortalDashboard"
@@ -14014,11 +14020,12 @@
         "gives the technician five real tabs on the phone bar, on the flat routes too",
         "gives the purchase agent a surface whose brand link lands on a real route",
         "gives the client portal its five tabs, home first",
+        "shows skeleton numerals while loading, then the current job with Open Job as its action",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -14848,6 +14855,7 @@
         "WorkshopCheckIn shows neither notice when the registers hold the job’s records",
         "WorkshopInspection says no findings are recorded yet",
         "WorkshopInspection shows no empty state while the findings read is pending",
+        "WorkshopInspection takes no verdict on a chosen card until its saved findings have loaded",
         "WorkshopSignature says no invoice is raised for the job",
         "says the assigned branch is missing rather than printing \"—\"",
         "names the branch when the read has it",
@@ -14856,7 +14864,7 @@
         "renders the empty state’s title and description translated, with no English left",
         "translates the WelcomePage empty state the same way"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -16505,13 +16513,14 @@
         "feature layouts"
       ],
       "cases": [
+        "only name routes the kit renders",
         "link only to routes that exist",
         "bind only to collections the repository has",
         "carry at most one primary action per screen",
         "give every layout the block it renders from",
         "open a wizard only from a wizard action"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -44303,6 +44312,56 @@
         "parts",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
+      "file": "server/tests/workflow-definitions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "workflow definitions (workflowBuilder): writable collection, tenant-scoped"
+      ],
+      "cases": [
+        "lists the definitions the tenant holds",
+        "creates a workflow, born a draft whatever the body says, and reads it back",
+        "persists a step sequence as JSON and returns it exactly: the survives-reload contract",
+        "refuses a create from a role without the aiadmin create grant",
+        "refuses an empty title rather than storing a nameless workflow",
+        "never lists another tenant’s workflow definitions"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-builder/${row._id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workflow-builder/${row._id}",
+          "norm": "workflow-builder/*"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "owner",
+        "advisor"
       ]
     },
     {

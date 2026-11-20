@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { formatTime } from '@/lib/format'
+import { DATE, formatDate, formatTime } from '@/lib/format'
 import type { Language } from '@/data/types'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
@@ -100,8 +100,41 @@ function detailOf(entry: AuditLogEntry): string {
   return [entry.entityId, entry.reason].filter(Boolean).join(' — ')
 }
 
+/** The workshop's day, read in Riyadh time like every other date the design
+ *  pairs (`formatDualDate`), so a late-evening UTC entry does not land on
+ *  tomorrow's heading. Row times use the same zone, so a heading and the
+ *  times under it always describe the same day. */
+const WORKSHOP_TIME_ZONE = 'Asia/Riyadh'
+
 function timeOf(entry: AuditLogEntry, language: Language): string {
-  return formatTime(entry.at, language, { hour: '2-digit', minute: '2-digit' })
+  return formatTime(entry.at, language, { hour: '2-digit', minute: '2-digit', timeZone: WORKSHOP_TIME_ZONE })
+}
+
+const dayKeyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: WORKSHOP_TIME_ZONE })
+
+interface DayGroup {
+  key: string
+  label: string
+  entries: AuditLogEntry[]
+}
+
+/** Entries under one heading per day, in the order the server returned them
+ *  (newest first). Only time is printed on a row, so without a day heading two
+ *  entries a week apart read as the same morning. */
+function groupByDay(entries: readonly AuditLogEntry[], language: Language): DayGroup[] {
+  const groups: DayGroup[] = []
+  for (const entry of entries) {
+    const at = new Date(entry.at)
+    const key = Number.isNaN(at.getTime()) ? entry.at : dayKeyFormat.format(at)
+    const last = groups[groups.length - 1]
+    if (last?.key === key) {
+      last.entries.push(entry)
+      continue
+    }
+    const label = formatDate(entry.at, language, { ...DATE, weekday: 'long', timeZone: WORKSHOP_TIME_ZONE })
+    groups.push({ key, label, entries: [entry] })
+  }
+  return groups
 }
 
 export function AuditLog() {
@@ -127,6 +160,7 @@ export function AuditLog() {
         detailOf(e).toLowerCase().includes(q),
     )
   }, [query.data, search, t])
+  const days = useMemo(() => groupByDay(filtered, language), [filtered, language])
 
   if (!isLive) {
     return (
@@ -218,94 +252,106 @@ export function AuditLog() {
           />
         </Card>
       ) : isMobile ? (
-        <div className="flex flex-col gap-2.5">
-          {filtered.map((entry) => {
-            const style = CATEGORY_STYLE[entry.category]
-            return (
-              <Card key={entry.id} className="px-4 py-3">
-                <MobileCardHeader
-                  leading={
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="flex flex-shrink-0 rounded-lg p-1.5"
-                        style={{ background: style.bg, color: style.color }}
-                      >
-                        <Icon name={iconFor(entry)} size={14} />
-                      </span>
-                      <span className="text-[13px] font-semibold text-heading">
-                        {entry.actorName ?? t('System')}
-                      </span>
-                    </div>
-                  }
-                  trailing={<span className="text-[11px] text-muted">{timeOf(entry, language)}</span>}
-                />
-                <MobileCardRow label={t('Action')} value={describe(entry, t)} />
-                <MobileCardRow label={t('Details')} value={detailOf(entry) || '—'} />
-                <MobileCardRow
-                  label={t('IP')}
-                  value={<span dir="ltr" className="font-mono">{entry.ip ?? '—'}</span>}
-                />
-              </Card>
-            )
-          })}
-        </div>
-      ) : (
-        <Card className="overflow-hidden rounded-2xl p-0">
-          <div className="p-6">
-            <div className="relative" style={{ paddingInlineStart: '28px' }}>
-              <div
-                className="absolute bottom-0 top-0 w-0.5 bg-border"
-                style={{ insetInlineStart: '13px' }}
-              />
-              {filtered.map((entry, idx) => {
-                const style = CATEGORY_STYLE[entry.category]
-                return (
-                  <div
-                    key={entry.id}
-                    className={
-                      'relative flex gap-4 py-3.5' +
-                      (idx < filtered.length - 1 ? ' border-0 border-b border-solid border-border' : '')
+        days.map((day) => (
+          <section key={day.key} aria-labelledby={`audit-day-${day.key}`} className="flex flex-col gap-2.5">
+            <h2 id={`audit-day-${day.key}`} className="m-0 text-[13px] font-bold text-heading">
+              {day.label}
+            </h2>
+            {day.entries.map((entry) => {
+              const style = CATEGORY_STYLE[entry.category]
+              return (
+                <Card key={entry.id} className="px-4 py-3">
+                  <MobileCardHeader
+                    leading={
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="flex flex-shrink-0 rounded-lg p-1.5"
+                          style={{ background: style.bg, color: style.color }}
+                        >
+                          <Icon name={iconFor(entry)} size={14} />
+                        </span>
+                        <span className="text-[13px] font-semibold text-heading">
+                          {entry.actorName ?? t('System')}
+                        </span>
+                      </div>
                     }
-                  >
-                    <span
-                      className={'absolute h-2.5 w-2.5 rounded-full ' + style.dot}
-                      style={{
-                        insetInlineStart: '-22px',
-                        top: '18px',
-                        border: '2px solid var(--bg-page)',
-                      }}
-                    />
-                    <div className="flex flex-1 items-start gap-3">
-                      <span
-                        className="flex flex-shrink-0 rounded-lg p-1.5"
-                        style={{ background: style.bg, color: style.color }}
+                    trailing={<span className="text-[11px] text-muted">{timeOf(entry, language)}</span>}
+                  />
+                  <MobileCardRow label={t('Action')} value={describe(entry, t)} />
+                  <MobileCardRow label={t('Details')} value={detailOf(entry) || '—'} />
+                  <MobileCardRow
+                    label={t('IP')}
+                    value={<span dir="ltr" className="font-mono">{entry.ip ?? '—'}</span>}
+                  />
+                </Card>
+              )
+            })}
+          </section>
+        ))
+      ) : (
+        days.map((day) => (
+          <section key={day.key} aria-labelledby={`audit-day-${day.key}`} className="flex flex-col gap-2">
+            <h2 id={`audit-day-${day.key}`} className="m-0 text-[13px] font-bold text-heading">
+              {day.label}
+            </h2>
+            <Card className="overflow-hidden rounded-2xl p-0">
+              <div className="p-6">
+                <div className="relative" style={{ paddingInlineStart: '28px' }}>
+                  <div
+                    className="absolute bottom-0 top-0 w-0.5 bg-border"
+                    style={{ insetInlineStart: '13px' }}
+                  />
+                  {day.entries.map((entry, idx) => {
+                    const style = CATEGORY_STYLE[entry.category]
+                    return (
+                      <div
+                        key={entry.id}
+                        className={
+                          'relative flex gap-4 py-3.5' +
+                          (idx < day.entries.length - 1 ? ' border-0 border-b border-solid border-border' : '')
+                        }
                       >
-                        <Icon name={iconFor(entry)} size={14} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="m-0 text-[13px] text-body">
-                          <span className="font-semibold text-heading">
-                            {entry.actorName ?? t('System')}
-                          </span>{' '}
-                          {describe(entry, t)}
-                        </p>
-                        {detailOf(entry) && (
-                          <p className="m-0 mt-0.5 text-[11px] text-muted">{detailOf(entry)}</p>
-                        )}
+                        <span
+                          className={'absolute h-2.5 w-2.5 rounded-full ' + style.dot}
+                          style={{
+                            insetInlineStart: '-22px',
+                            top: '18px',
+                            border: '2px solid var(--bg-page)',
+                          }}
+                        />
+                        <div className="flex flex-1 items-start gap-3">
+                          <span
+                            className="flex flex-shrink-0 rounded-lg p-1.5"
+                            style={{ background: style.bg, color: style.color }}
+                          >
+                            <Icon name={iconFor(entry)} size={14} />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="m-0 text-[13px] text-body">
+                              <span className="font-semibold text-heading">
+                                {entry.actorName ?? t('System')}
+                              </span>{' '}
+                              {describe(entry, t)}
+                            </p>
+                            {detailOf(entry) && (
+                              <p className="m-0 mt-0.5 text-[11px] text-muted">{detailOf(entry)}</p>
+                            )}
+                          </div>
+                          <div className="flex-shrink-0 text-end">
+                            <span className="text-[11px] text-muted">{timeOf(entry, language)}</span>
+                            <p className="m-0 mt-0.5 font-mono text-[10px] text-muted" dir="ltr">
+                              {entry.ip ?? '—'}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex-shrink-0 text-end">
-                        <span className="text-[11px] text-muted">{timeOf(entry, language)}</span>
-                        <p className="m-0 mt-0.5 font-mono text-[10px] text-muted" dir="ltr">
-                          {entry.ip ?? '—'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </Card>
+                    )
+                  })}
+                </div>
+              </div>
+            </Card>
+          </section>
+        ))
       )}
     </div>
   )
