@@ -1,107 +1,83 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { ReactElement } from 'react'
-import { PreferencesProvider } from '@/providers/PreferencesProvider'
-import { SessionProvider } from '@/providers/SessionProvider'
-import { RepositoryProvider } from '@/providers/RepositoryProvider'
-import { ToastProvider } from '@/components/ui/Toast'
-import { ModalProvider } from '@/components/ui/Modal'
+import type { AuditLogEntry, AuditLogQuery } from '@/data/repository'
 import { Settings } from '@/screens/admin/Settings'
 import { Profile } from '@/screens/admin/Profile'
 import { AuditLog } from '@/screens/admin/AuditLog'
+import { renderWithProviders } from '../helpers/render'
 
-/** The settings family, mounted the way the app mounts it: session, toasts
- *  and the modal queue present, an owner signed in to the fixture build. */
-function renderAdmin(ui: ReactElement, route = '/settings') {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <PreferencesProvider>
-        <SessionProvider>
-          <RepositoryProvider>
-            <ToastProvider>
-              <ModalProvider>
-                <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
-              </ModalProvider>
-            </ToastProvider>
-          </RepositoryProvider>
-        </SessionProvider>
-      </PreferencesProvider>
-    </QueryClientProvider>
-  )
+/** The settings family, mounted through the shared harness (English, an owner
+ *  signed in to the fixture build).
+ *
+ *  Settings and Profile run on the fixture build: no API, so each says so
+ *  rather than inventing a form or an account. The audit trail is only ever
+ *  recorded server-side, so its cases stand in a live audit read — the same
+ *  seam `ux-states-live.test.tsx` uses — answering per category as the
+ *  server's `category` filter does. The session stays a fixture one: it keys
+ *  off `API_URL`, which this mock leaves alone. */
+
+const auditList = vi.hoisted(() => vi.fn())
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  return { ...actual, isLive: true, auditLogApi: { list: auditList } }
+})
+
+function entry(overrides: Partial<AuditLogEntry> & Pick<AuditLogEntry, 'id' | 'action' | 'entity' | 'category'>): AuditLogEntry {
+  return {
+    actorId: 'u-1',
+    actorName: 'Abdullah',
+    actorRole: 'owner',
+    entityId: null,
+    reason: null,
+    source: 'api',
+    ip: null,
+    at: '2026-11-10T08:00:00.000Z',
+    ...overrides,
+  }
 }
 
+const TRAIL: AuditLogEntry[] = [
+  entry({ id: 'a-1', action: 'create', entity: 'session', category: 'auth', ip: '192.168.1.45' }),
+  entry({ id: 'a-2', action: 'create', entity: 'job_card', category: 'data', entityId: 'JC-1042', ip: '10.0.0.7' }),
+]
+
 beforeEach(() => {
-  localStorage.setItem('salis-role', 'owner')
+  auditList.mockImplementation(async ({ category }: AuditLogQuery = {}) =>
+    category ? TRAIL.filter((row) => row.category === category) : TRAIL,
+  )
 })
 
 afterEach(() => {
+  vi.clearAllMocks()
   localStorage.clear()
-  cleanup()
 })
 
 describe('Settings (workshop)', () => {
-  it('keeps the smoke contract: the Settings H1, the Workshop Profile card and the section nav', () => {
-    renderAdmin(<Settings />)
+  it('keeps the smoke contract: the Settings H1 and the category hub over the form', () => {
+    renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Workshop Profile' })).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Settings sections' })
-    expect(within(nav).getByRole('link', { name: /Workshop/ })).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('link', { name: /Billing/ })).toHaveAttribute('href', '/subscription')
-  })
-
-  it('demo mode shows a read-only notice but keeps the inputs editable, and Save arms only once dirty', async () => {
-    const user = userEvent.setup()
-    renderAdmin(<Settings />)
-    expect(screen.getByText(/Demo mode/)).toBeInTheDocument()
-
-    const save = screen.getByRole('button', { name: 'Save Changes' })
-    expect(save).toBeDisabled()
-
-    const name = screen.getByLabelText(/Workshop Name/)
-    expect(name).not.toBeDisabled()
-    await user.type(name, ' KSA')
-    expect(save).toBeEnabled()
-  })
-
-  it('Manage Billing links to the subscription page', () => {
-    renderAdmin(<Settings />)
-    expect(screen.getByRole('button', { name: 'Manage Billing' })).toBeInTheDocument()
-  })
-
-  it('danger zone reset needs the typed word, then reloads the page', async () => {
-    const user = userEvent.setup()
-    const reload = vi.fn()
-    const original = window.location
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: { ...original, reload },
-    })
-    try {
-      renderAdmin(<Settings />)
-      expect(screen.getByRole('heading', { level: 2, name: 'Danger zone' })).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Reset demo data' }))
-
-      const dialog = screen.getByRole('dialog')
-      const confirm = within(dialog).getByRole('button', { name: 'Reload and reset' })
-      expect(confirm).toBeDisabled()
-
-      await user.type(within(dialog).getByLabelText(/Type the word to confirm/), 'reset')
-      expect(confirm).toBeEnabled()
-      await user.click(confirm)
-      expect(reload).toHaveBeenCalledTimes(1)
-    } finally {
-      Object.defineProperty(window, 'location', { configurable: true, value: original })
+    const hub = screen.getByRole('region', { name: 'Settings categories' })
+    for (const [name, href] of [
+      [/Branches & bays/, '/branches'],
+      [/E-invoicing/, '/zatca-settings'],
+      [/Message templates/, '/templates'],
+      [/Tax/, '/vat-settings'],
+    ] as const) {
+      expect(within(hub).getByRole('link', { name })).toHaveAttribute('href', href)
     }
+  })
+
+  it('Manage subscription links to the subscription page', () => {
+    renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
+    expect(screen.getByRole('link', { name: 'Manage subscription' })).toHaveAttribute('href', '/subscription')
   })
 })
 
 describe('Profile', () => {
   it('renders the header, the Change Password form with the right autocomplete hints', () => {
-    renderAdmin(<Profile />, '/profile')
+    renderWithProviders(<Profile />, { role: 'owner', route: '/profile' })
     expect(screen.getByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Change Password' })).toBeInTheDocument()
     expect(screen.getByLabelText('Current Password')).toHaveAttribute('autocomplete', 'current-password')
@@ -109,50 +85,48 @@ describe('Profile', () => {
     expect(screen.getByLabelText('Confirm Password')).toHaveAttribute('autocomplete', 'new-password')
   })
 
-  it('validates the confirmation on blur, before any submit', async () => {
+  it('validates the confirmation on blur, before any submit, and clears it once it matches', async () => {
     const user = userEvent.setup()
-    renderAdmin(<Profile />, '/profile')
+    renderWithProviders(<Profile />, { role: 'owner', route: '/profile' })
     await user.type(screen.getByLabelText('New Password'), 'correct-horse-1')
     const confirm = screen.getByLabelText('Confirm Password')
     await user.type(confirm, 'wrong')
     await user.tab()
     expect(confirm).toHaveAttribute('aria-invalid', 'true')
     expect(confirm).toHaveAccessibleDescription('Passwords do not match')
-  })
 
-  it('says "Password changed" and clears the form on success', async () => {
-    const user = userEvent.setup()
-    renderAdmin(<Profile />, '/profile')
-    await user.type(screen.getByLabelText('Current Password'), 'old-password-1')
-    await user.type(screen.getByLabelText('New Password'), 'correct-horse-1')
-    await user.type(screen.getByLabelText('Confirm Password'), 'correct-horse-1')
-    await user.click(screen.getByRole('button', { name: 'Change Password' }))
-    expect(await screen.findByText('Password changed')).toBeInTheDocument()
-    expect(screen.getByLabelText('New Password')).toHaveValue('')
+    await user.clear(confirm)
+    await user.type(confirm, 'correct-horse-1')
+    await user.tab()
+    expect(confirm).not.toHaveAttribute('aria-invalid')
+    expect(screen.queryByText('Passwords do not match')).not.toBeInTheDocument()
   })
 })
 
 describe('AuditLog', () => {
-  it('shows the demo-data notice, groups entries by day, and pins IPs LTR', () => {
-    renderAdmin(<AuditLog />, '/audit-log')
+  it('lists what the server recorded and pins IPs LTR', async () => {
+    renderWithProviders(<AuditLog />, { role: 'owner', route: '/audit-log' })
     expect(screen.getByRole('heading', { level: 1, name: 'Audit Log' })).toBeInTheDocument()
-    expect(screen.getByText(/Demo data/)).toBeInTheDocument()
-    // Three distinct days in the seed, newest first.
-    const days = screen.getAllByRole('heading', { level: 2 })
-    expect(days.length).toBe(3)
-    const ip = screen.getAllByText('192.168.1.45')[0]
-    expect(ip).toHaveAttribute('dir', 'ltr')
+    expect(await screen.findByText('logged in')).toBeInTheDocument()
+    expect(screen.getByText('created job card')).toBeInTheDocument()
+    expect(screen.getAllByText('192.168.1.45')[0]).toHaveAttribute('dir', 'ltr')
   })
 
   it('filters by category chip and reports an honest empty state', async () => {
     const user = userEvent.setup()
-    renderAdmin(<AuditLog />, '/audit-log')
-    // Chips are real radios to assistive tech, not buttons.
-    await user.click(screen.getByRole('radio', { name: 'Auth' }))
-    expect(screen.getByText('logged in')).toBeInTheDocument()
-    expect(screen.queryByText('created job card')).not.toBeInTheDocument()
+    renderWithProviders(<AuditLog />, { role: 'owner', route: '/audit-log' })
+    await screen.findByText('created job card')
 
-    await user.type(screen.getByRole('searchbox'), 'nothing-matches-this')
+    // Chips are real radios to assistive tech, not buttons.
+    const auth = screen.getByRole('radio', { name: 'Auth' })
+    await user.click(auth)
+    expect(auth).toHaveAttribute('aria-checked', 'true')
+    await waitFor(() => expect(screen.queryByText('created job card')).not.toBeInTheDocument())
+    expect(screen.getByText('logged in')).toBeInTheDocument()
+    expect(auditList).toHaveBeenLastCalledWith({ category: 'auth' })
+
+    await user.type(screen.getByRole('textbox', { name: 'Search audit log' }), 'nothing-matches-this')
     expect(screen.getByText('No audit entries')).toBeInTheDocument()
+    expect(screen.getByText('No entries match the current search and filter.')).toBeInTheDocument()
   })
 })

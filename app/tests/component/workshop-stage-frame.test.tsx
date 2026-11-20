@@ -74,7 +74,9 @@ describe('JobCards — pipeline strip', () => {
     await user.click(screen.getByRole('searchbox'))
     await user.keyboard('n')
     expect(screen.queryByRole('dialog')).toBeNull()
-    await user.tab()
+    // Leave the field — the next tab stop is a filter select, which also
+    // swallows typing — and press N with nothing focused.
+    ;(document.activeElement as HTMLElement).blur()
     await user.keyboard('n')
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
@@ -151,13 +153,18 @@ describe('StageFrame — drafts', () => {
     expect(screen.getByLabelText('Odometer Reading')).toHaveValue('')
   })
 
-  it('links the stages already passed to their screens for this card', async () => {
+  it('links every stage on the rail to its screen for this card', async () => {
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    const rail = await screen.findByRole('list', { name: 'Workshop stages' })
-    // Fixture rows sit at check-in, so nothing is behind them yet: no links,
-    // and the current step is announced.
-    expect(within(rail).queryAllByRole('link')).toHaveLength(0)
-    expect(rail.querySelector('[aria-current="step"]')).toHaveTextContent('Check-In')
+    // The shared WorkflowStepper names itself in both languages and links
+    // each step that has a screen, carrying the card it was opened for.
+    const rail = await screen.findByRole('navigation', { name: /Job stages/ })
+    const steps = within(rail).getAllByRole('link')
+    expect(steps).toHaveLength(RAIL_STAGES.length)
+    for (const step of steps) {
+      expect(step.getAttribute('href')).toContain(`?id=${encodeURIComponent(FIRST.id)}`)
+    }
+    // Fixture rows sit at check-in, so that is the step announced as current.
+    expect(rail.querySelector('[aria-current="step"]')).toHaveAccessibleName(/Check-In/)
   })
 })
 
@@ -175,7 +182,7 @@ describe('WorkshopSignature and WorkshopDelivery — the resolved record', () =>
     const user = userEvent.setup()
     renderWithProviders(<WorkshopDelivery />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
-    expect(screen.getByText('Not invoiced yet')).toBeInTheDocument()
+    expect(await screen.findByText('No invoice yet')).toBeInTheDocument()
     // Without an API the primary is disabled, exactly like the other stages.
     const complete = screen.getByRole('button', { name: /Complete Delivery/ })
     expect(complete).toBeDisabled()

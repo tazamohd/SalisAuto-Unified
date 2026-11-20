@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-20",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 337,
     "hasErrorState": 331,
     "hasEmptyState": 342,
-    "hasSuccessState": 91,
+    "hasSuccessState": 92,
     "axeSwept": 467,
     "successStateOwed": 0,
     "tabletVerified": 467,
@@ -31,12 +31,12 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 72,
+    "crudCreate": 73,
     "crudRead": 237,
-    "crudUpdate": 70,
+    "crudUpdate": 71,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 62,
+    "orphanScreenFiles": 55,
     "productionReady": 35
   },
   "unregisteredDesigns": [
@@ -78,6 +78,7 @@
     "src/screens/parts/PartsNetworkIncomingRequests.tsx",
     "src/screens/parts/PartsNetworkMyRequests.tsx",
     "src/screens/public/Marketplace.tsx",
+    "src/screens/public/landing/homepage/SocialProofBand.tsx",
     "src/screens/public/sections/CtaBanner.tsx",
     "src/screens/public/sections/Hero.tsx",
     "src/screens/public/sections/HowItWorks.tsx",
@@ -91,19 +92,11 @@
     "src/screens/workshop/CreateEstimatePanel.tsx",
     "src/screens/workshop/EstimateCustomerPanel.tsx",
     "src/screens/workshop/ScheduleTimeline.tsx",
-    "src/screens/workshop/VehiclePicker.tsx",
     "src/screens/workshop/delivery-parts.tsx",
     "src/screens/workshop/estimate-parts.tsx",
     "src/screens/workshop/inspection-parts.tsx",
     "src/screens/workshop/job-card-detail-parts.tsx",
     "src/screens/workshop/stage-chrome.tsx",
-    "src/screens/workshop/vehicle-catalog/american.ts",
-    "src/screens/workshop/vehicle-catalog/german.ts",
-    "src/screens/workshop/vehicle-catalog/index.ts",
-    "src/screens/workshop/vehicle-catalog/japanese.ts",
-    "src/screens/workshop/vehicle-catalog/korean.ts",
-    "src/screens/workshop/vehicle-catalog/other.ts",
-    "src/screens/workshop/vehicle-catalog/types.ts",
     "src/screens/workshop/workshop-qc-parts.tsx"
   ],
   "entries": [
@@ -15864,16 +15857,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "workflowBuilder"
+        "workflowBuilder",
+        "workflowDefinitions"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

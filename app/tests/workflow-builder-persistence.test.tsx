@@ -3,50 +3,37 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { STORAGE_KEYS } from '@/lib/storage'
 
-/** Workflow Builder (`D-WorkflowBuilder`, `/workflow-builder`) — one of the
- *  four NO_BACKEND screens. It has no workflow engine behind it, so what it
- *  can honestly persist is the author's draft: name, description and step
- *  labels, saved to device storage (`salis-workflows`) through `lib/storage`.
+/** Workflow Builder (`D-WorkflowBuilder`, `/workflow-builder`) — legacy
+ *  device drafts. The builder now persists through the organization's
+ *  `workflowDefinitions` collection (D-26; the live wiring is pinned in
+ *  tests/component/workflow-builder-wiring.test.tsx). What this file pins is
+ *  what remains of the device-storage era (`salis-workflows`):
  *
- *  These tests pin the persistence contract the screen promises:
- *
- *  1. a draft created through the modal is written to storage, and
- *  2. it survives a reload — a fresh mount (what a page reload is) reads
- *     storage first and restores the list without any server round-trip.
- *
- *  The screen carries no built-in workflows of its own — the table beside the
- *  drafts is the `workflowBuilder` collection, empty until the API defines one —
- *  and a saved draft never invents run counts or a "last run". Deleting a draft
- *  removes it from storage so the next reload starts clean. */
+ *  1. the modal writes NOTHING to device storage any more — saving is the
+ *     collection's job, and a stopgap that kept working beside it would split
+ *     the organization's workflows across people's browsers again;
+ *  2. a draft left in storage by the old screen still survives a reload — a
+ *     fresh mount reads storage first, so nobody's work vanished with the
+ *     upgrade — and deleting it removes it from storage for good. */
 
 const KEY = STORAGE_KEYS.workflows
-
-async function openModalAndSave(name: string, steps: string) {
-  const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
-  const view = renderScreen(WorkflowBuilder, { role: 'owner' })
-  fireEvent.click(screen.getByRole('button', { name: /new workflow/i }))
-  fireEvent.change(screen.getByLabelText(/name/i), { target: { value: name } })
-  fireEvent.change(screen.getByLabelText(/steps \(comma-separated\)/i), { target: { value: steps } })
-  fireEvent.click(screen.getByRole('button', { name: /save draft/i }))
-  return view
-}
 
 describe('Workflow Builder — draft persistence', () => {
   afterEach(() => {
     window.localStorage.clear()
   })
 
-  it('saves a draft through the modal into device storage', async () => {
-    await openModalAndSave('Pre-delivery inspection', 'Check-In, Inspect, QC')
-    await waitFor(() => {
-      expect(screen.getByText('Pre-delivery inspection')).toBeInTheDocument()
-    })
-    const raw = window.localStorage.getItem(KEY)
-    expect(raw).toBeTruthy()
-    const stored = JSON.parse(raw!) as Array<{ name: string; steps: string[] }>
-    expect(stored).toHaveLength(1)
-    expect(stored[0].name).toBe('Pre-delivery inspection')
-    expect(stored[0].steps).toEqual(['Check-In', 'Inspect', 'QC'])
+  it('writes nothing to device storage from the modal — saving belongs to the collection', async () => {
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+    fireEvent.click(screen.getByRole('button', { name: /new workflow/i }))
+    fireEvent.change(screen.getByLabelText(/^name/i), { target: { value: 'Pre-delivery inspection' } })
+    /* The old screen offered «Save draft» here and wrote to localStorage; the
+     * builder now saves through workflowDefinitions, so the affordance and the
+     * write are both gone. */
+    expect(screen.queryByRole('button', { name: /save draft/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /create workflow/i })).toBeInTheDocument()
+    expect(window.localStorage.getItem(KEY)).toBeNull()
   })
 
   it('restores drafts after a reload — a fresh mount reads storage first', async () => {
@@ -86,10 +73,15 @@ describe('Workflow Builder — draft persistence', () => {
   })
 
   it('deleting a draft removes it from storage so the next reload starts clean', async () => {
-    await openModalAndSave('Throwaway flow', 'A, B')
-    await waitFor(() => {
-      expect(screen.getByText('Throwaway flow')).toBeInTheDocument()
-    })
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify([
+        { id: 'wf-del-1', name: 'Throwaway flow', desc: '', steps: ['A', 'B'], savedAt: '2026-10-15T09:00:00.000Z' },
+      ]),
+    )
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+    expect(screen.getByText('Throwaway flow')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /delete draft/i }))
     await waitFor(() => {
       expect(screen.queryByText('Throwaway flow')).not.toBeInTheDocument()

@@ -8,11 +8,11 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-11-20
 
 ## What is and is not declared
 
-105 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 45 declare a set of states with no table of legal moves.
+106 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 46 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1028,39 +1028,6 @@ stateDiagram-v2
 
 Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
-## partWarranty — `PART_WARRANTY_CLAIM_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/partWarranty.ts` · 6 states, 6 legal transitions
-
-The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.
-
-```mermaid
-stateDiagram-v2
-  draft --> submitted
-  draft --> cancelled
-  submitted --> accepted
-  submitted --> rejected
-  submitted --> cancelled
-  accepted --> settled
-  cancelled --> [*]
-  rejected --> [*]
-  settled --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `draft` | `submitted` |
-| `draft` | `cancelled` |
-| `submitted` | `accepted` |
-| `submitted` | `rejected` |
-| `submitted` | `cancelled` |
-| `accepted` | `settled` |
-| `rejected` | _terminal_ |
-| `settled` | _terminal_ |
-| `cancelled` | _terminal_ |
-
-Terminal states: `cancelled`, `rejected`, `settled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
-
 ## parts-network — `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 3 states, 4 legal transitions
@@ -1174,6 +1141,39 @@ stateDiagram-v2
 | `cancelled` | _terminal_ |
 
 Terminal states: `received`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## partWarranty — `PART_WARRANTY_CLAIM_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/partWarranty.ts` · 6 states, 6 legal transitions
+
+The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  draft --> cancelled
+  submitted --> accepted
+  submitted --> rejected
+  submitted --> cancelled
+  accepted --> settled
+  cancelled --> [*]
+  rejected --> [*]
+  settled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted` |
+| `draft` | `cancelled` |
+| `submitted` | `accepted` |
+| `submitted` | `rejected` |
+| `submitted` | `cancelled` |
+| `accepted` | `settled` |
+| `rejected` | _terminal_ |
+| `settled` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `rejected`, `settled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## pdpl — `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`
 
@@ -2076,6 +2076,16 @@ States: `valid` · `invalid` · `not_applicable`
 Money or stock: no — a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated.
 
 Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkReceipt` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+
+### workflow-definition — `workflowDefinitionStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workflow-definition.ts`
+
+States: `Draft` · `Active` · `Archived`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### workflow — `workflowRunStatus`
 

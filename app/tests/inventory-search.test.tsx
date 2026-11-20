@@ -5,14 +5,16 @@ import { Inventory } from '@/screens/feature/Inventory'
 import { PARTS } from '@/data/generated/tables'
 import { renderWithProviders } from './helpers/render'
 
-/** The Inventory header: scanner-friendly search, the quick filters and the
- *  page's one primary action.
+/** The Inventory header: scanner-friendly search, the level filter and the
+ *  way a movement is started.
  *
  *  A barcode scanner types a SKU and sends Enter, so Enter on a search that
  *  lands on one part must open that part's ledger without a second tap. The
- *  chips narrow the table, never the KPIs. "Record Movement" starts from a
- *  part picker because a movement is only ever checked against a part's own
- *  figures, which live on its ledger. */
+ *  board's level chips narrow the table, never the KPIs: «Low» is every part
+ *  at or under its reorder point, out-of-stock included. A movement is only
+ *  ever checked against a part's own figures, which live on its ledger, so the
+ *  ported board starts one from the part's row rather than from a separate
+ *  header action and part picker. */
 
 const LOW_STOCK = PARTS.filter((part) => part.stock <= part.reorder)
 const HEALTHY = PARTS.filter((part) => part.stock > part.reorder)
@@ -61,13 +63,15 @@ describe('quick filters', () => {
     expect(LOW_STOCK.length).toBeGreaterThan(0)
     expect(HEALTHY.length).toBeGreaterThan(0)
 
-    const chip = screen.getByRole('checkbox', { name: /below reorder/i })
-    await user.click(chip)
-    expect(chip).toHaveAttribute('aria-checked', 'true')
+    const levels = screen.getByRole('radiogroup', { name: /filter by stock level/i })
+    const low = within(levels).getByRole('radio', { name: `Low (${LOW_STOCK.length})` })
+    await user.click(low)
+    expect(low).toHaveAttribute('aria-checked', 'true')
     for (const part of LOW_STOCK) expect(screen.getByText(part.name)).toBeInTheDocument()
     for (const part of HEALTHY) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
 
-    await user.click(chip)
+    await user.click(within(levels).getByRole('radio', { name: /^All \(/ }))
+    expect(low).toHaveAttribute('aria-checked', 'false')
     for (const part of HEALTHY) expect(screen.getByText(part.name)).toBeInTheDocument()
   })
 
@@ -75,33 +79,29 @@ describe('quick filters', () => {
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    expect(screen.queryByRole('checkbox', { name: /^reserved$/i })).not.toBeInTheDocument()
-    expect(screen.queryByRole('checkbox', { name: /backorderable/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /^reserved\b/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /backorderable/i })).not.toBeInTheDocument()
   })
 })
 
-describe('the primary action', () => {
-  it('asks which part, then opens that part\'s ledger', async () => {
+describe('starting a movement', () => {
+  it("opens the part's ledger from its row, and says honestly when the ledger is unreachable", async () => {
     const user = userEvent.setup()
     const part = PARTS[2]!
     renderWithProviders(<Inventory api={null} />, { role: 'parts' })
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    await user.click(screen.getByRole('button', { name: /record movement/i }))
-    const picker = await screen.findByRole('dialog')
-    await user.selectOptions(within(picker).getByRole('combobox', { name: /part/i }), part.sku)
-    await user.click(within(picker).getByRole('button', { name: /open ledger/i }))
+    await user.click(screen.getByText(part.name))
 
-    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1))
-    const ledger = screen.getByRole('dialog')
+    const ledger = await screen.findByRole('dialog')
     expect(within(ledger).getByText(part.sku)).toBeInTheDocument()
     expect(within(ledger).getByText(/the stock ledger is unavailable/i)).toBeInTheDocument()
   })
 
-  it('is not offered to a role that cannot record movements', async () => {
+  it('tells a role that cannot record movements that the stock is read-only', async () => {
     renderWithProviders(<Inventory api={null} />, { role: 'technician' })
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
-    expect(screen.queryByRole('button', { name: /record movement/i })).not.toBeInTheDocument()
+    expect(screen.getByText(/your role can view stock but not record movements/i)).toBeInTheDocument()
   })
 })

@@ -5079,4 +5079,16 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
   "Resend available in": "إعادة الإرسال متاحة خلال",
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
+  /* Workflow Builder: the collection-backed designer (D-26). */
+  "Create Workflow": "إنشاء سير العمل",
+  "Edit workflow": "تعديل سير العمل",
+  "No saved workflows yet": "لا توجد أنساق عمل محفوظة بعد",
+  "Build one with New Workflow; it is stored for your whole organization.": "أنشئ واحدًا عبر «سير عمل جديد»؛ فهو يُحفظ لمؤسستك كلها.",
+  "Step label": "تسمية الخطوة",
+  "Remove step": "إزالة الخطوة",
+  "Save to organization": "الحفظ للمؤسسة",
+  "Workflow saved": "تم حفظ سير العمل",
+  "Workflow saved to your organization": "تم حفظ سير العمل لمؤسستك",
+  "A workflow is saved for your whole organization and survives a reload. Executing one is a separate, server-side decision.": "يُحفظ سير العمل لمؤسستك كلها ويبقى بعد إعادة التحميل. أما تنفيذه فقرار مستقل يتم على الخادم.",
+  "These drafts were saved on this device before workflows had a home on the server. Save one to your organization to keep it, or delete it.": "حُفظت هذه المسودات على هذا الجهاز قبل أن يصبح لأنساق العمل مكان على الخادم. احفظ المسودة لمؤسستك للإبقاء عليها، أو احذفها.",
 }

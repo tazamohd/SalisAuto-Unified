@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { WorkshopCheckIn } from '@/screens/workshop/WorkshopCheckIn'
 import { WorkshopInspection } from '@/screens/workshop/WorkshopInspection'
 import { WorkshopEstimate } from '@/screens/workshop/WorkshopEstimate'
@@ -87,12 +87,12 @@ describe('WorkshopQC', () => {
   it('gives every checklist row the board’s bilingual status chip', async () => {
     renderWithProviders(<WorkshopQC />, { route: '/x', role: 'manager' })
     await screen.findByRole('heading', { level: 1, name: /Quality Check/ })
-    // Six unticked rows, each wearing the board’s Pending chip in both
-    // languages — the joined form the canvas draws on a dense row.
+    // Six unanswered rows, each wearing the board’s Pending chip in both
+    // languages — the joined form the canvas draws on a dense row. The rows
+    // are three-way result controls, disabled here because the fixture card
+    // is not at QC; the chip following a row's own answer is pinned in
+    // `workshop-qc-recorded.test.tsx`, where the card is.
     expect(screen.getAllByText('Pending · معلّق')).toHaveLength(6)
-    // Ticking one row flips its own chip and no other’s.
-    fireEvent.click(screen.getByRole('checkbox', { name: /Test Drive/ }))
-    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
-    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(5)
+    expect(screen.queryByText('QC Pass · اجتياز الفحص')).toBeNull()
   })
 })
