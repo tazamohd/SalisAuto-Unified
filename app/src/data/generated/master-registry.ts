@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-14'
+export const REGISTRY_GENERATED_AT = '2026-11-17'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -1538,10 +1538,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Invoices.dc.html",
     "designMobileSource": "project/Invoices.Mobile.dc.html",
@@ -4974,10 +4972,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -5035,10 +5031,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5056,10 +5050,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5119,10 +5111,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
-      "CONTENT_ONLY"
+      "NO_CONTENT_ASSERTION"
     ],
     "inNav": false,
     "designSource": null,
@@ -7497,10 +7488,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7518,10 +7507,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

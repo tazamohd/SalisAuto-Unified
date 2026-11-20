@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -11,15 +11,15 @@
     "placeholder": 0,
     "designedMobileOwed": 2,
     "untested": 0,
-    "mockOnly": 6,
-    "noBackend": 2,
-    "dataBacked": 330,
+    "mockOnly": 2,
+    "noBackend": 0,
+    "dataBacked": 337,
     "e2eCovered": 467,
     "contentAsserted": 464,
     "renderedWithoutAssertion": 3,
     "hasLoadingState": 337,
     "hasErrorState": 331,
-    "hasEmptyState": 342,
+    "hasEmptyState": 343,
     "hasSuccessState": 91,
     "axeSwept": 467,
     "successStateOwed": 0,
@@ -43,68 +43,68 @@
     "PublicPortal.Marketplace"
   ],
   "orphanScreenFiles": [
-    "src/screens/admin/SettingsShell.tsx",
-    "src/screens/admin/useSystemIntegrations.ts",
-    "src/screens/ai/AIAutomation.tsx",
-    "src/screens/ai/AIChatbot.tsx",
-    "src/screens/ai/AIChatbotAssistant.tsx",
-    "src/screens/ai/AIServiceAdvisor.tsx",
-    "src/screens/ai/SmartPartsRecommendations.tsx",
-    "src/screens/auth/AuthFormField.tsx",
-    "src/screens/auth/firstRun.ts",
-    "src/screens/dashboard/OperationalDashboard.tsx",
-    "src/screens/feature/FeatureLayouts.tsx",
-    "src/screens/feature/layouts.ts",
-    "src/screens/hr/StaffGap.tsx",
-    "src/screens/hr/payroll-modals.tsx",
-    "src/screens/hr/staff-modals.tsx",
-    "src/screens/inventory/AddPartModal.tsx",
-    "src/screens/inventory/InventoryBits.tsx",
-    "src/screens/inventory/InventoryReportPanels.tsx",
-    "src/screens/inventory/InventoryReportTable.tsx",
-    "src/screens/inventory/InventoryScreen.tsx",
-    "src/screens/inventory/MovementDrawer.tsx",
-    "src/screens/inventory/MovementHistory.tsx",
-    "src/screens/inventory/MovementModal.tsx",
-    "src/screens/inventory/PartsTable.tsx",
-    "src/screens/inventory/PricingTab.tsx",
-    "src/screens/inventory/RecordMovementModal.tsx",
-    "src/screens/inventory/ReservationModal.tsx",
-    "src/screens/inventory/ledger.ts",
-    "src/screens/inventory/movementApi.ts",
-    "src/screens/inventory/movementKinds.ts",
-    "src/screens/inventory/partFields.ts",
-    "src/screens/parts/PartsNetworkDashboardSpec.tsx",
-    "src/screens/parts/PartsNetworkIncomingRequests.tsx",
-    "src/screens/parts/PartsNetworkMyRequests.tsx",
-    "src/screens/public/Marketplace.tsx",
-    "src/screens/public/sections/CtaBanner.tsx",
-    "src/screens/public/sections/Hero.tsx",
-    "src/screens/public/sections/HowItWorks.tsx",
-    "src/screens/public/sections/LeadField.tsx",
-    "src/screens/public/sections/LeadOutcome.tsx",
-    "src/screens/public/sections/PartnerLogos.tsx",
-    "src/screens/public/sections/Testimonials.tsx",
-    "src/screens/public/sections/TrustBand.tsx",
-    "src/screens/public/sections/ValueProposition.tsx",
-    "src/screens/registry/registryShared.tsx",
-    "src/screens/workshop/CreateEstimatePanel.tsx",
-    "src/screens/workshop/EstimateCustomerPanel.tsx",
-    "src/screens/workshop/ScheduleTimeline.tsx",
-    "src/screens/workshop/VehiclePicker.tsx",
-    "src/screens/workshop/delivery-parts.tsx",
-    "src/screens/workshop/estimate-parts.tsx",
-    "src/screens/workshop/inspection-parts.tsx",
-    "src/screens/workshop/job-card-detail-parts.tsx",
-    "src/screens/workshop/stage-chrome.tsx",
-    "src/screens/workshop/vehicle-catalog/american.ts",
-    "src/screens/workshop/vehicle-catalog/german.ts",
-    "src/screens/workshop/vehicle-catalog/index.ts",
-    "src/screens/workshop/vehicle-catalog/japanese.ts",
-    "src/screens/workshop/vehicle-catalog/korean.ts",
-    "src/screens/workshop/vehicle-catalog/other.ts",
-    "src/screens/workshop/vehicle-catalog/types.ts",
-    "src/screens/workshop/workshop-qc-parts.tsx"
+    "src\\screens\\admin\\SettingsShell.tsx",
+    "src\\screens\\admin\\useSystemIntegrations.ts",
+    "src\\screens\\ai\\AIAutomation.tsx",
+    "src\\screens\\ai\\AIChatbot.tsx",
+    "src\\screens\\ai\\AIChatbotAssistant.tsx",
+    "src\\screens\\ai\\AIServiceAdvisor.tsx",
+    "src\\screens\\ai\\SmartPartsRecommendations.tsx",
+    "src\\screens\\auth\\AuthFormField.tsx",
+    "src\\screens\\auth\\firstRun.ts",
+    "src\\screens\\dashboard\\OperationalDashboard.tsx",
+    "src\\screens\\feature\\FeatureLayouts.tsx",
+    "src\\screens\\feature\\layouts.ts",
+    "src\\screens\\hr\\payroll-modals.tsx",
+    "src\\screens\\hr\\staff-modals.tsx",
+    "src\\screens\\hr\\StaffGap.tsx",
+    "src\\screens\\inventory\\AddPartModal.tsx",
+    "src\\screens\\inventory\\InventoryBits.tsx",
+    "src\\screens\\inventory\\InventoryReportPanels.tsx",
+    "src\\screens\\inventory\\InventoryReportTable.tsx",
+    "src\\screens\\inventory\\InventoryScreen.tsx",
+    "src\\screens\\inventory\\ledger.ts",
+    "src\\screens\\inventory\\movementApi.ts",
+    "src\\screens\\inventory\\MovementDrawer.tsx",
+    "src\\screens\\inventory\\MovementHistory.tsx",
+    "src\\screens\\inventory\\movementKinds.ts",
+    "src\\screens\\inventory\\MovementModal.tsx",
+    "src\\screens\\inventory\\partFields.ts",
+    "src\\screens\\inventory\\PartsTable.tsx",
+    "src\\screens\\inventory\\PricingTab.tsx",
+    "src\\screens\\inventory\\RecordMovementModal.tsx",
+    "src\\screens\\inventory\\ReservationModal.tsx",
+    "src\\screens\\parts\\PartsNetworkDashboardSpec.tsx",
+    "src\\screens\\parts\\PartsNetworkIncomingRequests.tsx",
+    "src\\screens\\parts\\PartsNetworkMyRequests.tsx",
+    "src\\screens\\public\\Marketplace.tsx",
+    "src\\screens\\public\\sections\\CtaBanner.tsx",
+    "src\\screens\\public\\sections\\Hero.tsx",
+    "src\\screens\\public\\sections\\HowItWorks.tsx",
+    "src\\screens\\public\\sections\\LeadField.tsx",
+    "src\\screens\\public\\sections\\LeadOutcome.tsx",
+    "src\\screens\\public\\sections\\PartnerLogos.tsx",
+    "src\\screens\\public\\sections\\Testimonials.tsx",
+    "src\\screens\\public\\sections\\TrustBand.tsx",
+    "src\\screens\\public\\sections\\ValueProposition.tsx",
+    "src\\screens\\registry\\registryShared.tsx",
+    "src\\screens\\workshop\\CreateEstimatePanel.tsx",
+    "src\\screens\\workshop\\delivery-parts.tsx",
+    "src\\screens\\workshop\\estimate-parts.tsx",
+    "src\\screens\\workshop\\EstimateCustomerPanel.tsx",
+    "src\\screens\\workshop\\inspection-parts.tsx",
+    "src\\screens\\workshop\\job-card-detail-parts.tsx",
+    "src\\screens\\workshop\\ScheduleTimeline.tsx",
+    "src\\screens\\workshop\\stage-chrome.tsx",
+    "src\\screens\\workshop\\vehicle-catalog\\american.ts",
+    "src\\screens\\workshop\\vehicle-catalog\\german.ts",
+    "src\\screens\\workshop\\vehicle-catalog\\index.ts",
+    "src\\screens\\workshop\\vehicle-catalog\\japanese.ts",
+    "src\\screens\\workshop\\vehicle-catalog\\korean.ts",
+    "src\\screens\\workshop\\vehicle-catalog\\other.ts",
+    "src\\screens\\workshop\\vehicle-catalog\\types.ts",
+    "src\\screens\\workshop\\VehiclePicker.tsx",
+    "src\\screens\\workshop\\workshop-qc-parts.tsx"
   ],
   "entries": [
     {
@@ -423,6 +423,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
@@ -569,6 +570,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "assistant/actions/:id/confirm",
         "assistant/actions/:id/reject",
         "assistant/threads",
@@ -1097,6 +1099,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/aging",
         "accounting/tax/return"
       ],
       "crud": {
@@ -1311,6 +1314,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
@@ -1949,10 +1953,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "accountGroups",
+        "chartOfAccounts"
       ],
       "crud": {
         "create": true,
@@ -5886,8 +5888,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "invoices"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -5911,13 +5915,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-JobCardDetail",
@@ -6045,6 +6047,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "technicians"
       ],
       "crud": {
@@ -6949,6 +6952,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "outputs",
         "settings"
       ],
@@ -8884,12 +8888,13 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "N/A",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "templates"
       ],
       "crud": {
@@ -12420,6 +12425,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "damage-assessments",
         "damage-assessments${jobCardId ",
         "damage-assessments/:id/discard",
@@ -17801,8 +17807,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "daily-close"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -17826,13 +17834,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Report-Export",
@@ -18018,8 +18024,12 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "devices/push-tokens",
+        "notification-preferences",
+        "notification-preferences/:id"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18043,13 +18053,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-System-Status",
@@ -18087,8 +18095,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "integration-center",
+        "system/status"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18112,13 +18123,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-EstimateApproval",
@@ -18286,8 +18295,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/vehicle-history/:id"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18311,13 +18322,12 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
-        "CONTENT_ONLY"
+        "NO_CONTENT_ASSERTION"
       ]
     },
     {
@@ -19265,6 +19275,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "recommend/schedule"
       ],
       "crud": {
@@ -19341,6 +19352,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "jobs",
         "recommend/assignment"
       ],
@@ -20801,6 +20813,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "predict/diagnostics",
         "predict/inventory",
         "predict/maintenance",
@@ -20882,6 +20895,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "predict/diagnostics",
         "predict/inventory",
         "predict/maintenance",
@@ -21941,6 +21955,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "jobs",
         "recommend/parts"
       ],
@@ -22017,6 +22032,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "jobs",
         "recommend/parts"
       ],
@@ -22092,6 +22108,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "ai",
         "predict/inventory"
       ],
       "crud": {
@@ -27573,8 +27590,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/general-ledger",
+        "accounting/reports/trial-balance-by-period"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27598,13 +27618,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-148",
@@ -27643,8 +27661,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/trial-balance-by-period"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27668,13 +27688,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-149",
@@ -30072,7 +30090,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "organization"
+        "organization",
+        "status",
+        "submissions",
+        "zatca"
       ],
       "crud": {
         "create": false,

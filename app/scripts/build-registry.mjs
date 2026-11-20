@@ -639,9 +639,18 @@ const stateImplemented = (() => {
  *  This measures wiring, not correctness: it says a screen asks the repository
  *  for a collection, not that what it renders is right. `useRecord` (one row by
  *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
+/*  `useWholeCollection` is named before `Collection` in both alternations
+ *  because the alternation is ordered: `Collection` cannot match inside
+ *  `useWholeCollection` (the characters after `use` are `Whole…`), and a word
+ *  class stops at no boundary between `use` and the name, so the longer name
+ *  has to be its own alternative or the call is invisible. It is the same seam
+ *  as `useCollection` — `repository[key].list()`, gated on `API_URL` the same
+ *  way — asked for every page rather than one, which is why `Invoices` read as
+ *  MOCK_ONLY ("renders, but from fixtures rather than an API") while reading
+ *  `GET /invoices` through the seam like every other ledger screen. */
 const SEAM_CALL =
-  /\buse(PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
+  /\buse(WholeCollection|PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:WholeCollection|PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -755,10 +764,21 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
+  /* The rest of `screens/accounting/useFinanceReports.ts`. Each is the same
+   * shape as the hooks above — `financeReports!.<method>()` inside `useQuery`,
+   * disabled when the accessor is null — against a route that exists and is
+   * tested in `server/src/routes/ledger-reports.ts`. `General-Ledger` and
+   * `Trial-Balance` carried NO_BACKEND ("no collection exists yet for it to
+   * read") on the strength of these four names being absent here, not of
+   * anything missing from the product. */
+  TrialBalanceByPeriod: 'accounting/reports/trial-balance-by-period',
+  GeneralLedger: 'accounting/reports/general-ledger',
+  PartnerLedger: 'accounting/reports/partner-ledger',
+  Aging: 'accounting/reports/aging',
   InvoicesSummary: 'invoices/summary',
   TaxReturn: 'accounting/tax/return',
   InsuranceClaimsSummary: 'insurance/claims/summary',
@@ -863,6 +883,15 @@ const BESPOKE_APIS = (() => {
     if (start < 0) continue
     const close = src.indexOf('\n}\n', start)
     let body = src.slice(start, close < 0 ? src.length : close)
+    /* Some factories put the resource in `root` itself rather than in each
+     * method — `const root = `${base.replace(/\/$/, '')}/daily-close`` — and
+     * then request bare `root`, or `${root}?date=…`. There is no `${root}/`
+     * anywhere in such a factory, so the endpoint pass below found nothing and
+     * `dailyCloseApi` was never registered at all: `Daily-Close` read as
+     * MOCK_ONLY while calling a real, tested `GET /daily-close`. Recorded as
+     * this factory's own base so every method of it is credited with the
+     * resource, which is exactly what `${root}` denotes here. */
+    const rootBase = body.match(/const root = `\$\{base(?:Url)?\.replace\([^)]*\)\}(\/[\w./-]+)`/)?.[1]
     /* A factory may route its URLs through a local helper — `const device = (id)
      * => `${root}/diagnostics/devices/${id}`` — so the paths are one expansion
      * away rather than in the method. Inlining that helper once reaches them
@@ -878,7 +907,21 @@ const BESPOKE_APIS = (() => {
      * arrow property (`queue: () => request(…)`, as `createWorkshopFloorApi`
      * writes every one of its methods). Reading only the first left that
      * accessor's screens with no data source at all. */
-    const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
+    /* A third shape, and the reason two screens read as unwired: a factory
+     * small enough to fit on one line writes its whole object literal there —
+     * `return { get: () => request(`${root}/system/status`) }` — so no method
+     * of it ever follows a newline and four spaces. `systemStatusApi` and
+     * `notificationPreferencesApi` are declared exactly like the other
+     * accessors and are just as live-only, so `System-Status` and
+     * `Notification-Settings` carried MOCK_ONLY on the strength of their
+     * accessor's formatting. Matched after `return {` or a comma instead of on
+     * indentation, which is what the inline form actually offers; the
+     * indentation pass above still owns the multi-line form, where anchoring
+     * on `\n    ` is what keeps a continuation line from reading as a method. */
+    const methods = [
+      ...body.matchAll(/\n {4}(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g),
+      ...body.matchAll(/(?:return\s*\{|,)\s*(?:async\s+)?(\w+)\s*:\s*(?:async\s*)?\(/g),
+    ].sort((a, b) => a.index - b.index)
     const byMethod = new Map()
     methods.forEach((m, i) => {
       const segment = body.slice(m.index, i + 1 < methods.length ? methods[i + 1].index : body.length)
@@ -886,6 +929,11 @@ const BESPOKE_APIS = (() => {
       const record = (raw) => { const label = endpointLabel(raw); if (label) endpoints.add(label) }
       for (const hit of segment.matchAll(/\$\{root\}(\/[^`]*)/g)) record(hit[1])
       for (const hit of segment.matchAll(/reportUrl\(baseUrl,\s*'([^']+)'/g)) record(hit[1])
+      /* `root` used as the whole URL, in a factory whose `root` carries the
+       * resource: `request(root)` or `${root}?date=…`. Only when `rootBase`
+       * found that shape, so a factory whose `root` is the bare API origin
+       * still records nothing here. */
+      if (rootBase && /\broot\b/.test(segment)) record(rootBase)
       if (endpoints.size) byMethod.set(m[1], [...endpoints])
     })
     if (byMethod.size) apis.set(accessor, byMethod)
@@ -898,10 +946,19 @@ const BESPOKE_APIS = (() => {
  *  these are ordinary words: seventeen screen files say "approvals" or
  *  "diagnostics" in a heading, a feature blurb or a gap notice, and one more
  *  keeps a local `diagnostics` basket of parts. The import is what separates
- *  the four that hold the accessor from the eighteen that hold the word. */
+ *  the four that hold the accessor from the eighteen that hold the word.
+ *
+ *  Both doors count: the barrel (`from '@/data/repository'`) and the slice the
+ *  accessor actually lives in (`from '@/data/repository/apis-system-status'`).
+ *  `BESPOKE_APIS` above already reads every file in that directory, so an
+ *  accessor declared in a slice is known to the detector; gating the credit on
+ *  the barrel alone meant `System-Status` and `Notification-Settings` imported
+ *  a real, live-only accessor by its own path and were measured as if they had
+ *  only said the word. A deep import is stronger evidence than the barrel, not
+ *  weaker: it names the module that declares the thing. */
 const repositoryImports = (src) => {
   const names = new Set()
-  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository['"]/g)) {
+  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository(?:\/[\w.-]+)?['"]/g)) {
     for (const clause of m[1].split(',')) {
       const local = clause.trim().replace(/^type\s+/, '').split(/\s+as\s+/)
       names.add((local[1] ?? local[0]).trim())
@@ -1008,8 +1065,21 @@ const dataBackedScreens = (() => {
       for (const call of reportCalls) keys.add(REPORT_HOOK_ENDPOINT[call[1]])
       /* A method call on a bespoke accessor this file imports. `!`, `?.` and a
        * bare dot all appear at these call sites; an unknown method name adds
-       * nothing, so a renamed accessor fails closed rather than guessing. */
-      for (const [, object, method] of body.matchAll(/\b(\w+)\s*[!?]?\.\s*(\w+)\s*\(/g)) {
+       * nothing, so a renamed accessor fails closed rather than guessing.
+       *
+       * The fourth shape is a widened cast rather than an assertion —
+       * `(systemStatusApi as NonNullable<typeof systemStatusApi>).get()`, which
+       * is what a screen writes where the lint forbids `!`. The character
+       * before the dot is then `)`, so the identifier pattern cannot reach the
+       * accessor, and `System-Status` and `Notification-Settings` read as
+       * MOCK_ONLY for writing the null-check the stricter way. Both patterns
+       * feed the same lookup, so the credit still fails closed on an unknown
+       * accessor or method. */
+      const accessorCalls = [
+        ...body.matchAll(/\b(\w+)\s*[!?]?\.\s*(\w+)\s*\(/g),
+        ...body.matchAll(/\(\s*(\w+)\s+as\s+[^()]*\)\s*\.\s*(\w+)\s*\(/g),
+      ]
+      for (const [, object, method] of accessorCalls) {
         if (!imported.has(object)) continue
         for (const endpoint of BESPOKE_APIS.get(object)?.get(method) ?? []) keys.add(endpoint)
       }
@@ -1076,7 +1146,15 @@ const dataBackedScreens = (() => {
           && !HEALTH_CHECK_API_CALL.test(src)
           && !PROFILE_API_CALL.test(src)
           && !STAFF_API_CALL.test(src)
-          && !/data\/repository['"]/.test(src)) continue
+          /* Matches the slice an accessor lives in as well as the barrel, for
+           * the same reason `repositoryImports` does. With the barrel alone a
+           * screen whose only repository import is a deep one — `DailyClose`
+           * and `NotificationSettings`, which import nothing else from here —
+           * was rejected before the scan ran, so no amount of fixing the scan
+           * itself could have credited them. `System-Status` passed only
+           * because it happens to read `integrationCenterApi` through the
+           * barrel too, which is why it moved and they did not. */
+          && !/data\/repository(?:\/[\w.-]+)?['"]/.test(src)) continue
         for (const [name, { keys, crud, writeOnly }] of scan(src)) {
           if (!keys.length) continue
           const prev = map.get(name)
