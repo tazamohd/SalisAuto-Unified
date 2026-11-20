@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-17
 
-938 spec files containing 9360 test cases.
+937 spec files containing 9353 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 690 | 6861 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 689 | 6854 | Handler behaviour, repository seam, presentation |
 | E2E | 120 | 827 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 51 | 545 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 28 | 357 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 354 | 4657 |
-| app | 446 | 3762 |
+| server | 353 | 4651 |
+| app | 446 | 3761 |
 | browser | 138 | 941 |
 
 ## Suites
@@ -441,7 +441,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-stage-chain.test.tsx` | UNIT_OR_API | 7 | owner, manager, technician |
 | `app/tests/component/workshop-stage-frame.test.tsx` | UNIT_OR_API | 15 | owner, parts |
 | `app/tests/component/workshop-technician-kb.test.tsx` | UNIT_OR_API | 3 | technician |
-| `app/tests/component/workshop-vehicle-picker.test.tsx` | UNIT_OR_API | 8 | owner |
+| `app/tests/component/workshop-vehicle-picker.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/control-room-health-group-screens.test.tsx` | UNIT_OR_API | 16 | — |
 | `app/tests/control-room-requests-screens.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/control-room-tenants-screens.test.tsx` | UNIT_OR_API | 10 | — |
@@ -507,10 +507,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
-| `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/portal-seam-wiring.test.tsx` | UNIT_OR_API | 21 | customer, owner, procurement |
 | `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 13 | customer, technician, procurement, parts, owner |
-| `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 9 | technician, procurement, customer |
+| `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 8 | owner, technician, procurement, customer |
 | `app/tests/portal-technician.test.tsx` | UNIT_OR_API | 8 | technician, manager |
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/procurement-rules.test.ts` | INVENTORY_INTEGRITY | 17 | procurement, manager, owner, parts, superadmin |
@@ -572,7 +572,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/design-nav.test.ts` | UNIT_OR_API | 13 | parts, owner, technician, customer, manager, advisor, accountant, callcenter, frontdesk |
 | `app/tests/unit/estimate-eligibility.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/estimate-otp-api.test.ts` | UNIT_OR_API | 7 | — |
-| `app/tests/unit/feature-definitions.test.ts` | UNIT_OR_API | 7 | — |
+| `app/tests/unit/feature-definitions.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/unit/finance-invoice-eligibility.test.ts` | FINANCIAL_INTEGRITY | 12 | — |
 | `app/tests/unit/format-dual-date.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/format.test.ts` | UNIT_OR_API | 7 | — |
@@ -962,7 +962,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vin-decode.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |
 | `server/tests/warehouse-zones.test.ts` | UNIT_OR_API | 16 | parts, technician, customer |
-| `server/tests/workflow-definitions.test.ts` | UNIT_OR_API | 6 | owner, advisor |
 | `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 28 | owner, procurement, accountant, technician, manager |
 | `server/tests/workshop-floor.test.ts` | UNIT_OR_API | 19 | manager, frontdesk, technician, customer, owner, parts, qc |
 | `server/tests/workshop-full-flow.test.ts` | UNIT_OR_API | 9 | advisor, manager, technician, qc, accountant |

@@ -3695,6 +3695,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The other side of the match": "الجانب الآخر من المطابقة",
   "Active (this page)": "نشط (هذه الصفحة)",
   "On leave (this page)": "في إجازة (هذه الصفحة)",
+  "Items marked Needs repair go back with the reason you write here.": "تعود البنود المعلّمة «يحتاج إصلاح» مع السبب الذي تكتبه هنا.",
   "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
   "Signed in as": "تسجيل الدخول باسم",
   "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
@@ -5074,6 +5075,16 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Automatic Reordering": "إعادة الطلب التلقائية",
   "Rules that raise a purchase order when stock crosses its reorder point.": "قواعد تُصدر أمر شراء عندما يتجاوز المخزون حد إعادة الطلب.",
   "Low stock alerts": "تنبيهات انخفاض المخزون",
+  "Try again in": "أعد المحاولة خلال",
+  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+  "Resend available in": "إعادة الإرسال متاحة خلال",
+  "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
+  // Welcome (first-run step 1): the three value lines under the brand.
+  "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
+  "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
+  "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
+  // Estimate screen: the shop approved before the customer signed.
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Performance metrics not available": "مقاييس الأداء غير متاحة",
   "Average delivery time, on-time rate and fill rate are computed by the server once order history exists.": "يحسب الخادم متوسط وقت التسليم ومعدل الالتزام بالمواعيد ومعدل تنفيذ الطلبات عند توفر سجل الطلبات.",
   "Employee updated": "تم تحديث الموظف",
@@ -5082,7 +5093,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Manage notifications": "إدارة الإشعارات",
   "Kinds of notice that reach your phone": "أنواع الإشعارات التي تصل إلى هاتفك",
   "Your notification choices are saved on the server, so there is nothing to show without the live service.": "تُحفظ اختياراتك للإشعارات على الخادم، فلا يوجد ما يُعرض دون الخدمة المباشرة.",
-  // Technicians & bays — the TechBoard port of Service Bay Dashboard.
   "Technicians & bays": "الفنيون والمنصات",
   "Technician view": "عرض الفني",
   "busy of": "مشغولة من",
@@ -5091,7 +5101,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Every job on the floor has a technician": "كل مهمة في الورشة لها فني",
   "Unassigned job cards can be listed only with the whole floor in view, so none is listed here.": "لا يمكن إدراج بطاقات العمل غير المُسندة إلا مع عرض الورشة كاملة، لذا لا يُدرج هنا أي منها.",
   "Shift presence, utilisation and billed-to-clocked efficiency are not shown here: they belong to the time clock and Technician KPIs.": "لا تُعرض هنا الحضور في الوردية ونسبة الإشغال وكفاءة الفوترة إلى الساعات المسجلة: فهي من ساعة الدوام ومؤشرات أداء الفنيين.",
-  // Workshop flow port — group D (ShiftRoster, TechMyJobs, TechnicianProfile, RepairGuide)
   "Shift rota": "جدول الورديات",
   "Publish rota": "نشر الجدول",
   "Rota published": "تم نشر الجدول",
@@ -5120,7 +5129,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Bulletin": "نشرة",
   "No repair guides yet": "لا أدلة إصلاح بعد",
   "Guides appear here once procedures are added to the technician knowledge base.": "تظهر الأدلة هنا بعد إضافة الإجراءات إلى قاعدة معرفة الفنيين.",
-  // Workshop flow port — group B (billing & reporting)
   "A payment cannot exceed the outstanding balance.": "لا يمكن أن تتجاوز الدفعة الرصيد المستحق.",
   "A payment must be greater than zero.": "يجب أن تكون الدفعة أكبر من الصفر.",
   "Add a payment method": "أضف طريقة دفع",
@@ -5153,18 +5161,11 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The number of rows could not be read.": "تعذّرت قراءة عدد الصفوف.",
   "Total outstanding": "إجمالي المستحق",
   "rows in this list": "صف في هذه القائمة",
-  // Report export — explicit empty list state (lead integration)
   "This list has no rows yet": "لا توجد صفوف في هذه القائمة بعد",
   "An export of it would be an empty file. Pick another list, or come back once it holds records.": "تصديرها سينتج ملفاً فارغاً. اختر قائمة أخرى، أو عُد عندما تحتوي على سجلات.",
-  // Goods receipt — scan field and stock band (design port, group C)
   "Stock updated": "تم تحديث المخزون",
   "No line on this order has that part number.": "لا يوجد بند في هذا الأمر بهذا رقم القطعة.",
-  // Identity and approvals boards (design port, group A). Board Arabic where drawn.
   "Fewer": "إنقاص",
-  "Resend available in": "إعادة الإرسال بعد",
-  "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
   "App": "التطبيق",
   "Reason for rejection (required)": "سبب الرفض (إلزامي)",
-  "Try again in": "أعد المحاولة خلال",
-  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
 }

@@ -27,10 +27,18 @@ describe('WorkshopDelivery (fixture build)', () => {
     }
   })
 
-  it('uses the shared stage heading and carries both languages on every checklist row', async () => {
+  it('carries both languages on the heading and on every checklist row', async () => {
+    // PageHeader draws the English line under the title only in an Arabic
+    // session (in English the title already is the English), so the dual
+    // heading is checked in Arabic.
+    const arabic = renderWithProviders(<WorkshopDelivery />, { role: 'advisor', language: 'ar' })
+    const heading = await screen.findByRole('heading', { level: 1, name: 'تسليم المركبة' })
+    expect(heading.nextElementSibling).toHaveTextContent('Vehicle Delivery')
+    arabic.unmount()
+
+    // The canvas draws a checklist row with both languages on one line.
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
-    const heading = await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
-    expect(heading).toHaveTextContent('Vehicle Delivery')
+    await screen.findByRole('heading', { level: 1, name: 'Vehicle Delivery' })
     expect(screen.getByRole('checkbox', { name: /Customer Notified/ })).toHaveAccessibleName(
       /تم إبلاغ العميل/,
     )
@@ -43,11 +51,15 @@ describe('WorkshopDelivery (fixture build)', () => {
     expect(screen.getByRole('button', { name: 'Capture Signature' })).toBeInTheDocument()
   })
 
-  it('draws the odometer panel without inventing a reading', async () => {
+  it('takes the odometer reading the car leaves at, without inventing one', async () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
-    expect(screen.getByText('Odometer at Delivery')).toBeInTheDocument()
-    expect(screen.getByLabelText('Reading (km)')).toBeInTheDocument()
+    // The board's "At Check-In / At Delivery" strip was replaced by an
+    // "Odometer at Delivery" panel with a single reading field.
+    expect(screen.getByText(/Odometer at Delivery/)).toBeInTheDocument()
+    // The delivery reading is the field the advisor fills in, not a printed
+    // number — the board's own 42,195 km / 42,180 km are a drawing.
+    expect(screen.getByLabelText('Reading (km)')).toHaveValue('')
     expect(screen.queryByText(/42,195/)).not.toBeInTheDocument()
     expect(screen.queryByText(/42,180/)).not.toBeInTheDocument()
   })

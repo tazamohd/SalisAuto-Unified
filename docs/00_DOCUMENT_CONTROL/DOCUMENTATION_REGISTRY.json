@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 25845,
+      "bytes": 25846,
       "lines": 250,
       "type": "GENERATED",
       "archived": false,
@@ -530,7 +530,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 15160,
+      "bytes": 15066,
       "lines": 119,
       "type": "GENERATED",
       "archived": false,
@@ -2004,8 +2004,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 80789,
-      "lines": 984,
+      "bytes": 80713,
+      "lines": 983,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3918,8 +3918,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 7468,
-      "lines": 150,
+      "bytes": 7360,
+      "lines": 148,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4061,7 +4061,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 70696,
+      "bytes": 70681,
       "lines": 480,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

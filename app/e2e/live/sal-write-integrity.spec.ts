@@ -41,6 +41,14 @@ async function expectFound(page: Page, name: string) {
   await expect(page.getByRole('table')).toContainText(name)
 }
 
+/** Templates are a list beside the selected template, not a table: search
+ *  it and find the saved one among the list's entries. */
+async function expectTemplateFound(page: Page, name: string) {
+  const list = page.getByRole('main').getByRole('complementary')
+  await list.getByRole('searchbox', { name: 'Search templates' }).fill(name)
+  await expect(list.getByRole('list')).toContainText(name)
+}
+
 test.describe('Live API — write integrity (Batch 1)', () => {
   test('SAL-01-live-template-create-reload', async ({ page, signIn, browser, baseURL }, testInfo) => {
     const stamp = uniq(testInfo)
@@ -57,14 +65,13 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     await expect(dialog).toBeHidden()
 
     await page.reload()
-    await expect(page.getByRole('table')).toBeVisible()
-    await expectFound(page, name)
+    await expectTemplateFound(page, name)
 
     const fresh = await freshEnglishPage(browser, baseURL!)
     try {
       await signIn(fresh.page)
       await fresh.page.goto('/templates')
-      await expectFound(fresh.page, name)
+      await expectTemplateFound(fresh.page, name)
     } finally {
       await fresh.context.close()
     }
@@ -106,7 +113,7 @@ test.describe('Live API — write integrity (Batch 1)', () => {
 
     await signIn(page)
     await page.goto('/vehicles')
-    await page.getByRole('button', { name: /Add Vehicle/ }).click()
+    await page.getByRole('button', { name: 'Add New Vehicle' }).click()
 
     const dialog = page.getByRole('dialog')
     await dialog.locator('input[name="plate"]').fill(plate)
