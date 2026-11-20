@@ -2,6 +2,15 @@
 # "startup_failure" since 2026-10-20, including files whose content had not changed since they
 # were added and which had run successfully beforehand. The YAML here is valid; GitHub's
 # workflow registry was not. This comment forces each file to be parsed and registered again.
+#
+# Again (2026-11-21): the same failure returned after 2026-11-20 19:00 UTC. Every run since —
+# on main and on every branch — registered with zero jobs and conclusion "startup_failure",
+# and a manual `workflow_dispatch` of this file did the same, so it is neither a trigger nor a
+# pull request that causes it. The YAML parses and every `needs:` names a job that exists.
+# A deleted workflow (id 390288753, path "BuildFailed") was still firing on push and
+# pull_request at the time. Touching this file is the only remedy that worked in October; if a
+# run still fails to start after this commit, the cause is account-level — Actions minutes or a
+# spending limit — and no change in this repository will fix it.
 # SALIS AUTO — continuous integration.
 #
 # The pipeline only runs checks that exist. Suites still being built (unit,
