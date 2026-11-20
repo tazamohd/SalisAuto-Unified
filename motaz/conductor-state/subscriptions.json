@@ -1,0 +1,20 @@
+{
+  "OpenCodeGo": {
+    "command": "opencode run -m <model> --cwd <dir> \"<prompt>\"",
+    "promptPassing": "argument",
+    "modelId": "anthropic/claude-sonnet-4-5",
+    "modelSource": "tools/opencode/.opencode/opencode.json (default model)",
+    "rateLimit": null,
+    "rateLimitNote": "Quota not verified (motaz/conductor-state/provider-budgets.json)",
+    "apiKeyEnv": "OPENCODE_API_KEY"
+  },
+  "CommandCode": {
+    "command": "opencode run -m <model> --cwd <dir> \"<prompt>\"",
+    "promptPassing": "argument",
+    "modelId": null,
+    "modelSource": "To confirm",
+    "rateLimit": null,
+    "rateLimitNote": "Quota not verified (motaz/conductor-state/provider-budgets.json)",
+    "apiKeyEnv": "OPENCODE_API_KEY"
+  }
+}

@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { VehicleStatus } from '@contract'
+import { useCommand, type Command } from '@/components/shell/commands'
 import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
 import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { ScanButton } from '@/components/ui/CameraCapture'
@@ -30,7 +31,7 @@ import {
   useVehicleCounts,
   useVehicleSignals,
 } from './vehicles-parts'
-import { derived, rowId } from './writes'
+import { derived, refuseDemoWrite, rowId } from './writes'
 
 /** The staff vehicle register (`Vehicles`, `/vehicles`), drawn to the
  *  workshop-flow board `Vehicles{,.Mobile}.dc.html`.
@@ -105,6 +106,26 @@ export function Vehicles() {
   const mayCreate = can('vehicles', 'c')
   const mayEdit = can('vehicles', 'e')
   const mayDelete = can('vehicles', 'd')
+
+  /* The command palette's "Add New Vehicle" (N). */
+  const commands = useMemo<Command[]>(
+    () =>
+      mayCreate
+        ? [
+            {
+              id: 'vehicles:add',
+              label: 'Add New Vehicle',
+              icon: 'Car',
+              group: 'create',
+              keywords: ['vehicle', 'car', 'plate', 'create', 'new'],
+              shortcut: 'N',
+              run: () => setForm(null),
+            },
+          ]
+        : [],
+    [mayCreate]
+  )
+  useCommand(commands)
 
   const pickStatus = (next: StatusFilter) => {
     setStatus(next)
@@ -254,8 +275,12 @@ export function Vehicles() {
             </>
           }
           onConfirm={async () => {
+            /* A demo build cannot delete: say so instead of reporting a
+             * success that never reached the server (SAL-05). */
+            refuseDemoWrite(t)
             const id = rowId(doomed)
             if (!id) throw new Error(t('This record has no id, so it cannot be deleted.'))
+            if (remove.isPending) return
             await remove.mutateAsync({ id })
             toast.show({ title: t('Vehicle deleted'), description: doomed.plate })
           }}

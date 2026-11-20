@@ -541,8 +541,10 @@ describe('checkTransition · semantics', () => {
     expect(approve!.message).toMatch(/own action/)
     expect(approve!.message).toMatch(/approval ceiling and segregation of duties/)
     expect(checkTransition('estimate', 'sent', 'rejected', edit)).not.toBeNull()
-    // The same moves are legal as actions.
-    expect(checkTransition('estimate', 'draft', 'approved', { via: 'action' })).toBeNull()
+    // The same moves are legal as actions — approval only from `sent` (SAL-11:
+    // a draft has to be sent first, so there is a customer answer to record).
+    expect(checkTransition('estimate', 'sent', 'approved', { via: 'action' })).toBeNull()
+    expect(checkTransition('estimate', 'draft', 'approved', { via: 'action' })).not.toBeNull()
     expect(checkTransition('estimate', 'sent', 'rejected')).toBeNull()
 
     expect(checkTransition('invoice', 'draft', 'cancelled', edit)).toBeNull()

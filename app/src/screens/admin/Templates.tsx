@@ -99,10 +99,7 @@ export function Templates() {
         <Icon name="Info" size={16} />
       </span>
       <p className="m-0 text-[13px] text-body">
-        {t('Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.')}{' '}
-        <Link to="/brand-identity" className="font-medium text-salis-blue hover:underline">
-          {t('Brand identity')}
-        </Link>
+        {t('Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.')}
       </p>
     </Card>
   )
@@ -303,6 +300,8 @@ interface PaneProps {
 function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBrand }: PaneProps) {
   const { t } = usePreferences()
   const dir = template.locale === 'ar' ? 'rtl' : 'ltr'
+  /* `placeholders` is computed by the server from the stored text, so a row that has not been through the server (the optimistic frame of a create) carries none; reading the array straight through crashed the view (SAL-01). */
+  const placeholders = template.placeholders ?? []
   const preview = useQuery({
     queryKey: ['document-template-preview', rowId(template), template.body, template.subject ?? null],
     queryFn: () =>
@@ -352,11 +351,11 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
 
       <Card className="flex flex-col gap-2.5 p-5">
         <h3 className="m-0 text-[14px] font-bold text-heading">{t('Placeholders')}</h3>
-        {template.placeholders.length === 0 ? (
+        {placeholders.length === 0 ? (
           <p className="m-0 text-[13px] text-muted">{t('This template uses no placeholders.')}</p>
         ) : (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {template.placeholders.map((name) => (
+            {placeholders.map((name) => (
               <li key={name} dir="ltr" translate="no" className="inline-flex h-6 items-center rounded-full bg-tint-blue px-2.5 font-mono text-[11px] font-semibold text-salis-blue">
                 {name}
               </li>

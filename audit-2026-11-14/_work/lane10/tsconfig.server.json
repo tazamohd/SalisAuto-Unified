@@ -1,0 +1,5 @@
+{
+  "extends": "../../../server/tsconfig.json",
+  "compilerOptions": { "typeRoots": ["../../../server/node_modules/@types"], "baseUrl": "../../../server" },
+  "include": ["../../../server/src", "../../../server/scripts", "../../../server/drizzle.config.ts", "../../../server/vitest.config.ts"]
+}

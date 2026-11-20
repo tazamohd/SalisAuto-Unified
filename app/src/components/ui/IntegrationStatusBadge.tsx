@@ -20,7 +20,13 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *
  *  Blue is success and active, orange is warning — the brand's only two hues
  *  for state — and every pill carries an icon and a word as well as a colour,
- *  so the state does not depend on seeing the difference between them. */
+ *  so the state does not depend on seeing the difference between them.
+ *
+ *  **A licence is not a connection (SAL-10).** The four words below are a
+ *  *runtime health*, decided by the server from stored credentials and a
+ *  health check. A screen that counts what is licensed or configured counts
+ *  something else, and says so — see `INTEGRATION_HEALTH_UNKNOWN_LABEL` for
+ *  the fifth word, the one a build with no API must use. */
 export const INTEGRATION_STATUS_LABEL: Record<string, string> = {
   live: 'Live',
   sandbox: 'Sandbox',
@@ -38,6 +44,25 @@ const ICON: Record<string, string> = {
 /** True for the two states in which an integration can actually be used. */
 function working(status: string): boolean {
   return status === 'live' || status === 'sandbox'
+}
+
+/** The runtime health of an integration this build cannot establish (SAL-10).
+ *
+ *  A build with no API has never authenticated against anything, so it may
+ *  not report a runtime health it did not check. The rows in the design
+ *  bundle say what is **configured** — a licence on record, credentials
+ *  saved — and a licence is not a connection. "Health unknown" says exactly
+ *  that, where "Not connected" would be a claim about a server this build
+ *  never asked. */
+export const INTEGRATION_HEALTH_UNKNOWN_LABEL = 'Health unknown'
+
+/** Whether an integration's status says it is usable.
+ *
+ *  The two states in which an integration can actually be used. Exported so
+ *  the screens that count them read one rule rather than each comparing
+ *  against `live` and `sandbox` its own way. */
+export function isIntegrationUsable(status: string): boolean {
+  return working(status)
 }
 
 export function IntegrationStatusBadge({ status }: { status: string }) {

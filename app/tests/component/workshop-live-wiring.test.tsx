@@ -382,6 +382,24 @@ describe('OBDDiagnostics — live commands and integration status', () => {
 /* ----------------------------------------------------------- CustomerApproval */
 
 describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
+  /* The signature step belongs to an estimate the server has: a link whose id
+   * the server does not know has nothing to sign (SAL-12). Every test in
+   * this block is about the code, so the estimate is served. */
+  beforeEach(() => {
+    wire.estimateGet = (id) =>
+      id === 'EST-9001'
+        ? Promise.resolve({
+            _id: 'id-EST-9001',
+            id: 'EST-9001',
+            cust: 'Test Customer',
+            veh: 'Toyota Camry 2024',
+            amount: 'SAR 500.00',
+            status: 'sent',
+            validUntil: null,
+          })
+        : Promise.reject(new RepositoryError('not_found' as never, `No record with id "${id}".`))
+  })
+
   it('handles the SMS 503 as the honest not-connected state', async () => {
     const user = userEvent.setup()
     wire.otpRequest = () => Promise.reject(dep503('SMS provider is not configured.'))
@@ -470,11 +488,13 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     expect(wire.otpVerify).not.toHaveBeenCalled()
   })
 
-  it('keeps the Not connected gap when no estimate is linked', async () => {
+  it('says the link carries no estimate rather than offering a signature for nothing', async () => {
     wire.otpRequest = () => Promise.resolve({ challengeId: '', expiresAt: '', destination: '' })
     renderWithProviders(<CustomerApproval />, { role: 'customer' })
-    expect(await screen.findByText('Authorise the work')).toBeInTheDocument()
-    expect(screen.getAllByText('Not connected').length).toBeGreaterThanOrEqual(3)
+    /* SAL-12: without an estimate there is nothing to sign, so there is no
+     * signature step to offer and no work to approve. */
+    expect(await screen.findByText('No estimate attached')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).not.toBeInTheDocument()
   })
 })
 
@@ -546,12 +566,27 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
   })
 
-  it('still offers the signature step when the estimate could not be resolved', async () => {
+  it('treats an id the server does not have as no estimate at all', async () => {
     wire.estimateGet = (id) => Promise.reject(new RepositoryError('not_found' as never, `No record with id "${id}".`))
     wire.otpRequest = () => Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9099',
+    })
+    /* SAL-12: the server has said there is no such estimate, so there is
+     * nothing to sign and nothing to approve. A link whose details merely
+     * failed to load is a different case — the signature still stands, because
+     * the code is settled against the server's own record by id. */
+    expect(await screen.findByText('No estimate attached')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).not.toBeInTheDocument()
+  })
+
+  it('still offers the signature step when the details failed to load for another reason', async () => {
+    wire.estimateGet = () => Promise.reject(new RepositoryError('network_error' as never, 'The server could not be reached.'))
+    wire.otpRequest = () => Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9098',
     })
     expect(await screen.findByText('Estimate details are not available here')).toBeInTheDocument()
     // The signature step is independent of whether the preview loaded — the

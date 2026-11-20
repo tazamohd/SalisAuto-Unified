@@ -12,6 +12,7 @@ import type { MovementApi } from '@/screens/feature/inventory/transport'
 import {
   repository,
   RepositoryError,
+  seedFixtureRows,
   type PartRequest,
   type PartRequestsApi,
   type PartsNetworkApi,
@@ -20,6 +21,7 @@ import {
   type PurchaseOrderLineRow,
   type PurchaseOrderRow,
 } from '@/data/repository'
+import { shapeQuotation, shapeRequest } from '@/data/repository/parts-network-shape'
 import type { RoleId } from '@/data/types'
 import { renderWithProviders } from './helpers/render'
 
@@ -270,8 +272,14 @@ describe('planReceipt', () => {
 
 /* ═════════════════════════════════════════════════════════════ PartsQuotes */
 
+/* The fixture collections refuse writes (D1), so rows are seeded directly, in
+ * the shape the server serves: the same `parts-network-shape` functions give
+ * a request its lines and a quotation its per-line prices. */
+let seedSeq = 0
+const seedId = () => `seed-line-${++seedSeq}`
+
 async function seedRequest(partName: string) {
-  return repository.partsNetworkRequests.create({
+  const row = shapeRequest({
     code: `NRQ-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
     direction: 'outgoing',
     memberId: null,
@@ -290,11 +298,14 @@ async function seedRequest(partName: string) {
     orderedAt: null,
     closedAt: null,
     notes: null,
-  } as Partial<PartsNetworkRequestRow>)
+  } as PartsNetworkRequestRow, seedId)
+  return seedFixtureRows(repository.partsNetworkRequests, [row])[0]!
 }
 
 async function seedQuote(requestId: string, patch: Partial<PartsNetworkQuotationRow> & { memberName: string }) {
-  return repository.partsNetworkQuotations.create({
+  const requests = await repository.partsNetworkRequests.list()
+  const request = requests.rows.find((r) => (r as { _id?: string })._id === requestId) ?? null
+  const row = shapeQuotation({
     code: `NQT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
     requestId,
     memberId: null,
@@ -309,7 +320,8 @@ async function seedQuote(requestId: string, patch: Partial<PartsNetworkQuotation
     rejectedAt: null,
     notes: null,
     ...patch,
-  } as Partial<PartsNetworkQuotationRow>)
+  } as PartsNetworkQuotationRow, request, seedId)
+  return seedFixtureRows(repository.partsNetworkQuotations, [row])[0]!
 }
 
 function fakeNetwork(): PartsNetworkApi {

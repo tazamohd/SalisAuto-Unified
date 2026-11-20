@@ -1,0 +1,770 @@
+# 07 — Workshop, jobs & approvals
+
+[Master index](README.md) · [Shared rules](00-SHARED-RULES.md)
+
+Appointments, arrivals, technicians, inspection, estimate decisions, repair/QC and delivery workflows.
+
+**39 tasks.** Topic grouping only; all original dependencies and authorization requirements apply.
+
+## Task index
+
+| ID | Priority | Task |
+|---|---|---|
+| [FIX-004](07-workshop-jobs-and-approvals.md#fix-004) | P1 | Add technician and bay assignment at check-in |
+| [FIX-006](07-workshop-jobs-and-approvals.md#fix-006) | P1 | Integrate canonical job-card stage filtering |
+| [FIX-007](07-workshop-jobs-and-approvals.md#fix-007) | P1 | Deliver job-card bulk actions or record approved exclusion |
+| [FIX-008](07-workshop-jobs-and-approvals.md#fix-008) | P1 | Resolve inspection measured-readings deferral |
+| [FIX-009](07-workshop-jobs-and-approvals.md#fix-009) | P1 | Resolve job-card total deferral |
+| [FIX-010](07-workshop-jobs-and-approvals.md#fix-010) | P1 | Resolve estimate validity deferral |
+| [FIX-011](07-workshop-jobs-and-approvals.md#fix-011) | P1 | Deliver estimate channel sending or record approved exclusion |
+| [FIX-012](07-workshop-jobs-and-approvals.md#fix-012) | P1 | Verify customer per-line acceptance flow |
+| [BOARD-004](07-workshop-jobs-and-approvals.md#board-004) | P1 | Port and verify AppointmentsCalendar |
+| [BOARD-005](07-workshop-jobs-and-approvals.md#board-005) | P1 | Port and verify CheckIn |
+| [BOARD-006](07-workshop-jobs-and-approvals.md#board-006) | P1 | Port and verify JobCards |
+| [BOARD-007](07-workshop-jobs-and-approvals.md#board-007) | P1 | Port and verify JobCardDetail |
+| [BOARD-008](07-workshop-jobs-and-approvals.md#board-008) | P1 | Port and verify Inspection |
+| [BOARD-009](07-workshop-jobs-and-approvals.md#board-009) | P1 | Port and verify Delivery |
+| [BOARD-010](07-workshop-jobs-and-approvals.md#board-010) | P1 | Port and verify Estimate |
+| [BOARD-015](07-workshop-jobs-and-approvals.md#board-015) | P1 | Port and verify TechMyJobs |
+| [BOARD-042](07-workshop-jobs-and-approvals.md#board-042) | P1 | Port and verify BookAppointment |
+| [BOARD-045](07-workshop-jobs-and-approvals.md#board-045) | P1 | Port and verify QualityCheck |
+| [BOARD-049](07-workshop-jobs-and-approvals.md#board-049) | P1 | Port and verify TechBoard |
+| [BOARD-066](07-workshop-jobs-and-approvals.md#board-066) | P1 | Port and verify Arrivals |
+| [BOARD-028](07-workshop-jobs-and-approvals.md#board-028) | P2 | Port and verify Approvals |
+| [BOARD-038](07-workshop-jobs-and-approvals.md#board-038) | P2 | Port and verify CustomerEstimate |
+| [BOARD-043](07-workshop-jobs-and-approvals.md#board-043) | P2 | Port and verify InspectionTemplates |
+| [BOARD-044](07-workshop-jobs-and-approvals.md#board-044) | P2 | Port and verify RepairGuide |
+| [BOARD-050](07-workshop-jobs-and-approvals.md#board-050) | P2 | Port and verify TechnicianProfile |
+| [BOARD-063](07-workshop-jobs-and-approvals.md#board-063) | P2 | Port and verify CustomerBooking |
+| [BOARD-067](07-workshop-jobs-and-approvals.md#board-067) | P2 | Port and verify CustomerJob |
+| [LIVE-D07](07-workshop-jobs-and-approvals.md#live-d07) | P2 | Inconsistent demo technician workload |
+| [API-002](07-workshop-jobs-and-approvals.md#api-002) | P1 | Reception arrival queue |
+| [API-003](07-workshop-jobs-and-approvals.md#api-003) | P1 | Job hold tracking |
+| [API-004](07-workshop-jobs-and-approvals.md#api-004) | P1 | Staff-side customer approval context |
+| [API-043](07-workshop-jobs-and-approvals.md#api-043) | P2 | Selected-job workshop navigation |
+| [API-044](07-workshop-jobs-and-approvals.md#api-044) | P2 | Replaced-part registration and job histories |
+| [SAL-D2](07-workshop-jobs-and-approvals.md#sal-d2) | P1 | Decide estimate approval eligibility across layers |
+| [SAL-08](07-workshop-jobs-and-approvals.md#sal-08) | P2 | Dashboard and Job Cards status data disagree (Medium) |
+| [SAL-11](07-workshop-jobs-and-approvals.md#sal-11) | P1 | Draft estimates expose approval actions (Medium) |
+| [SAL-12](07-workshop-jobs-and-approvals.md#sal-12) | P2 | Customer approval shows work without an estimate (Medium) |
+| [SAL-22](07-workshop-jobs-and-approvals.md#sal-22) | P3 | Empty job-card sections use filter copy (Low) |
+| [SAL-23](07-workshop-jobs-and-approvals.md#sal-23) | P3 | Arabic mobile Job Cards placeholder remains English (Low) |
+
+### Cross-section prerequisites — derived navigation only
+
+These are the existing direct task dependencies outside this section. This list adds no requirements and does not replace each card's dependency field.
+
+| Prerequisite | Home section |
+|---|---|
+| [REM-T00](01-repository-baseline-and-recovery.md#rem-t00) | 01 — Repository baseline & recovery |
+| [REM-T02](03-database-migrations-and-contracts.md#rem-t02) | 03 — Database, migrations & contracts |
+| [REM-T03](02-engineering-ci-and-test-foundations.md#rem-t03) | 02 — Engineering, CI & test foundations |
+| [REM-T04](02-engineering-ci-and-test-foundations.md#rem-t04) | 02 — Engineering, CI & test foundations |
+| [REM-T05](06-data-provenance-and-demo-policy.md#rem-t05) | 06 — Data provenance & demo-write policy |
+| [REM-T07](02-engineering-ci-and-test-foundations.md#rem-t07) | 02 — Engineering, CI & test foundations |
+| [REM-T13](05-design-system-navigation-and-localization.md#rem-t13) | 05 — Design system, navigation & localization |
+| [REM-T14](05-design-system-navigation-and-localization.md#rem-t14) | 05 — Design system, navigation & localization |
+| [REM-T18](06-data-provenance-and-demo-policy.md#rem-t18) | 06 — Data provenance & demo-write policy |
+| [SET-001](05-design-system-navigation-and-localization.md#set-001) | 05 — Design system, navigation & localization |
+| [SET-002](05-design-system-navigation-and-localization.md#set-002) | 05 — Design system, navigation & localization |
+| [SET-004](05-design-system-navigation-and-localization.md#set-004) | 05 — Design system, navigation & localization |
+| [SET-006](05-design-system-navigation-and-localization.md#set-006) | 05 — Design system, navigation & localization |
+| [SET-007](05-design-system-navigation-and-localization.md#set-007) | 05 — Design system, navigation & localization |
+| [SET-010](05-design-system-navigation-and-localization.md#set-010) | 05 — Design system, navigation & localization |
+| [FIX-005](05-design-system-navigation-and-localization.md#fix-005) | 05 — Design system, navigation & localization |
+| [FIX-014](05-design-system-navigation-and-localization.md#fix-014) | 05 — Design system, navigation & localization |
+| [BOARD-076](05-design-system-navigation-and-localization.md#board-076) | 05 — Design system, navigation & localization |
+| [BOARD-077](05-design-system-navigation-and-localization.md#board-077) | 05 — Design system, navigation & localization |
+| [SAL-PARITY](14-qa-operations-documentation-and-release.md#sal-parity) | 14 — QA, operations, documentation & release |
+
+## Full original task cards
+
+### FIX-004
+
+**Add technician and bay assignment at check-in**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-004
+
+Acceptance: Inspect existing job-assignment contract and permission; valid selection persists and survives reload; invalid and unauthorized assignment fails safely.
+
+- [ ] Evidence and closure disposition recorded.
+
+### FIX-006
+
+**Integrate canonical job-card stage filtering**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-006; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-006
+
+Acceptance: Resolve competing strips; one stage filter supplies correct counts and reads/writes the URL; associated tests pass.
+
+- [ ] Evidence and closure disposition recorded.
+
+### FIX-007
+
+**Deliver job-card bulk actions or record approved exclusion**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-007
+
+Acceptance: Define action set; deliver row selection, permission checks and partial-failure feedback with persistence, or record approved exclusion.
+
+- [ ] Evidence and closure disposition recorded.
+
+### FIX-008
+
+**Resolve inspection measured-readings deferral**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-006; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-008
+
+Acceptance: Inspect the implementation commit and board, define required readings and source; deliver real data with units and missing-state behavior, or record approved exclusion.
+
+- [ ] Evidence and closure disposition recorded.
+
+### FIX-009
+
+**Resolve job-card total deferral**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-006; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-009
+
+Acceptance: Define authoritative total calculation/currency and source; render correct real totals with missing-state handling, or record approved exclusion.
+
+- [ ] Evidence and closure disposition recorded.
+
+### FIX-010
+
+**Resolve estimate validity deferral**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-006; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-010
+
+Acceptance: Define expiry source and date/time interpretation; render correct validity and missing-state behavior, or record approved exclusion.
+
+- [ ] Evidence and closure disposition recorded.
+
+### FIX-011
+
+**Deliver estimate channel sending or record approved exclusion**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-011
+
+Acceptance: Verify real WhatsApp/SMS delivery and failure/retry feedback for agreed channels, or record approved exclusion.
+
+- [ ] Evidence and closure disposition recorded.
+
+### FIX-012
+
+**Verify customer per-line acceptance flow**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
+- Source: DESIGN; OLD-TASKS FIX-012
+
+Acceptance: Verify acceptedLineIds persists, staff/customer links reach the correct flow, and approval permissions and failure behavior are correct.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-004
+
+**Port and verify AppointmentsCalendar**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-004
+
+Candidate: `AppointmentCalendar` `/appointment-calendar`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-005
+
+**Port and verify CheckIn**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-004; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-005
+
+Candidate: `WorkshopCheckIn` `/workshop-check-in`. Identity: counterpart reported. Historical report: Implementation reported; required follow-up open.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-006
+
+**Port and verify JobCards**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-006; FIX-007; FIX-009; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-006
+
+Candidate: `JobCards` `/job-cards`. Identity: counterpart reported. Historical report: Implementation reported; verification pending.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-007
+
+**Port and verify JobCardDetail**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-007
+
+Candidate: `JobCardDetail` `/job-card-detail`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-008
+
+**Port and verify Inspection**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-008; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-008
+
+Candidate: `WorkshopInspection` `/workshop-inspection`. Identity: counterpart reported. Historical report: Implementation reported; verification pending.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-009
+
+**Port and verify Delivery**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-009
+
+Candidate: `WorkshopDelivery` `/workshop-delivery`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-010
+
+**Port and verify Estimate**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-010; FIX-011; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-010
+
+Candidate: `WorkshopEstimate` + `EstimateDetail`. Identity: counterpart reported. Historical report: Implementation reported; verification pending.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-015
+
+**Port and verify TechMyJobs**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-015
+
+Candidate: `Technician-Portal-My-Jobs`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-042
+
+**Port and verify BookAppointment**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-042
+
+Candidate: `Appointments` `/appointments`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-045
+
+**Port and verify QualityCheck**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-045
+
+Candidate: `WorkshopQC` `/workshop-qc`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-049
+
+**Port and verify TechBoard**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-049
+
+Candidate: `Service-Bay-Dashboard`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-066
+
+**Port and verify Arrivals**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 2
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-066
+
+Candidate: appointments. Identity: net-new proposed; confirm overlap. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-028
+
+**Port and verify Approvals**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-028
+
+Candidate: `ApprovalInbox` `/approval-inbox`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-038
+
+**Port and verify CustomerEstimate**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-012; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-038
+
+Candidate: `EstimateApproval` `/estimate-approval`. Identity: counterpart reported. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-043
+
+**Port and verify InspectionTemplates**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-043
+
+Candidate: `Service-Templates`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-044
+
+**Port and verify RepairGuide**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-044
+
+Candidate: `TechnicianKB` `/technician-kb`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-050
+
+**Port and verify TechnicianProfile**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-050
+
+Candidate: `Technician-Portal-Profile`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-063
+
+**Port and verify CustomerBooking**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-063
+
+Candidate: `CustomerApp.Appointments`. Identity: identity unresolved. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### BOARD-067
+
+**Port and verify CustomerJob**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Proposed — scope dependent
+- Workstream / phase: Design port / 5
+- Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
+- Source: DESIGN; OLD-TASKS BOARD-067
+
+Candidate: customer-app. Identity: net-new proposed; confirm overlap. Historical report: Not assessed in this review.
+
+Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
+
+- [ ] Evidence and closure disposition recorded.
+
+### LIVE-D07
+
+**Inconsistent demo technician workload**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Open
+- Workstream / phase: Live finding / Product correctness
+- Dependencies: REM-T00; REM-T18
+- Source: LIVE §D07
+
+- /technicians lists active jobs of 5, 3, 4, and 2 (14 total).
+- /operational-reports repeats those values, but has only 5 total job cards and an average of 1.3 jobs per technician.
+- /technician-schedule adds three technicians absent from the four-person directory to carry the listed appointments.
+- Expected: one coherent demonstration data set, or clearly explained differences in scope.
+- Priority: P2. Confirmed inconsistent presentation; assignment rules were not tested.
+
+Acceptance: Reconcile technician directory, schedule and report fixtures with actual assignments and identical scopes; workload sums and averages agree or explain differing scope.
+
+- [ ] Evidence and closure disposition recorded.
+
+### API-002
+
+**Reception arrival queue**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open
+- Workstream / phase: Capability disposition / API/product scope
+- Dependencies: REM-T00; REM-T05; REM-T18
+- Source: LIVE unavailable-feature table and page inventory
+
+Observed unavailable/partial in the deployed demo, not proof of missing repository implementation. Routes: /reception-queue. Related board tasks (coordinate; identity must be confirmed): BOARD-066.
+
+Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
+
+- [ ] Evidence and closure disposition recorded.
+
+### API-003
+
+**Job hold tracking**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open
+- Workstream / phase: Capability disposition / API/product scope
+- Dependencies: REM-T00; REM-T05; REM-T18
+- Source: LIVE unavailable-feature table and page inventory
+
+Observed unavailable/partial in the deployed demo, not proof of missing repository implementation. Routes: /blocked-work. Related board tasks (coordinate; identity must be confirmed): none confirmed.
+
+Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
+
+- [ ] Evidence and closure disposition recorded.
+
+### API-004
+
+**Staff-side customer approval context**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open
+- Workstream / phase: Capability disposition / API/product scope
+- Dependencies: REM-T00; REM-T05; REM-T18
+- Source: LIVE unavailable-feature table and page inventory
+
+Observed unavailable/partial in the deployed demo, not proof of missing repository implementation. Routes: /customer-approval. Related board tasks (coordinate; identity must be confirmed): none confirmed.
+
+Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success. Keep /customer-approval staff-side and /estimate-approval customer-side identities distinct; check linked-estimate access, OTP and signature requirements.
+
+- [ ] Evidence and closure disposition recorded.
+
+### API-043
+
+**Selected-job workshop navigation**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Open
+- Workstream / phase: Capability disposition / API/product scope
+- Dependencies: REM-T00; REM-T05; REM-T18
+- Source: LIVE unavailable-feature table and page inventory
+
+Observed unavailable/partial in the deployed demo, not proof of missing repository implementation. Routes: /dashboard; /workshop-check-in; /workshop-inspection; /workshop-estimate; /workshop-qc; /workshop-delivery. Related board tasks (coordinate; identity must be confirmed): none confirmed.
+
+Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success. Pass an explicit permitted job ID; preserve read-only/wrong-stage protections; never silently choose the first job for writes.
+
+- [ ] Evidence and closure disposition recorded.
+
+### API-044
+
+**Replaced-part registration and job histories**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Open
+- Workstream / phase: Capability disposition / API/product scope
+- Dependencies: REM-T00; REM-T05; REM-T18
+- Source: LIVE unavailable-feature table and page inventory
+
+Observed unavailable/partial in the deployed demo, not proof of missing repository implementation. Routes: /job-card-detail. Related board tasks (coordinate; identity must be confirmed): BOARD-007.
+
+Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
+
+- [ ] Evidence and closure disposition recorded.
+
+### SAL-D2
+
+**Decide estimate approval eligibility across layers**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Decision / Focused four-batch remediation
+- Dependencies: SAL-PARITY
+- Source: FOCUSED SAL-D2
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions.
+
+Acceptance: Resolve the current draft→approved contract against the proposed sent-only rule. Record Product decision and update contract/API/inbox/detail/fixtures/tests consistently; no claim that hiding controls enforces the server lifecycle.
+
+- [ ] Evidence and closure disposition recorded.
+
+### SAL-08
+
+**Dashboard and Job Cards status data disagree (Medium)**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY; REM-T05
+- Source: FOCUSED SAL-08
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 2. Source severity: Medium.
+
+Acceptance: The same job shows the same canonical status on Dashboard, Job Cards, and detail before and after a transition; aggregate counts reconcile to the same scope.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+- **Evidence/source:** Dashboard showed active jobs at Check-In while Job Cards showed other stages. Current `app/src/screens/dashboard/OperationalDashboard.tsx` and `app/src/screens/workshop/JobCards.tsx` both read `jobs`, but dashboard aggregation uses `app/src/screens/dashboard/kpis.tsx` and workshop display uses `app/src/screens/workshop/stages.ts`. Aggregation/vocabulary drift or a stale deployed artifact is a hypothesis, not yet a proven entity mismatch.
+- **Fix:** Capture the same job’s ID/code, raw `st`, raw `stage`, and displayed label on both routes. Reuse one query/selectors and one stage vocabulary; do not fix aggregate labels alone. If pagination causes disagreement, use a server-backed aggregate rather than treating page 1 as the organization total.
+- **Files:** The four files above, `app/src/data/useCollection.ts`, and `app/e2e/live/workshop-stage.spec.ts`.
+- **Owner/dependencies:** Workshop/dashboard engineer; Backend if aggregate endpoint/pagination is implicated.
+- **Acceptance:** The same job shows the same canonical status on Dashboard, Job Cards, and detail before and after a transition; aggregate counts reconcile to the same scope.
+- **Regression:** `SAL-08-same-job-status-matches-dashboard-list-and-detail` and `SAL-08-live-stage-transition-updates-all-views`.
+
+Regression lane mapping from source §9:
+
+| SAL-08 | `SAL-08-same-job-status-matches-dashboard-list-and-detail`; `SAL-08-live-stage-transition-updates-all-views` | Yes | Yes | Shared selector/stage unit tests |
+
+</details>
+
+### SAL-11
+
+**Draft estimates expose approval actions (Medium)**
+
+- Priority / suggested owner: P1 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY; REM-T05; SAL-D2
+- Source: FOCUSED SAL-11
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 2. Source severity: Medium.
+
+Acceptance: Draft has no Approve/Decline in inbox/detail under the recommended policy; submitted eligible work does; direct API draft approval is refused; final states stay read-only; no fixture write is represented as success.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+- **Evidence/source:** `app/src/screens/workshop/ApprovalInbox.tsx` includes every non-approved/non-rejected estimate; `app/src/screens/workshop/EstimateDetail.tsx` permits anything not decided. The shared contract and existing server test currently allow draft approval, so this requires D2 rather than a button-only change.
+- **Fix:** Encode the approved eligibility rule in the contract/shared helper and mirror it in inbox, detail, server approve/reject routes, and tests. Under the recommended policy, only `sent` is actionable; drafts require submit/send; approved/rejected remain read-only; expired estimates follow the contract.
+- **Files:** Both screens, `packages/contract/src/entities/estimate.ts`, `packages/contract/src/rules/transitions.ts` if helper exposure changes, `server/src/routes/estimates.ts`, `server/tests/estimate-lifecycle.test.ts`, `app/e2e/estimates.spec.ts`, `app/e2e/customer-estimate-approval.spec.ts`.
+- **Owner/dependencies:** Full-stack workflow engineer; Product approval of D2; Backend/QA.
+- **Acceptance:** Draft has no Approve/Decline in inbox/detail under the recommended policy; submitted eligible work does; direct API draft approval is refused; final states stay read-only; no fixture write is represented as success.
+- **Regression:** `SAL-11-draft-estimate-is-not-actionable-in-inbox-or-detail`, `SAL-11-sent-estimate-is-actionable`, and `SAL-11-direct-draft-approval-is-refused-without-state-change`.
+
+Regression lane mapping from source §9:
+
+| SAL-11 | `SAL-11-draft-estimate-is-not-actionable-in-inbox-or-detail`; `SAL-11-sent-estimate-is-actionable`; `SAL-11-direct-draft-approval-is-refused-without-state-change` | Yes | Eligible transition only | Contract + direct API lifecycle tests |
+
+</details>
+
+### SAL-12
+
+**Customer approval shows work without an estimate (Medium)**
+
+- Priority / suggested owner: P2 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY; REM-T05
+- Source: FOCUSED SAL-12
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 2. Source severity: Medium.
+
+Acceptance: Missing ID produces only a clear recovery message; no fixture business detail leaks; valid ID still renders exact server lines/totals; invalid ID is not treated as valid.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+- **Evidence/source:** `/customer-approval` without `?estimate=` presents generic recommended work while saying no estimate is attached. `app/src/screens/workshop/CustomerApproval.tsx` deliberately retains this legacy branch using `approvalLines` fixtures.
+- **Fix:** Replace the no-ID branch with one missing/invalid-link state: no customer, vehicle, generic work lines, totals, or approval controls. Keep valid estimate preview and OTP boundary behavior unchanged. Rewrite existing tests that currently pin generic lines; do not weaken valid-link coverage.
+- **Files:** `app/src/screens/workshop/CustomerApproval.tsx`, `app/e2e/customer-estimate-approval.spec.ts`, `app/e2e/live/estimate-approval.spec.ts`, and the workshop approval-gap unit test referenced by the screen comment, located during implementation.
+- **Owner/dependencies:** Workshop frontend engineer; QA; Backend only if valid-link errors are ambiguous.
+- **Acceptance:** Missing ID produces only a clear recovery message; no fixture business detail leaks; valid ID still renders exact server lines/totals; invalid ID is not treated as valid.
+- **Regression:** `SAL-12-missing-estimate-renders-only-missing-link-state` and `SAL-12-valid-estimate-preview-remains-intact`.
+
+Regression lane mapping from source §9:
+
+| SAL-12 | `SAL-12-missing-estimate-renders-only-missing-link-state`; `SAL-12-valid-estimate-preview-remains-intact` | Yes | Valid link only | Estimate lookup/error unit cases |
+
+</details>
+
+### SAL-22
+
+**Empty job-card sections use filter copy (Low)**
+
+- Priority / suggested owner: P3 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY
+- Source: FOCUSED SAL-22
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 4. Source severity: Low.
+
+Acceptance: Empty detail sections explain the actual empty resource; filtered lists still use filter copy; no invented notes/work items are introduced to make the state disappear.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+- **Evidence/source:** Deployed Work items and Technician notes say “Nothing matches the current filters” with no filter active. `app/src/components/ui/States.tsx` uses that as EmptyState’s default. Current `app/src/screens/workshop/JobDetail.tsx` instead has Parts Used copy and passes demo comments to `app/src/components/ui/Comments.tsx`; therefore the exact deployed component must be located before editing.
+- **Fix:** Pass explicit no-filter copy for each empty section, e.g. no work items and no technician notes. Add an optional localized empty state to Comments only if the current component needs it. Retain filter-specific copy only when filters are active; do not change the shared default blindly for every screen.
+- **Files:** `app/src/screens/workshop/JobDetail.tsx`, `app/src/components/ui/Comments.tsx`, `app/src/components/ui/States.tsx`, and the exact release-SHA component found during reproduction.
+- **Owner/dependencies:** Workshop frontend engineer; Arabic reviewer.
+- **Acceptance:** Empty detail sections explain the actual empty resource; filtered lists still use filter copy; no invented notes/work items are introduced to make the state disappear.
+- **Regression:** `SAL-22-unfiltered-job-detail-empty-copy-names-the-resource` and `SAL-22-filtered-empty-copy-remains-filter-specific`.
+
+Regression lane mapping from source §9:
+
+| SAL-22 | `SAL-22-unfiltered-job-detail-empty-copy-names-the-resource`; `SAL-22-filtered-empty-copy-remains-filter-specific` | Yes | Optional detail smoke | Comments/EmptyState unit tests |
+
+</details>
+
+### SAL-23
+
+**Arabic mobile Job Cards placeholder remains English (Low)**
+
+- Priority / suggested owner: P3 / Unassigned
+- Status: Open — release/source reproduction required
+- Workstream / phase: Focused bug fix / Focused four-batch remediation
+- Dependencies: SAL-PARITY
+- Source: FOCUSED SAL-23
+
+Document-derived finding; source diagnoses and proposed regressions have not been independently verified. Product recommendations are not approved decisions. Source batch 4. Source severity: Low.
+
+Acceptance: Arabic placeholder and accessible name are Arabic; `lang=ar`, `dir=rtl`, document width remains 390 px with no horizontal overflow; drawer opens; search still filters.
+
+- [ ] Evidence and closure disposition recorded.
+
+<details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
+
+- **Evidence/source:** At 390 × 844 Arabic/RTL, deployed placeholder is “Card number, plate or customer”. Current `app/src/screens/workshop/JobCards.tsx` uses `t('Search job cards...')`, and `app/src/data/ar-overrides-2.ts` contains its Arabic translation. The deployed literal was not found in current `app`; this may be deployed-only or come from another release component.
+- **Fix:** Reproduce against release/current and update the actual owner of the literal. Reuse the translated current key if behavior is equivalent; otherwise add both English and Arabic strings through the normal catalog. Do not translate only placeholder text while leaving its accessible label English.
+- **Files:** `app/src/screens/workshop/JobCards.tsx`, `app/src/data/ar-overrides-2.ts`, generated Arabic catalogs only through their source process, `app/e2e/rtl.spec.ts`, `app/e2e/rtl-layout.spec.ts`.
+- **Owner/dependencies:** Frontend localization engineer; Arabic reviewer; release parity check.
+- **Acceptance:** Arabic placeholder and accessible name are Arabic; `lang=ar`, `dir=rtl`, document width remains 390 px with no horizontal overflow; drawer opens; search still filters.
+- **Regression:** `SAL-23-arabic-mobile-job-search-placeholder-label-and-layout`.
+
+---
+
+Regression lane mapping from source §9:
+
+| SAL-23 | `SAL-23-arabic-mobile-job-search-placeholder-label-and-layout` | Desktop + mobile projects | Arabic deploy smoke | Translation catalog gates |
+
+</details>
+

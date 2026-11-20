@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  RepositoryError,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Loaner Vehicles (BLK-013 wave 2 · pack AC). Showed a GapCard naming
@@ -20,11 +26,14 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
   }
 })
 
-async function seed(key: CollectionKey, row: Record<string, unknown>): Promise<Record<string, unknown>> {
-  return (await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)) as Record<
-    string,
-    unknown
-  >
+/** Rows are arranged through the test-only `seedFixtureRows` side door — the
+ *  fixture collections refuse every write — keyed the same way the screen's
+ *  hooks name them. */
+function seed(key: CollectionKey, row: Record<string, unknown>): Record<string, unknown> {
+  return seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
+    [row],
+  )[0]
 }
 
 beforeEach(() => {
@@ -42,8 +51,8 @@ describe('LoanerVehicles', () => {
   })
 
   it('shows a car with an open agreement as on loan, from the agreement', async () => {
-    const car = await seed('loanerVehicles', { plate: 'LNR 001', makeModel: 'Hyundai Elantra 2024', vin: null, status: 'available', mileageKm: 5320, fuelEighths: 6, notes: null })
-    await seed('loanerAgreements', {
+    const car = seed('loanerVehicles', { plate: 'LNR 001', makeModel: 'Hyundai Elantra 2024', vin: null, status: 'available', mileageKm: 5320, fuelEighths: 6, notes: null })
+    seed('loanerAgreements', {
       loanerId: car._id,
       loanerLabel: 'Hyundai Elantra 2024 · LNR 001',
       customerName: 'Fahad Al-Harbi',

@@ -1,4 +1,96 @@
 import type { Stat } from '@/components/shell/FeatureScreen'
+import type { CollectionKey } from '@/data/repository'
+
+export type FeatureLayout = 'table' | 'board' | 'monitor' | 'calendar' | 'split' | 'gallery' | 'wizard'
+export type FeatureTone = 'info' | 'warning'
+
+export interface FeatureAction {
+  label: string
+  icon: string
+  intent?: 'primary' | 'secondary'
+  kind: 'wizard' | 'route' | 'toast'
+  to?: string
+  message?: string
+}
+
+export interface FeatureCollectionField {
+  header: string
+  key: string
+  code?: boolean
+  numeric?: boolean
+}
+
+export interface FeatureCollection {
+  key: CollectionKey
+  fields: readonly FeatureCollectionField[]
+}
+
+export interface FeatureFilter {
+  id: string
+  label: string
+  column: number
+  options?: readonly string[]
+}
+
+export interface FeatureHero {
+  stat: Stat
+  unit?: string
+  trend?: readonly number[]
+}
+
+export interface FeatureBoard {
+  columns: readonly { id: string; label: string; tone?: FeatureTone }[]
+  groupBy: number
+}
+
+export interface FeatureMonitor {
+  gauges: readonly {
+    label: string
+    value?: number
+    fromRows?: boolean
+    max: number
+    unit?: string
+    tone?: FeatureTone
+  }[]
+  feedTitle: string
+}
+
+export interface FeatureCalendar {
+  dateColumn?: number
+  labelColumn?: number
+}
+
+export interface FeatureQuickLink {
+  label: string
+  icon: string
+  to: string
+}
+
+export type FeatureFieldType = 'text' | 'textarea' | 'select' | 'tel' | 'number' | 'date'
+
+export interface FeatureField {
+  name: string
+  label: string
+  type: FeatureFieldType
+  required?: boolean
+  ltr?: boolean
+  placeholder?: string
+  options?: readonly string[]
+}
+
+export interface FeatureWizardStep {
+  id: string
+  label: string
+  icon?: string
+  fields: readonly FeatureField[]
+}
+
+export interface FeatureWizard {
+  steps: readonly FeatureWizardStep[]
+  submit: string
+  done: string
+  section?: string
+}
 
 /** Declarative description of a feature screen.
  *
@@ -21,6 +113,17 @@ export interface FeatureDef {
   icon: string
   /** Primary action button label, if the screenshot shows one. */
   action?: { label: string; icon: string }
+  layout?: FeatureLayout
+  collection?: FeatureCollection
+  filters?: readonly FeatureFilter[]
+  hero?: FeatureHero
+  board?: FeatureBoard
+  monitor?: FeatureMonitor
+  calendar?: FeatureCalendar
+  wizard?: FeatureWizard
+  actions?: readonly FeatureAction[]
+  quickLinks?: readonly FeatureQuickLink[]
+  notice?: string
   tabs?: readonly { id: string; label: string; icon?: string }[]
   stats?: readonly Stat[]
   /** Panels below the stat row. */

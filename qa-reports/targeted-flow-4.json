@@ -1,0 +1,1011 @@
+{
+  "generatedAt": "2026-11-11T17:22:05.738Z",
+  "start": 4,
+  "limit": 5,
+  "results": [
+    {
+      "name": "six-stage-workshop",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:20:58.334Z",
+      "steps": [
+        {
+          "name": "check-in",
+          "ok": true,
+          "details": {
+            "submitDisabled": true,
+            "text": "Job cards / Vehicle Check-In A3F8B2C1 Vehicle Check-In 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Vehicle & customer Plate RUH 4821 VIN — Vehicle Toyota Camry 2022 Customer Ahmed Al-Rashid · +966 55 210 4471 Auto-filled from vehicle history Condition on arrival Odometer Reading Last recorded 42,180 km Fuel Level Empty 1/4 1/2 3/4 Full Reported Issues Personal Belongings Sunglasses Phone charger Documents Spare key GPS device Photos Exterior Condition Photograph the vehicle Photos are saved to the job card on the live API. Set VITE_API_URL to run against the API. Assignment Nothing here yet Nothing matches the current filters. Complete Check-In"
+          }
+        },
+        {
+          "name": "inspection",
+          "ok": true,
+          "details": {
+            "buttons": [
+              {
+                "label": "Overview · نظرة عامة",
+                "disabled": false
+              },
+              {
+                "label": "Operations · العمليات",
+                "disabled": false
+              },
+              {
+                "label": "Customers & Vehicles · العملاء والمركبات",
+                "disabled": false
+              },
+              {
+                "label": "Inventory · المخزون",
+                "disabled": false
+              },
+              {
+                "label": "Team · الفريق",
+                "disabled": false
+              },
+              {
+                "label": "Finance · المالية",
+                "disabled": false
+              },
+              {
+                "label": "System · النظام",
+                "disabled": false
+              },
+              {
+                "label": "CRM & Marketing · إدارة العلاقات والتسويق",
+                "disabled": false
+              },
+              {
+                "label": "Accounting · المحاسبة",
+                "disabled": false
+              },
+              {
+                "label": "Reports & Analytics · التقارير والتحليلات",
+                "disabled": false
+              },
+              {
+                "label": "Administration · الإدارة",
+                "disabled": false
+              },
+              {
+                "label": "AI Platform · منصة الذكاء الاصطناعي",
+                "disabled": false
+              },
+              {
+                "label": "Portals · البوابات",
+                "disabled": false
+              },
+              {
+                "label": "عربي",
+                "disabled": false
+              },
+              {
+                "label": "Quick Actions⌘K",
+                "disabled": false
+              },
+              {
+                "label": "Toggle theme",
+                "disabled": false
+              },
+              {
+                "label": "Notifications",
+                "disabled": false
+              },
+              {
+                "label": "Chat",
+                "disabled": false
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "OK",
+                "disabled": true
+              },
+              {
+                "label": "Monitor",
+                "disabled": true
+              },
+              {
+                "label": "Needs repair",
+                "disabled": true
+              },
+              {
+                "label": "Build estimate",
+                "disabled": true
+              }
+            ],
+            "text": "Job cards / A3F8B2C1 / Inspection Toyota Camry 2022 · RUH 4821 Multi-point inspection OK Monitor Needs repair 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. No findings recorded yet Mark each check below. A verdict is saved as soon as you choose it. Engine & Transmission 0/4 Oil Level Coolant Transmission Fluid Engine Noise Brakes & Suspension 0/4 Brake Pads Brake Discs Brake Fluid Shock Absorbers Tires & Wheels 0/3 Tire Tread Tire Pressure Wheel Alignment Electrical & Lighting 0/4 Battery Headlights Tail Lights Indicators Fluids & Filters 0/3 Coolant Power Steering Air Filter Body & Interior 0/4 Windshield Paint Condition Interior Trim Seats Result 0 OK 0 Monitor 0 Needs repair 0/22 checks recorded Evidence No photos yet Photos are shared with the customer in the estimate Build estimate"
+          }
+        },
+        {
+          "name": "estimate",
+          "ok": true,
+          "details": {
+            "buttons": [
+              {
+                "label": "Overview · نظرة عامة",
+                "disabled": false
+              },
+              {
+                "label": "Operations · العمليات",
+                "disabled": false
+              },
+              {
+                "label": "Customers & Vehicles · العملاء والمركبات",
+                "disabled": false
+              },
+              {
+                "label": "Inventory · المخزون",
+                "disabled": false
+              },
+              {
+                "label": "Team · الفريق",
+                "disabled": false
+              },
+              {
+                "label": "Finance · المالية",
+                "disabled": false
+              },
+              {
+                "label": "System · النظام",
+                "disabled": false
+              },
+              {
+                "label": "CRM & Marketing · إدارة العلاقات والتسويق",
+                "disabled": false
+              },
+              {
+                "label": "Accounting · المحاسبة",
+                "disabled": false
+              },
+              {
+                "label": "Reports & Analytics · التقارير والتحليلات",
+                "disabled": false
+              },
+              {
+                "label": "Administration · الإدارة",
+                "disabled": false
+              },
+              {
+                "label": "AI Platform · منصة الذكاء الاصطناعي",
+                "disabled": false
+              },
+              {
+                "label": "Portals · البوابات",
+                "disabled": false
+              },
+              {
+                "label": "عربي",
+                "disabled": false
+              },
+              {
+                "label": "Quick Actions⌘K",
+                "disabled": false
+              },
+              {
+                "label": "Toggle theme",
+                "disabled": false
+              },
+              {
+                "label": "Notifications",
+                "disabled": false
+              },
+              {
+                "label": "Chat",
+                "disabled": false
+              },
+              {
+                "label": "Approve Estimate",
+                "disabled": true
+              }
+            ],
+            "text": "Job cards / A3F8B2C1 / Estimate Toyota Camry 2022 · RUH 4821 Estimate 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Parts Required No line items to show No estimate is linked to this job card yet. Labour Required No line items to show No estimate is linked to this job card yet. Recommended from inspection Customer optional No findings Nothing matches the current filters. Summary Subtotal SAR 0.00 VAT (15%) SAR 0.00 Total SAR 0.00 Send for approval +966 55 210 4471 Approve Estimate"
+          }
+        },
+        {
+          "name": "quality-check",
+          "ok": true,
+          "details": {
+            "buttons": [
+              {
+                "label": "Overview · نظرة عامة",
+                "disabled": false
+              },
+              {
+                "label": "Operations · العمليات",
+                "disabled": false
+              },
+              {
+                "label": "Customers & Vehicles · العملاء والمركبات",
+                "disabled": false
+              },
+              {
+                "label": "Inventory · المخزون",
+                "disabled": false
+              },
+              {
+                "label": "Team · الفريق",
+                "disabled": false
+              },
+              {
+                "label": "Finance · المالية",
+                "disabled": false
+              },
+              {
+                "label": "System · النظام",
+                "disabled": false
+              },
+              {
+                "label": "CRM & Marketing · إدارة العلاقات والتسويق",
+                "disabled": false
+              },
+              {
+                "label": "Accounting · المحاسبة",
+                "disabled": false
+              },
+              {
+                "label": "Reports & Analytics · التقارير والتحليلات",
+                "disabled": false
+              },
+              {
+                "label": "Administration · الإدارة",
+                "disabled": false
+              },
+              {
+                "label": "AI Platform · منصة الذكاء الاصطناعي",
+                "disabled": false
+              },
+              {
+                "label": "Portals · البوابات",
+                "disabled": false
+              },
+              {
+                "label": "عربي",
+                "disabled": false
+              },
+              {
+                "label": "Quick Actions⌘K",
+                "disabled": false
+              },
+              {
+                "label": "Toggle theme",
+                "disabled": false
+              },
+              {
+                "label": "Notifications",
+                "disabled": false
+              },
+              {
+                "label": "Chat",
+                "disabled": false
+              },
+              {
+                "label": "Approve QC",
+                "disabled": true
+              }
+            ],
+            "text": "Job cards / A3F8B2C1 / Quality Check Toyota Camry 2022 · RUH 4821 Quality Check Reviewer: Abdullah Al-Salis (Owner / CEO) 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Checklist 0 / 6 Repair Verified Pending Fluids Topped Pending Test Drive Pending Cleaned Pending Final Inspection Pending Documents Ready Pending Notes Required to return the car to repair. Items remaining This job card is not at a stage quality control can act on. — Approve QC Work Summary No billed work yet Parts appear here once they are billed to this job card. Assigned Technician No technician assigned yet"
+          }
+        },
+        {
+          "name": "customer-signature",
+          "ok": true,
+          "details": {
+            "canvasVisible": true,
+            "buttons": [
+              {
+                "label": "Overview · نظرة عامة",
+                "disabled": false
+              },
+              {
+                "label": "Operations · العمليات",
+                "disabled": false
+              },
+              {
+                "label": "Customers & Vehicles · العملاء والمركبات",
+                "disabled": false
+              },
+              {
+                "label": "Inventory · المخزون",
+                "disabled": false
+              },
+              {
+                "label": "Team · الفريق",
+                "disabled": false
+              },
+              {
+                "label": "Finance · المالية",
+                "disabled": false
+              },
+              {
+                "label": "System · النظام",
+                "disabled": false
+              },
+              {
+                "label": "CRM & Marketing · إدارة العلاقات والتسويق",
+                "disabled": false
+              },
+              {
+                "label": "Accounting · المحاسبة",
+                "disabled": false
+              },
+              {
+                "label": "Reports & Analytics · التقارير والتحليلات",
+                "disabled": false
+              },
+              {
+                "label": "Administration · الإدارة",
+                "disabled": false
+              },
+              {
+                "label": "AI Platform · منصة الذكاء الاصطناعي",
+                "disabled": false
+              },
+              {
+                "label": "Portals · البوابات",
+                "disabled": false
+              },
+              {
+                "label": "عربي",
+                "disabled": false
+              },
+              {
+                "label": "Quick Actions⌘K",
+                "disabled": false
+              },
+              {
+                "label": "Toggle theme",
+                "disabled": false
+              },
+              {
+                "label": "Notifications",
+                "disabled": false
+              },
+              {
+                "label": "Chat",
+                "disabled": false
+              },
+              {
+                "label": "Clear",
+                "disabled": false
+              },
+              {
+                "label": "Confirm Signature",
+                "disabled": true
+              }
+            ],
+            "text": "Back to Job Cards Customer Signature A3F8B2C1 · Ahmed Al-Rashid This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Job Summary Job Card A3F8B2C1 Customer Ahmed Al-Rashid Vehicle Toyota Camry 2022 Service maintenance Total Amount No invoice yet Date & Time Nov 11, 2026, 8:21 PM No invoice raised for this job yet The customer can still sign for the work; the total appears here once an invoice is raised. Sign Below Clear I authorize the work described above and accept the total amount. Confirm Signature"
+          }
+        },
+        {
+          "name": "delivery-and-gate-pass",
+          "ok": true,
+          "details": {
+            "notices": [
+              "Gate pass code required"
+            ],
+            "buttons": [
+              {
+                "label": "Overview · نظرة عامة",
+                "disabled": false
+              },
+              {
+                "label": "Operations · العمليات",
+                "disabled": false
+              },
+              {
+                "label": "Customers & Vehicles · العملاء والمركبات",
+                "disabled": false
+              },
+              {
+                "label": "Inventory · المخزون",
+                "disabled": false
+              },
+              {
+                "label": "Team · الفريق",
+                "disabled": false
+              },
+              {
+                "label": "Finance · المالية",
+                "disabled": false
+              },
+              {
+                "label": "System · النظام",
+                "disabled": false
+              },
+              {
+                "label": "CRM & Marketing · إدارة العلاقات والتسويق",
+                "disabled": false
+              },
+              {
+                "label": "Accounting · المحاسبة",
+                "disabled": false
+              },
+              {
+                "label": "Reports & Analytics · التقارير والتحليلات",
+                "disabled": false
+              },
+              {
+                "label": "Administration · الإدارة",
+                "disabled": false
+              },
+              {
+                "label": "AI Platform · منصة الذكاء الاصطناعي",
+                "disabled": false
+              },
+              {
+                "label": "Portals · البوابات",
+                "disabled": false
+              },
+              {
+                "label": "عربي",
+                "disabled": false
+              },
+              {
+                "label": "Quick Actions⌘K",
+                "disabled": false
+              },
+              {
+                "label": "Toggle theme",
+                "disabled": false
+              },
+              {
+                "label": "Notifications",
+                "disabled": false
+              },
+              {
+                "label": "Chat",
+                "disabled": false
+              },
+              {
+                "label": "Capture Signature",
+                "disabled": false
+              },
+              {
+                "label": "Issue Gate Pass",
+                "disabled": false
+              },
+              {
+                "label": "Complete Delivery",
+                "disabled": true
+              },
+              {
+                "label": "Print Delivery Note",
+                "disabled": false
+              },
+              {
+                "label": "Dismiss",
+                "disabled": false
+              }
+            ],
+            "text": "Job cards / A3F8B2C1 / Delivery Toyota Camry 2022 · RUH 4821 Vehicle Delivery Ahmed Al-Rashid 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Invoice No invoice yet No invoice is linked to this job card yet. Handover checklist 0 / 6 Customer Notified Keys Returned Documents Ready Invoice Attached Cleaned Quality Check Customer Signature No signature captured yet The customer needs to sign before delivery can be completed. Capture Signature Odometer at Delivery Reading (km) Supervisor override reason A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason. Gate Pass Issue a pass the customer shows at the gate to collect the vehicle. The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account. Issue Gate Pass Complete Delivery Print Delivery Note"
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:21:08.713Z",
+      "finalUrl": "https://www.salisauto.app/workshop-delivery?id=A3F8B2C1",
+      "finalText": "Job cards / A3F8B2C1 / Delivery Toyota Camry 2022 · RUH 4821 Vehicle Delivery Ahmed Al-Rashid 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Invoice No invoice yet No invoice is linked to this job card yet. Handover checklist 0 / 6 Customer Notified Keys Returned Documents Ready Invoice Attached Cleaned Quality Check Customer Signature No signature captured yet The customer needs to sign before delivery can be completed. Capture Signature Odometer at Delivery Reading (km) Supervisor override reason A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason. Gate Pass Issue a pass the customer shows at the gate to collect the vehicle. The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account. Issue Gate Pass Complete Delivery Print Delivery Note"
+    },
+    {
+      "name": "estimate-approval-and-signature",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:21:09.044Z",
+      "steps": [
+        {
+          "name": "advisor-estimate-approval",
+          "ok": true,
+          "details": {
+            "notices": [
+              "Approval failedThe fixture repository cannot change a job card. Set VITE_API_URL to run against the API."
+            ],
+            "text": "Back to Estimates EST-0231 Ahmed Al-Rashid · Toyota Camry 2022 Draft Approve Decline Preview Customer Approval Print Amount SAR 1,250.00 Line items No line items to show Line items load from the API. Connect a live server to see them. Total Grand total SAR 1,250.00 VAT is included and computed server-side at the ZATCA rate. Who raised, who approved Who raised versus who approved — and any segregation-of-duties conflict — comes from the audit trail. Connect a live server to read it. Notes A Ahmed Al-Rashid Customer 9:45 AM Please include the alignment check in the estimate. A Advisor Service Advisor 10:20 AM Estimate updated with requested items. Documents 3 estimate_breakdown.pdf PDF · 1.3 MB parts_quotation.xlsx Spreadsheet · 0.9 MB inspection_photo.jpg Image · 2.7 MB"
+          }
+        },
+        {
+          "name": "customer-approval-without-estimate",
+          "ok": true,
+          "details": {
+            "text": "Loading...",
+            "buttons": [
+              "Overview · نظرة عامة",
+              "Operations · العمليات",
+              "Customers & Vehicles · العملاء والمركبات",
+              "Inventory · المخزون",
+              "Team · الفريق",
+              "Finance · المالية",
+              "System · النظام",
+              "CRM & Marketing · إدارة العلاقات والتسويق",
+              "Accounting · المحاسبة",
+              "Reports & Analytics · التقارير والتحليلات",
+              "Administration · الإدارة",
+              "AI Platform · منصة الذكاء الاصطناعي",
+              "Portals · البوابات",
+              "عربي",
+              "",
+              "Quick Actions⌘K",
+              "",
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "name": "public-token-boundary",
+          "ok": true,
+          "details": {
+            "url": "https://www.salisauto.app/estimate-approval",
+            "text": "Customer approval not connected Connect VITE_API_URL to enable customer-side approval. The screen renders against the API."
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:21:14.283Z",
+      "finalUrl": "https://www.salisauto.app/estimate-approval",
+      "finalText": "Customer approval not connected Connect VITE_API_URL to enable customer-side approval. The screen renders against the API."
+    },
+    {
+      "name": "invoice-payment",
+      "role": "accountant",
+      "startedAt": "2026-11-11T17:21:14.608Z",
+      "steps": [
+        {
+          "name": "invoice-line-recalculation",
+          "ok": true,
+          "details": {
+            "before": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued",
+            "after": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,530.00 VAT (15%) SAR 229.50 Total SAR 1,759.50 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued",
+            "buttons": [
+              {
+                "label": "Invoices",
+                "disabled": false
+              },
+              {
+                "label": "Add Line",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "Save Draft",
+                "disabled": false
+              },
+              {
+                "label": "Send Invoice",
+                "disabled": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "native-beforeunload",
+          "message": ""
+        },
+        {
+          "name": "paid-invoice-actions",
+          "ok": true,
+          "details": {
+            "rows": [
+              {
+                "text": "INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              },
+              {
+                "text": "INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              },
+              {
+                "text": "INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              },
+              {
+                "text": "INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "record-payment-attempt",
+          "ok": true,
+          "details": {
+            "submitDisabled": false,
+            "notices": [
+              "The fixture repository cannot record payments. Set VITE_API_URL to run against the API."
+            ],
+            "dialogText": "Record payment INV-2026-0142 · Ahmed Al-Rashid The fixture repository cannot record payments. Set VITE_API_URL to run against the API. This build has no API configured, so the outstanding balance is unknown. Amount received * SAR SAR 100.00 The amount the customer handed over, not the invoice total. Method * Select a method Mada Cash Visa Mastercard Bank transfer Cheque Credit Reference Received on Note Writes need the API. Set VITE_API_URL to record a real payment. Cancel Record payment"
+          }
+        },
+        {
+          "name": "native-beforeunload",
+          "message": ""
+        },
+        {
+          "name": "cancel-invoice-attempt",
+          "ok": true,
+          "details": {
+            "notices": [
+              "Not cancelledThe fixture repository cannot edit invoices. Set VITE_API_URL to run against the API."
+            ],
+            "dialogText": ""
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:21:32.481Z",
+      "finalUrl": "https://www.salisauto.app/invoices",
+      "finalText": "Invoices Filters Export New Invoice Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid"
+    },
+    {
+      "name": "inventory-receiving-and-stock",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:21:32.670Z",
+      "steps": [
+        {
+          "name": "add-part",
+          "ok": true,
+          "details": {
+            "notices": [
+              "Part addedQA Target Part 1794417695021"
+            ],
+            "visible": true,
+            "dialogText": ""
+          }
+        },
+        {
+          "name": "inventory-tabs",
+          "ok": true,
+          "details": {
+            "states": [
+              {
+                "label": "Overview",
+                "text": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Inventory Summary Quick overview of parts inventory Current stock levels by part PART NAME SKU ON HAND AVAILABLE REORDER AT PRICE STOCK STATUS Oil Filter (Toyota) OF-TY-118 142 142 40 SAR 45.00 In Stock Brake Pads (Front) BP-FR-220 18 18 25 SAR 310.00 Low Stock Air Filter (Universal) AF-UN-002 96 96 30 SAR 95.00 In Stock Spark Plug Set SP-SET-04 12 12 20 SAR 140.00 Low Stock"
+              },
+              {
+                "label": "By Branch",
+                "text": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Stock by Branch Stock by branch needs the API Stock movements need the API. This build is reading design fixtures, which hold no ledger and refuse writes."
+              },
+              {
+                "label": "Alerts",
+                "text": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Low Stock Alerts Parts at or below their reorder point, worst shortfall first. Low stock alerts PART NAME SKU ON HAND REORDER AT SHORTFALL SEVERITY ACTION Spark Plug Set SP-SET-04 12 20 8 Low Stock Receive Brake Pads (Front) BP-FR-220 18 25 7 Low Stock Receive"
+              },
+              {
+                "label": "Auto-Reorder",
+                "text": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Automatic Reordering Rules that raise a purchase order when stock crosses its reorder point. Manage reorder rules on Parts Auto-Reorder Parts Auto-Reorder lists the reorder rule for each part and drafts requisitions for the parts that are due. 2 parts sit at or below their reorder points right now."
+              },
+              {
+                "label": "Transfers",
+                "text": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Stock Transfers Movements between branches, newest last, for the part you select. Part Oil Filter (Toyota) — OF-TY-118 Brake Pads (Front) — BP-FR-220 Air Filter (Universal) — AF-UN-002 Spark Plug Set — SP-SET-04 The stock ledger is unavailable Stock movements need the API. This build is reading design fixtures, which hold no ledger and refuse writes."
+              },
+              {
+                "label": "Pricing",
+                "text": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Pricing & Margin Sell price against cost, and what the stock on hand is worth. This dataset carries no cost figures, so margin cannot be worked out. Sell price and stock value are shown. Part pricing and margin PART NAME SKU SELL PRICE STOCK VALUE Oil Filter (Toyota) OF-TY-118 SAR 45.00 SAR 6,390.00 Brake Pads (Front) BP-FR-220 SAR 310.00 SAR 5,580.00 Air Filter (Universal) AF-UN-002 SAR 95.00 SAR 9,120.00 Spark Plug Set SP-SET-04 SAR 140.00 SAR 1,680.00"
+              },
+              {
+                "label": "Audit",
+                "text": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Stock Movement Audit Every movement recorded against the part you select, with the balance it left behind. Part Oil Filter (Toyota) — OF-TY-118 Brake Pads (Front) — BP-FR-220 Air Filter (Universal) — AF-UN-002 Spark Plug Set — SP-SET-04 The stock ledger is unavailable Stock movements need the API. This build is reading design fixtures, which hold no ledger and refuse writes."
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:21:50.563Z",
+      "finalUrl": "https://www.salisauto.app/inventory",
+      "finalText": "Inventory & Parts Management Advanced inventory control with stock alerts, auto-reordering, and multi-location transfers Add Part Stock for the branch this session belongs to. The server decides which — it is not chosen here. Overview By Branch Alerts Auto-Reorder Transfers Pricing Audit Total Parts 4 Active items Low Stock Alerts 2 Requires attention Reserved Units — Not recorded in this dataset Stock Value 22,770.00 On hand at sell price Stock Movement Audit Every movement recorded against the part you select, with the balance it left behind. Part Oil Filter (Toyota) — OF-TY-118 Brake Pads (Front) — BP-FR-220 Air Filter (Universal) — AF-UN-002 Spark Plug Set — SP-SET-04 The stock ledger is unavailable Stock movements need the API. This build is reading design fixtures, which hold no ledger and refuse writes."
+    },
+    {
+      "name": "crm-lead-conversion",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:21:50.725Z",
+      "steps": [
+        {
+          "name": "create-lead",
+          "ok": false,
+          "error": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').last().locator('button[type=\"submit\"]').last()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"submit\" tabindex=\"-1\" class=\"sr-only\" aria-hidden=\"true\">Add Lead</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - <label for=\":r0:-name\" class=\"font-action text-xs font-medium text-heading\">…</label> from <div class=\"flex flex-col gap-1\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled an"
+        },
+        {
+          "name": "native-beforeunload",
+          "message": ""
+        },
+        {
+          "name": "convert-existing-lead",
+          "ok": true,
+          "details": {
+            "notices": [],
+            "before": "Lead Pipeline T Tariq Al-Dosari AutoFleet Solutions New Convert to Opportunity Edit Deal Value SAR 45,000.00 Lead Score 82 Lead Source Website Contact Information Company AutoFleet Solutions Lead Source Website Created Jul 20, 2026 Deal Information Deal Value SAR 45,000.00 Stage New Lead Score 82 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Tariq Al-Dosari created Lead Jul 20, 2026 Tariq Al-Dosari added via Website Jul 20, 2026 Notes A AutoFleet Solutions Jul 20, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB",
+            "after": "Lead Pipeline T Tariq Al-Dosari AutoFleet Solutions New Convert to Opportunity Edit Deal Value SAR 45,000.00 Lead Score 82 Lead Source Website Contact Information Company AutoFleet Solutions Lead Source Website Created Jul 20, 2026 Deal Information Deal Value SAR 45,000.00 Stage New Lead Score 82 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Tariq Al-Dosari created Lead Jul 20, 2026 Tariq Al-Dosari added via Website Jul 20, 2026 Notes A AutoFleet Solutions Jul 20, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed-with-step-errors",
+      "finishedAt": "2026-11-11T17:22:05.703Z",
+      "finalUrl": "https://www.salisauto.app/lead-detail?name=Tariq%20Al-Dosari",
+      "finalText": "Lead Pipeline T Tariq Al-Dosari AutoFleet Solutions New Convert to Opportunity Edit Deal Value SAR 45,000.00 Lead Score 82 Lead Source Website Contact Information Company AutoFleet Solutions Lead Source Website Created Jul 20, 2026 Deal Information Deal Value SAR 45,000.00 Stage New Lead Score 82 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Tariq Al-Dosari created Lead Jul 20, 2026 Tariq Al-Dosari added via Website Jul 20, 2026 Notes A AutoFleet Solutions Jul 20, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+    }
+  ]
+}

@@ -39,6 +39,15 @@ function post(url: string, bearer: string, body: unknown = {}) {
   })
 }
 
+function patch(url: string, bearer: string, body: unknown = {}) {
+  return harness.app.inject({
+    method: 'PATCH',
+    url: `/api/v1${url}`,
+    headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+    payload: body as Record<string, unknown>,
+  })
+}
+
 async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
   return withAuthPlane(harness.handle.db, async (tx) => (await tx.execute(statement)) as unknown as T[])
 }
@@ -69,6 +78,10 @@ async function approvedEstimateFor(jobCardId: string): Promise<{ _id: string; co
   })
   expect(created.statusCode, created.body).toBe(201)
   const estimate = created.json() as { _id: string; id: string }
+  /* SAL-11: the quote is put forward before it can be decided, so the estimate
+   * is sent before the owner approves it. */
+  const sent = await patch(`/estimates/${estimate._id}`, advisor, { status: 'sent' })
+  expect(sent.statusCode, sent.body).toBe(200)
   const approved = await post(`/estimates/${estimate._id}/approve`, await harness.token('owner'), {})
   expect(approved.statusCode, approved.body).toBe(200)
   return { _id: estimate._id, code: estimate.id }

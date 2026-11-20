@@ -7,7 +7,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Field, Form, FormErrorSummary, useZodForm } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { NoWritesNotice, serverFieldError } from '../registry/writes'
+import { NoWritesNotice, repositoryMessage, serverFieldError } from '../registry/writes'
 import { RepositoryError, actionFailureMessage, convertLead } from './api'
 
 /** Convert to Opportunity — the design's promise on `LeadDetail`, made real
@@ -53,7 +53,7 @@ export function ConvertLeadModal({
   leadRef: string
   leadName: string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const navigate = useNavigate()
   const client = useQueryClient()
@@ -67,13 +67,16 @@ export function ConvertLeadModal({
       } catch (cause) {
         // A rejection the server attributed to a field belongs on that field;
         // everything else — a role refusal, a version conflict, the fixture's
-        // honest "no API" — becomes a form-level message in the server's words.
+        // honest "no API" — becomes a form-level message in the server's words,
+        // in the session's language when the error carries it.
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
+        const localized = repositoryMessage(cause, t, rtl)
         throw new Error(
-          cause instanceof RepositoryError
-            ? actionFailureMessage(cause, t('The lead could not be converted.'))
-            : t('The lead could not be converted.'),
+          localized ??
+            (cause instanceof RepositoryError
+              ? actionFailureMessage(cause, t('The lead could not be converted.'))
+              : t('The lead could not be converted.')),
         )
       }
       // The opportunity was created outside the query cache and the lead's stage

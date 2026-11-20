@@ -495,6 +495,10 @@ describe("the customer's answer", () => {
   it('never settles a finding the advisor has not released', async () => {
     const jobId = await freshJob('GL06-ANS-3')
     const estimateId = await freshEstimate(jobId)
+    /* SAL-11: a decision may only be made on a quote that was put forward, so
+     * the estimate is sent before the supervisor declines it. */
+    const sent = await call('PATCH', `/estimates/${estimateId}`, await advisor(), { status: 'sent' })
+    expect(sent.statusCode, sent.body).toBe(200)
     const unreleased = await record(jobId, 'Still with the supervisor')
     await requestCheck(unreleased)
     const res = await call('POST', `/estimates/${estimateId}/reject`, await supervisor(), { reason: 'Customer said no on the phone.' })

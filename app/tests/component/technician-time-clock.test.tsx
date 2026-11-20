@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import {
+  removeFixtureRows,
+  repository,
+  seedFixtureRows,
+  RepositoryError,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technician Time Clock — portal and app (BLK-013, pack T).
@@ -30,10 +37,15 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-async function seed(patch: Record<string, unknown>): Promise<void> {
-  await (
-    repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>
-  ).timeClockEntries.create(patch)
+/** Entries are arranged through the test-only `seedFixtureRows` side door —
+ *  the fixture collection refuses every write, and this partial mock spreads
+ *  the original module through, so the side door still reaches the real
+ *  store. */
+function seed(patch: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).timeClockEntries,
+    [patch],
+  )
 }
 
 const POLICY = {
@@ -125,19 +137,16 @@ function liveApi(overrides: Partial<Api> = {}): Api {
 
 /** The fixture collection is module state shared by every test in the file;
  *  each test starts from the honest empty ledger a demo build has. */
-async function clear(): Promise<void> {
-  const entries = (
-    repository as unknown as Record<
-      CollectionKey,
-      { list: () => Promise<{ rows: { _id: string }[] }>; delete: (id: string) => Promise<void> }
-    >
-  ).timeClockEntries
-  for (const row of (await entries.list()).rows) await entries.delete(row._id)
+function clear(): void {
+  removeFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).timeClockEntries,
+    () => true,
+  )
 }
 
-beforeEach(async () => {
+beforeEach(() => {
   live.api = null
-  await clear()
+  clear()
 })
 
 const SCREENS = [
@@ -178,7 +187,7 @@ for (const [name, load] of SCREENS) {
     it("live: the hour tiles are the server's totals, not a sum of the rows", async () => {
       /* One visible closed shift of 60 minutes; the server reports 12:34 for the
        * week. The tile must say 12:34. */
-      await seed({ ...OPEN_ENTRY, _id: undefined, status: 'closed', workedMinutes: 60, clockOutAt: '2026-09-25T06:00:00.000Z' })
+      seed({ ...OPEN_ENTRY, _id: undefined, status: 'closed', workedMinutes: 60, clockOutAt: '2026-09-25T06:00:00.000Z' })
       live.api = liveApi()
       const mod = (await load()) as Record<string, () => JSX.Element>
       const Screen = mod[name]!

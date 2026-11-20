@@ -45,7 +45,13 @@ export function registerSystemStatusRoutes(app: FastifyInstance, deps: { db: Dat
     }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const [sample] = await tx.select().from(systemHealth).orderBy(desc(systemHealth.ts)).limit(1)
+      // system_health is platform-owned (draft 0156: platform_only). A tenant
+      // scope reads zero rows under that policy, so only a platform principal
+      // queries it; everyone else gets the same null the screen already handles.
+      const sample =
+        principal.scope === 'platform'
+          ? (await tx.select().from(systemHealth).orderBy(desc(systemHealth.ts)).limit(1))[0]
+          : undefined
       const [run] = await tx.select().from(retentionRuns).orderBy(desc(retentionRuns.startedAt)).limit(1)
       const [drill] = await tx
         .select()

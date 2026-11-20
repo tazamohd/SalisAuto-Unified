@@ -340,7 +340,7 @@ export function ZATCASettings() {
         <MobileSubHeader
           backTo="/settings"
           title={t('E-invoicing')}
-          subtitle={subtitle}
+          subtitle={unit ? `${t('ZATCA Fatoora')} · EGS ${unit.commonName}` : t('ZATCA Fatoora')}
           action={
             openNav ? (
               <button

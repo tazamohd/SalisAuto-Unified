@@ -1,0 +1,194 @@
+{
+  "generatedAt": "2026-11-11T17:02:45.196Z",
+  "base": "https://www.salisauto.app",
+  "mode": "extra",
+  "start": 55,
+  "limit": 5,
+  "routeCount": 5,
+  "summary": {
+    "completed": 5,
+    "buttons": 0,
+    "forms": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "route": "/technician-portal/job-detail?id=B7E4D9A2",
+      "label": "Fatima Al-ZahraniNissan Patrol 2021B7E4D9A2repair",
+      "startedAt": "2026-11-11T17:02:38.502Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/technician-portal"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/technician-portal/job-detail?id=B7E4D9A2",
+      "title": "SALIS AUTO",
+      "h1": "Job Detail",
+      "text": "Job Detail B7E4D9A2 Pending F Fatima Al-Zahrani Nissan Patrol 2021 Tasks 1/6 Check-In Current Inspection Estimate Repair Quality Check Delivery Parts Used Parts appear here once they are billed to this job card. This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Back to Home",
+          "href": "/technician-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "",
+          "href": "https://www.salisauto.app/technician-portal"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Back to Home",
+          "href": "/technician-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T17:02:40.644Z"
+    },
+    {
+      "route": "/technician-portal/job-detail?id=D8C1B6F4",
+      "label": "Mohammed HassanLexus ES 350 2020D8C1B6F4inspection",
+      "startedAt": "2026-11-11T17:02:40.645Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/technician-portal"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/technician-portal/job-detail?id=D8C1B6F4",
+      "title": "SALIS AUTO",
+      "h1": "Job Detail",
+      "text": "Job Detail D8C1B6F4 In Progress M Mohammed Hassan Lexus ES 350 2020 Tasks 1/6 Check-In Current Inspection Estimate Repair Quality Check Delivery Parts Used Parts appear here once they are billed to this job card. This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Back to Home",
+          "href": "/technician-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "",
+          "href": "https://www.salisauto.app/technician-portal"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Back to Home",
+          "href": "/technician-portal",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T17:02:41.688Z"
+    },
+    {
+      "route": "/terms-conditions",
+      "label": "/terms-conditions",
+      "startedAt": "2026-11-11T17:02:41.689Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/terms-conditions",
+      "title": "Terms & Conditions — SALIS AUTO",
+      "h1": "Terms & Conditions",
+      "text": "Terms & Conditions Effective date: 16 September 2026 · Version 1.1 These Terms & Conditions govern your access to and use of the SALIS AUTO website and platform. Please read them carefully before using the service. 1. Acceptance of terms By accessing or using the SALIS AUTO website or platform, you agree to these Terms & Conditions. If you are using the service on behalf of an organisation, you confirm that you are authorised to bind that organisation to these terms. If you do not agree with these terms, please do not use the service. 2. The service SALIS AUTO provides a workshop management platform for automotive businesses in the Kingdom of Saudi Arabia, together with related public information on this website. We may add, change or remove features as the platform develops. We aim to give reasonable notice of material changes that affect how you use the service. 3. Accounts and access You are responsible for keeping your account credentials confidential and for all activity that takes place under your account. You agree to provide accurate information and to keep it up to date, and to notify us promptly of any unauthorised use of your account. 4. Acceptable use You agree to use the service only for lawful purposes and in line with these terms. You must not attempt to disrupt the service, gain unauthorised access to it, or use it to store or transmit unlawful content. You are responsible for the data your organisation enters and for ensuring you have the right to process it. 5. Fees and payment Where the service is provided under a paid plan, the applicable fees, billing cycle and payment terms will be set out in your order or subscription agreement. Unless stated otherwise, fees are exclusive of value-added tax, which will be applied where required by law. 6. Intellectual property The platform, its software and its content are owned by SALIS AUTO or its licensors and are protected by law. These terms grant you a limited right to use the service, not to own it. You retain ownership of the data you enter; you grant us the permissions we need to host and process it in order to provide the service. 7. Disclaimers and liability The service is provided on an \"as is\" and \"as available\" basis. To the extent permitted by law, we make no warranties beyond those we expressly state. To the extent permitted by law, our liability arising out of or in connection with the service is limited, and we are not liable for indirect or consequential losses. 8. Governing law and changes These terms are governed by the laws of the Kingdom of Saudi Arabia, and any dispute is subject to the jurisdiction of its competent courts. We may update these terms as the platform develops or the law changes. We will post the revised version here with an updated effective date and version number; continued use after a change means you accept the updated terms.",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T17:02:42.749Z"
+    },
+    {
+      "route": "/timesheet-management",
+      "label": "TimesheetsClock records and worked hours",
+      "startedAt": "2026-11-11T17:02:42.750Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/timesheet-management",
+      "title": "SALIS AUTO",
+      "h1": "Timesheets",
+      "text": "Timesheets Clock records and worked hours This screen has a feature-map spec but no pixel design, so its layout follows the design system rather than a prototype. No timesheets to show Timesheets and clock records live on the server, gated on HR. The fixture build has none — connect a live API to see worked hours. Connect the API — no data source yet: timesheets",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T17:02:43.797Z"
+    },
+    {
+      "route": "/vat-settings",
+      "label": "TaxVAT 15.00%",
+      "startedAt": "2026-11-11T17:02:43.797Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/vat-settings",
+      "title": "SALIS AUTO",
+      "h1": "VAT Settings",
+      "text": "VAT Settings VAT configuration Enforced VAT rate Rate charged on every invoice 15.00% Contract standard rate This build has no API, so the rate this deployment enforces cannot be read. Shown is the contract standard rate the client prices unsaved drafts at. VAT is computed by the server on the discounted net of every invoice it prices; there is no switch for it. Tax registration Registration numbers are recorded on the organization’s own record and can only be read from the API. This build has none, so none is shown rather than a stand-in. GAP: no filing frequency or filing date is recorded anywhere in this system, so no filing calendar is shown. Output VAT Period totals are computed by the server Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet: GET /accounting/tax/return (output VAT for a filing period). The rows here are exact and exportable; sum them in your ledger, not the browser.",
+      "controls": [],
+      "apiBlocked": true,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T17:02:45.195Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "",
+      "path": "/technician-portal"
+    }
+  ],
+  "blockedRequests": []
+}

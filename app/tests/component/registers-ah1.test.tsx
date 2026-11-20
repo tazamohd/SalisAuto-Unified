@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { repository } from '@/data/repository'
+import { repository, removeFixtureRows, seedFixtureRows, type Collection } from '@/data/repository'
 import { arabic, renderWithProviders } from '../helpers/render'
 
 /** The AH1 registers (Sprint 3, PR-04) — the four screens that close BLK-013.
@@ -8,8 +8,8 @@ import { arabic, renderWithProviders } from '../helpers/render'
  *  Each screen reads its register through the repository seam. The fixture
  *  build holds no rows for any of them (an invented technology, inspection
  *  or workflow would be the fixture-as-real defect), so rows are seeded
- *  through the fixture's generic writes in the wire shape the API serves —
- *  the same pattern the call-log test uses.
+ *  through `seedFixtureRows`, the test-only arrange path, in the wire shape
+ *  the API serves.
  *
  *  Each screen proves two states: the honest empty state with no rows (and
  *  never the retired "no data source yet" gap copy — the collections exist),
@@ -17,15 +17,21 @@ import { arabic, renderWithProviders } from '../helpers/render'
  *  in Arabic and asserts the translated chrome, so the suite — not just the
  *  browser audit — pins PR-10 for these screens. */
 
-async function clearAll(): Promise<void> {
+/* The row types require the business `id` only the server mints — the mock's
+ * writes never filled one either — so the partial wire rows are cast, not
+ * invented. */
+function seedRegister<TRow>(collection: Collection<TRow>, rows: readonly Partial<TRow>[]): void {
+  seedFixtureRows(collection, rows as readonly TRow[])
+}
+
+function clearAll(): void {
   for (const key of ['emergingTechnologies', 'nextGenTechnologies', 'qualityControl', 'workflowBuilder'] as const) {
-    const { rows } = await repository[key].list({ pageSize: 1000 })
-    for (const row of rows) await repository[key].delete(row._id!)
+    removeFixtureRows(repository[key] as unknown as Collection<Record<string, unknown>>, () => true)
   }
 }
 
-beforeEach(async () => {
-  await clearAll()
+beforeEach(() => {
+  clearAll()
 })
 
 describe('EmergingTechnologies', () => {
@@ -38,14 +44,16 @@ describe('EmergingTechnologies', () => {
   })
 
   it('lists the served rows with their status and record count', async () => {
-    await repository.emergingTechnologies.create({
-      name: 'Blockchain service history',
-      nameAr: '',
-      category: 'ledger',
-      status: 'pilot',
-      recordCount: 12,
-      integrationStatus: 'evaluating',
-    })
+    seedRegister(repository.emergingTechnologies, [
+      {
+        name: 'Blockchain service history',
+        nameAr: '',
+        category: 'ledger',
+        status: 'pilot',
+        recordCount: 12,
+        integrationStatus: 'evaluating',
+      },
+    ])
     const { EmergingTechnologies } = await import('@/screens/emerging/EmergingTechnologies')
     renderWithProviders(<EmergingTechnologies />, { role: 'owner' })
 
@@ -64,14 +72,16 @@ describe('NextGenTechnologies', () => {
   })
 
   it('lists the served rows', async () => {
-    await repository.nextGenTechnologies.create({
-      name: 'Neural diagnostics',
-      nameAr: '',
-      category: 'ai',
-      status: 'pilot',
-      recordCount: 3,
-      integrationStatus: 'evaluating',
-    })
+    seedRegister(repository.nextGenTechnologies, [
+      {
+        name: 'Neural diagnostics',
+        nameAr: '',
+        category: 'ai',
+        status: 'pilot',
+        recordCount: 3,
+        integrationStatus: 'evaluating',
+      },
+    ])
     const { NextGenTechnologies } = await import('@/screens/emerging/NextGenTechnologies')
     renderWithProviders(<NextGenTechnologies />, { role: 'owner' })
 
@@ -89,12 +99,14 @@ describe('QualityControl', () => {
   })
 
   it('lists inspections with their outcome', async () => {
-    await repository.qualityControl.create({
-      jobCardId: '01JQC000000000000000000001',
-      status: 'passed',
-      passed: true,
-      notes: 'Final inspection before delivery',
-    })
+    seedRegister(repository.qualityControl, [
+      {
+        jobCardId: '01JQC000000000000000000001',
+        status: 'passed',
+        passed: true,
+        notes: 'Final inspection before delivery',
+      },
+    ])
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'owner' })
 
@@ -103,12 +115,14 @@ describe('QualityControl', () => {
   })
 
   it('shows a pending inspection as pending, not failed', async () => {
-    await repository.qualityControl.create({
-      jobCardId: '01JQC000000000000000000002',
-      status: 'pending',
-      passed: false,
-      notes: '',
-    })
+    seedRegister(repository.qualityControl, [
+      {
+        jobCardId: '01JQC000000000000000000002',
+        status: 'pending',
+        passed: false,
+        notes: '',
+      },
+    ])
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'owner' })
 
@@ -121,12 +135,14 @@ describe('QualityControl', () => {
   })
 
   it('reports a genuinely failed inspection as Failed', async () => {
-    await repository.qualityControl.create({
-      jobCardId: '01JQC000000000000000000009',
-      status: 'failed',
-      passed: false,
-      notes: 'Brake test not passed',
-    })
+    seedRegister(repository.qualityControl, [
+      {
+        jobCardId: '01JQC000000000000000000009',
+        status: 'failed',
+        passed: false,
+        notes: 'Brake test not passed',
+      },
+    ])
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'owner' })
 
@@ -135,14 +151,15 @@ describe('QualityControl', () => {
   })
 
   it('paginates inspections beyond the first page', async () => {
-    for (let i = 1; i <= 26; i++) {
-      await repository.qualityControl.create({
-        jobCardId: `01JQC00000000000000000${String(i).padStart(3, '0')}`,
+    seedRegister(
+      repository.qualityControl,
+      Array.from({ length: 26 }, (_, i) => ({
+        jobCardId: `01JQC00000000000000000${String(i + 1).padStart(3, '0')}`,
         status: 'passed',
         passed: true,
-        notes: `Inspection ${i}`,
-      })
-    }
+        notes: `Inspection ${i + 1}`,
+      })),
+    )
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'owner' })
 
@@ -163,13 +180,15 @@ describe('WorkflowBuilder', () => {
   })
 
   it('lists the defined workflows with their status and run count', async () => {
-    await repository.workflowBuilder.create({
-      title: 'Job Card Lifecycle',
-      nameAr: '',
-      description: 'check-in to delivery',
-      status: 'active',
-      runCount: 0,
-    })
+    seedRegister(repository.workflowBuilder, [
+      {
+        title: 'Job Card Lifecycle',
+        nameAr: '',
+        description: 'check-in to delivery',
+        status: 'active',
+        runCount: 0,
+      },
+    ])
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderWithProviders(<WorkflowBuilder />, { role: 'owner' })
 
@@ -192,12 +211,14 @@ describe('AH1 registers in arabic', () => {
   })
 
   it('arabic: served rows keep their translated chrome in Arabic mode', async () => {
-    await repository.workflowBuilder.create({
-      title: 'Job Card Lifecycle',
-      nameAr: '',
-      status: 'active',
-      runCount: 0,
-    })
+    seedRegister(repository.workflowBuilder, [
+      {
+        title: 'Job Card Lifecycle',
+        nameAr: '',
+        status: 'active',
+        runCount: 0,
+      },
+    ])
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderWithProviders(<WorkflowBuilder />, { role: 'owner', language: 'ar' })
 
@@ -206,12 +227,14 @@ describe('AH1 registers in arabic', () => {
   })
 
   it('arabic: a pending check shows its translated status, not a failure', async () => {
-    await repository.qualityControl.create({
-      jobCardId: '01JQC000000000000000000003',
-      status: 'pending',
-      passed: false,
-      notes: '',
-    })
+    seedRegister(repository.qualityControl, [
+      {
+        jobCardId: '01JQC000000000000000000003',
+        status: 'pending',
+        passed: false,
+        notes: '',
+      },
+    ])
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'owner', language: 'ar' })
 
@@ -220,12 +243,14 @@ describe('AH1 registers in arabic', () => {
   })
 
   it('arabic: a failed check translates its result to فشل', async () => {
-    await repository.qualityControl.create({
-      jobCardId: '01JQC00000000000000000000B',
-      status: 'failed',
-      passed: false,
-      notes: '',
-    })
+    seedRegister(repository.qualityControl, [
+      {
+        jobCardId: '01JQC00000000000000000000B',
+        status: 'failed',
+        passed: false,
+        notes: '',
+      },
+    ])
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'owner', language: 'ar' })
 

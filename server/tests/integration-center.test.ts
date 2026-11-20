@@ -285,12 +285,15 @@ describe('the Integration Center (V5-03)', () => {
         expect(row.credentialsPresent).toBe(false)
         expect(row.health).toBeNull()
       }
-      /* And the honest headline: five adapters, not thirty-one — the three
+      /* And the honest headline: six adapters, not thirty-one — the four
        * reference adapters, the TecDoc catalogue one and the Odoo one. */
-      expect(body.withAdapter).toBe(5)
+      expect(body.withAdapter).toBe(6)
       const zatca = body.integrations.find((row: { providerKey: string }) => row.providerKey === 'zatca')
       expect(zatca.hasAdapter).toBe(true)
       expect(zatca.unavailableReason).toBeNull()
+      const obd = body.integrations.find((row: { providerKey: string }) => row.providerKey === 'obd_bridge')
+      expect(obd.hasAdapter).toBe(true)
+      expect(obd.unavailableReason).toBeNull()
       const maps = body.integrations.find((row: { providerKey: string }) => row.providerKey === 'maps_geocoding')
       expect(maps.hasAdapter).toBe(false)
       expect(maps.unavailableReason.en).toContain('listed')

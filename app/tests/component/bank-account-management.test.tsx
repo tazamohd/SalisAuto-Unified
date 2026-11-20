@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { BankAccountManagement } from '@/screens/accounting/BankAccountManagement'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Bank Accounts (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
@@ -9,14 +9,15 @@ import { renderWithProviders } from '../helpers/render'
  *  already used by `BankReconciliation.tsx` — this screen groups the same
  *  real lines by their real `account` label into a directory, rather than
  *  inventing an account roster or an opening balance nothing backs. */
-async function seedStatement(patch: Partial<Record<string, unknown>>): Promise<{ _id?: string }> {
-  return (await (repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<{ _id?: string }> }>)
-    .bankStatements.create(patch)) as { _id?: string }
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+function seedStatement(patch: Partial<Record<string, unknown>>): void {
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).bankStatements, [patch])
 }
 
 describe('BankAccountManagement (fixture build)', () => {
   it('groups real statement lines into a directory by their real account label', async () => {
-    await seedStatement({
+    seedStatement({
       date: '2026-09-01',
       description: 'POS settlement',
       reference: 'REF-100',
@@ -27,7 +28,7 @@ describe('BankAccountManagement (fixture build)', () => {
       matched: true,
       matchedReceiptId: null,
     })
-    await seedStatement({
+    seedStatement({
       date: '2026-09-05',
       description: 'Bank fee',
       reference: 'REF-101',
@@ -46,7 +47,7 @@ describe('BankAccountManagement (fixture build)', () => {
   })
 
   it('counts unreconciled lines in the KPIs', async () => {
-    await seedStatement({
+    seedStatement({
       date: '2026-09-10',
       description: 'Wire transfer',
       reference: 'REF-200',

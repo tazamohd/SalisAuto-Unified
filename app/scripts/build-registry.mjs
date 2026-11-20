@@ -29,7 +29,7 @@ import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
-import { passesTableLoading } from './lib/jsx-props.mjs'
+import { passesScreenFrameQuery, passesTableLoading } from './lib/jsx-props.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -596,10 +596,11 @@ const stateImplemented = (() => {
         /* `<ReportState isLoading error onRetry>` (accounting/PeriodControls.tsx)
          * is the shared loading-and-error pair the report screens render. */
         const reportState = /<ReportState\b[^>]*\berror=/.test(src)
-        const hasLoading = reportState ||
+        const screenFrameQuery = passesScreenFrameQuery(src)
+        const hasLoading = reportState || screenFrameQuery ||
           (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
           passesTableLoading(src)
-        const hasError = reportState || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
+        const hasError = reportState || screenFrameQuery || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
         const hasEmpty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))
         if (!hasLoading && !hasError && !hasEmpty) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
@@ -1357,9 +1358,16 @@ const TABLET_OVERFLOW_ROUTES = (() => {
   return new Set(Object.keys(recorded).map((k) => k.split(' ').slice(1).join(' ')))
 })()
 
-const tabletSweptRoute = (route, category) =>
+/* No category clause, deliberately. This predicate used to exclude
+ * REFERENCE_ONLY, and the exclusion never fired: the call sites pass
+ * `s.category`, which no screen spec carries — the entry's category is
+ * computed below from its surface. So it was dead, and reviving it by passing
+ * the computed value would have *under*-reported, not corrected: the sweep
+ * builds its screen list as `REGISTRY.map(...)` with no category filter, so it
+ * walks the reference galleries exactly like any other route, and audit-arabic
+ * says so about itself in its own header. Credit what the browser visits. */
+const tabletSweptRoute = (route) =>
   TABLET_SWEPT_IN_CI &&
-  category !== 'REFERENCE_ONLY' &&
   !route.includes(':') &&
   !TABLET_OVERFLOW_ROUTES.has(route)
 
@@ -1397,9 +1405,10 @@ const RTL_OVERFLOW_ROUTES = (() => {
   return new Set(Object.keys(recorded).map((k) => k.split(' ').slice(1).join(' ')))
 })()
 
-const rtlSweptRoute = (route, category) =>
+/* No category clause, for the reason given on `tabletSweptRoute` above:
+ * e2e/rtl-layout.spec.ts loops the generated registry unfiltered too. */
+const rtlSweptRoute = (route) =>
   RTL_SWEPT_IN_CI &&
-  category !== 'REFERENCE_ONLY' &&
   !route.includes(':') &&
   !RTL_OVERFLOW_ROUTES.has(route)
 /** Which screens a vitest test actually renders, and which kind of test does
@@ -1485,9 +1494,23 @@ const AXE_SWEPT_ROUTES = (() => {
   }
   /* The inventory sweep walks the generated registry itself, so every route
    * this file emits is one it checks — the same test the tablet sweep's
-   * detector applies: it imports master-registry and loops over REGISTRY. */
+   * detector applies: it imports master-registry and loops over REGISTRY.
+   *
+   * And, like the tablet, Arabic and RTL detectors, the claim is revoked when
+   * CI stops invoking the sweep. This branch used to read the spec file alone,
+   * so deleting the `a11y-inventory` job would have left all 466 entries
+   * claiming `accessibility: 'DONE'` off a spec nothing ran — the same shape
+   * of defect as reading tablet coverage out of smoke.mjs after the sweep
+   * moved. Presence in ci.yml is the weakest honest form of this check: it
+   * says a job names the spec, not that the job is green, and the sweep's own
+   * zero-allowance assertion is what makes green mean anything. */
   const inventory = path.join(APP, 'e2e/a11y-inventory.spec.ts')
-  if (fs.existsSync(inventory)) {
+  const inventorySweptInCi = (() => {
+    const workflow = path.join(APP, '../.github/workflows/ci.yml')
+    if (!fs.existsSync(workflow)) return false
+    return /e2e\/a11y-inventory\.spec\.ts/.test(read(workflow))
+  })()
+  if (fs.existsSync(inventory) && inventorySweptInCi) {
     const src = read(inventory)
     if (/from ['"][^'"]*master-registry['"]/.test(src) && /for \(const \w+ of REGISTRY\)/.test(src)) {
       for (const s of SCREENS) routes.add(s.route)
@@ -1665,9 +1688,9 @@ const isHonestGap = (name, route) =>
   honestGapByRegistryName.has(name) ||
   (!IMPL.domains.has(name) && KIT_COMPONENT !== null && KIT_ROUTES.has(route))
 
-const tabletStateOf = (name, route, built, category) => {
+const tabletStateOf = (name, route, built) => {
   if (!built) return 'MISSING'
-  if (tabletSweptRoute(route, category)) return 'DONE'
+  if (tabletSweptRoute(route)) return 'DONE'
   if (SMOKE_TABLET_ROUTES.has(route)) return 'DONE'
   const facts = factsFor(screenIntl, name, route)
   if (!facts) return 'PARTIAL' // built; nothing readable to judge it by
@@ -1685,7 +1708,7 @@ const arabicStateOf = (name, route, built) => {
  *  read from the source rather than asserted. */
 const crudOf = (name, built) => (built && screenCrud.get(name)) || { ...NO_CRUD }
 
-const rtlStateOf = (name, route, built, category) => {
+const rtlStateOf = (name, route, built) => {
   if (!built) return 'MISSING'
   /* A hard-coded physical direction stays disqualifying even where the sweep
    * passed, and that is not conservatism for its own sake: the sweep asserts
@@ -1694,7 +1717,7 @@ const rtlStateOf = (name, route, built, category) => {
    * fits its viewport perfectly, so the browser cannot clear this and the
    * source fact is the better evidence. */
   if (factsFor(screenIntl, name, route)?.physical) return 'MISSING'
-  if (rtlSweptRoute(route, category)) return 'VERIFIED'
+  if (rtlSweptRoute(route)) return 'VERIFIED'
   return RTL_VERIFIED_ROUTES.has(route) ? 'VERIFIED' : 'PARTIAL'
 }
 
@@ -1910,11 +1933,11 @@ for (const s of [...SCREENS, ...ROUTED_ONLY]) {
     // Coverage. `built` means the route renders a real component — it is the
     // floor, not the Definition of Done, so nothing above DONE is claimed here.
     desktop: built ? 'DONE' : 'MISSING',
-    tablet: tabletStateOf(s.name, s.route, built, s.category),
+    tablet: tabletStateOf(s.name, s.route, built),
     mobile: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, built),
-    rtl: rtlStateOf(s.name, s.route, built, s.category),
+    rtl: rtlStateOf(s.name, s.route, built),
     loadingState: loadStateOf(s.name, built, 'loading'),
     emptyState: loadStateOf(s.name, built, 'empty'),
     errorState: loadStateOf(s.name, built, 'error'),
@@ -1979,11 +2002,11 @@ for (const s of SPEC_SCREENS) {
     mobileType: 'B-responsive',
     purpose: s.purpose,
     desktop: owned ? 'DONE' : kit ? 'PARTIAL' : 'MISSING',
-    tablet: tabletStateOf(s.name, s.route, owned || kit, s.category),
+    tablet: tabletStateOf(s.name, s.route, owned || kit),
     mobile: owned || kit ? 'PARTIAL' : 'MISSING',
     responsive: owned || kit ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, owned || kit),
-    rtl: rtlStateOf(s.name, s.route, owned || kit, s.category),
+    rtl: rtlStateOf(s.name, s.route, owned || kit),
     loadingState: loadStateOf(s.name, owned || kit, 'loading'),
     emptyState: loadStateOf(s.name, owned || kit, 'empty'),
     errorState: loadStateOf(s.name, owned || kit, 'error'),

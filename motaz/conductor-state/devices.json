@@ -1,0 +1,4 @@
+{
+  "local": {"name": "HP", "role": "Coordinator", "evidence": "User confirmed this machine is HP", "hardwareVerified": false},
+  "secondary": {"name": "Dell", "reportedRamGB": 32, "connection": "Not verified", "workerLaunch": "Disabled pending preflight"}
+}

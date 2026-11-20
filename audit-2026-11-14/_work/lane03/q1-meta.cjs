@@ -1,0 +1,12 @@
+// Lane 03 — meta facts from sql-model.json (loops, blankets, retire, grants).
+const M = require('./sql-model.json')
+console.log('initplan', JSON.stringify(M.initplanPasses))
+console.log('retired', JSON.stringify(M.retired.reduce((a, r) => ((a[r.result] = (a[r.result] || 0) + 1), a), {})), M.retired.filter((r) => r.result != 'renamed').map((r) => r.tbl + ':' + r.result).join(' '))
+console.log('loops', JSON.stringify(M.loops.map((l) => [l.file, l.line, l.tables.length])))
+console.log('blankets', Object.entries(M.blankets).map(([k, v]) => k + ' ' + v.at + ' n=' + v.tables.length + ' namedButAbsent=' + v.namedButAbsent.join(',')).join(' | '))
+console.log('dupCreates', Object.values(M.tables).filter((t) => t.duplicateCreates).map((t) => t.name + '@' + t.duplicateCreates.join(',')).join(' '))
+console.log('toggles', JSON.stringify(M.triggerToggles))
+console.log('grants', M.grants.length)
+for (const g of M.grants) console.log('  ', g.at, g.sql.slice(0, 170))
+console.log('dropped by kind', JSON.stringify(M.dropped.reduce((a, r) => ((a[r.kind] = (a[r.kind] || 0) + 1), a), {})))
+for (const d of M.dropped.filter((d) => ['table', 'column', 'index'].includes(d.kind))) console.log('  DROP', d.kind, d.table || '', d.name, d.at)

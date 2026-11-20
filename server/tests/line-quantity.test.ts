@@ -138,6 +138,15 @@ function get(url: string, bearer: string) {
   })
 }
 
+function patch(url: string, bearer: string, body: unknown) {
+  return harness.app.inject({
+    method: 'PATCH',
+    url: `${API}${url}`,
+    headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+    payload: body as Record<string, unknown>,
+  })
+}
+
 /** The quantities as they cross the wire — parsed from the raw body text, so
  *  the check is on the JSON itself and not on anything the inject helper did. */
 function wireQuantities(body: string): unknown[] {
@@ -266,6 +275,9 @@ describe('a fractional quantity round-trips through the API as a number', () => 
 
     // Raised by the advisor, approved by the owner: two actors, so SOD holds.
     const owner = await harness.token('owner')
+    /* SAL-11: the quote is sent before it can be approved. */
+    const sent = await patch(`/estimates/${estimate._id}`, advisor, { status: 'sent' })
+    expect(sent.statusCode, sent.body).toBe(200)
     const approved = await post(`/estimates/${estimate._id}/approve`, owner, {})
     expect(approved.statusCode, approved.body).toBe(200)
 

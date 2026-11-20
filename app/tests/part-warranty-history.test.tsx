@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository } from '@/data/repository'
+import { repository, seedFixtureRows } from '@/data/repository'
 import { coverOf, localToday } from '@/screens/workshop/PartWarrantyCover'
 import { renderScreen } from './helpers/render'
 
 /** GL-07 — a fitted part's warranty expiry on the vehicle history.
  *
  *  The fixture build serves `partWarranties` empty (nothing is invented), so a
- *  row is written through the same repository a live build reads, and the
+ *  row is seeded through `seedFixtureRows`, the test-only arrange path, and the
  *  screen must show its part, its warranty end and its cover state. */
 const { VehicleHistory } = await import('@/screens/workshop/VehicleHistory')
 
@@ -27,27 +27,29 @@ describe('part warranty cover', () => {
 
 describe('VehicleHistory · part warranties', () => {
   it('shows each fitted part with its warranty expiry', async () => {
-    await repository.partWarranties.create({
-      jobCardId: '01JWPWJOB0000000000000001',
-      jobCardCode: 'PW-JOB-1',
-      vehicleId: '01JWPWVEH0000000000000001',
-      vehicleLabel: 'Toyota Camry · RUH 2002',
-      customerId: null,
-      invoiceLineId: null,
-      partId: null,
-      supplierId: null,
-      partNumber: 'ALT-120A-TY',
-      partName: 'Alternator 120A',
-      serialNumber: null,
-      manufactureDate: '2026-06-01',
-      warrantyStart: '2020-01-01',
-      warrantyEnd: '2021-01-01',
-      labourWarrantyEnd: null,
-      status: 'fitted',
-      fittedAt: '2020-01-01T10:00:00Z',
-      fittedBy: null,
-      notes: null,
-    } as never)
+    seedFixtureRows(repository.partWarranties, [
+      {
+        jobCardId: '01JWPWJOB0000000000000001',
+        jobCardCode: 'PW-JOB-1',
+        vehicleId: '01JWPWVEH0000000000000001',
+        vehicleLabel: 'Toyota Camry · RUH 2002',
+        customerId: null,
+        invoiceLineId: null,
+        partId: null,
+        supplierId: null,
+        partNumber: 'ALT-120A-TY',
+        partName: 'Alternator 120A',
+        serialNumber: null,
+        manufactureDate: '2026-06-01',
+        warrantyStart: '2020-01-01',
+        warrantyEnd: '2021-01-01',
+        labourWarrantyEnd: null,
+        status: 'fitted',
+        fittedAt: '2020-01-01T10:00:00Z',
+        fittedBy: null,
+        notes: null,
+      } as never,
+    ])
 
     renderScreen(VehicleHistory, { role: 'manager' })
 

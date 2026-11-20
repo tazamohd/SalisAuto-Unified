@@ -17,7 +17,7 @@ export interface DbHandle {
   close(): Promise<void>
 }
 
-export function createDb(url: string, poolMax = 10): DbHandle {
+export function createDb(url: string, poolMax = 25): DbHandle {
   const client = postgres(url, {
     max: poolMax,
     /** Prepared statements are per-connection; `SET LOCAL` context plus a

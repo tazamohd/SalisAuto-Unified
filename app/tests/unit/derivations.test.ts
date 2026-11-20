@@ -82,9 +82,7 @@ describe('estimate totals', () => {
    * `EstimateDetail`), so the honest, reachable behaviour here is the empty
    * state and a zero total — not fabricated numbers.
    *
-   * The last row's label is the board's "Total" since the design port, where
-   * it used to read "Grand Total". Scoped to the summary card, because
-   * "Total" on its own is a word the line tables could also use. */
+   * The estimate's last row reads "Grand Total" (the Phase 2 estimate port). */
   it('shows the honest empty state and a zero total when no estimate is linked', async () => {
     const { container } = renderScreen(WorkshopEstimate, { role: 'owner' })
     await waitFor(() =>
@@ -93,16 +91,14 @@ describe('estimate totals', () => {
 
     const rows = [...container.querySelectorAll('tbody tr')]
     expect(rows.every((row) => row.children.length === 1)).toBe(true) // colSpan empty-state cell only
-    const summary = screen.getByText('Summary').parentElement as HTMLElement
-    expect(summaryAmount(summary, 'Subtotal')).toBe(0)
-    expect(summaryAmount(summary, 'VAT (15%)')).toBe(0)
-    expect(summaryAmount(summary, 'Total')).toBe(0)
+    expect(summaryAmount(container, 'Subtotal')).toBe(0)
+    expect(summaryAmount(container, 'VAT (15%)')).toBe(0)
+    expect(summaryAmount(container, 'Grand Total')).toBe(0)
   })
 
   it('offers approval to a role within its ceiling and escalation to one below it', () => {
-    const { unmount } = renderScreen(WorkshopEstimate, { role: 'advisor' })
-    const summary = screen.getByText('Summary').parentElement as HTMLElement
-    const grand = summaryAmount(summary, 'Total')
+    const { container, unmount } = renderScreen(WorkshopEstimate, { role: 'advisor' })
+    const grand = summaryAmount(container, 'Grand Total')
     expect(grand).toBeLessThan(5_000)
     expect(screen.queryByText(/Above your approval limit/)).not.toBeInTheDocument()
     unmount()

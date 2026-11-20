@@ -215,6 +215,7 @@ const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_SENDER_ID',
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
+const OBD_BRIDGE_CREDENTIAL_KEYS = ['OBD_BRIDGE_URL', 'OBD_BRIDGE_TOKEN'] as const
 /** The fields a TecAlliance (TecDoc) catalogue subscription issues, by name.
  *  Tenant-scoped: the subscription is the workshop's, not the deployment's,
  *  so the Center seals these per organization. Shared with the parts
@@ -239,9 +240,11 @@ export const ODOO_CREDENTIAL_KEYS = ['base_url', 'database', 'username', 'api_ke
  *  Four entries carry an adapter — the ZATCA e-invoicing service
  *  (`server/src/zatca`), the card gateway (`server/src/integrations/
  *  payments.ts`), the SMS/WhatsApp provider (`server/src/integrations/
- *  messaging.ts`), the TecDoc parts catalogue (`server/src/integrations/
- *  tecdoc.ts`) and Odoo ERP (`server/src/integrations/odoo/`). The first
- *  three are the reference shape: the Center reports what those modules
+ *  messaging.ts`), the OBD scan-tool bridge (`server/src/integrations/
+ *  obd.ts`, whose live adapter shipped with MVP-16 §5.1), the TecDoc parts
+ *  catalogue (`server/src/integrations/tecdoc.ts`) and Odoo ERP
+ *  (`server/src/integrations/odoo/`). The first
+ *  four are the reference shape: the Center reports what those modules
  *  already decide, and changes nothing about how they behave. TecDoc is the
  *  tenant-scoped shape: it reports on the workshop's sealed credential set and
  *  on the deployment's transport, and reaches no provider, because no live
@@ -327,8 +330,8 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     category: 'automotive',
     icon: 'Plug',
     scope: 'deployment',
-    credentialKeys: [],
-    hasAdapter: false,
+    credentialKeys: OBD_BRIDGE_CREDENTIAL_KEYS,
+    hasAdapter: true,
   },
   {
     key: 'telematics',
@@ -688,7 +691,7 @@ export const integrationCenterList = z.object({
     live: z.number().int().min(0),
   }),
   /** How many entries this build ships an adapter for. The honest headline:
-   *  a catalog of thirty with three adapters is three. */
+   *  a catalog of thirty with four adapters is four. */
   withAdapter: z.number().int().min(0),
 })
 

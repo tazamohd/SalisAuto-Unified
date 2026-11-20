@@ -1,0 +1,145 @@
+{
+  "generatedAt": "2026-11-11T17:36:00.955Z",
+  "start": 6,
+  "limit": 1,
+  "results": [
+    {
+      "name": "invoice-payment",
+      "role": "accountant",
+      "startedAt": "2026-11-11T17:35:40.207Z",
+      "steps": [
+        {
+          "name": "invoice-line-recalculation",
+          "ok": true,
+          "details": {
+            "before": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued",
+            "after": "Invoices Create Invoice Number assigned on save ZATCA Ready Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,530.00 VAT (15%) SAR 229.50 Total SAR 1,759.50 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued",
+            "buttons": [
+              {
+                "label": "Invoices",
+                "disabled": false
+              },
+              {
+                "label": "Add Line",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "",
+                "disabled": false
+              },
+              {
+                "label": "Save Draft",
+                "disabled": false
+              },
+              {
+                "label": "Send Invoice",
+                "disabled": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "native-beforeunload",
+          "message": ""
+        },
+        {
+          "name": "valid-invoice-save-and-send",
+          "ok": true,
+          "details": {
+            "saveNotices": [
+              "The fixture repository cannot create invoices. Set VITE_API_URL to run against the API."
+            ],
+            "saveText": "Invoices Create Invoice Number assigned on save ZATCA Ready The fixture repository cannot create invoices. Set VITE_API_URL to run against the API. Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued",
+            "sendNotices": [
+              "The fixture repository cannot create invoices. Set VITE_API_URL to run against the API."
+            ],
+            "finalText": "Invoices Create Invoice Number assigned on save ZATCA Ready The fixture repository cannot create invoices. Set VITE_API_URL to run against the API. Bill To Customer * Due date * VAT registration Optional. Required only for VAT-registered customers. Discount SAR Fixed amount applied before VAT, by the server. Discount % % Percentage discount. The server applies whichever is greater. Line Items Add Line DESCRIPTION QTY UNIT PRICE TOTAL REMOVE Part Labour Fee SAR 310.00 Part Labour Fee SAR 90.00 Part Labour Fee SAR 95.00 Part Labour Fee SAR 225.00 Part Labour Fee SAR 360.00 Part Labour Fee SAR 170.00 Part Labour Fee SAR 590.00 Notes Invoice SummaryProvisional Subtotal SAR 1,840.00 VAT (15%) SAR 276.00 Total SAR 2,116.00 A preview. The server prices the invoice when the draft is saved. Save Draft Send Invoice This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft. Tax Invoice ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority. VAT Registration Assigned when issued"
+          }
+        },
+        {
+          "name": "native-beforeunload",
+          "message": ""
+        },
+        {
+          "name": "paid-invoice-actions",
+          "ok": true,
+          "details": {
+            "rows": [
+              {
+                "text": "INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              },
+              {
+                "text": "INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              },
+              {
+                "text": "INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              },
+              {
+                "text": "INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid",
+                "recordPayment": 1,
+                "cancelInvoice": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "record-payment-attempt",
+          "ok": true,
+          "details": {
+            "submitDisabled": false,
+            "notices": [
+              "The fixture repository cannot record payments. Set VITE_API_URL to run against the API."
+            ],
+            "dialogText": "Record payment INV-2026-0142 · Ahmed Al-Rashid The fixture repository cannot record payments. Set VITE_API_URL to run against the API. This build has no API configured, so the outstanding balance is unknown. Amount received * SAR SAR 100.00 The amount the customer handed over, not the invoice total. Method * Select a method Mada Cash Visa Mastercard Bank transfer Cheque Credit Reference Received on Note Writes need the API. Set VITE_API_URL to record a real payment. Cancel Record payment"
+          }
+        },
+        {
+          "name": "native-beforeunload",
+          "message": ""
+        },
+        {
+          "name": "cancel-invoice-attempt",
+          "ok": true,
+          "details": {
+            "notices": [
+              "Not cancelledThe fixture repository cannot edit invoices. Set VITE_API_URL to run against the API."
+            ],
+            "dialogText": ""
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:36:00.912Z",
+      "finalUrl": "https://www.salisauto.app/invoices",
+      "finalText": "Invoices Filters Export New Invoice Invoices INVOICE # CUSTOMER DUE DATE AMOUNT BALANCE STATUS ACTIONS INV-2026-0142 Ahmed Al-Rashid Jul 28, 2026 SAR 1,840.00 — Unpaid INV-2026-0141 Fatima Al-Zahrani Jul 15, 2026 SAR 4,250.00 — Overdue INV-2026-0140 Omar Al-Ghamdi Jul 10, 2026 SAR 620.00 — Paid INV-2026-0139 Mohammed Hassan Jul 30, 2026 SAR 2,975.00 — Unpaid INV-2026-0138 Sara Al-Mutairi Jul 5, 2026 SAR 385.00 — Paid"
+    }
+  ]
+}

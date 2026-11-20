@@ -1,0 +1,107 @@
+# Prometheus scrape configuration (MVP-26 · C050).
+#
+# This is the minimum monitoring deployment: the API's own /metrics, the two
+# external probes, the host exporter that carries the backup freshness
+# textfile, and Prometheus's own targets so the alerting path is visible too.
+#
+# OPERATOR STEPS — nothing here works until these are done:
+#   1. Put the API's METRICS_TOKEN in a file at $MONITORING_SECRETS_DIR/
+#      salis-metrics-token (mode 0400, the raw token, no "Bearer " prefix).
+#      The same value must be in the API's environment. The token is never in
+#      this repository and never in this file.
+#   2. Edit the blackbox targets below to this deployment's own API domain.
+#   3. Edit the backup textfile directory to the directory the scheduled
+#      backup check writes (see below).
+#   4. `docker compose ... up -d` and watch for "scrape failed" in the
+#      Prometheus log — a wrong token shows up there, not in the API's.
+#
+# The API answers 404 to a missing or wrong token (server/src/observability/
+# plugin.ts): that is deliberate, so the endpoint's existence is not
+# disclosed. A 404 on /metrics therefore means "the token is wrong or unset",
+# never "the metrics code is missing" — the code ships in every build.
+#
+# The backup series come from a textfile the backup host writes:
+#   npm run ops:backup -- check --textfile $MONITORING_TEXTFILE_DIR/salis-backup.prom
+# node_exporter's textfile collector reads that directory. The API does not
+# export them: the backup host may not be the API host, and the record must
+# be writable when the database is the thing that is broken.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: salis
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  # The API's own metrics. No tenant, user or organization id appears in a
+  # label: the route label is the route *template*, the method is one of seven
+  # verbs, the status is a class.
+  - job_name: salis-api
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/salis-metrics-token
+    static_configs:
+      - targets: ['api:3001']
+        labels:
+          service: salis-api
+
+  # The external check on readiness (ON_CALL A-03): asked from outside the
+  # deployment's own network, so a broken internal network is visible too.
+  # EDIT the target: it must be this deployment's public API domain.
+  - job_name: salis-ready-external
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['https://api.salisauto.app/ready']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # The liveness probe, same exporter. A 200 here with a failing /ready is
+  # the "process up, database not" split ON_CALL §7.1 turns on.
+  - job_name: salis-health-external
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['https://api.salisauto.app/health']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # The host exporter, whose textfile collector carries the backup series.
+  - job_name: node-exporters
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # The alerting path itself. Without these two targets a broken sink is
+  # invisible: alerts fire, nobody hears them, and the deployment looks
+  # healthy. SalisPagingDeliveryFailing reads the first series.
+  - job_name: alertmanager
+    static_configs:
+      - targets: ['alertmanager:9093']
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: blackbox-exporter
+    static_configs:
+      - targets: ['blackbox-exporter:9115']

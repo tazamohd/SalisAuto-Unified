@@ -33,9 +33,13 @@
       "severity": "P2",
       "class": "CORRECTNESS",
       "capability": "CAP-PLATFORM",
-      "status": "OPEN",
+      "status": "CLOSED",
       "detail": "media.ts:164 safePath uses the same startsWith(`${root}/`) prefix test as the documents bug closed in GAP-002, with the same fail-closed consequence on Windows. Deliberately not changed here: a dedicated branch fix/media-windows-paths exists for it, and no test on this host currently exercises it, so a change would be unverified and might collide with that branch.",
-      "closes": "Apply the same relative-based check, on or merged with fix/media-windows-paths, with a test that runs on Windows."
+      "closes": "Apply the same relative-based check, on or merged with fix/media-windows-paths, with a test that runs on Windows.",
+      "fix": "server/src/storage/media.ts (safePath now asks `path.relative` whether getting from root to the resolved path climbs out of it, the same shape GAP-002 gave storage/documents.ts)",
+      "verification": "server/tests/media-safe-path.test.ts — 8/8 passed on 2026-10-27 (a pure unit suite; the Windows flavour is exercised through path.win32 on any host). The old prefix test is gone: the containment check is `offset !== \"\" && (isAbsolute(offset) || offset === \"..\" || offset.startsWith(\"..\" + sep))`.",
+      "resolvedOn": "2026-10-27",
+      "resolution": "The gap record said the fix was deliberately deferred to a dedicated branch because no test on the host exercised it. The relative-based check has since landed in media.ts with a test that runs the Windows flavour on any host (server/tests/media-safe-path.test.ts), so both halves of the deferral are met. Verified in this task against the current tree, not against the branch."
     },
     {
       "id": "GAP-004",
@@ -43,9 +47,13 @@
       "severity": "P2",
       "class": "SECURITY_INVARIANT",
       "capability": "CAP-PLATFORM",
-      "status": "OPEN",
+      "status": "CLOSED",
       "detail": "0082 argues the denial is safe because no customer role holds a matrix grant and zero rows fall back to static PERMS. That is precisely the argument disproved for suppliers while closing GAP-001: if an org ever grants a customer role through the matrix, enforcement will silently fall back to static PERMS and the grant will not take effect. Left unchanged because customer-self-scope pins the current denial, so changing it is a deliberate decision rather than a fix.",
-      "closes": "Decide whether a customer role may ever hold a matrix grant. If yes, give rbac_matrix the same read-permitted/write-denied shape for self that GAP-001 gave it for external, and update customer-self-scope accordingly."
+      "closes": "Decide whether a customer role may ever hold a matrix grant. If yes, give rbac_matrix the same read-permitted/write-denied shape for self that GAP-001 gave it for external, and update customer-self-scope accordingly.",
+      "fix": "server/drizzle/0127_rbac_matrix_self_read.sql — ALTER POLICY r_self ON \"rbac_matrix\" USING (true) WITH CHECK ((SELECT app_scope()) <> 'self'), the read-permitted / write-denied shape GAP-001 gave r_external",
+      "verification": "server/tests/rbac-matrix-enforcement.test.ts:598 — \"the self scope reads the matrix but never writes it (GAP-004, migration 0127)\", four assertions (self reads its own org's cells; another org's cells stay invisible; a self-scoped insert is refused; a self-scoped update is refused and leaves the cell as it was). The migration applied cleanly on a local PostgreSQL on 2026-10-27 (npm run db:migrate → \"migrations applied\"; 296 public tables and 1183 RLS policies afterwards) and `npm run check-migrations` reports \"OK — 140 migrations, journal and files in step, tip snapshot 0139_snapshot.json present\". The four assertions themselves were NOT executed in this environment: the database relay (localhost:55432) went down mid-run and the suite could not complete, so the run above is still owed on a host with PostgreSQL.",
+      "resolvedOn": "2026-10-27",
+      "resolution": "The decision the record asked for has been taken and implemented: a customer role may hold a matrix grant, so `self` reads the matrix and cannot write it. Migration 0127 carries the change and names GAP-004 in its header; the pinning suite was added with it. The record stayed OPEN after the fix landed — this update closes it on the file evidence and records honestly that the database-backed assertions have not been run here."
     },
     {
       "id": "GAP-005",

@@ -1,0 +1,13 @@
+{
+  "heartbeatAt": "2026-10-09T06:00:15.377Z",
+  "monitorStatus": "blocked-missing-script",
+  "missingPath": "C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\motaz\\mvp-conductor.ps1",
+  "quotaEvidence": "Live mcp__codex_app__get_usage_limits receipt during this heartbeat",
+  "codexWeeklyUsedPercent": 57,
+  "codexFiveHourUsedPercent": 1,
+  "codexWeeklyResetsAt": 1791950360,
+  "recordQuotaStatus": "not-run-monitor-script-missing",
+  "workerLaunch": "disabled-pending-preflight",
+  "releaseVerification": "not-performed",
+  "otherProviderQuotas": "not-refreshed"
+}

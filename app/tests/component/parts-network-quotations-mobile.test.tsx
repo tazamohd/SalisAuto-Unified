@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { PartsNetworkQuotations } from '@/screens/network/PartsNetwork'
-import { repository, type PartsNetworkQuotationRow, type PartsNetworkRequestRow } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  type Collection,
+  type PartsNetworkQuotationRow,
+  type PartsNetworkRequestRow,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** The phone composition of the Quotations screen (`PartsQuotes.Mobile`):
@@ -14,9 +20,15 @@ vi.mock('@/lib/useMediaQuery', async (importOriginal) => ({
   useIsMobile: () => true,
 }))
 
+/** One row through the test-only arrange path: the generic write refuses in
+ *  the fixture build (D1), and seeding shapes the row as the server would. */
+function seedOne<TRow>(collection: Collection<TRow>, row: unknown): TRow {
+  return seedFixtureRows(collection, [row as TRow])[0]!
+}
+
 describe('PartsNetworkQuotations — phone', () => {
   it('draws the sub-header, the cards and the order total in the action bar', async () => {
-    const request = (await repository.partsNetworkRequests.create({
+    const request = (seedOne(repository.partsNetworkRequests, {
       code: 'NRQ-PHONE1',
       direction: 'outgoing',
       memberId: null,
@@ -36,7 +48,7 @@ describe('PartsNetworkQuotations — phone', () => {
       closedAt: null,
       notes: null,
     } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
-    await repository.partsNetworkQuotations.create({
+    seedOne(repository.partsNetworkQuotations, {
       code: 'NQT-PHONE1',
       requestId: request._id,
       memberId: null,
@@ -78,7 +90,7 @@ describe('PartsNetworkQuotations — phone', () => {
   })
 
   it('flags a quote that cannot cover the requested quantity', async () => {
-    const request = (await repository.partsNetworkRequests.create({
+    const request = (seedOne(repository.partsNetworkRequests, {
       code: 'NRQ-PHONE2',
       direction: 'outgoing',
       memberId: null,
@@ -98,7 +110,7 @@ describe('PartsNetworkQuotations — phone', () => {
       closedAt: null,
       notes: null,
     } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
-    await repository.partsNetworkQuotations.create({
+    seedOne(repository.partsNetworkQuotations, {
       code: 'NQT-PHONE2',
       requestId: request._id,
       memberId: null,
@@ -125,7 +137,7 @@ describe('PartsNetworkQuotations — phone', () => {
   })
 
   it('lists every request line on the phone card, tagging short and unquoted lines', async () => {
-    const request = (await repository.partsNetworkRequests.create({
+    const request = (seedOne(repository.partsNetworkRequests, {
       code: 'NRQ-PHONE3',
       direction: 'outgoing',
       memberId: null,
@@ -147,7 +159,7 @@ describe('PartsNetworkQuotations — phone', () => {
       ] as PartsNetworkRequestRow['lines'],
     } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
     const [pads, shims] = request.lines.map((l) => l.id)
-    await repository.partsNetworkQuotations.create({
+    seedOne(repository.partsNetworkQuotations, {
       code: 'NQT-PHONE3',
       requestId: request._id,
       memberId: null,

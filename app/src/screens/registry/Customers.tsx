@@ -13,6 +13,7 @@ import { Search } from '@/components/ui/Search'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { useCommand, type Command } from '@/components/shell/commands'
 import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
 import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { isLive } from '@/data/repository'
@@ -25,7 +26,7 @@ import { toHalalas } from '@/screens/finance/money'
 import { CustomerFormModal } from './CustomerForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { NoMatches, RowActions, useRegistryPage } from './registry-shared'
-import { derived, rowId } from './writes'
+import { derived, refuseDemoWrite, rowId } from './writes'
 
 /** The staff customer list, drawn to `Customers{,.Mobile}.dc.html` (the
  *  canvas's name and the registry's are the same, `Customers`, at
@@ -132,7 +133,7 @@ function Tags({ customer }: { customer: Customer }) {
 }
 
 export function Customers() {
-  const { t, tPair } = usePreferences()
+  const { t, tPair, rtl } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const openNav = useMobileNav()
@@ -162,6 +163,26 @@ export function Customers() {
   const mayCreate = can('customers', 'c')
   const mayEdit = can('customers', 'e')
   const mayDelete = can('customers', 'd')
+  /* The command palette's "Add Customer" (N). */
+  const commands = useMemo<Command[]>(
+    () =>
+      mayCreate
+        ? [
+            {
+              id: 'customers:add',
+              label: 'Add Customer',
+              icon: 'UserPlus',
+              group: 'create',
+              keywords: ['customer', 'client', 'create', 'new'],
+              shortcut: 'N',
+              run: () => setForm(null),
+            },
+          ]
+        : [],
+    [mayCreate]
+  )
+  useCommand(commands)
+
   /* A real import needs `admin:c` on top of the module's `c` (the data import
    * screen's own rule), and the fixture build has nothing to import into. */
   const mayImport = isLive && mayCreate && can('admin', 'c')
@@ -243,7 +264,7 @@ export function Customers() {
         <span className="flex items-center gap-3">
           <Avatar customer={c} />
           <span className="flex min-w-0 flex-col">
-            <Link to={profileHref(c)} className="font-semibold text-heading no-underline hover:text-salis-blue">
+            <Link to={profileHref(c)} className="-my-3 py-3 font-semibold text-heading no-underline hover:text-salis-blue">
               {c.name}
             </Link>
             {hideContact ? null : (
@@ -350,8 +371,12 @@ export function Customers() {
             </>
           }
           onConfirm={async () => {
+            /* A demo build cannot delete: say so instead of reporting a
+             * success that never reached the server (SAL-05). */
+            refuseDemoWrite(t)
             const id = rowId(doomed)
             if (!id) throw new Error(t('This record has no id, so it cannot be deleted.'))
+            if (remove.isPending) return
             await remove.mutateAsync({ id })
             toast.show({ title: t('Customer deleted'), description: doomed.name })
           }}
@@ -369,7 +394,7 @@ export function Customers() {
           title="Customers"
           subtitle={
             <>
-              {pair.secondary ? `${pair.secondary} · ` : null}
+              {pair.secondary ? <span lang={rtl ? 'en' : 'ar'}>{`${pair.secondary} · `}</span> : null}
               <span dir="ltr" className="font-mono">
                 {counts.all ?? '…'}
               </span>
@@ -421,7 +446,7 @@ export function Customers() {
       <div className="flex w-full max-w-[1240px] flex-col gap-6">
         <div className="flex flex-wrap items-center gap-4">
           <nav aria-label={t('Breadcrumb')} className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
-            <Link to="/dashboard" className="text-muted no-underline hover:text-salis-blue">
+            <Link to="/dashboard" className="inline-flex min-h-11 items-center text-muted no-underline hover:text-salis-blue">
               {t('Dashboard')}
             </Link>
             <span aria-hidden>/</span>
@@ -430,7 +455,7 @@ export function Customers() {
             </span>
           </nav>
           {can('vehicles', 'v') ? (
-            <Link to="/vehicles" className="text-sm font-semibold text-link no-underline hover:text-salis-blue">
+            <Link to="/vehicles" className="inline-flex min-h-11 items-center text-sm font-semibold text-link no-underline hover:text-salis-blue">
               {t('Vehicles')}
             </Link>
           ) : null}
@@ -439,7 +464,7 @@ export function Customers() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="m-0 font-display text-[34px] font-bold leading-10 text-heading">{heading.primary}</h1>
-            {heading.secondary ? <span className="text-[15px] text-muted">{heading.secondary}</span> : null}
+            {heading.secondary ? <span lang={rtl ? 'en' : 'ar'} className="text-[15px] text-muted">{heading.secondary}</span> : null}
           </div>
           <div className="flex flex-wrap gap-2">
             {mayImport ? (

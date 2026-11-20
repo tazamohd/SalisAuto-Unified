@@ -22,6 +22,13 @@ import type { Tx } from '../src/db/tenant'
 
 export { SEED }
 
+/** The database this run uses.
+ *
+ *  `global-setup.ts` gives every run its own name, so two runs on one machine
+ *  cannot drop each other's schema. This fallback is only reached when a
+ *  suite is run without that setup — a single file, or a hand-rolled config —
+ *  and it is the shared name, so two such runs still collide. Set
+ *  `TEST_DATABASE` to a name of your own to avoid that. */
 const TEST_DATABASE = process.env.TEST_DATABASE ?? 'salis_auto_test'
 
 function swapDatabase(url: string, database: string): string {

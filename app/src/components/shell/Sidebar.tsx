@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { useBiLabel } from '@/components/ui/BiLabel'
 import { Icon } from '@/components/ui/Icon'
-import { activeDemoAccount } from '@/data/demo-accounts'
 import {
   APPROVALS_ROUTE,
   APPROVALS_SCREEN,
@@ -52,6 +52,9 @@ export function Sidebar({
   inDrawer?: boolean
 }) {
   const { t } = usePreferences()
+  /* The rail is named in both languages, the way every board label is: a
+   * reader in either language hears what the landmark is. */
+  const navName = useBiLabel('Main navigation')
   const groups = useDesignNav()
   const { pathname } = useLocation()
   const [query, setQuery] = useState('')
@@ -71,7 +74,7 @@ export function Sidebar({
       data-shell-nav="sidebar"
       className="flex h-full w-sidebar flex-shrink-0 flex-col bg-sidebar font-ui text-white"
     >
-      <nav aria-label={t('Main navigation')} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
+      <nav aria-label={navName.both} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
         <Wordmark onNavigate={onNavigate} />
         <BranchSwitcher onNavigate={onNavigate} />
         <MenuSearch value={query} onChange={setQuery} />
@@ -177,7 +180,7 @@ function MenuSearch({ value, onChange }: { value: string; onChange: (value: stri
         onChange={(e) => onChange(e.target.value)}
         aria-label={t('Search the menu')}
         placeholder={t('Search the menu')}
-        className="min-w-0 flex-1 border-none bg-transparent text-sm text-white outline-none placeholder:text-white/70"
+        className="h-full min-w-0 flex-1 border-none bg-transparent text-sm text-white outline-none placeholder:text-white/70"
       />
     </label>
   )
@@ -198,24 +201,20 @@ function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
 /** The branch the session works in.
  *
  *  The session carries a `branchId` but no branch name, and there is no
- *  branch switch on the API yet, so this cannot pretend to switch. It names
- *  the organisation where the demo account recorded one, and opens the
- *  Branches screen for a role that may see it; for any other role it is a
- *  label, not a control that goes nowhere. */
+ *  branch switch on the API yet, so this cannot pretend to switch. It opens
+ *  the Branches screen for a role that may see it; for any other role it is a
+ *  label, not a control that goes nowhere.
+ *
+ *  It used to show an organisation name when the local demo-account directory
+ *  held one. That directory is gone — accounts come from the server now — and
+ *  the session has no organisation name to put here, so it shows none rather
+ *  than one it invented. */
 function BranchSwitcher({ onNavigate }: { onNavigate?: () => void }) {
-  const { canScreen, live } = useSession()
-  const organisation = live ? undefined : activeDemoAccount()?.organizationName?.trim() || undefined
+  const { canScreen } = useSession()
   const body = (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
-        {organisation ? (
-          <>
-            <span className="truncate text-sm font-semibold">{organisation}</span>
-            <Bilingual inline en="Branches" ar="الفروع" className="truncate text-xs" subClassName={SUB_ON_NAVY} />
-          </>
-        ) : (
-          <Bilingual en="Branches" ar="الفروع" subClassName={SUB_ON_NAVY} />
-        )}
+        <Bilingual en="Branches" ar="الفروع" subClassName={SUB_ON_NAVY} />
       </span>
       <Icon name="ChevronDown" size={16} />
     </>
@@ -247,6 +246,9 @@ function SidebarLink({ item, active, onNavigate }: { item: DesignNavItem; active
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       title={tabs.length > 1 ? `${other} · ${tabs.join(rtl ? '، ' : ', ')}` : other}
+      /* A one-page item's tooltip is the other language's name alone, so the
+         link declares that language; its visible name carries its own lang. */
+      lang={tabs.length > 1 ? undefined : rtl ? 'en' : 'ar'}
       className={cn(
         'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm no-underline',
         'transition-colors duration-200 motion-reduce:transition-none',

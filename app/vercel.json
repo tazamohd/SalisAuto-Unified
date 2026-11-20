@@ -3,14 +3,16 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/2030/",
-      "permanent": false
+  "build": {
+    "env": {
+      "VITE_API_URL": "/api/v1"
     }
-  ],
+  },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://api.salisauto.app/api/$1"
+    },
     {
       "source": "/2030",
       "destination": "/2030/index.html"
