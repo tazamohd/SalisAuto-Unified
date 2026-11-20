@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-18",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -4921,7 +4921,7 @@
         "navigate from job cards list to job detail",
         "workshop full lifecycle renders each stage",
         "technician cannot approve QC (segregation of duties)",
-        "estimate totals are the linked estimate's, never computed from design fixtures"
+        "estimate totals come from the linked estimate, never from design fixtures"
       ],
       "caseCount": 8,
       "touches": [

@@ -142,7 +142,7 @@ test.describe('Workshop golden path', () => {
     await ctx.close()
   })
 
-  test('estimate totals are the linked estimate\'s, never computed from design fixtures', async ({ page }) => {
+  test('estimate totals come from the linked estimate, never from design fixtures', async ({ page }) => {
     await gotoReady(page, '/workshop-estimate')
     // The subtotal, VAT and grand total are the server's figures for the
     // estimate linked to the job card (§5b); the browser does not re-sum
