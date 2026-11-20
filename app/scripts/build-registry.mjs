@@ -671,6 +671,23 @@ const exportBodies = (src) => {
  *  uses, lifted out so the cross-file pass cannot answer it differently. */
 const mounts = (body, name) => new RegExp(`<${name}\\b|\\b${name}\\s*\\(`).test(body)
 
+/** Capitalised names this file imports from a path beside it (`./config/…`,
+ *  `../finance/…`). The relative path is the whole test: it is what separates a
+ *  child this screen owns from a shared piece out of `@/components`, which
+ *  takes its data as props and must inherit nothing. Used for the cross-file
+ *  half of the sibling rule in `dataBackedScreens`. */
+const relativeComponentImports = (src) => {
+  const names = new Set()
+  for (const m of src.matchAll(/import\s+\{([^}]*)\}\s*from\s*['"]\.\.?\/[^'"]*['"]/g)) {
+    for (const clause of m[1].split(',')) {
+      const local = clause.trim().replace(/^type\s+/, '').split(/\s+as\s+/)
+      const n = (local[1] ?? local[0]).trim()
+      if (/^[A-Z]\w*$/.test(n)) names.add(n)
+    }
+  }
+  return names
+}
+
 /** Every function declaration in the file (not only its exports), the same
  *  slice-to-next-start scan `exportBodies` does. A private helper component
  *  like `GapPanel` never appears in `exportBodies`, but it is exactly what
@@ -1169,6 +1186,59 @@ const dataBackedScreens = (() => {
     }
   }
   walk(screensDir)
+
+  /* The cross-file half of the sibling rule above. A screen whose own body
+   * holds no read, and which renders children it imports from beside itself,
+   * is backed by what those children read: `AccountingConfig` is six tabs —
+   * journals, taxes, payment terms, partners, default accounts, account
+   * groups — and every one of them reads its own collection through the seam,
+   * so there is no fixture anywhere in its path. It was flagged MOCK_ONLY,
+   * "renders, but from fixtures rather than an API", which is the reverse of
+   * what it does.
+   *
+   * The same line as the in-file rule, drawn once more: one level, no
+   * transitive walk, and only a component this file imports by a relative path
+   * (so a shared `components/` import inherits nothing). A screen that mounts
+   * several children is a composition rather than a delegation, and that is
+   * the case this answers — `dataSource` is what the screen is backed by, and
+   * for a tab shell that is the union of its tabs. Runs after the walk so
+   * every child's own keys are known, and before the barrel aliases, so a
+   * screen registered under a spec name still resolves. */
+  /* Its own walk, not a branch of the one above: a tab shell imports nothing
+   * from `data/repository` and calls no seam hook, so the cheap reject there
+   * drops it before any scan runs, and it needs none — only its export bodies
+   * and its relative imports. */
+  const composed = []
+  const walkComposed = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) { walkComposed(full); continue }
+      if (!entry.name.endsWith('.tsx')) continue
+      try {
+        const src = fs.readFileSync(full, 'utf8')
+        const children = relativeComponentImports(src)
+        if (!children.size) continue
+        for (const [name, body] of exportBodies(src)) {
+          if (!map.has(name)) composed.push({ name, body, children })
+        }
+      } catch (_) { /* skip unreadable */ }
+    }
+  }
+  walkComposed(screensDir)
+
+  for (const { name, body, children } of composed) {
+    if (map.has(name)) continue
+    const inherited = new Set()
+    let crud = { ...NO_CRUD }
+    for (const child of children) {
+      if (!mounts(body, child)) continue
+      const sib = map.get(child)
+      if (!sib?.keys?.length) continue
+      for (const k of sib.keys) inherited.add(k)
+      crud = mergeCrud(crud, sib.crud)
+    }
+    if (inherited.size) map.set(name, { keys: [...inherited].sort(), crud, writeOnly: false })
+  }
 
   /* Through the barrel, same as the detectors above. Without this the registry
    * asks about `Customers-List` while this map only knows `CustomersList`, so a

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-11-20",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -11,9 +11,9 @@
     "placeholder": 0,
     "designedMobileOwed": 2,
     "untested": 0,
-    "mockOnly": 2,
+    "mockOnly": 1,
     "noBackend": 0,
-    "dataBacked": 337,
+    "dataBacked": 339,
     "e2eCovered": 467,
     "contentAsserted": 464,
     "renderedWithoutAssertion": 3,
@@ -12139,8 +12139,10 @@
       "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "admin/staff"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12164,13 +12166,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SalesReports",
@@ -17147,8 +17147,15 @@
       "errorState": "MISSING",
       "successState": "DONE",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accountGroups",
+        "accountJournals",
+        "accountTaxes",
+        "chartOfAccounts",
+        "partners",
+        "paymentTerms"
+      ],
       "crud": {
         "create": true,
         "read": true,
@@ -17172,13 +17179,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Claim-Settlement",
