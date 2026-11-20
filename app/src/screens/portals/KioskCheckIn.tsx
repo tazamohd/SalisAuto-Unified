@@ -592,6 +592,9 @@ function ServiceStep({
               key={label}
               type="button"
               onClick={() => onSelect(label)}
+              /* The selection was drawn only in colour; a screen reader
+                 heard eight identical buttons and no choice. */
+              aria-pressed={selected === label}
               className={
                 'flex min-h-[80px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-4 text-center transition-all ' +
                 (selected === label
@@ -647,12 +650,9 @@ function DoneStep({ onRestart }: { onRestart: () => void }) {
         <p className="max-w-sm text-sm text-muted">
           {t('Your service advisor will be with you shortly. Please have a seat in the waiting area.')}
         </p>
-        <div className="rounded-xl border border-border bg-inset p-4">
-          <p className="text-xs text-muted">{t('Estimated Wait Time')}</p>
-          <p className="mt-1 font-display text-3xl font-black text-heading" dir="ltr">
-            15 <span className="text-base font-normal text-muted">{t('min')}</span>
-          </p>
-        </div>
+        {/* No wait time. This printed a fixed "15 min" to every walk-in, and
+            nothing (no queue length, no bay load) computes one: a figure the
+            customer plans around has to come from somewhere. */}
         <Button size="lg" variant="outline" className="h-14 w-full text-base" onClick={onRestart}>
           <Icon name="RotateCcw" size={20} />
           {t('New Check-In')}

@@ -17,33 +17,6 @@ const goTo = (label: string, icon: string, to: string) => ({ label, icon, to })
 
 export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
   // ── Vehicles ────────────────────────────────────────────────────────────
-  '/vin-decoder': {
-    layout: 'wizard',
-    wizard: {
-      steps: [
-        {
-          id: 'vin',
-          label: 'Enter VIN',
-          icon: 'ScanLine',
-          fields: [{ name: 'vin', label: 'VIN', type: 'text', required: true, ltr: true, placeholder: '17 characters' }],
-        },
-        {
-          id: 'vehicle',
-          label: 'Confirm vehicle',
-          icon: 'Car',
-          fields: [
-            { name: 'make', label: 'Make & Model', type: 'text', required: true },
-            { name: 'year', label: 'Year', type: 'number', required: true, ltr: true },
-          ],
-        },
-      ],
-      submit: 'Save to garage',
-      done: 'VIN decoded and saved to this session',
-      section: 'Recent Decodes',
-    },
-    actions: [{ label: 'Decode VIN', icon: 'Search', intent: 'primary', kind: 'wizard' }],
-    quickLinks: [goTo('Vehicles', 'Car', '/vehicles'), goTo('Vehicle History', 'History', '/vehicle-history')],
-  },
   '/vehicle-tracking': {
     layout: 'monitor',
     monitor: {
@@ -56,34 +29,6 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
     },
     notice: 'Positions arrive from a telematics device; none is paired in the demo.',
     quickLinks: [goTo('Fleet Management', 'Truck', '/fleet-management'), goTo('Telematics', 'Satellite', '/telematics-integration')],
-  },
-  '/loaner-vehicles': {
-    collection: {
-      key: 'vehicles',
-      fields: [
-        { header: 'Plate', key: 'plate', code: true },
-        { header: 'Vehicle', key: 'make' },
-        { header: 'Owner', key: 'owner' },
-        { header: 'Status', key: 'status' },
-      ],
-    },
-    filters: [{ id: 'status', label: 'Status', column: 3 }],
-    actions: [{ label: 'Issue Loaner', icon: 'Plus', intent: 'primary', kind: 'route', to: '/vehicles' }],
-    quickLinks: [goTo('Vehicles', 'Car', '/vehicles'), goTo('Appointments', 'Calendar', '/appointments')],
-  },
-  '/digital-vehicle-walkaround': {
-    layout: 'wizard',
-    wizard: {
-      steps: [
-        { id: 'front', label: 'Front', icon: 'Camera', fields: [{ name: 'front', label: 'Front notes', type: 'textarea' }] },
-        { id: 'sides', label: 'Sides', icon: 'Camera', fields: [{ name: 'sides', label: 'Side notes', type: 'textarea' }] },
-        { id: 'rear', label: 'Rear', icon: 'Camera', fields: [{ name: 'rear', label: 'Rear notes', type: 'textarea' }] },
-      ],
-      submit: 'Save walkaround',
-      done: 'Walkaround recorded for this session',
-    },
-    actions: [{ label: 'Start Walkaround', icon: 'Camera', intent: 'primary', kind: 'wizard' }],
-    quickLinks: [goTo('Workshop Check-In', 'LogIn', '/workshop-check-in'), goTo('Inspection', 'ClipboardCheck', '/workshop-inspection')],
   },
   '/license-plate-recognition': {
     layout: 'wizard',
@@ -98,10 +43,6 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
     actions: [{ label: 'Scan Plate', icon: 'ScanLine', intent: 'primary', kind: 'wizard' }],
     notice: 'Recognition runs on a camera device; the demo records manual entries.',
     quickLinks: [goTo('Kiosk Check-In', 'Tablet', '/kiosk-check-in'), goTo('Vehicles', 'Car', '/vehicles')],
-  },
-  '/vehicle-checklist': {
-    layout: 'split',
-    quickLinks: [goTo('Inspection', 'ClipboardCheck', '/workshop-inspection'), goTo('Service Templates', 'FileType', '/service-templates')],
   },
   '/predictive-diagnostics': {
     layout: 'monitor',
@@ -126,34 +67,8 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
     },
     quickLinks: [goTo('Appointments', 'Calendar', '/appointments'), goTo('Vehicles', 'Car', '/vehicles')],
   },
-  '/vehicle-health-monitoring': {
-    layout: 'monitor',
-    monitor: {
-      gauges: [
-        { label: 'Connected', fromRows: true, max: 50, tone: 'info' },
-        { label: 'Warnings', value: 0, max: 50, tone: 'warning' },
-      ],
-      feedTitle: 'Health Signals',
-    },
-    quickLinks: [goTo('OBD Diagnostics', 'Cpu', '/obddiagnostics')],
-  },
 
   // ── Customers ───────────────────────────────────────────────────────────
-  '/customer-loyalty': {
-    collection: {
-      key: 'customers',
-      fields: [
-        { header: 'Customer', key: 'name' },
-        { header: 'Vehicles', key: 'vehicles', numeric: true },
-        { header: 'Spent', key: 'spent', numeric: true },
-        { header: 'Last Visit', key: 'last' },
-      ],
-    },
-    quickLinks: [goTo('Customers', 'Users', '/customers'), goTo('Campaigns', 'Megaphone', '/campaigns')],
-  },
-  '/referral-program': {
-    quickLinks: [goTo('Customers', 'Users', '/customers'), goTo('Campaigns', 'Megaphone', '/campaigns')],
-  },
   '/customer-reviews-ratings': {
     layout: 'gallery',
     quickLinks: [goTo('Customer Feedback', 'MessageSquareText', '/customer-feedback')],
@@ -172,20 +87,6 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
   },
 
   // ── Scheduling ──────────────────────────────────────────────────────────
-  '/appointment-reminders': {
-    layout: 'calendar',
-    collection: {
-      key: 'appointments',
-      fields: [
-        { header: 'Time', key: 'time', code: true },
-        { header: 'Customer', key: 'cust' },
-        { header: 'Vehicle', key: 'veh' },
-        { header: 'Service', key: 'svc' },
-        { header: 'Status', key: 'status' },
-      ],
-    },
-    quickLinks: [goTo('Appointments', 'Calendar', '/appointments'), goTo('SMS Campaigns', 'MessageSquare', '/smscampaigns')],
-  },
   '/ai-scheduling': {
     layout: 'calendar',
     quickLinks: [goTo('Appointment Calendar', 'CalendarDays', '/appointment-calendar'), goTo('Technician Schedule', 'CalendarClock', '/technician-schedule')],
@@ -201,17 +102,6 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
       groupBy: -1,
     },
     quickLinks: [goTo('Technicians', 'HardHat', '/technicians'), goTo('Job Cards', 'ClipboardList', '/job-cards')],
-  },
-  '/service-bay-dashboard': {
-    layout: 'monitor',
-    monitor: {
-      gauges: [
-        { label: 'Bays in use', fromRows: true, max: 8, tone: 'info' },
-        { label: 'Waiting', value: 0, max: 8, tone: 'warning' },
-      ],
-      feedTitle: 'Bay Activity',
-    },
-    quickLinks: [goTo('Job Cards', 'ClipboardList', '/job-cards'), goTo('Technician Schedule', 'CalendarClock', '/technician-schedule')],
   },
 
   // ── Parts & payments ────────────────────────────────────────────────────
@@ -258,12 +148,6 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
   },
 
   // ── Quality & emerging tech ─────────────────────────────────────────────
-  '/computer-vision-qc': {
-    layout: 'monitor',
-    monitor: { gauges: [{ label: 'Inspections', fromRows: true, max: 50, tone: 'info' }], feedTitle: 'Recent Inspections' },
-    notice: 'Vision checks need a camera rig; the demo shows recorded results only.',
-    quickLinks: [goTo('Quality Check', 'ShieldCheck', '/workshop-qc')],
-  },
   '/wearable-integration': {
     layout: 'monitor',
     monitor: { gauges: [{ label: 'Devices', fromRows: true, max: 20, tone: 'info' }], feedTitle: 'Device Events' },
@@ -323,42 +207,7 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
     },
     quickLinks: [goTo('Inventory', 'Package', '/inventory'), goTo('Inventory Reports', 'PackageSearch', '/inventory-reports')],
   },
-  '/routing-optimizer': {
-    layout: 'board',
-    board: { columns: [{ id: 'planned', label: 'Planned', tone: 'info' }, { id: 'en route', label: 'En Route' }, { id: 'done', label: 'Done' }], groupBy: -1 },
-    quickLinks: [goTo('Towing Services', 'Truck', '/towing-services')],
-  },
-  '/quality-control': {
-    layout: 'board',
-    board: { columns: [{ id: 'awaiting', label: 'Awaiting', tone: 'warning' }, { id: 'pass', label: 'Pass', tone: 'info' }, { id: 'rework', label: 'Rework', tone: 'warning' }], groupBy: -1 },
-    quickLinks: [goTo('Quality Check', 'ShieldCheck', '/workshop-qc'), goTo('Job Cards', 'ClipboardList', '/job-cards')],
-  },
-  '/service-templates': { layout: 'split', quickLinks: [goTo('Estimates', 'FileText', '/estimates')] },
-  '/live-service-tracking': {
-    layout: 'monitor',
-    monitor: { gauges: [{ label: 'In service', fromRows: true, max: 20, tone: 'info' }], feedTitle: 'Live Jobs' },
-    quickLinks: [goTo('Job Cards', 'ClipboardList', '/job-cards')],
-  },
-  '/video-estimates': {
-    layout: 'wizard',
-    wizard: {
-      steps: [{ id: 'clip', label: 'Clip', icon: 'Video', fields: [{ name: 'title', label: 'Title', type: 'text', required: true }, { name: 'notes', label: 'Notes', type: 'textarea' }] }],
-      submit: 'Save estimate note',
-      done: 'Note saved — video upload needs a live API',
-    },
-    actions: [{ label: 'New Video Estimate', icon: 'Video', intent: 'primary', kind: 'wizard' }],
-    quickLinks: [goTo('Estimates', 'FileText', '/estimates')],
-  },
   '/video-consultations': { layout: 'calendar', quickLinks: [goTo('Appointments', 'Calendar', '/appointments')] },
-  '/vehicle-storage': { quickLinks: [goTo('Vehicles', 'Car', '/vehicles')] },
-  '/towing-services': { quickLinks: [goTo('Towing Assistance', 'Truck', '/towing-assistance')] },
-  '/tire-management': { layout: 'split', quickLinks: [goTo('Inventory', 'Package', '/inventory')] },
-  '/diagnostics-obd-hub': {
-    layout: 'monitor',
-    monitor: { gauges: [{ label: 'Connected Devices', fromRows: true, max: 10, tone: 'info' }], feedTitle: 'Connected Devices' },
-    quickLinks: [goTo('OBD Diagnostics', 'Cpu', '/obddiagnostics'), goTo('Diagnostic Report', 'Stethoscope', '/diagnostic-report')],
-  },
-  '/oem-software-subscriptions': { layout: 'split', quickLinks: [goTo('OEM Integrations', 'Plug', '/oemintegrations')] },
 }
 
 /** The def with its layout choices applied. */

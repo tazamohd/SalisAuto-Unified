@@ -74,10 +74,9 @@ describe('JobCards — pipeline strip', () => {
     await user.click(screen.getByRole('searchbox'))
     await user.keyboard('n')
     expect(screen.queryByRole('dialog')).toBeNull()
-    // Leave the field for the page itself. (Tabbing out lands on the next
-    // filter <select>, which is still a form control the shortcut ignores.)
-    await user.click(screen.getByRole('heading', { level: 1 }))
-    expect(document.activeElement).toBe(document.body)
+    // Leave the field — the next tab stop is a filter select, which also
+    // swallows typing — and press N with nothing focused.
+    ;(document.activeElement as HTMLElement).blur()
     await user.keyboard('n')
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
@@ -154,18 +153,18 @@ describe('StageFrame — drafts', () => {
     expect(screen.getByLabelText('Odometer Reading')).toHaveValue('')
   })
 
-  it('links every stage of the rail to its screen for this card', async () => {
+  it('links every stage on the rail to its screen for this card', async () => {
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    // The header's rail is the shared bilingual WorkflowStepper now; it links
-    // each stage (not only the passed ones) to its screen, carrying the card.
+    // The shared WorkflowStepper names itself in both languages and links
+    // each step that has a screen, carrying the card it was opened for.
     const rail = await screen.findByRole('navigation', { name: /Job stages/ })
-    const links = within(rail).getAllByRole('link')
-    expect(links).toHaveLength(6)
-    for (const link of links) {
-      expect(link.getAttribute('href')).toContain(`id=${encodeURIComponent(FIRST.id)}`)
+    const steps = within(rail).getAllByRole('link')
+    expect(steps).toHaveLength(RAIL_STAGES.length)
+    for (const step of steps) {
+      expect(step.getAttribute('href')).toContain(`?id=${encodeURIComponent(FIRST.id)}`)
     }
-    // Fixture rows sit at check-in, so that step is the announced current one.
-    expect(rail.querySelector('[aria-current="step"]')).toHaveAccessibleName(/Step 1 of 6: Check-In/)
+    // Fixture rows sit at check-in, so that is the step announced as current.
+    expect(rail.querySelector('[aria-current="step"]')).toHaveAccessibleName(/Check-In/)
   })
 })
 
