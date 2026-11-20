@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Sources as of:** 2026-11-20
 
-888 spec files containing 9136 test cases.
+888 spec files containing 9138 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 670 | 6779 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 670 | 6780 | Handler behaviour, repository seam, presentation |
 | E2E | 99 | 738 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 45 | 515 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 26 | 334 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 26 | 335 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
 | SECURITY | 18 | 333 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 351 | 4639 |
-| app | 423 | 3663 |
+| app | 423 | 3665 |
 | browser | 114 | 834 |
 
 ## Suites
@@ -388,7 +388,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 11 | technician, owner |
 | `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |
-| `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 5 | owner, technician |
+| `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 6 | owner, technician |
 | `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |
 | `app/tests/component/workshop-list-paging.test.tsx` | UNIT_OR_API | 3 | technician, advisor, manager |
 | `app/tests/component/workshop-live-wiring.test.tsx` | UNIT_OR_API | 25 | owner, manager, technician, customer, procurement |
@@ -441,7 +441,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/inventory-port.test.tsx` | INVENTORY_INTEGRITY | 8 | technician |
 | `app/tests/inventory-reports.test.tsx` | INVENTORY_INTEGRITY | 8 | — |
 | `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 45 | parts, technician |
-| `app/tests/inventory-search.test.tsx` | INVENTORY_INTEGRITY | 7 | parts, technician |
+| `app/tests/inventory-search.test.tsx` | INVENTORY_INTEGRITY | 8 | parts, technician |
 | `app/tests/inventory-transport.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/invite-acceptance.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/invoice-line-tax.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant, advisor |

@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Inventory } from '@/screens/feature/Inventory'
 import { PARTS } from '@/data/generated/tables'
+import { AR } from '@/data/generated/ar'
 import { renderWithProviders } from './helpers/render'
 
 /** The Inventory header: the SKU search, the level filter and the page's one
@@ -51,6 +52,20 @@ describe('SKU search', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(part.sku)).toBeInTheDocument()
     expect(within(dialog).getByText(part.name)).toBeInTheDocument()
+  })
+
+  it('finds a part in Arabic by the name the row shows', async () => {
+    const user = userEvent.setup()
+    const oil = PARTS.find((part) => part.name === 'Oil Filter (Toyota)')!
+    const shown = AR[oil.name]!
+    renderWithProviders(<Inventory api={null} />, { language: 'ar' })
+    await waitFor(() => expect(screen.getByText(shown)).toBeInTheDocument())
+
+    await user.type(screen.getByRole('searchbox'), 'فلتر زيت')
+    expect(screen.getByText(shown)).toBeInTheDocument()
+    for (const other of PARTS.filter((part) => part.sku !== oil.sku)) {
+      expect(screen.queryByText(AR[other.name] ?? other.name)).not.toBeInTheDocument()
+    }
   })
 
   it('does nothing on Enter while the search still matches several parts', async () => {

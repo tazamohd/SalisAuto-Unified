@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9136,
+    "cases": 9138,
     "byKind": {
-      "INVENTORY_INTEGRITY": 334,
+      "INVENTORY_INTEGRITY": 335,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6779,
+      "UNIT_OR_API": 6780,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -11500,10 +11500,11 @@
         "opens the create dialog rather than navigating somewhere hopeful",
         "refuses an empty submit and puts the message on the field",
         "creates a job card when valid fields are submitted",
+        "suggests a series in Arabic by the name the list shows, and keeps the catalogue name",
         "hides the CTA from a role without the create grant",
         "still offers the CTA on a phone, where the list is cards not a table"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -13275,13 +13276,14 @@
       "cases": [
         "is a labelled search box for a part name or SKU",
         "finds a part by its SKU in any case, and its row opens that part\\'s ledger",
+        "finds a part in Arabic by the name the row shows",
         "does nothing on Enter while the search still matches several parts",
         "narrows the table to parts at or under their reorder point, and back",
         "offers no reservation chip when the dataset records no reservations",
         "sends a parts role to Parts Auto-Reorder to restock the low parts",
         "is not offered to a role that cannot reorder"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
