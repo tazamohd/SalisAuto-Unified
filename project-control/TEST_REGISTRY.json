@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1466,6 +1466,11 @@
           "method": null,
           "path": "/invoice-create",
           "norm": "invoice-create"
+        },
+        {
+          "method": null,
+          "path": "/invoice-payment",
+          "norm": "invoice-payment"
         }
       ],
       "touchesRoles": []
