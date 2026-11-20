@@ -148,10 +148,7 @@ const estimateInvoiceBody = z.object({
  *  here too. */
 const receiptBody = z.object({
   invoiceId: z
-    .string({
-      required_error: 'A receipt must name the invoice it settles.',
-      invalid_type_error: 'A receipt must name the invoice it settles.',
-    })
+    .string({ error: 'A receipt must name the invoice it settles.' })
     .trim()
     .min(1, 'A receipt must name the invoice it settles.')
     .max(64),

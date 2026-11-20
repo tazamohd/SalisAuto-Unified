@@ -60,7 +60,7 @@ const accountForm = z
     currency: blankToNull(v.currency.toUpperCase()),
     note: blankToNull(v.note),
   }))
-  .pipe(accountCreate)
+  .pipe(accountCreate as unknown as z.ZodType<z.output<typeof accountCreate>, any>)
 
 type AccountFormValues = z.input<typeof accountForm>
 

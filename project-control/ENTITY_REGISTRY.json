@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 285,
-    "tenantScoped": 274,
-    "branchScoped": 267,
-    "softDelete": 265,
-    "versioned": 267,
-    "audited": 263,
+    "entities": 286,
+    "tenantScoped": 275,
+    "branchScoped": 268,
+    "softDelete": 266,
+    "versioned": 268,
+    "audited": 264,
     "withMoneyColumns": 83,
-    "rlsEnabled": 278,
-    "columns": 5234
+    "rlsEnabled": 283,
+    "columns": 5247
   },
   "entities": [
     {
@@ -509,6 +509,7 @@
         "REL-WORKFLOW-BUILDER-ORG-ID",
         "REL-WORKFLOW-RUNS-ORG-ID",
         "REL-WORKFLOW-RUN-STEPS-ORG-ID",
+        "REL-WORKFLOW-DEFINITIONS-ORG-ID",
         "REL-COMMISSION-RULES-ORG-ID",
         "REL-COMMISSION-LINES-ORG-ID",
         "REL-JOB-TIME-ENTRIES-ORG-ID",
@@ -675,7 +676,7 @@
       "collection": null,
       "relationshipsOut": [],
       "relationshipsIn": [],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-CONTROL-ROOM-TENANTS-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PUBLIC-PAGES-TEST-TSX",
@@ -1657,6 +1658,7 @@
         "REL-WORKFLOW-BUILDER-BRANCH-ID",
         "REL-WORKFLOW-RUNS-BRANCH-ID",
         "REL-WORKFLOW-RUN-STEPS-BRANCH-ID",
+        "REL-WORKFLOW-DEFINITIONS-BRANCH-ID",
         "REL-COMMISSION-RULES-BRANCH-ID",
         "REL-COMMISSION-LINES-BRANCH-ID",
         "REL-JOB-TIME-ENTRIES-BRANCH-ID",
@@ -58147,7 +58149,7 @@
       "collection": null,
       "relationshipsOut": [],
       "relationshipsIn": [],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": []
     },
     {
@@ -59322,7 +59324,7 @@
       "collection": null,
       "relationshipsOut": [],
       "relationshipsIn": [],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": []
     },
     {
@@ -59519,7 +59521,7 @@
       "relationshipsIn": [
         "REL-REPAIR-CASES-OTP-CHALLENGE-ID"
       ],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": []
     },
     {
@@ -90598,6 +90600,253 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": []
+    },
+    {
+      "id": "ENT-WORKFLOW-DEFINITIONS",
+      "property": "workflowDefinitions",
+      "table": "workflow_definitions",
+      "description": "Workflow Builder canvas documents (D-26, MVP-14/BLK-013). Distinct from `workflow_builder` on purpose. That table holds the runnable approval chains the runner walks (`steps` pinned by `workflowSteps`, one `active` per subject kind, not deletable because runs reference them). This one is the screen's save-anything store: `definition` is whatever the canvas drew, stored and returned exactly as sent — the survives-reload contract `tests/workflow-definitions.test.ts` pins. Nothing executes a row of this table, so it is freely deletable and its `status` is a label (`Draft`/`Active`/`Archived`), not a lifecycle the runner reads.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "description",
+          "column": "description",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'Draft'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "definition",
+          "column": "definition",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "{}",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "workflow_definitions_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "workflowDefinitions",
+      "relationshipsOut": [
+        "REL-WORKFLOW-DEFINITIONS-ORG-ID",
+        "REL-WORKFLOW-DEFINITIONS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
     },
     {
       "id": "ENT-COMMISSION-RULES",

@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Sources as of:** 2026-11-20
 
-PostgreSQL, accessed through Drizzle ORM. 285 tables, 5234 columns, 166 migrations.
+PostgreSQL, accessed through Drizzle ORM. 286 tables, 5247 columns, 168 migrations.
 
 ## Migrations
 
@@ -178,28 +178,30 @@ PostgreSQL, accessed through Drizzle ORM. 285 tables, 5234 columns, 166 migratio
 | `server/drizzle/0159_bank_statement_match_targets.sql` | — |
 | `server/drizzle/0160_bank_match_one_use.sql` | — |
 | `server/drizzle/0161_opening_balance_single_entry.sql` | — |
-| `server/drizzle/0162_fleet_portal_terms.sql` | — |
-| `server/drizzle/0163_fleet_estimate_decisions.sql` | — |
-| `server/drizzle/0164_fleet_portal_scope.sql` | — |
-| `server/drizzle/0165_user_login_phones.sql` | — |
+| `server/drizzle/0162_workflow_definitions.sql` | — |
+| `server/drizzle/0163_rls_gap_tables.sql` | — |
+| `server/drizzle/0164_fleet_portal_terms.sql` | — |
+| `server/drizzle/0165_fleet_estimate_decisions.sql` | — |
+| `server/drizzle/0166_fleet_portal_scope.sql` | — |
+| `server/drizzle/0167_user_login_phones.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 310 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 310 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 315 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 315 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 310 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 315 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 265 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 266 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **413 of 855** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 442 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **414 of 857** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 443 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -665,6 +667,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `workflow_runs` | `workflow_runs_subject_idx` | no | orgId, subjectKind, subjectId |
 | `workflow_run_steps` | `workflow_run_steps_run_index_idx` | yes | runId, stepIndex |
 | `workflow_run_steps` | `workflow_run_steps_org_idx` | no | orgId, branchId |
+| `workflow_definitions` | `workflow_definitions_org_idx` | no | orgId, branchId |
 | `commission_rules` | `commission_rules_org_idx` | no | orgId, active |
 | `commission_rules` | `commission_rules_canned_job_idx` | no | orgId, cannedJobId |
 | `commission_rules` | `commission_rules_employee_idx` | no | orgId, employeeId |

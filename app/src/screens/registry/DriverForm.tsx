@@ -105,7 +105,7 @@ function driverForm(vehicleOf: (ref: string) => Choice | undefined) {
         ...(values.notes.trim() ? { notes: values.notes.trim() } : {}),
       }
     })
-    .pipe(driverCreate)
+    .pipe(driverCreate as unknown as z.ZodType<z.output<typeof driverCreate>, any>)
 }
 
 type DriverFormValues = z.input<ReturnType<typeof driverForm>>

@@ -479,11 +479,6 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       id: row.code,
       cust: row.customerName,
       veh: row.vehicleLabel,
-      /* The linked customer and vehicle records, when the card was opened
-       * against them — so a screen fetches the right person and car by id
-       * instead of matching a display name that two customers can share. */
-      customerId: row.customerId ?? null,
-      vehicleId: row.vehicleId ?? null,
       /* The label's parts and the check-in odometer (0052). Null on a card
        * that was opened with a label only. */
       vehicleBrand: row.vehicleBrand ?? null,
@@ -3999,6 +3994,33 @@ export const COLLECTIONS: readonly CollectionDef[] = [
         runCount: count(row.runCount),
       }
     },
+  }),
+
+  /** Workflow Builder canvas documents (D-26). The save-anything store beside
+   *  the runnable chains above: `definition` is whatever the canvas drew,
+   *  returned exactly as stored. Nothing executes a row here, so deletion is
+   *  allowed (module `d`, which only owner/superadmin hold on `ai`), and
+   *  `status` is a display label rather than the runner's lifecycle. */
+  define({
+    key: 'workflowDefinitions',
+    path: 'workflow-definitions',
+    table: s.workflowDefinitions,
+    module: 'ai',
+    entity: 'workflow_definition',
+    search: ['name'],
+    sortable: ['createdAt', 'name', 'status'],
+    filterable: ['status'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.id,
+      name: row.name,
+      desc: row.description ?? '',
+      description: row.description ?? '',
+      status: row.status,
+      definition: row.definition ?? {},
+    }),
   }),
 
   // ── BLK-013 wave 2 · pack AC ──

@@ -90,7 +90,7 @@ const write = (abs, body) => {
   }
   fs.mkdirSync(path.dirname(abs), { recursive: true })
   fs.writeFileSync(abs, body)
-  return path.relative(REPO, abs)
+  return path.relative(REPO, abs).split(path.sep).join('/')
 }
 /** Generated `.ts` files are JSON literals after the `= `, so this is exact
  *  rather than a regex approximation of the same thing. */
@@ -1674,7 +1674,7 @@ const VITEST_SCREEN_TESTS = (() => {
         const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
         if (rtl) rec.component = true
         else rec.unit = true
-        rec.files.add(path.relative(APP, file))
+        rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
         byComponent.set(name, rec)
       }
     }

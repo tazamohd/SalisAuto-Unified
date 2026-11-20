@@ -115,9 +115,9 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
 
@@ -290,7 +290,7 @@ jobs:
       # commit it through a PR per docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md §5.
       - name: Upload the dump and the drill record
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: staging-backup-drill-${{ github.run_id }}
           path: |

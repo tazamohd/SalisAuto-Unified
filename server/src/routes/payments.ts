@@ -33,6 +33,7 @@ import { gatewayPayments, gatewayRefunds, invoices, webhookEvents } from '../db/
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { ApiError, badRequest, conflict, notFound, ruleViolated, unauthenticated } from '../http/errors'
 import { metaOf, principalOf, type RequestMeta } from '../http/context'
+import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import type { PaymentGateway, GatewayPaymentView } from '../integrations/payments'
 import { requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
@@ -335,6 +336,26 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     assertGatewayUsable(gateway)
     const { id } = request.params as { id: string }
 
+    /* D-4: a checkout opens a charge, so a retry must not open a second one.
+     * The key is REQUIRED here (same rule as payments and receipts): a network
+     * retry of this POST without one would reach the gateway twice. The replay
+     * is checked before the row is opened and recorded only after the gateway
+     * succeeded — a failed checkout stores nothing, so the retry that follows
+     * a gateway error runs for real. `once()` is not used because the gateway
+     * call deliberately happens outside any transaction (a slow provider must
+     * not hold the invoice row locked), so the check and the record live in
+     * the two transactions on either side of it. */
+    const key = idempotencyKeyOf(request, 'A card checkout') as string
+    const endpoint = 'POST /invoices/:id/checkout'
+    const requestHash = hashBody({ params: request.params ?? null, body: request.body ?? null })
+    const replayed = await withTenant(deps.db, principal, (tx) =>
+      findReplay(tx, { orgId: principal.orgId, key, endpoint, requestHash }),
+    )
+    if (replayed) {
+      reply.code(replayed.status)
+      return replayed.body
+    }
+
     /* 1 — the row first, so whatever the gateway does next has something to
      * be reconciled against. */
     const opened = await withTenant(deps.db, principal, async (tx) => {
@@ -418,8 +439,26 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
       return updated ?? opened.row
     })
 
+    const response = {
+      gatewayPayment: presentGatewayPayment(row),
+      redirectUrl: checkout.redirectUrl,
+      mock: checkout.mock,
+    }
+    /* The replay record, now that the charge exists. Its own transaction, so
+     * a lost connection here never unwinds the recorded gateway state. */
+    await withTenant(deps.db, principal, (tx) =>
+      recordResult(tx, {
+        orgId: principal.orgId,
+        key,
+        endpoint,
+        requestHash,
+        status: 201,
+        body: response,
+      }),
+    )
+
     reply.code(201)
-    return { gatewayPayment: presentGatewayPayment(row), redirectUrl: checkout.redirectUrl, mock: checkout.mock }
+    return response
   })
 
   /** The browser is back from the gateway. Re-read, then capture if paid. */

@@ -239,7 +239,7 @@ const memberForm = z
       ...(optional(values.notes) ? { notes: optional(values.notes) } : {}),
     }
   })
-  .pipe(partsNetworkMemberCreate)
+  .pipe(partsNetworkMemberCreate as unknown as z.ZodType<z.output<typeof partsNetworkMemberCreate>, any>)
 
 const MEMBER_KIND_OPTIONS = [
   { value: 'garage', label: 'Garage' },
@@ -478,7 +478,7 @@ const requestForm = z
       ...(optional(values.notes) ? { notes: optional(values.notes) } : {}),
     }
   })
-  .pipe(partsNetworkRequestCreate)
+  .pipe(partsNetworkRequestCreate as unknown as z.ZodType<z.output<typeof partsNetworkRequestCreate>, any>)
 
 export type RequestFormValues = z.input<typeof requestForm>
 
@@ -584,7 +584,7 @@ const quotationForm = (requestId: string) =>
         ...(notes ? { notes } : {}),
       }
     })
-    .pipe(partsNetworkQuotationCreate)
+    .pipe(partsNetworkQuotationCreate as unknown as z.ZodType<z.output<typeof partsNetworkQuotationCreate>, any>)
 
 export function QuotationFormModal({
   open,

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 947,
-    "cases": 9722,
+    "suites": 948,
+    "cases": 9729,
     "byKind": {
       "INVENTORY_INTEGRITY": 435,
       "ACCESSIBILITY": 22,
       "E2E": 922,
-      "FINANCIAL_INTEGRITY": 603,
+      "FINANCIAL_INTEGRITY": 604,
       "SECURITY": 342,
-      "UNIT_OR_API": 6983,
+      "UNIT_OR_API": 6989,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -7454,7 +7454,7 @@
       "cases": [
         "draws the option B groups with one-line links in the reading language",
         "leads with the Arabic name in an Arabic session",
-        "starts Settings collapsed and toggles a group from its heading",
+        "starts every group open and toggles a group from its heading",
         "filters the menu by a link name or a page folded into it",
         "draws the folded-in pages as tabs and keeps the owning link lit",
         "keeps the selected job card when moving between job-journey steps",
@@ -7464,7 +7464,7 @@
         "opens the approvals inbox from the header",
         "marks the current route with aria-current and the blue fill",
         "leaves out links the role cannot open",
-        "has one orange primary in the header, and it opens check-in",
+        "carries the signed-in user and the language switch at the start of the header",
         "opens the global search palette from the header search field",
         "swaps the sidebar for the app bar and the four-tab bar",
         "opens the nav drawer from «المزيد»",
@@ -10973,13 +10973,23 @@
         "carries every item in both languages: English to read, Arabic as its tooltip",
         "leads with Arabic in an Arabic session, and still carries the English",
         "names the rail in both languages for assistive tech",
-        "pins the wordmark LTR — \"SALIS AUTO\" is a name, not prose",
+        "heads the rail with the reversed logo, named once for assistive tech",
         "collapses a group and brings it back",
         "routes logout through the confirmation screen, not straight to login",
         "draws no branch badge when no branch can be resolved"
       ],
       "caseCount": 8,
       "touches": [
+        {
+          "method": null,
+          "path": "/assets/logo-reversed-white.png",
+          "norm": "assets/logo-reversed-white.png"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
         {
           "method": null,
           "path": "/logout-confirmation",
@@ -37802,6 +37812,7 @@
       "surface": "server",
       "describes": [
         "unconfigured (the default)",
+        "checkout requires an Idempotency-Key, and a replay never double-charges (D-4)",
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
         "credit-note refunds to the card, through the gateway",
@@ -37812,6 +37823,7 @@
         "refuses a webhook with 503 rather than accepting it",
         "stays unconfigured when moyasar is selected with a credential missing, naming only what is missing",
         "refuses a card refund with 503 and writes nothing, while counter refunds stay available",
+        "refuses a keyless checkout, replays a keyed one, and 409s the same key with a different body",
         "opens a hosted page through the Moyasar API with halalas and our ids in metadata",
         "captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery",
         "re-reads the gateway: a webhook claiming \"paid\" for an unpaid checkout captures nothing",
@@ -37826,7 +37838,7 @@
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 17,
+      "caseCount": 18,
       "touches": [
         {
           "method": "POST",
@@ -46749,6 +46761,55 @@
         "accountant",
         "owner",
         "manager",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
+      "file": "server/tests/workflow-definitions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "workflowDefinitions — writable collection, tenant-scoped"
+      ],
+      "cases": [
+        "lists the seeded definitions for the tenant",
+        "creates a workflow, defaults to draft with no steps, and reads it back",
+        "persists a step sequence as JSON and returns it exactly — the survives-reload contract",
+        "refuses a create from a role without the ai create grant",
+        "refuses an empty name rather than storing a nameless workflow",
+        "never lists another tenant’s workflow definitions"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-definitions/${row._id}",
+          "norm": "workflow-definitions/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workflow-definitions/${row._id}",
+          "norm": "workflow-definitions/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workflow-definitions/${row._id}",
+          "norm": "workflow-definitions/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
         "advisor"
       ]
     },

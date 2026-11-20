@@ -216,7 +216,7 @@
   header,
   [data-sidebar],
   [data-topbar],
-  .print\\:hidden {
+  .print\:hidden {
     display: none !important;
   }
 
