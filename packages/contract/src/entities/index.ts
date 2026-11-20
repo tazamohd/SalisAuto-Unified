@@ -195,6 +195,8 @@ export * from './pdpl'
 /* -- end OC-03 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'
+/* ── D-26: the Workflow Builder's canvas-document collection ── */
+export * from './workflow-definition'
 /* -- MVP-27: pilot onboarding — opening balances — */
 export * from './opening-balance'
 /* -- end MVP-27 -- */

@@ -16,6 +16,8 @@ import {
   canWorkflowTransition,
   workflowCreate,
   workflowUpdate,
+  workflowDefinitionCreate,
+  workflowDefinitionUpdate,
   type WorkflowStatus,
 } from '@salis/contract'
 import {
@@ -745,6 +747,16 @@ const RAW_WRITERS: Record<string, Writer> = {
        * Reported as a P1 by Codex review on this PR. */
       return { ...input, branchId: null }
     },
+  },
+
+  /* D-26: the Workflow Builder's canvas documents. The database owns the
+   * defaults (`status` 'Draft', `definition` '{}'), so a definition is never
+   * half-born; the JSON is stored and returned exactly as sent — the
+   * survives-reload contract `tests/workflow-definitions.test.ts` pins. */
+  workflowDefinitions: {
+    create: workflowDefinitionCreate,
+    update: workflowDefinitionUpdate,
+    toColumns: passthrough,
   },
 
   feedback: {
