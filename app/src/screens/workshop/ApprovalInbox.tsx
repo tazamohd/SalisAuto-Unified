@@ -43,6 +43,11 @@ type Estimate = RowOf<'estimates'> & { _id?: string; totalHalalas?: number }
 interface InboxItem {
   key: string
   ref: string
+  /** What is being asked, which the board puts beside the kind chip as the
+   *  row's headline. `GET /approvals` carries it on every row; the fixture
+   *  fallback is built from estimates, which have no equivalent, so a row
+   *  without one falls back to the party line as before. */
+  title?: string
   kind: ApprovalItem['kind']
   reference: string
   party: string
@@ -117,7 +122,6 @@ export function ApprovalInbox() {
   const { t } = usePreferences()
   const { role } = useSession()
   const isMobile = useIsMobile()
-  useMobileAppBar({ title: t('Approval Inbox') })
   const toast = useToast()
   const client = useQueryClient()
   const [filter, setFilter] = useState<'all' | 'overLimit'>('all')
@@ -147,6 +151,7 @@ export function ApprovalInbox() {
       return (live.data?.rows ?? []).map((row) => ({
         key: `${row.kind}:${row.entityId}`,
         ref: row.entityId,
+        title: row.title,
         kind: row.kind,
         reference: row.reference,
         party: row.party,
@@ -205,6 +210,14 @@ export function ApprovalInbox() {
     () => (filter === 'overLimit' ? queue.filter((row) => !row.withinCeiling) : queue),
     [queue, filter]
   )
+
+  /*  The board puts the waiting count in the navy chrome, under the title
+   *  («{n} بانتظار قرارك»), which is what `caption` is for. It reads `queue`,
+   *  so the call sits here rather than at the top of the component. */
+  useMobileAppBar({
+    title: t('Approval Inbox'),
+    caption: queue.length ? `${queue.length} ${t('Waiting on you')}` : undefined,
+  })
 
   const isLoading = approvals ? live.isLoading : estimates.isLoading
   const isError = approvals ? live.isError : estimates.isError
@@ -344,11 +357,24 @@ export function ApprovalInbox() {
 
       {shown.length === 0 ? (
         <Card>
-          <EmptyState
-            icon="CheckCircle"
-            title={t('Everything is handled')}
-            description={t('Nothing is waiting on a decision. New requests show up here.')}
-          />
+          {/*  The board keeps these two apart - `empty` over the filtered list,
+               `allDone` over the whole queue - and so does this. An empty filter
+               is not an empty queue: «Above my limit» on a queue where nothing
+               exceeds the limit used to report that everything was handled
+               while the requests sat one chip away, unread. */}
+          {queue.length === 0 ? (
+            <EmptyState
+              icon="CheckCircle"
+              title={t('Everything is handled')}
+              description={t('Nothing is waiting on a decision. New requests show up here.')}
+            />
+          ) : (
+            <EmptyState
+              icon="FilterX"
+              title={t('Nothing above your limit')}
+              description={t('Every request waiting on you is one you can approve. Choose All to see them.')}
+            />
+          )}
         </Card>
       ) : (
         <Card className="overflow-hidden p-0">
@@ -395,7 +421,17 @@ export function ApprovalInbox() {
                         </StatusChip>
                       ) : null}
                     </div>
-                    <p className="m-0 mt-1 text-sm font-semibold text-heading">{item.party}</p>
+                    {item.title ? (
+                      <p className="m-0 mt-1 text-sm font-semibold text-heading">{item.title}</p>
+                    ) : null}
+                    <p
+                      className={
+                        'm-0 text-sm ' +
+                        (item.title ? 'mt-0.5 font-normal text-muted' : 'mt-1 font-semibold text-heading')
+                      }
+                    >
+                      {item.party}
+                    </p>
                     {item.subject ? (
                       <p className="m-0 mt-0.5 text-xs text-muted">{item.subject}</p>
                     ) : null}

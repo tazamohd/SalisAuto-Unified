@@ -1,6 +1,16 @@
-// Design: project/workshop-flow/InvoiceDetail.dc.html
-// Design (phone): project/workshop-flow/InvoiceDetail.Mobile.dc.html
-/* Also drawn on project/finance-flow/CustomerInvoice.dc.html */
+// Design: project/finance-flow/CustomerInvoice.dc.html
+/*  These two lines named project/workshop-flow/InvoiceDetail.dc.html and its
+ *  phone board until a review read both. That was wrong. Those boards draw a
+ *  printable simplified tax invoice: a letterhead carrying the workshop's VAT
+ *  and CR numbers, one bordered article, a VAT-inclusive five-column line
+ *  table, a QR that is always on the page, and a navy total pill. This screen
+ *  is the accounting form the docblock below describes, and every region it
+ *  draws - the accounting menu, the breadcrumb, the status rail, the smart
+ *  buttons, the four tabs, the totals down to the amount due, the chatter - is
+ *  on CustomerInvoice and on no other board. The tax-invoice document is the
+ *  shape of app/src/screens/workshop/InvoicePrint.tsx, which carries no design
+ *  header; it has not been reviewed against that board, so this comment claims
+ *  nothing for it. */
 import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { cn } from '@/lib/cn'

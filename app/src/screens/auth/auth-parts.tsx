@@ -54,7 +54,7 @@ export function AuthAside({
       ) : (
         <span />
       )}
-      <span className="text-xs text-on-navy-idle">© 2026 SALIS AUTO</span>
+      <span className="text-xs text-on-navy-idle">{t('© 2026 SALIS AUTO')}</span>
     </>
   )
 }

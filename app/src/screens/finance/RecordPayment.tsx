@@ -451,7 +451,7 @@ function PaymentLines({ invoice, isMobile }: { invoice: PayableInvoice; isMobile
                       />
                       {change !== null ? (
                         <span className="text-xs font-normal text-muted">
-                          {t('Change')} <Money halalas={change} />
+                          {t('Change due')} <Money halalas={change} />
                         </span>
                       ) : null}
                     </label>

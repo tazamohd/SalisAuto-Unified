@@ -284,9 +284,13 @@ export function Reports() {
         titleEn="Reports"
         subtitle="Standard operational and financial reports"
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Reports' }]}
-        secondaryActions={
+        primaryAction={
           canScreen('Report-Export') ? (
-            <Button variant="secondary" size="md" onClick={() => navigate('/report-export')}>
+            //  «تصدير وجدولة · Export» is the board's single orange action and the dark
+            //  board keeps it orange, so it belongs in the header's primary slot
+            //  rather than beside it. Drawn secondary, the page had no orange
+            //  action at all and the primary slot sat empty.
+            <Button size="md" onClick={() => navigate('/report-export')}>
               <Icon name="Download" size={15} />
               {t('Export')}
             </Button>

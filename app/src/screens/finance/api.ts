@@ -91,7 +91,12 @@ export type PaymentMethod =
   | 'Cheque'
   | 'Credit'
 
-/** The methods offered in the UI, in the order the design lists them. */
+/*  The methods the UI offers. Deliberately not the board's set: RecordPayment
+ *  draws five - mada, Apple Pay, cash, bank transfer and customer credit. Apple
+ *  Pay is absent because the API has no such method (it reaches us as a mada
+ *  terminal payment), and Visa, Mastercard and Cheque are here and not on the
+ *  board because the server accepts them and a cashier holding a Visa slip or a
+ *  cheque has nowhere else to record it. */
 export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'Mada',
   'Cash',

@@ -294,7 +294,12 @@ function SalesSummaryPanel({
         <Section title={t('Invoiced by status')} subtitle={t('The server’s total for each state')}>
           <BarList
             rows={s.byStatus.map((row) => ({
-              label: `${row.status} (${row.count})`,
+              //  `BarList` translates the whole label it is given, and an
+              //  interpolated string is never a dictionary key, so the status is
+              //  translated here or an Arabic reader gets the server's English
+              //  token. The table's own status goes through `InvoiceStatusBadge`,
+              //  which translates the same word, so the two now read alike.
+              label: `${t(row.status)} (${row.count})`,
               value: fromHalalas(row.invoicedHalalas),
             }))}
           />

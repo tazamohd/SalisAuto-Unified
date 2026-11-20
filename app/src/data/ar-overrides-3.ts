@@ -5130,6 +5130,10 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Back to the invoice": "العودة إلى الفاتورة",
   "Balance on the invoice, as the server holds it.": "الرصيد على الفاتورة كما يحتفظ به الخادم.",
   "Card amounts are recorded as taken on your terminal. Nothing is charged from this screen.": "تُسجَّل مبالغ البطاقات كما حُصّلت على جهاز الدفع لديك. لا يُخصم أي مبلغ من هذه الشاشة.",
+  //  The cash a cashier hands back, which is what the board calls it. The bare
+  //  word "Change" is the app's verb (sign-in, the new-customer form) and the
+  //  generated dictionary reads it as variance, so this needs its own key.
+  "Change due": "الباقي للعميل",
   "Choose an invoice to take a payment against": "اختر فاتورة لتسجيل دفعة عليها",
   "Collected today": "المُحصّل اليوم",
   "Counting the rows...": "جارٍ عدّ الصفوف...",
@@ -5173,6 +5177,17 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Resend available in": "إعادة الإرسال متاحة خلال",
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
   "App": "التطبيق",
+  //  The filtered-empty state, which the queue's all-clear state must not be
+  //  mistaken for.
+  //  The sign-in, OTP and two-factor screens share one navy footer, and it was
+  //  the last English on all three in an Arabic session. The dictionary already
+  //  reads the brand as «ساليس أوتو» elsewhere, so the footer follows it.
+  "© 2026 SALIS AUTO": "© 2026 ساليس أوتو",
+  //  A fleet contract's own state, which the tracking list renders through
+  //  `t()` the way it already renders «active».
+  "renewal": "قابل للتجديد",
+  "Nothing above your limit": "لا شيء أعلى من حدك",
+  "Every request waiting on you is one you can approve. Choose All to see them.": "كل طلب بانتظار قرارك داخل حدود ما تستطيع اعتماده. اختر «الكل» لعرضها.",
   "Reason for rejection (required)": "سبب الرفض (إلزامي)",
   // Workshop flow port — group A (Approvals, NotificationSettings, SignIn, VerifyCode, WorkshopSetup)
   "Please enter your email address.": "أدخل بريدك الإلكتروني.",

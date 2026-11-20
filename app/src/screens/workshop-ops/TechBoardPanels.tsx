@@ -102,7 +102,7 @@ export function TechniciansPanel({ complete }: { complete: boolean }) {
                   <div className="min-w-0">
                     <p className="m-0 truncate text-sm font-semibold text-heading">{tech.name ?? '—'}</p>
                     <p className="m-0 truncate text-xs text-muted">
-                      {tech.specialty ? `${tech.specialty} · ` : ''}
+                      {tech.specialty ? `${t(tech.specialty)} · ` : ''}
                       {current ? (
                         <Link to={jobLink(current)} className="text-link">
                           <MonoId id={current.id} /> · {t(railLabelFor(current.stage))}

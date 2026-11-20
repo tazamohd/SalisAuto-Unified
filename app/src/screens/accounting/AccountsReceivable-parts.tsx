@@ -44,6 +44,13 @@ const BUCKET_COLOUR: Record<AgingBucket, string> = {
 const sar = (halalas: number) => formatSar(halalas / 100)
 const isOverdue = (bucket: AgingBucket) => bucket !== 'current'
 
+/*  The bands the board tints. It draws four buckets and warns on the last two
+ *  only; the server keeps five, splitting the board's «0-30 · Current» into
+ *  «not yet due» and «1-30 overdue», so its two warned bands map onto these two
+ *  exactly. `isOverdue` is shared with the aging panel and the month close, so
+ *  the narrower rule lives here rather than in that predicate. */
+const TINTED_BUCKETS = new Set<AgingBucket>(['d61_90', 'd90_plus'])
+
 export function balanceIn(partner: AgingPartnerRow, bucket: AgingBucket | ''): number {
   if (!bucket) return partner.totalHalalas
   return partner.buckets.find((entry) => entry.bucket === bucket)?.balanceHalalas ?? 0
@@ -102,7 +109,7 @@ export function AgingBoard({ aging, selected, onSelect }: AgingBoardProps) {
       <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-5">
         {ordered.map((bucket) => {
           const on = selected === bucket.bucket
-          const warn = isOverdue(bucket.bucket) && bucket.balanceHalalas > 0
+          const warn = TINTED_BUCKETS.has(bucket.bucket) && bucket.balanceHalalas > 0
           return (
             <li key={bucket.bucket}>
               <button
