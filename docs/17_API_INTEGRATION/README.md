@@ -99,6 +99,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/mm-13-entry.md`](../gov-access/mm-13-entry.md) | mm-13-entry.md | `KEEP` |
 | [`docs/gov-access/mojaz-inspection-records.md`](../gov-access/mojaz-inspection-records.md) | Mojaz — periodic technical inspection records | `KEEP` |
 | [`docs/gov-access/moroor-traffic-records.md`](../gov-access/moroor-traffic-records.md) | Moroor (General Department of Traffic) — traffic records and report references | `KEEP` |
+| [`docs/gov-access/mvp-canvas-dependencies.md`](../gov-access/mvp-canvas-dependencies.md) | MVP design canvas — open questions for dependencies without an earlier row | `KEEP` |
 | [`docs/gov-access/najm-accident-reports.md`](../gov-access/najm-accident-reports.md) | Najm — accident reports and liability determination | `KEEP` |
 | [`docs/gov-access/online-payment.md`](../gov-access/online-payment.md) | Online payment of an invoice balance | `KEEP` |
 | [`docs/gov-access/part-warranty.md`](../gov-access/part-warranty.md) | Part warranties and supplier/OEM claims: open questions (GL-07) | `KEEP` |
