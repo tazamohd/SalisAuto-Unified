@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-14",
+  "generatedAt": "2026-11-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -118,6 +118,7 @@
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
+      "fleet_estimate_decisions",
       "fleet_sla_targets",
       "fleets",
       "franchise_units",
@@ -429,6 +430,7 @@
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
+      "fleet_estimate_decisions",
       "fleet_sla_targets",
       "fleets",
       "franchise_units",
@@ -9594,6 +9596,42 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0158_year_end_close.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR fleet_id = (SELECT app_fleet())",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
       }
     ],
     "triggers": [
@@ -11589,6 +11627,12 @@
         "table": "year_end_closes",
         "function": "bump_version",
         "file": "server/drizzle/0158_year_end_close.sql"
+      },
+      {
+        "name": "fleet_estimate_decisions_bump_version",
+        "table": "fleet_estimate_decisions",
+        "function": "bump_version",
+        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
       }
     ],
     "contextFunctions": [
@@ -11598,9 +11642,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 273,
-      "rlsEnabled": 309,
-      "forced": 309,
+      "tenantScopedTables": 274,
+      "rlsEnabled": 310,
+      "forced": 310,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11765,7 +11809,11 @@
       "server/drizzle/0157_fiscal_periods.sql",
       "server/drizzle/0158_year_end_close.sql",
       "server/drizzle/0159_bank_statement_match_targets.sql",
-      "server/drizzle/0160_bank_match_one_use.sql"
+      "server/drizzle/0160_bank_match_one_use.sql",
+      "server/drizzle/0161_opening_balance_single_entry.sql",
+      "server/drizzle/0162_fleet_portal_terms.sql",
+      "server/drizzle/0163_fleet_estimate_decisions.sql",
+      "server/drizzle/0164_fleet_portal_scope.sql"
     ]
   },
   "authenticationSurface": [

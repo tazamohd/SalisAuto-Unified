@@ -121,7 +121,7 @@ On pull requests to `main`: runs app typecheck, app unit tests, app build, serve
 
 | Environment | Where it is assumed | What is missing |
 | --- | --- | --- |
-| Production (API and database) | `NODE_ENV=production` branch in `server/src/env.ts`; `operations/devops-guide.md` §4.2; `environment-setup.md` §6; every runbook | No host, no image, no process manager, no service definition, no database instance, no connection string source, no TLS termination, no DNS record |
+| Production (API and database) | `NODE_ENV=production` branch in `server/src/env.ts`; `operations/devops-guide.md` §4.2; `environment-setup.md` §6; every runbook | No contracted or provisioned host (OA-14 **selected** Google Cloud Dammam via CNTXT on 2026-11-12 — nothing signed, provisioned or configured), no image, no process manager, no service definition, no database instance, no connection string source, no TLS termination, no DNS record |
 | Staging | `deploy/staging/`, `.github/workflows/staging-*.yml` | Configuration exists (database setup, UAT tenant, backup drill, optional API deploy), but **no successful run is recorded** and DEF-092's database secrets are truncated — see [the staging configuration checklist](../../deploy/staging/CONFIGURATION_CHECKLIST.md) |
 | Vercel target | `vercel.json` | The config is committed and the project is linked, but the deployment happens on Vercel rather than in any workflow here |
 

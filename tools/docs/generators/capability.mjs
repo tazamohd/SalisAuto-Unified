@@ -131,7 +131,11 @@ export function generateCapability(model) {
       '',
       '## The gap this table is really showing',
       '',
-      `Every screen renders and every screen has an end-to-end assertion on its content. But **${model.wiring.toConnect} of ${model.wiring.total} product screens are not yet connected to the API** (${model.wiring.noBackend} with no backend collection, ${model.wiring.mockOnly} on design fixtures), and only ${t.tabletVerified} are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.`,
+      `Every screen renders and every screen has an end-to-end assertion on its content. ${
+        model.wiring.toConnect > 0
+          ? `But **${model.wiring.toConnect} of ${model.wiring.total} product screens are not yet connected to the API** (${model.wiring.noBackend} with no backend collection, ${model.wiring.mockOnly} on design fixtures)`
+          : `But **${model.wiring.wired} of ${model.wiring.total} screens are data-backed** — none reads a design fixture or names a missing collection, and the other ${model.wiring.byDesign} read no collection by design (content-only, reference-only or waiting on an external service)`
+      }, and ${t.tabletVerified === t.capabilities ? `all ${t.capabilities} are tablet-verified` : `only ${t.tabletVerified} of ${t.capabilities} are tablet-verified`}. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.`,
       '',
       '## By surface',
       '',

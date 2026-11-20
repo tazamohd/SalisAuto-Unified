@@ -1,0 +1,107 @@
+{
+ "recordedAt": "2026-11-20T04:16:11.718Z",
+ "totals": {
+  "files": 353,
+  "total": 5569,
+  "passed": 5537,
+  "failed": 19,
+  "skipped": 13
+ },
+ "failures": [
+  {
+   "file": "tests/declined-jobs.test.ts",
+   "name": "rejecting a whole estimate fans out one declined job per line declines every line, skipping one already tracked",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to rejected.\",\"field\":\"status\",\"requestId\":\"req-j\"}}: expected 422 to be 200 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/declined-jobs.test.ts:140:48 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docre"
+  },
+  {
+   "file": "tests/deploy-migrate.test.ts",
+   "name": "against a migrated database backs up (0600, in a 0700 directory), migrates, verifies, and is idempotent",
+   "message": "Error: pg_dump: spawn pg_dump ENOENT /     at ChildProcess.<anonymous> (C:/Users/Salisco/SALIS-docrecon-wt/server/scripts/backup-restore-drill.ts:208:41) /     at ChildProcess.emit (node:events:509:20) /     at Process.ChildProcess._handle.onexit (node:internal/child_process:292:12)"
+  },
+  {
+   "file": "tests/document-chain.test.ts",
+   "name": "POST /estimates/:id/invoice copies the approved estimate onto a draft invoice, lines and totals intact",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-2\"}}: expected 422 to be 200 // Object.is equality /     at approvedEstimate (C:/Users/Salisco/SALIS-docrecon-wt/server/tests/document-chain.test.ts:71:48) /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at C:/Users/Salisco/"
+  },
+  {
+   "file": "tests/document-chain.test.ts",
+   "name": "POST /estimates/:id/invoice invoices an estimate exactly once",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-6\"}}: expected 422 to be 200 // Object.is equality /     at approvedEstimate (C:/Users/Salisco/SALIS-docrecon-wt/server/tests/document-chain.test.ts:71:48) /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at C:/Users/Salisco/"
+  },
+  {
+   "file": "tests/document-chain.test.ts",
+   "name": "POST /estimates/:id/invoice refuses a caller who may read estimates but not create invoices",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-8\"}}: expected 422 to be 200 // Object.is equality /     at approvedEstimate (C:/Users/Salisco/SALIS-docrecon-wt/server/tests/document-chain.test.ts:71:48) /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at C:/Users/Salisco/"
+  },
+  {
+   "file": "tests/document-chain.test.ts",
+   "name": "POST /estimates/:id/invoice 404s an estimate belonging to another organization",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-a\"}}: expected 422 to be 200 // Object.is equality /     at approvedEstimate (C:/Users/Salisco/SALIS-docrecon-wt/server/tests/document-chain.test.ts:71:48) /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at C:/Users/Salisco/"
+  },
+  {
+   "file": "tests/document-chain.test.ts",
+   "name": "POST /estimates/:id/invoice requires a due date rather than inventing payment terms",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-c\"}}: expected 422 to be 200 // Object.is equality /     at approvedEstimate (C:/Users/Salisco/SALIS-docrecon-wt/server/tests/document-chain.test.ts:71:48) /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at C:/Users/Salisco/"
+  },
+  {
+   "file": "tests/document-chain.test.ts",
+   "name": "POST /estimates/:id/invoice refuses to bill an estimate whose lines moved after it was approved",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-e\"}}: expected 422 to be 200 // Object.is equality /     at approvedEstimate (C:/Users/Salisco/SALIS-docrecon-wt/server/tests/document-chain.test.ts:71:48) /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at C:/Users/Salisco/"
+  },
+  {
+   "file": "tests/fleet-portal.test.ts",
+   "name": "isolation does not let the widened read become a write",
+   "message": "Error: promise rejected \"Error: Failed query: update \"estimates\" s… { …(2) }\" instead of resolving /     at Assertion.__VITEST_RESOLVES__ (file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/expect/dist/index.js:1710:17) /     at Assertion.propertyGetter (file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/chai/index.js:1570:27) /     at Reflect.get (<anonymous>)"
+  },
+  {
+   "file": "tests/history-read.test.ts",
+   "name": "GET /estimates/:id/history returns the create then approve trail with the two distinct actors",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-2\"}}: expected 422 to be 200 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/history-read.test.ts:93:46 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docreco"
+  },
+  {
+   "file": "tests/promotions.test.ts",
+   "name": "applying a code to an invoice carries the code onto an invoice raised from the estimate, and spends nothing twice",
+   "message": "AssertionError: {\"error\":{\"code\":\"rule_violated\",\"message\":\"An estimate at draft cannot move to approved.\",\"field\":\"status\",\"requestId\":\"req-2i\"}}: expected 422 to be 200 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/promotions.test.ts:560:43 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docreco"
+  },
+  {
+   "file": "tests/retention-coverage.test.ts",
+   "name": "a subject erasure leaves the person nowhere removes the name, phone and licence from every column of every table",
+   "message": "Error: STACK_TRACE_ERROR /     at task (file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27) /     at Object.<anonymous> (file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16) /     at Object.<anonymous> (file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/dist"
+  },
+  {
+   "file": "tests/stock-posting.test.ts",
+   "name": "a stock movement reaches the chart of accounts debits inventory and credits payables for a receipt, and moves the balances",
+   "message": "AssertionError: expected 'MISC/2026/00001' to match /^JE-/ /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/stock-posting.test.ts:123:34 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+  },
+  {
+   "file": "tests/workflow-definitions.test.ts",
+   "name": "workflowDefinitions — writable collection, tenant-scoped lists the seeded definitions for the tenant",
+   "message": "AssertionError: {\"error\":{\"code\":\"not_found\",\"message\":\"No such endpoint.\",\"requestId\":\"req-1\"}}: expected 404 to be 200 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/workflow-definitions.test.ts:39:44 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/d"
+  },
+  {
+   "file": "tests/workflow-definitions.test.ts",
+   "name": "workflowDefinitions — writable collection, tenant-scoped creates a workflow, defaults to draft with no steps, and reads it back",
+   "message": "AssertionError: {\"error\":{\"code\":\"not_found\",\"message\":\"No such endpoint.\",\"requestId\":\"req-2\"}}: expected 404 to be 201 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/workflow-definitions.test.ts:53:46 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/d"
+  },
+  {
+   "file": "tests/workflow-definitions.test.ts",
+   "name": "workflowDefinitions — writable collection, tenant-scoped persists a step sequence as JSON and returns it exactly — the survives-reload contract",
+   "message": "AssertionError: {\"error\":{\"code\":\"not_found\",\"message\":\"No such endpoint.\",\"requestId\":\"req-3\"}}: expected 404 to be 201 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/workflow-definitions.test.ts:94:46 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/d"
+  },
+  {
+   "file": "tests/workflow-definitions.test.ts",
+   "name": "workflowDefinitions — writable collection, tenant-scoped refuses a create from a role without the ai create grant",
+   "message": "AssertionError: expected 404 to be 403 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/workflow-definitions.test.ts:145:32 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+  },
+  {
+   "file": "tests/workflow-definitions.test.ts",
+   "name": "workflowDefinitions — writable collection, tenant-scoped refuses an empty name rather than storing a nameless workflow",
+   "message": "AssertionError: expected 404 to be 400 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/workflow-definitions.test.ts:157:32 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+  },
+  {
+   "file": "tests/workflow-definitions.test.ts",
+   "name": "workflowDefinitions — writable collection, tenant-scoped never lists another tenant’s workflow definitions",
+   "message": "AssertionError: expected 404 to be 200 // Object.is equality /     at C:/Users/Salisco/SALIS-docrecon-wt/server/tests/workflow-definitions.test.ts:179:31 /     at processTicksAndRejections (node:internal/process/task_queues:104:5) /     at file:///C:/Users/Salisco/SALIS-docrecon-wt/server/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+  }
+ ]
+}

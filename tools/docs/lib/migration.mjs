@@ -174,12 +174,35 @@ export const RULES = [
   { match: 'REPO_MERGE_PLAN.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Repository consolidation plan; the consolidation is done, historical by nature like unification/.' },
   { match: 'REPO_DIVERGENCE_REPORT.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Generated 2026-09-16 by app/scripts/compare-repos.mjs for the consolidation; a point-in-time comparison.' },
   { match: '2026-10-20.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) editor daily note; nothing to migrate.' },
+  { match: '2026-10-25.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) editor daily note; nothing to migrate.' },
+  { match: 'Customer Testimonials..md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) scratch file; nothing to migrate.' },
   { match: '_WRITING/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Unreviewed writing corpus (briefs, topic drafts, chat exports, project plans) imported in bulk; never checked against the implementation, so never cite as current. The owner decides what, if anything, is promoted.' },
+
+  // ── point-in-time reports and superseded overviews at the root of docs/ — dispositions
+  //    prescribed by DOCUMENTATION_MIGRATION_MANIFEST.md; none executed yet. Moving a file
+  //    is a separate reviewed change: release-gates.mjs names three of these paths as
+  //    deliberately-unread prose, and MASTER_SRS.md cites two of them by path.
+  { match: 'api.md', action: 'REGENERATE', target: '17_API_INTEGRATION/API_OVERVIEW.md', why: 'Hand-transcribed endpoint list (manifest §1: REGENERATE → archive); the generated API section is diffed against the routers.' },
+  { match: 'architecture.md', action: 'MERGE', target: '14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md', why: 'A second hand-written architecture overview (manifest §"two architecture documents"); fold in anything the surviving document lacks, then archive.' },
+  { match: 'documentation-index.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Superseded by 00_DOCUMENT_CONTROL/DOCS_INDEX.md (manifest: archive once every inbound link is repointed); self-indexing, cites the sibling root reports.' },
+  { match: 'certification-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W5 certification report dated 2026-08-29 (manifest: point-in-time reports, historical by nature); release-gates.mjs names this path as deliberately-unread prose — repoint that note when the move executes.' },
+  { match: 'registry-audit.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W5 screen-registry audit dated 2026-08-29; the live registry is project-control/MASTER_REGISTRY.json, rebuilt by app/scripts/build-registry.mjs.' },
+  { match: 'performance-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W2+W3 performance audit dated 2026-08-29; point-in-time (manifest).' },
+  { match: 'release-blockers.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W5 blocker checklist dated 2026-08-29; superseded by RELEASE_GATES.json and the generated PRODUCTION_READINESS.md. release-gates.mjs names this path as deliberately-unread prose — repoint that note when the move executes.' },
+  { match: 'security-report.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'W2+W3 security audit dated 2026-08-29; point-in-time (manifest). release-gates.mjs names this path as deliberately-unread prose — repoint that note when the move executes.' },
+  { match: 'A11Y_AUDIT.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Static no-browser accessibility pass whose four findings are recorded as fixed; the live sweep is the per-screen axe record in MASTER_REGISTRY.json.' },
+  { match: 'pr48-reconciliation.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'PR #48 reconciliation record dated 2026-08-29; point-in-time (manifest).' },
+  { match: 'salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Notes/transcript for a marketing video overview; not product documentation.' },
 
   // ── orchestration/ — the multi-device/multi-subscription dev fleet
   { match: 'orchestration/ARCHITECTURE.md', action: 'MOVE', target: '29_OPERATIONS_DEVOPS', why: 'Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture.' },
   { match: 'orchestration/EVALUATION.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'A dated (2026-10-03) snapshot of the registries, used once to pick fleet work; point-in-time by nature.' },
   { match: 'orchestration/PARKED.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Owner decision dated 2026-10-12 to park the fleet; a point-in-time record, not a living document.' },
+  { match: 'orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Incident runbook prepared 2026-11-15 for purging a committed database dump and rotating credentials; awaiting owner execution, so living rather than historical.' },
+  { match: 'orchestration/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'The parked fleet’s remaining working documents (agent guide, assignments, lane briefs, decision gates, run log, README); the owner parked the fleet on 2026-10-12 (PARKED.md), so these are historical until that decision is reversed.' },
+
+  // ── tasks/ — the sectioned backlog task briefs are written against
+  { match: 'tasks/', action: 'KEEP', target: '06_AGILE_DELIVERY', why: 'The sectioned task backlog (a topic split that preserves original IDs, priorities, status wording and dependencies); orchestrator briefs and the agent guide reference these paths by name. Re-classify per document as the backlog empties.' },
 ]
 
 /** The rule for a legacy document path (relative to docs/), or null. */

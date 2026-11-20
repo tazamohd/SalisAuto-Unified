@@ -43,7 +43,7 @@ Three properties make it hold:
 - **`FORCE ROW LEVEL SECURITY`.** Without it, the migration role that owns the table silently bypasses every policy.
 - **Narrowing policies are RESTRICTIVE.** Multiple PERMISSIVE policies are OR-ed, so a permissive "branch scope" policy beside a permissive "tenant scope" one would *widen* access — a branch-scoped user would read the whole organization. RESTRICTIVE is AND-ed, which is the behaviour intended.
 
-All 64 tables that need it have RLS enabled and forced. Details in [tenant isolation](../19_SECURITY/TENANT_ISOLATION.md).
+Every table that needs it has RLS enabled and forced — 310 tables carry policies, all with `FORCE`, and of the 274 tenant-scoped tables none lacks a policy. Details in [tenant isolation](../19_SECURITY/TENANT_ISOLATION.md).
 
 ### 3.3 Money is an integer
 
@@ -51,9 +51,9 @@ Every money column is `bigint` holding a count of halalas, named `*_halalas`. No
 
 ### 3.4 Describe once, generate the rest
 
-`server/src/registry.ts` describes each of the 52 collections a single time: its table, the permission module that gates it, the columns `?q=` searches, the columns `?sort=` and `?filter[]=` accept, and how a row is presented. `server/src/routes/collections.ts` generates the majority of the API surface from those descriptions — the `GENERATED` rows in `project-control/API_REGISTRY.json`, against the `EXPLICIT` ones written out by hand.
+`server/src/registry.ts` describes each of the 137 collections a single time: its table, the permission module that gates it, the columns `?q=` searches, the columns `?sort=` and `?filter[]=` accept, and how a row is presented. `server/src/routes/collections.ts` generates most of the API surface from those descriptions — the 750 `GENERATED` rows in `project-control/API_REGISTRY.json`, against the 791 `EXPLICIT` ones written out by hand.
 
-The reasoning is a claim about people, not about elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. The remaining 131 endpoints are written out because they have behaviour of their own — line items, derived money, idempotency, approval ceilings, OTP.
+The reasoning is a claim about people, not about elegance: a hand-written router for every collection makes it likely that some later router forgets the soft-delete filter or the permission check. The endpoints written out by hand exist because they have behaviour of their own — line items, derived money, idempotency, approval ceilings, OTP.
 
 ### 3.5 Fail loudly, not quietly
 
@@ -75,25 +75,27 @@ Append-only at the database level: a trigger raises `insufficient_privilege` on 
 | Concurrency | Optimistic on `version`, bumped by a database trigger so a hand-written `UPDATE` cannot leave a stale value | `server/drizzle/0001_rls.sql` |
 | Idempotency | Stored response keyed on `(org_id, key, endpoint)`; a replay creates no second business effect | `server/src/http/idempotency.ts` |
 | Validation | Zod schemas from the shared contract, at the boundary | `packages/contract/src/entities/` |
-| Soft delete | `deleted_at`, filtered by the generic router | 63 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 265 tables |
 
 ## 5. Where the architecture is weakest
 
 Stated here rather than left to be discovered.
 
-### 5.1 Referential integrity is not in the database
+### 5.1 Referential integrity is partly in the database
 
-**103 of 164 relationships have no foreign key.** The 61 that do are almost entirely `org_id`, the tenancy anchor. Every other association between business entities — a job card's customer, an invoice's vehicle, a payment's invoice — is a `varchar(26)` column with no constraint behind it.
+**442 of 855 relationships have no foreign key.** The constraints that exist cover the tenancy anchor and, since migrations `0141` and `0142`, the money/stock and ownership reference tiers — added `NOT VALID`, so existing rows are not retro-fitted until an operator runs the orphan report and the `VALIDATE CONSTRAINT` pass on a real database.
 
-The consequences are real: an orphaned reference is possible and the database will not refuse it; nothing cascades; and a join that assumes a row exists has to handle its absence. This may well be the right trade for a system where deletes are soft and tenancy is enforced by policy, but **it is not recorded as a decision anywhere**. It should be an ADR, and the gap report lists writing one as an action.
+The consequences are bounded but real: a reference outside the covered tiers is still a `varchar(26)` column with no constraint behind it, nothing outside the declared keys cascades, and a join that assumes a row exists has to handle its absence. The trade-off and the position are recorded now: [ADR-0009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md) states the per-domain constraint plan and what remains open, so this is a decision with a record rather than an accident. The remaining tiers are follow-up work under that ADR, not an unmade decision.
 
-### 5.2 Every lifecycle declares its legal transitions
+### 5.2 Lifecycle transitions
 
-All twenty-nine lifecycles that move money or stock — job-card stages, invoices, purchase orders, requisitions, insurance claims, loans, payroll, estimates and the rest — now declare their legal transitions as machine-readable `TransitionTable`s in `packages/contract/src/entities/*.ts`, and the server refuses a move no table declares: `checkLifecycleTransition` (`rules/lifecycles.ts`) governs the generic collection router, and the bespoke transition routes check the same tables. The tables, their statements and their diagrams are generated into `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`. PR-14 is met on this evidence, and the gap report no longer counts it.
+60 of the 105 lifecycles declare their legal transitions as machine-readable `TransitionTable`s in `packages/contract/src/entities/*.ts`, and the server refuses a move no table declares: `checkLifecycleTransition` (`rules/lifecycles.ts`) governs the generic collection router, and the bespoke transition routes check the same tables. The tables, their statements and their diagrams are generated into `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 5.3 Most screens are not yet wired to the API
+The generated readiness criterion PR-14 ("every lifecycle that moves money or stock declares its legal transitions") is computed over **every** lifecycle in the registry and reads **not met** at 60 of 105; the 45 undeclared are mostly peripheral (AI, CRM, document templates) but include money-adjacent surfaces, so this section does not claim the financial set is complete. An earlier version of this section claimed all twenty-nine money-or-stock lifecycles declared their transitions and that PR-14 was met — the registry has since grown to 105 machines and the evidence does not support the older claim.
 
-**About two thirds of the screens read the ported design fixtures rather than the live API.** Every screen renders and every screen has an end-to-end assertion on its content, which is a real achievement — and it is not the same thing as having exchanged a byte with the API under real latency, real errors and real permissions. This is the single largest piece of product work outstanding, and it is measured in `project-control/STATUS.json` rather than asserted here.
+### 5.3 Most screens exchange no bytes with the API
+
+**352 of 471 screens are data-backed; the other 119 read no collection by design** — 62 content-only screens, 28 reference-only surfaces and 29 waiting on an external service. No screen reads a design fixture and none names a missing backend collection, so "wired to production data" is now a scope question rather than a defect list: the screens that read nothing have also never been exercised against the API under real latency, real errors and real permissions. This is measured in `project-control/STATUS.json` rather than asserted here.
 
 ## 6. Technology and why
 
@@ -120,8 +122,8 @@ Within this repository's own scope, the open intents are:
 
 | Intent | Status |
 |---|---|
-| Foreign-key constraints, or an ADR recording why there are none | Decision not yet made |
-| Declared transition tables for the financial lifecycles | Done — 29 of 29 declared and enforced (PR-14) |
-| The fixture-backed screens connected to the API | In progress; the bulk of remaining product work |
+| Foreign-key constraints for the remaining tiers | Decided (ADR-0009) and started — money/stock and ownership tiers checked in `NOT VALID` (0141/0142); orphan report and `VALIDATE` over a real database outstanding; further tiers follow the ADR |
+| Declared transition tables for the financial lifecycles | Partly — 60 of 105 lifecycles declare transitions; PR-14 (computed over every lifecycle) reads not met (§5.2) |
+| The fixture-backed screens connected to the API | No fixtures remain: 352 of 471 screens are data-backed, 119 read no collection by design (§5.3) |
 | Metrics, tracing and alerting | Not configured in this repository |
 | Horizontal scaling and a capacity model | No production deployment exists to model against |

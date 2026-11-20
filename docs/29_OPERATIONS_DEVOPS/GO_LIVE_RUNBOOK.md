@@ -6,7 +6,7 @@ How SALIS AUTO moves from "the SPA on `salisauto.app` runs on fixtures" to "real
 
 Read this first. It describes what the repository provides today:
 
-- **No production API or database exists.** The host and region are owner decision OA-14, still open. Every step that depends on that host is marked **[D]**. The repository ships no API image, no process-manager unit and no infrastructure-as-code (`ENVIRONMENTS_AND_DEPLOYMENT.md` §10). The commands below are the ones the repository does ship, run on whatever host OA-14 picks.
+- **No production API or database exists.** The owner **selected** the host and region on 2026-11-12 (OA-14: Google Cloud, Dammam region `me-central2`, purchased through the reseller CNTXT; SMS via Unifonic) — that is a selection, not any of contracted, independently verified, configured, deployed or tested. Nothing is signed with CNTXT, no provider is provisioned, and Unifonic's residency and CST claims are still vendor-stated rather than documented in writing. Every step that depends on that host is marked **[D]**. The repository ships no API image, no process-manager unit and no infrastructure-as-code (`ENVIRONMENTS_AND_DEPLOYMENT.md` §10). The commands below are the ones the repository does ship, run on the selected host once it exists.
 - **`salisauto.app` is served today by Vercel, in fixture mode.** The Vercel project `salisauto-unified` builds `app/` on every push to `main` (comment in `.github/workflows/deploy-hostinger.yml`). `app/.env.example` records that the deployed bundle has no API origin, so every screen currently reads design fixtures.
 - **Nothing in this runbook has been run.** Timings are targets. Evidence comes from the files named in §2. No step here is claimed done.
 
@@ -19,8 +19,8 @@ Markers: **[H]** is a human action or sign-off that only the owner, or someone t
 | Component | Source | Served by | Deployed how | Rollback unit |
 | --- | --- | --- | --- | --- |
 | Web app (SPA) | `app/` | Vercel project `salisauto-unified` → `salisauto.app` | Vercel builds on every push to `main`. The root `vercel.json` builds `cd app && npm install && npm run build` to `app/dist`; `app/vercel.json` is a second config that redirects `/` to `/2030/`. Which one this project uses is a project setting, **[D]** to confirm in the Vercel dashboard | A previous Vercel deployment (§9.1) |
-| API | `server/` | **[D] OA-14** — host and region not chosen | `npm start` = `tsx src/index.ts` from `server/` (there is no `build` script; `RUNBOOK_INDEX.md` §5) | The previous commit (§9.2) |
-| Database | `server/drizzle/` (64 forward-only migrations at the 2026-10-03 drill) | **[D] OA-14** — PostgreSQL 16 (CI and the drill run 16; the client tools must match the major version) | `npm run db:migrate:deploy` (§6, step 9) | Restore the pre-migrate backup (§9.3) |
+| API | `server/` | **[D] OA-14** — host selected 2026-11-12: Google Cloud Dammam (`me-central2`) via CNTXT; **not yet contracted or provisioned** | `npm start` = `tsx src/index.ts` from `server/` (there is no `build` script; `RUNBOOK_INDEX.md` §5) | The previous commit (§9.2) |
+| Database | `server/drizzle/` (165 forward-only migrations at the 2026-11-18 reconciliation; the drill record cited in §3 counted 79 at 2026-10-05) | **[D] OA-14** — PostgreSQL 16 (CI and the drill run 16; the client tools must match the major version) | `npm run db:migrate:deploy` (§6, step 9) | Restore the pre-migrate backup (§9.3) |
 | Uploaded files | `MEDIA_STORAGE_DIR`, `DOCUMENT_STORAGE_DIR`, or S3 with `STORAGE_DRIVER=s3` | Persistent volume or an in-region S3-compatible bucket — **[D] OA-22** | Configuration only | Not rolled back; files are additive |
 | ZATCA retry drain | `server/scripts/zatca-drain.ts` | Cron on the API host | `npm run zatca:drain` every 5 minutes (the script header) | Disable the cron entry |
 | Mobile apps | `app/android`, `app/ios` | App stores — **[H]** release | `.github/workflows/mobile.yml` (`MOBILE_BUILDS.md`) | Store-side; **not part of this cutover** |
@@ -51,7 +51,7 @@ No item below has been done. Each row needs a named person and a date in the go/
 
 | # | Item | Source | Why it blocks cutover |
 | --- | --- | --- | --- |
-| P-01 | **[D]** Choose the production host and region for the API and database. Choose a KSA region if the DPA is to keep saying "Kingdom of Saudi Arabia" | OA-14 | Nothing in §6 can run without it |
+| P-01 | **[D] decided 2026-11-12** — Google Cloud, Dammam region (`me-central2`), purchased through the reseller CNTXT (OA-14). **What remains is [H]:** sign the CNTXT contract, verify the provider against the CST register before signing (the Category-C claims are vendor-stated), provision the VM and the managed PostgreSQL 16 | OA-14, [production checklist](PRODUCTION_SETUP_CHECKLIST.md) Step 0 | Nothing in §6 can run without it |
 | P-02 | **[D]** Ratify `salisauto.app` as the canonical production domain. The sitemap, `robots.txt` and canonical URLs still assume `salisauto.sa` | OA-26 | DNS (§7), `CORS_ORIGINS`, `WEBAUTHN_RP_ID`, the approval-link base and the email links all embed it |
 | P-03 | **[H]** Restore GitHub Actions runners | OA-10 | No CI result means no gate run at the go-live commit |
 | P-04 | **[H]** Apply the branch-protection ruleset to `main` | OA-11, [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | Vercel deploys every push to `main`. An unprotected `main` during the freeze is an unchecked production deploy |
@@ -60,7 +60,7 @@ No item below has been done. Each row needs a named person and a date in the go/
 | P-07 | **[H]** The external penetration test and its report. Every finding becomes a DEF entry | PARALLEL_TRACKS H.12 RC1 | An open P0 or P1 from the test is a no-go |
 | P-08 | **[H]** Run UAT with a real pilot workshop and sign the exit report | PARALLEL_TRACKS H.12 RC2 | Go-live without UAT is a no-go unless the owner records an explicit waiver |
 | P-09 | **[D]** Confirm or remove each sub-processor (SP-01 to SP-07), and choose the vendors for SMS, payments, email, object storage and AI (SP-08, SP-09, SP-12 to SP-14) **before production data exists** | OA-21, OA-22 | Each provider in §6.5 needs a contracted vendor |
-| P-10 | **[D]** Correct the DPA. It names Stripe while the product uses Moyasar or HyperPay, and it claims KSA hosting with no host chosen | OA-23 | It must not be sent to a pilot customer as it stands |
+| P-10 | **[H]** Correct the DPA. It names Stripe while the product's built adapter is Moyasar, and it was written before the 2026-11-12 host selection — its "KSA hosting" claim must now name the selected stack (Google Cloud Dammam via CNTXT) and the residency documentation behind it, not a marketing claim | OA-23 | It must not be sent to a pilot customer as it stands |
 | P-11 | **[H]** Supply the legal entity name, CR number and registered address. **[D]** Name a DPO or privacy contact | OA-19, OA-20 | Terms and Privacy Policy |
 | P-12 | **[H]** Confirm that the published contact channels are real and monitored | OA-25 | The comms plan (§10) sends customers to them |
 | P-13 | **[D]** Approve replacement wording for the public Privacy Policy line that points at an internal filename | OA-28 | It is a public page |

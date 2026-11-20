@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-18
 
-284 tables. 273 are tenant-scoped (carry `org_id`) and 277 have row-level security enabled and forced.
+285 tables. 274 are tenant-scoped (carry `org_id`) and 278 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -32,12 +32,12 @@
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-IMPERSONATION-SESSIONS | `impersonation_sessions` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-LOGIN-DEVICES | `user_login_devices` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-FLEETS | `fleets` | 21 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-FLEETS | `fleets` | 23 | yes | yes | yes | yes | yes | yes | 3 | 8 |
 | ENT-FLEET-CONTRACT-VERSIONS | `fleet_contract_versions` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-CONTRACT-VERSION-TIERS | `fleet_contract_version_tiers` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-SLA-TARGETS | `fleet_sla_targets` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEET-CONTRACT-VERSION-DECISIONS | `fleet_contract_version_decisions` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CUSTOMERS | `customers` | 19 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-CUSTOMERS | `customers` | 20 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-VEHICLES | `vehicles` | 24 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -109,6 +109,7 @@
 | ENT-PAYMENT-TERMS | `payment_terms` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTNERS | `partners` | 45 | yes | yes | yes | yes | yes | yes | 1 | 6 |
 | ENT-YEAR-END-CLOSES | `year_end_closes` | 22 | yes | yes | yes | yes | yes | yes | 4 | 0 |
+| ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-BUDGETS | `budgets` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SALES-TARGETS | `sales_targets` | 14 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-EXPENSES | `expenses` | 15 | yes | yes | yes | yes | yes | yes | 1 | 3 |

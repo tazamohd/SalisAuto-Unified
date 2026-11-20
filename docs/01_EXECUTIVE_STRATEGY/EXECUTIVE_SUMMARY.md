@@ -8,7 +8,7 @@ If you read one document about SALIS AUTO, read this one. It answers what the pr
 
 A multi-tenant workshop management system for the Saudi automotive aftermarket. One deployment serves many garages; each garage is an organization, and organizations run branches.
 
-It covers the operation end to end: booking and check-in, diagnosis and estimating, customer approval, the job card through the workshop, quality control, parts and procurement, invoicing under ZATCA VAT rules, payment and accounting, plus CRM, HR and payroll, insurance and loan workflows. Four portals face outward — customer, technician, supplier and procurement — alongside a kiosk, a call-centre console, a customer mobile app and a public website.
+It covers the operation end to end: booking and check-in, diagnosis and estimating, customer approval, the job card through the workshop, quality control, parts and procurement, invoicing under ZATCA VAT rules, payment and accounting, plus CRM, HR and payroll, insurance and loan workflows, and fleet contracts and invoicing for fleet customers. Four portals face outward — customer, technician, supplier and procurement — alongside a fleet portal, a kiosk, a call-centre console, a customer mobile app and a public website.
 
 ## Why it exists
 
@@ -32,7 +32,7 @@ The full mapping of objectives to capabilities to endpoints, screens and tests i
 
 Measured from source, not estimated — and deliberately not repeated as a list of numbers here, because a count written into prose goes stale the next time a route or a table is added.
 
-The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md), which is regenerated from the schema, the routers, the permission matrix and the spec files on every run of `node tools/docs/generate.mjs`. In shape: tens of tables, hundreds of endpoints, a permission matrix of 28 modules against 15 roles, several hundred screens, and a test suite in the thousands of cases.
+The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md), which is regenerated from the schema, the routers, the permission matrix and the spec files on every run of `node tools/docs/generate.mjs`. In shape: hundreds of tables, over fifteen hundred endpoints, a permission matrix of 38 modules against 15 roles, several hundred screens, and a test suite in the thousands of cases.
 
 ## What is genuinely strong
 
@@ -44,13 +44,13 @@ The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUME
 
 ## What is not done
 
-**115 of the 435 capabilities render honest empty states because no backend collection exists for them yet.** Every screen reads real API plumbing or an explicitly named gap — none reads a design fixture — but a third of the product cannot yet persist its own data, and no release decision should be taken without that in view. The exact figure is in [the project dashboard](../04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md), which is generated.
+**No screen reads a design fixture or names a missing backend collection — but only 352 of 471 registered screens are data-backed.** The other 119 read no collection by design: 62 content-only screens (auth, public, identity and native-build pages with no collection to read), 28 reference-only design-system surfaces, and 29 waiting on an external service. "Reads no collection by design" is a scope statement rather than a defect, but it means those screens have never exchanged a byte with the API, and no release decision should be taken without that in view. The exact figures are in [the project dashboard](../04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md), which is generated.
 
 Three other gaps matter:
 
-- **Endpoint-to-test matching is not complete.** A small set of endpoints has no spec file naming its path — over-reported by indirect coverage, but still the number to drive to zero before claiming every endpoint is exercised.
-- **Release evidence is not produced yet.** Ten of the fourteen release gates are uncheckable — the server suite has never run in the certification environment, no backup/restore drill has been executed, and staging does not exist. The code is ahead of the proof.
-- **Referential integrity is not in the database.** Most relationships are naming-convention links with no constraint behind them. Orphaned references are possible and nothing cascades. This may be the right trade — deletes are soft, tenancy is enforced by policy — but the foreign-key position is being settled now: constraints, or an ADR recording why not.
+- **Endpoint-to-test matching is not complete.** 194 of 1541 endpoints have no spec file naming their path — over-reported by indirect coverage, but still the number to drive to zero before claiming every endpoint is exercised.
+- **Release evidence is older than the code it would certify.** The checked-in release-gate record is dated 2026-10-27 and decided 4 gates PASS, 3 FAIL and 7 UNCHECKABLE, with `certifiable: false`; the server suite has never run against a database in the certification environment; the recorded backup/restore drill ran against a local database rather than a production host; and staging's database secrets are malformed (DEF-092). The code is ahead of the proof, and the proof on file predates hundreds of commits.
+- **Referential integrity is partly in the database, by recorded decision.** Most relationships (442 of 855) are naming-convention links with no constraint behind them. The foreign-key position is settled in [ADR-0009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md): the money/stock and ownership constraint migrations (0141, 0142) are checked in and add their constraints `NOT VALID` — the orphan report and `VALIDATE CONSTRAINT` pass over a real database remain an operator follow-up.
 
 The full list, with evidence for each, is in [production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) — **12 of 15 criteria are met**, and the number is generated, not maintained by hand.
 
@@ -58,17 +58,19 @@ The full list, with evidence for each, is in [production readiness](../30_RELEAS
 
 Every factual document here is generated from the implementation and diffed on every check, so it cannot drift from the code without breaking the build. That makes it reliable about *what the system does*.
 
-It cannot by itself tell you whether the system does what the business asked for — that answer lives in the [requirements baseline](../../project-control/REQUIREMENTS_BASELINE.json), twenty business needs each quoting the workspace document that states them, traced through objectives to capabilities in the [traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). The needs are stated; the product owner's countersignature is still open, and the requirements catalogue remains reverse-engineered from the implementation, saying so on every row.
+It cannot by itself tell you whether the system does what the business asked for — that answer lives in the [requirements baseline](../../project-control/REQUIREMENTS_BASELINE.json), thirteen requirement units and five non-functional units each quoting the workspace document that states them, traced through objectives to capabilities in the [traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). The needs are stated; the product owner's countersignature is still open, and the requirements catalogue remains reverse-engineered from the implementation, saying so on every row.
 
 Market sizing, pricing and financial projections are likewise absent rather than estimated. Anything of that kind is marked `RESEARCH_REQUIRED`; nothing in this set fabricates a figure to fill the space.
 
 ## What would have to be true to ship
 
-1. The 115 capabilities still showing honest empty states connected to real collections and exercised against them.
+1. The open release blockers closed (BLK-006, BLK-009, BLK-010 on 2026-11-18) and a fresh release-gate run at the exact release commit — with the server suite actually run against a database — so the gate record certifies the tree it is filed against, not an ancestor.
 2. Endpoint test coverage driven to every endpoint, and the server suite producing certification artefacts in CI.
-3. The foreign-key position settled: constraints added, or an ADR recording why not.
-4. Staging provisioned and a backup/restore drill executed, so the recovery claim has evidence.
-5. The requirements baseline countersigned by the product owner, so "does it do what was asked" carries a signature.
+3. The database-level integrity work finished in the environment: the orphan report and `VALIDATE CONSTRAINT` pass of migrations 0141/0142 run clean on the production database, not just on seed data.
+4. Staging repaired (DEF-092) and a backup/restore drill executed against a production-shaped host, so the recovery claim has production evidence; monitoring and alerts observed firing in that environment.
+5. Provider readiness made real: the CNTXT contract signed, Unifonic's KSA residency and CST claims obtained in writing, the non-KSA sub-processors replaced or given a recorded lawful-transfer basis, and the stack configured and exercised — the owner's 2026-11-12 selection is none of contracted, verified, configured, deployed or tested.
+6. The requirements baseline countersigned by the product owner and the MVP scope accepted or amended, so "does it do what was asked" carries a signature.
+7. The owner's written go-live authorization, recorded after the above — not before.
 
 ## Where to go next
 

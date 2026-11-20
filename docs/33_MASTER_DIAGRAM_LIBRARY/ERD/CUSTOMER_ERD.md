@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-18 · 5 tables
 
 ### CUSTOMER
 
@@ -28,6 +28,7 @@ erDiagram
     varchar contact_name
     varchar contact_phone
     varchar contact_email
+    bigint monthly_budget_halalas
   }
   customers {
     varchar id PK
@@ -36,6 +37,7 @@ erDiagram
     varchar email
     varchar type
     varchar fleet_id FK
+    boolean fleet_portal_manager
     integer vehicle_count
     bigint total_spent_halalas
     timestamptz last_visit_at

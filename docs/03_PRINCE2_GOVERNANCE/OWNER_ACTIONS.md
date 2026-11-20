@@ -1,6 +1,6 @@
 # Owner actions
 
-**Status:** NORMATIVE · **Owner:** Project owner (executive) · **Rolled up:** 2026-10-01 · **Next review:** each time a batch merges
+**Status:** NORMATIVE · **Owner:** Project owner (executive) · **Rolled up:** 2026-10-01 · **Reconciled:** 2026-11-18 (OA-14 host/SMS state re-checked against [LEGAL_REVIEW_REQUIRED.md](../../LEGAL_REVIEW_REQUIRED.md) and the [production checklist](../29_OPERATIONS_DEVOPS/PRODUCTION_SETUP_CHECKLIST.md); the open-item handoff with per-item evidence, dependencies and stop conditions is [LAUNCH_EVIDENCE_RECONCILIATION_2026-11-18.md](../30_RELEASE_CERTIFICATION/LAUNCH_EVIDENCE_RECONCILIATION_2026-11-18.md)) · **Next review:** each time a batch merges
 
 This is every open item across all tracks that only the owner can close. Engineering
 work that an agent can do is not listed here. It lives in the blockers, defects and

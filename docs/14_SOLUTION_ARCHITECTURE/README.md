@@ -9,7 +9,7 @@
 
 # Solution architecture
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-18
 
 Master architecture, principles, constraints, risks — current versus target.
 
@@ -31,6 +31,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/architecture.md`](../architecture.md) | SALIS AUTO — Architecture Overview | `MERGE` → [`MASTER_ARCHITECTURE.md`](MASTER_ARCHITECTURE.md) |
 | [`docs/architecture/archive-integration-map.md`](../architecture/archive-integration-map.md) | Archive Integration Map | `KEEP` |
 | [`docs/MASTER_ARCHITECTURE.md`](../MASTER_ARCHITECTURE.md) | SALIS AUTO — Architecture | `MERGE` → [`MASTER_ARCHITECTURE.md`](MASTER_ARCHITECTURE.md) |
 

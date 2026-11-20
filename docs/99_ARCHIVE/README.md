@@ -9,7 +9,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-18
 
 Superseded material, retained for history. Never current truth.
 
@@ -1271,11 +1271,28 @@ Superseded material, retained for history. Never current truth.
 | [`docs/_WRITING/proj_documentation/pm_doc/xpm/README.md`](../_WRITING/proj_documentation/pm_doc/xpm/README.md) | Extreme Project Management (XPM) | `ARCHIVE` |
 | [`docs/_WRITING/PROJECT_DISCUSSION_2026-10-15.md`](../_WRITING/PROJECT_DISCUSSION_2026-10-15.md) | SALIS AUTO project review and discussion | `ARCHIVE` |
 | [`docs/2026-10-20.md`](../2026-10-20.md) | 2026-10-20.md | `ARCHIVE` |
+| [`docs/2026-10-25.md`](../2026-10-25.md) | 2026-10-25.md | `ARCHIVE` |
+| [`docs/A11Y_AUDIT.md`](../A11Y_AUDIT.md) | Accessibility Audit — SALIS AUTO ERP | `ARCHIVE` |
+| [`docs/certification-report.md`](../certification-report.md) | SALIS AUTO — W5 Certification Report | `ARCHIVE` |
+| [`docs/Customer Testimonials..md`](../Customer%20Testimonials..md) | Customer Testimonials..md | `ARCHIVE` |
+| [`docs/documentation-index.md`](../documentation-index.md) | SALIS AUTO -- Documentation Index | `ARCHIVE` |
+| [`docs/orchestration/AGENT-GUIDE.md`](../orchestration/AGENT-GUIDE.md) | Agent guide — read this before you touch a file | `ARCHIVE` |
+| [`docs/orchestration/ASSIGNMENTS.md`](../orchestration/ASSIGNMENTS.md) | Assignment matrix — 241 tasks | `ARCHIVE` |
+| [`docs/orchestration/DECISION-GATES.md`](../orchestration/DECISION-GATES.md) | Decision gates — work no agent can close | `ARCHIVE` |
 | [`docs/orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` |
+| [`docs/orchestration/LANE-BRIEFS.md`](../orchestration/LANE-BRIEFS.md) | Lane briefs | `ARCHIVE` |
 | [`docs/orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` |
+| [`docs/orchestration/README.md`](../orchestration/README.md) | SALIS AUTO — backlog orchestration plan | `ARCHIVE` |
+| [`docs/orchestration/RUN-LOG.md`](../orchestration/RUN-LOG.md) | Run log | `ARCHIVE` |
+| [`docs/performance-report.md`](../performance-report.md) | SALIS AUTO — Performance Audit Report | `ARCHIVE` |
+| [`docs/pr48-reconciliation.md`](../pr48-reconciliation.md) | PR #48 reconciliation — create-forms work vs. the parallel CRUD effort | `ARCHIVE` |
+| [`docs/registry-audit.md`](../registry-audit.md) | SALIS AUTO — Screen Registry Audit | `ARCHIVE` |
+| [`docs/release-blockers.md`](../release-blockers.md) | SALIS AUTO — Release Blocker Checklist | `ARCHIVE` |
 | [`docs/REPO_DIVERGENCE_REPORT.md`](../REPO_DIVERGENCE_REPORT.md) | SALIS AUTO — Repository Divergence Report | `ARCHIVE` |
 | [`docs/REPO_MERGE_PLAN.md`](../REPO_MERGE_PLAN.md) | SALIS AUTO — Repository Merge Plan | `ARCHIVE` |
 | [`docs/research/image-to-code-skill-research.md`](../research/image-to-code-skill-research.md) | Image-to-Code Skill Research | `ARCHIVE` |
+| [`docs/salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md`](../salis-auto_yt_video_overview_1920x1080_en_v01.mp4,%20_ar_v01.mp4.md) | salis-auto_yt_video_overview_1920x1080_en_v01.mp4, _ar_v01.mp4.md | `ARCHIVE` |
+| [`docs/security-report.md`](../security-report.md) | SALIS AUTO — Security Audit Report | `ARCHIVE` |
 | [`docs/unification/AUDIT_2026-06_RECONCILIATION.md`](../unification/AUDIT_2026-06_RECONCILIATION.md) | AUDIT 2026-06 RECONCILIATION — the Manus findings against the root server | `ARCHIVE` |
 | [`docs/unification/CONSOLIDATION_2026-09-20.md`](../unification/CONSOLIDATION_2026-09-20.md) | CONSOLIDATION 2026-09-20 — second sync of every tazamohd source into SalisAuto-Unified | `ARCHIVE` |
 | [`docs/unification/DOCUMENTATION_REVIEW_2026-09-20.md`](../unification/DOCUMENTATION_REVIEW_2026-09-20.md) | DOCUMENTATION REVIEW 2026-09-20 — every document read, summarised, contradictions listed | `ARCHIVE` |

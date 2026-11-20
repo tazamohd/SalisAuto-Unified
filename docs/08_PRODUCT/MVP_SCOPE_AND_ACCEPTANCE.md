@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | Document ID | SA-MVP-SCOPE-001 |
-| Version | 0.1 (Draft — proposed) |
-| Date | 2026-10-07 |
-| Prepared by | DOC-03 documentation-repair task |
+| Version | 0.2 (Draft — proposed) |
+| Date | 2026-10-07 (proposed) · counts reconciled 2026-11-18 |
+| Prepared by | DOC-03 documentation-repair task; count reconciliation by the launch-evidence review (worktree `docs/launch-evidence-recon-20261118`) |
 | Status | **PROPOSED — PENDING OWNER APPROVAL** |
 | Supersedes | — |
 | Based on | SA-REQ-PRD-001 v1.0 (Approved 2026-09-01), SA-REQ-SRS-001 v1.0 (Approved 2026-09-01), `project-control/REQUIREMENTS_BASELINE.json` (2026-10-03) |
@@ -119,17 +119,22 @@ run is a separate, dated record.
 
 ### 2.5 Screen classification (PENDING OWNER DECISION)
 
-Every one of the 441 registered screens (branch count; `main` counts 439) in the [screen registry](../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) carries one of three words in
+Every one of the 471 registered screens in the [screen registry](../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) carries one of three words in
 `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`, plus an accountable
-business domain and the agent that owns the work:
+business domain and the agent that owns the work. The classification register is
+rebuilt from the screen registry by
+`project-control/mvp/scripts/build-capability-matrix.mjs`; the counts below are
+its 2026-11-18 run against the registry of the same date (the 2026-10-07
+proposal counted 441 screens, 277 of them MVP, on a branch that predated both
+the fleet-portal and SSO screens; the counts move with the registry):
 
 | Scope class | Meaning | Screens |
 |---|---|---:|
-| MVP | a step of a frozen journey, or a supporting screen of a frozen capability | 277 (branch) / 275 (`main`) |
-| FULL | in the product but not this MVP (POST_MVP, NOT_FROZEN, FUTURE, EXTERNAL DEPENDENCY) | 136 |
+| MVP | a step of a frozen journey, or a supporting screen of a frozen capability | 303 |
+| FULL | in the product but not this MVP (POST_MVP, NOT_FROZEN, FUTURE, EXTERNAL DEPENDENCY) | 140 |
 | REFERENCE | reference-only design-system and specification surfaces | 28 |
 
-The classes reconcile with the registries by construction: 277 + 136 + 28 = 441 on the branch; 275 + 136 + 28 = 439 on `main`
+The classes reconcile with the registries by construction: 303 + 140 + 28 = 471
 screens, and every capability is either reached by a journey, named in an
 explicit exclusion, or reference-only. The exclusions stay visible in the full
 backlog with their disposition; none is deleted.
@@ -138,25 +143,30 @@ backlog with their disposition; none is deleted.
 
 ## 3. NO_BACKEND screen dispositions (PENDING OWNER DECISION)
 
-Four screens in `MASTER_REGISTRY.json` are flagged `noBackend: true`. These are
-**not** missing implementations of core workshop flows; they are additional
-feature screens whose backend support is absent. Whether they belong in the
-Phase 1 MVP is a product decision.
+**Factual update, 2026-11-18.** The four screens this section named — F-202,
+F-203, F-045 and D-WorkflowBuilder — are each `dataBacked: true` with no
+`NO_BACKEND` flag in the screen registry rebuilt on 2026-11-18, and the registry
+flags **0** screens `noBackend` overall. The backends the proposal awaited have
+landed; BLK-013, which tracked them as one open HIGH blocker, is no longer in
+the open set of `project-control/BLOCKERS.json` (the open set is BLK-006, BLK-009
+and BLK-010, all registry-hygiene blockers). The original proposal rows are kept
+below unchanged as the record of what was proposed, and the decision stays
+**PENDING**: the owner records either that the proposal is satisfied by the
+landed backends (closing §3 and §8 criterion 3) or a new disposition. No agent
+fills this in.
 
-| Screen ID | Name | Proposed Phase 1 status | Owner decision |
-|-----------|------|------------------------|----------------|
-| F-202 | Emerging-Technologies | **PENDING** — proposed: EXCLUDE from Phase 1 (R&D/advanced feature) | **PENDING** |
-| F-203 | NextGen-Technologies | **PENDING** — proposed: EXCLUDE from Phase 1 (R&D/advanced feature) | **PENDING** |
-| F-045 | Quality-Control (standalone screen) | **PENDING** — proposed: EXCLUDE from Phase 1 (separate from implemented workshop QC workflow) | **PENDING** |
-| D-WorkflowBuilder | Workflow Builder | **PENDING** — proposed: EXCLUDE from Phase 1 (advanced automation feature) | **PENDING** |
+| Screen ID | Name | Proposed Phase 1 status (2026-10-07) | State in the 2026-11-18 registry | Owner decision |
+|-----------|------|------------------------|----------------|----------------|
+| F-202 | Emerging-Technologies | **PENDING** — proposed: EXCLUDE from Phase 1 (R&D/advanced feature) | data-backed, rendered, asserted | **PENDING** |
+| F-203 | NextGen-Technologies | **PENDING** — proposed: EXCLUDE from Phase 1 (R&D/advanced feature) | data-backed, rendered, asserted | **PENDING** |
+| F-045 | Quality-Control (standalone screen) | **PENDING** — proposed: EXCLUDE from Phase 1 (separate from implemented workshop QC workflow) | data-backed, rendered, asserted | **PENDING** |
+| D-WorkflowBuilder | Workflow Builder | **PENDING** — proposed: EXCLUDE from Phase 1 (advanced automation feature) | data-backed, rendered, asserted | **PENDING** |
 
-> **Important:** F-045 is a **separate screen** from the workshop QC workflow
-> (FR-SYS-007) which is fully implemented. The `noBackend` flag on F-045 must
-> not be generalized into a claim that workshop quality control is absent.
-
-> **BLK-013** (`project-control/BLOCKERS.json`) tracks these four screens as a
-> single open HIGH blocker. The owner must decide: include (and implement
-> backends), defer to Phase 2, or drop from scope.
+> **Important (still true):** F-045 is a **separate screen** from the workshop
+> QC workflow (FR-SYS-007) which is fully implemented. The `noBackend` flag on
+> F-045 must not be generalized into a claim that workshop quality control is
+> absent — the flag itself no longer exists on any screen, and the distinction
+> between the two surfaces stands on its own.
 
 ---
 
@@ -164,6 +174,13 @@ Phase 1 MVP is a product decision.
 
 The Approved PRD names specific providers. The implementation uses different
 adapters. This is a controlled change that requires owner approval.
+
+> **Cross-reference, 2026-11-18.** The owner's 2026-11-12 hosting and SMS decision
+> (OA-14) selects **Unifonic** as the SMS vendor, which matches this section's
+> proposed substitution for the SMS row — but the formal PRD amendment is a
+> versioned change this document's decision record still lists as **PENDING**;
+> recording the selection does not record the amendment. OA-14 selects no
+> payment provider, so the payment row below is unaffected by it.
 
 | Concern | Approved PRD says | Implementation has | Proposed disposition | Owner decision |
 |---------|------------------|--------------------|--------------------|----------------|
@@ -216,12 +233,17 @@ as verified facts.
 
 | ID | Severity | Description | Impact on MVP |
 |----|----------|-------------|---------------|
-| BLK-013 | HIGH | Four NO_BACKEND screens (F-202, F-203, F-045, D-WorkflowBuilder) lack backend implementations | Owner must decide include/defer/drop (§3) |
-| BL-GAP-PR12 | accepted_gap | Endpoint-to-test matching incomplete (618/1217 unmatched) | Write endpoints among unmatched are real exposure |
-| BL-GAP-PR14 | accepted_gap | 39/82 lifecycle machines declare legal transitions | Illegal moves refused only where handler checks |
+| BLK-013 | ~~HIGH~~ resolved | Four NO_BACKEND screens (F-202, F-203, F-045, D-WorkflowBuilder) lacked backend implementations — each is data-backed in the 2026-11-18 registry; no longer in the open set (§3) | Owner records the closure or a new disposition (§3, §8 criterion 3) |
+| BLK-006 | open | 2 built screens owe their designed mobile layout | Visual parity on those screens before pilot |
+| BLK-009 | open | 1 design is not in the registry (`unregisteredDesigns: 1`) | Registry does not yet cover every design surface |
+| BLK-010 | open | 51 screen files are unreachable from any route (`orphanScreenFiles: 51`) | Dead or future screens in the tree; hygiene, not a journey break |
+| BL-GAP-PR12 | accepted_gap | Endpoint-to-test matching incomplete (194 of 1541 unmatched, normalised path+method) | Write endpoints among unmatched are real exposure |
+| BL-GAP-PR14 | accepted_gap | 60 of 105 lifecycle machines declare legal transitions | Illegal moves refused only where handler checks |
 | BL-GAP-PROVIDERS | deferred | External providers unverified (no credentials/contracts) | Live integrations not certifiable (§2.2) |
 | BL-GAP-LEGAL | accepted_gap | PDPL/ZATCA legal sufficiency | Requires counsel; out of engineering scope |
 | BL-GAP-MARKET | deferred | Market/pricing figures unsourced | Must not be quoted as verified (§6) |
+
+*(Table reconciled with `project-control/BLOCKERS.json` and the generated readiness criteria on 2026-11-18.)*
 
 ---
 
@@ -239,7 +261,7 @@ Phase 1 is accepted when:
    rejected** via versioned PRD/SRS amendments.
 5. The owner countersignature in `REQUIREMENTS_BASELINE.json` and the sign-off
    package is **recorded** (currently PENDING).
-6. No claim of zero blockers exists while BLK-013 is open.
+6. No claim of zero blockers exists while any blocker is open (BLK-006, BLK-009 and BLK-010 are open as of 2026-11-18; BLK-013 resolved — §3, §7).
 7. The three MVP journeys are recorded in `project-control/mvp/MVP_JOURNEY_MANIFEST.md`
    with their screens, calls, roles, data, failure states and acceptance checks,
    and the owner has accepted or amended that manifest (§9).
@@ -253,9 +275,9 @@ Phase 1 is accepted when:
 | Decision | Status | Notes |
 |----------|--------|-------|
 | Phase 1 MVP scope as defined in §2 | **PENDING** | Options: ACCEPT / REQUEST_CHANGES / REJECT |
-| Three-journey scope manifest (§2.4, `project-control/mvp/MVP_JOURNEY_MANIFEST.md`) | **PENDING** | Options: ACCEPT_MANIFEST / REQUEST_CHANGES. Records 3 journeys, 33 steps, 51 screens named by a step, 105 named calls, 226 supporting MVP screens and 9 explicit exclusions. |
-| Screen scope classes (§2.5, `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`) | **PENDING** | Options: ACCEPT_CLASSIFICATION / REQUEST_CHANGES. 441 screens on the branch (439 on `main`): 277 MVP on the branch (275 on `main`), 136 FULL, 28 REFERENCE, each with an accountable domain and owner. |
-| NO_BACKEND screens (F-202, F-203, F-045, D-WorkflowBuilder) | **PENDING** | Options per screen: INCLUDE / DEFER_TO_PHASE2 / DROP |
+| Three-journey scope manifest (§2.4, `project-control/mvp/MVP_JOURNEY_MANIFEST.md`) | **PENDING** | Options: ACCEPT_MANIFEST / REQUEST_CHANGES. Records 3 journeys, 33 steps, 51 screens named by a step, 105 named calls, 252 supporting MVP screens and 9 explicit exclusions (rebuilt 2026-11-18 against the 471-screen registry). |
+| Screen scope classes (§2.5, `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`) | **PENDING** | Options: ACCEPT_CLASSIFICATION / REQUEST_CHANGES. 471 screens (rebuilt 2026-11-18): 303 MVP, 140 FULL, 28 REFERENCE, each with an accountable domain and owner. |
+| NO_BACKEND screens (F-202, F-203, F-045, D-WorkflowBuilder) | **PENDING** | Options per screen: INCLUDE / DEFER_TO_PHASE2 / DROP. The factual predicate resolved — all four are data-backed in the 2026-11-18 registry — so the owner instead records closure or a new disposition (§3). |
 | Provider substitution (Moyasar/Unifonic) | **PENDING** | Options: ACCEPT_SUBSTITUTION / RETAIN_ORIGINAL_PROVIDERS |
 | Fatoora auth (Basic CSID vs OAuth2) | **PENDING** | Options: ACCEPT_BASIC_CSID / RETAIN_OAUTH2_REQUIREMENT |
 | Runtime amendment (Node 22 / PostgreSQL) | **PENDING** | Options: ACCEPT_AMENDMENT / RETAIN_ORIGINAL_SPEC |

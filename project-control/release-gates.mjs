@@ -73,7 +73,7 @@
 
 import { createRequire } from 'node:module'
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -518,13 +518,38 @@ async function runServerSuite() {
   }
 
   const byFile = new Map()
+  const failures = []
   for (const file of report.testResults ?? []) {
     const rel = relative(SERVER, file.name).split('\\').join('/')
     const tests = byFile.get(rel) ?? []
     for (const assertion of file.assertionResults ?? []) {
       tests.push({ fullName: assertion.fullName, status: assertion.status })
+      if (assertion.status === 'failed') {
+        failures.push({
+          file: rel,
+          name: assertion.fullName,
+          message: String(assertion.failureMessages?.[0] ?? '').split('\n').slice(0, 4).join(' / ').slice(0, 400),
+        })
+      }
     }
     byFile.set(rel, tests)
+  }
+
+  /* A failing run names its failures. The raw vitest report is bulky, so only
+   * the failing assertions and the totals are kept, beside the register, for a
+   * triage lane to read names instead of a count. A green run writes nothing. */
+  let failuresRecorded = null
+  if ((report.numFailedTests ?? 0) > 0) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+    const record = {
+      recordedAt: new Date().toISOString(),
+      totals: { files: report.testResults?.length ?? 0, total: report.numTotalTests ?? 0, passed: report.numPassedTests ?? 0, failed: report.numFailedTests ?? 0, skipped: (report.numPendingTests ?? 0) + (report.numTodoTests ?? 0) },
+      failures,
+    }
+    const evidenceDir = join(HERE, 'evidence')
+    if (!existsSync(evidenceDir)) mkdirSync(evidenceDir, { recursive: true })
+    failuresRecorded = join('evidence', `server-suite-failures-${stamp}.json`)
+    writeFileSync(join(HERE, failuresRecorded), `${JSON.stringify(record, null, 1)}\n`)
   }
 
   return {
@@ -539,6 +564,7 @@ async function runServerSuite() {
     failed: report.numFailedTests ?? 0,
     skipped: (report.numPendingTests ?? 0) + (report.numTodoTests ?? 0),
     byFile,
+    failuresRecorded,
   }
 }
 
@@ -612,7 +638,8 @@ function evaluateSuiteGate(suite, selectors) {
     evidence:
       `\`${suite.command}\` — ${matched} mapped assertion(s) passed across ${files.size} suite file(s) ` +
       `(${[...files].sort().join(', ')}); whole run ${suite.passed}/${suite.total} passed, ` +
-      `${suite.failed} failed, ${suite.skipped} skipped in ${suite.durationSeconds}s. ` +
+      `${suite.failed} failed, ${suite.skipped} skipped in ${suite.durationSeconds}s` +
+      `${suite.failuresRecorded ? `; the failing assertion names are recorded in project-control/${suite.failuresRecorded}` : ''}. ` +
       `Row-level security was in force: DATABASE_URL connects as "${suite.roleProbe.role}", ` +
       `pg_roles reports rolsuper=false and rolbypassrls=false.`,
     checkedBy: 'server-suite',

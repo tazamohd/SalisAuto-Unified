@@ -10,25 +10,25 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 73 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-18 · 73 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/inventory` | inventory:? | token | `parts` | — | 21 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/inventory` | inventory:? | token | `parts` | — | 22 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inventory` | inventory:? | token | `parts` | — | 22 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/inventory` | inventory:? | token | `parts` | — | 25 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | token | — | yes | 8 | `server/src/routes/inventory.ts` |
-| GET | `/api/v1/inventory/:id/movements` | inventory:v | token | — | — | 3 | `server/src/routes/inventory.ts` |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | token | — | yes | 9 | `server/src/routes/inventory.ts` |
+| GET | `/api/v1/inventory/:id/movements` | inventory:v | token | — | — | 4 | `server/src/routes/inventory.ts` |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | token | — | — | 3 | `server/src/routes/inventory.ts` |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | token | — | — | 3 | `server/src/routes/inventory.ts` |
-| GET | `/api/v1/inventory/branch-stock` | inventory:v | token | — | — | 8 | `server/src/routes/inventory.ts` |
+| GET | `/api/v1/inventory/branch-stock` | inventory:v | token | — | — | 9 | `server/src/routes/inventory.ts` |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory/bulk-update` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inventory/export` | inventory:? | token | `parts` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inventory/export` | inventory:? | token | `parts` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | POST | `/api/v1/part-requests/:id/issue` | inventory:e | token | — | — | 1 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/parts-catalog/lookups` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |

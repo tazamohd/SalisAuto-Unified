@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-18
 
 ## Purpose and scope
 
@@ -145,9 +145,9 @@ stateDiagram-v2
 | D-AutomationRules | `/automation-rules` | app | yes | yes | yes | yes | verified | yes |
 | D-ConversationHistory | `/conversation-history` | app | yes | yes | yes | yes | verified | yes |
 | D-KnowledgeBase | `/knowledge-base` | app | yes | yes | yes | yes | verified | yes |
-| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | — | — | verified | yes |
+| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | — | yes | verified | yes |
 | D-ModelSettings | `/model-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | — | verified | yes |
+| D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | yes | verified | yes |
 | D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | yes | verified | yes |
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
