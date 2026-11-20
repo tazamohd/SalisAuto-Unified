@@ -9721,6 +9721,33 @@
         "predicate": "(SELECT app_scope()) <> 'self') -- WITH CHECK ((SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "plans",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "supplier_applications",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "system_health",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
       }
     ],
     "triggers": [

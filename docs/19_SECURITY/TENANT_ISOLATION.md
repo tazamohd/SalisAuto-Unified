@@ -1044,6 +1044,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `system_health` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `platform_only` | `otp_challenges` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform') -- WITH CHECK ((SELECT app_scope()) = 'platform'` |
 | `r_self` | `otp_challenges` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self') -- WITH CHECK ((SELECT app_scope()) <> 'self'` |
+| `r_external` | `plans` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `supplier_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `system_health` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
