@@ -2,27 +2,39 @@
  *
  *  Two suites read the sidebar's text to prove RBAC: `e2e/navigation.spec.ts`
  *  and the smoke runner both require an owner to see WORKSHOP and ACCOUNTING
- *  and a technician to see no ACCOUNTING at all. The journey regrouping moved
- *  every item; this is what keeps those contracts from being satisfied by
- *  accident (the old nav had no "Workshop" group — the word came from the
- *  item "Workshop Reports"). It also checks what `check-i18n` cannot: the
- *  group labels are rendered through `t(group.label)` dynamically, so an
- *  untranslated one would slip past the gate. */
+ *  and a technician to see no ACCOUNTING at all. The sidebar renders the
+ *  design nav (`designNavFor`, Sidebar Redesign option B), not `navFor`'s
+ *  generated groups, so those contracts are pinned on exactly what it draws —
+ *  and on a group literally named Workshop, so they are not satisfied by
+ *  accident through an item label such as "Workshop schedule".
+ *
+ *  The journey grouping below (`journeyNav`) is checked as data: it places
+ *  every generated item once and names no key the generated nav lacks. It
+ *  also checks what `check-i18n` cannot: its group labels would render through
+ *  `t(group.label)` dynamically, so an untranslated one would slip past the
+ *  gate. */
 import { describe, expect, it } from 'vitest'
 import { NAV } from '@/data/generated/nav'
 import { AR } from '@/data/generated/ar'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
 import { loadArOverrides } from '@/data/ar-overrides'
 import { JOURNEY_GROUPS, journeyNav } from '@/data/nav-journey'
-import { canScreen, featureOff, navFor } from '@/data/rbac'
 import { designNavFor } from '@/data/design-nav'
+import { canScreen, featureOff } from '@/data/rbac'
 
 const AR_OVERRIDES = await loadArOverrides()
 /* The same three dictionaries `t()` merges. */
 const dictionary = new Set([...Object.keys(AR), ...Object.keys(AR_SUPPLEMENT), ...Object.keys(AR_OVERRIDES)])
+/** The sidebar a role sees, as `Sidebar` draws it: the design nav filtered by
+ *  the same screen check, with no feature switched off. */
+const sidebar = (role: string) =>
+  designNavFor(
+    (screen) => canScreen(screen, role),
+    (screen) => featureOff(screen),
+  )
 const text = (role: string) =>
-  navFor(role)
-    .flatMap((group) => [group.label, ...group.items.map((item) => item.label)])
+  sidebar(role)
+    .flatMap((group) => [group.en, ...group.items.map((item) => item.en)])
     .join(' ')
     .toUpperCase()
 
@@ -72,16 +84,12 @@ describe('RBAC contracts the e2e suites read from the sidebar text', () => {
   })
 
   it('technician never sees ACCOUNTING', () => {
+    // A technician has a sidebar at all, so the absence below is a real one.
+    expect(sidebar('technician').length).toBeGreaterThan(0)
     expect(text('technician')).not.toContain('ACCOUNTING')
   })
 
-  /* The sidebar the e2e suites read is the design nav (`useDesignNav` in
-   * `components/shell/Sidebar.tsx`, since #259), not the generated `NAV` that
-   * `navFor` filters — that one still groups by department and has no
-   * "Workshop" group, and `journeyNav` is not wired into the shell. So the
-   * group is checked where the owner actually sees it. */
   it('has a group literally named Workshop, so the contract no longer rides on one item label', () => {
-    const sidebar = designNavFor((screen) => canScreen(screen, 'owner'), (screen) => featureOff(screen))
-    expect(sidebar.some((g) => g.en === 'Workshop')).toBe(true)
+    expect(sidebar('owner').some((g) => g.en === 'Workshop')).toBe(true)
   })
 })

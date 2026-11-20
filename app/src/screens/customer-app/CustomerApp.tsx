@@ -115,18 +115,46 @@ export function CustomerAppHome() {
   const appointments = useCollection('appointments')
   const work = useCustomerWork()
 
-  if (vehicles.isLoading || jobs.isLoading || appointments.isLoading) return <Loading label="Loading..." />
+  /* The greeting is the session's, not a collection's, so it never waits on a
+   * fetch: it draws on the first pass, with the loading or error state under it. */
+  const today = formatDualDate(new Date())
+  const greeting = (
+    <div className="flex items-center gap-3">
+      <Avatar name={userName} size={44} />
+      <div className="min-w-0">
+        <Bilingual en="Welcome back" className="block" size="sm" />
+        <h1 className="m-0 truncate font-display text-[22px] font-bold text-heading">{userName}</h1>
+        {today ? (
+          <p className="m-0 truncate text-xs text-muted">
+            {today.hijri} · <span dir="ltr" lang="en">{today.gregorian}</span>
+          </p>
+        ) : null}
+      </div>
+    </div>
+  )
+
+  if (vehicles.isLoading || jobs.isLoading || appointments.isLoading) {
+    return (
+      <>
+        {greeting}
+        <Loading label="Loading..." />
+      </>
+    )
+  }
   const failed = vehicles.isError ? vehicles : jobs.isError ? jobs : appointments.isError ? appointments : null
   if (failed) {
     return (
-      <ErrorState
-        description={failed.error?.message}
-        onRetry={() => {
-          void vehicles.refetch()
-          void jobs.refetch()
-          void appointments.refetch()
-        }}
-      />
+      <>
+        {greeting}
+        <ErrorState
+          description={failed.error?.message}
+          onRetry={() => {
+            void vehicles.refetch()
+            void jobs.refetch()
+            void appointments.refetch()
+          }}
+        />
+      </>
     )
   }
 
@@ -138,24 +166,12 @@ export function CustomerAppHome() {
   const serviced = vehicleRows.find((v) => v.status === 'service') ?? vehicleRows[0]
   const next = nextAppointment(appointments.data ?? [])
   const waiting = cardAwaitingApproval(work.data?.cards)
-  const today = formatDualDate(new Date())
   const reached = activeJob ? railIndexFor(activeJob.stage) : -1
   const eta = activeJob && !activeJob.etaPaused && activeJob.etaAt ? formatTime(activeJob.etaAt, language) : null
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <Avatar name={userName} size={44} />
-        <div className="min-w-0">
-          <Bilingual en="Welcome back" className="block" size="sm" />
-          <h1 className="m-0 truncate font-display text-[22px] font-bold text-heading">{userName}</h1>
-          {today ? (
-            <p className="m-0 truncate text-xs text-muted">
-              {today.hijri} · <span dir="ltr" lang="en">{today.gregorian}</span>
-            </p>
-          ) : null}
-        </div>
-      </div>
+      {greeting}
 
       {activeJob ? (
         <section aria-labelledby="home-active" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">

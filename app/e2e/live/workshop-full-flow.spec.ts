@@ -193,12 +193,32 @@ async function openFinding(page: Page, card: RegExp, item: string) {
   return dialog
 }
 
-/** Records every check on the inspection except `failed` as a pass. Each
- *  verdict is saved as a finding, so a check already recorded on an earlier
- *  visit is left as it is; the screen submits only once all 22 are on the
- *  record. Each check's verdicts are a radiogroup named "<check> — <section>". */
+/** Records every check on the inspection except `failed` as OK. Each verdict
+ *  is saved as a finding, so a check already recorded on an earlier visit is
+ *  left as it is; the screen submits only once all 22 are on the record. The
+ *  failed check's Severity rungs are a radiogroup of their own, skipped here. */
+/** One check's Pass / Fail / N/A group on the ported inspection board (#260),
+ *  named "<item> — <category>". */
+function checkGroup(page: Page, item: string) {
+  return page.getByRole('radiogroup', { name: new RegExp(`^${item} — `) })
+}
+
+/** The severity the server holds for one check on this card. The board's
+ *  severity ladder is plain buttons with no checked state, so the row the
+ *  server stored is what proves the choice. */
+async function findingSeverity(request: APIRequestContext, token: string, jobUlid: string, item: string): Promise<string | undefined> {
+  // The generic router's filter syntax is `filter[field]=`; a bare `?jobCardId=`
+  // is not a filter, and would page through every card's findings instead.
+  const res = await request.get(`/api/v1/inspection-findings?filter[jobCardId]=${encodeURIComponent(jobUlid)}&pageSize=100`, {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  if (res.status() !== 200) return `status ${res.status()}`
+  const rows = ((await res.json()) as { rows: { jobCardId: string; item: string; severity: string }[] }).rows
+  return rows.find((row) => row.jobCardId === jobUlid && row.item === item)?.severity
+}
+
 async function markRestOk(page: Page, failed: string) {
-  const groups = page.locator('[role="radiogroup"]')
+  const groups = page.getByRole('radiogroup')
   await expect(groups).toHaveCount(22)
   for (let index = 0; index < 22; index += 1) {
     const group = groups.nth(index)
@@ -284,18 +304,18 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')
 
-      /* ---- Inspection: the brake discs fail, urgently. */
+      /* ---- Inspection: the brake discs fail, urgently. The ported board
+       *      records Pass / Fail / N/A per check and, under a Fail, the
+       *      severity ladder. */
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
-      const failedGroup = advisor.getByRole('radiogroup', { name: `${failedCheck} — Brakes & Suspension`, exact: true })
-      await failedGroup.getByRole('radio', { name: 'Fail', exact: true }).click()
-      await expect(failedGroup.getByRole('radio', { name: 'Fail', exact: true })).toHaveAttribute('aria-checked', 'true')
-      // A fail offers its severity rungs beneath the check; the server saves the choice.
-      const severitySaved = advisor.waitForResponse(
-        (res) => /\/api\/v1\/inspection-findings\//.test(res.url()) && res.request().method() === 'PATCH' && res.ok(),
-      )
+      const failed = checkGroup(advisor, failedCheck).getByRole('radio', { name: 'Fail', exact: true })
+      await failed.click()
+      await expect(failed).toHaveAttribute('aria-checked', 'true')
       await advisor.getByRole('button', { name: 'Urgent', exact: true }).click()
-      expect(((await (await severitySaved).json()) as { severity?: string }).severity).toBe('urgent')
+      await expect
+        .poll(() => findingSeverity(advisor.request, managerToken, jobUlid, failedCheck), { message: 'the stored severity' })
+        .toBe('urgent')
 
       // The photo goes with the request for a supervisor's check.
       let dialog = await openFinding(advisor, card, 'Brake Discs')
@@ -379,7 +399,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await customerPage.getByRole('button', { name: 'Verify and sign' }).click()
       await expect(customerPage.getByText('Verified', { exact: true })).toBeVisible()
       await customerPage.getByRole('radio', { name: /^Approve/ }).check()
-      await customerPage.getByRole('button', { name: /^Approve · / }).click()
+      await customerPage.getByRole('button', { name: /^Approve/ }).click()
       await expect(customerPage.getByText('Estimate accepted')).toBeVisible()
 
       // Signed by the customer, not yet approved by the shop: the card waits.
