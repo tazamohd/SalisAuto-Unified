@@ -92,6 +92,22 @@ describe('JobCards — New Job Card', () => {
     })
   })
 
+  it('suggests a series in Arabic by the name the list shows, and keeps the catalogue name', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<JobCards />, { role: 'owner', language: 'ar' })
+    await user.click(await screen.findByRole('button', { name: /بطاقة عمل جديدة/ }))
+    const dialog = await screen.findByRole('dialog')
+
+    await user.selectOptions(dialog.querySelector('select[name="vehicleBrand"]') as HTMLSelectElement, 'toyota')
+    const series = dialog.querySelector('input[name="vehicleSeries"]') as HTMLInputElement
+    await user.type(series, 'كام')
+
+    const suggestion = await within(dialog).findByRole('option', { name: 'كامري' })
+    await user.click(suggestion)
+    // Stored as the catalogue's own name, so a report counts one Camry in either language.
+    expect(series).toHaveValue('Camry')
+  })
+
   it('hides the CTA from a role without the create grant', async () => {
     // A technician may view the queue and may not open a card. The server
     // re-checks `jobcards:c` on POST /jobs — hiding it is UX, not the boundary.
