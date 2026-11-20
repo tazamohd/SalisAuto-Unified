@@ -123,4 +123,51 @@ describe('WorkshopQC recorded', () => {
     expect(await screen.findByText('A pass needs every item passed.')).toBeInTheDocument()
     expect(advance).not.toHaveBeenCalled()
   })
+  it('keeps one choice per item, and moves it when another is picked', async () => {
+    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    const drive = await screen.findByRole('radiogroup', { name: /Test Drive/ })
+    const ok = within(drive).getByRole('radio', { name: /^OK/ })
+    const monitor = within(drive).getByRole('radio', { name: /^Monitor/ })
+    const repair = within(drive).getByRole('radio', { name: /^Needs repair/ })
+
+    await userEvent.click(ok)
+    expect(ok).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(repair)
+    expect(repair).toHaveAttribute('aria-checked', 'true')
+    expect(ok).toHaveAttribute('aria-checked', 'false')
+    expect(monitor).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('will not pass a card with an item on Monitor, and records nothing', async () => {
+    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^Monitor/ }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
+
+    expect(await screen.findByText('Incomplete checklist')).toBeInTheDocument()
+    expect(recordQcResult).not.toHaveBeenCalled()
+    expect(advance).not.toHaveBeenCalled()
+  })
+
+  it('sends Monitor and Needs repair back as not passed, with the reason', async () => {
+    recordQcResult.mockResolvedValue({})
+    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^Needs repair/ }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^Monitor/ }))
+    // A Needs repair item changes the prompt under the reason box.
+    expect(screen.getByText('Items marked Needs repair go back with the reason you write here.')).toBeInTheDocument()
+
+    await userEvent.type(screen.getByRole('textbox', { name: /Why does it go back to repair/ }), 'Pulls left')
+    await userEvent.click(screen.getByRole('button', { name: /Return to Repair/ }))
+
+    expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
+      result: 'return',
+      items: [
+        { key: 'test_drive', passed: false },
+        { key: 'cleaned', passed: false },
+      ],
+      notes: 'Pulls left',
+    })
+    expect(advance).toHaveBeenCalledWith('repair', { reason: 'returned to repair by qc: Pulls left' })
+  })
 })

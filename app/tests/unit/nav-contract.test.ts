@@ -63,6 +63,11 @@ describe('journey nav', () => {
     expect(groups[groups.length - 1].label).toBe('Future')
   })
 
+  it('never shows one group name twice (leftovers join the journey group of the same name)', () => {
+    const labels = journeyNav(NAV).map((g) => g.label)
+    expect(new Set(labels).size).toBe(labels.length)
+  })
+
   it('translates every group and item label', () => {
     const untranslated = journeyNav(NAV)
       .flatMap((g) => [g.label, ...g.items.map((i) => i.label)])

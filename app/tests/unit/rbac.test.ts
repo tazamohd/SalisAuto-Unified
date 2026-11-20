@@ -27,6 +27,7 @@ import {
   SIGNED_IN_ONLY,
 } from '@/data/rbac'
 import { NAV } from '@/data/generated/nav'
+import { journeyNav } from '@/data/nav-journey'
 import { REGISTRY } from '@/data/generated/master-registry'
 import type { Action, RoleId } from '@/data/types'
 
@@ -1101,7 +1102,8 @@ describe('navFor unknown and edge roles', () => {
 
   it('preserves group ordering from the source nav', () => {
     const ownerNav = navFor('owner')
-    const sourceLabels = NAV.map((g) => g.label)
+    // The source navFor filters is the generated nav regrouped by the journey.
+    const sourceLabels = journeyNav(NAV).map((g) => g.label)
     const ownerLabels = ownerNav.map((g) => g.label)
     // Owner labels must appear in the same relative order as the source.
     let lastIdx = -1
