@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -177,12 +177,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | **0** |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 11 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 28 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 29 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 9 |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 16 |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 17 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 16 |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 17 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 8 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 6 |

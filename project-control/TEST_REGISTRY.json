@@ -11,10 +11,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 945,
-    "cases": 9683,
+    "suites": 946,
+    "cases": 9687,
     "byKind": {
-      "INVENTORY_INTEGRITY": 430,
+      "INVENTORY_INTEGRITY": 434,
       "ACCESSIBILITY": 22,
       "E2E": 922,
       "FINANCIAL_INTEGRITY": 603,
@@ -17854,7 +17854,7 @@
         "saves a new article as a draft for review, refusing an empty one, and Undo removes it",
         "switches a display setting and Undo switches it back",
         "answers \"not served\" for every read and write until the server has the route",
-        "lists every routed list destination the tab bar does not carry, linked by crHref",
+        "lists the board's three groups, every routed list destination linked by crHref",
         "lists nothing the session may not open",
         "routes the four screens in the Control Room shell, each under the superadmin module",
         "CRStaff lists the team and approves the swap in place, with Undo",
@@ -39004,6 +39004,142 @@
         "parts",
         "advisor",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
+      "file": "server/tests/procurement-inventory-chain.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "chain A — requisition → purchase order → goods receipt → stock movement → supplier bill",
+        "chain B — stock reservation → job use → invoice"
+      ],
+      "cases": [
+        "carries quantity, unit cost, branch stock and journal posting through every link, with replay safety and a reversing void",
+        "refuses a role without procurement access, and hides the whole chain from another tenant",
+        "carries the hold, the consumption and the sell price through every link",
+        "gates reservations on inventory edit, and hides the part from another tenant"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/requisitions/${req.code}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/requisitions/${req.code}/approve",
+          "norm": "procurement/requisitions/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/requisitions/${req.code}",
+          "norm": "procurement/requisitions/*"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/void",
+          "norm": "accounting/supplier-bills/*/void"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}",
+          "norm": "procurement/purchase-orders/*"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part._id}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part._id}/reservation",
+          "norm": "inventory/*/reservation"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/inventory/${part._id}",
+          "norm": "inventory/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "accountant",
+        "technician",
+        "advisor"
       ]
     },
     {
