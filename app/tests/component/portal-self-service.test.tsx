@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 import { RepositoryError } from '@/data/repository'
@@ -42,6 +42,8 @@ describe('fixture build', () => {
       ['@/screens/portals/misc/PortalDashboard', 'PortalDashboard', 'portal/customer/summary'],
       ['@/screens/portals/misc/PortalCommunications', 'PortalCommunications', 'portal/customer/messages'],
       ['@/screens/portals/vendor/VendorSupplierPortal', 'VendorSupplierPortal', 'portal/supplier/overview'],
+      ['@/screens/portals/SupplierPortal', 'SupplierPortal', 'portal/supplier/overview'],
+      ['@/screens/portals/SupplierPortalOrders', 'SupplierPortalOrders', 'portal/supplier/overview'],
       ['@/screens/portals/technician/TechnicianPortalParts', 'TechnicianPortalParts', 'portal/technician/parts'],
       ['@/screens/portals/technician/TechnicianPortalDocumentation', 'TechnicianPortalDocumentation', 'portal/technician/documentation'],
       ['@/screens/portals/technician/TechnicianPortalSoftware', 'TechnicianPortalSoftware', 'portal/technician/software'],
@@ -221,6 +223,94 @@ describe('supplier screen', () => {
     expect((await screen.findAllByText('PO-0001')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('NQT-0001').length).toBeGreaterThan(0)
     expect(screen.getAllByText('6,819.50 SAR').length).toBeGreaterThan(0)
+  })
+})
+
+/** The supplier's own home and orders screens. Both used to read the staff
+ *  `purchaseOrders` collection and expect fields it never serves: the orders
+ *  screen crashed on `total.toLocaleString()` for any supplier with an order,
+ *  and the home screen drew blank cells beside constant "performance" figures. */
+describe('supplier home and orders', () => {
+  const overview = () => ({
+    supplier: { id: 's1', code: 'SUP-0001', name: 'Al Jazira Auto Parts', nameAr: null, status: 'active' },
+    purchaseOrders: [
+      { id: 'p1', code: 'PO-0001', status: 'receiving', totalHalalas: 681950, orderedAt: '2026-08-12T10:00:00.000Z', expectedAt: '2026-08-20T00:00:00.000Z', lines: 2, qty: 100, receivedQty: 40 },
+      { id: 'p2', code: 'PO-0002', status: 'received', totalHalalas: 115000, orderedAt: '2026-07-01T10:00:00.000Z', expectedAt: null, lines: 1, qty: 10, receivedQty: 10 },
+    ],
+    ordersByStatus: [],
+    openRequests: [{ id: 'r1', code: 'NRQ-0003', partName: 'Air Filter (Universal)', partNumber: null, qty: 30, urgency: 'normal', status: 'open', neededBy: null, addressedToYou: false }],
+    quotations: [],
+  })
+
+  it('home: figures and rows come from the supplier\'s own overview, with no invented performance metrics', async () => {
+    live.api = { supplierOverview: async () => overview() }
+    const { SupplierPortal } = await import('@/screens/portals/SupplierPortal')
+    const { container } = renderWithProviders(<SupplierPortal />, { role: 'supplier' })
+    expect(await screen.findByText('Welcome, Al Jazira Auto Parts')).toBeInTheDocument()
+    /* Open value is the open order only, summed from what the server sent. */
+    expect(screen.getAllByText('6,819.50 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('40 / 100').length).toBeGreaterThan(0)
+    /* The received order is a delivery, not an active order. */
+    expect(screen.getAllByText('PO-0002').length).toBe(1)
+    expect(container.textContent).not.toMatch(/On-Time Rate|Fill Rate|Avg Delivery Time|96|98|2\.4/)
+    expect(screen.queryByRole('button', { name: /View Messages/ })).not.toBeInTheDocument()
+    expect(screen.getByText(/an on-time rate would be invented/)).toBeInTheDocument()
+  })
+
+  it('home: a member of staff is told the portal holds its owner\'s records', async () => {
+    live.api = {
+      supplierOverview: async () => {
+        throw new RepositoryError('forbidden', 'This is the supplier’s own portal.', { status: 403 })
+      },
+    }
+    const { SupplierPortal } = await import('@/screens/portals/SupplierPortal')
+    renderWithProviders(<SupplierPortal />, { role: 'owner' })
+    expect(await screen.findByText('This portal shows its owner’s own records')).toBeInTheDocument()
+  })
+
+  it('orders: lists every order without crashing, and filters by a real purchase-order status and by code', async () => {
+    live.api = { supplierOverview: async () => overview() }
+    const { SupplierPortalOrders } = await import('@/screens/portals/SupplierPortalOrders')
+    renderWithProviders(<SupplierPortalOrders />, { role: 'supplier' })
+    expect((await screen.findAllByText('PO-0001')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('PO-0002').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('1,150.00 SAR').length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'received' }))
+    await waitFor(() => expect(screen.queryAllByText('PO-0001')).toHaveLength(0))
+    expect(screen.getAllByText('PO-0002').length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    fireEvent.change(screen.getByLabelText('Search orders'), { target: { value: 'po-0001' } })
+    await waitFor(() => expect(screen.queryAllByText('PO-0002')).toHaveLength(0))
+    expect(screen.getAllByText('PO-0001').length).toBeGreaterThan(0)
+  })
+
+  it('orders: Export downloads the rows on screen as CSV', async () => {
+    live.api = { supplierOverview: async () => overview() }
+    const blobs: Blob[] = []
+    const url = globalThis.URL as unknown as { createObjectURL?: unknown; revokeObjectURL?: unknown }
+    const saved = { create: url.createObjectURL, revoke: url.revokeObjectURL }
+    url.createObjectURL = (blob: Blob) => {
+      blobs.push(blob)
+      return 'blob:orders'
+    }
+    url.revokeObjectURL = () => {}
+    onTestFinished(() => {
+      url.createObjectURL = saved.create
+      url.revokeObjectURL = saved.revoke
+    })
+    const { SupplierPortalOrders } = await import('@/screens/portals/SupplierPortalOrders')
+    renderWithProviders(<SupplierPortalOrders />, { role: 'supplier' })
+    await screen.findAllByText('PO-0001')
+    fireEvent.click(screen.getByRole('button', { name: 'receiving' }))
+    await waitFor(() => expect(screen.queryAllByText('PO-0002')).toHaveLength(0))
+    fireEvent.click(screen.getByRole('button', { name: /Export/ }))
+    expect(blobs).toHaveLength(1)
+    const csv = await blobs[0]!.text()
+    expect(csv).toContain('Order #,Status,Lines,Ordered qty,Received qty,Total (SAR),Ordered,Expected')
+    expect(csv).toContain('PO-0001,receiving,2,100,40,6819.50,2026-08-12,2026-08-20')
+    expect(csv).not.toContain('PO-0002')
   })
 })
 

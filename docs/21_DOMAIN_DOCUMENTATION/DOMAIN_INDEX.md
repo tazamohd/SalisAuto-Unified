@@ -34,5 +34,5 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 248 | 13 | 47 of 56 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 23 | 0 | 3 of 30 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 3 of 43 |
-| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 21 | 0 | 10 of 11 |
+| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 22 | 0 | 10 of 11 |
 | Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 28 | 0 | 0 | 0 of 28 |

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 888,
-    "cases": 9150,
+    "suites": 890,
+    "cases": 9167,
     "byKind": {
       "INVENTORY_INTEGRITY": 335,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6792,
+      "UNIT_OR_API": 6809,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -7577,6 +7577,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-LOANS-TEST-TSX",
+      "file": "app/tests/component/customer-app-loans.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppLoans"
+      ],
+      "cases": [
+        "shows the borrower\\'s contract with its monthly instalment from the server",
+        "says there is no finance when the borrower has none",
+        "shows the server\\'s refusal instead of an invented contract"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-MARKETPLACE-TEST-TSX",
       "file": "app/tests/component/customer-app-marketplace.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7675,9 +7700,10 @@
         "shows the approval card only when the server says an estimate is waiting, and opens the minted link",
         "fixture build (no API): no approval card is drawn",
         "pins \"Review and approve\" when this job has an estimate waiting",
+        "counts the stages before the current one as complete, matching the timeline\\'s \"Done\" labels",
         "does not offer another job’s approval on this job"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -9121,6 +9147,7 @@
         "a refusal",
         "customer screens",
         "supplier screen",
+        "supplier home and orders",
         "technician screens"
       ],
       "cases": [
@@ -9135,11 +9162,15 @@
         "Communications: sends a message about one of the customer’s own jobs",
         "Vendor Portal: an unlinked login is told so",
         "Vendor Portal: lists the supplier’s own orders and quotations",
+        "home: figures and rows come from the supplier\\'s own overview, with no invented performance metrics",
+        "home: a member of staff is told the portal holds its owner\\'s records",
+        "orders: lists every order without crashing, and filters by a real purchase-order status and by code",
+        "orders: Export downloads the rows on screen as CSV",
         "Parts: lists part lines on the technician’s own jobs, and no prices",
         "Documentation: lists the procedures matched to each of the technician’s jobs",
         "Software: marks the tools that cover the technician’s own jobs"
       ],
-      "caseCount": 14,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -10420,6 +10451,24 @@
         "data table exposes root, rows, sort buttons and the pagination summary",
         "states expose loading, empty and error with its retry",
         "modal exposes its dialog"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TIMELINE-TEST-TSX",
+      "file": "app/tests/component/timeline.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Timeline"
+      ],
+      "cases": [
+        "marks earlier steps Done, the last reached step In progress and the rest Pending",
+        "has no step in progress once the work is finished",
+        "shows a step\\'s own time instead of a status word",
+        "translates the status words in Arabic"
       ],
       "caseCount": 4,
       "touches": [],
@@ -14079,6 +14128,7 @@
         "surfaceFor",
         "PortalShell surfaces",
         "TechnicianPortal affordances",
+        "TechnicianPortal for a QC inspector",
         "TechnicianPortalMyJobs",
         "PurchaseAgentDashboard",
         "ClientPortalDashboard"
@@ -14090,11 +14140,12 @@
         "gives the purchase agent a surface whose brand link lands on a real route",
         "gives the client portal its five tabs, home first",
         "shows skeleton numerals while loading, then the current job with Open Job as its action",
+        "does not read the schedule a QC login has no grant for, and shows no schedule",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -14180,7 +14231,8 @@
       "touchesRoles": [
         "technician",
         "procurement",
-        "customer"
+        "customer",
+        "qc"
       ]
     },
     {
@@ -25689,6 +25741,7 @@
         "customer inbox",
         "marketplace",
         "insurance: the customer sees only their own cover, claims and incidents",
+        "loans: the borrower sees only their own contracts",
         "insurance incidents: the customer records what happened on their own account"
       ],
       "cases": [
@@ -25723,6 +25776,10 @@
         "is refused to staff holding portalcustomer:v without a self scope",
         "is refused to a customer account with no customer-record link",
         "is refused to a role without the customer-portal grant at all",
+        "Ahmed reads his seeded contract with the server's own amortised instalment, and not Omar's",
+        "a customer with no contract reads an empty list, not an error",
+        "is refused to staff holding portalcustomer:v without a self scope",
+        "is refused to a customer account with no customer-record link, and to a role without the portal grant",
         "Ahmed records an incident: 201, an INS-INC number, his customer id stamped, and a customer case event",
         "ignores a customerId in the body — the schema is strict and the session stamps the owner",
         "refuses staff holding portalcustomer:v without a self scope",
@@ -25730,7 +25787,7 @@
         "refuses a role without the customer-portal grant",
         "refuses an empty description and a missing occurredAt"
       ],
-      "caseCount": 37,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -25791,6 +25848,11 @@
           "method": "GET",
           "path": "/customer-app/insurance",
           "norm": "customer-app/insurance"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
         },
         {
           "method": "POST",

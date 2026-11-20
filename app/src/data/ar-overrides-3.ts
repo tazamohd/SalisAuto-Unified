@@ -5119,4 +5119,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Pick a template from the list to edit it here.": "اختر قالبًا من القائمة لتحريره هنا.",
   // Audit log: the Export button.
   "Could not export the audit log": "تعذّر تصدير سجل التدقيق",
+  // Supplier portal: the purchase-order status and the orders export.
+  "receiving": "قيد الاستلام",
+  "Could not export the orders": "تعذّر تصدير الطلبات",
 }

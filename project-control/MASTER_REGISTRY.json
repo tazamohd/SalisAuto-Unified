@@ -32,12 +32,12 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 237,
+    "crudRead": 234,
     "crudUpdate": 72,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 52,
-    "productionReady": 35
+    "productionReady": 36
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -2640,8 +2640,8 @@
       "purpose": "Customer mobile app — Loans",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -2652,13 +2652,13 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "customer-app/loans",
         "jobs",
-        "loanContracts",
         "vehicles"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -2679,7 +2679,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3023,8 +3023,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs",
-        "loanContracts"
+        "customer-app/loans",
+        "jobs"
       ],
       "crud": {
         "create": false,
@@ -12888,12 +12888,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "purchaseOrders",
-        "suppliers"
+        "portal/supplier/overview"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -12961,11 +12960,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "purchaseOrders"
+        "portal/supplier/overview"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },

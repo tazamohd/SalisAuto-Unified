@@ -10,13 +10,14 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-10-30 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-20 · 30 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customer-app/insurance` | portalcustomer:v | token | — | — | 3 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/invoices/:id/pay-online` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-work.ts` |
+| GET | `/api/v1/customer-app/loans` | portalcustomer:v | token | — | — | 4 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |

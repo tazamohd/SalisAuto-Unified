@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { PortalShell, surfaceFor } from '@/components/shell/PortalShell'
@@ -96,6 +96,8 @@ describe('PortalShell surfaces', () => {
   })
 })
 
+const CURRENT_JOB = JOBS.find((job) => job.st === 'in_progress')!
+
 describe('TechnicianPortal affordances', () => {
   const CURRENT = JOBS.find((job) => job.st === 'in_progress')!
 
@@ -110,6 +112,19 @@ describe('TechnicianPortal affordances', () => {
     expect(screen.getByText('Current Job')).toBeInTheDocument()
     const open = screen.getByRole('link', { name: /Open Job/ })
     expect(open.getAttribute('href')).toMatch(/^\/technician-portal\/job-detail\?id=/)
+  })
+})
+
+describe('TechnicianPortal for a QC inspector', () => {
+  it('does not read the schedule a QC login has no grant for, and shows no schedule', async () => {
+    /* It read `appointments` for every login, so a QC inspector's home made a
+     * request the server refuses with 403 on every visit. */
+    const list = vi.spyOn(repository.appointments, 'list')
+    onTestFinished(() => list.mockRestore())
+    renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'qc' })
+    expect((await screen.findAllByText(CURRENT_JOB.cust)).length).toBeGreaterThan(0)
+    expect(list).not.toHaveBeenCalled()
+    expect(screen.queryByText("Today's Schedule")).toBeNull()
   })
 })
 

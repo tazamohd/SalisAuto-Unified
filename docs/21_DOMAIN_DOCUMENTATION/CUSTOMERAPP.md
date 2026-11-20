@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 21 API endpoints and 0 entities, gated by the `customerapp` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 22 API endpoints and 0 entities, gated by the `customerapp` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -41,6 +41,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 3 |
 | POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/invoices/:id/pay-online` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/loans` | portalcustomer:v | explicit | — | 4 |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | explicit | — | 1 |

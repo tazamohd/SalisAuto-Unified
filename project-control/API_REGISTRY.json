@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1537,
+    "endpoints": 1538,
     "generated": 750,
-    "explicit": 787,
+    "explicit": 788,
     "unauthenticated": 35,
-    "withPermissionGuard": 1441,
+    "withPermissionGuard": 1442,
     "withOtherNamedGuard": 21,
     "idempotent": 19,
-    "withTests": 1343
+    "withTests": 1344
   },
   "collections": [
     {
@@ -19847,6 +19847,46 @@
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CUSTOMER-APP-LOANS",
+      "method": "GET",
+      "path": "/api/v1/customer-app/loans",
+      "source": "server/src/routes/customer-app.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "loan.CustomerLoanView"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-APP-E2E-LOAN-WORKFLOW-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-LOANS-TEST-TSX",
+        "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS"
       ]
     },
     {

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 467,
     "screensTotal": 467,
-    "endpointsMapped": 1537,
-    "endpointsTotal": 1537
+    "endpointsMapped": 1538,
+    "endpointsTotal": 1538
   },
   "capabilities": [
     {
@@ -2725,13 +2725,14 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 21,
+      "endpointCount": 22,
       "endpoints": [
         "API-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID",
         "API-PATCH-CUSTOMER-APP-CATALOGUE-PARTS-ID",
         "API-GET-CUSTOMER-APP-INSURANCE",
         "API-POST-CUSTOMER-APP-INSURANCE-INCIDENTS",
         "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
+        "API-GET-CUSTOMER-APP-LOANS",
         "API-GET-CUSTOMER-APP-MARKETPLACE",
         "API-GET-CUSTOMER-APP-NOTIFICATION-PREFERENCES",
         "API-PUT-CUSTOMER-APP-NOTIFICATION-PREFERENCES-CHANNEL-EVENT",

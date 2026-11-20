@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 467,
-    "endpoints": 1537,
+    "endpoints": 1538,
     "byDeliveryClass": {
       "DONE": 169,
       "NEEDS OWNERSHIP FIX": 226,
@@ -65,8 +65,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1537,
-      "attributed": 1537,
+      "total": 1538,
+      "attributed": 1538,
       "ok": true
     },
     "surfaces": [
@@ -727,7 +727,7 @@
       "route": "/customer-app/loans",
       "domain": "customerapp",
       "accountAbilityOwner": "16",
-      "repoStatus": "TESTED",
+      "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "FULL",

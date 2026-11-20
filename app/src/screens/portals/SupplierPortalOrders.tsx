@@ -1,64 +1,159 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { StatusBadge } from '@/components/ui/Badge'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { formatSar } from '@/components/ui/Money'
+import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection } from '@/data/useCollection'
-import { isLive } from '@/data/repository'
+import { portalApi, type SupplierOverview } from '@/data/repository'
+import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
+import { LiveOnlyNotice, PortalLoadError, sarFrom } from './portal-live'
 
-interface OrderRow {
-  _id?: string
-  id: string
-  workshop: string
-  items: string
-  total: number
-  status: string
-  date: string
-  [k: string]: unknown
-}
+type Order = SupplierOverview['purchaseOrders'][number]
 
-const STATUS_OPTIONS = ['all', 'pending', 'confirmed', 'shipped', 'delivered'] as const
+/** The statuses an order sent to a supplier can be in. Drafts and approved
+ *  orders the workshop has not sent never reach the supplier's overview. */
+const STATUS_OPTIONS = ['all', 'sent', 'receiving', 'received', 'closed'] as const
 
-/** Supplier order management -- search, filter, and track orders.
- *  `SupplierPortalOrders.dc.html` is the design source. */
+/** Supplier order management -- search, filter, track and export the orders
+ *  the workshop has sent this supplier. `SupplierPortalOrders.dc.html` is the
+ *  design source.
+ *
+ *  Reads `GET /portal/supplier/overview`, narrowed by `r_external` to the
+ *  supplier this login is. It used to read the staff `purchaseOrders`
+ *  collection and call `total.toLocaleString()` on a field that collection
+ *  does not serve, so the screen crashed for every supplier with an order. Its
+ *  status filters (`pending`, `confirmed`, `shipped`, `delivered`) were not
+ *  purchase-order statuses either, and its Export button had no handler; the
+ *  export is now the rows on screen, as CSV. */
 export function SupplierPortalOrders() {
   const { t } = usePreferences()
-
-  const orders = useCollection('purchaseOrders')
-  const orderRows = (orders.data ?? []) as unknown as readonly OrderRow[]
+  const toast = useToast()
+  const overview = useQuery<SupplierOverview>({
+    queryKey: ['portal', 'supplier', 'overview'],
+    queryFn: () => portalApi!.supplierOverview(),
+    enabled: portalApi !== null,
+  })
 
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<string>('all')
+  const [statusFilter, setStatusFilter] = useState<(typeof STATUS_OPTIONS)[number]>('all')
 
   const filtered = useMemo(() => {
-    let rows = [...orderRows]
-    if (statusFilter !== 'all') {
-      rows = rows.filter((r) => r.status === statusFilter)
-    }
-    if (search.trim()) {
-      const q = search.trim().toLowerCase()
-      rows = rows.filter(
-        (r) =>
-          r.id.toLowerCase().includes(q) ||
-          r.workshop.toLowerCase().includes(q) ||
-          r.items.toLowerCase().includes(q)
-      )
-    }
+    let rows = overview.data?.purchaseOrders ?? []
+    if (statusFilter !== 'all') rows = rows.filter((r) => r.status === statusFilter)
+    const q = search.trim().toLowerCase()
+    if (q) rows = rows.filter((r) => r.code.toLowerCase().includes(q))
     return rows
-  }, [orderRows, search, statusFilter])
+  }, [overview.data, search, statusFilter])
 
-  const columns: Column<OrderRow>[] = [
-    { header: t('Order #'), cell: (order) => order.id },
-    { header: t('Workshop'), cell: (order) => order.workshop },
-    { header: t('Items'), cell: (order) => order.items },
-    { header: t('Total (SAR)'), cell: (order) => order.total.toLocaleString() },
+  const exportCsv = () => {
+    const csv = toCsv(
+      ['Order #', 'Status', 'Lines', 'Ordered qty', 'Received qty', 'Total (SAR)', 'Ordered', 'Expected'],
+      filtered.map((o) => [
+        o.code,
+        o.status,
+        o.lines,
+        o.qty,
+        o.receivedQty,
+        sarFrom(o.totalHalalas).toFixed(2),
+        o.orderedAt?.slice(0, 10) ?? '',
+        o.expectedAt?.slice(0, 10) ?? '',
+      ]),
+    )
+    if (!downloadCsv(`supplier-orders-${new Date().toISOString().slice(0, 10)}.csv`, csv)) {
+      toast.show({ title: t('Could not export the orders'), error: true })
+    }
+  }
+
+  const columns: Column<Order>[] = [
+    { header: t('Order #'), cell: (order) => <span dir="ltr" className="font-mono">{order.code}</span> },
+    { header: t('Lines'), cell: (order) => order.lines },
+    { header: t('Received'), cell: (order) => <span dir="ltr" className="font-mono">{order.receivedQty} / {order.qty}</span> },
+    { header: t('Total (SAR)'), cell: (order) => <span dir="ltr" className="font-mono">{formatSar(sarFrom(order.totalHalalas))}</span> },
     { header: t('Status'), cell: (order) => <StatusBadge value={order.status} label={t(order.status)} /> },
-    { header: t('Date'), cell: (order) => order.date },
+    { header: t('Ordered'), cell: (order) => (order.orderedAt ? <span dir="ltr" className="font-mono">{order.orderedAt.slice(0, 10)}</span> : '—') },
+    { header: t('Expected'), cell: (order) => (order.expectedAt ? <span dir="ltr" className="font-mono">{order.expectedAt.slice(0, 10)}</span> : '—') },
   ]
+
+  const ready = portalApi !== null && overview.data?.supplier != null
+  let body: ReactNode
+  if (portalApi === null) body = <LiveOnlyNotice endpoint="portal/supplier/overview" />
+  else if (overview.isError) body = <PortalLoadError error={overview.error} onRetry={() => void overview.refetch()} />
+  else if (overview.isLoading || !overview.data) body = <Loading label="Loading orders..." />
+  else if (!overview.data.supplier) {
+    body = (
+      <EmptyState
+        icon="Store"
+        title={t('This login is not linked to a supplier')}
+        description={t('The workshop links your login to your supplier record. Until then there are no orders of yours to show.')}
+      />
+    )
+  } else {
+    body = (
+      <>
+        <div className="flex flex-wrap items-center gap-3">
+          <Input
+            icon="Search"
+            inputSize="sm"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('Search orders...')}
+            className="w-full sm:w-72"
+            aria-label={t('Search orders')}
+          />
+          {/* Wraps: five status pills are wider than a phone's row, so on a
+              phone the last one would sit off the edge of the screen with
+              nothing to scroll it back into view. */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('Status')}>
+            {STATUS_OPTIONS.map((st) => (
+              <button
+                key={st}
+                type="button"
+                aria-pressed={statusFilter === st}
+                onClick={() => setStatusFilter(st)}
+                className={
+                  'inline-flex h-8 cursor-pointer items-center rounded-full border px-3 font-action text-[12px] font-medium capitalize transition-colors ' +
+                  (statusFilter === st
+                    ? 'border-salis-blue bg-tint-blue text-salis-blue-ink'
+                    : 'border-border bg-card text-muted')
+                }
+              >
+                {st === 'all' ? t('All') : t(st)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <DataTable
+          caption={t('Supplier purchase orders')}
+          columns={columns}
+          rows={filtered}
+          rowKey={(order) => order.id}
+          empty={
+            <EmptyState
+              icon="ClipboardList"
+              title={t('No orders found')}
+              description={t('No orders match the current filters.')}
+            />
+          }
+          mobileCard={(order) => (
+            <>
+              <MobileCardHeader title={order.code} trailing={<StatusBadge value={order.status} label={t(order.status)} />} />
+              <MobileCardRow label={t('Lines')}>{String(order.lines)}</MobileCardRow>
+              <MobileCardRow label={t('Received')}><span dir="ltr">{order.receivedQty} / {order.qty}</span></MobileCardRow>
+              <MobileCardRow label={t('Total')}><span dir="ltr">{formatSar(sarFrom(order.totalHalalas))}</span></MobileCardRow>
+              <MobileCardRow label={t('Expected')}><span dir="ltr">{order.expectedAt ? order.expectedAt.slice(0, 10) : '—'}</span></MobileCardRow>
+            </>
+          )}
+        />
+      </>
+    )
+  }
 
   return (
     <div className="flex max-w-[1240px] animate-fade-up motion-reduce:animate-none flex-col gap-4">
@@ -72,75 +167,14 @@ export function SupplierPortalOrders() {
             <p className="mt-1 text-sm text-muted">{t('Manage your purchase orders')}</p>
           </div>
         </div>
-        <Button disabled={!isLive}>
-          <Icon name="Download" size={16} />
-          {t('Export')}
-        </Button>
+        {ready ? (
+          <Button onClick={exportCsv} disabled={filtered.length === 0}>
+            <Icon name="Download" size={16} />
+            {t('Export')}
+          </Button>
+        ) : null}
       </div>
-
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          icon="Search"
-          inputSize="sm"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('Search orders...')}
-          className="w-full sm:w-72"
-          aria-label={t('Search orders')}
-        />
-        {/* Wraps: five status pills are 398px of a row, so on a phone the last
-            one used to sit off the edge of the screen with nothing to scroll
-            it back into view. The bar above already wraps for the same
-            reason. */}
-        <div className="flex flex-wrap gap-2">
-          {STATUS_OPTIONS.map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={
-                'inline-flex h-8 cursor-pointer items-center rounded-full border px-3 font-action text-[12px] font-medium capitalize transition-colors ' +
-                (statusFilter === st
-                  ? 'border-salis-blue bg-tint-blue text-salis-blue-ink'
-                  : 'border-border bg-card text-muted')
-              }
-            >
-              {t(st === 'all' ? 'All' : st)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Orders table */}
-      {orders.isLoading ? (
-        <Loading label="Loading orders..." />
-      ) : orders.isError ? (
-        <ErrorState description={orders.error?.message} onRetry={() => void orders.refetch()} />
-      ) : (
-        <DataTable
-          caption="Supplier purchase orders"
-          columns={columns}
-          rows={filtered as OrderRow[]}
-          rowKey={(order) => order._id ?? order.id}
-          empty={
-            <EmptyState
-              icon="ClipboardList"
-              title={t('No orders found')}
-              description={t('No orders match the current filters.')}
-            />
-          }
-          mobileCard={(order) => (
-            <>
-              <MobileCardHeader title={order.id} trailing={<StatusBadge value={order.status} label={t(order.status)} />} />
-              <MobileCardRow label={t('Workshop')}>{order.workshop}</MobileCardRow>
-              <MobileCardRow label={t('Items')}>{order.items}</MobileCardRow>
-              <MobileCardRow label={t('Total')}><span dir="ltr">{order.total.toLocaleString()} SAR</span></MobileCardRow>
-              <MobileCardRow label={t('Date')}>{t(order.date)}</MobileCardRow>
-            </>
-          )}
-        />
-      )}
+      {body}
     </div>
   )
 }
