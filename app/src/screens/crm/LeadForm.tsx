@@ -58,7 +58,7 @@ const leadForm = z
       ...(score ? { score: Number(score) } : {}),
     }
   })
-  .pipe(leadUpdate)
+  .pipe(leadUpdate as unknown as z.ZodType<z.output<typeof leadUpdate>, any>)
 
 type LeadFormValues = z.input<typeof leadForm>
 

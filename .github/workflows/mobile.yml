@@ -48,9 +48,9 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -122,7 +122,7 @@ jobs:
           echo "### Android ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: salis-android-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
           path: |
@@ -149,9 +149,9 @@ jobs:
       IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -255,7 +255,7 @@ jobs:
           echo "### iOS ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: salis-ios-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
           path: ${{ runner.temp }}/out/*

@@ -37,7 +37,7 @@
       "scope": "NOT_FROZEN",
       "screens": 13,
       "dataBacked": 13,
-      "endpoints": 42
+      "endpoints": 51
     },
     {
       "capability": "CAP-AI",
@@ -303,8 +303,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1536,
-      "attributed": 1536,
+      "total": 1545,
+      "attributed": 1545,
       "ok": true
     },
     "surfaces": [

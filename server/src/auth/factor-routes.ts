@@ -41,10 +41,10 @@ const codeBody = z.object({ code: z.string().trim().min(6).max(32) })
 const verifyBody = z.object({ mfaToken: z.string().min(20).max(4096), code: z.string().trim().min(6).max(32) })
 const passkeyRegisterBody = z.object({
   challengeId: z.string().min(10).max(40),
-  response: z.record(z.unknown()),
+  response: z.record(z.string(), z.unknown()),
   name: z.string().trim().max(80).optional(),
 })
-const passkeyVerifyBody = z.object({ challengeId: z.string().min(10).max(40), response: z.record(z.unknown()) })
+const passkeyVerifyBody = z.object({ challengeId: z.string().min(10).max(40), response: z.record(z.string(), z.unknown()) })
 const ssoStartBody = z.object({ orgSlug: z.string().trim().min(1).max(80), redirectUri: z.string().trim().url().max(500) })
 const ssoCallbackBody = z.object({ code: z.string().min(1).max(2048), state: z.string().min(20).max(200) })
 const idpBody = z.object({

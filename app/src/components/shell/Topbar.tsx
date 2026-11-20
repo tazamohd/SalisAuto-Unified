@@ -2,9 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
-import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { APPROVALS_ROUTE, APPROVALS_SCREEN, CHECK_IN_ROUTE, CHECK_IN_SCREEN } from '@/data/design-nav'
+import { APPROVALS_ROUTE, APPROVALS_SCREEN } from '@/data/design-nav'
 import { approvals, type ApprovalQueue } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -12,21 +11,48 @@ import { DemoBadge } from './DemoBadge'
 import { GlobalSearchPalette, useGlobalSearch } from './GlobalSearch'
 
 /** Desktop header bar (Main.dc.html): raised surface, 1px line under it,
- *  16 × 40 padding. Search on the start side, then notifications, theme and
- *  the shell's one orange action. Below 860px `AppShell` renders the mobile
+ *  16 × 40 padding. The signed-in user and the language switch on the start
+ *  side (they moved up from the sidebar footer, in place of the New check-in
+ *  action — check-in stays reachable from the Job journey nav link), then the
+ *  search, notifications and theme. Below 860px `AppShell` renders the mobile
  *  app bar instead — a different composition, not this one narrowed.
  *
  *  The search field is a button that opens the global palette (⌘K / Ctrl+K
  *  opens the same one): the palette is where typing happens, so a text input
  *  here would take keystrokes it then had to hand over. */
 export function Topbar() {
-  const { t, theme, toggleTheme } = usePreferences()
-  const { canScreen } = useSession()
+  const { t, rtl, theme, toggleTheme, toggleLanguage } = usePreferences()
+  const { canScreen, userName, roleMeta } = useSession()
   const navigate = useNavigate()
   const { open: searchOpen, setOpen: setSearchOpen } = useGlobalSearch()
 
   return (
     <header className="relative z-[5] flex flex-shrink-0 flex-wrap items-center gap-4 border-b border-border bg-card px-4 py-4 desktop:px-10">
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          aria-hidden
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-sm font-semibold text-white"
+        >
+          {initials(userName)}
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-semibold text-heading">{userName}</span>
+          <Bilingual inline en={roleMeta.label} ar={roleMeta.ar} className="truncate text-xs text-muted" subClassName="text-muted" />
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={toggleLanguage}
+        lang={rtl ? 'en' : 'ar'}
+        className={cn(
+          'inline-flex h-11 flex-shrink-0 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-semibold text-body',
+          'transition-colors duration-200 hover:bg-row-hover motion-reduce:transition-none',
+          'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
+        )}
+      >
+        <Icon name="Globe" size={18} />
+        <span>{rtl ? 'English' : 'عربي'}</span>
+      </button>
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
@@ -55,15 +81,15 @@ export function Topbar() {
         icon={theme === 'dark' ? 'Sun' : 'Moon'}
         onClick={toggleTheme}
       />
-
-      {canScreen(CHECK_IN_SCREEN) ? (
-        <Button variant="primary" onClick={() => navigate(CHECK_IN_ROUTE)}>
-          <Icon name="Plus" size={18} />
-          <Bilingual inline en="New check-in" ar="استلام مركبة" subClassName="text-current" />
-        </Button>
-      ) : null}
     </header>
   )
+}
+
+/** First letters of the first two words: «خالد العمري» → «خع». The same rule
+ *  the sidebar footer's avatar uses, local to each navy/raised surface. */
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?'
 }
 
 /** How often the shell re-reads the approvals queue for its count. The shell

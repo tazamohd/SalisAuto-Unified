@@ -55,7 +55,7 @@ const createForm = shape
     status: v.status || 'available',
     ...(v.notes.trim() ? { notes: v.notes.trim() } : {}),
   }))
-  .pipe(workshopToolCreate)
+  .pipe(workshopToolCreate as unknown as z.ZodType<z.output<typeof workshopToolCreate>, any>)
 
 /* On edit an emptied field is a cleared field, sent as null. `status` is left
  * out for a tool that is checked out — only its return may change that. */
@@ -75,7 +75,7 @@ const updateForm = (checkedOut: boolean) =>
       ...(checkedOut ? {} : { status: v.status || 'available' }),
       notes: v.notes.trim() || null,
     }))
-    .pipe(workshopToolUpdate)
+    .pipe(workshopToolUpdate as unknown as z.ZodType<z.output<typeof workshopToolUpdate>, any>)
 
 /** The technician picker, mounted only for a role that may read the roster
  *  (`technicians:v`). A role without it — parts, procurement — can register

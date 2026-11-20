@@ -42,7 +42,7 @@ const campaignForm = z
       ...(budgetHalalas ? { budgetHalalas: Number(budgetHalalas) } : {}),
     }
   })
-  .pipe(campaignCreate)
+  .pipe(campaignCreate as unknown as z.ZodType<z.output<typeof campaignCreate>, any>)
 
 type CampaignFormValues = z.input<typeof campaignForm>
 

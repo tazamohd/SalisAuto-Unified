@@ -94,7 +94,7 @@ const ruleForm = z
       ...(notes ? { notes } : {}),
     }
   })
-  .pipe(reorderRuleCreate)
+  .pipe(reorderRuleCreate as unknown as z.ZodType<z.output<typeof reorderRuleCreate>, any>)
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },

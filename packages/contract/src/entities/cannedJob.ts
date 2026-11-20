@@ -22,7 +22,7 @@ import { appRow } from './common'
 import { estimateLine } from './estimate'
 import { expectedMinutes, jobService } from './jobCard'
 
-export const cannedJobCreate = z.object({
+const cannedJobFields = z.object({
   name: nonEmpty.max(160),
   nameAr: z.string().max(160).optional(),
   category: z.string().max(64).optional(),
@@ -43,16 +43,23 @@ export const cannedJobCreate = z.object({
   service: jobService.optional(),
   standardMinutes: expectedMinutes.optional(),
 })
-  .refine((input) => input.standardMinutes === undefined || input.service !== undefined, {
+
+export const cannedJobCreate = cannedJobFields.refine(
+  (input) => input.standardMinutes === undefined || input.service !== undefined,
+  {
     message: 'A standard job time needs the service it is the standard for.',
     path: ['service'],
-  })
+  },
+)
 export type CannedJobCreate = z.infer<typeof cannedJobCreate>
 
 /** `active` is the only field the create body omits and update allows on its
  *  own — every canned job is born active, and retiring one is a deliberate
- *  edit, not a creation-time choice. */
-export const cannedJobUpdate = cannedJobCreate.innerType().partial().extend({
+ *  edit, not a creation-time choice. (Derived from the bare field object:
+ *  zod 4 removed `.innerType()`, and the refinement above never belonged on
+ *  the update shape anyway — the writer re-checks the pair against the stored
+ *  row.) */
+export const cannedJobUpdate = cannedJobFields.partial().extend({
   /** Null clears the service or the standard time — a package that is no
    *  longer the garage's standard for a service gives up the claim rather
    *  than keeping a stale minute count. */

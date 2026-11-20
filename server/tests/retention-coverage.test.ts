@@ -167,18 +167,34 @@ async function textColumns(): Promise<{ table: string; column: string }[]> {
   return rows
 }
 
-/** Which (table, column) pairs still contain `needle`, anywhere in the tenant. */
+/** Which (table, column) pairs still contain `needle`, anywhere in the tenant.
+ *
+ *  One round trip per table, not per column (D-28): the sweep covers every
+ *  text column of every table, and issuing each column as its own query put
+ *  thousands of round trips in front of a 30 s test timeout. The per-column
+ *  EXISTS branches below scan exactly what the per-column queries scanned, so
+ *  nothing is checked less — the hits keep their table.column granularity. */
 async function whereNameSurvives(needle: string): Promise<string[]> {
   const columns = await textColumns()
-  const hits: string[] = []
+  const byTable = new Map<string, string[]>()
   for (const { table, column } of columns) {
+    const list = byTable.get(table) ?? []
+    list.push(column)
+    byTable.set(table, list)
+  }
+  const pattern = '%' + needle + '%'
+  const hits: string[] = []
+  for (const [table, cols] of byTable) {
+    const branches = cols.map(
+      (column) =>
+        sql`select ${`${table}.${column}`} as hit
+             where exists (select 1 from ${sql.raw(`"${table}"`)}
+                            where ${sql.raw(`"${column}"`)} like ${pattern})`,
+    )
     const rows = (await platform((tx) =>
-      tx.execute(
-        sql`select 1 as hit from ${sql.raw(`"${table}"`)}
-             where ${sql.raw(`"${column}"`)} like ${'%' + needle + '%'} limit 1`,
-      ),
-    )) as unknown as { hit: number }[]
-    if (rows.length > 0) hits.push(`${table}.${column}`)
+      tx.execute(sql.join(branches, sql` union all `)),
+    )) as unknown as { hit: string }[]
+    for (const row of rows) hits.push(row.hit)
   }
   return hits.sort()
 }

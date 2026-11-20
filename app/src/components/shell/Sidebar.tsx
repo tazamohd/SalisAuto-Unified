@@ -16,7 +16,6 @@ import {
 } from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { BrandWordmark } from './BrandLogo'
 import { useApprovalsWaiting } from './Topbar'
 
 /** The design nav, filtered to what this session may open. */
@@ -36,8 +35,8 @@ const SUB_ON_NAVY = 'text-white/70'
 
 /** Navy sidebar (Sidebar Redesign, option B; MASTER §5).
  *
- *  Wordmark, branch, a menu search, then ten groups of 44px one-line links;
- *  each group heading collapses its links, and Settings starts collapsed. The
+ *  Logo, branch, a menu search, then ten groups of 44px one-line links;
+ *  every group starts open, and each group heading collapses its links. The
  *  search filters by a link's names and by the names of the pages folded into
  *  it as tabs, and opens every group while it has text. Links a role cannot
  *  open are absent rather than disabled — the design-review decision `navFor`
@@ -61,8 +60,8 @@ export function Sidebar({
   const [toggled, setToggled] = useState<Partial<Record<DesignNavGroupKey, boolean>>>({})
 
   /* The link that owns the open page — its own route or one of its tabs —
-   * stays lit, and a collapsed-by-default group opens when it holds it; once
-   * the user toggles a group, their choice stands. */
+   * stays lit. Every group starts open; once the user toggles a group, their
+   * choice stands. */
   const activeKey = designNavItemFor(pathname, groups)?.key
   const searching = query.trim() !== ''
   const shown = groups
@@ -81,9 +80,7 @@ export function Sidebar({
         {inDrawer ? <DrawerApprovalsLink active={pathname === APPROVALS_ROUTE} onNavigate={onNavigate} /> : null}
         <div className="flex flex-col gap-1.5">
           {shown.map(({ group, items }) => {
-            const holdsActive = items.some((item) => item.key === activeKey)
-            const stored = toggled[group.key]
-            const open = searching || (stored === undefined ? holdsActive || !group.collapsed : !stored)
+            const open = searching || !toggled[group.key]
             const listId = `nav-group-${group.key}`
             return (
               <div key={group.key} className="flex flex-col gap-0.5">
@@ -135,7 +132,7 @@ export function Sidebar({
           ) : null}
         </div>
       </nav>
-      <SidebarFooter onNavigate={onNavigate} withThemeToggle={inDrawer} />
+      <SidebarFooter onNavigate={onNavigate} withThemeToggle={inDrawer} withIdentity={inDrawer} />
     </aside>
   )
 }
@@ -186,14 +183,23 @@ function MenuSearch({ value, onChange }: { value: string; onChange: (value: stri
   )
 }
 
+/** The logo artwork in place of the text wordmark. The sidebar is navy in
+ *  both themes, so it always takes the reversed (white-wordmark) file; the
+ *  alt is the brand name itself, the same accessible name `BrandLogo` uses. */
 function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <NavLink
       to="/dashboard"
       onClick={onNavigate}
-      className={cn('flex rounded-md px-2 text-white no-underline', FOCUS_ON_NAVY)}
+      className={cn('flex justify-center rounded-md px-2 py-1 text-white no-underline', FOCUS_ON_NAVY)}
     >
-      <BrandWordmark arabic />
+      <img
+        src="/assets/logo-reversed-white.png"
+        alt="SALIS AUTO"
+        width={500}
+        height={500}
+        className="h-28 w-28"
+      />
     </NavLink>
   )
 }
@@ -281,8 +287,18 @@ function CountBadge({ useCount }: { useCount: () => number | undefined }) {
 }
 
 /** Language, theme (in a drawer), sign-out and the signed-in user. Exported so
- *  every navy sidebar ends the same way; the Control Room's reuses it. */
-export function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: () => void; withThemeToggle: boolean }) {
+ *  every navy sidebar ends the same way; the Control Room's reuses it. On the
+ *  desktop app sidebar the header bar now carries language and the signed-in
+ *  user, so `withIdentity={false}` leaves this footer with sign-out alone. */
+export function SidebarFooter({
+  onNavigate,
+  withThemeToggle,
+  withIdentity = true,
+}: {
+  onNavigate?: () => void
+  withThemeToggle: boolean
+  withIdentity?: boolean
+}) {
   const { t, rtl, toggleLanguage, theme, toggleTheme } = usePreferences()
   const { userName, roleMeta } = useSession()
   const row = cn(
@@ -293,10 +309,12 @@ export function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: ()
   return (
     <div className="flex flex-col gap-2 border-t border-white/15 p-3">
       <div className="flex items-center gap-1">
-        <button type="button" onClick={toggleLanguage} lang={rtl ? 'en' : 'ar'} className={cn(row, 'cursor-pointer border-none bg-transparent')}>
-          <Icon name="Globe" size={16} />
-          <span>{rtl ? 'English' : 'عربي'}</span>
-        </button>
+        {withIdentity ? (
+          <button type="button" onClick={toggleLanguage} lang={rtl ? 'en' : 'ar'} className={cn(row, 'cursor-pointer border-none bg-transparent')}>
+            <Icon name="Globe" size={16} />
+            <span>{rtl ? 'English' : 'عربي'}</span>
+          </button>
+        ) : null}
         {withThemeToggle ? (
           <button
             type="button"
@@ -314,18 +332,20 @@ export function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: ()
           <span>{t('Logout')}</span>
         </NavLink>
       </div>
-      <div className="flex items-center gap-3 px-1 py-1">
-        <span
-          aria-hidden
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-sm font-semibold text-white"
-        >
-          {initials(userName)}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-semibold">{userName}</span>
-          <Bilingual inline en={roleMeta.label} ar={roleMeta.ar} className="truncate text-xs text-white/70" subClassName="text-white/70" />
-        </span>
-      </div>
+      {withIdentity ? (
+        <div className="flex items-center gap-3 px-1 py-1">
+          <span
+            aria-hidden
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-sm font-semibold text-white"
+          >
+            {initials(userName)}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-sm font-semibold">{userName}</span>
+            <Bilingual inline en={roleMeta.label} ar={roleMeta.ar} className="truncate text-xs text-white/70" subClassName="text-white/70" />
+          </span>
+        </div>
+      ) : null}
     </div>
   )
 }
