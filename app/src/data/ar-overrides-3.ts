@@ -5168,7 +5168,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Fewer": "إنقاص",
   "The number is checked for its shape only, not against the commercial registry.": "يُتحقق من صيغة الرقم فقط، وليس من السجل التجاري.",
   "Change number": "تغيير الرقم",
-  "Resend available in": "إعادة الإرسال بعد",
+  "Resend available in": "إعادة الإرسال متاحة خلال",
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
   "App": "التطبيق",
   "Reason for rejection (required)": "سبب الرفض (إلزامي)",
@@ -5188,4 +5188,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // Auth lockout countdown (sign-in screen)
   "Try again in": "أعد المحاولة خلال",
   "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+  // Welcome (first-run step 1): the three value lines under the brand.
+  "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
+  "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
+  "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
 }

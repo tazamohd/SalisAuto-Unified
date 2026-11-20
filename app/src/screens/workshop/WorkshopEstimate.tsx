@@ -18,9 +18,12 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
 import { fetchCannedJobLines } from './canned-job-api'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
+import { CreateEstimatePanel } from './CreateEstimatePanel'
+import { EstimateCustomerPanel } from './EstimateCustomerPanel'
 import {
   approveEstimate,
   fetchEstimateLines,
@@ -201,13 +204,10 @@ export function WorkshopEstimate() {
       navigate('/approval-inbox')
       return
     }
-    /* The shop's approval of the spend: ceiling, segregation of duties and
-     * freshness are all the server's (`POST /estimates/:id/approve`). It does
-     * not move the card itself. Repair waits for this *and* the customer's
-     * signature (gate D-215, `server/src/routes/stage-gates.ts`), and the
-     * server moves the card when the second of the two lands. Advancing the
-     * stage from here instead would ask the gate to pass on an estimate that
-     * is still a draft. */
+    /* The shop's approval of the spend (ceiling, segregation of duties,
+     * freshness — all the server's). It does not move the card itself: repair
+     * waits for this *and* the customer's signature (gate D-215), and the
+     * server moves the card when the second of the two lands. */
     setApproving(true)
     try {
       const after = (await approveEstimate(estimate._id ?? estimate.id)) as {
@@ -215,13 +215,12 @@ export function WorkshopEstimate() {
       }
       await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
       await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
-      const job = stage.job
-      if (after.customerSignedAt && job) {
+      if (after.customerSignedAt && stage.job) {
         toast.show({
           title: t('Estimate approved'),
           description: t('Approved and signed. The job card moves to repair.'),
         })
-        navigate(`/job-card-detail?id=${encodeURIComponent(job.id)}`)
+        navigate(`/job-card-detail?id=${encodeURIComponent(stage.job.id)}`)
       } else {
         toast.show({
           title: t('Estimate approved'),
@@ -232,9 +231,7 @@ export function WorkshopEstimate() {
       toast.show({
         title: t("Couldn't approve"),
         description:
-          cause instanceof RepositoryError
-            ? cause.message
-            : t('Something went wrong. Nothing was saved.'),
+          cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
         error: true,
       })
     } finally {
@@ -315,6 +312,16 @@ export function WorkshopEstimate() {
       <WorkflowStepper current={stage.stageLabel} />
 
       <StageNotice stage={stage} />
+
+      {/* The first line is typed here: lines are edited onto an estimate that
+          exists, so with none linked yet this is how the card gets one. */}
+      {!estimate && !estimates.isLoading && stage.job && stage.chosen && isLive && can('estimates', 'c') ? (
+        <CreateEstimatePanel job={stage.job} />
+      ) : null}
+
+      {/* The customer's half of the approval: send the link, or take the
+          signature at the counter. */}
+      {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
 
       <Panel icon="Package" title={pageParts}>
         <DataTable
@@ -422,11 +429,22 @@ export function WorkshopEstimate() {
         <Button
           size="lg"
           onClick={() => void approve()}
-          disabled={!estimate || approving || (mayApprove && stageBusy(stage))}
+          disabled={
+            !estimate ||
+            estimate.status === 'approved' ||
+            estimate.status === 'rejected' ||
+            approving ||
+            !stage.chosen ||
+            (mayApprove && stageBusy(stage))
+          }
           className={isMobile ? 'w-full' : ''}
         >
           <Icon name="CheckCircle" size={18} />
-          {t(stageLabel(stage, 'Approve Estimate'))}
+          {estimate?.status === 'approved'
+            ? t('Approved')
+            : approving
+              ? t('Saving...')
+              : t(stageLabel(stage, 'Approve Estimate'))}
         </Button>
       </div>
 

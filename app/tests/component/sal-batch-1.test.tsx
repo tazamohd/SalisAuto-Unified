@@ -25,6 +25,7 @@ describe('SAL Batch 1 — row rendering', () => {
 
     const row = await screen.findByRole('button', { name: new RegExp(LEAD_NAME) })
     expect(row).toBeInTheDocument()
+    // formatSar renders amount-first ("0.00 SAR"), see components/ui/Money.tsx.
     expect(row).toHaveTextContent('0.00 SAR')
   })
 

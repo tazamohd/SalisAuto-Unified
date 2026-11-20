@@ -74,7 +74,10 @@ describe('JobCards — pipeline strip', () => {
     await user.click(screen.getByRole('searchbox'))
     await user.keyboard('n')
     expect(screen.queryByRole('dialog')).toBeNull()
+    // Leave the field for the page itself. (Tabbing out lands on the next
+    // filter <select>, which is still a form control the shortcut ignores.)
     await user.click(screen.getByRole('heading', { level: 1 }))
+    expect(document.activeElement).toBe(document.body)
     await user.keyboard('n')
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
@@ -151,13 +154,18 @@ describe('StageFrame — drafts', () => {
     expect(screen.getByLabelText('Odometer Reading')).toHaveValue('')
   })
 
-  it('links the stages already passed to their screens for this card', async () => {
+  it('links every stage of the rail to its screen for this card', async () => {
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    const rail = await screen.findByRole('list', { name: 'Workshop stages' })
-    // Fixture rows sit at check-in, so nothing is behind them yet: no links,
-    // and the current step is announced.
-    expect(within(rail).queryAllByRole('link')).toHaveLength(0)
-    expect(rail.querySelector('[aria-current="step"]')).toHaveTextContent('Check-In')
+    // The header's rail is the shared bilingual WorkflowStepper now; it links
+    // each stage (not only the passed ones) to its screen, carrying the card.
+    const rail = await screen.findByRole('navigation', { name: /Job stages/ })
+    const links = within(rail).getAllByRole('link')
+    expect(links).toHaveLength(6)
+    for (const link of links) {
+      expect(link.getAttribute('href')).toContain(`id=${encodeURIComponent(FIRST.id)}`)
+    }
+    // Fixture rows sit at check-in, so that step is the announced current one.
+    expect(rail.querySelector('[aria-current="step"]')).toHaveAccessibleName(/Step 1 of 6: Check-In/)
   })
 })
 

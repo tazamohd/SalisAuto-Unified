@@ -92,8 +92,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/loaner-agreements/:id` | vehicles:? | generated | — | **0** |
 | GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v | explicit | — | **0** |
 | GET | `/api/v1/loaner-agreements/export` | vehicles:? | generated | — | **0** |
-| GET | `/api/v1/loaner-vehicles` | vehicles:? | generated | — | 2 |
-| POST | `/api/v1/loaner-vehicles` | vehicles:? | generated | — | 2 |
+| GET | `/api/v1/loaner-vehicles` | vehicles:? | generated | — | 3 |
+| POST | `/api/v1/loaner-vehicles` | vehicles:? | generated | — | 3 |
 | DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:? | generated | — | **0** |
 | GET | `/api/v1/loaner-vehicles/:id` | vehicles:? | generated | — | 1 |
 | PATCH | `/api/v1/loaner-vehicles/:id` | vehicles:? | generated | — | 1 |

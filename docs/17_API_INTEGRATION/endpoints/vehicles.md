@@ -40,8 +40,8 @@
 | GET | `/api/v1/loaner-agreements/:id` | vehicles:? | token | `loanerAgreements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/loaner-agreements/export` | vehicles:? | token | `loanerAgreements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/loaner-vehicles` | vehicles:? | token | `loanerVehicles` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/loaner-vehicles` | vehicles:? | token | `loanerVehicles` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/loaner-vehicles` | vehicles:? | token | `loanerVehicles` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/loaner-vehicles` | vehicles:? | token | `loanerVehicles` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:? | token | `loanerVehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loaner-vehicles/:id` | vehicles:? | token | `loanerVehicles` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/loaner-vehicles/:id` | vehicles:? | token | `loanerVehicles` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

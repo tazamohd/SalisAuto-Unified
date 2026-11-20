@@ -530,7 +530,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 14997,
+      "bytes": 14903,
       "lines": 118,
       "type": "GENERATED",
       "archived": false,
@@ -2004,8 +2004,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 80863,
-      "lines": 985,
+      "bytes": 80788,
+      "lines": 984,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3918,8 +3918,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 7388,
-      "lines": 149,
+      "bytes": 7280,
+      "lines": 147,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

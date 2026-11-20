@@ -19,9 +19,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { checkInPolicyApi } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy } from './StageNotice'
-import { InfoField, StageActions, StageHeader, StagePanel, StageRail } from './StageFrame'
+import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
-import { railLabelFor } from './stages'
 import { useStageDraft } from './useStageDraft'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
@@ -197,14 +196,7 @@ export function WorkshopCheckIn() {
 
   return (
     <div className="flex flex-col gap-6">
-      <StageHeader
-        stage="Check-In"
-        title="Vehicle Check-In"
-        titleEn="Vehicle Check-In"
-        job={job}
-        showPlate={false}
-        rail={<StageRail job={job} current={railLabelFor(job?.stage)} />}
-      />
+      <StageHeader stage="Check-In" title="Vehicle Check-In" titleEn="Vehicle Check-In" job={job} showPlate={false} />
 
       <StageNotice stage={stage} />
       {saved ? <p role="status" className="m-0 text-xs text-muted">{t('Draft saved')}</p> : null}

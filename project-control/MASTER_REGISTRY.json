@@ -20,7 +20,7 @@
     "hasLoadingState": 347,
     "hasErrorState": 351,
     "hasEmptyState": 354,
-    "hasSuccessState": 91,
+    "hasSuccessState": 92,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -31,12 +31,12 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 72,
+    "crudCreate": 73,
     "crudRead": 244,
     "crudUpdate": 72,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 62,
+    "orphanScreenFiles": 60,
     "productionReady": 266
   },
   "unregisteredDesigns": [
@@ -88,10 +88,8 @@
     "src\\screens\\public\\sections\\TrustBand.tsx",
     "src\\screens\\public\\sections\\ValueProposition.tsx",
     "src\\screens\\registry\\registryShared.tsx",
-    "src\\screens\\workshop\\CreateEstimatePanel.tsx",
     "src\\screens\\workshop\\delivery-parts.tsx",
     "src\\screens\\workshop\\estimate-parts.tsx",
-    "src\\screens\\workshop\\EstimateCustomerPanel.tsx",
     "src\\screens\\workshop\\inspection-parts.tsx",
     "src\\screens\\workshop\\job-card-detail-parts.tsx",
     "src\\screens\\workshop\\ScheduleTimeline.tsx",
@@ -16098,7 +16096,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -16107,7 +16105,7 @@
         "inspectionFindings"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": false,
         "delete": false
