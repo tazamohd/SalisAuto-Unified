@@ -95,8 +95,6 @@ export interface DesignNavGroup {
   /** Empty for the headless top group (the dashboard). */
   en: string
   ar: string
-  /** Starts collapsed until the user opens it. */
-  collapsed?: boolean
   items: readonly DesignNavItem[]
 }
 
@@ -349,7 +347,6 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     key: 'settings',
     en: 'Settings',
     ar: 'الإعدادات',
-    collapsed: true,
     items: [
       {
         key: 'users', en: 'Users & roles', ar: 'المستخدمون والصلاحيات', icon: 'Shield', route: '/users-teams', screen: 'UsersTeams',
