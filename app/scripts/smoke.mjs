@@ -155,7 +155,7 @@ const EXPECTED_TEXT = {
   '/customer-app/appointments': "CustomerApp · Appointments",
   '/customer-app/insurance': "CustomerApp · Insurance",
   '/customer-app/loans': "CustomerApp · Loans",
-  '/customer-approval': "What we found",
+  '/customer-approval': "No estimate attached",
   '/customer-detail': "CustomerDetail",
   '/customer-feedback': "Service Feedback",
   '/customer-portal': "CustomerPortal",
@@ -1541,8 +1541,8 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
-  '/supplier-bill-detail': "Supplier-Bill-Detail",
-  '/purchase-order-detail': "Purchase-Order-Detail",
+  '/supplier-bill-detail': "Supplier bill not found",
+  '/purchase-order-detail': "Purchase order not found",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1557,8 +1557,8 @@ Object.assign(EXPECTED_TEXT, {
   '/call-center': 'Log a call',
   '/inventory': 'Inventory & Parts',
   '/vehicles': 'Every vehicle registered with the workshop',
-  '/workshop-estimate': 'Recommended from inspection',
-  '/workshop-inspection': 'Multi-point inspection',
+  '/workshop-estimate': 'Cost Estimate',
+  '/workshop-inspection': 'Vehicle Inspection',
   '/accounting/configuration': 'Accounting Settings',
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',

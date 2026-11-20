@@ -58,7 +58,7 @@
 | GET | `/api/v1/estimates/export` | estimates:? | token | `estimates` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | token | — | — | 3 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | token | — | — | 1 | `server/src/routes/declined-jobs-report.ts` |
-| GET | `/api/v1/video-estimates` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
+| GET | `/api/v1/video-estimates` | estimates:v | token | — | — | 2 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/workshop/service-templates/summary` | estimates:v | token | — | — | 1 | `server/src/routes/workshop-ops/service-templates.ts` |
 
 ## Query contract for generated collection routes
