@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { JobCards } from '@/screens/workshop/JobCards'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
+import { acceptFixtureWrites } from '../helpers/fixture-writes'
 
 /** "New Job Card" was one of the 23 dead CTAs: it routed to a check-in screen
  *  that kept everything in component state. These pin the two properties that
@@ -42,6 +43,8 @@ describe('JobCards — New Job Card', () => {
   })
 
   it('creates a job card when valid fields are submitted', async () => {
+    /* The fixture repository refuses writes (D1); the server's part is stood in for. */
+    acceptFixtureWrites('jobs')
     const user = userEvent.setup()
     const { container } = renderWithProviders(<JobCards />, { role: 'owner' })
     await user.click(await screen.findByRole('button', { name: /New Job Card/ }))

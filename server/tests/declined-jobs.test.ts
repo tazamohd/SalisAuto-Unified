@@ -134,6 +134,9 @@ describe('rejecting a whole estimate fans out one declined job per line', () => 
     expect(preDeclined.statusCode, preDeclined.body).toBe(201)
     const preDeclinedId = (preDeclined.json() as { _id: string })._id
 
+    /* A draft is not a quote yet: it is sent before it can be decided (SAL-11). */
+    const sent = await api('PATCH', `/estimates/${estimate._id}`, advisor, { status: 'sent' })
+    expect(sent.statusCode, sent.body).toBe(200)
     const rejected = await api('POST', `/estimates/${estimate._id}/reject`, manager, {
       reason: 'Customer declined the whole job at pickup.',
     })

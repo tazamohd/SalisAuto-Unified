@@ -48,7 +48,7 @@ test.describe('Supplier Portal (Golden Path 21)', () => {
     test('purchase order page loads as a form the server numbers on save', async ({ page }) => {
       await gotoReady(page, '/purchase-order')
       const text = await bodyText(page)
-      expect(text).toContain('Create Purchase Order')
+      expect(text).toContain('Order lines')
       expect(text).toContain('The order number is assigned by the server when the order is saved.')
     })
 
@@ -114,7 +114,7 @@ test.describe('Supplier portal lifecycle', () => {
     const ownerPage = await ownerCtx.newPage()
 
     await gotoReady(ownerPage, '/purchase-order')
-    expect(await bodyText(ownerPage)).toContain('Create Purchase Order')
+    expect(await bodyText(ownerPage)).toContain('Order lines')
 
     await gotoReady(ownerPage, '/parts-network')
     expect(await bodyText(ownerPage)).toContain('Parts Network')

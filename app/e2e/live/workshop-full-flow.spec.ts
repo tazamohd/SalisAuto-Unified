@@ -193,16 +193,19 @@ async function openFinding(page: Page, card: RegExp, item: string) {
   return dialog
 }
 
-/** Marks every check on the inspection except `failed` as N/A. N/A is the
- *  screen's local "nothing to report" mark and is never saved, so it is set
- *  again on each visit. */
-async function markRestNotApplicable(page: Page, failed: string) {
-  const groups = page.getByRole('radiogroup')
+/** Records every check on the inspection except `failed` as OK. Each verdict
+ *  is saved as a finding, so a check already recorded on an earlier visit is
+ *  left as it is; the screen submits only once all 22 are on the record. The
+ *  failed check's Severity rungs are a radiogroup of their own, skipped here. */
+async function markRestOk(page: Page, failed: string) {
+  const groups = page.locator('[role="radiogroup"]:not([aria-label="Severity"])')
   await expect(groups).toHaveCount(22)
   for (let index = 0; index < 22; index += 1) {
     const group = groups.nth(index)
     if ((await group.getAttribute('aria-label')) === failed) continue
-    await group.getByRole('radio', { name: 'N/A' }).click()
+    const ok = group.getByRole('radio', { name: 'OK', exact: true })
+    if ((await ok.getAttribute('aria-checked')) !== 'true') await ok.click()
+    await expect(ok).toHaveAttribute('aria-checked', 'true')
   }
   await expect(page.getByText('22/22 checks recorded')).toBeVisible()
 }
@@ -220,7 +223,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
     // carries the stamp so the label names this card alone on every list.
     const model = `FF${stamp.slice(-6)}`
     const vehicleLabel = `Toyota Camry ${model} 2024`
-    const failedCheck = 'Brake Discs — Brakes & Suspension'
+    const failedCheck = 'Brake Discs'
 
     /* ---- Setup through the API: the customer and their registered car. */
     const advisorToken = await apiToken(page.request, ADVISOR)
@@ -284,11 +287,12 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       /* ---- Inspection: the brake discs fail, urgently. */
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
-      await advisor.getByRole('radiogroup', { name: failedCheck }).getByRole('radio', { name: 'Fail' }).click()
-      await expect(
-        advisor.getByRole('radiogroup', { name: failedCheck }).getByRole('radio', { name: 'Fail' }),
-      ).toHaveAttribute('aria-checked', 'true')
-      await advisor.getByRole('button', { name: 'Urgent', exact: true }).click()
+      const failedGroup = advisor.getByRole('radiogroup', { name: failedCheck, exact: true })
+      await failedGroup.getByRole('radio', { name: 'Needs repair' }).click()
+      await expect(failedGroup.getByRole('radio', { name: 'Needs repair' })).toHaveAttribute('aria-checked', 'true')
+      const urgent = advisor.getByRole('radiogroup', { name: 'Severity' }).getByRole('radio', { name: 'Urgent', exact: true })
+      await urgent.click()
+      await expect(urgent).toHaveAttribute('aria-checked', 'true')
 
       // The photo goes with the request for a supervisor's check.
       let dialog = await openFinding(advisor, card, 'Brake Discs')
@@ -302,8 +306,8 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
 
       // The estimate waits on the finding under review: the server refuses.
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
-      await markRestNotApplicable(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
+      await markRestOk(advisor, failedCheck)
+      await advisor.getByRole('button', { name: 'Build estimate' }).click()
       await expect(advisor.getByRole('alert').filter({ hasText: 'The server refused this' })).toBeVisible()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')
@@ -317,8 +321,8 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       /* ---- Advisor: the inspection goes through now. */
       await advisor.goto(`/job-card-detail?id=${encodeURIComponent(code)}`)
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
-      await markRestNotApplicable(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
+      await markRestOk(advisor, failedCheck)
+      await advisor.getByRole('button', { name: 'Build estimate' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectCardAt(advisor, managerToken, code, 'estimate')
 
@@ -407,7 +411,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
         await lines.nth(index).click()
         await expect(lines.nth(index)).toBeChecked()
       }
-      await expect(technician.getByText('2 / 2 done')).toBeVisible()
+      await expect(technician.getByRole('region', { name: 'Approved work' }).getByText('2 / 2', { exact: true })).toBeVisible()
       await technician.getByRole('button', { name: 'Mark Repair Complete' }).click()
       // At QC the technician is offered the pass, and refused it: their own work.
       await expect(technician.getByRole('button', { name: 'Pass Quality Check' })).toBeDisabled()
@@ -417,7 +421,9 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       const qc = await as(QC)
       await qc.goto(`/workshop-qc?id=${encodeURIComponent(code)}`)
       for (const check of ['Repair Verified', 'Fluids Topped', 'Test Drive', 'Cleaned', 'Final Inspection', 'Documents Ready']) {
-        await qc.locator('label').filter({ hasText: check }).click()
+        const ok = qc.getByRole('radiogroup', { name: check, exact: true }).getByRole('radio', { name: /^OK\b/ })
+        await ok.click()
+        await expect(ok).toHaveAttribute('aria-checked', 'true')
       }
       await expect(qc.getByText('6/6', { exact: true })).toBeVisible()
       await qc.getByRole('button', { name: 'Approve QC' }).click()
@@ -440,13 +446,11 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
 
       /* ---- Accountant: paid in full. Not yet signed off, so still invoiced. */
       await accountant.goto(`/workshop-delivery?id=${encodeURIComponent(code)}`)
-      await accountant.getByRole('button', { name: 'Record payment' }).click()
-      const payment = accountant.getByRole('dialog')
-      await expect(payment.locator('[name=amount]')).not.toHaveValue('')
-      await payment.locator('[name=method]').selectOption('Cash')
-      await payment.getByRole('button', { name: 'Record payment' }).click()
-      await expect(payment).toContainText('Payment recorded')
-      await payment.getByRole('button', { name: 'Done' }).click()
+      // The accountant registers it at the desk (`accounting:c`): the journal,
+      // then the balance in full.
+      await accountant.getByRole('radio', { name: 'Cash box' }).check()
+      await accountant.getByRole('button', { name: 'Pay now', exact: true }).click()
+      await expect(accountant.getByRole('status').filter({ hasText: 'Register payment' })).toBeVisible()
       await expectCardAt(accountant, managerToken, code, 'invoiced')
 
       /* ---- Advisor: paid, so the gate pass is issued. */
