@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 73 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 12 screens, 73 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -55,8 +55,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:? | generated | — | 23 |
-| POST | `/api/v1/inventory` | inventory:? | generated | — | 28 |
+| GET | `/api/v1/inventory` | inventory:? | generated | — | 22 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 27 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 3 |
@@ -185,7 +185,6 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Parts-Catalogue | `/parts-catalogue` | app | yes | yes | yes | yes | verified | yes |
 | D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
-| D-Part-Detail | `/parts/:id` | app | yes | yes | yes | yes | verified | yes |
 | F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
 | F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |

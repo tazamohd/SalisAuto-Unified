@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 471,
+    "screensInScopeLedger": 469,
     "endpointsInRegistry": 1536,
     "excludedScreens": 78,
-    "supportingMvpScreens": 251,
+    "supportingMvpScreens": 249,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 251,
+      "mvpScreensNotOnAJourney": 249,
       "full": 141,
       "reference": 28
     }
@@ -226,7 +226,6 @@
       "capability": "CAP-PROCUREMENT",
       "screens": [
         "D-Purchase-Order-Detail",
-        "D-Goods-Receipt",
         "F-056",
         "F-060",
         "F-068",
@@ -244,23 +243,6 @@
       ]
     },
     {
-      "capability": "CAP-INVENTORY",
-      "screens": [
-        "D-Parts-Catalogue",
-        "D-Part-Detail",
-        "F-054",
-        "F-055",
-        "F-059",
-        "F-061",
-        "F-062",
-        "F-063",
-        "F-064",
-        "F-066",
-        "F-067",
-        "F-232"
-      ]
-    },
-    {
       "capability": "CAP-VEHICLES",
       "screens": [
         "D-FleetContract",
@@ -275,6 +257,22 @@
         "F-031",
         "F-039",
         "F-237"
+      ]
+    },
+    {
+      "capability": "CAP-INVENTORY",
+      "screens": [
+        "D-Parts-Catalogue",
+        "F-054",
+        "F-055",
+        "F-059",
+        "F-061",
+        "F-062",
+        "F-063",
+        "F-064",
+        "F-066",
+        "F-067",
+        "F-232"
       ]
     },
     {

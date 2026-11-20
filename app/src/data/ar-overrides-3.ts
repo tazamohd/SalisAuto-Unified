@@ -3477,6 +3477,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Unit price (SAR, before VAT)": "سعر الوحدة (ريال، قبل الضريبة)",
   "Approval link": "رابط الموافقة",
   "Approved and signed. The job card moves to repair.": "معتمد وموقّع. تنتقل بطاقة العمل إلى الإصلاح.",
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
   "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
   "Link copied": "نُسخ الرابط",
@@ -3695,6 +3696,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The other side of the match": "الجانب الآخر من المطابقة",
   "Active (this page)": "نشط (هذه الصفحة)",
   "On leave (this page)": "في إجازة (هذه الصفحة)",
+  "Items marked Needs repair go back with the reason you write here.": "تعود البنود المعلّمة «يحتاج إصلاح» مع السبب الذي تكتبه هنا.",
   "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
   "Signed in as": "تسجيل الدخول باسم",
   "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
@@ -5183,8 +5185,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Complete the CR number": "أكمل رقم السجل التجاري",
   "Complete the VAT number": "أكمل الرقم الضريبي",
   "Pick at least one working day": "اختر يوم عمل واحداً على الأقل",
-  // Workshop estimate — the signature step (design port)
-  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   // Auth lockout countdown (sign-in screen)
   "Try again in": "أعد المحاولة خلال",
   "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",

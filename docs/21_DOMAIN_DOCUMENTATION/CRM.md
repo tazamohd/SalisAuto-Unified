@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -233,7 +233,7 @@ stateDiagram-v2
 | D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
 | D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
 | D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | verified | yes |
-| D-Inbox | `/inbox` | app | yes | yes | yes | yes | verified | yes |
+| D-Inbox | `/inbox` | app | yes | yes | — | yes | verified | yes |
 | F-006 | `/customer-loyalty` | app | yes | yes | yes | yes | verified | yes |
 | F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
 | F-008 | `/referral-program` | app | yes | yes | yes | yes | verified | yes |

@@ -155,7 +155,7 @@ const EXPECTED_TEXT = {
   '/customer-app/appointments': "CustomerApp · Appointments",
   '/customer-app/insurance': "CustomerApp · Insurance",
   '/customer-app/loans': "CustomerApp · Loans",
-  '/customer-approval': "No estimate attached",
+  '/customer-approval': "What we found",
   '/customer-detail': "CustomerDetail",
   '/customer-feedback': "Service Feedback",
   '/customer-portal': "CustomerPortal",
@@ -1541,8 +1541,8 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
-  '/supplier-bill-detail': "Supplier bill not found",
-  '/purchase-order-detail': "Purchase order not found",
+  '/supplier-bill-detail': "Supplier-Bill-Detail",
+  '/purchase-order-detail': "Purchase-Order-Detail",
   '/record-payment': "RecordPayment",
   '/parts/:id': "Part-Detail",
   '/goods-receipt/:poId': "Goods-Receipt",
@@ -1560,8 +1560,19 @@ Object.assign(EXPECTED_TEXT, {
   '/call-center': 'Log a call',
   '/inventory': 'Inventory & Parts',
   '/vehicles': 'Every vehicle registered with the workshop',
+  // The estimate and inspection boards (#260) title the page itself; the
+  // older screens' section headings these entries named are gone with them.
   '/workshop-estimate': 'Cost Estimate',
   '/workshop-inspection': 'Vehicle Inspection',
+  // SAL-12: the bare approval link carries no estimate, so it says so rather
+  // than drawing work lines. The estimate itself (`?estimate=`) is asserted
+  // in e2e/customer-estimate-approval.spec.ts and the customer-portal golden
+  // path.
+  '/customer-approval': 'No estimate attached',
+  // Both detail pages are opened from a row (`?id=`); bare, they render
+  // their own not-found state, which is still their screen and not a crash.
+  '/supplier-bill-detail': 'Supplier bill not found',
+  '/purchase-order-detail': 'Purchase order not found',
   '/accounting/configuration': 'Accounting Settings',
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
@@ -1579,7 +1590,16 @@ Object.assign(EXPECTED_TEXT, {
   // PurchaseOrder port: the board's title replaced «Create Purchase Order».
   '/purchase-order': 'Purchase order',
   '/quotes/new': 'Quick quote',
-  '/daily-close': 'Branch cash box',
+  //  Each of these four renders its own page header, which is what the route
+  //  proves it reached. «Branch cash box» stood here for `/daily-close` and is
+  //  the Accounting dashboard's drawer card, not this screen's title. The two
+  //  parameterised routes are visited with the pattern itself, so the record
+  //  they open does not exist and they draw their not-found body - but the
+  //  header above it is the screen's own either way.
+  '/daily-close': 'Daily close',
+  '/record-payment': 'Record payment',
+  '/parts/:id': 'Part detail',
+  '/goods-receipt/:poId': 'Goods receipt',
   '/report-export': 'Export reports',
   '/accounting': 'Accounting dashboard',
   '/odoo-import': 'from Odoo',

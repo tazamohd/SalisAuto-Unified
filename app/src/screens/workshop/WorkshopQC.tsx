@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
-import { StatusChip } from '@/components/ui/StatusChip'
-import { Checklist } from '@/components/ui/Checklist'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
+import { biLabelBoth } from '@/components/ui/BiLabel'
+import { TriStateControl, type InspectionResult } from '@/components/ui/TriStateControl'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
@@ -46,8 +47,9 @@ const STANDARD_QC_CHECKS: readonly QcChecklistItem[] = [
  *  click would make every user fail their own QC.
  *
  *  **Workshop Flow canvas port.** The board's per-row status chip is live:
- *  every check reads `QC Pass` or `Pending`, bilingually, flipping with its
- *  own checkbox; the page and panel titles are dual labels; the work-summary
+ *  every check reads `Pending` until it is answered and `QC Pass` once it is
+ *  OK, bilingually, following its own result control (`QC_ROW_CHIP`); the
+ *  page title is a dual label; the work-summary
  *  line icons sit in the board's blue tint chips. Two things the board draws
  *  are absent on purpose. The technician's `★ 4.9` — no collection, contract
  *  entity or route holds a per-technician rating, so the figure could only be
@@ -57,21 +59,32 @@ const STANDARD_QC_CHECKS: readonly QcChecklistItem[] = [
  *  carry two names for the same step. The phone board drops the stepper; it
  *  stays, for the same reason JobCardDetail keeps the odometer: it is the
  *  real progress of this job card, not decoration. */
+/** The board's per-row status chip, keyed by the row's own result. The board
+ *  draws two states — `QC Pass` and `Pending` — for a row that is either
+ *  ticked or not; this screen's rows are three-way, so a row marked Monitor or
+ *  Needs repair names that instead of reading as still pending. */
+const QC_ROW_CHIP: Record<InspectionResult | 'pending', { label: string; tone: StatusTone }> = {
+  pending: { label: 'Pending', tone: 'neutral' },
+  ok: { label: 'QC Pass', tone: 'done' },
+  monitor: { label: 'Monitor', tone: 'progress' },
+  repair: { label: 'Needs repair', tone: 'attention' },
+}
+
 /** What this screen does, in the SOD table's own words. */
 const QC_ACTIVITY = 'Pass quality check'
 
 export function WorkshopQC() {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, ar } = usePreferences()
   const { role, roleMeta, can } = useSession()
   const isMobile = useIsMobile()
   const isTablet = useIsWorkshopTablet()
   const toast = useToast()
   const stage = useJobStage()
-  /* One checkbox per row, as the board draws them: ticked means that item
-   * passed. The gate (D-219) and the server's per-item record both read the
-   * same booleans, so a pass means every row is ticked and nothing else
-   * pretends to be an answer. */
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  /* Each item's result on the three-way control (MASTER §5). Only «سليم ·
+   * OK» records the item as passed: Monitor and Needs repair are both "not
+   * passed" to the server (D-219), which refuses a pass that has any — so the
+   * quality gate reads exactly as strictly as the checkbox did. */
+  const [results, setResults] = useState<Record<string, InspectionResult>>({})
   const [returnReason, setReturnReason] = useState('')
   const [recording, setRecording] = useState(false)
 
@@ -88,16 +101,13 @@ export function WorkshopQC() {
   })
   const qcItems = checklist.data?.items ?? STANDARD_QC_CHECKS
   /* The label shown is the garage's own Arabic one where it gave one. The key
-   * is what the server records, and what a tick is stored under: keyed by the
-   * label, a language switch emptied the checklist and two items sharing a
-   * label answered each other. */
+   * is what the server records. */
   const labelOf = (item: QcChecklistItem) => (rtl && item.labelAr ? item.labelAr : item.label)
-  const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: !!checked[item.key] }))
+  const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: results[item.key] === 'ok' }))
 
-  /* A checkbox has one other state besides ticked: unticked. Items passed and
-   * items answered are therefore the same number here, which is exactly what
-   * the gate counts. */
-  const done = qcItems.filter((item) => checked[item.key]).length
+  const done = qcItems.filter((item) => results[item.key] === 'ok').length
+  const answered = qcItems.filter((item) => results[item.key]).length
+  const returned = qcItems.filter((item) => results[item.key] === 'repair').length
   const complete = done === qcItems.length
 
   // Named from the SOD table rather than hardcoded here, so the table is the
@@ -187,7 +197,7 @@ export function WorkshopQC() {
     if (!(await record('return', reason))) return
     if (await stage.advance('repair', { reason: `returned to repair by qc: ${reason}`.slice(0, 500) })) {
       setReturnReason('')
-      setChecked({})
+      setResults({})
     }
   }
 
@@ -216,7 +226,9 @@ export function WorkshopQC() {
     : undefined
   const work = (lines.data ?? []) as readonly LineRow[]
 
-  const returnHelp = t('Say what failed, so the technician knows what to fix.')
+  const returnHelp = returned
+    ? t('Items marked Needs repair go back with the reason you write here.')
+    : t('Say what failed, so the technician knows what to fix.')
 
   return (
     <div className="flex flex-col gap-6">
@@ -224,6 +236,7 @@ export function WorkshopQC() {
         stage="Quality Check"
         title="Quality Check"
         titleEn="Quality Check"
+        dual
         job={job}
         meta={
           /* The artboard's «٥ من ٦ ناجحة»: items passed, not merely answered —
@@ -353,18 +366,33 @@ export function WorkshopQC() {
             complete ? (
               <StatusChip tone="done">{t('Ready for Delivery')}</StatusChip>
             ) : (
-              <ItemsLeftBadge left={qcItems.length - done} />
+              <ItemsLeftBadge left={qcItems.length - answered} />
             )
           }
         >
-          <Checklist
-            items={qcItems.map((item) => ({ id: item.key, label: labelOf(item) }))}
-            checked={checked}
-            onToggle={(id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))}
-            dual
-            statusLabels={{ on: 'QC Pass', off: 'Pending' }}
-            disabled={!atQc || recording}
-          />
+          <ul className="m-0 flex list-none flex-col p-0">
+            {qcItems.map((item) => {
+              const label = labelOf(item)
+              const chip = QC_ROW_CHIP[results[item.key] ?? 'pending']
+              return (
+                <li
+                  key={item.key}
+                  className="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-border py-4 first:pt-0 last:border-b-0 last:pb-0"
+                >
+                  <span className="min-w-[140px] flex-1 text-[15px] font-semibold text-heading">{t(label)}</span>
+                  <StatusChip tone={chip.tone}>{biLabelBoth(chip.label, rtl, ar)}</StatusChip>
+                  <TriStateControl
+                    label={label}
+                    value={results[item.key] ?? null}
+                    size={isTablet ? 'lg' : 'md'}
+                    disabled={!atQc || recording}
+                    onChange={(next) => setResults((prev) => ({ ...prev, [item.key]: next }))}
+                    className={isMobile ? 'w-full' : 'min-w-0 flex-[1_1_420px]'}
+                  />
+                </li>
+              )
+            })}
+          </ul>
         </StagePanel>
 
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
@@ -430,7 +458,7 @@ export function WorkshopQC() {
       )}
 
       {atQc ? (
-        <StagePanel icon="RotateCcw" title="Return to Repair">
+        <StagePanel icon="RotateCcw" title="Return to Repair" tint={returned ? 'orange' : undefined}>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="qc-return-reason" className="text-sm font-semibold text-heading">
               {t('Why does it go back to repair?')}

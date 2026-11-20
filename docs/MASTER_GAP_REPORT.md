@@ -10,7 +10,7 @@ Computed from the registry. Every line is a query, not an opinion.
 |---|---|---|---|---|
 | BLK-012 | HIGH | 3 rendering capabilities are visited but assert nothing | 07 | W2 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
-| BLK-010 | MEDIUM | 60 screen files are unreachable from any route | 02 | W0 |
+| BLK-010 | MEDIUM | 52 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -118,19 +118,11 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 - `app/src/screens/public/sections/ValueProposition.tsx`
 - `app/src/screens/registry/registryShared.tsx`
 - `app/src/screens/workshop/ScheduleTimeline.tsx`
-- `app/src/screens/workshop/VehiclePicker.tsx`
 - `app/src/screens/workshop/delivery-parts.tsx`
 - `app/src/screens/workshop/estimate-parts.tsx`
 - `app/src/screens/workshop/inspection-parts.tsx`
 - `app/src/screens/workshop/job-card-detail-parts.tsx`
 - `app/src/screens/workshop/stage-chrome.tsx`
-- `app/src/screens/workshop/vehicle-catalog/american.ts`
-- `app/src/screens/workshop/vehicle-catalog/german.ts`
-- `app/src/screens/workshop/vehicle-catalog/index.ts`
-- `app/src/screens/workshop/vehicle-catalog/japanese.ts`
-- `app/src/screens/workshop/vehicle-catalog/korean.ts`
-- `app/src/screens/workshop/vehicle-catalog/other.ts`
-- `app/src/screens/workshop/vehicle-catalog/types.ts`
 - `app/src/screens/workshop/workshop-qc-parts.tsx`
 
 ## Retained as reference, deliberately not routed

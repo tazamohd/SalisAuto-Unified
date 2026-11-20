@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -202,11 +202,11 @@ stateDiagram-v2
 | D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
-| D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
+| D-Invoices | `/invoices` | app | **mock** | yes | yes | yes | verified | yes |
 | D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
 | D-FleetInvoice | `/fleet-invoice` | app | yes | yes | yes | yes | verified | yes |
-| D-Daily-Close | `/daily-close` | app | yes | yes | yes | yes | verified | yes |
+| D-Daily-Close | `/daily-close` | app | **mock** | yes | yes | yes | verified | yes |
 | D-RecordPayment | `/record-payment` | app | yes | yes | yes | yes | verified | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
@@ -215,7 +215,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **3 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

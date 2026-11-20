@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from './helpers/render'
 
@@ -96,6 +96,22 @@ describe('WorkshopQC recorded', () => {
       notes: 'Brake judder on test drive',
     })
     expect(advance).toHaveBeenCalledWith('repair', { reason: 'returned to repair by qc: Brake judder on test drive' })
+  })
+
+  it('flips each row’s bilingual status chip with that row’s own answer', async () => {
+    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+
+    // The garage's own two-item list replaces the standard six once it loads.
+    await waitFor(() => expect(screen.getAllByText('Pending · معلّق')).toHaveLength(2))
+
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
+    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
+    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(1)
+
+    // A row sent back is not pending, and does not read as passed either.
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^Needs repair/ }))
+    expect(screen.queryByText('Pending · معلّق')).toBeNull()
+    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
   })
 
   it('moves nothing when the server refuses the record', async () => {

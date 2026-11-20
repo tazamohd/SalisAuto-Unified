@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -454,13 +454,13 @@ stateDiagram-v2
 | D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
 | D-Supplier-Bill-Detail | `/supplier-bill-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Odoo-Import | `/accounting/configuration/import-odoo` | app | yes | yes | yes | yes | verified | yes |
-| D-Accounting-Config | `/accounting/configuration` | app | yes | yes | yes | yes | verified | yes |
+| D-Accounting-Config | `/accounting/configuration` | app | **mock** | — | — | — | verified | yes |
 | D-Claim-Settlement | `/claims/settlements` | app | yes | yes | yes | yes | verified | yes |
 | D-ClaimDetail | `/claims/detail` | app | yes | yes | yes | yes | verified | yes |
 | D-ClaimSubmit | `/claims/new` | app | yes | yes | yes | yes | verified | yes |
 | D-Accounting-Dashboard | `/accounting` | app | yes | yes | yes | yes | verified | yes |
-| F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
-| F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
+| F-146 | `/general-ledger` | app | **mock** | yes | yes | yes | verified | yes |
+| F-148 | `/trial-balance` | app | **mock** | yes | yes | yes | verified | yes |
 | F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
 | F-150 | `/income-statement` | app | yes | yes | yes | yes | verified | yes |
 | F-151 | `/cash-flow-statement` | app | yes | yes | yes | yes | verified | yes |
@@ -490,12 +490,12 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **4 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **53 of 248 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

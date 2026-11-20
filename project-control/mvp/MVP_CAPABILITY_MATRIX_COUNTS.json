@@ -1,15 +1,15 @@
 {
-  "total": 471,
+  "total": 469,
   "counts": {
-    "DONE": 371,
-    "NEEDS OWNERSHIP FIX": 38,
-    "MVP GAP": 3,
+    "DONE": 185,
+    "NEEDS OWNERSHIP FIX": 213,
+    "MVP GAP": 12,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
   "scopeClasses": {
-    "MVP": 302,
+    "MVP": 300,
     "FULL": 141,
     "REFERENCE": 28
   },
@@ -20,7 +20,7 @@
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
       "screens": 42,
-      "dataBacked": 42,
+      "dataBacked": 39,
       "endpoints": 248
     },
     {
@@ -60,7 +60,7 @@
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
       "screens": 12,
-      "dataBacked": 12,
+      "dataBacked": 10,
       "endpoints": 60
     },
     {
@@ -171,8 +171,8 @@
       "capability": "CAP-INVENTORY",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 13,
-      "dataBacked": 13,
+      "screens": 12,
+      "dataBacked": 12,
       "endpoints": 73
     },
     {
@@ -180,7 +180,7 @@
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
       "screens": 50,
-      "dataBacked": 50,
+      "dataBacked": 46,
       "endpoints": 248
     },
     {
@@ -219,8 +219,8 @@
       "capability": "CAP-PROCUREMENT",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 17,
-      "dataBacked": 17,
+      "screens": 16,
+      "dataBacked": 16,
       "endpoints": 38
     },
     {
@@ -268,7 +268,7 @@
       "slice": "MARKETING_CONTENT",
       "scope": "NOT_FROZEN",
       "screens": 39,
-      "dataBacked": 3,
+      "dataBacked": 2,
       "endpoints": 0
     },
     {
@@ -298,8 +298,8 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 471,
-      "attributed": 471,
+      "total": 469,
+      "attributed": 469,
       "ok": true
     },
     "endpoints": {

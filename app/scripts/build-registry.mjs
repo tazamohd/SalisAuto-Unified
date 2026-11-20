@@ -2377,7 +2377,11 @@ function reachableScreenFiles() {
   const screensDir = path.join(APP, 'src/screens')
   const all = []
   ;(function walk(dir) {
-    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    // Code-point order, as Linux readdir already returns it: Windows returns
+    // case-insensitive order, which reshuffled BLK-010 on every Windows run.
+    const entries = fs.readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    for (const f of entries) {
       const p = path.join(dir, f.name)
       if (f.isDirectory()) walk(p)
       else if (f.name.endsWith('.tsx') || f.name.endsWith('.ts')) all.push(p)
@@ -2440,23 +2444,23 @@ const { all: screenFiles, reached } = reachableScreenFiles()
  */
 const RETAINED_REFERENCE = [
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
-].map((f) => path.normalize(f))
+]
 
-const unreached = screenFiles.filter((f) => !reached.has(f)).map((f) => path.relative(APP, f))
 /*  Both lists reach MASTER_REGISTRY.json, BLOCKERS.json and the gap report,
  *  which are committed and then checked against a fresh generation - so
  *  neither may carry anything the platform decided. `path.relative` gives
- *  `src\screens\...` here and `src/screens/...` on the runner, and an
- *  unsorted list carries whatever order the directory walk returned,
- *  case-insensitive on NTFS and something else elsewhere. `localeCompare`
- *  splits the same way: a full-ICU Node orders `StaffGap.tsx` against
- *  `staff-modals.tsx` differently from a small-ICU one. Either difference
- *  fails the check for whoever did not generate the file. Forward slashes and
- *  a code-unit sort read the same everywhere. */
-const toPosix = (f) => f.split(path.sep).join('/')
-const byPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
-const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f)).map(toPosix).sort(byPath)
-const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f)).map(toPosix).sort(byPath)
+ *  `src\screens\...` here and `src/screens/...` on the runner, and the walk
+ *  order is case-insensitive on NTFS and something else elsewhere. Either
+ *  difference fails the check for whoever did not generate the file. The
+ *  conversion comes before the `RETAINED_REFERENCE` filter below, because that
+ *  list is written with forward slashes: filtering native paths against it
+ *  would call a retained file an orphan on Windows only. */
+const unreached = screenFiles
+  .filter((f) => !reached.has(f))
+  .map((f) => path.relative(APP, f).split(path.sep).join('/'))
+  .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f))
+const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f))
 
 // A path that stops existing should fail loudly rather than sit in the list
 // forever pretending to protect something.

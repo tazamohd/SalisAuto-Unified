@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -145,9 +145,9 @@ stateDiagram-v2
 | D-AutomationRules | `/automation-rules` | app | yes | yes | yes | yes | verified | yes |
 | D-ConversationHistory | `/conversation-history` | app | yes | yes | yes | yes | verified | yes |
 | D-KnowledgeBase | `/knowledge-base` | app | yes | yes | yes | yes | verified | yes |
-| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | yes | yes | verified | yes |
+| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | — | — | verified | yes |
 | D-ModelSettings | `/model-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | yes | yes | verified | yes |
+| D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | — | verified | yes |
 | D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | yes | verified | yes |
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
@@ -167,7 +167,7 @@ stateDiagram-v2
 - **5 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `integrationStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **7 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
