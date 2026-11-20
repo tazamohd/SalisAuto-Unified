@@ -77,7 +77,7 @@ release*, not when nobody has contradicted it.
 | Fact | Evidence |
 |---|---|
 | No production API or database exists; the host and region are OA-14, still `OPEN` | `GO_LIVE_RUNBOOK.md` §1; `docs/03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md` OA-14 |
-| No workflow deploys the API to production. The 11 workflows are `ci`, `mobile`, `pr-report`, `deploy-hostinger` and `site` (the static company site), `deploy-pages` (builds and publishes `app/dist`), `deploy-api-staging` (the staging VPS), three `staging-*` jobs and `restore-drill-quarterly` | `.github/workflows/` |
+| No workflow deploys the API to production. The 10 workflows are `ci` (which also posts the PR report), `mobile`, `deploy-hostinger` and `site` (the static company site), `deploy-pages` (builds and publishes `app/dist`), `deploy-api-staging` (the staging VPS), three `staging-*` jobs and `restore-drill-quarterly` | `.github/workflows/` |
 | The deployed app runs on fixtures; a live build would need E-01 + E-02 | `GO_LIVE_RUNBOOK.md` §1, §6 step 17 |
 | CI cannot run any workflow, so every check in this pack is a local run | DEF-091 (P2, open) |
 | Staging cannot reach its database either: both staging URLs are truncated, `STAGING_UAT_PASSWORD` does not exist | DEF-092 (P2, open) |
