@@ -2,7 +2,7 @@
 
 **Status:** NORMATIVE · **Owner:** Repository owner · **Scope:** the GitHub settings `main` must carry. The owner applies them; the repository cannot enforce them on itself.
 
-Today the only signal that blocks a merge is `pr-report` going red, and nothing stops a direct push to `main`. `deploy-pages.yml` now waits for CI to pass, but Vercel still deploys every push to `main`. So an unprotected `main` means an unchecked production deploy.
+Today the only signal that blocks a merge is the PR report (`Collect & Post Results` in `ci.yml`) going red, and nothing stops a direct push to `main`. `deploy-pages.yml` now waits for CI to pass, but Vercel still deploys every push to `main`. So an unprotected `main` means an unchecked production deploy.
 
 **Blocked on the plan, not on this document (2026-10-25):** both branch protection and rulesets answer 403 on this repository — *"Upgrade to GitHub Pro or make this repository public to enable this feature."* Every setting below needs one of those two owner decisions first. DEF-091 (all workflows `startup_failure` since 2026-10-19) is a separate, GitHub-side failure — see `GITHUB_ACTIONS_OUTAGE_DEF-091.md` in this directory; the required checks below are worth nothing until that is fixed, because a check that cannot start cannot block anything.
 

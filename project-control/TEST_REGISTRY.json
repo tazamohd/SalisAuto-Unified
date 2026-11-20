@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 946,
-    "cases": 9685,
+    "suites": 947,
+    "cases": 9716,
     "byKind": {
-      "INVENTORY_INTEGRITY": 434,
+      "INVENTORY_INTEGRITY": 435,
       "ACCESSIBILITY": 22,
       "E2E": 922,
       "FINANCIAL_INTEGRITY": 603,
       "SECURITY": 342,
-      "UNIT_OR_API": 6948,
-      "CONTRACT": 396,
+      "UNIT_OR_API": 6977,
+      "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
   },
@@ -7457,6 +7457,9 @@
         "starts Settings collapsed and toggles a group from its heading",
         "filters the menu by a link name or a page folded into it",
         "draws the folded-in pages as tabs and keeps the owning link lit",
+        "keeps the selected job card when moving between job-journey steps",
+        "opens a journey step with no card when none was chosen, and carries nothing elsewhere",
+        "does not carry a query into tabs of an item that does not ask for it",
         "draws no tab strip on a record below a tab",
         "opens the approvals inbox from the header",
         "marks the current route with aria-current and the blue fill",
@@ -7472,7 +7475,7 @@
         "lets a screen action bar take the bottom edge, then hands it back",
         "returns to the sidebar when the viewport widens"
       ],
-      "caseCount": 19,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -7503,6 +7506,16 @@
           "method": null,
           "path": "/receipts",
           "norm": "receipts"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
         },
         {
           "method": null,
@@ -12242,17 +12255,37 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "WorkflowBuilder — reads the workflowBuilder collection"
+        "WorkflowBuilder — authored through /workflow-builder",
+        "stepKeys"
       ],
       "cases": [
-        "renders the rows the collection returned: title, status, runs and description",
-        "reports a failed read with a retry instead of an empty register",
-        "keeps an authored workflow as a device draft and never writes it to the collection"
+        "lists each definition with its steps, approvers and status",
+        "says why a definition will not run when it applies to nothing",
+        "saves an edited chain under the row’s version, keeping the keys runs recorded",
+        "creates a definition with its chain and no status — a new one is always a draft",
+        "will not send a step with no approver, and says what is missing",
+        "offers only roles that may approve a requisition once the chain applies to one",
+        "offers the roles the tenant’s own matrix lets approve, not the shipped defaults",
+        "does not ask for the matrix for a role that cannot author a chain",
+        "activates through an edit, and shows the server’s refusal when there is one",
+        "gives a role without the authoring grant the list and nothing to change it with",
+        "keeps saved keys, derives new ones from the title, and never repeats one",
+        "stays within the contract’s forty characters"
       ],
-      "caseCount": 3,
-      "touches": [],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        }
+      ],
       "touchesRoles": [
-        "owner"
+        "procurement",
+        "accountant",
+        "owner",
+        "manager",
+        "technician"
       ]
     },
     {
@@ -12709,10 +12742,11 @@
         "refuses an empty submit and puts the message on the field",
         "submits valid fields to the repository and shows the fixture refusal instead of claiming a save",
         "creates a job card when valid fields are submitted",
+        "suggests a series in Arabic by the name the list shows, and keeps the catalogue name",
         "hides the CTA from a role without the create grant",
         "still offers the CTA on a phone, where the list is cards not a table"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -14578,13 +14612,14 @@
       "cases": [
         "pins the search box LTR and asks the keyboard for capitals",
         "opens the one matching part on Enter, as a scanner would",
+        "finds a part in Arabic by the name the row shows",
         "does nothing on Enter while the search still matches several parts",
         "narrows the table to parts under their reorder point, and back",
         "offers no reservation chip when the dataset records no reservations",
         "opens the part's ledger from its row, and says honestly when the ledger is unreachable",
         "tells a role that cannot record movements that the stock is read-only"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "parts",
@@ -18120,7 +18155,9 @@
         "design nav"
       ],
       "cases": [
-        "draws option B: ten groups, twenty-seven links",
+        "draws option B: ten groups, twenty-eight links",
+        "leads the Workshop group with the job journey, one tab per stage in order",
+        "drops a journey stage a role may not open and keeps the rest in order",
         "points every link and tab at a registered screen on its own route",
         "opens each item on its first tab, and no route belongs to two items",
         "names every link in both languages with a registered icon",
@@ -18134,8 +18171,28 @@
         "finds the tab a path is on and tells nav roots from records",
         "matches a menu search against names and folded-in tabs"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
         {
           "method": null,
           "path": "/floor-board",
@@ -18738,12 +18795,13 @@
         "places every generated item exactly once",
         "names no key the generated nav lacks (a stale journey would hide nothing, but should not lie)",
         "keeps an item whose key the journey does not know, in its generated group",
+        "never shows one group name twice (leftovers join the journey group of the same name)",
         "translates every group and item label",
         "owner sees WORKSHOP and ACCOUNTING",
         "technician never sees ACCOUNTING",
         "has a group literally named Workshop, so the contract no longer rides on one item label"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -19482,15 +19540,18 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Workflow Builder — draft persistence"
+        "Workflow Builder — drafts left on the device"
       ],
       "cases": [
-        "saves a draft through the modal into device storage",
-        "restores drafts after a reload — a fresh mount reads storage first",
+        "lists a device draft and opens it in the editor with its steps",
+        "saves it to the organization, then removes the device copy",
+        "keeps the device copy when the server refuses the save",
+        "opens a draft longer than the limit whole, and will not save or forget it until steps are removed",
+        "deletes a device draft from storage",
         "keeps a corrupted storage value from crashing the screen",
-        "deleting a draft removes it from storage so the next reload starts clean"
+        "writes nothing to device storage when a workflow is created"
       ],
-      "caseCount": 4,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -19499,7 +19560,8 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "manager"
       ]
     },
     {
@@ -19702,9 +19764,12 @@
         "checks the garage’s own list and records the pass before moving the card",
         "needs a reason to send the car back, and records it with what failed",
         "flips each row’s bilingual status chip with that row’s own answer",
-        "moves nothing when the server refuses the record"
+        "moves nothing when the server refuses the record",
+        "keeps one choice per item, and moves it when another is picked",
+        "will not pass a card with an item on Monitor, and records nothing",
+        "sends Monitor and Needs repair back as not passed, with the reason"
       ],
-      "caseCount": 4,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -46614,6 +46679,70 @@
         "parts",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
+      "file": "server/tests/workflow-builder.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "workflow-builder — authoring through the collection"
+      ],
+      "cases": [
+        "creates a definition as a draft and returns its steps exactly as sent",
+        "saves an edited step sequence and serves it on the next read — the survives-reload contract",
+        "refuses an edit made against a stale version",
+        "refuses a nameless workflow and a chain with no steps",
+        "refuses two steps that share a key",
+        "lets only a role holding the aiadmin create grant author one",
+        "is not deletable: archiving is how a chain is retired",
+        "never lists another tenant’s definitions"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": null,
+          "path": "/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": "POST",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "PATCH",
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "accountant",
+        "owner",
+        "manager",
+        "advisor"
       ]
     },
     {

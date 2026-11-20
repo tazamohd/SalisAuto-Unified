@@ -228,10 +228,12 @@ export function Inventory({
   const searched = useMemo(() => {
     const needle = query.trim().toLowerCase()
     if (!needle) return parts
+    // The row shows `t(part.name)`, so the name as displayed is searched as
+    // well as the stored one: in Arabic a user types the name they can see.
     return parts.filter((part) =>
-      [part.name, part.sku].some((field) => field.toLowerCase().includes(needle))
+      [part.name, t(part.name), part.sku].some((field) => field.toLowerCase().includes(needle))
     )
-  }, [parts, query])
+  }, [parts, query, t])
 
   const zones = useMemo(
     () => [...new Set(parts.map((part) => part.zoneCode).filter((code): code is string => !!code))].sort(),

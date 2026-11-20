@@ -143,12 +143,27 @@ export interface QualityControlRow extends EntityMeta {
   notes?: string
 }
 
+/** One step of an approval chain, as `workflowStep` in the contract pins it. */
+export interface WorkflowStepRow {
+  key: string
+  title: string
+  titleAr?: string
+  approverRole: string
+}
+
 export interface WorkflowBuilderRow extends EntityMeta {
   id: string
   title: string
   nameAr: string
   description?: string
   status?: string
+  /** `''` when the definition names no subject; today only `requisition`. */
+  appliesTo?: string
+  /** Stored as written; only a chain of `WorkflowStepRow` is runnable. */
+  steps?: readonly unknown[]
+  stepCount?: number
+  runnable?: boolean
+  notRunnableReason?: string
   runCount?: number
 }
 /* end */
