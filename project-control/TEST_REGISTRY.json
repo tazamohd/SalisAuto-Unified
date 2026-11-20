@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12897,7 +12897,7 @@
         "offers no quality decision on a card that is not at repair or QC",
         "still warns a technician about the duty conflict before any request",
         "shows the record it is judging, not a constant",
-        "gives every checklist row the bilingual three-state control"
+        "gives every checklist row the board’s bilingual status chip"
       ],
       "caseCount": 7,
       "touches": [
