@@ -142,6 +142,16 @@ export async function apiCreateEstimate(
   return (await res.json()) as { _id: string; id: string; totalHalalas: number }
 }
 
+/** SAL-11: an estimate is priced first and put forward second — the customer
+ *  may only decide on one that was sent. */
+export async function apiSendEstimate(request: APIRequestContext, token: string, estimateId: string): Promise<void> {
+  const res = await request.patch(`/api/v1/estimates/${estimateId}`, {
+    headers: { authorization: `Bearer ${token}` },
+    data: { status: 'sent' },
+  })
+  expect(res.status(), `setup send estimate: ${await res.text()}`).toBe(200)
+}
+
 /** The one-time approval link an advisor sends the customer. The plaintext
  *  token comes back exactly once, here; only its hash is stored. */
 export async function apiIssueApprovalLink(

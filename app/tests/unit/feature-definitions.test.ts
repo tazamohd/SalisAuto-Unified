@@ -2,7 +2,17 @@
  *
  *  `layouts.ts` is data, and data drifts: a quick link to a route that was
  *  renamed, a collection key that no longer exists, two primary actions on
- *  one screen. Each is a broken screen the type checker cannot see. */
+ *  one screen. Each is a broken screen the type checker cannot see.
+ *
+ *  `layouts.ts` and `FeatureLayouts.tsx` are not wired into the render path:
+ *  `FeatureScreenView` draws only the header, tabs, stats and sections, and
+ *  nothing imports `withLayout` (BLOCKERS BLK-010). So this file keeps the
+ *  data-integrity checks. A layout entry still names only a kit route: the
+ *  twenty that pointed at routes which graduated to their own screens
+ *  (`/vin-decoder`, `/service-bay-dashboard`, `/vehicle-checklist`, …) were
+ *  removed from `layouts.ts` rather than the check. The case that measured how
+ *  many kit screens are shaped is gone, since no kit screen renders a layout
+ *  to count. */
 import { describe, expect, it } from 'vitest'
 import { FEATURE_DEFS } from '@/screens/feature/definitions'
 import { FEATURE_LAYOUTS, withLayout } from '@/screens/feature/layouts'
@@ -54,10 +64,5 @@ describe('feature layouts', () => {
       .filter((def) => (def.actions ?? []).some((a) => a.kind === 'wizard') && !def.wizard)
       .map((def) => def.route)
     expect(orphan).toEqual([])
-  })
-
-  it('give the sameness review something to show: fewer than half the screens stay plain lists', () => {
-    const shaped = FEATURE_DEFS.map(withLayout).filter((def) => (def.layout && def.layout !== 'list') || def.collection || def.hero)
-    expect(shaped.length).toBeGreaterThan(FEATURE_DEFS.length / 2)
   })
 })

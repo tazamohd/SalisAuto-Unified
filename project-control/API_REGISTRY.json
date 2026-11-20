@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -13754,6 +13754,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
@@ -13801,6 +13802,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
@@ -29841,6 +29843,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
@@ -62385,8 +62388,10 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-WORKFLOW-BUILDER-WIRING-TEST-TSX",
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62427,8 +62432,10 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-WORKFLOW-BUILDER-WIRING-TEST-TSX",
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62469,6 +62476,7 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62509,6 +62517,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62618,6 +62627,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },

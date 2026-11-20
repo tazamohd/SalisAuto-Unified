@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,15 +12,15 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 891,
-    "cases": 9141,
+    "cases": 9169,
     "byKind": {
-      "INVENTORY_INTEGRITY": 334,
+      "INVENTORY_INTEGRITY": 335,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6785,
-      "CONTRACT": 396,
+      "UNIT_OR_API": 6811,
+      "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
   },
@@ -1645,6 +1645,11 @@
           "method": null,
           "path": "/vehicle-inspections",
           "norm": "vehicle-inspections"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-findings",
+          "norm": "inspection-findings"
         },
         {
           "method": "POST",
@@ -6334,22 +6339,39 @@
         "AuditLog"
       ],
       "cases": [
-        "keeps the smoke contract: the Settings H1, the Workshop Profile card and the section nav",
-        "demo mode shows a read-only notice but keeps the inputs editable, and Save arms only once dirty",
-        "Manage Billing links to the subscription page",
-        "danger zone reset needs the typed word, then reloads the page",
+        "keeps the smoke contract: the Settings H1 and the category hub over the form",
+        "Manage subscription links to the subscription page",
         "renders the header, the Change Password form with the right autocomplete hints",
-        "validates the confirmation on blur, before any submit",
-        "says \"Password changed\" and clears the form on success",
-        "shows the demo-data notice, groups entries by day, and pins IPs LTR",
+        "validates the confirmation on blur, before any submit, and clears it once it matches",
+        "lists what the server recorded, groups entries by day, and pins IPs LTR",
         "filters by category chip and reports an honest empty state"
       ],
-      "caseCount": 9,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
           "path": "/settings",
           "norm": "settings"
+        },
+        {
+          "method": null,
+          "path": "/branches",
+          "norm": "branches"
+        },
+        {
+          "method": null,
+          "path": "/zatca-settings",
+          "norm": "zatca-settings"
+        },
+        {
+          "method": null,
+          "path": "/templates",
+          "norm": "templates"
+        },
+        {
+          "method": null,
+          "path": "/vat-settings",
+          "norm": "vat-settings"
         },
         {
           "method": null,
@@ -6452,6 +6474,9 @@
         "starts Settings collapsed and toggles a group from its heading",
         "filters the menu by a link name or a page folded into it",
         "draws the folded-in pages as tabs and keeps the owning link lit",
+        "keeps the selected job card when moving between job-journey steps",
+        "opens a journey step with no card when none was chosen, and carries nothing elsewhere",
+        "does not carry a query into tabs of an item that does not ask for it",
         "draws no tab strip on a record below a tab",
         "opens the approvals inbox from the header",
         "marks the current route with aria-current and the blue fill",
@@ -6467,7 +6492,7 @@
         "lets a screen action bar take the bottom edge, then hands it back",
         "returns to the sidebar when the viewport widens"
       ],
-      "caseCount": 19,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -6498,6 +6523,16 @@
           "method": null,
           "path": "/receipts",
           "norm": "receipts"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
         },
         {
           "method": null,
@@ -7478,16 +7513,14 @@
       "surface": "app",
       "describes": [
         "CustomerAppHome",
-        "CustomerAppShell",
-        "CustomerAppGarage"
+        "CustomerAppShell"
       ],
       "cases": [
-        "shows the greeting before the collections land, then the live hero",
-        "keeps the four quick actions and the vehicle list",
-        "keeps the five tabs and badges Tracking while a job is in progress",
-        "opens a bottom-sheet form from \"Add Vehicle\" and adds the vehicle"
+        "greets before the collections land, with the loading state under it, then the live hero",
+        "lists the customer’s vehicles from the collection",
+        "keeps the four board tabs and no operational sidebar"
       ],
-      "caseCount": 4,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -7496,18 +7529,13 @@
         },
         {
           "method": null,
-          "path": "/customer-app/garage",
-          "norm": "customer-app/garage"
-        },
-        {
-          "method": null,
           "path": "/customer-app/appointments",
           "norm": "customer-app/appointments"
         },
         {
           "method": null,
-          "path": "/customer-app/service-tracking",
-          "norm": "customer-app/service-tracking"
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
         },
         {
           "method": null,
@@ -10966,17 +10994,37 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "WorkflowBuilder — persisted through workflowDefinitions"
+        "WorkflowBuilder — authored through /workflow-builder",
+        "stepKeys"
       ],
       "cases": [
-        "renders the rows and step sequence the collection returned",
-        "saves an edited step sequence back through update — the survives-reload contract",
-        "creates a new workflow through the collection with its steps as the definition"
+        "lists each definition with its steps, approvers and status",
+        "says why a definition will not run when it applies to nothing",
+        "saves an edited chain under the row’s version, keeping the keys runs recorded",
+        "creates a definition with its chain and no status — a new one is always a draft",
+        "will not send a step with no approver, and says what is missing",
+        "offers only roles that may approve a requisition once the chain applies to one",
+        "offers the roles the tenant’s own matrix lets approve, not the shipped defaults",
+        "does not ask for the matrix for a role that cannot author a chain",
+        "activates through an edit, and shows the server’s refusal when there is one",
+        "gives a role without the authoring grant the list and nothing to change it with",
+        "keeps saved keys, derives new ones from the title, and never repeats one",
+        "stays within the contract’s forty characters"
       ],
-      "caseCount": 3,
-      "touches": [],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        }
+      ],
       "touchesRoles": [
-        "owner"
+        "procurement",
+        "accountant",
+        "owner",
+        "manager",
+        "technician"
       ]
     },
     {
@@ -11431,10 +11479,11 @@
         "opens the create dialog rather than navigating somewhere hopeful",
         "refuses an empty submit and puts the message on the field",
         "creates a job card when valid fields are submitted",
+        "suggests a series in Arabic by the name the list shows, and keeps the catalogue name",
         "hides the CTA from a role without the create grant",
         "still offers the CTA on a phone, where the list is cards not a table"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -11717,7 +11766,7 @@
         "pins the primary action to the bottom of a phone",
         "keeps what was typed at check-in, per job card",
         "does not leak one card’s draft into another",
-        "links the stages already passed to their screens for this card",
+        "links every stage on the rail to its screen for this card",
         "summarises the job card it was opened for, not the design’s demo row",
         "refuses to complete delivery with an unfinished checklist"
       ],
@@ -11769,14 +11818,14 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "JobCardForm — vehicle picker"
+        "JobCardForm — vehicle fields and the catalogue reference"
       ],
       "cases": [
-        "cascades make → model → year → trim into the Vehicle field",
+        "cascades brand → series → year into the generation and its regional trims",
         "explains the generation, the badge twin and the factory manual",
         "links the maker’s owner portal when one is on record",
-        "offers no model year before 2000",
-        "leaves the Vehicle field editable after a pick"
+        "describes no car before the catalogue’s first model year, 2000",
+        "keeps the series editable for a car the catalogue does not know"
       ],
       "caseCount": 5,
       "touches": [],
@@ -13201,18 +13250,19 @@
       "describes": [
         "scanner-friendly SKU search",
         "quick filters",
-        "the primary action"
+        "starting a movement"
       ],
       "cases": [
         "pins the search box LTR and asks the keyboard for capitals",
         "opens the one matching part on Enter, as a scanner would",
+        "finds a part in Arabic by the name the row shows",
         "does nothing on Enter while the search still matches several parts",
         "narrows the table to parts under their reorder point, and back",
         "offers no reservation chip when the dataset records no reservations",
-        "asks which part, then opens that part\\'s ledger",
-        "is not offered to a role that cannot record movements"
+        "opens the part's ledger from its row, and says honestly when the ledger is unreachable",
+        "tells a role that cannot record movements that the stock is read-only"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "parts",
@@ -13859,10 +13909,16 @@
         "idle reset"
       ],
       "cases": [
-        "checks a walk-in through to a ticket in demo mode",
-        "announces the countdown and clears the flow after a minute untouched"
+        "stays closed at step one when there are no workshop records to check against",
+        "checks a walk-in through to a ticket that promises no invented wait",
+        "announces the countdown politely after a minute untouched",
+        "clears the customer and returns to step one when the countdown runs out",
+        "restarts the minute on any touch, key or pointer input",
+        "cancels a running countdown when someone touches the screen",
+        "drops a booking that answers after the terminal has reset",
+        "does not run on step one, where nobody has been identified"
       ],
-      "caseCount": 2,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -13871,7 +13927,7 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "frontdesk"
       ]
     },
     {
@@ -14021,11 +14077,11 @@
       ],
       "cases": [
         "matches the flat hyphenated sub-routes as well as nested ones",
-        "gives the technician five real tabs, on the flat routes too",
+        "never lets a prefix swallow a longer sibling route",
+        "gives the technician five real tabs on the phone bar, on the flat routes too",
         "gives the purchase agent a surface whose brand link lands on a real route",
-        "gives the client portal its five tabs",
-        "shows skeleton numerals while loading and the shift chip to the time clock",
-        "offers parts and photo from the current job, and keeps Open Job as the primary action",
+        "gives the client portal its five tabs, home first",
+        "shows skeleton numerals while loading, then the current job with Open Job as its action",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
@@ -14054,8 +14110,18 @@
         },
         {
           "method": null,
+          "path": "/purchase-agent-dashboard",
+          "norm": "purchase-agent-dashboard"
+        },
+        {
+          "method": null,
           "path": "/client-portal-invoices",
           "norm": "client-portal-invoices"
+        },
+        {
+          "method": null,
+          "path": "/client-portal-dashboard",
+          "norm": "client-portal-dashboard"
         },
         {
           "method": null,
@@ -14066,6 +14132,16 @@
           "method": null,
           "path": "/unmapped-portal",
           "norm": "unmapped-portal"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-dashboard",
+          "norm": "technician-portal-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-nonexistent",
+          "norm": "technician-portal-nonexistent"
         },
         {
           "method": null,
@@ -14084,18 +14160,13 @@
         },
         {
           "method": null,
-          "path": "/purchase-agent-dashboard",
-          "norm": "purchase-agent-dashboard"
+          "path": "/purchase-agent-",
+          "norm": "purchase-agent-"
         },
         {
           "method": null,
           "path": "/client-portal-vehicles",
           "norm": "client-portal-vehicles"
-        },
-        {
-          "method": null,
-          "path": "/client-portal-dashboard",
-          "norm": "client-portal-dashboard"
         }
       ],
       "touchesRoles": [
@@ -14845,6 +14916,7 @@
         "WorkshopCheckIn shows neither notice when the registers hold the job’s records",
         "WorkshopInspection says no findings are recorded yet",
         "WorkshopInspection shows no empty state while the findings read is pending",
+        "WorkshopInspection takes no verdict on a chosen card until its saved findings have loaded",
         "WorkshopSignature says no invoice is raised for the job",
         "says the assigned branch is missing rather than printing \"—\"",
         "names the branch when the read has it",
@@ -14853,7 +14925,7 @@
         "renders the empty state’s title and description translated, with no English left",
         "translates the WelcomePage empty state the same way"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -16374,7 +16446,9 @@
         "design nav"
       ],
       "cases": [
-        "draws option B: ten groups, twenty-seven links",
+        "draws option B: ten groups, twenty-eight links",
+        "leads the Workshop group with the job journey, one tab per stage in order",
+        "drops a journey stage a role may not open and keeps the rest in order",
         "points every link and tab at a registered screen on its own route",
         "opens each item on its first tab, and no route belongs to two items",
         "names every link in both languages with a registered icon",
@@ -16388,8 +16462,28 @@
         "finds the tab a path is on and tells nav roots from records",
         "matches a menu search against names and folded-in tabs"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
         {
           "method": null,
           "path": "/floor-board",
@@ -16507,11 +16601,26 @@
         "bind only to collections the repository has",
         "carry at most one primary action per screen",
         "give every layout the block it renders from",
-        "open a wizard only from a wizard action",
-        "give the sameness review something to show: fewer than half the screens stay plain lists"
+        "open a wizard only from a wizard action"
       ],
-      "caseCount": 7,
-      "touches": [],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vin-decoder",
+          "norm": "vin-decoder"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-checklist",
+          "norm": "vehicle-checklist"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -16977,12 +17086,13 @@
         "places every generated item exactly once",
         "names no key the generated nav lacks (a stale journey would hide nothing, but should not lie)",
         "keeps an item whose key the journey does not know, in its generated group",
+        "never shows one group name twice (leftovers join the journey group of the same name)",
         "translates every group and item label",
         "owner sees WORKSHOP and ACCOUNTING",
         "technician never sees ACCOUNTING",
         "has a group literally named Workshop, so the contract no longer rides on one item label"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -17698,15 +17808,18 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Workflow Builder — draft persistence"
+        "Workflow Builder — drafts left on the device"
       ],
       "cases": [
-        "saves a draft through the modal into device storage",
-        "restores drafts after a reload — a fresh mount reads storage first",
+        "lists a device draft and opens it in the editor with its steps",
+        "saves it to the organization, then removes the device copy",
+        "keeps the device copy when the server refuses the save",
+        "opens a draft longer than the limit whole, and will not save or forget it until steps are removed",
+        "deletes a device draft from storage",
         "keeps a corrupted storage value from crashing the screen",
-        "deleting a draft removes it from storage so the next reload starts clean"
+        "writes nothing to device storage when a workflow is created"
       ],
-      "caseCount": 4,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -17715,7 +17828,8 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "manager"
       ]
     },
     {
@@ -17917,9 +18031,13 @@
       "cases": [
         "checks the garage’s own list and records the pass before moving the card",
         "needs a reason to send the car back, and records it with what failed",
-        "moves nothing when the server refuses the record"
+        "flips each row’s bilingual status chip with that row’s own answer",
+        "moves nothing when the server refuses the record",
+        "keeps one choice per item, and moves it when another is picked",
+        "will not pass a card with an item on Monitor, and records nothing",
+        "sends Monitor and Needs repair back as not passed, with the reason"
       ],
-      "caseCount": 3,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -44405,51 +44523,66 @@
       ]
     },
     {
-      "id": "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
-      "file": "server/tests/workflow-definitions.test.ts",
+      "id": "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
+      "file": "server/tests/workflow-builder.test.ts",
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "workflowDefinitions — writable collection, tenant-scoped"
+        "workflow-builder — authoring through the collection"
       ],
       "cases": [
-        "lists the seeded definitions for the tenant",
-        "creates a workflow, defaults to draft with no steps, and reads it back",
-        "persists a step sequence as JSON and returns it exactly — the survives-reload contract",
-        "refuses a create from a role without the ai create grant",
-        "refuses an empty name rather than storing a nameless workflow",
-        "never lists another tenant’s workflow definitions"
+        "creates a definition as a draft and returns its steps exactly as sent",
+        "saves an edited step sequence and serves it on the next read — the survives-reload contract",
+        "refuses an edit made against a stale version",
+        "refuses a nameless workflow and a chain with no steps",
+        "refuses two steps that share a key",
+        "lets only a role holding the aiadmin create grant author one",
+        "is not deletable: archiving is how a chain is retired",
+        "never lists another tenant’s definitions"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions",
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": null,
+          "path": "/workflow-definitions",
           "norm": "workflow-definitions"
         },
         {
           "method": "POST",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
         },
         {
           "method": "PATCH",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
         },
         {
           "method": "DELETE",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
         }
       ],
       "touchesRoles": [
+        "procurement",
+        "accountant",
         "owner",
+        "manager",
         "advisor"
       ]
     },
