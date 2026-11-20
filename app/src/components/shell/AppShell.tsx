@@ -222,11 +222,20 @@ function AppShellFrame({ children }: { children: ReactNode }) {
  *  route — a record a level below keeps its page to itself. */
 function SectionTabs({ pathname }: { pathname: string }) {
   const { t, rtl } = usePreferences()
+  const { search } = useLocation()
   const groups = useDesignNav()
   const item = designNavItemFor(pathname, groups)
   const tabs = item?.tabs ?? []
   const current = item ? designNavTabFor(item, pathname) : undefined
   if (tabs.length < 2 || !current || current.route !== pathname) return null
+  const here = new URLSearchParams(search)
+  const kept = new URLSearchParams()
+  for (const name of item?.carries ?? []) {
+    const value = here.get(name)
+    if (value) kept.set(name, value)
+  }
+  const query = kept.toString()
+  const suffix = query ? `?${query}` : ''
   return (
     <nav aria-label={t('Page sections')} className="-mb-2 flex gap-1 overflow-x-auto border-b border-border">
       {tabs.map((tab) => {
@@ -234,7 +243,7 @@ function SectionTabs({ pathname }: { pathname: string }) {
         return (
           <Link
             key={tab.route}
-            to={tab.route}
+            to={tab.route + suffix}
             aria-current={selected ? 'page' : undefined}
             lang={rtl ? 'ar' : 'en'}
             className={cn(

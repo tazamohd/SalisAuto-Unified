@@ -29,11 +29,11 @@ const ITEMS = DESIGN_NAV.flatMap((g) => g.items)
 const TABS = ITEMS.flatMap((i) => i.tabs ?? [])
 
 describe('design nav', () => {
-  it('draws option B: ten groups, twenty-seven links', () => {
+  it('draws option B: ten groups, twenty-eight links', () => {
     expect(DESIGN_NAV.map((g) => [g.key, g.items.length])).toEqual([
       ['top', 1],
       ['front', 2],
-      ['workshop', 3],
+      ['workshop', 4],
       ['customers', 3],
       ['finance', 5],
       ['parts', 3],
@@ -42,8 +42,45 @@ describe('design nav', () => {
       ['insight', 3],
       ['settings', 2],
     ])
-    expect(ITEMS).toHaveLength(27)
+    expect(ITEMS).toHaveLength(28)
     expect(DESIGN_NAV.filter((g) => g.collapsed).map((g) => g.key)).toEqual(['settings'])
+  })
+
+  it('leads the Workshop group with the job journey, one tab per stage in order', () => {
+    const workshop = DESIGN_NAV.find((g) => g.key === 'workshop')
+    const journey = workshop?.items[0]
+    expect(journey?.key).toBe('journey')
+    expect(journey?.tabs?.map((t) => t.en)).toEqual([
+      'Check-in',
+      'Inspection',
+      'Estimate & approval',
+      'Repair',
+      'Quality check',
+      'Delivery',
+    ])
+    // Each stage keeps its own screen, so its own permission check.
+    expect(journey?.tabs?.map((t) => t.screen)).toEqual([
+      CHECK_IN_SCREEN,
+      'WorkshopInspection',
+      'WorkshopEstimate',
+      'JobCardDetail',
+      'WorkshopQC',
+      'WorkshopDelivery',
+    ])
+  })
+
+  it('drops a journey stage a role may not open and keeps the rest in order', () => {
+    const journeyFor = (allowed: (screen: string) => boolean) =>
+      designNavFor(allowed, () => false).flatMap((g) => g.items).find((i) => i.key === 'journey')
+    const noEstimates = journeyFor((screen) => screen !== 'WorkshopEstimate')
+    expect(noEstimates?.tabs?.map((t) => t.route)).toEqual([
+      CHECK_IN_ROUTE,
+      '/workshop-inspection',
+      '/job-card-detail',
+      '/workshop-qc',
+      '/workshop-delivery',
+    ])
+    expect(designNavItemFor('/workshop-qc', designNavFor(() => true, () => false))?.key).toBe('journey')
   })
 
   it('points every link and tab at a registered screen on its own route', () => {

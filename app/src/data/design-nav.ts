@@ -1,4 +1,4 @@
-/** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-seven
+/** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-eight
  *  links, every one with its Arabic and English name.
  *
  *  Pages that used to be separate links are now `tabs` of the link that owns
@@ -17,6 +17,7 @@
  *  checks the same name when it is followed. */
 export type DesignNavKey =
   | 'dashboard'
+  | 'journey'
   | 'appointments'
   | 'callCenter'
   | 'jobs'
@@ -67,6 +68,10 @@ export interface DesignNavItem {
   /** The pages folded into this link, own route first. Absent or a single
    *  tab: no tab strip. */
   tabs?: readonly DesignNavTab[]
+  /** Query parameters a tab link keeps when moving between this item's tabs
+   *  — the job journey's steps all act on the card in `?id=`, so switching
+   *  step keeps that card. The sidebar link itself never carries them. */
+  carries?: readonly string[]
   /** The orange open-count badge. Called as a React hook — once per render,
    *  from that item's own component — so it may use react-query. Return
    *  `undefined` while unknown; no badge is drawn for 0 or undefined. */
@@ -125,7 +130,6 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         tabs: [
           tab('List', 'القائمة', '/appointments', 'Appointments'),
           tab('Calendar', 'التقويم', '/appointment-calendar', 'AppointmentCalendar'),
-          tab('Vehicle check-in', 'استلام المركبة', CHECK_IN_ROUTE, CHECK_IN_SCREEN),
         ],
       },
       {
@@ -142,6 +146,24 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     en: 'Workshop',
     ar: 'الورشة',
     items: [
+      /* The job's journey, in the order the car moves through it. Each step
+       * is its own screen with its own permission check, so a role sees only
+       * the steps it may open — a technician without estimates loses that tab,
+       * not the journey. The step screens act on the job card in `?id=`;
+       * opened from here with none, each says so and points to the floor
+       * board rather than acting on a card nobody chose. */
+      {
+        key: 'journey', en: 'Job journey', ar: 'رحلة العمل', icon: 'Route', route: CHECK_IN_ROUTE, screen: CHECK_IN_SCREEN,
+        carries: ['id'],
+        tabs: [
+          tab('Check-in', 'الاستلام', CHECK_IN_ROUTE, CHECK_IN_SCREEN),
+          tab('Inspection', 'الفحص', '/workshop-inspection', 'WorkshopInspection'),
+          tab('Estimate & approval', 'عرض السعر والموافقة', '/workshop-estimate', 'WorkshopEstimate'),
+          tab('Repair', 'الإصلاح', '/job-card-detail', 'JobCardDetail'),
+          tab('Quality check', 'فحص الجودة', '/workshop-qc', 'WorkshopQC'),
+          tab('Delivery', 'التسليم', '/workshop-delivery', 'WorkshopDelivery'),
+        ],
+      },
       {
         key: 'jobs', en: 'Job cards', ar: 'بطاقات العمل', icon: 'ClipboardList', route: '/job-cards', screen: 'JobCards',
         tabs: [
