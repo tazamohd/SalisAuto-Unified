@@ -26,6 +26,60 @@ function validatePassword(t: (s: string) => string, current: string, next: strin
   return errors
 }
 
+type PwErrors = { current?: string; next?: string; confirm?: string }
+type PwKey = keyof PwErrors
+
+/** The three Change Password fields, shared by the desktop and phone layouts.
+ *
+ *  `autoComplete` tells a password manager which field is which: it fills the
+ *  saved password into Current only, and offers to generate and save into New
+ *  and Confirm. Each field's error is tied to it with `aria-describedby`, so a
+ *  screen reader reads the reason with the field rather than a stray line. */
+function PasswordFields({
+  idPrefix,
+  values,
+  errors,
+  onChange,
+  onConfirmBlur,
+}: {
+  idPrefix: string
+  values: Record<PwKey, string>
+  errors: PwErrors
+  onChange: (key: PwKey, value: string) => void
+  onConfirmBlur: () => void
+}) {
+  const { t } = usePreferences()
+  const fields: { key: PwKey; id: string; label: string; autoComplete: string }[] = [
+    { key: 'current', id: `${idPrefix}current-pw`, label: t('Current Password'), autoComplete: 'current-password' },
+    { key: 'next', id: `${idPrefix}new-pw`, label: t('New Password'), autoComplete: 'new-password' },
+    { key: 'confirm', id: `${idPrefix}confirm-pw`, label: t('Confirm Password'), autoComplete: 'new-password' },
+  ]
+  return (
+    <>
+      {fields.map(({ key, id, label, autoComplete }) => {
+        const error = errors[key]
+        return (
+          <div key={key} className="flex flex-col gap-1.5">
+            <label htmlFor={id} className="font-action text-xs font-medium text-body">{label}</label>
+            <Input
+              id={id}
+              type="password"
+              autoComplete={autoComplete}
+              placeholder="••••••••"
+              value={values[key]}
+              onChange={(e) => onChange(key, e.target.value)}
+              onBlur={key === 'confirm' ? onConfirmBlur : undefined}
+              invalid={Boolean(error)}
+              aria-describedby={error ? `${id}-error` : undefined}
+            />
+            {error ? <span id={`${id}-error`} className="text-[11px] text-salis-orange-ink">{error}</span> : null}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 export function Profile() {
   const { t, language, theme } = usePreferences()
   const { userName, roleLabel, user, live, status, updateProfile, changePassword } = useSession()
@@ -44,13 +98,26 @@ export function Profile() {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [pwErrors, setPwErrors] = useState<{ current?: string; next?: string; confirm?: string }>({})
+  const [pwErrors, setPwErrors] = useState<PwErrors>({})
   const [busy, setBusy] = useState(false)
   /* A save the server did not accept for a reason the user cannot fix on a
    * field — the network, a 5xx. Shown in place with a retry of the same save
    * rather than only as a toast that is gone before it is read (BLK-013 pack
    * U). A refused password stays on its field instead. */
   const [saveError, setSaveError] = useState<string | null>(null)
+
+  const pwValues = { current: currentPassword, next: newPassword, confirm: confirmPassword }
+  const setPw = (key: PwKey, value: string) =>
+    (key === 'current' ? setCurrentPassword : key === 'next' ? setNewPassword : setConfirmPassword)(value)
+
+  /** A mismatched confirmation is said as soon as the user leaves the field,
+   *  not only after Save; a matching one clears that error. An empty field
+   *  is left alone until Save — leaving it is not yet a mistake. */
+  function checkConfirmation() {
+    if (!confirmPassword || !newPassword) return
+    const mismatch = confirmPassword !== newPassword
+    setPwErrors((errors) => ({ ...errors, confirm: mismatch ? t('Passwords do not match') : undefined }))
+  }
 
   /** Neither field can silently no-op: a demo build (`!live`) has no account
    *  to change either against, so both say so up front rather than the
@@ -192,48 +259,13 @@ export function Profile() {
         <Card className="rounded-2xl p-4">
           <h2 className="mb-3 text-base font-bold text-heading">{t('Change Password')}</h2>
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="m-current-pw" className="font-action text-xs font-medium text-body">{t('Current Password')}</label>
-              <Input
-                id="m-current-pw"
-                autoComplete="current-password"
-                type="password"
-                placeholder="••••••••"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                aria-invalid={Boolean(pwErrors.current)}
-                aria-describedby={pwErrors.current ? "m-current-pw-error" : undefined}
-              />
-              {pwErrors.current ? <span id="m-current-pw-error" className="text-[11px] text-salis-orange-ink">{pwErrors.current}</span> : null}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="m-new-pw" className="font-action text-xs font-medium text-body">{t('New Password')}</label>
-              <Input
-                id="m-new-pw"
-                autoComplete="new-password"
-                type="password"
-                placeholder="••••••••"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                aria-invalid={Boolean(pwErrors.next)}
-                aria-describedby={pwErrors.next ? "m-new-pw-error" : undefined}
-              />
-              {pwErrors.next ? <span id="m-new-pw-error" className="text-[11px] text-salis-orange-ink">{pwErrors.next}</span> : null}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="m-confirm-pw" className="font-action text-xs font-medium text-body">{t('Confirm Password')}</label>
-              <Input
-                id="m-confirm-pw"
-                autoComplete="new-password"
-                type="password"
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                aria-invalid={Boolean(pwErrors.confirm)}
-                aria-describedby={pwErrors.confirm ? "m-confirm-pw-error" : undefined}
-              />
-              {pwErrors.confirm ? <span id="m-confirm-pw-error" className="text-[11px] text-salis-orange-ink">{pwErrors.confirm}</span> : null}
-            </div>
+            <PasswordFields
+              idPrefix="m-"
+              values={pwValues}
+              errors={pwErrors}
+              onChange={setPw}
+              onConfirmBlur={checkConfirmation}
+            />
           </div>
         </Card>
 
@@ -285,48 +317,13 @@ export function Profile() {
       <Card className="rounded-2xl p-6">
         <h2 className="mb-4 text-base font-bold text-heading">{t('Change Password')}</h2>
         <div className="flex flex-col gap-3.5">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="current-pw" className="font-action text-xs font-medium text-body">{t('Current Password')}</label>
-            <Input
-              id="current-pw"
-              autoComplete="current-password"
-              type="password"
-              placeholder="••••••••"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              aria-invalid={Boolean(pwErrors.current)}
-              aria-describedby={pwErrors.current ? "current-pw-error" : undefined}
-            />
-            {pwErrors.current ? <span id="current-pw-error" className="text-[11px] text-salis-orange-ink">{pwErrors.current}</span> : null}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="new-pw" className="font-action text-xs font-medium text-body">{t('New Password')}</label>
-            <Input
-              id="new-pw"
-              autoComplete="new-password"
-              type="password"
-              placeholder="••••••••"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              aria-invalid={Boolean(pwErrors.next)}
-              aria-describedby={pwErrors.next ? "new-pw-error" : undefined}
-            />
-            {pwErrors.next ? <span id="new-pw-error" className="text-[11px] text-salis-orange-ink">{pwErrors.next}</span> : null}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="confirm-pw" className="font-action text-xs font-medium text-body">{t('Confirm Password')}</label>
-            <Input
-              id="confirm-pw"
-              autoComplete="new-password"
-              type="password"
-              placeholder="••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              aria-invalid={Boolean(pwErrors.confirm)}
-              aria-describedby={pwErrors.confirm ? "confirm-pw-error" : undefined}
-            />
-            {pwErrors.confirm ? <span id="confirm-pw-error" className="text-[11px] text-salis-orange-ink">{pwErrors.confirm}</span> : null}
-          </div>
+          <PasswordFields
+            idPrefix=""
+            values={pwValues}
+            errors={pwErrors}
+            onChange={setPw}
+            onConfirmBlur={checkConfirmation}
+          />
         </div>
       </Card>
 

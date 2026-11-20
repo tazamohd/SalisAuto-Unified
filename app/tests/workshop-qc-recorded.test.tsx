@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from './helpers/render'
 
@@ -58,8 +58,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Test Drive/ }))
-    await userEvent.click(screen.getByRole('checkbox', { name: /Cleaned/ }))
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
@@ -77,7 +77,7 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Cleaned/ }))
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
     const back = screen.getByRole('button', { name: /Return to Repair/ })
     expect(back).toBeDisabled()
 
@@ -95,13 +95,29 @@ describe('WorkshopQC recorded', () => {
     expect(advance).toHaveBeenCalledWith('repair', { reason: 'returned to repair by qc: Brake judder on test drive' })
   })
 
+  it('flips each row’s bilingual status chip with that row’s own answer', async () => {
+    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+
+    // The garage's own two-item list replaces the standard six once it loads.
+    await waitFor(() => expect(screen.getAllByText('Pending · معلّق')).toHaveLength(2))
+
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
+    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
+    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(1)
+
+    // A row sent back is not pending, and does not read as passed either.
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^Needs repair/ }))
+    expect(screen.queryByText('Pending · معلّق')).toBeNull()
+    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
+  })
+
   it('moves nothing when the server refuses the record', async () => {
     const { RepositoryError } = await import('@/data/repository')
     recordQcResult.mockRejectedValue(new RepositoryError('rule_violated', 'A pass needs every item passed.'))
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Test Drive/ }))
-    await userEvent.click(screen.getByRole('checkbox', { name: /Cleaned/ }))
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(await screen.findByText('A pass needs every item passed.')).toBeInTheDocument()

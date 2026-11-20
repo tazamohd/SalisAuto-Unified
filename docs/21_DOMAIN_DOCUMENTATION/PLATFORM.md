@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -197,7 +197,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 2 |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/integrations` | settings:? | generated | — | 5 |
+| GET | `/api/v1/integrations` | settings:? | generated | — | 4 |
 | GET | `/api/v1/integrations/:id` | settings:? | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
 | GET | `/api/v1/integrations/export` | settings:? | generated | — | 2 |

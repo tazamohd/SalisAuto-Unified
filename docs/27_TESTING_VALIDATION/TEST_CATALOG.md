@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-17
+**Status:** GENERATED · **Sources as of:** 2026-11-20
 
-937 spec files containing 9353 test cases.
+937 spec files containing 9349 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 689 | 6854 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 689 | 6850 | Handler behaviour, repository seam, presentation |
 | E2E | 120 | 827 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 51 | 545 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 28 | 357 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 353 | 4651 |
-| app | 446 | 3761 |
+| app | 446 | 3757 |
 | browser | 138 | 941 |
 
 ## Suites
@@ -223,7 +223,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/accounts-payable.test.tsx` | UNIT_OR_API | 10 | accountant |
 | `app/tests/component/action-gating-rbac.test.tsx` | SECURITY | 9 | accountant, manager, owner, superadmin, technician |
-| `app/tests/component/admin-settings.test.tsx` | UNIT_OR_API | 9 | owner |
+| `app/tests/component/admin-settings.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/advanced-settings-branch-pin.test.tsx` | UNIT_OR_API | 1 | superadmin |
 | `app/tests/component/advanced-settings.test.tsx` | UNIT_OR_API | 11 | owner, manager |
 | `app/tests/component/ai-analytics.test.tsx` | UNIT_OR_API | 5 | owner |
@@ -266,7 +266,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/crm-write-gaps.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/customer-app-booking-entry.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-booking.test.tsx` | UNIT_OR_API | 3 | customer |
-| `app/tests/component/customer-app-home.test.tsx` | UNIT_OR_API | 4 | customer |
+| `app/tests/component/customer-app-home.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/component/customer-app-insurance.test.tsx` | UNIT_OR_API | 6 | customer |
 | `app/tests/component/customer-app-marketplace.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 5 | customer |
@@ -507,10 +507,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
-| `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 3 | owner |
+| `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 2 | frontdesk |
 | `app/tests/portal-seam-wiring.test.tsx` | UNIT_OR_API | 21 | customer, owner, procurement |
 | `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 13 | customer, technician, procurement, parts, owner |
-| `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 8 | owner, technician, procurement, customer |
+| `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 9 | technician, procurement, customer |
 | `app/tests/portal-technician.test.tsx` | UNIT_OR_API | 8 | technician, manager |
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/procurement-rules.test.ts` | INVENTORY_INTEGRITY | 17 | procurement, manager, owner, parts, superadmin |
@@ -529,7 +529,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/purchase-order-port.test.tsx` | UNIT_OR_API | 10 | procurement, accountant |
 | `app/tests/push-registration.test.tsx` | UNIT_OR_API | 14 | advisor |
 | `app/tests/rbac-matrix.test.ts` | SECURITY | 65 | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer, test |
-| `app/tests/read-empty-states.test.tsx` | UNIT_OR_API | 20 | owner, manager, hr |
+| `app/tests/read-empty-states.test.tsx` | UNIT_OR_API | 21 | owner, manager, hr |
 | `app/tests/register-payment.test.tsx` | FINANCIAL_INTEGRITY | 16 | customer, accountant, owner, frontdesk |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |
@@ -572,7 +572,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/design-nav.test.ts` | UNIT_OR_API | 13 | parts, owner, technician, customer, manager, advisor, accountant, callcenter, frontdesk |
 | `app/tests/unit/estimate-eligibility.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/estimate-otp-api.test.ts` | UNIT_OR_API | 7 | — |
-| `app/tests/unit/feature-definitions.test.ts` | UNIT_OR_API | 8 | — |
+| `app/tests/unit/feature-definitions.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/finance-invoice-eligibility.test.ts` | FINANCIAL_INTEGRITY | 12 | — |
 | `app/tests/unit/format-dual-date.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/format.test.ts` | UNIT_OR_API | 7 | — |
@@ -623,7 +623,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/workshop-floor-board-live.test.tsx` | UNIT_OR_API | 4 | manager, qc |
 | `app/tests/workshop-floor-board.test.tsx` | UNIT_OR_API | 4 | manager, technician |
 | `app/tests/workshop-next-step.test.tsx` | UNIT_OR_API | 3 | qc, manager |
-| `app/tests/workshop-qc-recorded.test.tsx` | UNIT_OR_API | 3 | qc |
+| `app/tests/workshop-qc-recorded.test.tsx` | UNIT_OR_API | 4 | qc |
 | `app/tests/workshop-reception-check-in.test.tsx` | UNIT_OR_API | 3 | manager, technician |
 | `app/tests/workshop-stage-vocabulary.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/workshop-vehicle-history.test.tsx` | UNIT_OR_API | 2 | manager |

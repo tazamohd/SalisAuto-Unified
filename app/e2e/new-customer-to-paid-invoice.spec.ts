@@ -78,7 +78,13 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
   test('estimate totals read from the real linked estimate, honestly empty here', async ({ page }) => {
     await gotoReady(page, '/workshop-estimate')
     const text = await bodyText(page)
-    expect(text).toContain('Approve Estimate')
+    // The estimate board (#260) hands the estimate to the customer through
+    // "Preview Customer Approval" and releases the work with "Approve
+    // Estimate"; it has no "Send for approval" panel, because nothing on this
+    // screen delivers an estimate over any channel.
+    expect(text).toContain('Cost Estimate')
+    await expect(page.getByRole('button', { name: /Preview Customer Approval/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Approve Estimate/ })).toBeVisible()
     // This build's check-in step above never persisted a job card (BLK-002:
     // no server yet), so no estimate carries this job card's `jobCardId` —
     // the same honest gap every other mutating step in this spec asserts,

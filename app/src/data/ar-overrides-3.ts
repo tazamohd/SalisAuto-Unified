@@ -3477,6 +3477,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Unit price (SAR, before VAT)": "سعر الوحدة (ريال، قبل الضريبة)",
   "Approval link": "رابط الموافقة",
   "Approved and signed. The job card moves to repair.": "معتمد وموقّع. تنتقل بطاقة العمل إلى الإصلاح.",
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
   "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
   "Link copied": "نُسخ الرابط",
@@ -5083,8 +5084,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
   "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
   "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
-  // Estimate screen: the shop approved before the customer signed.
-  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Performance metrics not available": "مقاييس الأداء غير متاحة",
   "Average delivery time, on-time rate and fill rate are computed by the server once order history exists.": "يحسب الخادم متوسط وقت التسليم ومعدل الالتزام بالمواعيد ومعدل تنفيذ الطلبات عند توفر سجل الطلبات.",
   "Employee updated": "تم تحديث الموظف",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -10946,7 +10946,6 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-REMINDERS-TEST-TS"
       ]
     },
@@ -29863,6 +29862,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
@@ -33205,7 +33205,6 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-SAL-BATCH-2-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
@@ -33630,7 +33629,6 @@
         "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
-        "TS-APP-TESTS-INVENTORY-SEARCH-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
@@ -33693,7 +33691,6 @@
         "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
-        "TS-APP-TESTS-INVENTORY-SEARCH-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -38252,7 +38249,6 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS",
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -38297,7 +38293,6 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS",
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -48206,7 +48201,6 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
       ]
     },
@@ -61599,7 +61593,6 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },

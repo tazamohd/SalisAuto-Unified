@@ -16,7 +16,15 @@
     "expires": "2027-01-25"
   },
   {
-    "advisory": "GHSA-fc5q-39xc-vjpf",
+    "advisory": "GHSA-xjj6-f33q-929c",
+    "package": "undici",
+    "workspaces": ["app"],
+    "reason": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings. In the app tree undici is reached only through jsdom (npm ls: jsdom -> undici), which is the vitest test environment and a devDependency; undici never ships in the browser bundle, and the advisory is a denial of service against undici's own fetch implementation, which the app does not run in production. The server workspace does not declare undici. If jsdom's tree changes, this entry expires and the audit blocks again.",
+    "added": "2026-10-25",
+    "expires": "2027-01-25"
+  },
+  {
+        "advisory": "GHSA-fc5q-39xc-vjpf",
     "package": "picomatch",
     "workspaces": ["app", "server", "packages/contract"],
     "reason": "picomatch vulnerable to ReDoS through single-branch repeated extglobs. There is no patched release to take: the advisory covers <=4.0.7 and 4.0.7 is the latest version picomatch has published (registry checked 2026-11-17), which is why npm reports fixAvailable: false in all three workspaces. The ReDoS is driven by the glob *pattern*, not by the paths matched against it, and every pattern here comes from our own committed config — vite config, vitest include/exclude — never from a request, a form or a file a user chose. It is reached only through devDependencies: `npm ls picomatch` shows vite and vitest in app, and vitest alone in server and packages/contract, so it runs at build and test time on a developer machine or the CI runner, is not bundled into the browser output, and is absent from the server runtime. fdir, tinyglobby, vitest and @vitest/coverage-v8 carry no high advisory of their own and clear with it. The short expiry is deliberate: re-read it then and bump instead if picomatch has shipped a fix.",
