@@ -74,7 +74,7 @@ jobs:
     steps:
       # No checkout and no install: this job runs nothing from the repository.
       - name: Wait for the other checks, then post the result
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const HEAD_SHA = context.payload.pull_request.head.sha
