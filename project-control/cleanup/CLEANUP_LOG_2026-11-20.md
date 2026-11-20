@@ -401,3 +401,37 @@ These four branches were on the "unmerged, kept" list above when the log was wri
 | `claude/zen-ptolemy-0igpzm` | #291 | 32ebc58f44 | `archive/claude/zen-ptolemy-0igpzm` | c4c1ab7845 |
 
 Before deleting each local branch, `git merge-base --is-ancestor` confirmed its tip was reachable from `origin/main`.
+
+## Re-sweep of root junk files (logged before deletion)
+
+More files with shell-fragment names showed up in the repository root after the first sweep, left there by other sessions mistyping shell commands. None is tracked. All are empty except `,+`, which holds 1,798 bytes of help text from a mistyped Windows `at` command. `_quarantine-2026-11-19/` was left in place.
+
+| File | Bytes |
+|---|---|
+| <code>'</code> | 0 |
+| <code>({</code> | 0 |
+| <code>,+</code> | 1798 |
+| <code>a.status</code> | 0 |
+| <code>against</code> | 0 |
+| <code>e.advisory+'</code> | 0 |
+| <code>e.dataBacked).length)</code> | 0 |
+| <code>e.idx+'</code> | 0 |
+| <code>every</code> | 0 |
+| <code>input.standardMinutes</code> | 0 |
+| <code>main</code> | 0 |
+| <code>modulesOf(matrix.data</code> | 0 |
+| <code>org</code> | 0 |
+| <code>path.relative(APP</code> | 0 |
+| <code>r.value)</code> | 0 |
+| <code>run.status</code> | 0 |
+| <code>statement-breakpoint,+REVOKE</code> | 0 |
+| <code>the</code> | 0 |
+| <code>true)</code> | 0 |
+| <code>undici)</code> | 0 |
+| <code>x.name</code> | 0 |
+| <code>x.tag+'</code> | 0 |
+| <code>`</code> | 0 |
+| <code>`-</code> | 0 |
+| <code>{,</code> | 0 |
+| <code>{}</code> | 0 |
+| <code>}</code> | 0 |
