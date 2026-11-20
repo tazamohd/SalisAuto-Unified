@@ -61,13 +61,20 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
     const code = new URL(page.url()).searchParams.get('id')!
     await expect(page.getByText('Unpaid', { exact: true }).first()).toBeVisible()
 
+    /* Recording a payment is its own page now -- `/invoice-payment?id=`,
+     * reached from the invoice -- where it used to be a dialog over the
+     * invoice itself. The same form through the same `useRecordPayment`, so
+     * this is still one `POST /invoices/:id/payments` with an idempotency
+     * key; what changed is that there is no dialog to scope to, and the way
+     * back is the settled card's own button rather than «Done». */
     await page.getByRole('button', { name: 'Record payment' }).click()
-    const dialog = page.getByRole('dialog')
-    await dialog.locator('[name=amount]').fill('2116.00')
-    await dialog.locator('[name=method]').selectOption('Cash')
-    await dialog.getByRole('button', { name: 'Record payment' }).click()
-    await expect(dialog).toContainText('Payment recorded')
-    await dialog.getByRole('button', { name: 'Done' }).click()
+    await expect(page).toHaveURL(/\/invoice-payment\?id=/)
+    await page.locator('[name=amount]').fill('2116.00')
+    await page.locator('[name=method]').selectOption('Cash')
+    await page.getByRole('button', { name: 'Record payment' }).click()
+    await expect(page.getByRole('status')).toContainText('Payment recorded')
+    await page.getByRole('button', { name: 'Back to the invoice' }).click()
+    await expect(page).toHaveURL(/\/invoice-detail\?id=INV-/)
 
     // Persistence: reload, and the server says paid.
     await page.reload()

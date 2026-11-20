@@ -1605,7 +1605,11 @@ Object.assign(EXPECTED_TEXT, {
   '/estimate-detail': 'Estimate',
   '/hrpayroll': 'HR & Payroll',
   '/kiosk-check-in': 'Self Check-In',
-  '/job-card-detail': 'Services',
+  /* The job-card port dropped the «Services» heading these three were
+   * written against; each now renders its own. The strings below are what
+   * the screen prints today -- a field of the card, the matrix the roles
+   * screen is, and the guide library's own subtitle. */
+  '/job-card-detail': 'Odometer',
   '/onboarding': 'Welcome to SALIS AUTO',
   '/onboarding-2': 'Welcome to SALIS AUTO',
   '/supplier-portal': 'Active Orders',
@@ -1628,10 +1632,17 @@ Object.assign(EXPECTED_TEXT, {
   '/profile-completion': 'Complete Your Profile',
   '/reports-analytics': 'Analytics Overview',
   '/role-selection': 'Your Role',
-  '/roles-permissions': 'Roles & Permissions',
+  '/roles-permissions': 'Permission Matrix',
   '/social-login': 'Sign In',
   '/supplier-portal/orders': 'Orders',
-  '/technician-kb': 'Knowledge Base',
+  '/technician-kb': 'Procedures, torque specs and service bulletins',
+  /* Five more screens reworded past the fixture-era name the generated
+   * block above still asserts, shadowed here like the rest. */
+  '/approval-inbox': 'Everything waiting on your signature',
+  '/sales-reports': 'Invoices in this sales report',
+  '/invoice-payment': 'Record payment',
+  '/part-detail': 'Choose a part',
+  '/goods-receipt': 'Choose a purchase order to receive',
   '/technician-portal/job-detail': 'Parts Used',
   '/users-teams': 'Users & Teams',
   '/vehicle-detail': 'Vehicles',
