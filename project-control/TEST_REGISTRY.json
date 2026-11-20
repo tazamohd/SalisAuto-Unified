@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 886,
-    "cases": 9100,
+    "suites": 887,
+    "cases": 9103,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6744,
+      "UNIT_OR_API": 6747,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -10973,6 +10973,25 @@
       "touchesRoles": [
         "accountant",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKFLOW-BUILDER-WIRING-TEST-TSX",
+      "file": "app/tests/component/workflow-builder-wiring.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkflowBuilder — reads the workflowBuilder collection"
+      ],
+      "cases": [
+        "renders the rows the collection returned: title, status, runs and description",
+        "reports a failed read with a retry instead of an empty register",
+        "keeps an authored workflow as a device draft and never writes it to the collection"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

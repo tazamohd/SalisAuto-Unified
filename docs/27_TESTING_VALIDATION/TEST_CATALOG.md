@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-20
 
-886 spec files containing 9100 test cases.
+887 spec files containing 9103 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 668 | 6744 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 669 | 6747 | Handler behaviour, repository seam, presentation |
 | E2E | 99 | 738 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 45 | 515 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 26 | 334 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 350 | 4631 |
-| app | 422 | 3635 |
+| app | 423 | 3638 |
 | browser | 114 | 834 |
 
 ## Suites
@@ -371,6 +371,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/vin-decoder.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/voice-screens.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/warranty-management.test.tsx` | UNIT_OR_API | 3 | accountant, technician |
+| `app/tests/component/workflow-builder-wiring.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/WorkflowStepper.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/workshop-approval-gaps.test.tsx` | UNIT_OR_API | 6 | owner, advisor, customer, technician |
 | `app/tests/component/workshop-approval-inbox.test.tsx` | UNIT_OR_API | 6 | owner, advisor |

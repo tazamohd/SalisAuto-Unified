@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-11-20",
   "totals": {
     "capabilities": 467,
     "product": 408,
@@ -35,17 +35,17 @@
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 52,
-    "productionReady": 34
+    "productionReady": 35
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 80,
-      "DATA_BACKED": 227,
+      "DATA_BACKED": 226,
       "TESTED": 67,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 34,
+      "PRODUCTION_READY": 35,
       "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },

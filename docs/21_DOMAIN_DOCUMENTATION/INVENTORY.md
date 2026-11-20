@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 

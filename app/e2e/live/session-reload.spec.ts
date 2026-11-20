@@ -75,8 +75,12 @@ test.describe('Live API — reloads keep the session (DEF-003)', () => {
 
   test('back-to-back reloads keep the session', async ({ page, signIn }) => {
     await signIn(page)
-    await page.reload({ waitUntil: 'commit' })
-    await page.reload({ waitUntil: 'commit' })
+    /* `domcontentloaded`, not `commit`: at commit the new document can still be
+     * swapping in, and reloading then fails with "Not attached to an active
+     * page". The session refresh is still in flight at this point, so the
+     * reloads still land on top of it. */
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.reload({ waitUntil: 'domcontentloaded' })
     const settled = page.waitForResponse((r) => r.url().endsWith('/api/v1/auth/refresh'))
     await page.reload()
     expect((await settled).status()).toBe(200)

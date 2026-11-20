@@ -24,11 +24,11 @@
     "expires": "2027-01-25"
   },
   {
-    "advisory": "GHSA-fc5q-39xc-vjpf",
+        "advisory": "GHSA-fc5q-39xc-vjpf",
     "package": "picomatch",
     "workspaces": ["app", "server", "packages/contract"],
-    "reason": "picomatch vulnerable to ReDoS through single-branch repeated extglobs. npm reports every version affected and 4.0.7, the latest release, is what all three trees resolve, so there is no fixed version to move to yet. Reachability read (2026-11-17): `npm ls picomatch` in app/, server/ and packages/contract/ shows it only under vite, vitest, tinyglobby and fdir — build, dev-server and test tooling, all devDependencies; no file in app/src, server/src or packages/contract/src imports it, so it ships in neither the browser bundle nor the server runtime. The patterns it compiles are our own vite and vitest config globs, which contain no extglobs (`*(`, `+(`, `?(`, `@(`, `!(`), so no pattern of the shape the advisory needs is ever built. When a fixed picomatch is published, a lockfile bump replaces this entry.",
+    "reason": "picomatch vulnerable to ReDoS through single-branch repeated extglobs. There is no patched release to take: the advisory covers <=4.0.7 and 4.0.7 is the latest version picomatch has published (registry checked 2026-11-17), which is why npm reports fixAvailable: false in all three workspaces. The ReDoS is driven by the glob *pattern*, not by the paths matched against it, and every pattern here comes from our own committed config — vite config, vitest include/exclude — never from a request, a form or a file a user chose. It is reached only through devDependencies: `npm ls picomatch` shows vite and vitest in app, and vitest alone in server and packages/contract, so it runs at build and test time on a developer machine or the CI runner, is not bundled into the browser output, and is absent from the server runtime. fdir, tinyglobby, vitest and @vitest/coverage-v8 carry no high advisory of their own and clear with it. The short expiry is deliberate: re-read it then and bump instead if picomatch has shipped a fix.",
     "added": "2026-11-17",
-    "expires": "2027-02-17"
+    "expires": "2026-12-31"
   }
 ]

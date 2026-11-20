@@ -5080,7 +5080,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
   "Resend available in": "إعادة الإرسال متاحة خلال",
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
-  "Every job from check-in to delivery": "كل مهمة من الاستقبال حتى التسليم",
+  // Welcome (first-run step 1): the three value lines under the brand.
+  "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
   "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
-  "Arabic and English on any device": "بالعربية والإنجليزية على أي جهاز",
+  "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
 }
