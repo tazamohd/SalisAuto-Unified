@@ -9,13 +9,13 @@ export interface I18nCoverage {
 }
 
 export const I18N_COVERAGE: I18nCoverage = {
-  "literalKeys": 8859,
-  "coveredLiteralKeys": 8859,
+  "literalKeys": 8860,
+  "coveredLiteralKeys": 8860,
   "dynamicSites": 2181,
   "dictionaryEntries": {
     "generated": 2122,
     "supplement": 3919,
-    "overrides": 11255,
-    "total": 17105
+    "overrides": 11256,
+    "total": 17106
   }
 }
