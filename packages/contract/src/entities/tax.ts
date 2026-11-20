@@ -123,7 +123,10 @@ export const accountTaxUpdate = z
     accountId: taxFields.accountId,
     refundAccountId: taxFields.refundAccountId,
     priceInclude: z.boolean(),
-    sequence: taxFields.sequence,
+    /* The bare number, not `taxFields.sequence`: that one carries
+     * `.default(0)`, and zod 4 applies a default through `.partial()`, so an
+     * update that never mentioned `sequence` would reset it to 0. */
+    sequence: z.number().int().min(0).max(10_000),
     active: z.boolean(),
   })
   .partial()

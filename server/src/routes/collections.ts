@@ -174,6 +174,29 @@ function parseOr422(schema: Writer['create'], body: unknown) {
   return parsed.data as Record<string, unknown>
 }
 
+/** Keeps a validated PATCH to the keys the request actually named.
+ *
+ *  zod 4 applies a field's `.default()` even through `.partial()`, so an
+ *  update schema that shares its fields with the create shape would re-inject
+ *  creation defaults into a PATCH that never mentioned the field — renaming a
+ *  fleet customer silently reset `type` to 'individual', a vehicle edit reset
+ *  `status` to 'active' (tests/customer-fleet-link-regression.test.ts,
+ *  tests/collection-contract.ts). An update means "change exactly what I
+ *  named", so everything else is dropped after validation. Creates keep their
+ *  defaults: a new row's blanks are exactly what defaults are for. */
+function namedKeysOnly(
+  parsed: Record<string, unknown>,
+  body: unknown,
+): Record<string, unknown> {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return {}
+  const named = new Set(Object.keys(body as Record<string, unknown>))
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(parsed)) {
+    if (named.has(key)) out[key] = value
+  }
+  return out
+}
+
 function expectedVersion(headerValue: unknown, body: unknown): number | null {
   const fromHeader = typeof headerValue === 'string' ? Number(headerValue) : Number.NaN
   if (Number.isInteger(fromHeader)) return fromHeader
@@ -470,7 +493,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     requireCollectionPermission(principal, def, 'e')
     blockedWhileImpersonating(principal)
     rejectServerOwnedKeys(request.body)
-    const parsed = parseOr422(writer.update, request.body)
+    const parsed = namedKeysOnly(parseOr422(writer.update, request.body), request.body)
     const { id } = request.params as { id: string }
     const claimed = expectedVersion(request.headers[IF_MATCH_VERSION_HEADER], request.body)
 
@@ -508,7 +531,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     const body = bulkUpdateBody.safeParse(request.body)
     if (!body.success) throw badRequest('Expected { ids: [...], patch: {...} }.')
     rejectServerOwnedKeys(body.data.patch)
-    const parsed = parseOr422(writer.update, body.data.patch)
+    const parsed = namedKeysOnly(parseOr422(writer.update, body.data.patch), body.data.patch)
 
     return withTenant(deps.db, principal, async (tx) => {
       const rows: Record<string, unknown>[] = []

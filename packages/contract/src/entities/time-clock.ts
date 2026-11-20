@@ -89,7 +89,7 @@ export type PunchLocation = z.infer<typeof punchLocation>
 export const punchBiometric = z
   .object({
     challengeId: z.string().min(10).max(40),
-    response: z.record(z.unknown()),
+    response: z.record(z.string(), z.unknown()),
   })
   .strict()
 export type PunchBiometric = z.infer<typeof punchBiometric>

@@ -60,7 +60,7 @@ const templateForm = z
       ...(values.kind === 'email' && subject ? { subject } : {}),
     }
   })
-  .pipe(templateCreate)
+  .pipe(templateCreate as unknown as z.ZodType<z.output<typeof templateCreate>, any>)
 
 type TemplateFormValues = z.input<typeof templateForm>
 

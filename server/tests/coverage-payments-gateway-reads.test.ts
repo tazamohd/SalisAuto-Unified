@@ -186,7 +186,12 @@ describe('GET /invoices/:id/gateway-payments — against the Moyasar mock', () =
     invoice = await issuedInvoice(online('accountant'))
     expect(invoice.totalHalalas).toBe(115_000)
     const opened = expectStatus(
-      await online('accountant').post('/api/v1/invoices/:id/checkout', { id: invoice._id }, { mode: 'hosted' }),
+      await online('accountant').post(
+        '/api/v1/invoices/:id/checkout',
+        { id: invoice._id },
+        { mode: 'hosted' },
+        idemKey('cov-checkout'),
+      ),
       201,
     ) as { gatewayPayment: GatewayPayment; redirectUrl: string }
     gatewayPaymentId = opened.gatewayPayment._id

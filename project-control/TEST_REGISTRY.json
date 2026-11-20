@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 888,
-    "cases": 9140,
+    "suites": 889,
+    "cases": 9147,
     "byKind": {
       "INVENTORY_INTEGRITY": 335,
       "ACCESSIBILITY": 22,
       "E2E": 738,
-      "FINANCIAL_INTEGRITY": 515,
+      "FINANCIAL_INTEGRITY": 516,
       "SECURITY": 333,
-      "UNIT_OR_API": 6782,
+      "UNIT_OR_API": 6788,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -35766,6 +35766,7 @@
       "surface": "server",
       "describes": [
         "unconfigured (the default)",
+        "checkout requires an Idempotency-Key, and a replay never double-charges (D-4)",
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
         "credit-note refunds to the card, through the gateway",
@@ -35776,6 +35777,7 @@
         "refuses a webhook with 503 rather than accepting it",
         "stays unconfigured when moyasar is selected with a credential missing, naming only what is missing",
         "refuses a card refund with 503 and writes nothing, while counter refunds stay available",
+        "refuses a keyless checkout, replays a keyed one, and 409s the same key with a different body",
         "opens a hosted page through the Moyasar API with halalas and our ids in metadata",
         "captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery",
         "re-reads the gateway: a webhook claiming \"paid\" for an unpaid checkout captures nothing",
@@ -35790,7 +35792,7 @@
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 17,
+      "caseCount": 18,
       "touches": [
         {
           "method": "POST",
@@ -44466,6 +44468,55 @@
         "accountant",
         "owner",
         "manager",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
+      "file": "server/tests/workflow-definitions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "workflowDefinitions — writable collection, tenant-scoped"
+      ],
+      "cases": [
+        "lists the seeded definitions for the tenant",
+        "creates a workflow, defaults to draft with no steps, and reads it back",
+        "persists a step sequence as JSON and returns it exactly — the survives-reload contract",
+        "refuses a create from a role without the ai create grant",
+        "refuses an empty name rather than storing a nameless workflow",
+        "never lists another tenant’s workflow definitions"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-definitions/${row._id}",
+          "norm": "workflow-definitions/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workflow-definitions/${row._id}",
+          "norm": "workflow-definitions/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workflow-definitions/${row._id}",
+          "norm": "workflow-definitions/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
         "advisor"
       ]
     },

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-14",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 851,
-    "declared": 410,
-    "inferred": 441,
+    "relationships": 853,
+    "declared": 411,
+    "inferred": 442,
     "orphanReferenceColumns": 123
   },
   "orphanReferences": [
@@ -11896,6 +11896,36 @@
     {
       "id": "REL-WORKFLOW-RUN-STEPS-BRANCH-ID",
       "from": "workflow_run_steps",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-WORKFLOW-DEFINITIONS-ORG-ID",
+      "from": "workflow_definitions",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-WORKFLOW-DEFINITIONS-BRANCH-ID",
+      "from": "workflow_definitions",
       "fromColumn": "branch_id",
       "to": "branches",
       "toColumn": "id",

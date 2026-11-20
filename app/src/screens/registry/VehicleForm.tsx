@@ -99,7 +99,7 @@ function vehicleForm(
         ...(vin ? { vin } : {}),
       }
     })
-    .pipe(vehicleCreate)
+    .pipe(vehicleCreate as unknown as z.ZodType<z.output<typeof vehicleCreate>, any>)
 }
 
 type VehicleFormValues = z.input<ReturnType<typeof vehicleForm>>

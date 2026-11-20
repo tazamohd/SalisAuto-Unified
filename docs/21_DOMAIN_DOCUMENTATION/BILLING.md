@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -94,7 +94,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 9 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | — | 4 |
+| POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 11 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |

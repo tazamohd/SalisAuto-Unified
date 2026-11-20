@@ -8623,6 +8623,24 @@ export const workflowRunSteps = pgTable('workflow_run_steps', {
   byOrg: index('workflow_run_steps_org_idx').on(t.orgId, t.branchId),
 }))
 
+/** Workflow Builder canvas documents (D-26, MVP-14/BLK-013).
+ *
+ *  Distinct from `workflow_builder` on purpose. That table holds the runnable
+ *  approval chains the runner walks (`steps` pinned by `workflowSteps`, one
+ *  `active` per subject kind, not deletable because runs reference them).
+ *  This one is the screen's save-anything store: `definition` is whatever the
+ *  canvas drew, stored and returned exactly as sent — the survives-reload
+ *  contract `tests/workflow-definitions.test.ts` pins. Nothing executes a row
+ *  of this table, so it is freely deletable and its `status` is a label
+ *  (`Draft`/`Active`/`Archived`), not a lifecycle the runner reads. */
+export const workflowDefinitions = pgTable('workflow_definitions', {
+  ...tenant,
+  name: varchar('name', { length: 200 }).notNull(),
+  description: text('description'),
+  status: varchar('status', { length: 16 }).notNull().default('Draft'),
+  definition: jsonb('definition').notNull().default({}),
+}, (t) => ({ byOrg: index('workflow_definitions_org_idx').on(t.orgId, t.branchId) }))
+
 /* ── end pack AH1 ── */
 
 /* ── CC-07: technician and advisor commissions ── */

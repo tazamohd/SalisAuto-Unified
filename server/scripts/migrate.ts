@@ -117,6 +117,17 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
         sql.raw(`grant update (attempts, verified_at) on otp_challenges to "${role}"`),
       )
 
+      /* D-1 (0163_rls_gap_tables): `plans`, `supplier_applications` and
+       * `system_health` are platform-owned control-plane tables — no code path
+       * writes them through the application role, so it keeps SELECT only.
+       * The REVOKEs live here as well as in the migration because the blanket
+       * grant above re-grants on every run; a REVOKE in SQL alone would be
+       * undone by the next deploy (the same reason the otp_challenges
+       * narrowing above is done here). */
+      for (const table of ['plans', 'supplier_applications', 'system_health']) {
+        await db.execute(sql.raw(`revoke insert, update, delete on ${table} from "${role}"`))
+      }
+
       // ── BLK-013 wave 2 · pack AG ──
       /* The loyalty points ledger, chat messages and the automation run log are
        * append-only, on the same footing as the audit log: statement-level

@@ -58,7 +58,7 @@ export function parseCidrText(value: string): ParsedCidr | null {
   const parts = value.split('/')
   if (parts.length > 2) return null
   const address = parts[0] ?? ''
-  const v4 = z.string().ip({ version: 'v4' }).safeParse(address).success
+  const v4 = z.ipv4().safeParse(address).success
   const v6 = !v4 && isIpv6(address)
   if (!v4 && !v6) return null
   const family: 4 | 6 = v4 ? 4 : 6
@@ -73,7 +73,7 @@ export function parseCidrText(value: string): ParsedCidr | null {
 
 /** Is this an IPv6 address?
  *
- *  `z.string().ip({ version: 'v6' })` for the ordinary spellings, plus one
+ *  `z.ipv6()` for the ordinary spellings, plus one
  *  form it does not cover: IPv6 permits a dotted-decimal tail in the last
  *  32 bits, so `ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255` and
  *  `::ffff:203.0.113.9` are both valid addresses. zod accepts the second and
@@ -88,12 +88,12 @@ export function parseCidrText(value: string): ParsedCidr | null {
  *  groups — rather than a second address regex to keep in step with the
  *  first. */
 function isIpv6(address: string): boolean {
-  if (z.string().ip({ version: 'v6' }).safeParse(address).success) return true
+  if (z.ipv6().safeParse(address).success) return true
   const cut = address.lastIndexOf(':')
   if (cut < 0) return false
   const tail = address.slice(cut + 1)
-  if (!z.string().ip({ version: 'v4' }).safeParse(tail).success) return false
-  return z.string().ip({ version: 'v6' }).safeParse(`${address.slice(0, cut + 1)}0:0`).success
+  if (!z.ipv4().safeParse(tail).success) return false
+  return z.ipv6().safeParse(`${address.slice(0, cut + 1)}0:0`).success
 }
 
 export const cidrText = z

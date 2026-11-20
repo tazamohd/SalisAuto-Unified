@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1536,
-    "generated": 750,
-    "explicit": 786,
+    "endpoints": 1545,
+    "generated": 758,
+    "explicit": 787,
     "unauthenticated": 35,
-    "withPermissionGuard": 1440,
+    "withPermissionGuard": 1449,
     "withOtherNamedGuard": 21,
-    "idempotent": 19,
-    "withTests": 1342
+    "idempotent": 20,
+    "withTests": 1348
   },
   "collections": [
     {
@@ -4100,6 +4100,33 @@
       "contracts": [
         "workflow.parseWorkflowSteps"
       ]
+    },
+    {
+      "key": "workflowDefinitions",
+      "path": "workflow-definitions",
+      "table": "workflowDefinitions",
+      "module": "ai",
+      "entity": "workflow_definition",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": []
     },
     {
       "key": "callLogs",
@@ -34733,7 +34760,7 @@
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
+      "idempotent": true,
       "audited": true,
       "transactional": false,
       "validates": true,
@@ -62624,6 +62651,337 @@
       "tests": [
         "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/workflow-definitions",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Create one row — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/workflow-definitions/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Soft-delete one row — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-GETID",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/workflow-definitions/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKFLOW-DEFINITIONS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/workflow-definitions/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Soft-delete many rows — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/workflow-definitions/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
     },
     {

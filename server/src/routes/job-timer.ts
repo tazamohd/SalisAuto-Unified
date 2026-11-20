@@ -76,7 +76,7 @@ type PauseRow = typeof jobPauses.$inferSelect
 interface ParseOutcome {
   success: boolean
   data?: unknown
-  error?: { issues: Array<{ message: string; path: (string | number)[] }> }
+  error?: { issues: Array<{ message: string; path: PropertyKey[] }> }
 }
 
 function parseBody<T extends { safeParse: (v: unknown) => ParseOutcome }>(schema: T, body: unknown) {
