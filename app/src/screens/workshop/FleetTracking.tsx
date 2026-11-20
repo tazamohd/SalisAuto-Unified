@@ -38,6 +38,9 @@ import {
  *  visit. The position column is gone rather than invented; everything else
  *  is a row from a collection. */
 
+/** A fleet contract's stored state, in the words FleetContractBadge uses. */
+const CONTRACT_LABEL: Record<string, string> = { active: 'Active', renewal: 'Renewal Due' }
+
 const STATUS_LABEL: Record<string, string> = {
   active: 'Active',
   service: 'In Service',
@@ -89,7 +92,7 @@ export function FleetTracking() {
           {
             header: 'Contract',
             cell: (f) => (
-              <StatusChip tone={f.contract === 'active' ? 'progress' : 'neutral'}>{t(String(f.contract ?? '—'))}</StatusChip>
+              <StatusChip tone={f.contract === 'active' ? 'progress' : 'neutral'}>{t(CONTRACT_LABEL[String(f.contract)] ?? String(f.contract ?? '—'))}</StatusChip>
             ),
           },
           {
