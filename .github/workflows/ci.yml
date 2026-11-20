@@ -1616,3 +1616,392 @@ jobs:
             !zap/openapi.json
           retention-days: 30
           if-no-files-found: warn
+
+  # The PR status comment (`<!-- salis-ci-pr-report -->`).
+  #
+  # This job *observes* the checks on the pull request's head commit and posts
+  # them as one table; it re-runs nothing, so the table cannot disagree with the
+  # check list. It reads both surfaces a commit carries CI state on: check runs
+  # (the Checks API) and commit statuses (Vercel still reports through those).
+  #
+  # Its own verdict is decided by GitHub Actions checks from this repository,
+  # the ones a branch can fix. External deploy providers are reported in full
+  # but do not gate: a deploy configured outside the repository cannot be fixed
+  # from a branch, and a check that is red the day it lands is a check everyone
+  # learns to override.
+  #
+  # It used to be its own workflow, `pr-report.yml`, which started on the PR
+  # event and polled for 40 minutes. Another workflow cannot `needs:` these
+  # jobs, so it could only race them, and once the server suite ran past 40
+  # minutes it lost: "Collect & Post Results" went red on PRs where every real
+  # check had passed, and someone re-ran it by hand. Here it starts only after
+  # every job above has finished, so how long they take no longer matters, and
+  # no runner sits polling while they work.
+  #
+  # `needs:` lists every job in this file. A job left off it is still found
+  # by the poll below, but then it races the deadline the way the server suite
+  # used to, so add new jobs here. Jobs skipped on pull requests (the main-only
+  # sweeps) do not hold it up: `!cancelled()` runs it whatever the needed
+  # jobs concluded, which is the point, since it reports failures too.
+  report:
+    name: Collect & Post Results
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.base_ref == 'main' }}
+    needs:
+      - build
+      - lockfiles
+      - e2e
+      - golden
+      - a11y
+      - live-e2e
+      - capture-fallbacks
+      - a11y-inventory
+      - tablet
+      - rtl-layout
+      - contract
+      - server-typecheck
+      - server-test
+      - restore-drill
+      - e2e-live
+      - legacy-salis-gms
+      - security
+      - docs
+      - licences
+      - dast
+    runs-on: ubuntu-latest
+    # The script's own deadline (15m) plus room to write the comment, so a
+    # stalled external check produces a report that names it rather than a job
+    # the runner kills with nothing posted.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      checks: read
+      statuses: read
+      pull-requests: write
+
+    steps:
+      # No checkout and no install: this job runs nothing from the repository.
+      - name: Wait for the remaining checks, then post the result
+        uses: actions/github-script@v7
+        env:
+          SELF_CHECK_RUN_ID: ${{ job.check_run_id }}
+        with:
+          script: |
+            const HEAD_SHA = context.payload.pull_request.head.sha
+            /* Stop waiting after this long and report what was still running,
+             * rather than implying it passed.
+             *
+             * The clock starts only once every job in this workflow has
+             * finished (`needs:` above), so it no longer has to outlast the
+             * server suite. What it still waits on is everything `needs:`
+             * cannot name: `site.yml` when its paths match, and external
+             * deploy statuses. Fifteen minutes is generous for those. It was 40
+             * minutes from the PR event, and the server suite alone now takes
+             * 30 to 47, so the report went red on PRs whose every check passed. */
+            const DEADLINE_MS = 15 * 60 * 1000
+            const POLL_MS = 20 * 1000
+            /* Checks do not all appear at once — a job gated on `needs:` is
+             * created only when its dependency finishes, and external
+             * providers post whenever they get round to it. So "everything is
+             * complete" is confirmed twice, this far apart, before it is
+             * believed. Without it the report can conclude at the one moment
+             * the first wave has finished and the second has not been created,
+             * which is exactly the hole the old version fell through. */
+            const SETTLE_MS = 30 * 1000
+
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+            /* This job is itself a check run on this commit, and it is not
+             * complete while it is doing the waiting, so it must not wait on
+             * itself. It used to live in its own workflow and excluded every
+             * check of that workflow run; here that would exclude all of CI.
+             * Excluding it by name would break the moment the job is renamed.
+             * Its own check-run id is exact: `job.check_run_id`, passed in
+             * through the environment below. */
+            const SELF_ID = Number(process.env.SELF_CHECK_RUN_ID)
+            if (!Number.isInteger(SELF_ID) || SELF_ID <= 0) {
+              core.setFailed('job.check_run_id is not available, so this job cannot tell its own check run apart from the ones it reports on')
+              return
+            }
+            const isSelf = (run) => run.id === SELF_ID
+
+            /* A check run posted by the Actions app is one of ours — a job in
+             * this repository, fixable from this branch. Anything else is an
+             * external service. */
+            const isActions = (run) => run.app?.slug === 'github-actions'
+
+            /* `neutral` and `skipped` are not failures: Netlify reports
+             * "Pages changed" as neutral, and a conditional job reports
+             * skipped. Treating either as red would make the report cry wolf. */
+            const PASSING = new Set(['success', 'neutral', 'skipped'])
+
+            async function listChecks(filter) {
+              return github.paginate(github.rest.checks.listForRef, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: HEAD_SHA,
+                per_page: 100,
+                ...(filter ? { filter } : {}),
+              })
+            }
+
+            /* The commit's other CI surface. `getCombinedStatusForRef` is used
+             * rather than the plain list because GitHub already reduces it to
+             * the most recent status per context, which is the semantic a
+             * reader expects: a context that failed and was then redeployed
+             * green should read green. Collapsing it here instead would mean
+             * reimplementing that rule, and `preferred()` below deliberately
+             * does the opposite for check runs. */
+            async function listStatuses() {
+              const { data } = await github.rest.repos.getCombinedStatusForRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: HEAD_SHA,
+                per_page: 100,
+              })
+              return data.statuses ?? []
+            }
+
+            /* A status, in the shape the rest of this script already handles,
+             * so one set of helpers formats both surfaces.
+             *
+             * `app` is left unset on purpose: `isActions` reads `app?.slug`, so
+             * a status is external by construction. That is not a shortcut —
+             * GitHub Actions reports through check runs, never through
+             * statuses, so nothing posted here can be a job of ours.
+             *
+             * States are `pending`, `success`, `failure`, `error`. Only
+             * `success` passes; `error` is a failure that never ran, which is
+             * still a failure. There is no status equivalent of `neutral` or
+             * `skipped`. */
+            const statusAsRun = (status) => ({
+              name: status.context,
+              html_url: status.target_url ?? null,
+              status: status.state === 'pending' ? 'in_progress' : 'completed',
+              conclusion: status.state === 'pending' ? null
+                : status.state === 'success' ? 'success' : 'failure',
+              started_at: status.updated_at ?? status.created_at,
+            })
+
+            /* Poll until nothing on the commit is queued or running — counting
+             * every check run, not just the latest per name, so a re-run in
+             * flight still holds the report open. */
+            const started = Date.now()
+            let settledAt = null
+            let pending = []
+            for (;;) {
+              let all
+              try {
+                /* Both surfaces, so a deploy still building holds the report
+                 * open exactly as an unfinished check run does. */
+                all = [
+                  ...(await listChecks()).filter((run) => !isSelf(run)),
+                  ...(await listStatuses()).map(statusAsRun),
+                ]
+              } catch (error) {
+                /* A transient API failure is not a verdict. Retry until the
+                 * deadline; only then report what is unknown. */
+                core.warning(`Could not list check runs: ${error.message}`)
+                await sleep(POLL_MS)
+                if (Date.now() - started > DEADLINE_MS) break
+                continue
+              }
+
+              pending = all.filter((run) => run.status !== 'completed')
+              if (pending.length === 0) {
+                if (settledAt === null) settledAt = Date.now()
+                else if (Date.now() - settledAt >= SETTLE_MS) break
+              } else {
+                settledAt = null
+                core.info(`Waiting on ${pending.length}: ${pending.map((r) => r.name).join(', ')}`)
+              }
+
+              if (Date.now() - started > DEADLINE_MS) break
+              await sleep(POLL_MS)
+            }
+
+            /* One row per check *name*.
+             *
+             * `filter: 'latest'` is not enough on its own, which the first live
+             * run proved: it is latest-per-check-suite, and `ci.yml` triggers on
+             * both push and pull_request, so each of its eight jobs has a check
+             * run in two suites. The table came out with sixteen rows and a
+             * headline to match. So collapse by name here as well.
+             *
+             * Which duplicate wins is not arbitrary. A red one beats a green
+             * one — two runs of the same job on the same commit should agree,
+             * and when they do not, the failure is the fact worth showing.
+             * An unfinished one beats a finished one, because "still running"
+             * is the honest answer while any copy is unresolved. Only then does
+             * the most recent win. */
+            const bad = (run) => run.status === 'completed' && !PASSING.has(run.conclusion)
+            const unresolved = (run) => run.status !== 'completed'
+            const preferred = (a, b) => {
+              if (bad(a) !== bad(b)) return bad(a) ? a : b
+              if (unresolved(a) !== unresolved(b)) return unresolved(a) ? a : b
+              return new Date(b.started_at ?? 0) > new Date(a.started_at ?? 0) ? b : a
+            }
+
+            const byName = new Map()
+            const collapse = (run) => {
+              const seen = byName.get(run.name)
+              byName.set(run.name, seen ? preferred(seen, run) : run)
+            }
+            for (const run of (await listChecks('latest')).filter((r) => !isSelf(r))) collapse(run)
+            /* Statuses go through the same collapse rather than into a list of
+             * their own. A context sharing a name with a check run is
+             * pathological, but if it happens one row is clearer than two
+             * identically-named ones, and `preferred` already says which wins:
+             * the failing copy. */
+            for (const status of await listStatuses()) collapse(statusAsRun(status))
+            const latest = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
+
+            const icon = (run) => {
+              if (run.status !== 'completed') return '⏳'
+              return PASSING.has(run.conclusion) ? '✅' : '❌'
+            }
+            const state = (run) =>
+              run.status === 'completed' ? run.conclusion : run.status.replace('_', ' ')
+
+            const ours = latest.filter(isActions)
+            const external = latest.filter((run) => !isActions(run))
+
+            const failedOurs = ours.filter(
+              (run) => run.status === 'completed' && !PASSING.has(run.conclusion),
+            )
+            const runningOurs = ours.filter((run) => run.status !== 'completed')
+            const failedExternal = external.filter(
+              (run) => run.status === 'completed' && !PASSING.has(run.conclusion),
+            )
+
+            /* The headline states what this job is prepared to vouch for, and
+             * nothing more. "All checks passed" while something is still
+             * running is the claim that made the old comment untrustworthy. */
+            let headline
+            if (runningOurs.length > 0) {
+              headline = `⏳ ${runningOurs.length} check${runningOurs.length === 1 ? '' : 's'} did not finish in time`
+            } else if (failedOurs.length > 0) {
+              headline = `❌ ${failedOurs.length} of ${ours.length} checks failed`
+            } else if (ours.length === 0) {
+              headline = '⚠️ No repository checks reported on this commit'
+            } else {
+              headline = `✅ All ${ours.length} repository checks passed`
+            }
+
+            const table = (runs) => {
+              let out = '| Check | Status |\n|-------|--------|\n'
+              for (const run of runs) {
+                const name = run.html_url ? `[${run.name}](${run.html_url})` : run.name
+                out += `| ${name} | ${icon(run)} ${state(run)} |\n`
+              }
+              return out
+            }
+
+            let body = `## ${headline}\n\n`
+            body += `Commit \`${HEAD_SHA.slice(0, 7)}\`\n\n`
+
+            if (ours.length > 0) {
+              body += `### Repository checks\n\n${table(ours)}\n`
+            }
+
+            if (external.length > 0) {
+              body += `### External services\n\n`
+              /* Said plainly, every time, so nobody reads a red row here as a
+               * gate this PR failed — or as one it may ignore. */
+              body += `Reported, not gated: these deploy from configuration held outside this repository, so a branch cannot fix them.\n\n`
+              body += table(external)
+              if (failedExternal.length > 0) {
+                body += `\n${failedExternal.length} failing: ${failedExternal.map((r) => r.name).join(', ')}.\n`
+              }
+              body += '\n'
+            }
+
+            if (runningOurs.length > 0) {
+              body += `### Still running when this report was written\n\n`
+              body += `The wait ended ${Math.round(DEADLINE_MS / 60000)} minutes after this workflow's own jobs finished. `
+              body += `These had not reported, so this comment says nothing about whether they pass:\n\n`
+              for (const run of runningOurs) body += `- ${run.name}\n`
+              body += '\n'
+            }
+
+            if (failedOurs.length > 0) {
+              body += `### Failures\n\n`
+              /* A link to the job, not thirty tail lines of its log: the log is
+               * one click away and complete, and the tail of a test run is
+               * usually the summary rather than the failure. */
+              for (const run of failedOurs) {
+                body += `- **${run.name}** — ${run.output?.title ?? run.conclusion}`
+                body += run.html_url ? ` · [logs](${run.html_url})\n` : '\n'
+              }
+              body += '\n'
+            }
+
+            body += `<sub>Posted by CI · ${new Date().toISOString()}</sub>`
+
+            /* A hidden marker identifies this comment. Matching on its prose
+             * was a bug: `c.user.type === 'Bot' && c.body.includes(a) ||
+             * c.body.includes(b)` binds as `(A && B) || C`, so any comment by
+             * anyone containing "Some checks failed" — a human quoting the
+             * bot, for instance — was overwritten by the next run.
+             *
+             * `LEGACY` recognises a report posted before the marker existed, so
+             * the first run after this change updates that comment instead of
+             * leaving it on the thread forever, frozen on its last wrong
+             * answer. Both tests require a Bot author, with the parentheses the
+             * old one was missing. */
+            const MARKER = '<!-- salis-ci-pr-report -->'
+            const isReport = (c) =>
+              c.user?.type === 'Bot' &&
+              (c.body?.includes(MARKER) ||
+                (c.body?.includes('Posted by CI ·') && c.body?.includes('| Check | Status |')))
+            body = `${MARKER}\n${body}`
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            })
+            const [existing, ...duplicates] = comments.filter(isReport)
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              })
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              })
+            }
+
+            /* One report per PR. A second copy is a second answer, and the
+             * stale one is the one people scroll to first. Deleting is
+             * best-effort: losing a duplicate comment must not turn a green
+             * pipeline red. */
+            for (const stale of duplicates) {
+              try {
+                await github.rest.issues.deleteComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: stale.id,
+                })
+              } catch (error) {
+                core.warning(`Could not remove a stale report comment: ${error.message}`)
+              }
+            }
+
+            /* The job's verdict matches the headline: red when one of ours
+             * failed, red when one never reported (silence is not a pass), and
+             * green only when every repository check is green. */
+            if (failedOurs.length > 0) {
+              core.setFailed(`${failedOurs.length} repository check(s) failed: ${failedOurs.map((r) => r.name).join(', ')}`)
+            } else if (runningOurs.length > 0) {
+              core.setFailed(`Gave up waiting on: ${runningOurs.map((r) => r.name).join(', ')}`)
+            } else if (ours.length === 0) {
+              core.setFailed('No repository checks reported on this commit')
+            }
