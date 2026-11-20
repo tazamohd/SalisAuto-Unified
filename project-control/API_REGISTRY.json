@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1536,
+    "endpoints": 1537,
     "generated": 750,
-    "explicit": 786,
+    "explicit": 787,
     "unauthenticated": 35,
-    "withPermissionGuard": 1440,
+    "withPermissionGuard": 1441,
     "withOtherNamedGuard": 21,
     "idempotent": 19,
-    "withTests": 1342
+    "withTests": 1343
   },
   "collections": [
     {
@@ -12154,6 +12154,37 @@
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AUDIT-LOG-EXPORT",
+      "method": "GET",
+      "path": "/api/v1/audit-log/export",
+      "source": "server/src/routes/audit-log.ts",
+      "kind": "EXPLICIT",
+      "domain": "audit",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "audit",
+      "permissionAction": "x",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "audit",
+          "action": "x"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-AUDIT-LOG-READ-TEST-TS"
       ]
     },
     {

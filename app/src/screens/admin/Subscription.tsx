@@ -17,6 +17,7 @@ import { useSession } from '@/providers/SessionProvider'
 import {
   RepositoryError,
   subscriptionApi,
+  subscriptionPlanLabel,
   type SubscriptionOverview,
   type SubscriptionRequestRow,
 } from '@/data/repository'
@@ -58,7 +59,7 @@ const STATUS_STYLE: Record<string, readonly [string, string]> = {
  *  `SuperAdmin` screens this table's RLS policy already carves out for
  *  (`project-control/BLK013_SCOPE.md`), which have no screen yet either. */
 export function Subscription() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -157,7 +158,7 @@ export function Subscription() {
     )
   }
 
-  const { plan, requests } = overview.data
+  const { requests } = overview.data
 
   const planCard = (
     <Card className="rounded-2xl p-6 shadow-sm">
@@ -167,7 +168,7 @@ export function Subscription() {
         </span>
         <h2 className="text-sm font-semibold text-heading">{t('Current Plan')}</h2>
       </div>
-      <p className="font-mono text-lg font-semibold capitalize text-heading">{plan}</p>
+      <p className="text-lg font-semibold text-heading">{subscriptionPlanLabel(overview.data, language)}</p>
     </Card>
   )
 

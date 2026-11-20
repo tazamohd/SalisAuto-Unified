@@ -1,6 +1,6 @@
-import type { EntityMeta } from './types'
+import { RepositoryError, type EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
-import { apiUrl, request } from './http'
+import { accessToken, apiUrl, request, type ErrorBody } from './http'
 import type {
   AgingQuery,
   AgingReport,
@@ -166,6 +166,9 @@ export interface AuditLogQuery {
  *  fabricating history that never happened. */
 export interface AuditLogApi {
   list(query?: AuditLogQuery): Promise<AuditLogEntry[]>
+  /** `GET /audit-log/export` as CSV text. Needs `audit:x`; the server records
+   *  the export in the trail itself. */
+  exportCsv(query?: Pick<AuditLogQuery, 'category' | 'q'>): Promise<string>
 }
 
 export function createAuditLogApi(baseUrl: string): AuditLogApi {
@@ -178,6 +181,35 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       if (query.limit) url.searchParams.set('limit', String(query.limit))
       const { entries } = await request<{ entries: AuditLogEntry[] }>(url.toString())
       return entries
+    },
+    async exportCsv(query = {}) {
+      const url = apiUrl(`${root}/audit-log/export`)
+      if (query.category) url.searchParams.set('category', query.category)
+      if (query.q) url.searchParams.set('q', query.q)
+      /* Text, not JSON, so this cannot go through `request()`; the token and
+       * the error envelope are handled the same way it would be. */
+      const headers = new Headers({ accept: 'text/csv' })
+      const token = accessToken()
+      if (token) headers.set('authorization', `Bearer ${token}`)
+      let response: Response
+      try {
+        response = await fetch(url.toString(), { headers, credentials: 'include' })
+      } catch {
+        throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+      }
+      const text = await response.text()
+      if (!response.ok) {
+        let message = `Export failed with status ${response.status}.`
+        try {
+          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
+        } catch {
+          /* Not an envelope; keep the status line. */
+        }
+        throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, {
+          status: response.status,
+        })
+      }
+      return text
     },
   }
 }

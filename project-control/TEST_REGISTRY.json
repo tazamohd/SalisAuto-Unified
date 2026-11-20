@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9140,
+    "cases": 9150,
     "byKind": {
       "INVENTORY_INTEGRITY": 335,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6782,
+      "UNIT_OR_API": 6792,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -5619,13 +5619,16 @@
       ],
       "cases": [
         "lists staff from the API rather than the fixture rows",
+        "names each role as the reader says it, never the role's id read as a word",
         "creates a staff account directly and shows the one-time password"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "owner",
         "parts",
+        "hr",
+        "qc",
         "technician"
       ]
     },
@@ -6344,9 +6347,12 @@
         "renders the header, the Change Password form with the right autocomplete hints",
         "validates the confirmation on blur, before any submit, and clears it once it matches",
         "lists what the server recorded, groups entries by day, and pins IPs LTR",
-        "filters by category chip and reports an honest empty state"
+        "filters by category chip and reports an honest empty state",
+        "exports the chosen category as a CSV file the browser saves",
+        "says so when the export is refused, rather than doing nothing",
+        "offers no Export to a role without the audit export grant"
       ],
-      "caseCount": 6,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -6390,7 +6396,8 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -9935,11 +9942,12 @@
       "cases": [
         "fixture: shows the honest gap rather than an invented plan or billing figure",
         "live: shows the real current plan and request history, not fabricated ones",
+        "live: names the plan from the catalogue in the reader's language, not by its code",
         "live: filing a request calls the real create endpoint, not a fake success",
         "live: a manager may view but not file a request, per the settings module grant",
         "live: a failed read is an error state, never a substituted plan"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -20053,7 +20061,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "GET /audit-log"
+        "GET /audit-log",
+        "GET /audit-log/export"
       ],
       "cases": [
         "refuses a role with no view grant on audit (403)",
@@ -20062,14 +20071,22 @@
         "classifies session and password_reset rows as auth, unattended/non-api rows as system, everything else as data",
         "?category=auth narrows to session and password_reset rows only",
         "?q= searches action, entity and reason",
-        "caps the result at ?limit="
+        "caps the result at ?limit=",
+        "refuses a role without the export grant on audit (403), even one that may not view it",
+        "returns the caller organization's own trail as CSV, narrowed like the feed, never another tenant's",
+        "records itself: an export row with the count and the narrowing, written as the export happens"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": "GET",
           "path": "/audit-log",
           "norm": "audit-log"
+        },
+        {
+          "method": "GET",
+          "path": "/audit-log/export",
+          "norm": "audit-log/export"
         }
       ],
       "touchesRoles": [
@@ -42626,14 +42643,16 @@
       ],
       "cases": [
         "returns the seeded organization's real plan, not a fabricated one",
+        "names the plan in both languages from the catalogue, so a screen never shows the bare code",
         "never returns another organization's plan or requests",
+        "leaves the names null for a plan code the catalogue does not list, rather than inventing one",
         "401s with no token",
         "files a real request with fromPlan read from the organization, not trusted from the client",
         "a manager may view the subscription but not file a request",
         "rejects an empty target plan rather than filing a request with nothing to review",
         "a technician may not view or file a subscription request"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",

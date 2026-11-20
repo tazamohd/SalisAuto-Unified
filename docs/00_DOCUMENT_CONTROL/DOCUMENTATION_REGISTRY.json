@@ -1102,8 +1102,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/audit.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 896,
-      "lines": 25,
+      "bytes": 998,
+      "lines": 26,
       "type": "GENERATED",
       "archived": false,
       "substantive": false,
@@ -1784,8 +1784,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/GOVERNANCE.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11563,
-      "lines": 224,
+      "bytes": 11629,
+      "lines": 225,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2004,7 +2004,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 76981,
+      "bytes": 76999,
       "lines": 934,
       "type": "GENERATED",
       "archived": false,
@@ -18438,8 +18438,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 386689,
-      "lines": 875,
+      "bytes": 387688,
+      "lines": 877,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

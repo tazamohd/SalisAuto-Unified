@@ -76,6 +76,22 @@ describe('Subscription', () => {
     expect(screen.getByText('Need more branches')).toBeInTheDocument()
   })
 
+  it("live: names the plan from the catalogue in the reader's language, not by its code", async () => {
+    live.api = {
+      overview: vi.fn().mockResolvedValue({ plan: 'enterprise', planName: 'Enterprise', planNameAr: 'المؤسسات', requests: [] }),
+      requestChange: vi.fn(),
+    }
+    const { Subscription } = await import('@/screens/admin/Subscription')
+    const first = renderWithProviders(<Subscription />, { role: 'owner' })
+    expect(await screen.findByText('Enterprise')).toBeInTheDocument()
+    expect(screen.queryByText('enterprise')).not.toBeInTheDocument()
+    first.unmount()
+
+    renderWithProviders(<Subscription />, { role: 'owner', language: 'ar' })
+    expect(await screen.findByText('المؤسسات')).toBeInTheDocument()
+    expect(screen.queryByText('Enterprise')).not.toBeInTheDocument()
+  })
+
   it('live: filing a request calls the real create endpoint, not a fake success', async () => {
     live.api = {
       overview: vi.fn().mockResolvedValue({ plan: 'starter', requests: [] }),

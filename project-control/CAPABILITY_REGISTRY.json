@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 467,
     "screensTotal": 467,
-    "endpointsMapped": 1536,
-    "endpointsTotal": 1536
+    "endpointsMapped": 1537,
+    "endpointsTotal": 1537
   },
   "capabilities": [
     {
@@ -1883,7 +1883,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 71,
+      "endpointCount": 72,
       "endpoints": [
         "API-GET-APPROVALS",
         "API-APPROVALLINES-GET-LIST",
@@ -1891,6 +1891,7 @@
         "API-GET-APPROVALS-LINES-ID-HISTORY",
         "API-APPROVALLINES-GETEXPORT",
         "API-GET-AUDIT-LOG",
+        "API-GET-AUDIT-LOG-EXPORT",
         "API-COMPLIANCEOBLIGATIONS-GET-LIST",
         "API-COMPLIANCEOBLIGATIONS-POST-LIST",
         "API-COMPLIANCEOBLIGATIONS-DELETEID",

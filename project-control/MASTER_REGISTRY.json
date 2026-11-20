@@ -1233,7 +1233,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "audit-log"
+        "audit-log",
+        "audit-log/export"
       ],
       "crud": {
         "create": false,

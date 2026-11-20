@@ -12,11 +12,11 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 8 screens, 71 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 8 screens, 72 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
 
 
 ## Actors
@@ -52,6 +52,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | 1 |
 | GET | `/api/v1/approvals/lines/export` | approvals:? | generated | — | 2 |
 | GET | `/api/v1/audit-log` | audit:v | explicit | — | 7 |
+| GET | `/api/v1/audit-log/export` | audit:x | explicit | — | 1 |
 | GET | `/api/v1/compliance/obligations` | compliance:? | generated | — | 2 |
 | POST | `/api/v1/compliance/obligations` | compliance:? | generated | — | 2 |
 | DELETE | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
@@ -210,7 +211,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **6 of 71 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 
 ## Evidence
 

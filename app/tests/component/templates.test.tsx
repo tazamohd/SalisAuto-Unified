@@ -37,6 +37,9 @@ describe('Templates', () => {
     const { container } = renderWithProviders(<Templates />, { role: 'owner' })
     expect(await screen.findByText('No templates yet')).toBeInTheDocument()
     expect(screen.getByText(/Messages \(SMS, WhatsApp, email\) are not sent from them yet/)).toBeInTheDocument()
+    // The empty editor beside the list says what goes there, not that a filter hid something.
+    expect(screen.getByText('A template you create opens here for editing.')).toBeInTheDocument()
+    expect(screen.queryByText('Nothing matches the current filters.')).toBeNull()
     for (const gone of ['Tax Invoice', 'Service Estimate', 'Job Card Print', 'Last edited']) {
       expect(container.textContent).not.toContain(gone)
     }
