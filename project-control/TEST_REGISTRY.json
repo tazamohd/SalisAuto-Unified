@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 888,
-    "cases": 9112,
+    "suites": 887,
+    "cases": 9107,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 515,
       "SECURITY": 333,
-      "UNIT_OR_API": 6756,
+      "UNIT_OR_API": 6751,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -583,7 +583,7 @@
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
-        "customer approval page loads with real approval lines",
+        "customer approval page without a link says no estimate is attached",
         "Customer portal lifecycle",
         "portal → booking → service tracking → wallet → orders"
       ],
@@ -6329,19 +6329,20 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Settings (workshop)",
-        "Profile",
-        "AuditLog"
+        "Settings (workshop hub, demo build)",
+        "Profile (demo build)",
+        "AuditLog",
+        "live"
       ],
       "cases": [
-        "keeps the smoke contract: the Settings H1, the Workshop Profile card and the section nav",
-        "demo mode shows a read-only notice but keeps the inputs editable, and Save arms only once dirty",
-        "Manage Billing links to the subscription page",
-        "danger zone reset needs the typed word, then reloads the page",
-        "renders the header, the Change Password form with the right autocomplete hints",
-        "validates the confirmation on blur, before any submit",
-        "says \"Password changed\" and clears the form on success",
-        "shows the demo-data notice, groups entries by day, and pins IPs LTR",
+        "keeps the smoke contract: the Settings H1, the breadcrumb and the category cards",
+        "with no API says so instead of rendering an invented settings form",
+        "the aside links plan, integrations and audit log to the screens that own them",
+        "renders the header and the Change Password form with three masked fields and autocomplete hints",
+        "says up front that there is no account to edit on this deployment",
+        "refuses a save with a stated reason rather than pretending, and keeps what was typed",
+        "on a build with no API shows the gap, not an invented trail",
+        "lists the trail and pins IPs LTR",
         "filters by category chip and reports an honest empty state"
       ],
       "caseCount": 9,
@@ -6353,18 +6354,48 @@
         },
         {
           "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/branches",
+          "norm": "branches"
+        },
+        {
+          "method": null,
+          "path": "/zatca-settings",
+          "norm": "zatca-settings"
+        },
+        {
+          "method": null,
+          "path": "/templates",
+          "norm": "templates"
+        },
+        {
+          "method": null,
+          "path": "/vat-settings",
+          "norm": "vat-settings"
+        },
+        {
+          "method": null,
           "path": "/subscription",
           "norm": "subscription"
         },
         {
           "method": null,
-          "path": "/profile",
-          "norm": "profile"
+          "path": "/integrations",
+          "norm": "integrations"
         },
         {
           "method": null,
           "path": "/audit-log",
           "norm": "audit-log"
+        },
+        {
+          "method": null,
+          "path": "/profile",
+          "norm": "profile"
         }
       ],
       "touchesRoles": [
@@ -7482,10 +7513,10 @@
         "CustomerAppGarage"
       ],
       "cases": [
-        "shows the greeting before the collections land, then the live hero",
-        "keeps the four quick actions and the vehicle list",
-        "keeps the five tabs and badges Tracking while a job is in progress",
-        "opens a bottom-sheet form from \"Add Vehicle\" and adds the vehicle"
+        "shows a loading state until the collections land, then the greeting and the live hero",
+        "keeps the three shortcuts as real links and the vehicle list",
+        "keeps the four board tabs, marks the current one, and draws no sidebar",
+        "lists the vehicles with their plates and says the workshop adds new ones"
       ],
       "caseCount": 4,
       "touches": [
@@ -7496,6 +7527,16 @@
         },
         {
           "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
           "path": "/customer-app/garage",
           "norm": "customer-app/garage"
         },
@@ -7503,11 +7544,6 @@
           "method": null,
           "path": "/customer-app/appointments",
           "norm": "customer-app/appointments"
-        },
-        {
-          "method": null,
-          "path": "/customer-app/service-tracking",
-          "norm": "customer-app/service-tracking"
         },
         {
           "method": null,
@@ -10966,12 +11002,12 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "WorkflowBuilder — persisted through workflowDefinitions"
+        "WorkflowBuilder — reads the workflowBuilder collection"
       ],
       "cases": [
-        "renders the rows and step sequence the collection returned",
-        "saves an edited step sequence back through update — the survives-reload contract",
-        "creates a new workflow through the collection with its steps as the definition"
+        "renders the rows the collection returned: title, status, runs and description",
+        "reports a failed read with a retry instead of an empty register",
+        "keeps an authored workflow as a device draft and never writes it to the collection"
       ],
       "caseCount": 3,
       "touches": [],
@@ -11203,7 +11239,7 @@
         "renders the real seeded job and every checklist item",
         "carries both languages on the heading and on every checklist row",
         "states honestly that no signature has been captured yet, with a real link to go capture one",
-        "draws the board’s odometer strip: the reading it arrived at beside the one it leaves at",
+        "takes the odometer reading the car leaves at, without inventing one",
         "takes a real odometer reading",
         "will not claim a delivery it cannot persist"
       ],
@@ -11672,7 +11708,7 @@
         "offers no quality decision on a card that is not at repair or QC",
         "still warns a technician about the duty conflict before any request",
         "shows the record it is judging, not a constant",
-        "gives every checklist row the board’s bilingual status chip"
+        "gives every checklist row the bilingual three-state control"
       ],
       "caseCount": 7,
       "touches": [
@@ -11717,7 +11753,7 @@
         "pins the primary action to the bottom of a phone",
         "keeps what was typed at check-in, per job card",
         "does not leak one card’s draft into another",
-        "links the stages already passed to their screens for this card",
+        "links every stage of the rail to its screen for this card",
         "summarises the job card it was opened for, not the design’s demo row",
         "refuses to complete delivery with an unfinished checklist"
       ],
@@ -11769,7 +11805,7 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "JobCardForm — vehicle picker"
+        "VehiclePicker — catalogue picker beside a Vehicle field"
       ],
       "cases": [
         "cascades make → model → year → trim into the Vehicle field",
@@ -13199,21 +13235,32 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "app",
       "describes": [
-        "scanner-friendly SKU search",
+        "SKU search",
         "quick filters",
         "the primary action"
       ],
       "cases": [
-        "pins the search box LTR and asks the keyboard for capitals",
-        "opens the one matching part on Enter, as a scanner would",
+        "is a labelled search box for a part name or SKU",
+        "finds a part by its SKU in any case, and its row opens that part\\'s ledger",
         "does nothing on Enter while the search still matches several parts",
-        "narrows the table to parts under their reorder point, and back",
+        "narrows the table to parts at or under their reorder point, and back",
         "offers no reservation chip when the dataset records no reservations",
-        "asks which part, then opens that part\\'s ledger",
-        "is not offered to a role that cannot record movements"
+        "sends a parts role to Parts Auto-Reorder to restock the low parts",
+        "is not offered to a role that cannot reorder"
       ],
       "caseCount": 7,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-auto-reorder",
+          "norm": "parts-auto-reorder"
+        }
+      ],
       "touchesRoles": [
         "parts",
         "technician"
@@ -13855,14 +13902,14 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "KioskCheckIn",
-        "idle reset"
+        "KioskCheckIn"
       ],
       "cases": [
-        "checks a walk-in through to a ticket in demo mode",
-        "announces the countdown and clears the flow after a minute untouched"
+        "draws the identify step on a fixture build and offers no lookup without a server",
+        "finds the vehicle by its plate in any formatting and carries it to the service step",
+        "says so when nothing is on file, and offers to go on as a walk-in"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -14012,25 +14059,24 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "surfaceFor",
+        "PortalShell route resolution",
         "PortalShell surfaces",
-        "TechnicianPortal affordances",
+        "TechnicianPortal",
         "TechnicianPortalMyJobs",
         "PurchaseAgentDashboard",
         "ClientPortalDashboard"
       ],
       "cases": [
-        "matches the flat hyphenated sub-routes as well as nested ones",
-        "gives the technician five real tabs, on the flat routes too",
-        "gives the purchase agent a surface whose brand link lands on a real route",
-        "gives the client portal its five tabs",
-        "shows skeleton numerals while loading and the shift chip to the time clock",
-        "offers parts and photo from the current job, and keeps Open Job as the primary action",
+        "does not let a base swallow a sibling route that merely shares its prefix",
+        "gives the technician five primary tabs on the phone bar, on the flat routes too",
+        "keeps the approval queue out of a technician\\'s rail, which lists every other destination",
+        "holds the figures while the collections load, then shows the job in hand",
+        "opens the current job on its detail route and shows where it stands on the rail",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 9,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -14049,23 +14095,28 @@
         },
         {
           "method": null,
-          "path": "/purchase-agent-orders",
-          "norm": "purchase-agent-orders"
+          "path": "/technician-app-clock",
+          "norm": "technician-app-clock"
         },
         {
           "method": null,
-          "path": "/client-portal-invoices",
-          "norm": "client-portal-invoices"
+          "path": "/technician-app-home",
+          "norm": "technician-app-home"
         },
         {
           "method": null,
-          "path": "/vendor-supplier-portal",
-          "norm": "vendor-supplier-portal"
+          "path": "/supplier-portal/orders",
+          "norm": "supplier-portal/orders"
         },
         {
           "method": null,
-          "path": "/unmapped-portal",
-          "norm": "unmapped-portal"
+          "path": "/supplier-portal",
+          "norm": "supplier-portal"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-unknown",
+          "norm": "technician-portal-unknown"
         },
         {
           "method": null,
@@ -14084,6 +14135,16 @@
         },
         {
           "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/supervisor-job-timer-approvals",
+          "norm": "supervisor-job-timer-approvals"
+        },
+        {
+          "method": null,
           "path": "/purchase-agent-dashboard",
           "norm": "purchase-agent-dashboard"
         },
@@ -14094,11 +14155,17 @@
         },
         {
           "method": null,
+          "path": "/logout-confirmation",
+          "norm": "logout-confirmation"
+        },
+        {
+          "method": null,
           "path": "/client-portal-dashboard",
           "norm": "client-portal-dashboard"
         }
       ],
       "touchesRoles": [
+        "owner",
         "technician",
         "procurement",
         "customer"
@@ -16503,15 +16570,117 @@
       ],
       "cases": [
         "only name routes the kit renders",
+        "list as graduated only routes that left the kit and are still served on their own",
         "link only to routes that exist",
         "bind only to collections the repository has",
         "carry at most one primary action per screen",
         "give every layout the block it renders from",
         "open a wizard only from a wizard action",
-        "give the sameness review something to show: fewer than half the screens stay plain lists"
+        "give the sameness review something to show: the shaped screens never shrink"
       ],
-      "caseCount": 7,
-      "touches": [],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vin-decoder",
+          "norm": "vin-decoder"
+        },
+        {
+          "method": null,
+          "path": "/loaner-vehicles",
+          "norm": "loaner-vehicles"
+        },
+        {
+          "method": null,
+          "path": "/digital-vehicle-walkaround",
+          "norm": "digital-vehicle-walkaround"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-checklist",
+          "norm": "vehicle-checklist"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-health-monitoring",
+          "norm": "vehicle-health-monitoring"
+        },
+        {
+          "method": null,
+          "path": "/customer-loyalty",
+          "norm": "customer-loyalty"
+        },
+        {
+          "method": null,
+          "path": "/referral-program",
+          "norm": "referral-program"
+        },
+        {
+          "method": null,
+          "path": "/appointment-reminders",
+          "norm": "appointment-reminders"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/computer-vision-qc",
+          "norm": "computer-vision-qc"
+        },
+        {
+          "method": null,
+          "path": "/routing-optimizer",
+          "norm": "routing-optimizer"
+        },
+        {
+          "method": null,
+          "path": "/quality-control",
+          "norm": "quality-control"
+        },
+        {
+          "method": null,
+          "path": "/service-templates",
+          "norm": "service-templates"
+        },
+        {
+          "method": null,
+          "path": "/live-service-tracking",
+          "norm": "live-service-tracking"
+        },
+        {
+          "method": null,
+          "path": "/video-estimates",
+          "norm": "video-estimates"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-storage",
+          "norm": "vehicle-storage"
+        },
+        {
+          "method": null,
+          "path": "/towing-services",
+          "norm": "towing-services"
+        },
+        {
+          "method": null,
+          "path": "/tire-management",
+          "norm": "tire-management"
+        },
+        {
+          "method": null,
+          "path": "/diagnostics-obd-hub",
+          "norm": "diagnostics-obd-hub"
+        },
+        {
+          "method": null,
+          "path": "/oem-software-subscriptions",
+          "norm": "oem-software-subscriptions"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -44285,55 +44454,6 @@
         "parts",
         "technician",
         "customer"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS",
-      "file": "server/tests/workflow-definitions.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "workflowDefinitions — writable collection, tenant-scoped"
-      ],
-      "cases": [
-        "lists the seeded definitions for the tenant",
-        "creates a workflow, defaults to draft with no steps, and reads it back",
-        "persists a step sequence as JSON and returns it exactly — the survives-reload contract",
-        "refuses a create from a role without the ai create grant",
-        "refuses an empty name rather than storing a nameless workflow",
-        "never lists another tenant’s workflow definitions"
-      ],
-      "caseCount": 6,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/workflow-definitions",
-          "norm": "workflow-definitions"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
-        },
-        {
-          "method": "PATCH",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
-        },
-        {
-          "method": "DELETE",
-          "path": "/api/v1/workflow-definitions/${row._id}",
-          "norm": "workflow-definitions/*"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "advisor"
       ]
     },
     {

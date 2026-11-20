@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
-import { PortalShell, surfaceFor } from '@/components/shell/PortalShell'
+import { PortalShell } from '@/components/shell/PortalShell'
 import { TechnicianPortal } from '@/screens/portals/TechnicianPortal'
 import { TechnicianPortalMyJobs } from '@/screens/portals/technician/TechnicianPortalMyJobs'
 import { PurchaseAgentDashboard } from '@/screens/portals/purchase/PurchaseAgentDashboard'
@@ -9,10 +9,13 @@ import { ClientPortalDashboard } from '@/screens/portals/client/ClientPortalDash
 import { JOBS } from '@/data/generated/tables'
 import { renderWithProviders } from './helpers/render'
 
-/** The portal surfaces the redesign added or repaired: the technician's flat
- *  sub-routes resolve to the technician chrome with a five-tab bar, the
- *  purchase agent and client portal have surfaces of their own, and the
- *  technician home carries its new affordances. */
+/** The portal surfaces: the technician's flat sub-routes resolve to the
+ *  technician chrome, whose phone tab bar carries the five primary tabs; a
+ *  portal route no surface claims still gets working chrome; and the portal
+ *  screens read their collections rather than constants.
+ *
+ *  `surfaceFor` is private to PortalShell, so route resolution is asserted
+ *  through the chrome it produces — the portal name under the brand. */
 
 function mount(route: string, role: Parameters<typeof renderWithProviders>[1]['role'], body = <p>portal body</p>) {
   return renderWithProviders(
@@ -23,24 +26,36 @@ function mount(route: string, role: Parameters<typeof renderWithProviders>[1]['r
   )
 }
 
-describe('surfaceFor', () => {
-  it('matches the flat hyphenated sub-routes as well as nested ones', () => {
-    expect(surfaceFor('/technician-portal').title).toBe('Technician Portal')
-    expect(surfaceFor('/technician-portal/job-detail').title).toBe('Technician Portal')
-    expect(surfaceFor('/technician-portal-my-jobs').title).toBe('Technician Portal')
-    expect(surfaceFor('/purchase-agent-orders').title).toBe('Purchase Agent')
-    expect(surfaceFor('/client-portal-invoices').title).toBe('Client Portal')
-    expect(surfaceFor('/vendor-supplier-portal').title).toBe('Supplier Portal')
-    expect(surfaceFor('/unmapped-portal').title).toBe('Portal')
+/** The brand chip: «SALIS AUTO» over the portal's name, linking to its home. */
+function brand() {
+  return screen.getByRole('link', { name: /SALIS AUTO/ })
+}
+
+describe('PortalShell route resolution', () => {
+  it.each([
+    ['/technician-portal', 'Technician Portal', '/technician-portal'],
+    ['/technician-portal/job-detail', 'Technician Portal', '/technician-portal'],
+    ['/technician-portal-my-jobs', 'Technician Portal', '/technician-portal'],
+    ['/technician-app-clock', 'Technician App', '/technician-app-home'],
+    ['/supplier-portal/orders', 'Supplier Portal', '/supplier-portal'],
+  ])('dresses %s as the %s', (route, title, home) => {
+    mount(route, 'owner')
+    expect(within(brand()).getByText(title)).toBeInTheDocument()
+    expect(brand()).toHaveAttribute('href', home)
+  })
+
+  it('does not let a base swallow a sibling route that merely shares its prefix', () => {
+    mount('/technician-portal-unknown', 'owner')
+    expect(within(brand()).getByText('Portal')).toBeInTheDocument()
   })
 })
 
 describe('PortalShell surfaces', () => {
-  it('gives the technician five real tabs, on the flat routes too', () => {
-    mount('/technician-portal-my-jobs', 'technician')
-    const navs = screen.getAllByRole('navigation', { name: 'Technician Portal' })
-    const tabs = within(navs[0]).getAllByRole('link')
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
+  it('gives the technician five primary tabs on the phone bar, on the flat routes too', () => {
+    const { container } = mount('/technician-portal-my-jobs', 'technician')
+    const bar = container.querySelector<HTMLElement>('nav[data-shell-nav="tabs"]')!
+    expect(bar).toHaveAccessibleName('Technician Portal')
+    expect(within(bar).getAllByRole('link').map((tab) => tab.getAttribute('href'))).toEqual([
       '/technician-portal',
       '/technician-portal-my-jobs',
       '/technician-portal-time-clock',
@@ -49,49 +64,58 @@ describe('PortalShell surfaces', () => {
     ])
   })
 
-  it('gives the purchase agent a surface whose brand link lands on a real route', () => {
-    mount('/purchase-agent-dashboard', 'procurement')
-    expect(screen.getByText('Purchase Agent')).toBeInTheDocument()
-    const navs = screen.getAllByRole('navigation', { name: 'Purchase Agent' })
-    expect(within(navs[0]).getAllByRole('link')).toHaveLength(5)
-    expect(screen.getByRole('link', { name: /SALIS AUTO/ })).toHaveAttribute('href', '/purchase-agent-dashboard')
+  it('keeps the approval queue out of a technician\'s rail, which lists every other destination', () => {
+    const { container } = mount('/technician-portal', 'technician')
+    const rail = container.querySelector<HTMLElement>('nav[data-shell-nav="rail"]')!
+    const hrefs = within(rail).getAllByRole('link').map((tab) => tab.getAttribute('href'))
+    expect(hrefs).toContain('/technician-portal-job-timer')
+    expect(hrefs).not.toContain('/supervisor-job-timer-approvals')
   })
 
-  it('gives the client portal its five tabs', () => {
-    mount('/client-portal-vehicles', 'customer')
-    const navs = screen.getAllByRole('navigation', { name: 'Client Portal' })
-    expect(within(navs[0]).getAllByRole('link')).toHaveLength(5)
+  /* No surface claims the purchase-agent or client-portal routes yet, so they
+   * get the unregistered chrome: the shell still renders, with identity and
+   * sign-out, and no nav. */
+  it.each([
+    ['/purchase-agent-dashboard', 'procurement'],
+    ['/client-portal-vehicles', 'customer'],
+  ] as const)('still gives an unclaimed portal route (%s) working chrome', (route, role) => {
+    mount(route, role)
+    expect(within(brand()).getByText('Portal')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Logout' })).toHaveAttribute('href', '/logout-confirmation')
+    expect(screen.getByText('portal body')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).toBeNull()
   })
 })
 
-describe('TechnicianPortal affordances', () => {
+describe('TechnicianPortal', () => {
   const CURRENT = JOBS.find((job) => job.st === 'in_progress')!
 
-  it('shows skeleton numerals while loading and the shift chip to the time clock', async () => {
+  it('holds the figures while the collections load, then shows the job in hand', async () => {
     renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
-    // Before the collections resolve, the stat tiles hold skeletons, not '…'.
-    expect(screen.queryByText('…')).toBeNull()
-    expect(screen.getByRole('link', { name: /On shift/ })).toHaveAttribute('href', '/technician-portal-time-clock')
+    // Before the reads resolve, no figure is a number nobody counted.
+    expect(screen.getAllByText('…')).toHaveLength(4)
     await screen.findByText(CURRENT.cust)
+    expect(screen.queryByText('…')).toBeNull()
     expect(screen.getByText('Current Job')).toBeInTheDocument()
   })
 
-  it('offers parts and photo from the current job, and keeps Open Job as the primary action', async () => {
+  it('opens the current job on its detail route and shows where it stands on the rail', async () => {
     renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
     await screen.findByText(CURRENT.cust)
-    expect(screen.getByRole('link', { name: /Request parts/ })).toHaveAttribute('href', '/technician-portal-parts')
-    expect(screen.getByRole('link', { name: /Add photo/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Open Job/ })).toBeInTheDocument()
-    // Queue rows carry the stage dots.
-    expect(screen.getAllByRole('img', { name: /Stage/ }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('link', { name: /Open Job/ })).toHaveAttribute(
+      'href',
+      `/technician-portal/job-detail?id=${encodeURIComponent(CURRENT.id)}`
+    )
+    expect(screen.getByRole('progressbar', { name: 'Stage' })).toBeInTheDocument()
   })
 })
 
 describe('TechnicianPortalMyJobs', () => {
   it('reads the jobs collection through the screen frame', async () => {
     renderWithProviders(<TechnicianPortalMyJobs />, { route: '/technician-portal-my-jobs', role: 'technician' })
-    expect(screen.getByRole('heading', { name: 'My Jobs' })).toBeInTheDocument()
-    expect(await screen.findByText(JOBS[0].cust)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /My Jobs/ })).toBeInTheDocument()
+    // A card's second line is the customer and the service, «Ahmed Al-Rashid · maintenance».
+    expect(await screen.findByText(new RegExp(`^${JOBS[0].cust} · `))).toBeInTheDocument()
     expect(screen.queryByText('WO-8830')).toBeNull()
   })
 })
@@ -99,8 +123,8 @@ describe('TechnicianPortalMyJobs', () => {
 describe('PurchaseAgentDashboard', () => {
   it('reads purchase orders and shows the honest empty state on a fixture build', async () => {
     renderWithProviders(<PurchaseAgentDashboard />, { route: '/purchase-agent-dashboard', role: 'procurement' })
-    expect(screen.getByRole('heading', { name: 'Purchase Dashboard' })).toBeInTheDocument()
-    expect(await screen.findByText('No purchase orders yet')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Purchase Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByText('No purchase orders found')).toBeInTheDocument()
     expect(screen.queryByText('PO-2401')).toBeNull()
   })
 })
@@ -109,7 +133,10 @@ describe('ClientPortalDashboard', () => {
   it('counts the customer collections instead of constants', async () => {
     renderWithProviders(<ClientPortalDashboard />, { route: '/client-portal-dashboard', role: 'customer' })
     expect(screen.getByRole('heading', { name: 'My Dashboard' })).toBeInTheDocument()
-    expect(await screen.findByText('Next appointment')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('…')).toBeNull())
+    expect(screen.getByText('My Vehicles')).toBeInTheDocument()
+    expect(screen.getByText('Open Invoices')).toBeInTheDocument()
+    expect(screen.getByText('Recent Activity has no data source yet')).toBeInTheDocument()
     expect(screen.queryByText('Invoice #INV-4821 Payment Due')).toBeNull()
   })
 })
