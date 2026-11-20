@@ -19,7 +19,7 @@ Secrets appear here by **name only**. No value is copied from any file, and none
 | CI | `.github/workflows/ci.yml` | Nothing — it verifies | CURRENT |
 | GitHub Pages deploy | `.github/workflows/deploy-pages.yml` | The SPA, on every push to `main` | CURRENT |
 | Hostinger deploy | `.github/workflows/deploy-hostinger.yml` | The SPA and the separate marketing site, by FTPS or SFTP | CURRENT |
-| PR report | `.github/workflows/pr-report.yml` | Nothing — it reports check outcomes onto the pull request | CURRENT |
+| PR report | The `report` job ("Collect & Post Results") in `.github/workflows/ci.yml` | Nothing — it reports check outcomes onto the pull request | CURRENT |
 | API deployment | — | **Nothing. No mechanism exists.** | ABSENT |
 | Database provisioning or migration deployment | — | **Nothing. No mechanism exists.** | ABSENT |
 
@@ -100,9 +100,9 @@ Secret **names** used: `HOSTINGER_FTP_SERVER`, `HOSTINGER_FTP_USERNAME`, `HOSTIN
 
 Two things to note. The workflow carries a step labelled TEMPORARY that reports only whether each FTP secret is non-empty, never its value, added while diagnosing an upload failure; it should be removed once uploads succeed. And the upload is not atomic — `dangerous-clean-slate: false` means files are overwritten in place, so a partially completed transfer leaves a partially updated site with no rollback other than re-running a previous build.
 
-### 5.4 `pr-report.yml`
+### 5.4 The PR report (`report` job in `ci.yml`)
 
-On pull requests to `main`: runs app typecheck, app unit tests, app build, server typecheck and server unit tests with `continue-on-error`, then posts or updates a single comment with a pass/fail table and tailed logs for the failures, and fails the job if any check failed. It is a reporting surface over the same checks, not a second gate.
+On pull requests to `main`, after every other `ci.yml` job has finished (`needs:` on all of them): it re-runs nothing, reads every check run and commit status on the head commit, waits up to 15 minutes for any still running (`site.yml`, external deploys), then posts or updates a single comment with one row per check and links to the failing jobs. It fails if any GitHub Actions check from this repository failed or never reported; external deploy providers are reported but do not decide it. It replaced `pr-report.yml`, a separate workflow that polled for 40 minutes from the PR event and went red whenever the server suite ran longer than that.
 
 ## 6. Environments
 

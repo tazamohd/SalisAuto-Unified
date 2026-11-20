@@ -186,10 +186,12 @@ export function Inventory({
   const searched = useMemo(() => {
     const needle = query.trim().toLowerCase()
     if (!needle) return parts
+    // The row shows `t(part.name)`, so the name as displayed is searched as
+    // well as the stored one: in Arabic a user types the name they can see.
     return parts.filter((part) =>
-      [part.name, part.sku].some((field) => field.toLowerCase().includes(needle))
+      [part.name, t(part.name), part.sku].some((field) => field.toLowerCase().includes(needle))
     )
-  }, [parts, query])
+  }, [parts, query, t])
 
   const zones = useMemo(
     () => [...new Set(parts.map((part) => part.zoneCode).filter((code): code is string => !!code))].sort(),
@@ -306,10 +308,23 @@ export function Inventory({
   const toolbar = (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
+        {/* Scanner-friendly: a barcode gun types a SKU and sends Enter, so the
+            box stays LTR (SKUs are Latin codes in either language), asks a soft
+            keyboard for capitals, and Enter on a search that lands on exactly
+            one listed part opens that part's ledger. Several matches leave the
+            list as it is; the search is case-insensitive either way. */}
         <Input
           type="search"
+          dir="ltr"
+          autoCapitalize="characters"
+          inputMode="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || listed.length !== 1) return
+            event.preventDefault()
+            openLedger(listed[0]!)
+          }}
           placeholder={t('Part name or SKU')}
           aria-label={t('Search parts')}
           className="min-w-0 flex-[1_1_320px]"

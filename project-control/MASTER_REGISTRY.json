@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-18",
+  "generatedAt": "2026-11-20",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 337,
     "hasErrorState": 331,
     "hasEmptyState": 342,
-    "hasSuccessState": 92,
+    "hasSuccessState": 93,
     "axeSwept": 467,
     "successStateOwed": 0,
     "tabletVerified": 467,
@@ -31,12 +31,12 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 73,
+    "crudCreate": 74,
     "crudRead": 237,
-    "crudUpdate": 70,
+    "crudUpdate": 72,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 60,
+    "orphanScreenFiles": 52,
     "productionReady": 35
   },
   "unregisteredDesigns": [
@@ -89,19 +89,11 @@
     "src/screens/public/sections/ValueProposition.tsx",
     "src/screens/registry/registryShared.tsx",
     "src/screens/workshop/ScheduleTimeline.tsx",
-    "src/screens/workshop/VehiclePicker.tsx",
     "src/screens/workshop/delivery-parts.tsx",
     "src/screens/workshop/estimate-parts.tsx",
     "src/screens/workshop/inspection-parts.tsx",
     "src/screens/workshop/job-card-detail-parts.tsx",
     "src/screens/workshop/stage-chrome.tsx",
-    "src/screens/workshop/vehicle-catalog/american.ts",
-    "src/screens/workshop/vehicle-catalog/german.ts",
-    "src/screens/workshop/vehicle-catalog/index.ts",
-    "src/screens/workshop/vehicle-catalog/japanese.ts",
-    "src/screens/workshop/vehicle-catalog/korean.ts",
-    "src/screens/workshop/vehicle-catalog/other.ts",
-    "src/screens/workshop/vehicle-catalog/types.ts",
     "src/screens/workshop/workshop-qc-parts.tsx"
   ],
   "entries": [
@@ -15862,16 +15854,16 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "workflowBuilder"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -16109,7 +16101,7 @@
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

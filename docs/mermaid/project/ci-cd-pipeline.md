@@ -1,6 +1,6 @@
 # CI/CD Pipeline
 
-The three real GitHub Actions workflows in `.github/workflows/`: continuous integration (`ci.yml`), GitHub Pages deployment (`deploy-pages.yml`), and an automated PR test-report comment (`pr-report.yml`).
+Two of the GitHub Actions workflows in `.github/workflows/`: continuous integration (`ci.yml`, whose last job posts the PR test-report comment) and GitHub Pages deployment (`deploy-pages.yml`).
 
 ```mermaid
 flowchart TB
@@ -38,11 +38,11 @@ flowchart TB
         DBUILD --> UPLOAD --> PDEPLOY
     end
 
-    PR["pull_request to main"] --> REPORT
+    CI -->|"pull_request to main,\nafter every CI job finishes"| REPORT
 
-    subgraph REPORT["PR Test Report (pr-report.yml)"]
-        R1["App typecheck, unit tests, build\nServer typecheck, unit tests\n(each continue-on-error)"]
-        R2["Post/update PR comment\nwith pass/fail table + failure logs"]
+    subgraph REPORT["PR Test Report (report job in ci.yml, needs: every job)"]
+        R1["Read every check run and\ncommit status on the head commit"]
+        R2["Post/update PR comment\nwith one row per check + failure links"]
         R1 --> R2
     end
 
@@ -66,4 +66,4 @@ flowchart TB
 
 - The CI pipeline deliberately **omits suites that don't exist yet** (unit, component, API, mobile, RTL, a11y-full, visual, golden-full) rather than stubbing them green — see the header comment in `ci.yml`.
 - `deploy-pages.yml` triggers only on push to `main` or manual dispatch, builds with `VITE_BASE_PATH` set to the repo name, and deploys via `actions/deploy-pages@v4`; the `pages` concurrency group with `cancel-in-progress: true` means a new push cancels any in-flight deployment.
-- `pr-report.yml` runs app + server typecheck/test/build independently (`continue-on-error: true` per step) and posts a single consolidated pass/fail comment on the PR, updating it in place on re-runs.
+- The `report` job in `ci.yml` ("Collect & Post Results") re-runs nothing: it starts after every other job has finished, reads the head commit's check runs and commit statuses, and posts a single consolidated comment on the PR, updating it in place on re-runs. It replaced `pr-report.yml`, which polled for 40 minutes from the PR event and went red whenever the server suite outran it.

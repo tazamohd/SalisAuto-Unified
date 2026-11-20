@@ -363,7 +363,10 @@ export function WorkshopInspection() {
                       ? 'na'
                       : undefined
                   const isFail = verdict === 'fail'
-                  const busy = pendingKeys.has(key) || !stage.mayAdvance
+                  /* Not before the card and its saved findings have loaded: a
+                   * verdict needs the card's id to be saved against, and the
+                   * saved finding to update rather than duplicate. */
+                  const busy = pendingKeys.has(key) || !stage.mayAdvance || !jobRef || findingsQuery.isLoading
                   const expanded = expandedKeys.has(key)
                   const evidenceMedia = finding?._id ? (mediaByFinding.get(finding._id) ?? []) : []
 

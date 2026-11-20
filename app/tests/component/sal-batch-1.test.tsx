@@ -25,7 +25,7 @@ describe('SAL Batch 1 — row rendering', () => {
 
     const row = await screen.findByRole('button', { name: new RegExp(LEAD_NAME) })
     expect(row).toBeInTheDocument()
-    // formatSar renders amount-first ("0.00 SAR"), see components/ui/Money.tsx.
+    // A missing value reads as zero in the app's one money format (Workshop Flow master §9: `1,546.75 SAR`).
     expect(row).toHaveTextContent('0.00 SAR')
   })
 
