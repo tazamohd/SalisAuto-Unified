@@ -29,7 +29,12 @@ jobs:
   build:
     name: Typecheck, build and gates
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Was 20. The app test step alone takes 10 minutes on a fast runner and
+    # 16-18 on a slow one (the same code, measured over the runs of
+    # 2026-11-17..20), so the whole job sat at 18-19 minutes and a slow host
+    # cancelled it mid-build with no failing test to show for it. 30 leaves the
+    # same ~10 minutes of headroom over the slow case that the server suite gets.
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: app
