@@ -1192,7 +1192,7 @@
         "inventory page loads",
         "parts network dashboard loads",
         "parts network requests page loads",
-        "parts network quotations loads and sorting works",
+        "parts network quotations loads and shows its empty state",
         "parts network orders loads",
         "purchase order detail loads",
         "inventory reports loads"
@@ -4921,7 +4921,7 @@
         "navigate from job cards list to job detail",
         "workshop full lifecycle renders each stage",
         "technician cannot approve QC (segregation of duties)",
-        "estimate totals are computed from line items"
+        "estimate totals are the linked estimate's, never computed from design fixtures"
       ],
       "caseCount": 8,
       "touches": [
