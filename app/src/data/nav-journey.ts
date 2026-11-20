@@ -34,9 +34,12 @@ export const JOURNEY_GROUPS: readonly JourneyGroup[] = [
   {
     label: 'Workshop',
     icon: 'Wrench',
+    /* The job's own journey first, in the order a car moves through it —
+     * arrival, the card, estimate and approval, the bays, release — then the
+     * tools the workshop uses along the way. */
     keys: [
-      'job-cards', 'estimates', 'customer-approval', 'technicians', 'technician-schedule',
-      'obd', 'diag-report', 'oem', 'technician-kb', 'workshop-reports',
+      'reception-queue', 'job-cards', 'estimates', 'customer-approval', 'floor-board', 'gate-pass',
+      'technicians', 'technician-schedule', 'obd', 'diag-report', 'oem', 'technician-kb', 'workshop-reports',
     ],
   },
   { label: 'Parts', icon: 'Package', keys: ['inventory', 'parts-network', 'parts-supply-network'] },
@@ -218,8 +221,15 @@ export function journeyNav(nav: readonly NavGroup[]): NavGroup[] {
   }
   // Anything the journey does not name keeps its generated group, after the
   // journey — visible, so a regenerated nav cannot silently lose a screen.
+  // A leftover whose generated group shares a journey group's name joins that
+  // group, so one label never appears twice in the sidebar.
   const tail = new Map<string, NavGroup>()
   for (const { group, item } of unplaced) {
+    const journey = groups.find((g) => g.label === group.label)
+    if (journey) {
+      journey.items = [...journey.items, item]
+      continue
+    }
     const existing = tail.get(group.label) ?? { label: group.label, icon: group.icon, items: [] }
     tail.set(group.label, { ...existing, items: [...existing.items, item] })
   }

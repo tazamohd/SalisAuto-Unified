@@ -1,8 +1,8 @@
 {
   "total": 471,
   "counts": {
-    "DONE": 368,
-    "NEEDS OWNERSHIP FIX": 41,
+    "DONE": 371,
+    "NEEDS OWNERSHIP FIX": 38,
     "MVP GAP": 3,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
