@@ -2436,9 +2436,21 @@ const { all: screenFiles, reached } = reachableScreenFiles()
  */
 const RETAINED_REFERENCE = [
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
-].map((f) => path.normalize(f))
+]
 
-const unreached = screenFiles.filter((f) => !reached.has(f)).map((f) => path.relative(APP, f))
+/* Repository-relative, '/'-separated and sorted by code unit, so this list is
+ * the same on every platform. It is committed -- BLK-010's detail, the gap
+ * report's "Screen files no route reaches", and MASTER_REGISTRY's
+ * orphanScreenFiles -- and the CI gate re-runs this generator and fails if
+ * what it produces differs from what was committed. `path.relative` gives
+ * backslashes on Windows, and the directory walk's order is whatever the
+ * filesystem hands back, so a registry generated on Windows could never match
+ * one generated on Linux: the gate failed on separators and on case ordering
+ * alone, with nothing in the repository actually out of date. */
+const unreached = screenFiles
+  .filter((f) => !reached.has(f))
+  .map((f) => path.relative(APP, f).split(path.sep).join('/'))
+  .sort()
 const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f))
 const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f))
 
