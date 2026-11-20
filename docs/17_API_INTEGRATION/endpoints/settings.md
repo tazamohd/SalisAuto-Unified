@@ -10,7 +10,7 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-20 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -3477,6 +3477,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Unit price (SAR, before VAT)": "سعر الوحدة (ريال، قبل الضريبة)",
   "Approval link": "رابط الموافقة",
   "Approved and signed. The job card moves to repair.": "معتمد وموقّع. تنتقل بطاقة العمل إلى الإصلاح.",
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
   "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
   "Link copied": "نُسخ الرابط",
@@ -5091,4 +5092,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Workflow saved to your organization": "تم حفظ سير العمل لمؤسستك",
   "A workflow is saved for your whole organization and survives a reload. Executing one is a separate, server-side decision.": "يُحفظ سير العمل لمؤسستك كلها ويبقى بعد إعادة التحميل. أما تنفيذه فقرار مستقل يتم على الخادم.",
   "These drafts were saved on this device before workflows had a home on the server. Save one to your organization to keep it, or delete it.": "حُفظت هذه المسودات على هذا الجهاز قبل أن يصبح لأنساق العمل مكان على الخادم. احفظ المسودة لمؤسستك للإبقاء عليها، أو احذفها.",
+  // Welcome (first-run step 1): the three value lines under the brand.
+  "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
+  "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
+  "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
 }

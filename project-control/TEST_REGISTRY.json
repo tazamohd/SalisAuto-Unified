@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 888,
-    "cases": 9107,
+    "cases": 9110,
     "byKind": {
       "INVENTORY_INTEGRITY": 334,
       "ACCESSIBILITY": 22,
       "E2E": 738,
       "FINANCIAL_INTEGRITY": 516,
       "SECURITY": 333,
-      "UNIT_OR_API": 6750,
+      "UNIT_OR_API": 6753,
       "CONTRACT": 396,
       "DATA_FIDELITY": 18
     }
@@ -1645,6 +1645,11 @@
           "method": null,
           "path": "/vehicle-inspections",
           "norm": "vehicle-inspections"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-findings",
+          "norm": "inspection-findings"
         },
         {
           "method": "POST",
@@ -6338,7 +6343,7 @@
         "Manage subscription links to the subscription page",
         "renders the header, the Change Password form with the right autocomplete hints",
         "validates the confirmation on blur, before any submit, and clears it once it matches",
-        "lists what the server recorded and pins IPs LTR",
+        "lists what the server recorded, groups entries by day, and pins IPs LTR",
         "filters by category chip and reports an honest empty state"
       ],
       "caseCount": 6,
@@ -7498,7 +7503,7 @@
         "CustomerAppShell"
       ],
       "cases": [
-        "holds a loading state until the collections land, then greets over the live hero",
+        "greets before the collections land, with the loading state under it, then the live hero",
         "lists the customer’s vehicles from the collection",
         "keeps the four board tabs and no operational sidebar"
       ],
@@ -10976,12 +10981,12 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "WorkflowBuilder — persisted through workflowDefinitions"
+        "WorkflowBuilder — reads the workflowBuilder collection"
       ],
       "cases": [
-        "renders the rows and step sequence the collection returned",
-        "saves an edited step sequence back through update — the survives-reload contract",
-        "creates a new workflow through the collection with its steps as the definition"
+        "renders the rows the collection returned: title, status, runs and description",
+        "reports a failed read with a retry instead of an empty register",
+        "keeps an authored workflow as a device draft and never writes it to the collection"
       ],
       "caseCount": 3,
       "touches": [],
@@ -14023,6 +14028,7 @@
       "describes": [
         "surfaceFor",
         "PortalShell surfaces",
+        "TechnicianPortal affordances",
         "TechnicianPortalMyJobs",
         "PurchaseAgentDashboard",
         "ClientPortalDashboard"
@@ -14033,11 +14039,12 @@
         "gives the technician five real tabs on the phone bar, on the flat routes too",
         "gives the purchase agent a surface whose brand link lands on a real route",
         "gives the client portal its five tabs, home first",
+        "shows skeleton numerals while loading, then the current job with Open Job as its action",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -14867,6 +14874,7 @@
         "WorkshopCheckIn shows neither notice when the registers hold the job’s records",
         "WorkshopInspection says no findings are recorded yet",
         "WorkshopInspection shows no empty state while the findings read is pending",
+        "WorkshopInspection takes no verdict on a chosen card until its saved findings have loaded",
         "WorkshopSignature says no invoice is raised for the job",
         "says the assigned branch is missing rather than printing \"—\"",
         "names the branch when the read has it",
@@ -14875,7 +14883,7 @@
         "renders the empty state’s title and description translated, with no English left",
         "translates the WelcomePage empty state the same way"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -16524,13 +16532,14 @@
         "feature layouts"
       ],
       "cases": [
+        "only name routes the kit renders",
         "link only to routes that exist",
         "bind only to collections the repository has",
         "carry at most one primary action per screen",
         "give every layout the block it renders from",
         "open a wizard only from a wizard action"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
