@@ -388,3 +388,16 @@ Before: 88 worktrees (17 prunable). After: 69, none prunable.
 
 - `stash@{0}` — "cleanup-2026-11-20: pre-pull WIP (103 modified files)": uncommitted WIP (Control Room design alignment + auth-lane WIP) stashed before fast-forwarding `docs/message-deliveries-rls-notes` from 5e52fa2a12 to a4667771ce. Conflicts with origin's ar-overrides shard split (d66a15a92c); the "control room" session will restore and resolve it.
 - Untracked local `app/src/data/ar-overrides-4.ts` (differed from the incoming committed version) backed up to the session scratchpad as `ar-overrides-4.ts.local`.
+
+## Addendum — branches deleted after their PRs merged (recorded after the fact)
+
+These four branches were on the "unmerged, kept" list above when the log was written. Each was merged into `main` through its PR later in the session, archive-tagged on its tip, and then deleted from the remote. The tags went up before each deletion, but the log entries below were added afterwards, so the log-before-delete rule was not followed for these four.
+
+| Branch | PR | Merge commit on main | Archive tag | Tagged tip |
+|---|---|---|---|---|
+| `chore/repo-cleanup-2026-11-20` | #297 | ddc17a02a5 | `archive/chore/repo-cleanup-2026-11-20` | c36e67bac1 |
+| `fix/main-ci-failures` | #293 | 2d5540fc19 | `archive/fix/main-ci-failures` | 1fa64e64cb |
+| `fix/unmasked-ci-on-287` | #289 (merged into `fix/app-tests-on-283`, which reached main through #287) | d9a4a8e32b | `archive/fix/unmasked-ci-on-287` | 7c6f8ffc03 |
+| `claude/zen-ptolemy-0igpzm` | #291 | 32ebc58f44 | `archive/claude/zen-ptolemy-0igpzm` | c4c1ab7845 |
+
+Before deleting each local branch, `git merge-base --is-ancestor` confirmed its tip was reachable from `origin/main`.
