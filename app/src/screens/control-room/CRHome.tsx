@@ -158,7 +158,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
             fill(t('started {time}'), { time: text.clock(i.startedAt) }),
             fill(t('lead {name}'), { name: staffName(i.leadId) }),
           ].join(' · '),
-          chip: { label: t('Ongoing'), tone: 'attention' },
+          chip: { label: t('Ongoing'), tone: 'hot' },
           actionLabel: t('Send update'),
           result,
           outcome: outcome ? result : undefined,
@@ -175,12 +175,12 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
             : fill(t('{time} left'), { time: left.label })
         const link = d.action === 'link_incident' && d.incident
         const result = link
-          ? fill(t('Linked to {code}'), { code: d.incident?.code ?? '' })
+          ? t('Linked and the automatic reply sent')
           : fill(t('Taken · {name}'), { name: outcome?.assigneeName ?? userName })
         return {
           title: `${k.code} · ${who}${k.requesterKind === 'individual' ? ` (${text.requester('individual')})` : ''}`,
           subtitle: [`«${k.subject}»`, text.channel(k.channel), clock].join(' · '),
-          chip: { label: k.priority, tone: k.priority === 'P3' ? 'neutral' : 'attention' },
+          chip: { label: k.priority, tone: k.priority === 'P1' ? 'hot' : k.priority === 'P3' ? 'neutral' : 'attention' },
           actionLabel: link ? t('Link to incident') : t('Take'),
           result,
           outcome: outcome ? result : undefined,
@@ -194,7 +194,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
         const branches = r.branches !== null ? fill(t('{count} branches'), { count: r.branches }) : null
         const done = (result: string) => (outcome ? result : undefined)
         if (r.kind === 'signup') {
-          const result = t('Approved')
+          const result = t('Approved · setup link sent')
           return {
             title: city ? `${tenant} · ${city}` : tenant,
             subtitle: [
@@ -204,7 +204,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
               r.autoChecksPassed ? t('Passed the automatic checks') : t('Automatic checks need a look'),
             ].filter(Boolean).join(' · '),
             value: amount,
-            chip: { label: t('New'), tone: 'progress' },
+            chip: { label: t('New'), tone: 'done' },
             actionLabel: t('Approve'),
             result,
             outcome: done(result),
@@ -215,7 +215,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
           return {
             title: tenant,
             subtitle: [
-              fill(t('Upgrade to {plan}'), { plan: r.plan ? text.plan(r.plan) : '' }),
+              r.plan === 'enterprise' ? t('Upgrade to Enterprise') : fill(t('Upgrade to {plan}'), { plan: r.plan ? text.plan(r.plan) : '' }),
               branches,
               r.discountPct ? fill(t('{pct}% discount needs your approval'), { pct: r.discountPct }) : null,
             ].filter(Boolean).join(' · '),
@@ -256,8 +256,12 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
         const result = fill(t('Distributed to {name}'), { name: staffName(d.churn.ownerId) })
         return {
           title: fill(t('{count} tenants at risk of cancelling'), { count: d.churn.tenantIds.length }),
-          subtitle: `${fill(t('No sign-in for {days} days or more'), { days: d.churn.inactiveDays })} · ${t('Customer success')}`,
-          chip: { label: t('Follow-up'), tone: 'neutral' },
+          subtitle: `${
+            d.churn.inactiveDays === 7
+              ? t('No sign-in for a week or more')
+              : fill(t('No sign-in for {days} days or more'), { days: d.churn.inactiveDays })
+          } · ${t('Customer success')}`,
+          chip: { label: t('Follow up'), tone: 'neutral' },
           actionLabel: t('Distribute'),
           result,
           outcome: outcome ? result : undefined,
@@ -284,7 +288,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
     data.activeIncident
       ? {
           to: crHref('incident', data.activeIncident.id),
-          title: t('Incident in progress'),
+          title: t('The incident in progress'),
           caption: `${data.activeIncident.code} · ${t('Timeline and affected tenants')}`,
         }
       : null,
@@ -317,7 +321,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 desktop:gap-4">
           {data.bulkApprovable.length > 0 && !suggestionDismissed ? (
             <AiSuggestionCard
-              action={bulkDone ? undefined : { label: 'Approve all', onClick: () => void approveAll() }}
+              action={bulkDone ? undefined : { label: fill(t('Approve {count}'), { count: data.bulkApprovable.length }), onClick: () => void approveAll() }}
               onDismiss={() => setSuggestionDismissed(true)}
             >
               <span className="flex flex-col gap-1">
@@ -336,7 +340,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
             </AiSuggestionCard>
           ) : null}
 
-          <CrPanel title={t('Needs your decision')}>
+          <CrPanel title={t('Needs your call')}>
             {rows.length ? (
               rows.map(({ id, actionLabel, result, ...row }) => {
                 const decision = data.decisions.find((d) => d.id === id)

@@ -129,6 +129,9 @@ export interface CrTenantEventRow {
   id: string
   kind: CrTenantEventKind
   actorName: string | null
+  /** The actor's Arabic name where it is known, so the history reads
+   *  «ريم الشهري» in the Arabic UI; null where the server serves none. */
+  actorNameAr: string | null
   at: string
   /** Minutes, for a support session. */
   minutes: number | null
@@ -292,6 +295,11 @@ export interface CrPartnerRow {
   contractHalalas: number | null
   /** The tenant a franchise group runs as. */
   tenantId: string | null
+  /** That tenant's plan, where known — an enterprise-plan partner's line
+   *  carries the plan chip («مؤسسات») instead of a status chip. */
+  tenantPlan: CrPlan | null
+  /** What the deal gives, in the partner's line: «لوحة موحدة · عقد سنوي». */
+  note: { text: string; textAr: string } | null
   offerSentAt: string | null
   /** The automatic checks (CR number format, duplicates) passed on an
    *  application — never a government verification. */

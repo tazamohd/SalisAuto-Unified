@@ -1472,7 +1472,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Last Frame": "آخر إطار",
   "Outcome": "النتيجة",
   "Projected Need": "الاحتياج المتوقع",
-  "Gap": "الفجوة",
+  "Gap": "فجوة",
   "Distance": "المسافة",
   "Days": "الأيام",
   "Tread": "عمق النقشة",
@@ -2557,7 +2557,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Case": "الحالة",
   "Who acts next": "من يتحرك الآن",
   "Missing": "المفقود",
-  "Next update": "التحديث القادم",
+  "Next update": "التحديث التالي",
   "Incident type": "نوع الحادث",
   "Fault": "المسؤولية",
   "Liability": "المسؤولية عن الحادث",
@@ -3052,7 +3052,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // scripts/arabic-audit-allow.json instead — nothing here invents a
   // translation for a proper noun.
   // FlowSpec flows, steps, triggers and notifications (specs.tsx).
-  "Approval": "اعتماد",
+  "Approval": "موافقة",
   "Customer SMS on status change": "رسالة نصية للعميل عند تغير الحالة",
   "Manager email on approval needed": "بريد المدير عند الحاجة لاعتماد",
   "Technician push on assignment": "إشعار الفني عند الإسناد",

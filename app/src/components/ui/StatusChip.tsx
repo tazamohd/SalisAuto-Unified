@@ -8,8 +8,9 @@ import { cn } from '@/lib/cn'
  *  - `neutral`   — checked in, not started, walk-in, draft     chip / ink
  *  - `progress`  — in repair, QC, confirmed                    blue-tint / blue-ink
  *  - `done`      — ready, delivered, paid, approved            blue / white
- *  - `attention` — awaiting customer or parts, overdue, late   orange-tint / orange-ink */
-export type StatusTone = 'neutral' | 'progress' | 'done' | 'attention'
+ *  - `attention` — awaiting customer or parts, overdue, late   orange-tint / orange-ink
+ *  - `hot`       — live incident, P1, breached, critical       orange / on-orange */
+export type StatusTone = 'neutral' | 'progress' | 'done' | 'attention' | 'hot'
 
 /** Complete class names per tone — Tailwind cannot see `bg-${tone}`. Each
  *  colour is a themed token, so dark mode needs no `dark:` pair here. */
@@ -18,6 +19,7 @@ export const TONE_CLASSES: Record<StatusTone, string> = {
   progress: 'bg-blue-tint text-blue-ink',
   done: 'bg-salis-blue text-white',
   attention: 'bg-orange-tint text-orange-ink',
+  hot: 'bg-salis-orange text-on-orange',
 }
 
 /** Status string → tone, for the statuses the job board, invoices and

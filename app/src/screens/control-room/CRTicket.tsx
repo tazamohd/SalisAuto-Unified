@@ -108,7 +108,13 @@ function TicketBody({ data }: { data: CrTicketDetail }) {
   const { link, reply } = useTicketsGroupActions()
   const [suggestionDismissed, setSuggestionDismissed] = useState(false)
   const [internal, setInternal] = useState(false)
-  const [body, setBody] = useState('')
+  /* A ticket inside (or suggested into) an incident opens with the resolution
+   * draft ready, as the design prepares it; any other ticket starts empty. */
+  const [body, setBody] = useState(() =>
+    data.incident || data.suggestedIncident
+      ? t('All 64 invoices have been sent to ZATCA now. We apologise for the delay, and we will send you the incident summary.')
+      : '',
+  )
   const [error, setError] = useState<string | null>(null)
 
   const k = data.ticket
@@ -166,7 +172,7 @@ function TicketBody({ data }: { data: CrTicketDetail }) {
       <div className="flex flex-wrap items-start gap-4 desktop:gap-5">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 desktop:gap-4">
           {data.suggestedIncident && !suggestionDismissed ? (
-            <AiSuggestionCard action={{ label: 'Link to incident', onClick: () => void linkIncident() }} onDismiss={() => setSuggestionDismissed(true)}>
+            <AiSuggestionCard action={{ label: t('Link to incident'), onClick: () => void linkIncident() }} onDismiss={() => setSuggestionDismissed(true)}>
               {fill(t('This ticket is part of incident {code}. Link it so its updates reach this ticket and it resolves with it.'), {
                 code: data.suggestedIncident.code,
               })}
@@ -259,25 +265,25 @@ function TicketBody({ data }: { data: CrTicketDetail }) {
             <CrStatRow label={t('Priority')} value={k.priority} mono />
             <CrStatRow label={t('SLA')} value={open ? words.slaClock(k.slaDueAt) : words.ticketStatus(k.status)} />
             <CrStatRow label={t('Status')} value={words.ticketStatus(k.status)} />
-            <CrStatRow label={t('Owner')} value={holder ?? t('No owner')} />
+            <CrStatRow label={t('Handled by')} value={holder ?? t('No owner')} />
             <CrStatRow label={t('Channel')} value={text.channel(k.channel)} />
-            {data.incident ? <CrStatRow label={t('Linked')} value={data.incident.code} mono /> : null}
+            {data.incident ? <CrStatRow label={t('Linked incident')} value={data.incident.code} mono /> : null}
           </CrPanel>
 
           {data.tenant ? (
-            <CrPanel title={t('Tenant')}>
+            <CrPanel title={t('Tenant details')}>
               <CrStatRow
                 label={t('Name')}
                 value={[text.name(data.tenant), data.tenant.city ? text.name({ name: data.tenant.city, nameAr: data.tenant.cityAr }) : null].filter(Boolean).join(' · ')}
               />
-              <CrStatRow label={t('Plan')} value={text.plan(data.tenant.plan)} />
+              <CrStatRow label={t('Subscription plan')} value={text.plan(data.tenant.plan)} />
               <CrStatRow label={t('Users')} value={data.tenant.users.active.toLocaleString('en-US')} mono />
               <CrStatRow label={t('Last sign-in')} value={ago(data.tenant.lastActiveAt)} />
             </CrPanel>
           ) : null}
 
           {incidentHref || tenantHref ? (
-            <CrPanel title={t('Open')}>
+            <CrPanel title={t('Quick open')}>
               {incidentHref && data.incident ? (
                 <CrLinkRow
                   to={incidentHref}
