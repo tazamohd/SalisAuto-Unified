@@ -251,6 +251,15 @@ const REGISTRY_ALIAS = new Map([
   ['DailyClose', 'Daily-Close'],
   ['ReportExport', 'Report-Export'],
   ['ReportsHome', 'Reports'],
+  //  Owner's call, 2026-11-21 (NET-NEW-SCREENS-DECISION.md §S). Two screens
+  //  could have carried this board; `admin/RolesPermissions` already draws the
+  //  module x view/create/edit/approve matrix the board draws, so it carries
+  //  it - and carries two boards, the older flat `project/RolesPermissions`
+  //  as well. Without this pair the gate could only say «no registry entry»
+  //  for SettingsRoles; with it, it names the regions still owed. It claims
+  //  nothing: the screen reaches the ledger through PORTED.json alone, and the
+  //  board's per-role discount limit is not built yet.
+  ['SettingsRoles', 'RolesPermissions'],
 ])
 
 /** Boards whose screen is public by design: reached from a link with no

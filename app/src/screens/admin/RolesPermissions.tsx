@@ -1,3 +1,22 @@
+/*  Two boards draw this screen, and the owner settled which on 2026-11-21
+ *  (project-control/design-port/NET-NEW-SCREENS-DECISION.md §S).
+ *
+ *  `project/RolesPermissions.dc.html` is the one the registry already names,
+ *  and it is where the matrix below comes from. `project/workshop-flow/SettingsRoles.dc.html`
+ *  redraws the same screen for the workshop canvas: the same module x
+ *  view/create/edit/approve grid over the same seven roles, under a Settings
+ *  breadcrumb. `settings/RoleManagement.tsx` was the other candidate and was
+ *  rejected - it is a roles table, and building the matrix there a second time
+ *  is duplication.
+ *
+ *  Deliberately no `// Design:` header yet. The workshop board carries one
+ *  region this screen does not: a per-role «حد الخصم بدون موافقة · Discount
+ *  limit», the ceiling under which that role may discount without an
+ *  approval. Until it is built and the screen is design-reviewed, a header
+ *  naming SettingsRoles would claim a port that has not happened, and
+ *  PORTED.json correctly does not list this screen. The alias pair in
+ *  app/scripts/{check-design-coverage,build-registry}.mjs is what lets the
+ *  gate name that one owed region instead of reporting no registry entry. */
 import { useMemo, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'

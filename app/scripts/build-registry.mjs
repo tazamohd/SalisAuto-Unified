@@ -466,6 +466,11 @@ const CANVAS_NAME = new Map([
   ['Daily-Close', 'DailyClose'],
   ['Report-Export', 'ReportExport'],
   ['Reports', 'ReportsHome'],
+  //  Owner's call, 2026-11-21 (NET-NEW-SCREENS-DECISION.md §S). The reverse of
+  //  the pair in check-design-coverage.mjs. Inert until the screen is in
+  //  PORTED.json: `isPorted` is the only reader, so the entry keeps the
+  //  designSource it has today.
+  ['RolesPermissions', 'SettingsRoles'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
