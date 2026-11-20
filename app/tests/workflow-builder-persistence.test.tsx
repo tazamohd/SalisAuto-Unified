@@ -1,91 +1,173 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderScreen } from './helpers/render'
 import { STORAGE_KEYS } from '@/lib/storage'
+import { parseSavedWorkflows } from '@/screens/admin/WorkflowBuilder'
 
-/** Workflow Builder (`D-WorkflowBuilder`, `/workflow-builder`) — legacy
- *  device drafts. The builder now persists through the organization's
- *  `workflowDefinitions` collection (D-26; the live wiring is pinned in
- *  tests/component/workflow-builder-wiring.test.tsx). What this file pins is
- *  what remains of the device-storage era (`salis-workflows`):
- *
- *  1. the modal writes NOTHING to device storage any more — saving is the
- *     collection's job, and a stopgap that kept working beside it would split
- *     the organization's workflows across people's browsers again;
- *  2. a draft left in storage by the old screen still survives a reload — a
- *     fresh mount reads storage first, so nobody's work vanished with the
- *     upgrade — and deleting it removes it from storage for good. */
+/** Workflow Builder used to keep drafts only on the device (`salis-workflows`).
+ *  Definitions now live in the tenant's `/workflow-builder` collection, so the
+ *  screen writes nothing to device storage. A draft left there from before is
+ *  not lost: it is listed, can be opened in the editor and saved to the
+ *  organization — after which the device copy is removed — or deleted. */
+const create = vi.hoisted(() => vi.fn())
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/repository')>()
+  const page = { page: 1, pageSize: 100, total: 0, totalPages: 1 }
+  return {
+    ...mod,
+    repository: {
+      ...mod.repository,
+      workflowBuilder: {
+        ...mod.repository.workflowBuilder,
+        list: () => Promise.resolve({ rows: [], page }),
+        create,
+      },
+    },
+  }
+})
 
 const KEY = STORAGE_KEYS.workflows
 
-describe('Workflow Builder — draft persistence', () => {
-  afterEach(() => {
-    window.localStorage.clear()
-  })
+const LEFT_ON_DEVICE = {
+  id: 'wf-reload-1',
+  name: 'Rebuild estimate flow',
+  desc: 'Rebuilt after the pricing change',
+  steps: ['Estimate', 'Review', 'Approve'],
+  savedAt: '2026-10-15T09:00:00.000Z',
+}
 
-  it('writes nothing to device storage from the modal — saving belongs to the collection', async () => {
+beforeEach(() => {
+  create.mockImplementation((input: Record<string, unknown>) =>
+    Promise.resolve({ ...input, _id: '01JWORKFLOWBUILDER000009', _version: 1, id: '01JWORKFLOWBUILDER000009', nameAr: '', status: 'draft' }),
+  )
+})
+
+afterEach(() => {
+  window.localStorage.clear()
+  vi.clearAllMocks()
+})
+
+describe('Workflow Builder — drafts left on the device', () => {
+  it('lists a device draft and opens it in the editor with its steps', async () => {
+    window.localStorage.setItem(KEY, JSON.stringify([LEFT_ON_DEVICE]))
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    fireEvent.click(screen.getByRole('button', { name: /new workflow/i }))
-    fireEvent.change(screen.getByLabelText(/^name/i), { target: { value: 'Pre-delivery inspection' } })
-    /* The old screen offered «Save draft» here and wrote to localStorage; the
-     * builder now saves through workflowDefinitions, so the affordance and the
-     * write are both gone. */
-    expect(screen.queryByRole('button', { name: /save draft/i })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /create workflow/i })).toBeInTheDocument()
-    expect(window.localStorage.getItem(KEY)).toBeNull()
+
+    const section = screen.getByRole('region', { name: 'Drafts on this device' })
+    expect(within(section).getByText('Rebuild estimate flow')).toBeInTheDocument()
+    await userEvent.click(within(section).getByRole('button', { name: 'Open in editor: Rebuild estimate flow' }))
+
+    const modal = await screen.findByRole('dialog')
+    expect(within(modal).getByDisplayValue('Rebuild estimate flow')).toBeInTheDocument()
+    expect(within(modal).getByDisplayValue('Rebuilt after the pricing change')).toBeInTheDocument()
+    expect(within(modal).getAllByLabelText('Step label').map((i) => (i as HTMLInputElement).value)).toEqual([
+      'Estimate',
+      'Review',
+      'Approve',
+    ])
   })
 
-  it('restores drafts after a reload — a fresh mount reads storage first', async () => {
-    // What a reload leaves behind: storage, nothing else.
-    window.localStorage.setItem(
-      KEY,
-      JSON.stringify([
-        {
-          id: 'wf-reload-1',
-          name: 'Rebuild estimate flow',
-          desc: 'Rebuilt after the pricing change',
-          steps: ['Estimate', 'Review', 'Approve'],
-          savedAt: '2026-10-15T09:00:00.000Z',
-        },
-      ]),
+  it('saves it to the organization, then removes the device copy', async () => {
+    window.localStorage.setItem(KEY, JSON.stringify([LEFT_ON_DEVICE]))
+    const user = userEvent.setup()
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+
+    await user.click(screen.getByRole('button', { name: 'Open in editor: Rebuild estimate flow' }))
+    const modal = await screen.findByRole('dialog')
+    for (const approver of within(modal).getAllByRole('combobox', { name: 'Approver' })) {
+      await user.selectOptions(approver, 'manager')
+    }
+    await user.click(within(modal).getByRole('button', { name: 'Create Workflow' }))
+
+    expect(create).toHaveBeenCalledWith(
+      {
+        title: 'Rebuild estimate flow',
+        description: 'Rebuilt after the pricing change',
+        steps: [
+          { key: 'estimate', title: 'Estimate', approverRole: 'manager' },
+          { key: 'review', title: 'Review', approverRole: 'manager' },
+          { key: 'approve', title: 'Approve', approverRole: 'manager' },
+        ],
+      },
+      undefined,
     )
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Drafts on this device' })).not.toBeInTheDocument())
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual([])
+  })
+
+  it('keeps the device copy when the server refuses the save', async () => {
+    const { RepositoryError } = await import('@/data/repository')
+    create.mockRejectedValueOnce(new RepositoryError('validation', 'title: Required'))
+    window.localStorage.setItem(KEY, JSON.stringify([LEFT_ON_DEVICE]))
+    const user = userEvent.setup()
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    // The restored draft's three steps are all on screen.
-    expect(screen.getByText('Rebuild estimate flow')).toBeInTheDocument()
-    expect(screen.getByText('Estimate')).toBeInTheDocument()
-    expect(screen.getAllByText('Approve').length).toBeGreaterThanOrEqual(1)
+
+    await user.click(screen.getByRole('button', { name: 'Open in editor: Rebuild estimate flow' }))
+    const modal = await screen.findByRole('dialog')
+    for (const approver of within(modal).getAllByRole('combobox', { name: 'Approver' })) {
+      await user.selectOptions(approver, 'manager')
+    }
+    await user.click(within(modal).getByRole('button', { name: 'Create Workflow' }))
+
+    expect(await screen.findByText('title: Required')).toBeInTheDocument()
+    expect(parseSavedWorkflows(window.localStorage.getItem(KEY))).toHaveLength(1)
+  })
+
+  it('opens a draft longer than the limit whole, and will not save or forget it until steps are removed', async () => {
+    const long = { ...LEFT_ON_DEVICE, steps: Array.from({ length: 12 }, (_, i) => `Step ${i + 1}`) }
+    window.localStorage.setItem(KEY, JSON.stringify([long]))
+    const user = userEvent.setup()
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+
+    await user.click(screen.getByRole('button', { name: 'Open in editor: Rebuild estimate flow' }))
+    const modal = await screen.findByRole('dialog')
+    expect(within(modal).getAllByLabelText('Step label')).toHaveLength(12)
+    for (const approver of within(modal).getAllByRole('combobox', { name: 'Approver' })) {
+      await user.selectOptions(approver, 'manager')
+    }
+    await user.click(within(modal).getByRole('button', { name: 'Create Workflow' }))
+
+    expect(within(modal).getByRole('alert')).toHaveTextContent('A workflow can have at most 10 steps. Remove the extra steps before saving.')
+    expect(create).not.toHaveBeenCalled()
+    expect(parseSavedWorkflows(window.localStorage.getItem(KEY))[0]!.steps).toHaveLength(12)
+  })
+
+  it('deletes a device draft from storage', async () => {
+    window.localStorage.setItem(KEY, JSON.stringify([LEFT_ON_DEVICE]))
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete draft: Rebuild estimate flow' }))
+    expect(screen.queryByText('Rebuild estimate flow')).not.toBeInTheDocument()
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual([])
   })
 
   it('keeps a corrupted storage value from crashing the screen', async () => {
     window.localStorage.setItem(KEY, '{not json')
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    // The screen still renders; no saved-drafts section appears. The
-    // built-in workflow cards are not asserted here: the fixture register for
-    // this screen is deliberately empty ("Empty, never invented" in
-    // `data/repository/mock.ts`), so there is no card to find — the empty
-    // state is what stands in for it.
-    expect(screen.getAllByText('Workflow Builder').length).toBeGreaterThanOrEqual(1)
     expect(await screen.findByText('No workflows defined yet')).toBeInTheDocument()
-    expect(screen.queryByLabelText(/saved drafts/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Drafts on this device' })).not.toBeInTheDocument()
   })
 
-  it('deleting a draft removes it from storage so the next reload starts clean', async () => {
-    window.localStorage.setItem(
-      KEY,
-      JSON.stringify([
-        { id: 'wf-del-1', name: 'Throwaway flow', desc: '', steps: ['A', 'B'], savedAt: '2026-10-15T09:00:00.000Z' },
-      ]),
-    )
+  it('writes nothing to device storage when a workflow is created', async () => {
+    const user = userEvent.setup()
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    expect(screen.getByText('Throwaway flow')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /delete draft/i }))
-    await waitFor(() => {
-      expect(screen.queryByText('Throwaway flow')).not.toBeInTheDocument()
-    })
-    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual([])
+
+    await user.click(await screen.findByRole('button', { name: 'New Workflow' }))
+    const modal = await screen.findByRole('dialog')
+    await user.type(within(modal).getByLabelText('Name'), 'Server only')
+    await user.type(within(modal).getAllByLabelText('Step label')[0]!, 'Sign')
+    await user.selectOptions(within(modal).getAllByRole('combobox', { name: 'Approver' })[0]!, 'owner')
+    await user.click(within(modal).getByRole('button', { name: 'Create Workflow' }))
+
+    expect(create).toHaveBeenCalledTimes(1)
+    expect(window.localStorage.getItem(KEY)).toBeNull()
   })
 })

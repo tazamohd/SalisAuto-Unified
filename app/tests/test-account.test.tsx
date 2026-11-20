@@ -22,6 +22,7 @@ import {
   roleMeta,
 } from '@/data/rbac'
 import { NAV } from '@/data/generated/nav'
+import { journeyNav } from '@/data/nav-journey'
 import { useSession } from '@/providers/SessionProvider'
 import { TestRoleBar } from '@/components/shell/TestRoleBar'
 import { REGISTRATION_KIND_COPY, Register } from '@/screens/auth/Register'
@@ -108,7 +109,7 @@ describe('the test role in the matrix', () => {
   })
 
   it('sees the whole sidebar but the owner-only items — no group is filtered away', () => {
-    expect(navFor('test')).toHaveLength(NAV.length)
+    expect(navFor('test')).toHaveLength(journeyNav(NAV).length)
     const items = navFor('test').flatMap((group) => group.items)
     const ownerOnly = NAV.flatMap((group) => group.items).filter((item) => item.screen && item.screen in SCREEN_ROLES)
     expect(ownerOnly.length).toBeGreaterThan(0)

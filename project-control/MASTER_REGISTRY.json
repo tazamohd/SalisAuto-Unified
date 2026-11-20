@@ -15858,8 +15858,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "workflowBuilder",
-        "workflowDefinitions"
+        "workflowBuilder"
       ],
       "crud": {
         "create": true,
