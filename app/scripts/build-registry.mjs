@@ -2218,10 +2218,12 @@ const RETAINED_REFERENCE = [
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
 ]
 
-// Forward slashes on every OS, so a Windows run writes the same ledger CI does.
+// Forward slashes on every OS and an explicit code-unit sort, so a Windows
+// run writes the same ledger CI does (the walk order differs per filesystem).
 const unreached = screenFiles
   .filter((f) => !reached.has(f))
   .map((f) => path.relative(APP, f).split(path.sep).join('/'))
+  .sort()
 const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f))
 const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f))
 
