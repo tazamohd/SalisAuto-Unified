@@ -66,8 +66,8 @@ const toBody = (values: z.infer<typeof baseShape>) => {
 
 const createForm = baseShape
   .transform((values) => ({ unitBranchId: values.unitBranchId, ...toBody(values) }))
-  .pipe(franchiseUnitCreate)
-const updateForm = baseShape.transform((values) => toBody(values)).pipe(franchiseUnitUpdate)
+  .pipe(franchiseUnitCreate as unknown as z.ZodType<z.output<typeof franchiseUnitCreate>, any>)
+const updateForm = baseShape.transform((values) => toBody(values)).pipe(franchiseUnitUpdate as unknown as z.ZodType<z.output<typeof franchiseUnitUpdate>, any>)
 
 /** Record or edit a franchise unit. The unit is picked from the org's own
  *  branches — never typed — and is fixed once recorded. The royalty rate is

@@ -1,8 +1,8 @@
 {
   "total": 471,
   "counts": {
-    "DONE": 357,
-    "NEEDS OWNERSHIP FIX": 50,
+    "DONE": 212,
+    "NEEDS OWNERSHIP FIX": 195,
     "MVP GAP": 5,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
@@ -13,7 +13,7 @@
     "FULL": 140,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-20",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -37,7 +37,7 @@
       "scope": "NOT_FROZEN",
       "screens": 13,
       "dataBacked": 13,
-      "endpoints": 42
+      "endpoints": 51
     },
     {
       "capability": "CAP-AI",
@@ -303,8 +303,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1547,
-      "attributed": 1547,
+      "total": 1556,
+      "attributed": 1556,
       "ok": true
     },
     "surfaces": [

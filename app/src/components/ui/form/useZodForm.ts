@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
-import { z } from 'zod'
 import { useModal } from '../Modal'
 
 /** Thrown by a submit handler to move a server rejection onto the fields that
@@ -57,7 +56,14 @@ function sameValue(a: unknown, b: unknown): boolean {
   return Object.is(a, b)
 }
 
-function errorsFromZod(error: z.ZodError): { fields: Record<string, string>; form: string | null } {
+/** Structurally typed (not z.ZodError): zod 4's generics tie a schema's input
+ *  type to its internals, which made every `useZodForm` call site a type
+ *  error. The hook only ever needs safeParse and the issues. */
+interface ZodishError {
+  issues: Array<{ message: string; path: PropertyKey[] }>
+}
+
+function errorsFromZod(error: ZodishError): { fields: Record<string, string>; form: string | null } {
   const fields: Record<string, string> = {}
   let form: string | null = null
   for (const issue of error.issues) {
@@ -69,7 +75,7 @@ function errorsFromZod(error: z.ZodError): { fields: Record<string, string>; for
 }
 
 export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
-  schema: z.ZodType<TOut, z.ZodTypeDef, TIn>
+  schema: { safeParse(values: NoInfer<TIn>): { success: true; data: TOut } | { success: false; error: ZodishError } }
   initial: TIn
   /** Throw `ServerValidationError` to attach a rejection to specific fields. */
   onSubmit: (values: TOut) => void | Promise<void>

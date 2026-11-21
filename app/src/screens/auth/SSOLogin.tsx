@@ -130,7 +130,7 @@ export function SSOLogin() {
                   autoComplete="organization"
                   autoCapitalize="none"
                   spellCheck={false}
-                  placeholder="salis-riyadh"
+                  placeholder={t('salis-riyadh')}
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   icon={<Icon name="Building2" size={20} />}

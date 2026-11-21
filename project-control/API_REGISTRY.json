@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1547,
-    "generated": 750,
-    "explicit": 797,
+    "endpoints": 1556,
+    "generated": 758,
+    "explicit": 798,
     "unauthenticated": 35,
-    "withPermissionGuard": 1449,
+    "withPermissionGuard": 1458,
     "withOtherNamedGuard": 21,
-    "idempotent": 19,
-    "withTests": 1353
+    "idempotent": 20,
+    "withTests": 1359
   },
   "collections": [
     {
@@ -4102,6 +4102,33 @@
       ]
     },
     {
+      "key": "workflowDefinitions",
+      "path": "workflow-definitions",
+      "table": "workflowDefinitions",
+      "module": "ai",
+      "entity": "workflow_definition",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": []
+    },
+    {
       "key": "callLogs",
       "path": "call-logs",
       "table": "callLogs",
@@ -7639,6 +7666,7 @@
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
@@ -7904,6 +7932,7 @@
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
@@ -7945,6 +7974,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
@@ -11016,7 +11046,6 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-REMINDERS-TEST-TS"
       ]
     },
@@ -27667,6 +27696,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
@@ -27766,6 +27796,7 @@
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
@@ -27889,6 +27920,7 @@
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
@@ -27964,6 +27996,7 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
@@ -30070,6 +30103,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
@@ -33835,7 +33869,6 @@
         "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
-        "TS-APP-TESTS-INVENTORY-SEARCH-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
@@ -33899,7 +33932,6 @@
         "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
-        "TS-APP-TESTS-INVENTORY-SEARCH-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -33908,6 +33940,7 @@
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
@@ -34001,6 +34034,7 @@
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
@@ -34126,6 +34160,7 @@
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-STOCK-POSTING-TEST-TS"
       ]
@@ -34237,6 +34272,7 @@
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
@@ -34275,6 +34311,7 @@
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
@@ -34408,6 +34445,7 @@
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
@@ -35035,7 +35073,7 @@
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
+      "idempotent": true,
       "audited": true,
       "transactional": false,
       "validates": true,
@@ -35344,6 +35382,7 @@
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-RECONCILE-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
@@ -38508,7 +38547,6 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS",
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -38553,7 +38591,6 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS",
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -46812,6 +46849,7 @@
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
@@ -46864,6 +46902,7 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -46950,6 +46989,7 @@
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
@@ -47024,6 +47064,7 @@
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
@@ -47071,6 +47112,7 @@
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
@@ -47125,6 +47167,7 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -47388,6 +47431,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
@@ -47436,6 +47480,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
@@ -47520,6 +47565,7 @@
       ],
       "capability": "CAP-PROCUREMENT",
       "tests": [
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
@@ -47657,6 +47703,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
@@ -47739,6 +47786,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
@@ -47839,6 +47887,7 @@
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -48576,7 +48625,6 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
       ]
     },
@@ -61960,7 +62008,6 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-TESTS-UNIT-FEATURE-DEFINITIONS-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -62815,8 +62862,10 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-WORKFLOW-BUILDER-WIRING-TEST-TSX",
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62857,8 +62906,10 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-WORKFLOW-BUILDER-WIRING-TEST-TSX",
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62899,6 +62950,7 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -62939,6 +62991,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -63048,7 +63101,339 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/workflow-definitions",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Create one row — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/workflow-definitions/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Soft-delete one row — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-GETID",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/workflow-definitions/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKFLOW-DEFINITIONS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/workflow-definitions/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Soft-delete many rows — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/workflow-definitions/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-WORKFLOWDEFINITIONS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/workflow-definitions/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — workflow_definition.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_definition",
+      "table": "workflowDefinitions",
+      "search": [
+        "name"
+      ],
+      "sortable": [
+        "createdAt",
+        "name",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
     },
     {

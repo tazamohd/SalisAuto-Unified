@@ -4819,8 +4819,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Waiting for your device…": "بانتظار جهازك…",
   "Set up biometric sign-in": "إعداد الدخول بالبصمة",
   "Self check-in needs the workshop’s live server, and this build has none. Please check in at the front desk.": "يتطلب تسجيل الوصول الذاتي خادم الورشة الفعلي، وهذه النسخة لا تتصل بخادم. يرجى تسجيل الوصول لدى الاستقبال.",
-  "Screen resets in": "تُعاد الشاشة إلى البداية خلال",
-  "seconds. Touch the screen to keep going.": "ثانية. المس الشاشة للمتابعة.",
   "Your identity provider did not complete the sign-in. Start again.": "لم يُكمل مزوّد الهوية لديك تسجيل الدخول. ابدأ من جديد.",
   "Finishing single sign-on…": "جارٍ إكمال تسجيل الدخول الموحّد…",
   "Enter your workspace ID to sign in with your organization’s identity provider": "أدخل معرّف مساحة العمل لتسجيل الدخول عبر مزوّد الهوية الخاص بمؤسستك",

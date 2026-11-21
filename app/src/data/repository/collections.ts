@@ -143,13 +143,49 @@ export interface QualityControlRow extends EntityMeta {
   notes?: string
 }
 
+/** One step of an approval chain, as `workflowStep` in the contract pins it. */
+export interface WorkflowStepRow {
+  key: string
+  title: string
+  titleAr?: string
+  approverRole: string
+}
+
 export interface WorkflowBuilderRow extends EntityMeta {
   id: string
   title: string
   nameAr: string
   description?: string
   status?: string
+  /** `''` when the definition names no subject; today only `requisition`. */
+  appliesTo?: string
+  /** Stored as written; only a chain of `WorkflowStepRow` is runnable. */
+  steps?: readonly unknown[]
+  stepCount?: number
+  runnable?: boolean
+  notRunnableReason?: string
   runCount?: number
+}
+
+/** One step of a canvas document, as the Workflow Builder draws it. The
+ *  definition JSON is deliberately schemaless on the server; this is the shape
+ *  the builder writes today. */
+export interface WorkflowDefinitionStep {
+  icon: string
+  label: string
+}
+
+/** A Workflow Builder canvas document (D-26, `workflow-definitions`): the
+ *  save-anything store beside the runnable `workflowBuilder` chains. The
+ *  server round-trips `definition` exactly, so what a reload lists back is
+ *  what was edited. */
+export interface WorkflowDefinitionRow extends EntityMeta {
+  id: string
+  name: string
+  desc: string
+  description: string
+  status: string
+  definition: { steps?: WorkflowDefinitionStep[] } & Record<string, unknown>
 }
 /* end */
 
@@ -307,6 +343,8 @@ export interface Repository {
   nextGenTechnologies: Collection<NextGenTechnologyRow>
   qualityControl: Collection<QualityControlRow>
   workflowBuilder: Collection<WorkflowBuilderRow>
+  /** The builder's canvas documents (D-26). */
+  workflowDefinitions: Collection<WorkflowDefinitionRow>
   /* ── end pack AH1 ── */
 }
 
@@ -376,6 +414,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   nextGenTechnologies: 'next-gen-technologies',
   qualityControl: 'quality-control',
   workflowBuilder: 'workflow-builder',
+  workflowDefinitions: 'workflow-definitions',
   employees: 'employees',
   payrollRuns: 'payroll/runs',
   payrollLines: 'payroll/lines',

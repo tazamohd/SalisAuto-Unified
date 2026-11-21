@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -198,6 +198,7 @@
       "organization_representatives",
       "organization_verification_states",
       "organizations",
+      "otp_challenges",
       "part_branch_stock",
       "part_catalog_references",
       "part_warranty_claims",
@@ -224,6 +225,7 @@
       "pdpl_request_settings",
       "performance_criteria",
       "performance_reviews",
+      "plans",
       "portal_activities",
       "portal_communications",
       "portal_contact_prefs",
@@ -267,10 +269,12 @@
       "storage_slots",
       "stored_items",
       "subscription_requests",
+      "supplier_applications",
       "supplier_bill_payments",
       "supplier_bills",
       "suppliers",
       "support_tickets",
+      "system_health",
       "tax_grids",
       "technician_docs",
       "technician_parts",
@@ -310,6 +314,7 @@
       "waste_disposals",
       "webauthn_credentials",
       "workflow_builder",
+      "workflow_definitions",
       "workflow_run_steps",
       "workflow_runs",
       "workshop_photos",
@@ -510,6 +515,7 @@
       "organization_representatives",
       "organization_verification_states",
       "organizations",
+      "otp_challenges",
       "part_branch_stock",
       "part_catalog_references",
       "part_warranty_claims",
@@ -536,6 +542,7 @@
       "pdpl_request_settings",
       "performance_criteria",
       "performance_reviews",
+      "plans",
       "portal_activities",
       "portal_communications",
       "portal_contact_prefs",
@@ -579,10 +586,12 @@
       "storage_slots",
       "stored_items",
       "subscription_requests",
+      "supplier_applications",
       "supplier_bill_payments",
       "supplier_bills",
       "suppliers",
       "support_tickets",
+      "system_health",
       "tax_grids",
       "technician_docs",
       "technician_parts",
@@ -622,6 +631,7 @@
       "waste_disposals",
       "webauthn_credentials",
       "workflow_builder",
+      "workflow_definitions",
       "workflow_run_steps",
       "workflow_runs",
       "workshop_photos",
@@ -9599,12 +9609,156 @@
       },
       {
         "name": "p_tenant",
+        "appliesTo": "workflow_definitions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0162_workflow_definitions.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "workflow_definitions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0162_workflow_definitions.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "workflow_definitions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0162_workflow_definitions.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "workflow_definitions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0162_workflow_definitions.sql"
+      },
+      {
+        "name": "plans_read",
+        "appliesTo": "plans",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "plans_platform_write",
+        "appliesTo": "plans",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "plans",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "platform_only",
+        "appliesTo": "supplier_applications",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "supplier_applications",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "platform_only",
+        "appliesTo": "system_health",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "system_health",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "platform_only",
+        "appliesTo": "otp_challenges",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform') -- WITH CHECK ((SELECT app_scope()) = 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "otp_challenges",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self') -- WITH CHECK ((SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "plans",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "supplier_applications",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "system_health",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "p_tenant",
         "appliesTo": "fleet_estimate_decisions",
         "type": "PERMISSIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
       },
       {
         "name": "r_branch",
@@ -9613,7 +9767,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
       },
       {
         "name": "r_self",
@@ -9622,7 +9776,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self' OR fleet_id = (SELECT app_fleet())",
         "purpose": null,
-        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
       },
       {
         "name": "r_external",
@@ -9631,7 +9785,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
       }
     ],
     "triggers": [
@@ -11629,10 +11783,16 @@
         "file": "server/drizzle/0158_year_end_close.sql"
       },
       {
+        "name": "workflow_definitions_bump_version",
+        "table": "workflow_definitions",
+        "function": "bump_version",
+        "file": "server/drizzle/0162_workflow_definitions.sql"
+      },
+      {
         "name": "fleet_estimate_decisions_bump_version",
         "table": "fleet_estimate_decisions",
         "function": "bump_version",
-        "file": "server/drizzle/0163_fleet_estimate_decisions.sql"
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
       }
     ],
     "contextFunctions": [
@@ -11642,9 +11802,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 274,
-      "rlsEnabled": 310,
-      "forced": 310,
+      "tenantScopedTables": 275,
+      "rlsEnabled": 315,
+      "forced": 315,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11811,10 +11971,12 @@
       "server/drizzle/0159_bank_statement_match_targets.sql",
       "server/drizzle/0160_bank_match_one_use.sql",
       "server/drizzle/0161_opening_balance_single_entry.sql",
-      "server/drizzle/0162_fleet_portal_terms.sql",
-      "server/drizzle/0163_fleet_estimate_decisions.sql",
-      "server/drizzle/0164_fleet_portal_scope.sql",
-      "server/drizzle/0165_user_login_phones.sql"
+      "server/drizzle/0162_workflow_definitions.sql",
+      "server/drizzle/0163_rls_gap_tables.sql",
+      "server/drizzle/0164_fleet_portal_terms.sql",
+      "server/drizzle/0165_fleet_estimate_decisions.sql",
+      "server/drizzle/0166_fleet_portal_scope.sql",
+      "server/drizzle/0167_user_login_phones.sql"
     ]
   },
   "authenticationSurface": [

@@ -102,7 +102,7 @@ function utcToday(): string {
 
 function parseOr400<T>(
   schema: {
-    safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { message: string; path: (string | number)[] }[] } }
+    safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { message: string; path: PropertyKey[] }[] } }
   },
   body: unknown,
   fallback: string,

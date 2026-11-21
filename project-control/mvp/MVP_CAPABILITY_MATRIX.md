@@ -1,13 +1,13 @@
 # MVP Capability Matrix
 
-Generated: 2026-11-21 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-11-20 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 357 | 75.8% |
-| NEEDS OWNERSHIP FIX | 50 | 10.6% |
+| DONE | 212 | 45.0% |
+| NEEDS OWNERSHIP FIX | 195 | 41.4% |
 | MVP GAP | 5 | 1.1% |
 | EXTERNAL DEPENDENCY | 7 | 1.5% |
 | POST-MVP | 28 | 5.9% |
@@ -28,9 +28,9 @@ Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
-| PRODUCTION_READY | 190 | DONE |
-| TESTED | 109 | DONE |
-| DATA_BACKED | 50 | NEEDS OWNERSHIP FIX |
+| PRODUCTION_READY | 106 | DONE |
+| TESTED | 48 | DONE |
+| DATA_BACKED | 195 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 63 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
@@ -45,7 +45,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 |---|---|---|---|---:|---:|---:|
 | CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 42 | 42 | 251 |
 | CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
-| CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
+| CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 51 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
 | CAP-AI | FUTURE | FUTURE | FULL | 8 | 0 | 0 |
 | CAP-BILLING | ALL | MVP_REQUIRED | MVP | 12 | 12 | 60 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 471 of 471 attributed. Endpoints: 1547 of 1547. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 471 of 471 attributed. Endpoints: 1556 of 1556. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

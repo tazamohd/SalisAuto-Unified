@@ -193,7 +193,7 @@ describe('WorkflowBuilder', () => {
     renderWithProviders(<WorkflowBuilder />, { role: 'owner' })
 
     expect(await screen.findByText('Job Card Lifecycle')).toBeInTheDocument()
-    expect((await screen.findAllByText('active')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Active')).length).toBeGreaterThan(0)
   })
 })
 
@@ -214,7 +214,7 @@ describe('AH1 registers in arabic', () => {
     seedRegister(repository.workflowBuilder, [
       {
         title: 'Job Card Lifecycle',
-        nameAr: '',
+        nameAr: 'دورة حياة بطاقة العمل',
         status: 'active',
         runCount: 0,
       },
@@ -223,7 +223,9 @@ describe('AH1 registers in arabic', () => {
     renderWithProviders(<WorkflowBuilder />, { role: 'owner', language: 'ar' })
 
     expect(await screen.findByText('منشئ سير العمل')).toBeInTheDocument()
-    expect(await screen.findByText(arabic('Job Card Lifecycle'))).toBeInTheDocument()
+    // The definition's own Arabic name, as its author wrote it.
+    expect(await screen.findByText('دورة حياة بطاقة العمل')).toBeInTheDocument()
+    expect(screen.getByText(arabic('Active'))).toBeInTheDocument()
   })
 
   it('arabic: a pending check shows its translated status, not a failure', async () => {

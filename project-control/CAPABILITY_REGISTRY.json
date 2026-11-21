@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-11-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1547,
-    "endpointsTotal": 1547
+    "endpointsMapped": 1556,
+    "endpointsTotal": 1556
   },
   "capabilities": [
     {
@@ -2122,7 +2122,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 42,
+      "endpointCount": 51,
       "endpoints": [
         "API-AIAGENTS-GET-LIST",
         "API-AIAGENTS-GETID",
@@ -2165,7 +2165,16 @@
         "API-WORKFLOWBUILDER-PATCHID",
         "API-GET-WORKFLOW-BUILDER-ID-HISTORY",
         "API-WORKFLOWBUILDER-POSTBULK-UPDATE",
-        "API-WORKFLOWBUILDER-GETEXPORT"
+        "API-WORKFLOWBUILDER-GETEXPORT",
+        "API-WORKFLOWDEFINITIONS-GET-LIST",
+        "API-WORKFLOWDEFINITIONS-POST-LIST",
+        "API-WORKFLOWDEFINITIONS-DELETEID",
+        "API-WORKFLOWDEFINITIONS-GETID",
+        "API-WORKFLOWDEFINITIONS-PATCHID",
+        "API-GET-WORKFLOW-DEFINITIONS-ID-HISTORY",
+        "API-WORKFLOWDEFINITIONS-POSTBULK-DELETE",
+        "API-WORKFLOWDEFINITIONS-POSTBULK-UPDATE",
+        "API-WORKFLOWDEFINITIONS-GETEXPORT"
       ],
       "screenCount": 22,
       "screens": [
@@ -2198,7 +2207,8 @@
         "conversations",
         "emergingTechnologies",
         "nextGenTechnologies",
-        "workflowBuilder"
+        "workflowBuilder",
+        "workflowDefinitions"
       ],
       "rules": [],
       "roles": [

@@ -109,6 +109,7 @@ import type {
   NextGenTechnologyRow,
   QualityControlRow,
   WorkflowBuilderRow,
+  WorkflowDefinitionRow,
 } from './collections'
 
 /* One slice of `../repository.ts`, the module every importer uses. The
@@ -722,5 +723,6 @@ export const mockRepository: Repository = {
   nextGenTechnologies: fixture<NextGenTechnologyRow>([]),
   qualityControl: fixture<QualityControlRow>([]),
   workflowBuilder: fixture<WorkflowBuilderRow>([]),
+  workflowDefinitions: fixture<WorkflowDefinitionRow>([]),
   /* ── end pack AH1 ── */
 }

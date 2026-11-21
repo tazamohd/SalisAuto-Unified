@@ -19,6 +19,7 @@ import { Search } from '@/components/ui/Search'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
+import { formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -150,7 +151,7 @@ const INVOICE_EXPORT_COLUMNS: ExportColumn[] = [
 const PAGE_SIZE = 25
 
 export function Invoices() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
@@ -274,7 +275,10 @@ export function Invoices() {
     { header: 'Invoice #', kind: 'id', cell: (invoice) => invoice.id, to: detailPath, sortKey: 'id', sortValue: (invoice) => invoice.id },
     { header: 'Customer', cell: (invoice) => invoice.cust },
     { header: 'Job', cell: jobCell },
-    { header: 'Due Date', cell: (invoice) => invoice.due },
+    /* Through the shared formatter: the fixture carries a pre-formatted
+     * English date and the server an ISO one, and either read as English
+     * on an Arabic page. */
+    { header: 'Due Date', cell: (invoice) => <span dir="ltr" className="font-mono">{formatDate(invoice.due, language)}</span> },
     {
       header: 'Amount',
       cell: (invoice) => (
@@ -317,7 +321,9 @@ export function Invoices() {
       <MobileCardRow>{invoice.cust}</MobileCardRow>
       <MobileCardRow label={t('Job')}>{jobCell(invoice)}</MobileCardRow>
       <MobileCardRow label={t('Due Date')}>
-        <span dir="ltr" className="font-mono">{invoice.due}</span>
+        {/* Formatted like the table's own column above; the phone card
+            was the half that still read the fixture date straight out. */}
+        <span dir="ltr" className="font-mono">{formatDate(invoice.due, language)}</span>
       </MobileCardRow>
       <MobileCardRow label={t('Amount')}>
         <Money

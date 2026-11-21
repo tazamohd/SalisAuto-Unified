@@ -67,7 +67,7 @@ function partyForm(vehicleId: string, partyOf: (ref: string) => Party | undefine
         active: values.active !== 'ended',
       }
     })
-    .pipe(vehiclePartyCreate)
+    .pipe(vehiclePartyCreate as unknown as z.ZodType<z.output<typeof vehiclePartyCreate>, any>)
 }
 
 type PartyFormValues = z.input<ReturnType<typeof partyForm>>

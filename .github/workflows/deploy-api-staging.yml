@@ -80,7 +80,7 @@ jobs:
       SSH_PORT: ${{ secrets.STAGING_SSH_PORT || '22' }}
       REMOTE_ROOT: /opt/salis/staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # The tested sha for the automatic path; the dispatched ref otherwise.
           # Passed through `with:`, never interpolated into a shell script.

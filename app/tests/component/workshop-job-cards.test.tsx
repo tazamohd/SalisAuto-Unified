@@ -20,16 +20,10 @@ describe('JobCards — New Job Card', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText(/^Customer/)).toBeInTheDocument()
     /* The vehicle is four fields — brand, series, model, year — plus the
-     * odometer read at check-in, never one "Vehicle" box. The board's
-     * catalogue picker sits above them and fills them; it has a Model control
-     * of its own, so the form's Model field is the one outside the picker. */
-    const picker = within(dialog).getByRole('group', { name: 'Pick from the catalogue' })
+     * odometer read at check-in, never one "Vehicle" box. */
     expect(within(dialog).getByLabelText(/^Brand/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Series/)).toBeInTheDocument()
-    const modelFields = within(dialog)
-      .getAllByLabelText(/^Model$|^Model \*/)
-      .filter((field) => !picker.contains(field))
-    expect(modelFields).toHaveLength(1)
+    expect(within(dialog).getByLabelText(/^Model$|^Model \*/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Model Year/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Odometer/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/^Service/)).toBeInTheDocument()
@@ -106,6 +100,21 @@ describe('JobCards — New Job Card', () => {
     })
   })
 
+  it('suggests a series in Arabic by the name the list shows, and keeps the catalogue name', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<JobCards />, { role: 'owner', language: 'ar' })
+    await user.click(await screen.findByRole('button', { name: /بطاقة عمل جديدة/ }))
+    const dialog = await screen.findByRole('dialog')
+
+    await user.selectOptions(dialog.querySelector('select[name="vehicleBrand"]') as HTMLSelectElement, 'toyota')
+    const series = dialog.querySelector('input[name="vehicleSeries"]') as HTMLInputElement
+    await user.type(series, 'كام')
+
+    const suggestion = await within(dialog).findByRole('option', { name: 'كامري' })
+    await user.click(suggestion)
+    // Stored as the catalogue's own name, so a report counts one Camry in either language.
+    expect(series).toHaveValue('Camry')
+  })
 
   it('hides the CTA from a role without the create grant', async () => {
     // A technician may view the queue and may not open a card. The server

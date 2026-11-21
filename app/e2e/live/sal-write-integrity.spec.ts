@@ -41,12 +41,14 @@ async function expectFound(page: Page, name: string) {
   await expect(page.getByRole('table')).toContainText(name)
 }
 
-/** Templates are a list beside the selected template, not a table: search
- *  it and find the saved one among the list's entries. */
+/** Templates is a master–detail board since #260: the stored templates are a
+ *  list beside the editor, read in one MAX_PAGE_SIZE page and searched in
+ *  that list, not a paged table. The row is found the same way — by name,
+ *  through the screen's own search. */
 async function expectTemplateFound(page: Page, name: string) {
-  const list = page.getByRole('main').getByRole('complementary')
-  await list.getByRole('searchbox', { name: 'Search templates' }).fill(name)
-  await expect(list.getByRole('list')).toContainText(name)
+  const main = page.getByRole('main')
+  await main.getByRole('searchbox', { name: 'Search templates' }).fill(name)
+  await expect(main.getByRole('listitem').filter({ hasText: name })).toBeVisible()
 }
 
 test.describe('Live API — write integrity (Batch 1)', () => {
@@ -113,6 +115,8 @@ test.describe('Live API — write integrity (Batch 1)', () => {
 
     await signIn(page)
     await page.goto('/vehicles')
+    // The ported registry (#260) names the page action "Add New Vehicle"; the
+    // dialog's submit below is still "Add Vehicle".
     await page.getByRole('button', { name: 'Add New Vehicle' }).click()
 
     const dialog = page.getByRole('dialog')

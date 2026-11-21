@@ -233,7 +233,7 @@ function presentPayment(row: PaymentRow) {
   }
 }
 
-function parseOr400<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { message: string; path: (string | number)[] }[] } } }, body: unknown, fallback: string): T {
+function parseOr400<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { message: string; path: PropertyKey[] }[] } } }, body: unknown, fallback: string): T {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
@@ -272,7 +272,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
   app.post('/accounting/supplier-bills', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'c')
-    const input = parseOr400<Record<string, unknown>>(writer().create, request.body, 'Invalid supplier bill.')
+    const input = parseOr400<Record<string, unknown>>(writer().create as never, request.body, 'Invalid supplier bill.')
     const key = idempotencyKeyOf(request, null)
 
     const result = await withTenant(deps.db, principal, async (tx) =>
@@ -318,7 +318,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     /* `_version` is the optimistic-concurrency claim, not a field: lifted out
      * before the strict schema sees the body. */
     const { _version: bodyVersion, ...patchBody } = raw
-    const input = parseOr400<Record<string, unknown>>(writer().update, patchBody, 'Invalid supplier bill.')
+    const input = parseOr400<Record<string, unknown>>(writer().update as never, patchBody, 'Invalid supplier bill.')
     const header = request.headers[IF_MATCH_VERSION_HEADER]
     const fromHeader = typeof header === 'string' ? Number(header) : Number.NaN
     const claimed = Number.isInteger(fromHeader)
