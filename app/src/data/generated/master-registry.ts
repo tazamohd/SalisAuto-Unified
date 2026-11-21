@@ -3411,8 +3411,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": "project/RolesPermissions.dc.html",
-    "designMobileSource": "project/RolesPermissions.Mobile.dc.html",
+    "designSource": "project/workshop-flow/SettingsRoles.dc.html",
+    "designMobileSource": "project/workshop-flow/SettingsRoles.Mobile.dc.html",
     "featureMapSource": null
   },
   {

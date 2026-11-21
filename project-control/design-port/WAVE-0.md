@@ -2850,3 +2850,120 @@ the two save failures — these are the ones worth a native read. `Item`, `Secti
 dictionary, which wins (P6). `checklist points` is its own key («بنود», the board's count word, the
 same word as the «البند · Item» column it heads) rather than the shared `points`, which carries
 «نقاط» for the loyalty screens and must not move.
+
+## Screens — SettingsRoles, 2026-11-21
+
+`SettingsRoles{,.Mobile}.dc.html` → the existing screen `RolesPermissions` at `/roles-permissions`,
+both compositions. Class C, two boards over one screen: the registry already pointed at
+`project/RolesPermissions.dc.html`, and the owner settled on 2026-11-21
+(`NET-NEW-SCREENS-DECISION.md` §S) that this screen carries the workshop board rather than
+`settings/RoleManagement.tsx`, which is a roles table and where building the matrix a second time
+would have been duplication. The `RolesPermissions ↔ SettingsRoles` pair was already declared in
+both directions — `CANVAS_NAME` in `build-registry.mjs` and `REGISTRY_ALIAS` in
+`check-design-coverage.mjs` — and inert until `PORTED.json` named the screen. This commit names it,
+so the row's `designSource` and `designMobileSource` now point at the two workshop boards.
+
+What the board changes about the screen: the chip row that selected a role is gone and the board's
+right rail takes its place — a `radiogroup` of roles, each row carrying the current language's name
+over the other, the selected one in the blue tint behind a 2px blue line — and the page becomes the
+board's two columns, the stats, matrix and hidden-field cards on the left and the rail on the
+right, under the trail «الإعدادات / الصلاحيات». The chips were a toolbar; the board draws a list,
+which is also the control a screen reader moves through with the arrow keys.
+
+The rail carries the whole compiled role set, fifteen, where the board draws seven. The board says
+as much itself in its subtitle — «14 دوراً متاحاً في النظام، 7 مستخدمة هنا» — so the seven are the
+ones it had staff for, not the ones that exist. The split it implies is a staff count, and it is
+omitted for the same reason as the rail's «N مستخدم»: see below.
+
+#### What turned out to be real
+
+- **The matrix.** `PERMS`, 38 enforced modules × 6 actions, read for the selected role. It is
+  compiled from `packages/contract/src/rbac.ts` and the server re-checks the identical rules on
+  every request, which is why `build-registry.mjs` classifies this screen as `staticMatrixContent`
+  rather than data-backed. That classification is the reason several regions below are omitted.
+- **The role's own facts.** Data scope, the approval ceiling in SAR (`ROLES[].limit`, with
+  «Unlimited» and «No approval rights» for the null and zero cases) and the field rules hidden from
+  the role, all from the same compiled table.
+- **The tenant's own policy, above the matrix.** `AccessPolicyPanel` is server-backed —
+  `GET/PUT /admin/access-policy`, the per-user grants and the staff list — and is where a tenant
+  actually changes what a person may do. It renders disabled with a stated reason on the fixture
+  build. `AdminIpAllowlistPanel` sits beside it. Those four endpoints are this row's `dataSource`.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+Each is a control over something this product decides at build time, so drawing it would be an
+authorization control that changes nothing — worse than absent, because an administrator would
+believe it had taken effect.
+
+- **The matrix's editable cells and «حفظ التغييرات · Save»** (the board's cells are `aria-pressed`
+  buttons over a dirty buffer, with a «✓ {{ doneLine }}» banner on save). Role grants are not
+  runtime data: changing what the matrix shows is a contract change and a regeneration. What a
+  tenant can change per person is the panel above. The matrix stays a reader, and a test asserts
+  the table holds no buttons and nothing `aria-pressed`.
+- **«حد الخصم بدون موافقة · Discount limit»** — the board's radio row of percentage ceilings with
+  «لا يوجد» for none, saved with the matrix. Nothing in the contract, the server or the app records
+  a per-role discount authority, and nothing enforces one: estimates and invoices carry
+  `discountHalalas` with no role ceiling anywhere in their write path. The role table's own `limit`
+  is a different quantity — an approval ceiling in SAR, static, and read on this page under
+  «Approval limit». A saved percentage no write path consults would tell an administrator discounts
+  are capped when they are not. *Owner question: add a per-role discount ceiling, with its
+  enforcement point, or drop the region from the board?*
+- **«+ دور جديد · New role».** The role set is compiled too; a role created at runtime is one no
+  server check knows about.
+- **The «اقتراح فقط · Suggestion only» card** — «مستشاران يطلبان اعتماد خصومات 7-8% يومياً تقريباً.
+  رفع الحد إلى 10% يوفّر 11 طلب موافقة أسبوعياً.» It advises on the ceiling that does not exist, and
+  the numbers behind it are per-role approval-request analytics no endpoint computes. Both halves
+  would have had to be invented.
+- **The rail's user count («N مستخدم») and the subtitle's «7 مستخدمة هنا».** The staff rows that
+  would answer either are read on a live build by `AccessPolicyPanel`, not here; reading them here
+  would make this screen data-backed and overturn the registry's reasoning above. The rail carries
+  each role's two names and no number.
+
+#### Declined because this product contradicts it
+
+- **«المالك يملك كل الصلاحيات ولا يمكن تقييده · The owner always has full access.»** In `PERMS` the
+  owner is not a superset of the other roles: the accountant holds create, edit and delete on
+  `accounting`, the call-centre agent the same on `callcenter`, and the receptionist create, edit
+  and export on `kiosk`, none of which the owner has. Printing the board's reassurance would state a
+  guarantee the matrix underneath it denies, and the matrix is what the server enforces.
+  *Owner question: is the owner's missing write on accounting, callcenter and kiosk deliberate
+  separation of duties, or a gap?*
+
+#### Deviations from the board, recorded rather than silently taken
+
+- **The h1 stays "Roles & Permissions"** where the board writes «المستخدمون والصلاحيات · Users &
+  roles». The nav label (`src/data/generated/nav.ts`) and the smoke suite's `EXPECTED_TEXT` row for
+  `/roles-permissions` both say Roles & Permissions, and renaming the page would split the screen's
+  name from the thing a user clicks to reach it. The board's own wording is a heading, not a route.
+- **The phone composition keeps the shared `PageHeader`,** trail included, where the Mobile board
+  draws a back link and the two-line title alone. Every sibling admin screen renders the same
+  header in both compositions, and the mobile app bar already supplies the back affordance; a
+  one-screen exception would be inconsistency, not fidelity.
+- **Six action columns where the board draws four** (view, create, edit, approve). Six — delete and
+  export as well — is what `PERMS` enforces, and this screen's whole job is to answer who can do
+  what. The board sampled the columns; the page cannot.
+
+#### Tests
+
+- `tests/component/settings-roles-board.test.tsx` (new, 6): the rail as a radiogroup of all fifteen
+  compiled roles with the advisor selected first and both names on the row; the matrix subhead and
+  the stats following the rail; the table holding no buttons and nothing `aria-pressed`; no
+  discount text and no new-role control, with the real SAR ceiling still read; the Arabic session
+  leading with the Arabic name; and the Settings trail with one link and one `aria-current` crumb.
+- `app/e2e/quadrants/SettingsRoles.spec.ts` (new, 7): both compositions in all four theme ×
+  direction quadrants — the trail, the h1 and the rail; one role checked at a time with the table's
+  height unchanged as the role moves; the read-only matrix; the five omitted regions absent in both
+  languages and no percentage ceiling anywhere; no sideways overflow at 1280; and on a 390×844
+  phone the table replaced by the per-module rows with the same rail below it and the same regions
+  absent.
+- `tsc`, the gates, both lints, and the screen's existing suites (`route-smoke`,
+  `platform-admin-identity`, `rbac`, `access-policy-panel`) pass with the new composition: 355
+  cases.
+
+#### Arabic
+
+No new dictionary keys. The rail's heading and label go through `t('Roles')` and `t('Role')`, both
+already in the catalog, and `check-i18n` covers 8,887 of 8,887 literals. The role names themselves
+come from the compiled table's own `ar` field, which is what the board draws.
+
+The design-port ledger falls 25 → 24: 48 of 72 screens ported and swept.

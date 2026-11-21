@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -25802,6 +25802,7 @@
         "TS-APP-TESTS-COMPONENT-BILABEL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-SETTINGS-ROLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SIDEBAR-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKFLOWSTEPPER-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",

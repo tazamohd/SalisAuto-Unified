@@ -12179,8 +12179,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/RolesPermissions.dc.html",
-      "designMobileSource": "project/RolesPermissions.Mobile.dc.html",
+      "designSource": "project/workshop-flow/SettingsRoles.dc.html",
+      "designMobileSource": "project/workshop-flow/SettingsRoles.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Editable RBAC matrix (14 roles × 28 modules)",

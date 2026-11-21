@@ -34,7 +34,7 @@
 | Business rules | `packages/contract/src/rules/*.ts` | 138 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1012 policies |
-| Test catalogue | the spec files | 942 suites |
+| Test catalogue | the spec files | 944 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 472 screens |
 | Capability map, requirements, traceability | all of the above | 390 requirements |
 

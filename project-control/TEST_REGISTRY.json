@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 942,
-    "cases": 9425,
+    "suites": 944,
+    "cases": 9440,
     "byKind": {
       "INVENTORY_INTEGRITY": 358,
       "ACCESSIBILITY": 22,
-      "E2E": 837,
+      "E2E": 846,
       "FINANCIAL_INTEGRITY": 546,
       "SECURITY": 334,
-      "UNIT_OR_API": 6913,
+      "UNIT_OR_API": 6919,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -4076,6 +4076,38 @@
           "method": null,
           "path": "/settings",
           "norm": "settings"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-SETTINGSROLES-SPEC-TS",
+      "file": "app/e2e/quadrants/SettingsRoles.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "SettingsRoles — desktop",
+        "SettingsRoles — phone"
+      ],
+      "cases": [
+        "SettingsRoles — desktop",
+        "renders the board’s trail, title and role rail",
+        "one role at a time, and the matrix follows the rail",
+        "the matrix is a reader: no editable cells and no save",
+        "draws no control over something the product decides at build time",
+        "fits 1280 with nothing spilling sideways",
+        "SettingsRoles — phone",
+        "stacks the rail under the matrix list and still fits 390",
+        "omits the same regions on the phone board"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/roles-permissions",
+          "norm": "roles-permissions"
         }
       ],
       "touchesRoles": [
@@ -10700,6 +10732,34 @@
       "touches": [],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SETTINGS-ROLES-BOARD-TEST-TSX",
+      "file": "app/tests/component/settings-roles-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "RolesPermissions — the workshop board’s composition"
+      ],
+      "cases": [
+        "draws every role in the rail as a radio, with the advisor selected first",
+        "moves the matrix to the role the rail selects",
+        "reads the matrix instead of offering cells to toggle and a save",
+        "states no discount ceiling and offers no new role, because neither has an enforcement point",
+        "leads with the Arabic name in an Arabic session",
+        "places the page under Settings in the trail the board draws"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-21
 
-942 spec files containing 9425 test cases.
+944 spec files containing 9440 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 693 | 6913 | Handler behaviour, repository seam, presentation |
-| E2E | 121 | 837 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 694 | 6919 | Handler behaviour, repository seam, presentation |
+| E2E | 122 | 846 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 51 | 546 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 28 | 358 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 355 | 4666 |
-| app | 448 | 3808 |
-| browser | 139 | 951 |
+| app | 449 | 3814 |
+| browser | 140 | 960 |
 
 ## Suites
 
@@ -144,6 +144,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/RevenueReport.spec.ts` | E2E | 6 | owner |
 | `app/e2e/quadrants/Reviews.spec.ts` | E2E | 4 | owner |
 | `app/e2e/quadrants/SettingsHome.spec.ts` | E2E | 6 | owner |
+| `app/e2e/quadrants/SettingsRoles.spec.ts` | E2E | 9 | owner |
 | `app/e2e/quadrants/SettingsTemplates.spec.ts` | E2E | 7 | owner |
 | `app/e2e/quadrants/SettingsZatca.spec.ts` | E2E | 7 | owner |
 | `app/e2e/quadrants/ShiftRoster.spec.ts` | E2E | 4 | owner |
@@ -356,6 +357,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/server-search-registries.test.tsx` | UNIT_OR_API | 6 | owner, accountant |
 | `app/tests/component/service-bay-dashboard.test.tsx` | UNIT_OR_API | 5 | manager, technician |
 | `app/tests/component/service-templates.test.tsx` | UNIT_OR_API | 4 | advisor |
+| `app/tests/component/settings-roles-board.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/settings.test.tsx` | UNIT_OR_API | 12 | owner, manager, advisor |
 | `app/tests/component/shared-vehicle-history.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/Sidebar.test.tsx` | UNIT_OR_API | 8 | owner, technician |
