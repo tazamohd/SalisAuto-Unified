@@ -288,11 +288,11 @@ positive**, investigated the same day and written up in
 The page was saved with the key values hidden behind AI Studio's show action, so
 the capture recorded the table and not the secrets. The file is already off
 every tip, removed on 2026-11-20 by `1d2a7f0e31`, so no history rewrite is
-needed on security grounds. **Closing ROT-005 is an owner decision and it has
-not been made here**: the gate fails on any pending entry without `rotatedAt`
-and has no false-positive path, so RB-10 stays FAIL until the owner either
-closes the entry or rotates the keys as a precaution and records it. Nothing was
-marked rotated.
+needed on security grounds. **The owner closed ROT-005 as a false positive on
+2026-11-21**, on that evidence and in preference to a precautionary rotation, so
+the entry moved out of `pending` with `resolvedWithoutRotation: true` — nothing
+was rotated, because nothing needed rotating. RB-10 is **PASS** again, and the
+rotation log has no pending entry left for the first time.
 
 While checking whether anything like it was missed: that `.mhtml` is the only
 saved page ever committed on any branch, and the one real `.env` in history
@@ -300,10 +300,13 @@ saved page ever committed on any branch, and the one real `.env` in history
 41-character SESSION_SECRET) is already `ROT-001`/`ROT-002`, both rotated and
 confirmed by the owner on 2026-10-01.
 
-**Gate count after the merge: 4 PASS / 3 FAIL / 7 UNCHECKABLE.** RB-09 held,
-RB-01, RB-02 and RB-13 held, RB-10 moved to FAIL on ROT-005, and RB-11/RB-12
-still wait on the database credential. The owner list below grows by one
-decision — close ROT-005 or rotate anyway — and is otherwise unchanged.
+**Gate count: 5 PASS / 2 FAIL / 7 UNCHECKABLE.** It went to 4 PASS on the merge
+when RB-10 fell to ROT-005, and back to 5 PASS when that entry was closed as a
+false positive. RB-01, RB-02, RB-09 and RB-13 held throughout. The only gates
+still FAIL are RB-11 and RB-12, both on the one withheld database credential, so
+**the owner list below is unchanged: a database credential, a host file-system
+setting, CI billing, and the 25 unsigned decisions.** Nothing new was added to
+it.
 
 One more correction, to the migrations rather than the gates: the merge revealed
 that `0166_rls_gap_tables` committed here is the same migration the branch had

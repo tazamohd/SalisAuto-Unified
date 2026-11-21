@@ -73,7 +73,14 @@
     "otherSavedCaptures": "This is the only .mhtml/.mht/.har/.webarchive ever added in any branch's history, and none is tracked now.",
     "envInHistory": "A real .env was committed on 2026-07-25 in a756981ef7 (Add files via upload), holding DATABASE_URL (postgresql://postgres:<8-char password>@localhost:5432/slis_gms) and a 41-char SESSION_SECRET. It is untracked now and ignored by .gitignore:28 and server/.gitignore:3. This is NOT a new finding: it is ROT-001 and ROT-002, both rotated and confirmed by the owner on 2026-10-01."
   },
-  "whyRB10StillFails": "release-gates.mjs fails RB-10 on any pending rotation entry without rotatedAt, and the gate has no false-positive path. Clearing it is an owner decision: close ROT-005 as a false positive, or rotate the AI Studio keys anyway as a precaution and record it.",
   "historyRewrite": "Not needed on security grounds. The file is already off every tip, and on this evidence what remains in history holds no credential.",
-  "limitation": "This proves no credential of a known shape is in the file. It cannot prove the keys were never exposed by some other route in 2026-09."
+  "limitation": "This proves no credential of a known shape is in the file. It cannot prove the keys were never exposed by some other route in 2026-09.",
+  "outcome": {
+    "ownerDecision": "Close ROT-005 as a false positive rather than rotate as a precaution.",
+    "decidedOn": "2026-11-21",
+    "decidedBy": "tazamohd (repository owner)",
+    "recordedIn": "project-control/SECRET_ROTATION_LOG.json — entry moved from pending to rotations with status closed, closedAs \"false positive\", resolvedWithoutRotation true.",
+    "rotationPerformed": false,
+    "gateEffect": "RB-10 returned to PASS: the tree and history scan is clean, rotation is recorded (BLK-003 closed, R-03 mitigated), and no pending entry remains. Gates are 5 PASS / 2 FAIL / 7 UNCHECKABLE, the two FAIL being RB-11 and RB-12 on the withheld database credential."
+  }
 }
