@@ -6,8 +6,15 @@ import {
   type WorkshopToolLateReturns,
   type WorkshopToolMaintenanceDue,
   type WorkshopToolSummary,
+  seedFixtureRows,
+  type Collection,
 } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { Tools } from '@/screens/admin/Tools'
 
 /** Tools (BLK-013). The workshop tool register (`workshopTools`) and its
  *  append-only checkout log. The totals above the list are the server's over
@@ -34,7 +41,8 @@ vi.mock('@/data/repository', async (importOriginal) => {
 })
 
 type Writable = Record<CollectionKey, { create: (input: unknown) => Promise<unknown>; list: (...args: unknown[]) => Promise<unknown> }>
-const seed = (patch: Record<string, unknown>) => (repository as unknown as Writable).workshopTools.create(patch)
+const seed = async (patch: Record<string, unknown>) =>
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).workshopTools, [patch])[0]
 
 const SUMMARY: WorkshopToolSummary = {
   tools: 57,

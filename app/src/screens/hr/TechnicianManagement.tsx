@@ -9,9 +9,8 @@ import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { BoardPage } from '@/components/shell/BoardPage'
 import { ListToolbar } from '@/components/shell/ListPage'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -36,6 +35,8 @@ import { TechnicianProfile } from './TechnicianProfile'
 
 type Tech = RowOf<'technicians'>
 
+const LIST_CRUMBS = [{ label: 'Technicians & bays', to: '/service-bay-dashboard' }] as const
+
 export function TechnicianManagement() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
@@ -46,7 +47,6 @@ export function TechnicianManagement() {
   const [editing, setEditing] = useState<Tech | null>(null)
   const [params] = useSearchParams()
   const profileRef = params.get('tech')
-  useMobileAppBar({ title: profileRef ? undefined : t('Technicians') })
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -86,7 +86,11 @@ export function TechnicianManagement() {
   }
 
   if (isError) {
-    return <Card><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+    return (
+      <BoardPage crumbs={LIST_CRUMBS} title="Technicians" backTo="/service-bay-dashboard">
+        <Card><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+      </BoardPage>
+    )
   }
 
   const profileHref = (x: Tech) => `/technician-management?tech=${encodeURIComponent(rowId(x) ?? x.name)}`
@@ -194,19 +198,18 @@ export function TechnicianManagement() {
   )
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Technicians"
-        titleEn="Technicians"
-        subtitle="Technician Management"
-        compact={isMobile}
-        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Technicians' }]}
-        primaryAction={addButton}
-      />
+    <BoardPage
+      crumbs={LIST_CRUMBS}
+      title="Technicians"
+      subtitle={t('Technician Management')}
+      backTo="/service-bay-dashboard"
+      actions={addButton}
+      actionBar={addButton}
+    >
       {kpiRow}
       {table}
       {creating ? <TechnicianFormModal open onClose={() => setCreating(false)} /> : null}
       {editForm}
-    </div>
+    </BoardPage>
   )
 }

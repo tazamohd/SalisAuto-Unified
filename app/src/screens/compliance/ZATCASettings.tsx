@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ZATCA_ONBOARDING_STEPS, zatcaStepDone, type ZatcaOnboardingStep } from '@contract'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -105,7 +104,6 @@ function Section({ title, aside, children }: { title: string; aside?: string; ch
 export function ZATCASettings() {
   const { t, language } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { can } = useSession()
 
   const profile = useQuery<OrgTaxProfile>({
@@ -145,7 +143,7 @@ export function ZATCASettings() {
 
   const onboarding: ReactNode =
     zatcaAdminApi === null ? (
-      <NoteLine>{t('The e-invoicing status is read from the API. This build has none, so none is shown.')}</NoteLine>
+      <NoteLine>{t("The e-invoicing status is read from the workshop's server, which this build is not connected to, so none is shown.")}</NoteLine>
     ) : status.isLoading ? (
       <Loading label={t('Reading the e-invoicing status…')} />
     ) : isForbidden(status.error) ? (
@@ -217,7 +215,7 @@ export function ZATCASettings() {
   /* ── submissions ────────────────────────────────────────────────────── */
   const latest: ReactNode =
     zatcaAdminApi === null ? (
-      <NoteLine>{t('Submissions are read from the API. This build has none, so none is shown.')}</NoteLine>
+      <NoteLine>{t("Submissions are read from the workshop's server, which this build is not connected to, so none is shown.")}</NoteLine>
     ) : submissions.isLoading ? (
       <Loading label={t('Reading submissions…')} />
     ) : isForbidden(submissions.error) ? (
@@ -260,7 +258,7 @@ export function ZATCASettings() {
     organizationApi === null ? (
       <NoteLine>
         {t(
-          'Registration numbers are recorded on the organization’s own record and can only be read from the API. This build has none, so none is shown rather than a stand-in.'
+          'Registration numbers are recorded on the organization’s own record and can only be read from the workshop’s server, which this build is not connected to, so none is shown rather than a stand-in.'
         )}
       </NoteLine>
     ) : profile.isLoading ? (
@@ -322,7 +320,7 @@ export function ZATCASettings() {
       </>
     )
 
-  const subtitle = unit ? `ZATCA Fatoora · EGS ${unit.commonName}` : 'ZATCA Fatoora'
+  const subtitle = unit ? `${t('ZATCA Fatoora')} · EGS ${unit.commonName}` : t('ZATCA Fatoora')
 
   const sections = (
     <>
@@ -333,34 +331,13 @@ export function ZATCASettings() {
   const sellerSection = <Section title={t('Seller details on invoices')}>{seller}</Section>
 
   if (isMobile) {
-    /* `/zatca-settings` is in `OWNS_MOBILE_CHROME`: this screen draws its own
-     * sub-header and one scroller. The phone board has no action bar. */
+    /* Under the shell's app bar: `PhoneBoard`'s `h1` over the sections. The
+     * phone board has no action bar. */
     return (
-      <>
-        <MobileSubHeader
-          backTo="/settings"
-          title={t('E-invoicing')}
-          subtitle={subtitle}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button, as on the workshop boards. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {sections}
-          {sellerSection}
-        </div>
-      </>
+      <PhoneBoard title="E-invoicing" subtitle={subtitle}>
+        {sections}
+        {sellerSection}
+      </PhoneBoard>
     )
   }
 

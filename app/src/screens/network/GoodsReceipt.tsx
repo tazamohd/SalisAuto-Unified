@@ -1,5 +1,6 @@
+// Design: project/workshop-flow/GoodsReceipt.dc.html (and .Mobile)
 import { useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
@@ -32,11 +33,13 @@ import { useSession } from '@/providers/SessionProvider'
 import {
   procurementApi,
   procurementIdempotencyKey,
-  procurementUnavailableReason,
   type ProcurementApi,
 } from './Procurement'
 import { checkReceive } from './purchase-order/shared'
 import { PartsStageHeader, partsFlowHrefs } from './parts-flow'
+import { PurchaseOrderPicker } from './parts-flow-pickers'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { fillText, Sentence } from '@/screens/finance/sentence'
 
 type PoStatus = PurchaseOrderRow['status']
 
@@ -87,6 +90,12 @@ function defaultLoadOrder(id: string): Promise<PurchaseOrderRow> {
  *  receive dialog uses before `overReceiptApproved` is sent. The server runs
  *  the same check and owns the boundary.
  *
+ *  The board's barcode scan, its «short delivery: back-order or credit?»
+ *  choice and the supplier-invoice photo have nothing behind them — parts
+ *  carry no barcode, the receive body (`purchaseOrderReceiveBody`) records no
+ *  shortfall decision, and a document cannot be linked to a purchase order —
+ *  so each is a `NotAvailable` region with its heading, not a dead control.
+ *
  *  `api`, `loadOrder` and `partRequests` are injected only by tests. */
 export function GoodsReceipt({
   api: injectedApi,
@@ -98,7 +107,12 @@ export function GoodsReceipt({
   partRequests?: PartRequestsApi | null
 } = {}) {
   const { t } = usePreferences()
-  const { poId = '' } = useParams()
+  /* The order is addressed by path (`/goods-receipt/:poId`) or, on the static
+   * route, by `?po=` — the way `/claims/detail` takes `?id=`. With neither
+   * there is no order to read and the screen offers the real ones to choose. */
+  const { poId: pathPoId } = useParams()
+  const [query] = useSearchParams()
+  const poId = pathPoId ?? query.get('po') ?? ''
   const api = injectedApi === undefined ? procurementApi() : injectedApi
   const requestsApi = injectedRequests === undefined ? partRequestsApi : injectedRequests
 
@@ -130,17 +144,26 @@ export function GoodsReceipt({
     />
   )
 
-  if (!api) {
+  if (!poId) {
     return (
       <>
         {header}
-        <Card padded>
-          <EmptyState
-            icon="PackageCheck"
-            title="Receiving needs the live server"
-            description={procurementUnavailableReason()}
-          />
-        </Card>
+        <PurchaseOrderPicker />
+      </>
+    )
+  }
+
+  /* Purchase orders exist only on the workshop's server. Without it the
+   * board's two steps — «Confirm receipt» and «Issue to job» — keep their
+   * headings and say so in user words (the shared procurement reason names the
+   * API URL, which is for the operator, not for the storekeeper). */
+  if (!api) {
+    const reason = "Purchase orders are kept on the workshop's server, which this build is not connected to."
+    return (
+      <>
+        {header}
+        <NotAvailable title="Confirm receipt" reason={reason} />
+        <NotAvailable title="Issue to job" reason={reason} />
       </>
     )
   }
@@ -278,7 +301,10 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       api.receivePurchaseOrder(order.id, input.lines, input.over, attemptKey.current),
     onSuccess: (_saved, input) => {
       const units = input.lines.reduce((sum, line) => sum + line.qty, 0)
-      toast.show({ title: t('Receipt recorded'), description: `${order.code} — ${units} ${t('units')}` })
+      toast.show({
+        title: t('Receipt recorded'),
+        description: fillText(t('{code} — {count} units'), { code: order.code, count: units }),
+      })
       attemptKey.current = procurementIdempotencyKey()
       setTyped({})
       void client.invalidateQueries({ queryKey: ['purchase-order-lines', order.id] })
@@ -299,7 +325,7 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
         fieldId: qtyFieldId(line),
         message:
           reason === 'over'
-            ? `${line.description}: ${t('Over the ordered quantity by')} ${overBy}. ${t('Over-receipt needs approval by a role with approve authority on procurement.')}`
+            ? `${fillText(t('{item}: over the ordered quantity by {count}.'), { item: line.description, count: overBy ?? 0 })} ${t('Over-receipt needs approval by a role with approve authority on procurement.')}`
             : `${line.description}: ${t(reason === 'not_whole' ? 'Quantity must be a whole number of units.' : 'Receive a positive whole number of units.')}`,
       })),
     )
@@ -313,9 +339,9 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     if (overLines.length) {
       const ok = await confirm({
         title: 'Over-receipt needs approval',
-        description: `${t('This delivery exceeds the ordered quantity on')} ${overLines
-          .map(({ line, overBy }) => `${line.description} (+${overBy})`)
-          .join(', ')}. ${t('Approving records the excess explicitly against the order.')}`,
+        description: `${fillText(t('This delivery exceeds the ordered quantity on {lines}.'), {
+          lines: overLines.map(({ line, overBy }) => `${line.description} (+${overBy})`).join(', '),
+        })} ${t('Approving records the excess explicitly against the order.')}`,
         subject: order.code,
         confirmLabel: 'Approve Over-Receipt',
         cancelLabel: 'Cancel',
@@ -342,14 +368,15 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       <StatusChip tone="done">{t('Fully received')}</StatusChip>
     ) : line.receivedQty > 0 ? (
       <StatusChip tone="progress">
-        {t('Partly received')} · <span dir="ltr" className="font-mono">{remainingOf(line)}</span> {t('Outstanding')}
+        <Sentence template={t('Partly received · {count} outstanding')} values={{ count: remainingOf(line) }} />
       </StatusChip>
     ) : (
       <StatusChip tone="attention">{t('Awaiting delivery')}</StatusChip>
     )
 
-  // Column order follows `PartsReceive.dc.html`: part, ordered, received,
-  // part number, then the line's outcome.
+  // The board's part, received / ordered and result columns, with the
+  // receiving-now stepper, the part number and the unit cost between them.
+  // The board's put-away bin has no column on an order line and is not drawn.
   const columns: Column<PurchaseOrderLineRow>[] = [
     {
       header: 'Item',
@@ -407,6 +434,10 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
           {formError}
         </p>
       ) : null}
+      <NotAvailable
+        title="Scan part barcode"
+        reason="Parts carry no barcode in this system, so a scan cannot find the line. Enter the quantity on each line instead."
+      />
       {linesQuery.isError ? (
         <ErrorState title={t("Couldn't load the order lines")} onRetry={() => void linesQuery.refetch()} />
       ) : (
@@ -439,6 +470,16 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
           )}
         />
       )}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <NotAvailable
+          title="Short delivery: back-order or credit"
+          reason="What is not delivered stays outstanding on the order. Choosing a back-order or a supplier credit for the rest is not recorded in this system."
+        />
+        <NotAvailable
+          title="Invoice photo"
+          reason="A receipt is not stored as a document, so the supplier invoice photo cannot be attached to it."
+        />
+      </div>
       {blockedReason ? <ReadOnlyNotice message={blockedReason} /> : null}
       {isMobile ? (
         <BottomActionBar>{primary}</BottomActionBar>
@@ -647,7 +688,6 @@ function IssuePanel({
         queue.data?.canIssue ? (
           <Button
             variant="secondary"
-            size="sm"
             loading={issue.isPending && issue.variables?.id === row.id}
             disabled={issue.isPending}
             onClick={() => issue.mutate(row)}
@@ -706,7 +746,7 @@ function IssuePanel({
                 <span dir="ltr" className="font-mono">{row.qty}</span>
               </MobileCardRow>
               {queue.data?.canIssue ? (
-                <Button variant="secondary" size="sm" disabled={issue.isPending} onClick={() => issue.mutate(row)}>
+                <Button variant="secondary" disabled={issue.isPending} onClick={() => issue.mutate(row)}>
                   {t('Issue to job card')}
                 </Button>
               ) : null}

@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { FinancialSettings } from '@/screens/settings/FinancialSettings'
 
 /** `FinancialSettings` (BLK-004).
  *

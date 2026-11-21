@@ -2,23 +2,23 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert } from '@/components/ui/Alert'
-import { Badge } from '@/components/ui/Badge'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { EmptyState } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
-import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Pagination } from '@/components/ui/Pagination'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
-import { ErrorState } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -35,10 +35,14 @@ import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './
 import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
+import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
-/* Design: project/finance-flow/VendorBill.dc.html — the bill form opened from
- * a row (`?bill=<id>`, see `VendorBillView`); the list keeps its own layout
- * under the Accounting menu. */
+/* Design: project/workshop-flow/SupplierBills.dc.html (and .Mobile) — the list
+ * is the board's bill cards, payment-run sum and credit-note panel
+ * (`supplier-bills-board.tsx`), with the KPI strip and aging beneath them.
+ * project/finance-flow/VendorBill.dc.html — the bill form opened from a row
+ * (`?bill=<id>`, see `VendorBillView`). */
 
 /** Accounts Payable (BLK-013, Batch 4 pack S).
  *
@@ -74,14 +78,6 @@ const STATUS_LABEL: Record<SupplierBillStatus, string> = {
   void: 'Void',
 }
 
-const STATUS_TONE: Record<SupplierBillStatus, { bg: string; fg: string }> = {
-  draft: TONES.neutral,
-  posted: TONES.blue,
-  partially_paid: TONES.orange,
-  paid: TONES.navy,
-  void: TONES.neutral,
-}
-
 const BUCKET_LABEL: Record<ApAgingBucketKey, string> = {
   current: 'Not yet due',
   d1_30: '1–30 days overdue',
@@ -114,7 +110,7 @@ export function agingBucket(dueDate: string, asOf: string): ApAgingBucketKey {
   return 'd90_plus'
 }
 
-const isOpen = (bill: SupplierBillRow) => bill.status === 'posted' || bill.status === 'partially_paid'
+const isOpen = isOpenBill
 const sar = (halalas: number) => formatSar(halalas / 100)
 const idOf = (bill: SupplierBillRow) => bill._id ?? bill.code
 /* ── a6-defects/minors ──
@@ -146,6 +142,10 @@ type Dialog =
 
 export function AccountsPayable() {
   const { t } = usePreferences()
+  /* On a phone the shell's navy app bar is the only header, and it names
+   * the page as the board's mobile canvas does; without this it fell back
+   * to the wordmark or the nav section's label. */
+  useMobileAppBar({ title: t('Accounts Payable') })
   /* Action-level RBAC (S3-3): the matrix's half of the check, beside the
    * server-reported authority. Recording a bill is `accounting:c`; posting,
    * paying and voiding are edits of the bill's lifecycle (`accounting:e`) —
@@ -156,6 +156,10 @@ export function AccountsPayable() {
   const mayCreate = can('accounting', 'c')
   const mayEdit = can('accounting', 'e')
   const isMobile = useIsMobile()
+  /* A card opens the bill itself — its invoice lines, the journal items it
+   * posted and the order behind it. The bill's own code is the link, because
+   * that is what the list shows and what a bookkeeper reads. */
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<StatusFilter>('')
@@ -182,7 +186,7 @@ export function AccountsPayable() {
   const authority = summary.data?.authority
   const ceiling = authority?.ceilingHalalas ?? null
   const asOf = summary.data?.asOf
-  const liveNote = t('Recording and paying bills needs the live API')
+  const liveNote = t("Recording a bill needs the workshop's server, which this build is not connected to.")
 
   const withinCeiling = (bill: SupplierBillRow) => ceiling === null || bill.grossHalalas <= ceiling
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
@@ -241,19 +245,6 @@ export function AccountsPayable() {
     return buttons.length ? <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div> : null
   }
 
-  const columns: Column<SupplierBillRow>[] = [
-    { header: 'Bill', cell: (b) => <MonoId id={b.code} to={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(b))}`} /> },
-    { header: 'Supplier', cell: (b) => b.supplier },
-    { header: 'Supplier bill no.', cell: (b) => b.supplierBillNumber, code: true },
-    { header: 'Bill date', cell: (b) => <span dir="ltr">{b.billDate}</span> },
-    { header: 'Due date', cell: (b) => <span dir="ltr">{b.dueDate}</span> },
-    { header: 'Gross', cell: (b) => <Money sar={b.grossHalalas / 100} /> },
-    { header: 'Balance', cell: (b) => <Money sar={b.balanceHalalas / 100} className="font-semibold" /> },
-    { header: 'Age', cell: (b) => (asOf && isOpen(b) ? t(BUCKET_LABEL[agingBucket(b.dueDate, asOf)]) : '—') },
-    { header: 'Status', cell: (b) => <StatusPill status={b.status} /> },
-    { header: 'Actions', cell: rowActions },
-  ]
-
   const header = isMobile ? (
     <MobilePageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
   ) : (
@@ -307,11 +298,110 @@ export function AccountsPayable() {
       <AccountingMenu active="vendors" />
       {header}
 
-      {!isLive ? (
-        <Alert variant="info" title={liveNote}>
-          {t('Supplier bills are recorded, posted and paid on the server. This build has no API, so there are none to show and nothing can be recorded.')}
-        </Alert>
-      ) : null}
+      <div className="flex flex-wrap items-start gap-6">
+        <section aria-label={t('Bills due')} className="flex min-w-0 flex-[999_1_460px] flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Search
+              value={search}
+              onChange={(value) => {
+                setSearch(value)
+                setPage(1)
+              }}
+              placeholder={t('Search bills')}
+              className="min-w-[220px] flex-1"
+            />
+            <Select
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value as StatusFilter)
+                setPage(1)
+              }}
+              aria-label={t('Filter by status')}
+            >
+              <option value="">{t('All statuses')}</option>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {t(STATUS_LABEL[s])}
+                </option>
+              ))}
+            </Select>
+            {mayCreate ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setDialog({ kind: 'create' })}
+                disabled={!canCreate}
+                title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
+              >
+                <Icon name="Plus" size={14} />
+                {t('New bill')}
+              </Button>
+            ) : null}
+          </div>
+
+          {/* SupplierBills.dc.html's first region is «Bills due». Without the
+              server it keeps that heading and says, in user words, that the
+              bills are not available — not a banner naming the API. */}
+          {!isLive ? (
+            <NotAvailable
+              title="Bills due"
+              reason="Supplier bills are recorded, posted and paid on the workshop's server, which this build is not connected to."
+            />
+          ) : bills.isLoading ? (
+            <Loading label={t('Loading bills...')} />
+          ) : rows.length === 0 ? (
+            <Card padded>
+              <EmptyState
+                icon="ArrowUpRight"
+                title={t('No supplier bills yet')}
+                description={
+                  isLive
+                    ? t('Record a supplier’s tax invoice to start tracking what is owed.')
+                    : t('Supplier bills live on the server; this build has none.')
+                }
+              />
+            </Card>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label={t('Supplier bills')}>
+              {rows.map((bill) => (
+                <SupplierBillCard
+                  key={idOf(bill)}
+                  bill={bill}
+                  asOf={asOf ?? null}
+                  selected={picked.has(idOf(bill))}
+                  onToggle={(b, on) =>
+                    setPicked((prev) => {
+                      const next = new Set(prev)
+                      if (on) next.add(idOf(b))
+                      else next.delete(idOf(b))
+                      return next
+                    })
+                  }
+                  codeHref={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(bill))}`}
+                  openHref={`/supplier-bill-detail?id=${encodeURIComponent(bill.code)}`}
+                  ceiling={ceiling}
+                  ageLabel={asOf && isOpen(bill) ? t(BUCKET_LABEL[agingBucket(bill.dueDate, asOf)]) : null}
+                  actions={rowActions(bill)}
+                />
+              ))}
+            </ul>
+          )}
+          {bills.data && bills.data.page.total > PAGE_SIZE ? (
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={bills.data.page.total}
+              totalIsLowerBound={bills.data.page.totalIsLowerBound}
+              onPageChange={setPage}
+            />
+          ) : null}
+        </section>
+
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+          <PaymentRunSummary bills={rows.filter((b) => isOpen(b) && picked.has(idOf(b)))} />
+          <SupplierCreditPanel />
+        </div>
+      </div>
 
       {summary.data ? <SummaryPanel summary={summary.data} /> : null}
       {isLive && summary.isError ? (
@@ -323,97 +413,8 @@ export function AccountsPayable() {
           whether the two agree. */}
       {isLive ? <AgingPanel side="payable" buckets={false} /> : null}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Search
-          value={search}
-          onChange={(value) => {
-            setSearch(value)
-            setPage(1)
-          }}
-          placeholder={t('Search bills')}
-          className="min-w-[220px] flex-1"
-        />
-        <Select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as StatusFilter)
-            setPage(1)
-          }}
-          aria-label={t('Filter by status')}
-        >
-          <option value="">{t('All statuses')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(STATUS_LABEL[s])}
-            </option>
-          ))}
-        </Select>
-        {mayCreate ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => setDialog({ kind: 'create' })}
-            disabled={!canCreate}
-            title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
-          >
-            <Icon name="Plus" size={14} />
-            {t('New bill')}
-          </Button>
-        ) : null}
-      </div>
-
-      <DataTable
-        caption="Supplier bills"
-        columns={columns}
-        rows={rows}
-        rowKey={(b) => idOf(b)}
-        loading={bills.isLoading}
-        empty={
-          <EmptyState
-            icon="ArrowUpRight"
-            title={t('No supplier bills yet')}
-            description={
-              isLive
-                ? t('Record a supplier’s tax invoice to start tracking what is owed.')
-                : t('Supplier bills live on the server; this build has none.')
-            }
-          />
-        }
-        pagination={
-          bills.data && bills.data.page.total > PAGE_SIZE
-            ? { page, pageSize: PAGE_SIZE, total: bills.data.page.total, totalIsLowerBound: bills.data.page.totalIsLowerBound, onPageChange: setPage }
-            : undefined
-        }
-        mobileCard={(b) => (
-          <>
-            <MobileCardHeader
-              leading={<MonoId id={b.code} to={`${LIST_ROUTE}?bill=${encodeURIComponent(idOf(b))}`} />}
-              trailing={<StatusPill status={b.status} />}
-            />
-            <MobileCardRow label={t('Supplier')}>{b.supplier}</MobileCardRow>
-            <MobileCardRow label={t('Due date')}>
-              <span dir="ltr">{b.dueDate}</span>
-            </MobileCardRow>
-            <MobileCardRow label={t('Balance')}>
-              <Money sar={b.balanceHalalas / 100} className="font-semibold text-heading" />
-            </MobileCardRow>
-            {rowActions(b)}
-          </>
-        )}
-      />
-
       {dialogs}
     </div>
-  )
-}
-
-function StatusPill({ status }: { status: SupplierBillStatus }) {
-  const { t } = usePreferences()
-  const tone = STATUS_TONE[status] ?? TONES.neutral
-  return (
-    <Badge background={tone.bg} color={tone.fg}>
-      {t(STATUS_LABEL[status] ?? status)}
-    </Badge>
   )
 }
 

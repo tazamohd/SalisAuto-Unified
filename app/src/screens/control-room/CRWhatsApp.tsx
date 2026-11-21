@@ -22,7 +22,7 @@ import { fill, useCrText, useCrTicketsText } from './text'
 type WaFilter = 'all' | CrWaStatus
 
 const CATEGORIES: readonly CrWaCategory[] = ['utility', 'marketing', 'authentication']
-const STATUS_TONE: Record<CrWaStatus, StatusTone> = { approved: 'done', pending: 'attention', rejected: 'attention' }
+const STATUS_TONE: Record<CrWaStatus, StatusTone> = { approved: 'done', pending: 'attention', rejected: 'hot' }
 const TOKEN = /\{([^{}]+)\}/g
 
 const FOCUS =
@@ -109,18 +109,22 @@ function WaBody({ data }: { data: CrWaBoard }) {
   const count = (status: CrWaStatus) => data.templates.filter((tpl) => tpl.status === status).length
   const cards = [
     { key: 'all' as const, label: t('Templates'), value: data.templates.length },
-    { key: 'approved' as const, label: t('Approved'), value: count('approved') },
+    { key: 'approved' as const, label: t('Meta-approved'), value: count('approved') },
     { key: 'pending' as const, label: t('Waiting on Meta'), value: count('pending'), attention: true },
     { key: 'rejected' as const, label: t('Rejected'), value: count('rejected'), attention: true },
   ]
   const rows = data.templates.filter((tpl) => filter === 'all' || tpl.status === filter)
   const preview = data.templates.find((tpl) => tpl.id === previewId) ?? data.templates.find((tpl) => tpl.status === 'approved') ?? data.templates[0] ?? null
 
+  /* «جديد»: a template submitted within the day that has never gone out. */
+  const isNew = (tpl: CrWaTemplateRow) => tpl.sentThisMonth === null && Date.now() - Date.parse(tpl.submittedAt) < 24 * 60 * 60 * 1000
+
   const subtitle = (tpl: CrWaTemplateRow) =>
     [
       words.waCategory(tpl.category),
       tpl.optInOnly ? t('Opted-in customers only') : null,
-      ...tpl.buttons.map((b) => `«${words.waButton(b)}»`),
+      ...tpl.buttons.map((b) => fill(t('«{label}» button'), { label: words.waButton(b) })),
+      isNew(tpl) ? t('new') : null,
       tpl.sentThisMonth !== null ? fill(t('sent {count} times this month'), { count: numbers(tpl.sentThisMonth) }) : null,
       tpl.readRatePct !== null ? fill(t('{pct}% read'), { pct: tpl.readRatePct }) : null,
       tpl.rejectionReason ? `«${tpl.rejectionReason}»` : null,
@@ -328,7 +332,7 @@ function TemplateDrawer({
         </ChipGroup>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold text-heading">{t('Text')}</span>
+          <span className="text-[13px] font-semibold text-heading">{t('The text')}</span>
           <Textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} invalid={error?.field === 'body'} maxLength={1024} />
         </label>
 
@@ -347,7 +351,7 @@ function TemplateDrawer({
         ) : null}
 
         <Button type="submit" variant="primary" size="lg" loading={submitTemplate.isPending} className="mt-2 w-full">
-          {editing ? t('Resubmit for review') : t('Submit for review')}
+          {editing ? t('Resubmit for review') : t('Send to Meta')}
         </Button>
       </form>
     </Drawer>

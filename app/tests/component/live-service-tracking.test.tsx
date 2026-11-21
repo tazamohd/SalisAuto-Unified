@@ -3,6 +3,11 @@ import { screen } from '@testing-library/react'
 import { repository, RepositoryError } from '@/data/repository'
 import { JOBS } from '@/data/generated/tables'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { LiveServiceTracking } from '@/screens/workshop-ops/LiveServiceTracking'
 
 /** Live Service Tracking (BLK-013 wave 2 · pack AC). "Live" is the job card's
  *  own stage, read from `jobs`; the whole-workshop counts come from the
@@ -51,7 +56,8 @@ describe('LiveServiceTracking', () => {
     expect(first).toBeTruthy()
     expect((await screen.findAllByText(first!.veh)).length).toBeGreaterThan(0)
     expect(screen.getByText(/There is no GPS or telematics source/)).toBeInTheDocument()
-    expect(screen.getByText('reports/workshop')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="reports/workshop"]')).not.toBeNull()
+    expect(screen.queryByText('reports/workshop')).toBeNull()
     for (const fabricated of ['Customers Watching', 'ETA', 'km away']) expect(container.textContent).not.toContain(fabricated)
   })
 
@@ -62,7 +68,7 @@ describe('LiveServiceTracking', () => {
     /* checkin + repair + qc = 20 on the floor across the tenant. */
     expect(await screen.findByText('20')).toBeInTheDocument()
     expect(screen.getByText('11')).toBeInTheDocument()
-    expect(screen.queryByText('reports/workshop')).not.toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="reports/workshop"]')).toBeNull()
   })
 
   it('shows the error state when jobs cannot be read', async () => {

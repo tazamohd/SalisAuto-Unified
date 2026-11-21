@@ -1,11 +1,17 @@
 import { describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { PartsNetworkQuotations } from '@/screens/network/PartsNetwork'
-import { repository, type PartsNetworkQuotationRow, type PartsNetworkRequestRow } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  type Collection,
+  type PartsNetworkQuotationRow,
+  type PartsNetworkRequestRow,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** The phone composition of the Quotations screen (`PartsQuotes.Mobile`):
- *  sub-header, request picker and reply count, the compact quote cards, and an
+ *  title block, request picker and reply count, the compact quote cards, and an
  *  action bar carrying the chosen quote's order total. jsdom has no viewport,
  *  so the phone branch is selected by pinning `useIsMobile`; the four-quadrant
  *  e2e (`e2e/quadrants/PartsQuotes.spec.ts`) proves the real layout. */
@@ -14,9 +20,15 @@ vi.mock('@/lib/useMediaQuery', async (importOriginal) => ({
   useIsMobile: () => true,
 }))
 
+/** One row through the test-only arrange path: the generic write refuses in
+ *  the fixture build (D1), and seeding shapes the row as the server would. */
+function seedOne<TRow>(collection: Collection<TRow>, row: unknown): TRow {
+  return seedFixtureRows(collection, [row as TRow])[0]!
+}
+
 describe('PartsNetworkQuotations — phone', () => {
-  it('draws the sub-header, the cards and the order total in the action bar', async () => {
-    const request = (await repository.partsNetworkRequests.create({
+  it('draws the title block, the cards and the order total in the action bar', async () => {
+    const request = (seedOne(repository.partsNetworkRequests, {
       code: 'NRQ-PHONE1',
       direction: 'outgoing',
       memberId: null,
@@ -36,7 +48,7 @@ describe('PartsNetworkQuotations — phone', () => {
       closedAt: null,
       notes: null,
     } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
-    await repository.partsNetworkQuotations.create({
+    seedOne(repository.partsNetworkQuotations, {
       code: 'NQT-PHONE1',
       requestId: request._id,
       memberId: null,
@@ -56,10 +68,14 @@ describe('PartsNetworkQuotations — phone', () => {
     renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement' })
 
     await screen.findAllByText('Phone Board Vendor')
+    /* The page's title block: the one h1, with the request under it. The way
+     * back is the shell app bar's, so the screen draws no back link of its
+     * own and no second navy header. */
     const header = screen.getByRole('banner')
     expect(within(header).getByRole('heading', { level: 1, name: /Supplier quotes/ })).toBeInTheDocument()
     expect(within(header).getByText('Phone Board Pads × 3')).toBeInTheDocument()
-    expect(within(header).getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/parts-network')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.queryByRole('link', { name: 'Back' })).toBeNull()
 
     const radios = within(screen.getByRole('radiogroup')).getAllByRole('radio')
     expect(radios).toHaveLength(1)
@@ -78,7 +94,7 @@ describe('PartsNetworkQuotations — phone', () => {
   })
 
   it('flags a quote that cannot cover the requested quantity', async () => {
-    const request = (await repository.partsNetworkRequests.create({
+    const request = (seedOne(repository.partsNetworkRequests, {
       code: 'NRQ-PHONE2',
       direction: 'outgoing',
       memberId: null,
@@ -98,7 +114,7 @@ describe('PartsNetworkQuotations — phone', () => {
       closedAt: null,
       notes: null,
     } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
-    await repository.partsNetworkQuotations.create({
+    seedOne(repository.partsNetworkQuotations, {
       code: 'NQT-PHONE2',
       requestId: request._id,
       memberId: null,
@@ -125,7 +141,7 @@ describe('PartsNetworkQuotations — phone', () => {
   })
 
   it('lists every request line on the phone card, tagging short and unquoted lines', async () => {
-    const request = (await repository.partsNetworkRequests.create({
+    const request = (seedOne(repository.partsNetworkRequests, {
       code: 'NRQ-PHONE3',
       direction: 'outgoing',
       memberId: null,
@@ -147,7 +163,7 @@ describe('PartsNetworkQuotations — phone', () => {
       ] as PartsNetworkRequestRow['lines'],
     } as Partial<PartsNetworkRequestRow>)) as PartsNetworkRequestRow & { _id: string }
     const [pads, shims] = request.lines.map((l) => l.id)
-    await repository.partsNetworkQuotations.create({
+    seedOne(repository.partsNetworkQuotations, {
       code: 'NQT-PHONE3',
       requestId: request._id,
       memberId: null,

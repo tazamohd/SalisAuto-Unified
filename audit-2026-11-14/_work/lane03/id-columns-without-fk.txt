@@ -1,0 +1,468 @@
+account_groups.branch_id	varchar(26)	nullable	0147_coa_odoo_fields:185
+account_groups.parent_id	varchar(26)	nullable	0147_coa_odoo_fields:185
+account_groups.odoo_external_id	varchar(128)	nullable	0147_coa_odoo_fields:185
+account_journals.branch_id	varchar(26)	nullable	0149_journals_settings_sequences:58
+account_journals.odoo_external_id	varchar(128)	nullable	0149_journals_settings_sequences:58
+account_payments.branch_id	varchar(26)	nullable	0153_payments_and_matching:159
+account_payments.source_id	varchar(26)	nullable	0153_payments_and_matching:159
+account_payments.odoo_external_id	varchar(128)	nullable	0153_payments_and_matching:159
+account_tax_grids.branch_id	varchar(26)	nullable	0152_taxes:216
+account_taxes.branch_id	varchar(26)	nullable	0152_taxes:47
+account_taxes.odoo_external_id	varchar(128)	nullable	0152_taxes:47
+admin_ip_allowlist.branch_id	varchar(26)	nullable	0110_admin_ip_allowlist:25
+ai_agents.branch_id	varchar(26)	nullable	0000_init:1
+ai_messages.branch_id	varchar(26)	nullable	0041_ai_platform:105
+ai_messages.thread_id	varchar(26)	NOT NULL	0041_ai_platform:105
+ai_messages.user_id	varchar(26)	NOT NULL	0041_ai_platform:105
+ai_messages.output_id	varchar(26)	nullable	0041_ai_platform:105
+ai_org_settings.branch_id	varchar(26)	nullable	0041_ai_platform:36
+ai_outputs.branch_id	varchar(26)	nullable	0041_ai_platform:126
+ai_outputs.user_id	varchar(26)	NOT NULL	0041_ai_platform:126
+ai_outputs.template_id	varchar(96)	NOT NULL	0041_ai_platform:126
+ai_pending_actions.branch_id	varchar(26)	nullable	0041_ai_platform:152
+ai_pending_actions.user_id	varchar(26)	NOT NULL	0041_ai_platform:152
+ai_pending_actions.thread_id	varchar(26)	NOT NULL	0041_ai_platform:152
+ai_prompt_templates.branch_id	varchar(26)	nullable	0041_ai_platform:70
+ai_threads.branch_id	varchar(26)	nullable	0041_ai_platform:89
+ai_threads.user_id	varchar(26)	NOT NULL	0041_ai_platform:89
+appointment_reminders.branch_id	varchar(26)	nullable	0044_crm_loyalty:387
+appointment_series.branch_id	varchar(26)	nullable	0090_appointment_series:29
+appointment_series.customer_id	varchar(26)	nullable	0090_appointment_series:29
+appointment_series.vehicle_id	varchar(26)	nullable	0090_appointment_series:29
+appointment_series.technician_id	varchar(26)	nullable	0090_appointment_series:29
+appointment_series.first_appointment_id	varchar(26)	nullable	0090_appointment_series:29
+appointment_series_exceptions.branch_id	varchar(26)	nullable	0090_appointment_series:67
+appointment_series_exceptions.appointment_id	varchar(26)	nullable	0090_appointment_series:67
+appointments.branch_id	varchar(26)	nullable	0000_init:20
+appointments.customer_id	varchar(26)	nullable	0000_init:20
+appointments.vehicle_id	varchar(26)	nullable	0000_init:20
+appointments.technician_id	varchar(26)	nullable	0000_init:20
+approval_evidence.branch_id	varchar(26)	nullable	0072_approval_links:45
+approval_evidence.approval_link_id	varchar(26)	NOT NULL	0072_approval_links:45
+approval_evidence.estimate_id	varchar(26)	NOT NULL	0072_approval_links:45
+approval_evidence.challenge_id	varchar(26)	nullable	0072_approval_links:45
+approval_lines.branch_id	varchar(26)	nullable	0000_init:46
+approval_links.branch_id	varchar(26)	nullable	0072_approval_links:23
+approval_links.estimate_id	varchar(26)	NOT NULL	0072_approval_links:23
+approval_links.customer_id	varchar(26)	nullable	0072_approval_links:23
+approval_links.signature_challenge_id	varchar(26)	nullable	0072_approval_links:23
+audit_log.branch_id	varchar(26)	nullable	0000_init:67
+audit_log.actor_id	varchar(26)	nullable	0000_init:67
+audit_log.entity_id	varchar(64)	nullable	0000_init:67
+audit_log.request_id	varchar(64)	nullable	0000_init:67
+audit_log.impersonator_id	varchar(26)	nullable	0112_impersonation_and_account_expiry:262
+audit_log.impersonation_id	varchar(26)	nullable	0112_impersonation_and_account_expiry:270
+auth_challenges.user_id	varchar(26)	nullable	0065_integrations_h5:176
+automation_rules.branch_id	varchar(26)	nullable	0041_ai_platform:177
+automation_runs.branch_id	varchar(26)	nullable	0041_ai_platform:196
+automation_runs.rule_id	varchar(26)	NOT NULL	0041_ai_platform:196
+backup_drill_results.branch_id	varchar(26)	nullable	0045_customer_app:183
+bank_statements.branch_id	varchar(26)	nullable	0005_bank_statements_saved_reports:13
+branches.branch_id	varchar(26)	nullable	0000_init:86
+brand_branch_details.branch_id	varchar(26)	NOT NULL	0128_brand_profiles:94
+brand_profiles.branch_id	varchar(26)	nullable	0128_brand_profiles:31
+brand_profiles.logo_document_id	varchar(26)	nullable	0128_brand_profiles:31
+brand_profiles.stamp_document_id	varchar(26)	nullable	0128_brand_profiles:31
+brand_profiles.signature_document_id	varchar(26)	nullable	0128_brand_profiles:31
+brand_profiles.letterhead_document_id	varchar(26)	nullable	0128_brand_profiles:31
+branded_documents.branch_id	varchar(26)	nullable	0128_brand_profiles:120
+branded_documents.record_id	varchar(26)	NOT NULL	0128_brand_profiles:120
+branded_documents.template_id	varchar(26)	nullable	0128_brand_profiles:120
+budgets.branch_id	varchar(26)	nullable	0067_budgets:10
+budgets.account_id	varchar(26)	NOT NULL	0067_budgets:10
+calibration_equipment.branch_id	varchar(26)	nullable	0070_compliance_registers:139
+calibration_records.branch_id	varchar(26)	nullable	0070_compliance_registers:160
+call_logs.branch_id	varchar(26)	nullable	0037_call_logs:54
+call_logs.customer_id	varchar(26)	nullable	0037_call_logs:54
+call_logs.vehicle_id	varchar(26)	nullable	0037_call_logs:54
+call_logs.appointment_id	varchar(26)	nullable	0037_call_logs:54
+call_logs.job_card_id	varchar(26)	nullable	0037_call_logs:54
+call_logs.agent_id	varchar(26)	NOT NULL	0037_call_logs:54
+campaigns.branch_id	varchar(26)	nullable	0000_init:102
+canned_job_lines.branch_id	varchar(26)	nullable	0020_canned_jobs:81
+canned_jobs.branch_id	varchar(26)	nullable	0020_canned_jobs:27
+chart_of_accounts.branch_id	varchar(26)	nullable	0000_init:123
+chart_of_accounts.parent_id	varchar(26)	nullable	0000_init:123
+chart_of_accounts.odoo_external_id	varchar(128)	nullable	0147_coa_odoo_fields:49
+chart_of_accounts.group_id	varchar(26)	nullable	0147_coa_odoo_fields:49
+chat_messages.branch_id	varchar(26)	nullable	0044_crm_loyalty:461
+chat_messages.author_user_id	varchar(26)	NOT NULL	0044_crm_loyalty:461
+chat_threads.branch_id	varchar(26)	nullable	0044_crm_loyalty:435
+checklist_templates.branch_id	varchar(26)	nullable	0042_workshop_ops_a:294
+commission_lines.branch_id	varchar(26)	nullable	0095_commissions:116
+commission_rules.branch_id	varchar(26)	nullable	0095_commissions:25
+company_accounting_settings.branch_id	varchar(26)	nullable	0149_journals_settings_sequences:155
+compliance_obligations.branch_id	varchar(26)	nullable	0070_compliance_registers:40
+consent_records.branch_id	varchar(26)	nullable	0125_pdpl_consent_and_requests:95
+consent_records.subject_id	varchar(26)	NOT NULL	0125_pdpl_consent_and_requests:95
+contracts.branch_id	varchar(26)	nullable	0070_compliance_registers:179
+conversations.branch_id	varchar(26)	nullable	0000_init:141
+credit_note_lines.branch_id	varchar(26)	nullable	0032_credit_notes:132
+credit_note_refunds.branch_id	varchar(26)	nullable	0032_credit_notes:162
+credit_note_refunds.invoice_id	varchar(26)	nullable	0032_credit_notes:162
+credit_notes.branch_id	varchar(26)	nullable	0032_credit_notes:78
+credit_notes.customer_id	varchar(26)	nullable	0032_credit_notes:78
+crm_tasks.branch_id	varchar(26)	nullable	0000_init:158
+customer_feedback.branch_id	varchar(26)	nullable	0004_crm_fleet_feedback:92
+customer_feedback.job_card_id	varchar(26)	nullable	0004_crm_fleet_feedback:92
+customer_feedback.customer_id	varchar(26)	nullable	0004_crm_fleet_feedback:92
+customer_notification_preferences.branch_id	varchar(26)	nullable	0091_customer_notification_preferences:38
+customer_notifications.branch_id	varchar(26)	nullable	0045_customer_app:117
+customer_notifications.customer_id	varchar(26)	NOT NULL	0045_customer_app:117
+customer_part_warranties.branch_id	varchar(26)	nullable	0136_customer_part_warranties:64
+customer_part_warranties.vehicle_id	varchar(26)	nullable	0136_customer_part_warranties:64
+customer_part_warranties.customer_id	varchar(26)	nullable	0136_customer_part_warranties:64
+customer_part_warranties.part_id	varchar(26)	nullable	0136_customer_part_warranties:64
+customer_part_warranties.supplier_id	varchar(26)	nullable	0136_customer_part_warranties:64
+customers.branch_id	varchar(26)	nullable	0000_init:176
+daily_closes.branch_id	varchar(26)	NOT NULL	0148_daily_closes:22
+damage_assessments.branch_id	varchar(26)	nullable	0041_ai_platform:215
+damage_assessments.job_card_id	varchar(26)	nullable	0041_ai_platform:215
+damage_assessments.vehicle_id	varchar(26)	nullable	0041_ai_platform:215
+dashboard_widget_prefs.branch_id	varchar(26)	nullable	0028_dashboard_widget_prefs:14
+data_subject_requests.branch_id	varchar(26)	nullable	0125_pdpl_consent_and_requests:213
+data_subject_requests.subject_id	varchar(26)	NOT NULL	0125_pdpl_consent_and_requests:213
+debit_note_lines.branch_id	varchar(26)	nullable	0049_debit_notes:94
+debit_note_payments.branch_id	varchar(26)	nullable	0049_debit_notes:119
+debit_notes.branch_id	varchar(26)	nullable	0049_debit_notes:24
+debit_notes.customer_id	varchar(26)	nullable	0049_debit_notes:24
+declined_jobs.branch_id	varchar(26)	nullable	0017_declined_jobs:13
+declined_jobs.estimate_line_id	varchar(26)	nullable	0017_declined_jobs:13
+declined_jobs.job_card_id	varchar(26)	nullable	0017_declined_jobs:13
+declined_jobs.customer_id	varchar(26)	nullable	0017_declined_jobs:13
+declined_jobs.vehicle_id	varchar(26)	nullable	0017_declined_jobs:13
+declined_jobs.advisor_id	varchar(26)	nullable	0017_declined_jobs:13
+delivery_signoffs.branch_id	varchar(26)	nullable	0019_delivery_signoff:29
+delivery_signoffs.job_card_id	varchar(26)	NOT NULL	0019_delivery_signoff:29
+departments.branch_id	varchar(26)	nullable	0000_init:198
+device_tokens.branch_id	varchar(26)	nullable	0071_device_tokens_push:21
+diag_copies.branch_id	varchar(26)	nullable	0000_init:216
+diag_findings.branch_id	varchar(26)	nullable	0000_init:233
+diag_labour.branch_id	varchar(26)	nullable	0000_init:252
+diag_parts.branch_id	varchar(26)	nullable	0000_init:268
+diag_stages.branch_id	varchar(26)	nullable	0000_init:287
+discount_code_redemptions.branch_id	varchar(26)	nullable	0099_promotions:139
+discount_code_redemptions.customer_id	varchar(26)	nullable	0099_promotions:139
+discount_code_redemptions.estimate_id	varchar(26)	nullable	0099_promotions:139
+discount_code_redemptions.invoice_id	varchar(26)	nullable	0099_promotions:139
+discount_codes.branch_id	varchar(26)	nullable	0099_promotions:44
+document_expiry_settings.branch_id	varchar(26)	nullable	0103_document_expiry_alerts:74
+document_templates.branch_id	varchar(26)	nullable	0046_admin_remainder:52
+documents.branch_id	varchar(26)	nullable	0046_admin_remainder:92
+documents.entity_id	varchar(26)	nullable	0046_admin_remainder:92
+drivers.branch_id	varchar(26)	nullable	0102_drivers:34
+drivers.vehicle_id	varchar(26)	nullable	0102_drivers:34
+dtc_codes.branch_id	varchar(26)	nullable	0000_init:310
+emerging_technologies.branch_id	varchar(26)	nullable	0080_emerging_technologies:11
+employees.branch_id	varchar(26)	nullable	0009_hr:21
+employees.department_id	varchar(26)	nullable	0009_hr:21
+equipment_warranties.branch_id	varchar(26)	nullable	0022_equipment_warranties:12
+erasure_request_items.branch_id	varchar(26)	nullable	0105_erasure_requests:99
+erasure_request_items.request_id	varchar(26)	NOT NULL	0105_erasure_requests:99
+erasure_requests.branch_id	varchar(26)	nullable	0105_erasure_requests:71
+erasure_requests.customer_id	varchar(26)	nullable	0105_erasure_requests:71
+estimate_lines.branch_id	varchar(26)	nullable	0000_init:328
+estimate_videos.branch_id	varchar(26)	nullable	0043_workshop_ops_b:174
+estimate_videos.estimate_id	varchar(26)	NOT NULL	0043_workshop_ops_b:174
+estimates.branch_id	varchar(26)	nullable	0000_init:348
+estimates.job_card_id	varchar(26)	nullable	0000_init:348
+estimates.customer_id	varchar(26)	nullable	0000_init:348
+estimates.vehicle_id	varchar(26)	nullable	0000_init:348
+estimates.customer_signature_challenge_id	varchar(26)	nullable	0016_document_chain:24
+expenses.branch_id	varchar(26)	nullable	0000_init:376
+expiry_alerts.branch_id	varchar(26)	nullable	0103_document_expiry_alerts:104
+expiry_alerts.subject_id	varchar(26)	NOT NULL	0103_document_expiry_alerts:104
+expiry_alerts.document_id	varchar(26)	NOT NULL	0103_document_expiry_alerts:104
+expiry_alerts.notification_id	varchar(26)	nullable	0103_document_expiry_alerts:104
+feature_flags.branch_id	varchar(26)	nullable	0089_feature_flags:51
+fleet_contract_version_decisions.branch_id	varchar(26)	nullable	0100_fleet_contract_versions:291
+fleet_contract_version_tiers.branch_id	varchar(26)	nullable	0100_fleet_contract_versions:139
+fleet_contract_versions.branch_id	varchar(26)	nullable	0100_fleet_contract_versions:55
+fleet_sla_targets.branch_id	varchar(26)	nullable	0100_fleet_contract_versions:220
+fleets.branch_id	varchar(26)	nullable	0000_init:394
+fuel_logs.branch_id	varchar(26)	nullable	0096_fuel_logs:40
+fuel_logs.driver_id	varchar(26)	nullable	0096_fuel_logs:40
+gate_passes.branch_id	varchar(26)	nullable	0101_gate_passes:36
+gate_passes.job_card_id	varchar(26)	NOT NULL	0101_gate_passes:36
+gateway_payments.branch_id	varchar(26)	nullable	0065_integrations_h5:20
+gateway_payments.invoice_id	varchar(26)	NOT NULL	0065_integrations_h5:20
+gateway_payments.provider_payment_id	varchar(80)	nullable	0065_integrations_h5:20
+gateway_payments.payment_id	varchar(26)	nullable	0065_integrations_h5:20
+gateway_refunds.branch_id	varchar(26)	nullable	0065_integrations_h5:84
+gateway_refunds.gateway_payment_id	varchar(26)	NOT NULL	0065_integrations_h5:84
+gateway_refunds.credit_note_id	varchar(26)	NOT NULL	0065_integrations_h5:84
+gateway_refunds.credit_note_refund_id	varchar(26)	nullable	0065_integrations_h5:84
+impersonation_sessions.branch_id	varchar(26)	nullable	0112_impersonation_and_account_expiry:62
+impersonation_sessions.actor_user_id	varchar(26)	NOT NULL	0112_impersonation_and_account_expiry:62
+impersonation_sessions.actor_org_id	varchar(26)	NOT NULL	0112_impersonation_and_account_expiry:62
+impersonation_sessions.subject_user_id	varchar(26)	NOT NULL	0112_impersonation_and_account_expiry:62
+impersonation_sessions.family_id	varchar(26)	NOT NULL	0112_impersonation_and_account_expiry:62
+inspection_findings.branch_id	varchar(26)	nullable	0018_inspection_findings:42
+inspection_findings.job_card_id	varchar(26)	NOT NULL	0018_inspection_findings:42
+inspection_findings.estimate_line_id	varchar(26)	nullable	0018_inspection_findings:42
+inspection_media.branch_id	varchar(26)	nullable	0018_inspection_findings:111
+inspection_media.finding_id	varchar(26)	NOT NULL	0018_inspection_findings:111
+inspection_media.job_card_id	varchar(26)	NOT NULL	0018_inspection_findings:111
+insurance_case_events.branch_id	varchar(26)	nullable	0060_ns7_insurance_cases:71
+insurance_case_events.claim_id	varchar(26)	nullable	0060_ns7_insurance_cases:71
+insurance_case_events.incident_id	varchar(26)	nullable	0060_ns7_insurance_cases:71
+insurance_claim_supplements.branch_id	varchar(26)	nullable	0060_ns7_insurance_cases:130
+insurance_claim_supplements.authorization_id	varchar(26)	nullable	0060_ns7_insurance_cases:130
+insurance_claims.branch_id	varchar(26)	nullable	0007_insurance:38
+insurance_claims.vehicle_id	varchar(26)	nullable	0007_insurance:38
+insurance_claims.job_card_id	varchar(26)	nullable	0007_insurance:38
+insurance_claims.incident_id	varchar(26)	nullable	0060_ns7_insurance_cases:195
+insurance_incident_parties.branch_id	varchar(26)	nullable	0060_ns7_insurance_cases:43
+insurance_incident_parties.vehicle_id	varchar(26)	nullable	0060_ns7_insurance_cases:43
+insurance_incident_parties.customer_id	varchar(26)	nullable	0060_ns7_insurance_cases:43
+insurance_incidents.branch_id	varchar(26)	nullable	0060_ns7_insurance_cases:14
+insurance_incidents.customer_id	varchar(26)	nullable	0060_ns7_insurance_cases:14
+insurance_policies.branch_id	varchar(26)	nullable	0007_insurance:14
+insurance_policies.customer_id	varchar(26)	nullable	0007_insurance:14
+insurance_policies.vehicle_id	varchar(26)	nullable	0007_insurance:14
+insurance_providers.branch_id	varchar(26)	nullable	0060_ns7_insurance_cases:161
+insurance_repair_authorizations.branch_id	varchar(26)	nullable	0060_ns7_insurance_cases:100
+insurance_repair_authorizations.job_card_id	varchar(26)	nullable	0060_ns7_insurance_cases:100
+integration_events.branch_id	varchar(26)	nullable	0108_integration_center:122
+integration_events.actor_id	varchar(26)	nullable	0108_integration_center:122
+integrations.branch_id	varchar(26)	nullable	0000_init:439
+inventory_movements.branch_id	varchar(26)	nullable	0000_init:458
+inventory_movements.to_branch_id	varchar(26)	nullable	0000_init:458
+inventory_movements.transfer_id	varchar(26)	nullable	0003_transfer_pair_branches:6
+invoice_lines.branch_id	varchar(26)	nullable	0000_init:477
+invoice_lines.canned_job_id	varchar(26)	nullable	0095_commissions:20
+invoice_summary_rollup.branch_id	varchar(26)	nullable	0129_invoice_summary_rollup:81
+invoices.branch_id	varchar(26)	nullable	0000_init:497
+invoices.customer_id	varchar(26)	nullable	0000_init:497
+invoices.job_card_id	varchar(26)	nullable	0000_init:497
+invoices.vehicle_id	varchar(26)	nullable	0000_init:497
+job_assignment_offers.branch_id	varchar(26)	nullable	0116_job_assignment_offers:51
+job_assignment_offers.job_card_id	varchar(26)	NOT NULL	0116_job_assignment_offers:51
+job_assignment_offers.technician_id	varchar(26)	NOT NULL	0116_job_assignment_offers:51
+job_assignment_offers.user_id	varchar(26)	nullable	0116_job_assignment_offers:51
+job_cards.branch_id	varchar(26)	nullable	0000_init:528
+job_cards.assigned_tech_id	varchar(26)	nullable	0000_init:528
+job_cards.appointment_id	varchar(26)	nullable	0016_document_chain:32
+job_holds.branch_id	varchar(26)	nullable	0134_workshop_floor:61
+job_holds.owner_user_id	varchar(26)	nullable	0134_workshop_floor:61
+job_line_progress.branch_id	varchar(26)	nullable	0143_job_line_progress:24
+job_part_requests.branch_id	varchar(26)	nullable	0135_job_part_requests:47
+job_part_requests.issued_part_id	varchar(26)	nullable	0135_job_part_requests:47
+job_part_requests.movement_id	varchar(26)	nullable	0135_job_part_requests:47
+job_pause_reasons.branch_id	varchar(26)	nullable	0094_job_timer:101
+job_pauses.branch_id	varchar(26)	nullable	0094_job_timer:66
+job_pauses.technician_id	varchar(26)	NOT NULL	0094_job_timer:66
+job_pauses.user_id	varchar(26)	NOT NULL	0094_job_timer:66
+job_pauses.reason_id	varchar(26)	nullable	0094_job_timer:66
+job_service_moves.branch_id	varchar(26)	nullable	0132_job_service_moves:27
+job_service_moves.job_card_id	varchar(26)	NOT NULL	0132_job_service_moves:27
+job_service_moves.customer_id	varchar(26)	NOT NULL	0132_job_service_moves:27
+job_service_moves.notification_id	varchar(26)	nullable	0132_job_service_moves:27
+job_time_entries.branch_id	varchar(26)	nullable	0094_job_timer:40
+job_time_entries.technician_id	varchar(26)	NOT NULL	0094_job_timer:40
+job_time_entries.user_id	varchar(26)	NOT NULL	0094_job_timer:40
+job_time_entries.job_card_id	varchar(26)	NOT NULL	0094_job_timer:40
+job_timer_settings.branch_id	varchar(26)	nullable	0094_job_timer:122
+journal_entries.branch_id	varchar(26)	nullable	0000_init:552
+journal_entries.source_id	varchar(26)	nullable	0015_journal_lines:83
+journal_entries.partner_id	varchar(26)	nullable	0150_moves_and_items:67
+journal_entry_payment_state.branch_id	varchar(26)	nullable	0150_moves_and_items:150
+journal_line_partial_reconciles.branch_id	varchar(26)	nullable	0153_payments_and_matching:278
+journal_line_reconcile_state.branch_id	varchar(26)	nullable	0150_moves_and_items:209
+journal_lines.branch_id	varchar(26)	nullable	0015_journal_lines:20
+journal_lines.partner_id	varchar(26)	nullable	0150_moves_and_items:118
+journal_lines.tax_base_line_id	varchar(26)	nullable	0150_moves_and_items:126
+journal_lines.part_id	varchar(26)	nullable	0150_moves_and_items:130
+kb_procedures.branch_id	varchar(26)	nullable	0000_init:571
+leads.branch_id	varchar(26)	nullable	0000_init:595
+leads.converted_opportunity_id	varchar(26)	nullable	0004_crm_fleet_feedback:34
+leave_requests.branch_id	varchar(26)	nullable	0009_hr:99
+loan_contracts.branch_id	varchar(26)	nullable	0008_loans:15
+loan_contracts.customer_id	varchar(26)	nullable	0008_loans:15
+loan_repayments.branch_id	varchar(26)	nullable	0008_loans:36
+loaner_agreements.branch_id	varchar(26)	nullable	0042_workshop_ops_a:920
+loaner_vehicles.branch_id	varchar(26)	nullable	0042_workshop_ops_a:855
+loyalty_entries.branch_id	varchar(26)	nullable	0044_crm_loyalty:99
+loyalty_settings.branch_id	varchar(26)	nullable	0044_crm_loyalty:40
+loyalty_tiers.branch_id	varchar(26)	nullable	0044_crm_loyalty:62
+maintenance_templates.branch_id	varchar(26)	nullable	0133_maintenance_schedules:47
+marketing_automation_rules.branch_id	varchar(26)	nullable	0044_crm_loyalty:311
+marketing_automation_runs.branch_id	varchar(26)	nullable	0044_crm_loyalty:343
+marketing_consent_records.branch_id	varchar(26)	nullable	0091_customer_notification_preferences:84
+message_deliveries.provider_message_id	varchar(120)	nullable	0065_integrations_h5:156
+message_deliveries.campaign_id	varchar(26)	nullable	0065_integrations_h5:156
+next_gen_technologies.branch_id	varchar(26)	nullable	0081_next_gen_technologies:11
+notification_preferences.branch_id	varchar(26)	nullable	0071_device_tokens_push:64
+notifications.branch_id	varchar(26)	nullable	0023_notifications:14
+obd_devices.branch_id	varchar(26)	nullable	0000_init:614
+obd_dtc_readings.branch_id	varchar(26)	nullable	0006_obd_dtc_readings:13
+obd_dtc_readings.device_id	varchar(26)	NOT NULL	0006_obd_dtc_readings:13
+odometer_readings.branch_id	varchar(26)	nullable	0097_odometer_readings:14
+odometer_readings.vehicle_id	varchar(26)	NOT NULL	0097_odometer_readings:14
+odometer_readings.job_card_id	varchar(26)	nullable	0097_odometer_readings:14
+odoo_external_ids.branch_id	varchar(26)	nullable	0154_odoo_external_ids:39
+odoo_external_ids.odoo_xml_id	varchar(128)	NOT NULL	0154_odoo_external_ids:39
+odoo_external_ids.salis_id	varchar(26)	NOT NULL	0154_odoo_external_ids:39
+oem_tools.branch_id	varchar(26)	nullable	0000_init:637
+opportunities.branch_id	varchar(26)	nullable	0000_init:657
+org_access_policy.branch_id	varchar(26)	nullable	0087_user_access_policy:1
+org_decisions.branch_id	varchar(26)	nullable	0066_org_decisions:17
+org_identity_providers.branch_id	varchar(26)	nullable	0065_integrations_h5:305
+org_identity_providers.client_id	varchar(200)	NOT NULL	0065_integrations_h5:305
+organization_activities.branch_id	varchar(26)	nullable	0114_business_registration:251
+organization_licences.branch_id	varchar(26)	nullable	0114_business_registration:289
+organization_representatives.branch_id	varchar(26)	nullable	0114_business_registration:350
+organization_verification_states.branch_id	varchar(26)	nullable	0114_business_registration:474
+otp_challenges.subject_id	varchar(26)	nullable	0034_org_coa_and_bound_otp:70
+part_warranty_claims.branch_id	varchar(26)	nullable	0136_customer_part_warranties:127
+partners.branch_id	varchar(26)	nullable	0151_partners_payment_terms:177
+partners.odoo_external_id	varchar(128)	nullable	0151_partners_payment_terms:177
+parts.branch_id	varchar(26)	nullable	0000_init:702
+parts_network_members.branch_id	varchar(26)	nullable	0024_parts_network:50
+parts_network_orders.branch_id	varchar(26)	nullable	0024_parts_network:129
+parts_network_orders.member_id	varchar(26)	nullable	0024_parts_network:129
+parts_network_quotations.branch_id	varchar(26)	nullable	0024_parts_network:104
+parts_network_quotations.member_id	varchar(26)	nullable	0024_parts_network:104
+parts_network_requests.branch_id	varchar(26)	nullable	0024_parts_network:74
+parts_network_requests.member_id	varchar(26)	nullable	0024_parts_network:74
+payment_method_lines.branch_id	varchar(26)	nullable	0153_payments_and_matching:74
+payment_method_lines.odoo_external_id	varchar(128)	nullable	0153_payments_and_matching:74
+payment_terms.branch_id	varchar(26)	nullable	0151_partners_payment_terms:109
+payment_terms.odoo_external_id	varchar(128)	nullable	0151_partners_payment_terms:109
+payment_tokens.branch_id	varchar(26)	nullable	0045_customer_app:22
+payment_tokens.customer_id	varchar(26)	NOT NULL	0045_customer_app:22
+payments.branch_id	varchar(26)	nullable	0000_init:722
+payroll_lines.branch_id	varchar(26)	nullable	0009_hr:61
+payroll_runs.branch_id	varchar(26)	nullable	0009_hr:41
+pdpl_request_settings.branch_id	varchar(26)	nullable	0125_pdpl_consent_and_requests:179
+performance_criteria.branch_id	varchar(26)	nullable	0040_staff_scheduling_reviews:157
+performance_reviews.branch_id	varchar(26)	nullable	0040_staff_scheduling_reviews:198
+performance_reviews.employee_user_id	varchar(26)	nullable	0040_staff_scheduling_reviews:198
+performance_reviews.reviewer_id	varchar(26)	NOT NULL	0040_staff_scheduling_reviews:198
+portal_contact_prefs.branch_id	varchar(26)	nullable	0069_portal_scopes:63
+portal_messages.branch_id	varchar(26)	nullable	0069_portal_scopes:95
+portal_messages.author_user_id	varchar(26)	NOT NULL	0069_portal_scopes:95
+public_leads.branch_id	varchar(26)	nullable	0004_crm_fleet_feedback:40
+purchase_order_lines.branch_id	varchar(26)	nullable	0000_init:741
+purchase_orders.branch_id	varchar(26)	nullable	0000_init:759
+purchase_orders.supplier_id	varchar(26)	nullable	0010_procurement:95
+purchase_orders.requisition_id	varchar(26)	nullable	0010_procurement:97
+quality_control.branch_id	varchar(26)	nullable	0082_quality_control:16
+quality_control.job_card_id	varchar(26)	NOT NULL	0082_quality_control:16
+quality_nonconformities.branch_id	varchar(26)	nullable	0070_compliance_registers:63
+rbac_matrix.branch_id	varchar(26)	nullable	0079_rbac_matrix:1
+receipts.branch_id	varchar(26)	nullable	0000_init:780
+reception_queue_entries.branch_id	varchar(26)	NOT NULL	0134_workshop_floor:100
+reception_queue_entries.customer_id	varchar(26)	nullable	0134_workshop_floor:100
+reception_queue_entries.vehicle_id	varchar(26)	nullable	0134_workshop_floor:100
+referral_codes.branch_id	varchar(26)	nullable	0044_crm_loyalty:230
+referrals.branch_id	varchar(26)	nullable	0044_crm_loyalty:260
+reorder_rules.branch_id	varchar(26)	nullable	0068_reorder_rules:29
+repair_case_decisions.branch_id	varchar(26)	nullable	0120_repair_authorization:128
+repair_case_lines.branch_id	varchar(26)	nullable	0120_repair_authorization:90
+repair_case_photos.branch_id	varchar(26)	nullable	0120_repair_authorization:109
+repair_cases.branch_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.insurer_provider_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.otp_challenge_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.signoff_challenge_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.insurer_invoice_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.customer_invoice_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.claim_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.policy_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.incident_id	varchar(26)	nullable	0120_repair_authorization:30
+repair_cases.customer_id	varchar(26)	nullable	0120_repair_authorization:30
+requisition_lines.branch_id	varchar(26)	nullable	0010_procurement:59
+requisitions.branch_id	varchar(26)	nullable	0010_procurement:36
+retention_erasures.branch_id	varchar(26)	nullable	0104_retention:106
+retention_erasures.source_id	varchar(26)	NOT NULL	0104_retention:106
+retention_erasures.run_id	varchar(26)	nullable	0104_retention:106
+retention_erasures.request_id	varchar(26)	nullable	0105_erasure_requests:43
+retention_policies.branch_id	varchar(26)	nullable	0104_retention:48
+retention_run_items.branch_id	varchar(26)	nullable	0104_retention:88
+retention_run_items.run_id	varchar(26)	NOT NULL	0104_retention:88
+retention_runs.branch_id	varchar(26)	nullable	0104_retention:67
+safety_incidents.branch_id	varchar(26)	nullable	0070_compliance_registers:115
+sales_playbook_entries.branch_id	varchar(26)	nullable	0046_admin_remainder:314
+sales_targets.branch_id	varchar(26)	nullable	0122_sales_targets:10
+saved_reports.branch_id	varchar(26)	nullable	0005_bank_statements_saved_reports:67
+segments.branch_id	varchar(26)	nullable	0000_init:799
+service_bays.branch_id	varchar(26)	nullable	0042_workshop_ops_a:46
+service_reminders.branch_id	varchar(26)	nullable	0139_service_reminders:39
+service_reminders.source_id	varchar(26)	nullable	0139_service_reminders:39
+services.branch_id	varchar(26)	nullable	0000_init:815
+staff_schedules.branch_id	varchar(26)	nullable	0040_staff_scheduling_reviews:100
+storage_slots.branch_id	varchar(26)	nullable	0042_workshop_ops_a:681
+stored_items.branch_id	varchar(26)	nullable	0042_workshop_ops_a:747
+supplier_bill_payments.branch_id	varchar(26)	nullable	0038_supplier_bills:132
+supplier_bills.branch_id	varchar(26)	nullable	0038_supplier_bills:58
+suppliers.branch_id	varchar(26)	nullable	0010_procurement:16
+support_tickets.branch_id	varchar(26)	nullable	0000_init:860
+tax_grids.branch_id	varchar(26)	nullable	0152_taxes:146
+technician_profiles.branch_id	varchar(26)	nullable	0039_time_clock:149
+technician_profiles.user_id	varchar(26)	NOT NULL	0039_time_clock:149
+technicians.branch_id	varchar(26)	nullable	0000_init:889
+tenant_feature_flags.branch_id	varchar(26)	nullable	0098_plan_catalogue:40
+time_clock_entries.branch_id	varchar(26)	nullable	0039_time_clock:66
+time_clock_entries.user_id	varchar(26)	NOT NULL	0039_time_clock:66
+time_clock_entries.biometric_credential_id	text	nullable	0093_attendance_location_biometric:63
+time_clock_entries.clock_out_biometric_credential_id	text	nullable	0093_attendance_location_biometric:77
+time_clock_policies.branch_id	varchar(26)	nullable	0039_time_clock:120
+timesheets.branch_id	varchar(26)	nullable	0009_hr:80
+tow_providers.branch_id	varchar(26)	nullable	0043_workshop_ops_b:60
+tow_requests.branch_id	varchar(26)	nullable	0043_workshop_ops_b:119
+tow_requests.customer_id	varchar(26)	nullable	0043_workshop_ops_b:119
+tow_requests.vehicle_id	varchar(26)	nullable	0043_workshop_ops_b:119
+tow_requests.provider_id	varchar(26)	nullable	0043_workshop_ops_b:119
+tow_requests.truck_id	varchar(26)	nullable	0043_workshop_ops_b:119
+tow_trucks.branch_id	varchar(26)	nullable	0043_workshop_ops_b:86
+tow_trucks.provider_id	varchar(26)	NOT NULL	0043_workshop_ops_b:86
+training_courses.branch_id	varchar(26)	nullable	0026_training_lms:49
+training_enrolments.branch_id	varchar(26)	nullable	0026_training_lms:70
+tyre_measurements.branch_id	varchar(26)	nullable	0042_workshop_ops_a:588
+tyre_sets.branch_id	varchar(26)	nullable	0042_workshop_ops_a:443
+tyres.branch_id	varchar(26)	nullable	0042_workshop_ops_a:508
+user_access_grants.branch_id	varchar(26)	nullable	0087_user_access_policy:15
+user_access_grants.user_id	varchar(26)	NOT NULL	0087_user_access_policy:15
+user_identities.branch_id	varchar(26)	nullable	0065_integrations_h5:357
+user_identities.user_id	varchar(26)	NOT NULL	0065_integrations_h5:357
+user_login_devices.branch_id	varchar(26)	nullable	0111_auth_hardening:39
+user_mfa.branch_id	varchar(26)	nullable	0065_integrations_h5:189
+user_mfa.user_id	varchar(26)	NOT NULL	0065_integrations_h5:189
+user_sessions.branch_id	varchar(26)	nullable	0000_init:906
+user_sessions.family_id	varchar(26)	NOT NULL	0000_init:906
+users.branch_id	varchar(26)	nullable	0000_init:926
+users.supplier_id	varchar(26)	nullable	0069_portal_scopes:43
+vehicle_checklists.branch_id	varchar(26)	nullable	0042_workshop_ops_a:349
+vehicle_documents.branch_id	varchar(26)	nullable	0103_document_expiry_alerts:40
+vehicle_documents.vehicle_id	varchar(26)	NOT NULL	0103_document_expiry_alerts:40
+vehicle_driver_documents.branch_id	varchar(26)	nullable	0092_vehicle_driver_documents:25
+vehicle_driver_documents.subject_id	varchar(26)	NOT NULL	0092_vehicle_driver_documents:25
+vehicle_history_shares.branch_id	varchar(26)	nullable	0138_vehicle_history_shares:27
+vehicle_maintenance_schedules.branch_id	varchar(26)	nullable	0133_maintenance_schedules:78
+vehicle_parties.branch_id	varchar(26)	nullable	0109_vehicle_parties:48
+vehicle_parties.party_id	varchar(26)	NOT NULL	0109_vehicle_parties:48
+vehicle_walkarounds.branch_id	varchar(26)	nullable	0042_workshop_ops_a:126
+vehicles.branch_id	varchar(26)	nullable	0000_init:945
+vin_decodes.branch_id	varchar(26)	nullable	0043_workshop_ops_b:24
+vin_decodes.vehicle_id	varchar(26)	nullable	0043_workshop_ops_b:24
+waiting_room_displays.branch_id	varchar(26)	NOT NULL	0134_workshop_floor:156
+warehouse_zones.branch_id	varchar(26)	nullable	0025_warehouse_zones:43
+waste_disposals.branch_id	varchar(26)	nullable	0070_compliance_registers:90
+webauthn_credentials.branch_id	varchar(26)	nullable	0065_integrations_h5:244
+webauthn_credentials.user_id	varchar(26)	NOT NULL	0065_integrations_h5:244
+webauthn_credentials.credential_id	text	NOT NULL	0065_integrations_h5:244
+webhook_events.event_id	varchar(160)	NOT NULL	0065_integrations_h5:145
+workflow_builder.branch_id	varchar(26)	nullable	0083_workflow_builder:15
+workflow_run_steps.branch_id	varchar(26)	nullable	0124_workflow_runs:124
+workflow_runs.branch_id	varchar(26)	nullable	0124_workflow_runs:55
+workflow_runs.subject_id	varchar(26)	NOT NULL	0124_workflow_runs:55
+workshop_photos.branch_id	varchar(26)	nullable	0042_workshop_ops_a:214
+workshop_tool_checkouts.branch_id	varchar(26)	nullable	0046_admin_remainder:246
+workshop_tool_checkouts.request_id	varchar(26)	nullable	0117_tool_requests_and_service:81
+workshop_tool_requests.branch_id	varchar(26)	nullable	0117_tool_requests_and_service:85
+workshop_tool_requests.tool_id	varchar(26)	NOT NULL	0117_tool_requests_and_service:85
+workshop_tool_requests.technician_id	varchar(26)	NOT NULL	0117_tool_requests_and_service:85
+workshop_tool_requests.checkout_id	varchar(26)	nullable	0117_tool_requests_and_service:85
+workshop_tools.branch_id	varchar(26)	nullable	0046_admin_remainder:183
+zatca_egs_units.compliance_request_id	varchar(64)	nullable	0047_zatca_phase2:227
+zatca_submissions.document_id	varchar(26)	NOT NULL	0047_zatca_phase2:338

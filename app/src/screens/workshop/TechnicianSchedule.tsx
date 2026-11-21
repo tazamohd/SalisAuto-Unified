@@ -9,7 +9,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
+import { todayIso } from '@/screens/portals/portal-data'
 import { AppointmentForm } from './AppointmentForm'
 import { minuteOf, durationOf, serviceTint, type Appointment } from './schedule'
 
@@ -36,7 +37,14 @@ export function TechnicianSchedule() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const technicians = useCollection('technicians')
-  const appointments = useCollection('appointments')
+  /* "Today's assignments": the server filters to today's date and returns the
+   * whole day (up to the page ceiling), so another day's bookings never count
+   * toward today's list or utilisation. */
+  const appointments = useCollection('appointments', {
+    filter: { scheduledDate: todayIso() },
+    sort: 'startMinute:asc',
+    pageSize: MAX_PAGE_SIZE,
+  })
   const [assigning, setAssigning] = useState(false)
   useMobileAppBar({ title: t('Technician Schedule') })
 

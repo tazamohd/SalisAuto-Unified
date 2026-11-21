@@ -1,8 +1,7 @@
 // Design: project/workshop-flow/PartsQuotes.dc.html
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { useModal } from '@/components/ui/Modal'
@@ -46,9 +45,9 @@ import { CAN_ACCEPT_LIVE, useNetworkErrors } from './shared'
  *
  *  Desktop, in a `max-w-[1240px]` column: breadcrumb with the request code,
  *  the title with the reply count, the picker, then the sort rail and the quote
- *  cards beside «Selected». Phone: `MobileSubHeader` over the picker and count
- *  over one scroller of cards over `MobileActionBar` (total and Accept & Order).
- *  `/parts-network/quotations` is in `OWNS_MOBILE_CHROME`.
+ *  cards beside «Selected». Phone: the shell's app bar titled «Supplier
+ *  quotes», `PhoneBoard`'s `h1` with the request under it, the picker and
+ *  count, the cards, and a `BottomActionBar` with the total and Accept & Order.
  *
  *  Real, from the quotation, its request and the quoting member: name, city and
  *  rating; the price of every request line (migration 0155), with what the
@@ -76,7 +75,6 @@ export function PartsNetworkQuotations() {
   const toast = useToast()
   const { confirm } = useModal()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const [params, setParams] = useSearchParams()
 
   const update = useUpdate('partsNetworkQuotations')
@@ -298,52 +296,33 @@ export function PartsNetworkQuotations() {
 
   if (isMobile) {
     return (
-      <>
-        <MobileSubHeader
-          backTo="/parts-network"
-          title={t('Supplier quotes')}
-          subtitle={subtitle}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at a
-                   phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
+      /* `subtitle` is already translated, or names the request from its
+       * record; `PhoneBoard` passes it through either way. */
+      <PhoneBoard
+        title="Supplier quotes"
+        subtitle={subtitle}
+        actionBarSecondary={!state && selected ? rejectButton : undefined}
+        actionBar={
+          !state && selected ? (
+            <div className="flex flex-col gap-2">
+              <span className="flex justify-between gap-3 text-[13px] text-body">
+                <span>{t('Order total')}</span>
+                <Money halalas={quoteTotal(selected, request)} className="font-semibold text-heading" />
+              </span>
+              {acceptButton}
+            </div>
+          ) : undefined
+        }
+      >
         {state ? null : (
-          <div className="flex flex-shrink-0 flex-col gap-2 border-b border-border bg-card px-4 py-3 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          <div className="flex flex-col gap-2">
             {picker}
             <ReplyCount quotes={quotes} className="self-start" />
           </div>
         )}
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {notices}
-          {state ?? cards(true)}
-        </div>
-        {!state && selected ? (
-          <MobileActionBar
-            secondary={rejectButton}
-            primary={
-              <div className="flex flex-col gap-2">
-                <span className="flex justify-between gap-3 text-[13px] text-body">
-                  <span>{t('Order total')}</span>
-                  <Money halalas={quoteTotal(selected, request)} className="font-semibold text-heading" />
-                </span>
-                {acceptButton}
-              </div>
-            }
-          />
-        ) : null}
-      </>
+        {notices}
+        {state ?? cards(true)}
+      </PhoneBoard>
     )
   }
 

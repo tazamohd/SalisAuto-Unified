@@ -52,10 +52,12 @@ test.describe('Call centre — agent console without a telephony feed', () => {
 
   test('the console offers call logging honestly and invents no queue', async ({ page }) => {
     await gotoReady(page, '/call-center')
-    await expect(page.getByRole('heading', { name: 'Agent Console' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^(Call Center|Incoming call)$/ })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Log a call' })).toBeVisible()
     await expect(
-      page.getByText('Calls are recorded by the live API. This demo build records nothing.'),
+      page.getByText(
+        "Calls are recorded on the workshop's server, which this build is not connected to. This demo build records nothing.",
+      ),
     ).toBeVisible()
     expect(await page.getByText('Call-center console has no data source yet').count()).toBe(0)
     expect(await page.getByRole('button', { name: /^Answer call from / }).count()).toBe(0)

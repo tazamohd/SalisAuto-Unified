@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Support Chat Dashboard (BLK-013). Previously an honest `GapCard` naming a
@@ -33,14 +33,13 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 /** The fixture repository stores rows in the collection's **wire** shape — the
  *  one `present()` serves: `assignee` and `messages`, not the table's
- *  `assigned_to` and `thread`. */
-async function seed(patch: Record<string, unknown>): Promise<void> {
-  await (
-    repository as unknown as Record<
-      CollectionKey,
-      { create: (input: unknown) => Promise<unknown> }
-    >
-  ).supportTickets.create(patch)
+ *  `assigned_to` and `thread`. Rows are seeded through `seedFixtureRows`, the
+ *  test-only arrange path, because the fixture collection refuses writes. */
+function seed(patch: Record<string, unknown>): void {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).supportTickets,
+    [patch],
+  )
 }
 
 const SUMMARY = {
@@ -72,7 +71,7 @@ beforeEach(() => {
 
 describe('SupportChatDashboard', () => {
   it('lists a real ticket from the collection', async () => {
-    await seed({ subject: 'Invoice PDF will not open', status: 'open', priority: 'high', messages: 2 })
+    seed({ subject: 'Invoice PDF will not open', status: 'open', priority: 'high', messages: 2 })
     const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
     renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
 
@@ -80,7 +79,7 @@ describe('SupportChatDashboard', () => {
   })
 
   it('fixture build: explains the missing aggregate rather than counting the rows it holds', async () => {
-    await seed({ subject: 'Scanner pairing fails', status: 'open', priority: 'low', messages: 0 })
+    seed({ subject: 'Scanner pairing fails', status: 'open', priority: 'low', messages: 0 })
     const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
     const { container } = renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
 
@@ -93,7 +92,7 @@ describe('SupportChatDashboard', () => {
 
   it('live build: shows the server backlog, not one counted from the visible rows', async () => {
     /* One visible ticket, but the server reports 318 over the whole queue. */
-    await seed({ subject: 'Portal login loop', status: 'open', priority: 'high', messages: 1 })
+    seed({ subject: 'Portal login loop', status: 'open', priority: 'high', messages: 1 })
     live.api = { queueSummary: async () => SUMMARY }
     const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
     renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
@@ -131,7 +130,7 @@ describe('SupportChatDashboard', () => {
   })
 
   it('renders a thread as a count of recorded entries, never as a transcript', async () => {
-    await seed({ subject: 'Card payment declined', status: 'open', priority: 'high', messages: 7 })
+    seed({ subject: 'Card payment declined', status: 'open', priority: 'high', messages: 7 })
     const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
     renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
 
@@ -145,7 +144,7 @@ describe('SupportChatDashboard', () => {
     /* The row stores an id; the name comes from the summary's server-side join.
      * Before that join the column rendered a raw ULID, which identifies nobody
      * to the person reading it. */
-    await seed({
+    seed({
       subject: 'Invoice PDF will not open',
       status: 'open',
       priority: 'high',
@@ -165,7 +164,7 @@ describe('SupportChatDashboard', () => {
      * this ticket and the platform cannot say who. The id stays — it is the
      * only true thing known about that holder — but it is never passed off as
      * a name, and it must not read as unassigned either. */
-    await seed({
+    seed({
       subject: 'Scanner will not pair',
       status: 'open',
       priority: 'high',
@@ -188,7 +187,7 @@ describe('SupportChatDashboard', () => {
   it('shows an unheld ticket as unassigned rather than as a blank cell', async () => {
     /* `present()` serves an unheld ticket's assignee as `''`, not null — the
      * trap a `?? '—'` would fall into, leaving the cell empty. */
-    await seed({ subject: 'Tyre SKU missing', status: 'open', priority: 'low', assignee: '', messages: 0 })
+    seed({ subject: 'Tyre SKU missing', status: 'open', priority: 'low', assignee: '', messages: 0 })
     const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
     renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
 

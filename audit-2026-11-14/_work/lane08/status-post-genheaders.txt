@@ -1,0 +1,69 @@
+ M app/src/data/generated/master-registry.ts
+ M docs/MASTER_GAP_REPORT.md
+ M docs/MASTER_SCOPE_REGISTRY.md
+ M docs/SALIS_AUTO_MASTER_MATRIX.md
+ M project-control/BLOCKERS.json
+ M project-control/MASTER_REGISTRY.json
+ M project-control/STATUS.json
+ M project-control/TEST_STATUS.json
+ M project-control/tracker/tracker-data.json
+ M server/src/routes/system-status.ts
+?? !a.observed).length
+?? !e.generated)
+?? !reg.has(i)))
+?? !regRoutes.has(p)
+?? $(readlink
+?? ${rel}
+?? '
+?? (bf[r.file]
+?? ({id
+?? 0
+?? 22
+?? JSON.parse(require('fs').readFileSync(f
+?? Object.keys(t.policies).length)
+?? SPA
+?? String(x.designSource
+?? [e.name
+?? [e.screenId
+?? [match[1]
+?? a+r.lines
+?? app/{,
+?? app/{,+
+?? audit-2026-11-14/
+?? byFile[r.file]
+?? byM[r.method]
+?? draws
+?? e.file
+?? e.method+'
+?? e.route))
+?? e.screenId
+?? e.screenId))
+?? f
+?? fs.readFileSync(f
+?? keys.add(k))
+?? new
+?? organizations(id)
+?? r.file+'
+?? r.hasOrg
+?? r.readsBody
+?? r.sku+'
+?? resolves
+?? server/JSON.parse(require('fs').readFileSync(n
+?? server/drizzle/drafts/
+?? server/e.tag).join('
+?? server/process.exit(0)
+?? server/r.sku+'
+?? typeof
+?? workflow
+?? x.join('
+?? x.name
+?? x.name).join('
+?? x.screenId
+?? x.title+'
+?? {
+?? {,
+?? {console.log('HTTP'
+?? {const
+?? {for(const
+?? {if(x.when
+?? {try{const

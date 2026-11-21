@@ -1,15 +1,17 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
-import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Panel } from '@/components/ui/FieldGrid'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
+import { useBiLabel } from '@/components/ui/BiLabel'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
@@ -23,8 +25,19 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { CloseJobCardButton } from './CloseJobCard'
-import { railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stages'
+import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
+import { useJobStage } from './useJobStage'
+import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
+import { fetchWorkLines, type JobWorkLines } from './api'
+import {
+  ActivityCard,
+  ExpectedDone,
+  Figure,
+  TechnicianNotesPanel,
+  WorkItemsPanel,
+  type EstimateRow,
+} from './job-card-detail-parts'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
 import { AssignTechnicianControl } from './AssignTechnician'
@@ -38,21 +51,23 @@ import { AssignTechnicianControl } from './AssignTechnician'
  *  16px dots, and stacks every panel into a single column. Both are here.
  *
  *  **Where this screen deviates from the design, and why.** The prototype fills
- *  its panels with figures that no column in `job_cards` holds — an estimated
- *  completion time, a service advisor, a bay, a fuel level, four invented part
- *  lines and a parts/labour split of the total. Rendering those from constants
- *  is the fake-completion this codebase gates against, and computing the money
- *  split in the browser is what Part 5b forbids outright ("the server computes,
- *  the client displays"). So each panel renders what the API actually returns
- *  and says plainly when there is nothing: an empty parts list is a fact about
- *  this job card, not a hole in the screen. The gaps are filed as requests
- *  rather than papered over.
+ *  its panels with figures that no column in `job_cards` holds — a service
+ *  advisor, a bay, a fuel level, four invented part lines and a parts/labour
+ *  split of the total. (Its estimated completion time is now real: CC-08's
+ *  server-owned `etaAt`, withdrawn while `etaPaused` is true.) Rendering the
+ *  rest from constants is the fake-completion this codebase gates against, and
+ *  computing the money split in the browser is what Part 5b forbids outright
+ *  ("the server computes, the client displays"). So each panel renders what the
+ *  API actually returns and says plainly when there is nothing: an empty parts
+ *  list is a fact about this job card, not a hole in the screen. The gaps are
+ *  filed as requests rather than papered over.
  */
 export function JobCardDetail() {
   const { t } = usePreferences()
-  const { fieldHidden } = useSession()
+  const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
+  const stageController = useJobStage()
 
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
@@ -75,9 +90,31 @@ export function JobCardDetail() {
    * `name`, vehicles `ownerName`) at the page-size ceiling and matched exactly
    * below. The technician is linked by id and fetched by it. */
   const byCustomer = { q: job?.cust ?? '', pageSize: MAX_PAGE_SIZE }
-  const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) })
-  const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) })
+  /* A card opened against a customer and vehicle record carries their ids
+   * (`customerId`, `vehicleId`); those are fetched by id. The name search
+   * below is only the fallback for a card opened with a name alone. */
+  const linkedCustomer = useEntity('customers', job?.customerId ?? undefined)
+  const linkedVehicle = useEntity('vehicles', job?.vehicleId ?? undefined)
+  const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) && !job?.customerId })
+  const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) && !job?.vehicleId })
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
+  const jobRef = job?._id ?? job?.id ?? ''
+
+  /* The board's work items: `GET /jobs/:id/work-lines`, the live state of the
+   * card's approved estimate lines — the endpoint the technician's repair
+   * panel reads. `retry: false`: a card with no approved estimate answers 404,
+   * which is an answer. Without the API the panel says it has nothing. */
+  const workLines = useQuery<JobWorkLines>({
+    queryKey: ['job-work-lines', jobRef],
+    queryFn: () => fetchWorkLines(jobRef),
+    enabled: Boolean(jobRef) && !isMobile && can('jobcards', 'v'),
+    retry: false,
+  })
+  const workRows = workLines.data?.rows ?? []
+  /* The approval the activity trail falls back to: only an `approved`
+   * estimate on this card is one. */
+  const estimates = useCollection('estimates', { filter: { jobCardId: job?._id ?? '' } }, { enabled: Boolean(job?._id) })
+  const approvedEstimate = ((estimates.data ?? []) as readonly EstimateRow[]).find((row) => row.status === 'approved')
 
   /* The navy app bar names the card and its place on the rail, «2 من 6». */
   useMobileAppBar({
@@ -114,18 +151,48 @@ export function JobCardDetail() {
     )
   }
 
-  const customer = (customers.data as readonly CustomerRow[] | undefined)?.find(
-    (row) => row.name === job.cust
-  )
-  const vehicle = (vehicles.data as readonly VehicleRow[] | undefined)?.find(
-    (row) => row.make === job.veh && row.owner === job.cust
-  )
+  /* By id when the card is linked. Otherwise a name match is used only when it
+   * is unambiguous: two customers with the same name would otherwise put one
+   * person's phone number or VIN on the other's job card. */
+  const onlyMatch = <T,>(rows: readonly T[] | undefined, test: (row: T) => boolean): T | undefined => {
+    const matches = (rows ?? []).filter(test)
+    return matches.length === 1 ? matches[0] : undefined
+  }
+  const customer = job.customerId
+    ? (linkedCustomer.data as CustomerRow | undefined)
+    : onlyMatch(customers.data as readonly CustomerRow[] | undefined, (row) => row.name === job.cust)
+  const vehicle = job.vehicleId
+    ? (linkedVehicle.data as VehicleRow | undefined)
+    : onlyMatch(
+        vehicles.data as readonly VehicleRow[] | undefined,
+        (row) => row.make === job.veh && row.owner === job.cust
+      )
   const technician = job.assignedTechId
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
 
   const hideContact = fieldHidden('Customer contact details')
+  /* The board status — the coarse word the board shows — and the stage, the
+   * gate the card is at. They are two facts about one card, and the shared
+   * rule keeps them in step: a card at `repair` reads `in_progress` on the
+   * board (SAL-08). The rail shows the stage the row records, and says
+   * nothing about it when the row records none. */
   const stageLabel = railLabelFor(job.stage)
+  const status = jobStatusFor(job)
+  const next = nextStageOf(job.stage)
+  const actions = (
+    <JobCardHeaderActions
+      job={job}
+      next={next}
+      canAdvance={can('jobcards', 'e')}
+      mayAdvance={stageController.mayAdvance}
+      mayDelete={can('jobcards', 'd')}
+      busy={stageController.status === 'saving'}
+      onAdvance={() => {
+        if (next) void stageController.advance(next)
+      }}
+    />
+  )
 
   const shared = {
     job,
@@ -136,6 +203,8 @@ export function JobCardDetail() {
     lines: (lines.data ?? []) as readonly LineRow[],
     linesLoading: lines.isLoading,
     hideContact,
+    status,
+    actions,
   }
 
   if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
@@ -166,8 +235,10 @@ export function JobCardDetail() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <JobStatusChip status={job.st} />
+            <JobStatusChip status={status.key} />
             <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
+            <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />
+            {actions}
             <Button variant="secondary" onClick={() => window.print()}>
               <Icon name="Printer" size={18} />
               {t('Print')}
@@ -176,6 +247,24 @@ export function JobCardDetail() {
         </div>
       </div>
 
+      {/* The board's hero figures: five cells, not the board's six — its
+        * sixth is a bay, and `job_cards` has no bay column. The technician
+        * is assigned from here, beside the cell that names them. */}
+      <Card className="flex flex-col gap-5 p-6">
+        <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <Figure label={t('Plate')} value={vehicle?.plate} code />
+          <Figure label="VIN" value={vehicle?.vin} code className="lg:col-span-2" />
+          <Figure
+            label={t('Odometer')}
+            value={job.odometerKm !== null && job.odometerKm !== undefined ? formatKm(job.odometerKm) : vehicle?.mileage}
+            code
+          />
+          <Figure label={t('Technician')} value={technician?.name} hint={technician?.specialty} />
+          <ExpectedDone job={job} />
+        </dl>
+        <AssignmentPanel job={job} technician={technician} />
+      </Card>
+
       <Card padded>
         <WorkflowStepper current={stageLabel} />
       </Card>
@@ -183,14 +272,17 @@ export function JobCardDetail() {
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           <NextStep job={job} invoice={invoice} />
-          <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <ServicesPanel job={job} />
+          <WorkItemsPanel rows={workRows} loading={workLines.isLoading} />
+          <TechnicianNotesPanel rows={workRows} loading={workLines.isLoading} />
           <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
-          <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} />
+          {/* The replaced parts' warranties belong to the Parts section above:
+            * a sub-heading, so the page keeps the board's six sections. */}
+          <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} headingLevel={3} />
         </div>
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Assignment & Schedule')}>
-          <AssignmentPanel job={job} technician={technician} />
-          <CostSummary invoice={invoice} />
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
+          <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
+          <CostSummary invoice={invoice} heading />
+          <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
     </div>
@@ -274,6 +366,8 @@ function MobileLayout({
   linesLoading,
   hideContact,
   stageLabel,
+  status,
+  actions,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
 
@@ -290,7 +384,7 @@ function MobileLayout({
         >
           {job.id}
         </h1>
-        <JobStatusChip status={job.st} />
+        <JobStatusChip status={status.key} />
         <PriorityBadge value={job.pr} label={t(job.pr)} />
       </div>
       <p className="m-0 px-4 pt-3 text-xs font-semibold text-muted">{t(stageLabel)}</p>
@@ -304,24 +398,21 @@ function MobileLayout({
             <p className="m-0 mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted">
               <span className="truncate">{job.veh}</span>
               {vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : null}
+              {/* The board's phone layout drops the odometer; the reading is
+                  real check-in data, so it rides the vehicle line rather than
+                  being lost with the cell the board never drew. */}
+              {job.odometerKm !== null && job.odometerKm !== undefined ? (
+                <span dir="ltr" className="font-mono">{formatKm(job.odometerKm)}</span>
+              ) : null}
             </p>
           </div>
         </Card>
 
+        {/* The board's two quick stats, now both real: the creation stamp and
+            CC-08's live finish estimate. */}
         <div className="grid grid-cols-2 gap-2">
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
-          <Stat
-            label={t('Odometer Reading')}
-            value={
-              job.odometerKm !== null && job.odometerKm !== undefined ? (
-                <span dir="ltr">{formatKm(job.odometerKm)}</span>
-              ) : vehicle ? (
-                <span dir="ltr">{vehicle.mileage}</span>
-              ) : (
-                NOT_RECORDED
-              )
-            }
-          />
+          <Stat label={t('Est. Completion')} value={<Eta job={job} short />} />
         </div>
 
         <Card dense className="flex items-center gap-3">
@@ -364,6 +455,9 @@ function MobileLayout({
             </a>
           </Card>
         )}
+        <div className="sticky bottom-0 z-sticky -mx-4 -mb-4 mt-2 flex items-center justify-end gap-2 border-t border-border bg-card/95 px-4 py-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] backdrop-blur">
+          {actions}
+        </div>
       </div>
     </div>
   )
@@ -382,11 +476,12 @@ function CustomerPanel({
   vehicle?: VehicleRow
   hideContact: boolean
 }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+  const title = useBiLabel('Customer & Vehicle')
   const contact = [customer?.phone, customer?.email].filter(Boolean).join(' · ')
 
   return (
-    <Panel icon="User" title={rtl ? AR.customerVehicle : 'Customer & Vehicle'}>
+    <Panel icon="User" title={title.both}>
       <div className="flex items-center gap-3 rounded-lg border border-border bg-inset p-3">
         <Avatar name={job.cust} size={40} />
         <div className="min-w-0">
@@ -428,17 +523,23 @@ function CustomerPanel({
 }
 
 function AssignmentPanel({ job, technician }: { job: JobRow; technician?: TechnicianRow }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+  const title = useBiLabel('Assignment & Schedule')
+  const titleId = useId()
 
   return (
-    <Panel icon="Users" title={rtl ? AR.assignment : 'Assignment & Schedule'}>
+    /* Inside the hero, under the figure that names the technician: the board
+     * draws no assignment section of its own, so this is a labelled region
+     * rather than a seventh headed card. */
+    <section aria-labelledby={titleId} className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-4">
+      <p id={titleId} className="m-0 text-xs font-semibold text-muted">{title.both}</p>
       {technician ? (
         <div className="flex items-center gap-2.5 rounded-lg border border-border bg-inset p-3">
           <Avatar name={technician.name} size={36} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-heading">{technician.name}</p>
             <p className="m-0 mt-0.5 text-xs text-muted">
-              {technician.specialty || (rtl ? AR.leadTechnician : 'Lead Technician')}
+              {technician.specialty || t('Lead Technician')}
             </p>
           </div>
           {technician.rating ? (
@@ -464,11 +565,13 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
       <AssignTechnicianControl job={job} currentName={technician?.name} />
 
       <div className="grid grid-cols-2 gap-2.5">
-        {/* Check-In Time is the record's own creation stamp. The design's other
-            three cells — Est. Completion, Service Advisor, Bay — have no column
-            in `job_cards`; service and priority are what the record does carry. */}
-        <Cell label={rtl ? AR.checkInTime : 'Check-In Time'} value={<CreatedAt value={job._createdAt} />} />
-        <Cell label={t('Last Updated')} value={<CreatedAt value={job._updatedAt} />} />
+        {/* Check-In Time is the record's own creation stamp. Est. Completion is
+            CC-08's live `etaAt`, server-owned and withdrawn while `etaPaused`
+            is true. The design's other two cells — Service Advisor and Bay —
+            still have no column in `job_cards`; service and priority are what
+            the record does carry. */}
+        <Cell label={t('Check-In Time')} value={<CreatedAt value={job._createdAt} />} />
+        <Cell label={t('Est. Completion')} value={<Eta job={job} />} />
         <Cell
           label={t('Service')}
           value={<ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />}
@@ -478,7 +581,7 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
           value={<PriorityBadge value={job.pr} label={t(job.pr)} />}
         />
       </div>
-    </Panel>
+    </section>
   )
 }
 
@@ -488,12 +591,22 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
  *  the prototype's three were three different jobs' worth of work drawn onto
  *  one card. */
 function ServicesPanel({ job }: { job: JobRow }) {
-  const { t, rtl } = usePreferences()
-  const index = railIndexFor(job.stage)
-  const state = index >= 5 ? 'Completed' : index === 0 ? 'Pending' : 'In Progress'
+  const { t } = usePreferences()
+  const title = useBiLabel('Services')
+  /* The status is the shared one — the board status the dashboard and the job
+   * queue count — and the stage is the gate the card is on. This panel used
+   * to derive a status of its own from the rail position, which made one
+   * card read "In Progress" on its pill and "Pending" here, two centimetres
+   * apart (SAL-08).
+   *
+   * The stage is shown only when the row records one: a row that records no
+   * stage has recorded none, and saying "Check-In" beside a card the board
+   * calls "In Progress" would be a claim the record does not make. */
+  const stage = isJobStage(job.stage) ? job.stage : null
+  const status = jobStatusFor(job)
 
   return (
-    <Panel icon="Wrench" title={rtl ? AR.services : 'Services'}>
+    <Panel icon="Wrench" title={title.both}>
       <div className="flex items-center gap-2.5 py-2.5">
         <span className="flex flex-shrink-0 rounded-lg bg-blue-tint p-1.5 text-blue-ink">
           <Icon name="Wrench" size={14} />
@@ -502,9 +615,11 @@ function ServicesPanel({ job }: { job: JobRow }) {
           <p className="truncate text-[13px] font-medium text-body">
             {t(job.svc.replace(/_/g, ' '))}
           </p>
-          <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(job.stage))}</p>
+          {stage ? (
+            <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(stage))}</p>
+          ) : null}
         </div>
-        <StatusChip tone={toneOf(index >= 5 ? 'completed' : index === 0 ? 'pending' : 'in_progress')}>{t(state)}</StatusChip>
+        <JobStatusChip status={status.key} />
       </div>
     </Panel>
   )
@@ -522,10 +637,11 @@ function PartsPanel({
   invoice?: InvoiceRow
 }) {
   const { t } = usePreferences()
+  const title = useBiLabel('Parts')
   const parts = lines.filter((line) => line.kind === 'part')
 
   return (
-    <Panel icon="Package" title={t('Parts')}>
+    <Panel icon="Package" title={title.both}>
       {loading ? (
         <Loading inline label="Loading parts..." />
       ) : parts.length === 0 ? (
@@ -570,12 +686,27 @@ function PartsPanel({
  *  The design splits the total into parts and labour. Deriving that split in
  *  the browser would be a frontend financial calculation, which Part 5b forbids
  *  — `invoices` exposes subtotal, tax and total, so those are the three rows. */
-function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?: string }) {
+function CostSummary({
+  invoice,
+  className,
+  heading,
+}: {
+  invoice?: InvoiceRow
+  className?: string
+  /** The desktop board titles this card «الملخص المالي · Totals»; the
+   *  heading stays when there is no invoice, so the region says what it is
+   *  and that it is empty rather than vanishing. */
+  heading?: boolean
+}) {
   const { t } = usePreferences()
+  const title = heading ? (
+    <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
+  ) : null
 
   if (!invoice) {
     return (
-      <Card className={cn('p-5', className)}>
+      <Card className={cn('flex flex-col gap-2 p-5', className)}>
+        {title}
         <EmptyState
           icon="Receipt"
           title={t('Not invoiced yet')}
@@ -587,6 +718,7 @@ function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?:
 
   return (
     <Card className={cn('flex flex-col gap-2 p-5', className)}>
+      {title}
       <SummaryRow label={t('Subtotal')} halalas={invoice.subtotalHalalas} />
       <SummaryRow label={t('VAT (15%)')} halalas={invoice.taxHalalas} />
       <div className="h-px bg-border" />
@@ -667,17 +799,20 @@ function CreatedAt({ value, short }: { value?: string; short?: boolean }) {
  * one way whichever endpoint served it. */
 const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 
-/** Five labels the design writes in Arabic that `data/generated/ar.ts` does not
- *  carry. That file belongs to the Arabic agent, so the strings live here, taken
- *  verbatim from `JobCardDetail.dc.html` rather than translated by guess — and
- *  they are a standing request to fold into the generated dictionary. */
-const AR = {
-  customerVehicle: 'العميل والمركبة',
-  assignment: 'التعيين والجدول',
-  leadTechnician: 'الفني الرئيسي',
-  checkInTime: 'وقت الاستلام',
-  services: 'الخدمات',
-} as const
+/** CC-08's live finish estimate — the board's one blue figure. While
+ *  `etaPaused` is true the timer is stopped and the server withdraws the
+ *  estimate, so the cell says the work is paused rather than showing a time
+ *  that stopped being true; no `etaAt` yet is an em dash, not a guess. */
+function Eta({ job, short }: { job: JobRow; short?: boolean }) {
+  const { t } = usePreferences()
+  if (job.etaPaused) return <>{t('Paused')}</>
+  if (!job.etaAt) return <>{NOT_RECORDED}</>
+  return (
+    <span className="font-semibold text-salis-blue">
+      <CreatedAt value={job.etaAt} short={short} />
+    </span>
+  )
+}
 
 /* ------------------------------------------------------------------- types */
 
@@ -690,6 +825,10 @@ interface SharedProps {
   lines: readonly LineRow[]
   linesLoading: boolean
   hideContact: boolean
+  /** The canonical board status, read once by the shared rule (SAL-08) and
+   *  shown by both layouts — so the phone and the desktop cannot disagree. */
+  status: JobStatusSummary
+  actions: React.ReactNode
 }
 
 /** `customers`/`vehicles`/`technicians`/`invoices` now carry the columns the

@@ -99,7 +99,10 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
       repeatUntil: z.string(),
       onConflict: z.enum(['skip', 'fail']),
     })
-    .superRefine((values, ctx) => {
+    // zod 4 cannot name the output of an object spread over a generic shape,
+    // so the three fields this check reads are typed here.
+    .superRefine((raw, ctx) => {
+      const values = raw as { repeat: string; repeatUntil?: string; scheduledDate?: string }
       if (values.repeat === 'none') return
       const lastDate = values.repeatUntil ?? ''
       const firstDate = values.scheduledDate ?? ''
@@ -780,7 +783,7 @@ function BookingPageLayout({
   sections: readonly { title: string; body: ReactNode }[]
   extra: ReactNode
 }) {
-  const { t, tPair } = usePreferences()
+  const { t, tPair, rtl } = usePreferences()
   const whyId = useId()
   const values = form.values
   const missing = !values.serviceLabel
@@ -822,7 +825,7 @@ function BookingPageLayout({
       <section key={section.title} className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5">
         <h2 className="m-0 font-display text-base font-bold text-heading">
           <span dir="ltr">{index + 1}</span> · {pair.primary}
-          {pair.secondary ? <span className="font-ui text-sm font-normal text-muted"> · {pair.secondary}</span> : null}
+          {pair.secondary ? <span lang={rtl ? 'en' : 'ar'} className="font-ui text-sm font-normal text-muted"> · {pair.secondary}</span> : null}
         </h2>
         {section.body}
       </section>
@@ -864,9 +867,13 @@ function BookingPageLayout({
             <h2 className="m-0 font-display text-base font-bold text-heading">{t('Summary')}</h2>
             <SummaryRow label="When">{when}</SummaryRow>
             <SummaryRow label="Duration">
-              <span dir="ltr" className="font-mono">
-                {values.durationMins ? `${values.durationMins} min` : '—'}
-              </span>
+              {values.durationMins ? (
+                <>
+                  <span dir="ltr" className="font-mono">{values.durationMins}</span> {t('min')}
+                </>
+              ) : (
+                '—'
+              )}
             </SummaryRow>
             <SummaryRow label="Bay & technician">
               {[values.bay || null, technicianLabel ?? null].filter(Boolean).join(' · ') || '—'}

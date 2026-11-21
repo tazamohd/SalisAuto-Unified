@@ -152,7 +152,7 @@ export function BranchStockTab({
   if (!api) {
     return (
       <Section title="Stock by Branch">
-        <EmptyState title={t('Stock by branch needs the API')} description={t(unavailable ?? '')} />
+        <EmptyState title={t('Stock by branch needs the live server')} description={t(unavailable ?? '')} />
       </Section>
     )
   }

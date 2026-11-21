@@ -13,6 +13,7 @@ import {
   type AuditLogEntry,
   type IntegrationCenterList,
   type OrgTaxProfile,
+  subscriptionPlanLabel,
   type SubscriptionOverview,
 } from '@/data/repository'
 import { zatcaAdminApi, type ZatcaStatusView } from '@/data/repository/apis-zatca'
@@ -176,7 +177,7 @@ export function SettingsHubAside() {
     enabled: auditLogApi !== null,
   })
 
-  const fromApi = t('Read from the API. This build has none, so nothing is shown.')
+  const fromApi = t("Read from the workshop's server, which this build is not connected to, so nothing is shown.")
   const unreadable = t('Your role cannot read this here.')
 
   const wired = integrations.data?.integrations.filter((i) => i.hasAdapter) ?? []
@@ -214,9 +215,7 @@ export function SettingsHubAside() {
         ) : (
           <p className="m-0 text-[13.5px] text-body">
             {t('Current plan')}:{' '}
-            <span dir="ltr" className="font-semibold text-heading">
-              {plan.data.plan}
-            </span>
+            <span className="font-semibold text-heading">{subscriptionPlanLabel(plan.data, language)}</span>
           </p>
         )}
       </AsideCard>

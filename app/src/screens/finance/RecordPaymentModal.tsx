@@ -15,33 +15,17 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys } from '@/data/useCollection'
-import { isLive } from '@/data/repository'
-import {
-  PAYMENT_METHODS,
-  newIdempotencyKey,
-  recordPayment,
-  writeFailureMessage,
-  type PaymentMethod,
-} from './api'
+import { PAYMENT_METHOD_LABELS } from '@contract'
+import { isLive, RepositoryError } from '@/data/repository'
+import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, type PaymentMethod } from './api'
 import { fromHalalas, invoiceMoney, toHalalas } from './money'
+import { invoiceEligibility, type PayableInvoice } from './eligibility'
 
-/** The row this dialog can be opened over: anything carrying an invoice
- *  reference and the server's money columns. */
-export interface PayableInvoice {
-  id: string
-  cust: string
-  status: string
-  _id?: string
-  subtotalHalalas?: number
-  taxHalalas?: number
-  discountHalalas?: number
-  totalHalalas?: number
-  paidHalalas?: number
-  balanceHalalas?: number
-  amount?: string
-}
+export type { PayableInvoice } from './eligibility'
 
 /** One user's attempt at one payment, and the key that makes it safe to retry.
  *
@@ -69,29 +53,20 @@ export function useIdempotentAttempt(): (signature: string) => string {
  *  The server decides — these are the same rules from
  *  `packages/contract/src/rules/money.ts`, restated in front of the user so a
  *  refusal arrives before they type an amount rather than after they submit
- *  one. Enforcement is still the API's; this is the courtesy. */
+ *  one. Enforcement is still the API's; this is the courtesy.
+ *
+ *  One rule for the whole finance area (`eligibility.ts`), so this dialog and
+ *  the row buttons beside it can never offer a payment on one screen and
+ *  refuse it on the other. */
 export function paymentBlockedReason(invoice: PayableInvoice): string | null {
-  if (invoice.status === 'cancelled') return 'A cancelled invoice cannot take a payment.'
-  if (invoice.status === 'draft') return 'An invoice must be issued before it can take a payment.'
-  const money = invoiceMoney(invoice)
-  if (money.fromServer && money.balanceHalalas <= 0) return 'This invoice is settled in full.'
-  return null
+  return invoiceEligibility(invoice).paymentBlock
 }
 
-export function RecordPaymentModal({
-  invoice,
-  open,
-  onClose,
-  initialMethod = 'Mada',
-}: {
-  invoice: PayableInvoice
-  open: boolean
-  onClose: () => void
-  /** The method the form opens on. The delivery desk passes the one the
-   *  advisor already picked beside the amount due, so it is not asked twice. */
-  initialMethod?: PaymentMethod
-}) {
-  const { t } = usePreferences()
+/** The payment form for one invoice: its schema, the idempotent submit and the
+ *  server's settled balance. Shared by the dialog and by the routed
+ *  `RecordPayment` page, so the two can never take a payment differently. */
+export function useRecordPayment(invoice: PayableInvoice, initialMethod: PaymentMethod = 'Mada') {
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const keyFor = useIdempotentAttempt()
@@ -216,7 +191,7 @@ export function RecordPaymentModal({
           description: t('The receipt has been raised against this invoice.'),
         })
       } catch (error) {
-        const message = writeFailureMessage(error, 'The payment could not be recorded.')
+        const message = paymentRefusal(error, t, rtl)
         /* A rule the server names a field for belongs on that field. Anything
          * else is a form-level failure — never a success toast. */
         const field = (error as { field?: string } | null)?.field
@@ -227,6 +202,59 @@ export function RecordPaymentModal({
       }
     },
   })
+
+  return { form, settled, setSettled, blocked, money }
+}
+
+/** A refused payment in the reader's language. The server's reason is used
+ *  when it sent both languages; otherwise the error's code picks a translated
+ *  sentence (`refusalText`). The fixture build's refusal names a build
+ *  variable, so it is said as the plain fact instead. */
+function paymentRefusal(error: unknown, t: (source: string) => string, rtl: boolean): string {
+  if (!(error instanceof RepositoryError)) return t('The payment could not be recorded.')
+  if (error.code === 'unsupported') return t('Needs the live server')
+  return refusalText(error, t, rtl)
+}
+
+/** The method choices, named in the reader's language from the contract's
+ *  labels (`Credit` is a credit card, not customer credit). */
+export function paymentMethodOptions(rtl: boolean) {
+  return PAYMENT_METHODS.map((method) => ({ value: method, label: PAYMENT_METHOD_LABELS[method][rtl ? 'ar' : 'en'] }))
+}
+
+/** The balance row when the server is not there to report it: the modal and
+ *  the full page both say so in plain words, never with a balance guessed
+ *  from the fixture's total. */
+export function BalanceNeedsServer() {
+  const { t } = usePreferences()
+  return (
+    <div className="flex flex-col gap-1 rounded border border-border bg-inset px-3 py-2.5 text-[13px]">
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-body">{t('Balance due')}</span>
+        <span className="font-semibold text-muted">{t('Needs the live server')}</span>
+      </span>
+      <span className="text-xs text-muted">
+        {t("The outstanding balance is read from the workshop's server, which this build is not connected to.")}
+      </span>
+    </div>
+  )
+}
+
+export function RecordPaymentModal({
+  invoice,
+  open,
+  onClose,
+  initialMethod = 'Mada',
+}: {
+  invoice: PayableInvoice
+  open: boolean
+  onClose: () => void
+  /** The method the form opens on. The delivery desk passes the one the
+   *  advisor already picked beside the amount due, so it is not asked twice. */
+  initialMethod?: PaymentMethod
+}) {
+  const { t, rtl } = usePreferences()
+  const { form, settled, setSettled, blocked, money } = useRecordPayment(invoice, initialMethod)
 
   function close() {
     setSettled(null)
@@ -302,9 +330,7 @@ export function RecordPaymentModal({
               />
             </div>
           ) : (
-            <p className="rounded border border-border bg-inset px-3 py-2.5 text-[13px] text-muted">
-              {t('This build has no API configured, so the outstanding balance is unknown.')}
-            </p>
+            <BalanceNeedsServer />
           )}
 
           <Field
@@ -321,16 +347,17 @@ export function RecordPaymentModal({
             kind="select"
             required
             placeholder={t('Select a method')}
-            options={PAYMENT_METHODS.map((method) => ({ value: method, label: method }))}
+            options={paymentMethodOptions(rtl)}
           />
-          <Field name="reference" label="Reference" placeholder={t('TXN-884201')} />
+          <Field name="reference" label="Reference" hint="The transfer or card terminal reference, if there is one." />
           <Field name="paidOn" label="Received on" kind="date" />
           <Field name="note" label="Note" kind="textarea" rows={2} />
 
           {!isLive ? (
-            <p className="text-xs text-muted">
-              {t('Writes need the API. Set VITE_API_URL to record a real payment.')}
-            </p>
+            <NotAvailable
+              title="Needs the live server"
+              reason="Payments are recorded on the workshop's server, which this build is not connected to."
+            />
           ) : null}
 
           <FormActions>

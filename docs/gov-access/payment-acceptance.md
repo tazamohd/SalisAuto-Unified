@@ -50,8 +50,8 @@ suite's own mock on `127.0.0.1` (`server/tests/provider-mocks.ts`).
 The routes (`server/src/routes/payments.ts`): `POST /invoices/:id/checkout` (:326),
 `POST /gateway-payments/:id/confirm` (:426), `GET /invoices/:id/gateway-payments` (:451),
 `POST /credit-notes/:id/card-refund` (:490), `GET /gateway-payments/:id/refunds` (:704),
-`POST /webhooks/payments/moyasar` (:759). Every one is behind `requirePermission(...)`; the four
-money-moving ones additionally refuse an impersonated session (`assertNotImpersonating`).
+`POST /webhooks/payments/moyasar` (:759). Every one is behind `requirePermission(...)`; the three
+money-moving routes (checkout :332, confirm :429, card refund :496) additionally refuse an impersonated session (`assertNotImpersonating`). The `main` line of this sentence counts four money-moving routes refusing an impersonated session; the three-route and four-route counts are both kept here and are not reconciled.
 
 The invariants the code already keeps, and where:
 
@@ -78,7 +78,7 @@ The invariants the code already keeps, and where:
 | E3 | **No test/live distinction in our records.** `mock` is the only flag; a test-key transaction looks exactly like a live one in `gateway_payments`. | `gateway_payments.mock`; `presentGatewayPayment` | The evidence record must name the merchant account mode, and the provider dashboard is the only place that shows it. |
 | E4 | **No consolidated reconciliation view.** Reconciliation is the five queries in §5 plus the existing read routes. | `server/src/routes/payments.ts` | The operator needs read access to the database (or a read replica) for the run. |
 | E5 | **An `unapplied` capture cannot be refunded in the product.** `card-refund` needs an issued credit note with a refundable amount, which an invoice that was never paid by that capture does not have. | `card-refund` step A | Money in `unapplied` is refunded from the provider dashboard and recorded by hand; the row's `provider_payment_id` is what the operator needs. |
-| E6 | The public-site claim “Accept online payments via credit card and Mada” survives in a **design prototype** (`project/Integrations.dc.html:63`, status hardcoded `Connected`) and in the generated translation catalogue. The rendered reference table says `not_connected` (`app/src/data/generated/tables.ts`, `Mada / HyperPay`) and `drizzle/0108` refuses any other word. | both paths | Not a public route, so not a live claim — but it is an inconsistency in the honesty layer (MVP-16's artefact). Recorded here rather than edited, because it is outside this task's scope. |
+| E6 | The claim “Accept online payments via credit card and Mada” survives in a **design prototype** (`project/Integrations.dc.html:63`, status hardcoded `Connected`) and in the generated translation catalogue. The rendered reference table says `not_connected` (`app/src/data/generated/tables.ts`, `Mada / HyperPay`) and `drizzle/0108` refuses any other word. | both paths | Not a public route, so not a live claim — but it is an inconsistency in the honesty layer (MVP-16's artefact). Recorded here rather than edited, because it is outside this task's scope. |
 
 ## 3. Applicability: is the provider required for this pilot?
 

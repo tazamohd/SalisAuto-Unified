@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-19 · 8 tables
 
 ### ENTERPRISE
 
@@ -48,6 +48,7 @@ erDiagram
   users {
     varchar id PK
     varchar email
+    varchar phone
     varchar name
     varchar name_ar
     varchar role

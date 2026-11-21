@@ -71,7 +71,7 @@ const cardForm = z
     crNumber: blankToNull(v.crNumber ?? ''),
     ...Object.fromEntries(ADDRESS_KEYS.map((key) => [key, blankToNull(v[key] ?? '')])),
   }))
-  .pipe(partnerUpdate)
+  .pipe(partnerUpdate as unknown as z.ZodType<z.output<typeof partnerUpdate>, any>)
 
 const SIDE_FIELDS: Record<Side, readonly string[]> = {
   customer: ['customerKind', 'receivableAccountId', 'paymentTermId', 'creditLimitHalalas'],

@@ -55,8 +55,15 @@ import { OdooImport } from '../accounting/OdooImport'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { RefundManagement } from '../accounting/RefundManagement'
 /* ── end pack S ── */
+/* The supplier bill itself — its lines, the journal items it posted and the
+ * order behind it. Reached from the Accounts Payable list. */
+import { SupplierBillDetail } from '../accounting/SupplierBillDetail'
+/* The purchase order itself — what was ordered, what arrived, and what it
+ * posted to the ledger. Reached from the bill that clears it. */
+import { PurchaseOrderDetail } from '../accounting/PurchaseOrderDetail'
 // ── Workshop Flow · finance ──
 import { DailyClose } from '../finance/DailyClose'
+import { RecordPayment } from '../finance/RecordPayment'
 import { QuoteNew } from '../finance/QuoteNew'
 import { Quotes } from '../finance/Quotes'
 import { ReportExport } from '../finance/ReportExport'
@@ -108,12 +115,21 @@ export const SCREENS: DomainScreens = {
    * already does). It now reads GET /credit-notes. */
   'Refund-Management': RefundManagement,
   /* ── end pack S ── */
+  /* The supplier bill's own document — reached by opening a row in the
+   * Accounts Payable list, and routed explicitly (see `FLOOR_ROUTES` in
+   * `routes/index.tsx`): no design source names it. */
+  'Supplier-Bill-Detail': SupplierBillDetail,
+  /* The purchase order's own document — the same arrangement. It reads the
+   * order through `procurement`, so its module is `procurement` even though
+   * the finance lane owns the screen. */
+  'Purchase-Order-Detail': PurchaseOrderDetail,
   // ── Workshop Flow · finance ──
   // Quotes are estimates with no job card; the cash-up and the export are
   // routed below in FINANCE_ROUTES (routes/index.tsx).
   Quotes,
   'Quote-New': QuoteNew,
   'Daily-Close': DailyClose,
+  RecordPayment,
   'Report-Export': ReportExport,
   // Finance flow (project/finance-flow/Dashboard.dc.html), routed at /accounting.
   'Accounting-Dashboard': AccountingDashboard,

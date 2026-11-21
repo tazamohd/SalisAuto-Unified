@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-11-11T17:31:17.841Z",
+  "start": 10,
+  "limit": 1,
+  "results": [
+    {
+      "name": "kiosk-check-in",
+      "role": "frontdesk",
+      "startedAt": "2026-11-11T17:31:15.575Z",
+      "steps": [
+        {
+          "name": "identify-by-plate",
+          "ok": true,
+          "details": {
+            "value": "ABC 1234",
+            "findDisabled": true,
+            "text": "Self Check-In SALIS AUTO Workshop عربي 1 Identify 2 Vehicle 3 Service Identify Yourself Enter your phone number or license plate Phone Number or License Plate Find My Vehicle"
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:31:17.790Z",
+      "finalUrl": "https://www.salisauto.app/kiosk-check-in",
+      "finalText": "Self Check-In SALIS AUTO Workshop عربي 1 Identify 2 Vehicle 3 Service Identify Yourself Enter your phone number or license plate Phone Number or License Plate Find My Vehicle"
+    }
+  ]
+}

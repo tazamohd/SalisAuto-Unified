@@ -94,6 +94,8 @@ export {
   TRAINING_COURSE_FIXTURE,
   WAREHOUSE_ZONE_FIXTURE,
   mockRepository,
+  removeFixtureRows,
+  seedFixtureRows,
 } from './repository/mock'
 export { apiUrl, createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
 export {
@@ -159,6 +161,7 @@ export type { AccountingSettings, AccountingSettingsApi, AccountingSettingsRole 
 export * from './repository/ai'
 export * from './repository/accessors'
 export * from './repository/apis-finance-portal'
+export * from './repository/apis-fleet-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-customer-work'
 export * from './repository/apis-promotions'
@@ -193,4 +196,5 @@ export * from './repository/apis-time-clock'
  * route can avoid. */
 /* ── V5-03: the Integration Center ── */
 export * from './repository/apis-integration-center'
+export * from './repository/apis-finance'
 export * from './repository/apis-parts-catalog'

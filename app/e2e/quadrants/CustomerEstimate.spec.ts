@@ -1,5 +1,6 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedTheme, seedLanguage } from '../helpers'
+import { expectNoEndpointText } from '../not-available'
 
 /** CustomerEstimate, in all four theme × direction quadrants.
  *
@@ -59,6 +60,7 @@ test.describe('CustomerEstimate — phone', () => {
       expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
       expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(theme === 'dark')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -75,6 +77,7 @@ test.describe('CustomerEstimate — phone', () => {
       // The board's fixture figures and job card never leak in.
       const body = await page.locator('body').innerText()
       expect(body).not.toMatch(/529\.00|460\.00|69\.00|JC-26-04181/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -95,6 +98,7 @@ test.describe('CustomerEstimate — wide viewport', () => {
       expect(Math.abs(left - right)).toBeLessThanOrEqual(1)
       expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

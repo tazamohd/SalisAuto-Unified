@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TechnicianManagement } from '@/screens/hr/TechnicianManagement'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technicians (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
@@ -12,8 +12,7 @@ import { renderWithProviders } from '../helpers/render'
  *  `TechnicianFormModal` that screen already creates, edits and deletes
  *  through. */
 async function seed(patch: Partial<Record<string, unknown>>): Promise<void> {
-  await (repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>)
-    .technicians.create(patch)
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).technicians, [patch])
 }
 
 describe('TechnicianManagement (fixture build)', () => {
@@ -25,8 +24,13 @@ describe('TechnicianManagement (fixture build)', () => {
     expect(screen.getByText('Suspension & Brakes')).toBeInTheDocument()
   })
 
-  it('opens the real edit form on row click and saves a change for real', async () => {
+  it('opens the real edit form on row click and sends the change to the collection', async () => {
     await seed({ name: 'Raed Al-Shehri', specialty: 'Electrical', jobs: 2, rating: '4.5' })
+    /* The fixture collection refuses writes (D1), so the write is observed at
+     * the repository boundary: what the form sends is what this asserts. */
+    const update = vi
+      .spyOn(repository.technicians, 'update')
+      .mockImplementation(async (_id, patch) => patch as never)
     const user = userEvent.setup()
     renderWithProviders(<TechnicianManagement />, { role: 'owner' })
 
@@ -42,9 +46,9 @@ describe('TechnicianManagement (fixture build)', () => {
     await waitFor(() => {
       expect(screen.queryByText('Edit Technician')).not.toBeInTheDocument()
     })
-    await waitFor(() => {
-      expect(screen.getByText('Transmission')).toBeInTheDocument()
-    })
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update.mock.calls[0]![1]).toMatchObject({ specialty: 'Transmission' })
+    update.mockRestore()
   })
 
   it('excludes an unrated technician from Avg Rating rather than scoring it zero', async () => {
@@ -102,6 +106,27 @@ describe('TechnicianManagement (fixture build)', () => {
     expect(within(screen.getByRole('group', { name: 'Rating' })).getByText('4.7')).toBeInTheDocument()
     // The edit form is not opened by following the link.
     expect(screen.queryByText('Save Changes')).toBeNull()
+  })
+
+  it('profile: the board\'s suggestion card is a not-available region, and «His jobs» leads to the assigned job cards', async () => {
+    await seed({ name: 'Suggest Tech', specialty: 'Electrical', jobs: 0, rating: '4.1' })
+    const user = userEvent.setup()
+    renderWithProviders(<TechnicianManagement />, { role: 'owner', route: '/technician-management' })
+    const row = (await screen.findByText('Suggest Tech')).closest('tr') as HTMLElement
+    await user.click(within(row).getByRole('link', { name: 'View profile' }))
+
+    expect(await screen.findByRole('group', { name: 'Suggestions · Not available yet' })).toBeInTheDocument()
+    // jsdom implements no scrolling; a browser does. Record the call instead.
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    try {
+      await user.click(screen.getByRole('button', { name: 'Their jobs' }))
+      const heading = screen.getByRole('heading', { name: /Assigned job cards/ })
+      expect(heading).toHaveFocus()
+      expect(scroll.mock.contexts[0]).toBe(heading)
+    } finally {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
+    }
   })
 
   it('says a technician is not found instead of showing another one', async () => {

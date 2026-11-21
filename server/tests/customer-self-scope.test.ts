@@ -248,6 +248,41 @@ describe('booking an appointment', () => {
       expect(created.statusCode).toBeLessThan(500)
     }
   })
+
+  it("cannot take a bay slot another customer already holds, and learns nothing about it", async () => {
+    const slot = { ...booking, scheduledDate: '2026-08-21', timeLabel: '09:00 AM', startMinute: 540 }
+    const first = await book(await customerToken(ahmed.customerId), slot)
+    expect(first.statusCode).toBe(201)
+
+    const second = await book(await customerToken(fatima.customerId), {
+      ...slot,
+      customerName: 'Fatima Al-Zahrani',
+      timeLabel: '09:30 AM',
+      startMinute: 570,
+    })
+    expect(second.statusCode).toBe(422)
+    expect(second.payload).not.toContain('Ahmed')
+    expect(second.payload).not.toContain('ABC 1234')
+  })
+
+  it('starts as a request: status forced to awaiting and no technician taken from the body', async () => {
+    const bearer = await customerToken(ahmed.customerId)
+    const created = await book(bearer, {
+      ...booking,
+      scheduledDate: '2026-08-28',
+      timeLabel: '02:00 PM',
+      startMinute: 840,
+      status: 'confirmed',
+      technicianName: 'Chosen By Customer',
+    })
+    expect(created.statusCode).toBe(201)
+    const id = (JSON.parse(created.payload) as { _id: string })._id
+    const rows = (await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`select status, technician_name from appointments where id = ${id}`),
+    )) as unknown as { status: string; technician_name: string | null }[]
+    expect(rows[0]?.status).toBe('awaiting')
+    expect(rows[0]?.technician_name).toBeNull()
+  })
 })
 
 describe('the deny-by-default rule itself', () => {

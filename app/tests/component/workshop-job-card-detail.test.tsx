@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import { JobCardDetail } from '@/screens/workshop/JobCardDetail'
 import { JOBS } from '@/data/generated/tables'
+import { repository, removeFixtureRows, seedFixtureRows, type JobRow } from '@/data/repository'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
@@ -67,10 +68,13 @@ describe('JobCardDetail — Arabic', () => {
     expect(heading).toHaveAttribute('dir', 'ltr')
   })
 
-  it('titles the panels in Arabic, from the design’s own wording', async () => {
+  it('titles the panels in both languages, Arabic leading an RTL session', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', language: 'ar' })
-    expect(await screen.findByText('العميل والمركبة')).toBeInTheDocument()
-    expect(screen.getByText('التعيين والجدول')).toBeInTheDocument()
+    // The Workshop Flow decision: every label carries both languages, the
+    // session's on top. The panel titles are the joined form, from the
+    // design's own Arabic.
+    expect(await screen.findByText('العميل والمركبة · Customer & Vehicle')).toBeInTheDocument()
+    expect(screen.getByText('التعيين والجدول · Assignment & Schedule')).toBeInTheDocument()
   })
 })
 
@@ -96,5 +100,71 @@ describe('JobCardDetail — mobile at 390', () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
     const link = await screen.findByRole('link', { name: /\+966/ })
     expect(link.getAttribute('href')).toMatch(/^tel:\+966/)
+  })
+})
+
+/** The finish estimate the board draws in blue, on the API's own clock.
+ *
+ *  The board's Est. Completion cell spent the first port as a documented gap —
+ *  no column in `job_cards` held one. CC-08 gave the row a server-owned
+ *  `etaAt`, withdrawn while `etaPaused` is true, so the cell renders the
+ *  server's estimate and says the work is paused rather than a time the
+ *  server has retracted. */
+describe('JobCardDetail — finish estimate', () => {
+  /* The mock refuses every write (D1), so the rows arrive through
+   * `seedFixtureRows`, the test-only arrange path. */
+  const SEEDED: JobRow[] = []
+  const seedJob = (row: Record<string, unknown>): void => {
+    SEEDED.push(...seedFixtureRows(repository.jobs, [row as JobRow]))
+  }
+
+  afterEach(() => {
+    removeFixtureRows(repository.jobs, (row) => SEEDED.some((s) => s.id === row.id))
+    SEEDED.length = 0
+  })
+
+  it('shows the server’s live estimate in the Est. Completion cell', async () => {
+    seedJob({
+      id: 'JC-ETA-01',
+      cust: 'Ahmed Al-Rashid',
+      veh: 'Toyota Camry 2022',
+      svc: 'maintenance',
+      st: 'in_progress',
+      pr: 'medium',
+      stage: 'repair',
+      etaAt: '2026-12-24T12:00:00.000Z',
+      etaPaused: false,
+    })
+
+    renderWithProviders(<JobCardDetail />, { role: 'owner', route: '/job-card-detail?id=JC-ETA-01' })
+    await screen.findByRole('heading', { level: 1, name: 'JC-ETA-01' })
+
+    expect(screen.getByText('Est. Completion')).toBeInTheDocument()
+    // en-US, `DATE_TIME`; a day the row's own creation stamp can never show, so
+    // the match can only be the estimate. Timezone-stable at 12:00Z.
+    expect(screen.getByText(/Dec 24, 2026/)).toBeInTheDocument()
+  })
+
+  it('says the work is paused instead of a time the server has withdrawn', async () => {
+    seedJob({
+      id: 'JC-ETA-02',
+      cust: 'Ahmed Al-Rashid',
+      veh: 'Toyota Camry 2022',
+      svc: 'maintenance',
+      st: 'in_progress',
+      pr: 'medium',
+      stage: 'repair',
+      etaAt: '2026-12-24T12:00:00.000Z',
+      etaPaused: true,
+    })
+
+    renderWithProviders(<JobCardDetail />, { role: 'owner', route: '/job-card-detail?id=JC-ETA-02' })
+    await screen.findByRole('heading', { level: 1, name: 'JC-ETA-02' })
+
+    // Both readers of the server's estimate say so: the hero's Expected done
+    // figure (the board's) and the assignment block's Est. Completion cell.
+    expect(screen.getAllByText('Paused')).toHaveLength(2)
+    // Neither reader leaks the withdrawn time, with or without its year.
+    expect(screen.queryByText(/Dec 24/)).not.toBeInTheDocument()
   })
 })

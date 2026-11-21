@@ -134,14 +134,26 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "slug: $slug, seed: $INPUT_SEED, tenant admin login: $email"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
 
       - name: PostgreSQL client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      # MVP-06 (DEF-092, MVP-09): the same truncated-secret failure reaches this
+      # workflow, and a weak UAT password is refused only later by the
+      # generator. Both are checked here, before any staging write, with names
+      # and booleans only — no part of a value is printed.
+      - name: Connection string and UAT password shape (MVP-06)
+        env:
+          STAGING_DATABASE_ADMIN_URL: ${{ secrets.STAGING_DATABASE_ADMIN_URL }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_UAT_PASSWORD: ${{ secrets.STAGING_UAT_PASSWORD }}
+          STAGING_DEMO_PASSWORD: ${{ secrets.STAGING_DEMO_PASSWORD }}
+        run: node tools/staging/staging-config-check.mjs
 
       - name: Install dependencies
         run: |

@@ -1532,15 +1532,21 @@ const EXPECTED_TEXT = {
   '/claims/new': "ClaimSubmit",
   '/fleet-plan': "FleetPlan",
   '/fleet-invoice': "FleetInvoice",
+  '/fleet-portal': "FleetPortal",
   '/customers/new': "NewCustomer",
   '/quotes/new': "Quote-New",
   '/daily-close': "Daily-Close",
+  '/invoice-payment': "RecordPayment",
   '/report-export': "Report-Export",
   '/accounting': "Accounting-Dashboard",
   '/accounting/configuration/import-odoo': "Odoo-Import",
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
+  '/supplier-bill-detail': "Supplier bill not found",
+  '/purchase-order-detail': "Purchase order not found",
+  '/part-detail': "Part not found",
+  '/goods-receipt': "Purchase order not found",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1550,6 +1556,26 @@ const EXPECTED_TEXT = {
 Object.assign(EXPECTED_TEXT, {
   // Routed staff screens the registry now lists: each renders its own
   // heading, not the registry name the generated entry above asserts.
+  // These render their own screen, whose heading no longer reads as the
+  // fixture-era name the entries above and below were written against.
+  '/call-center': 'Log a call',
+  '/inventory': 'Inventory & Parts',
+  '/vehicles': 'Every vehicle registered with the workshop',
+  // The estimate and inspection boards (#260) title the page itself; the
+  // older screens' section headings these entries named are gone with them.
+  '/workshop-estimate': 'Cost Estimate',
+  '/workshop-inspection': 'Vehicle Inspection',
+  // SAL-12: the bare approval link carries no estimate, so it says so rather
+  // than drawing work lines. The estimate itself (`?estimate=`) is asserted
+  // in e2e/customer-estimate-approval.spec.ts and the customer-portal golden
+  // path.
+  '/customer-approval': 'No estimate attached',
+  // Both detail pages are opened from a row (`?id=`); bare, they render
+  // their own not-found state, which is still their screen and not a crash.
+  '/supplier-bill-detail': 'Supplier bill not found',
+  '/purchase-order-detail': 'Purchase order not found',
+  '/accounting/configuration': 'Accounting Settings',
+  '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
   '/reception-queue': "Today's arrivals",
   '/book-appointment': 'Book an appointment',
@@ -1559,18 +1585,28 @@ Object.assign(EXPECTED_TEXT, {
   '/claims/new': 'New claim',
   '/fleet-plan': 'Bulk maintenance',
   '/fleet-invoice': 'Monthly statement',
+  '/fleet-portal': 'Fleet portal',
   '/customers/new': 'New customer',
   // PartsRequest port: the form's section title replaced «Part Details».
   '/parts-network/send-request': 'Requested part & availability',
   // PurchaseOrder port: the board's title replaced «Create Purchase Order».
   '/purchase-order': 'Purchase order',
   '/quotes/new': 'Quick quote',
-  '/daily-close': 'Branch cash box',
+  '/daily-close': 'Daily close',
+  // Receivables port: the board's title replaced «Accounts Receivable».
+  '/accounts-receivable': 'Receivables',
   '/report-export': 'Export reports',
   '/accounting': 'Accounting dashboard',
   '/odoo-import': 'from Odoo',
   '/notification-settings': 'Notification settings',
   '/system-status': 'System status',
+  // The three ungated public links, visited here with no token and (in the
+  // smoke build) no VITE_API_URL. Each must render its own refusal rather
+  // than a blank page or the sign-in screen. Estimate approval checks the API
+  // before the token, so its no-API state is the one this build shows.
+  '/estimate-approval': 'Customer approval not connected',
+  '/waiting-room': 'No display link',
+  '/shared-vehicle-history': 'No history link',
   // CC-01: both screens render their own heading, so the generated
   // screen-name assertion above has to be shadowed here like the rest.
   '/technician-portal-job-timer': 'Job Timer',
@@ -1580,7 +1616,11 @@ Object.assign(EXPECTED_TEXT, {
   '/estimate-detail': 'Estimate',
   '/hrpayroll': 'HR & Payroll',
   '/kiosk-check-in': 'Self Check-In',
-  '/job-card-detail': 'Services',
+  /* The job-card port dropped the «Services» heading these three were
+   * written against; each now renders its own. The strings below are what
+   * the screen prints today -- a field of the card, the matrix the roles
+   * screen is, and the guide library's own subtitle. */
+  '/job-card-detail': 'Odometer',
   '/onboarding': 'Welcome to SALIS AUTO',
   '/onboarding-2': 'Welcome to SALIS AUTO',
   '/supplier-portal': 'Active Orders',
@@ -1593,7 +1633,7 @@ Object.assign(EXPECTED_TEXT, {
   '/customer-portal/vehicles': 'My Vehicles',
   '/customer-register': 'Register as a car owner',
   '/find-a-garage': 'Find a Garage',
-  '/fleet-contract': 'Fleet Contract',
+  '/fleet-contract': 'Contract Details',
   '/invite-acceptance': 'Invitation',
   '/invoice-preview': 'Invoice',
   '/lead-detail': 'Lead',
@@ -1602,12 +1642,19 @@ Object.assign(EXPECTED_TEXT, {
   '/native/i-os': 'iOS App',
   '/profile-completion': 'Complete Your Profile',
   '/reports-analytics': 'Analytics Overview',
-  '/role-selection': 'Select Your Role',
-  '/roles-permissions': 'Roles & Permissions',
+  '/role-selection': 'Your Role',
+  '/roles-permissions': 'Permission Matrix',
   '/social-login': 'Sign In',
   '/supplier-portal/orders': 'Orders',
-  '/technician-kb': 'Knowledge Base',
-  '/technician-portal/job-detail': 'Job Detail',
+  '/technician-kb': 'Procedures, torque specs and service bulletins',
+  /* Five more screens reworded past the fixture-era name the generated
+   * block above still asserts, shadowed here like the rest. */
+  '/approval-inbox': 'Everything waiting on your signature',
+  '/sales-reports': 'Invoices in this sales report',
+  '/invoice-payment': 'Record payment',
+  '/part-detail': 'Choose a part',
+  '/goods-receipt': 'Choose a purchase order to receive',
+  '/technician-portal/job-detail': 'Parts Used',
   '/users-teams': 'Users & Teams',
   '/vehicle-detail': 'Vehicles',
   '/whats-app-campaigns': 'WhatsApp Campaigns',

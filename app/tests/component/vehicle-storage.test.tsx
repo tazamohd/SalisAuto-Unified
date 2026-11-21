@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import { repository, RepositoryError, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { VehicleStorage } from '@/screens/workshop-ops/VehicleStorage'
 
 /** Vehicle Storage (BLK-013 wave 2 · pack AC). Slots and stays are real
  *  collections; fees are integer halalas computed by the server at release;
@@ -21,7 +26,7 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
 })
 
 async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key], [row])
 }
 
 beforeEach(() => {
@@ -34,7 +39,8 @@ describe('VehicleStorage', () => {
     const { container } = renderWithProviders(<VehicleStorage />, { role: 'frontdesk' })
     expect(await screen.findByText('Nothing in storage')).toBeInTheDocument()
     expect(screen.getByText('No storage slots yet')).toBeInTheDocument()
-    expect(screen.getByText('vehicle-storage/summary')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="vehicle-storage/summary"]')).not.toBeNull()
+    expect(screen.queryByText('vehicle-storage/summary')).toBeNull()
     expect(container.textContent).not.toContain('Accrued Fees')
   })
 

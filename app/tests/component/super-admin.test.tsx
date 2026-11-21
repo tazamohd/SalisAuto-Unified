@@ -3,6 +3,11 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders, arabic } from '../helpers/render'
 import { RepositoryError } from '@/data/repository'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { SuperAdmin } from '@/screens/admin/SuperAdmin'
 
 /** SuperAdmin (BLK-013 pack Q). Was MOCK_ONLY, then an honest gap; now reads
  *  `GET /platform/organizations` and `GET /platform/audit` through

@@ -56,7 +56,7 @@ const bottomBarHeight = () => document.documentElement.style.getPropertyValue('-
 describe('AppShell — desktop', () => {
   it('draws the option B groups with one-line links in the reading language', () => {
     mount('/dashboard')
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    const nav = screen.getByRole('navigation', { name: /Main navigation/ })
     for (const group of [/Front desk/, /Workshop/, /Finance/, /Reports & AI/, /Settings/]) {
       expect(within(nav).getByRole('button', { name: group })).toBeInTheDocument()
     }
@@ -67,20 +67,21 @@ describe('AppShell — desktop', () => {
 
   it('leads with the Arabic name in an Arabic session', () => {
     renderWithProviders(<AppShell><Where /></AppShell>, { route: '/dashboard', role: 'owner', language: 'ar' })
-    const nav = screen.getByRole('navigation', { name: 'التنقل الرئيسي' })
+    const nav = screen.getByRole('navigation', { name: /التنقل الرئيسي/ })
     expect(within(nav).getByRole('link', { name: 'بطاقات العمل' })).toHaveAttribute('href', '/job-cards')
-    expect(within(screen.getByRole('banner')).getByRole('button', { name: /استلام مركبة/ })).toBeInTheDocument()
+    // The language switch shows the OTHER language's name, so in Arabic it reads "English".
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'English' })).toBeInTheDocument()
   })
 
-  it('starts Settings collapsed and toggles a group from its heading', async () => {
+  it('starts every group open and toggles a group from its heading', async () => {
     mount('/dashboard')
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    const nav = screen.getByRole('navigation', { name: /Main navigation/ })
     const settings = within(nav).getByRole('button', { name: /Settings/ })
-    expect(settings).toHaveAttribute('aria-expanded', 'false')
-    expect(within(nav).queryByRole('link', { name: 'Users & roles' })).toBeNull()
-    await userEvent.click(settings)
     expect(settings).toHaveAttribute('aria-expanded', 'true')
     expect(within(nav).getByRole('link', { name: 'Users & roles' })).toHaveAttribute('href', '/users-teams')
+    await userEvent.click(settings)
+    expect(settings).toHaveAttribute('aria-expanded', 'false')
+    expect(within(nav).queryByRole('link', { name: 'Users & roles' })).toBeNull()
     const finance = within(nav).getByRole('button', { name: /Finance/ })
     await userEvent.click(finance)
     expect(within(nav).queryByRole('link', { name: 'Expenses' })).toBeNull()
@@ -88,7 +89,7 @@ describe('AppShell — desktop', () => {
 
   it('filters the menu by a link name or a page folded into it', async () => {
     mount('/dashboard')
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    const nav = screen.getByRole('navigation', { name: /Main navigation/ })
     await userEvent.type(within(nav).getByRole('searchbox', { name: 'Search the menu' }), 'receipts')
     expect(within(nav).getAllByRole('link').map((l) => l.getAttribute('href'))).toContain('/invoices')
     expect(within(nav).queryByRole('link', { name: 'Job cards' })).toBeNull()
@@ -101,8 +102,29 @@ describe('AppShell — desktop', () => {
     const tabs = screen.getByRole('navigation', { name: 'Page sections' })
     expect(within(tabs).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['/invoices', '/payments', '/receipts'])
     expect(within(tabs).getByRole('link', { name: 'Payments' })).toHaveAttribute('aria-current', 'page')
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    const nav = screen.getByRole('navigation', { name: /Main navigation/ })
     expect(within(nav).getByRole('link', { name: 'Invoices & payments' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('keeps the selected job card when moving between job-journey steps', () => {
+    mount('/workshop-inspection?id=A3F8B2C1')
+    const tabs = screen.getByRole('navigation', { name: 'Page sections' })
+    expect(within(tabs).getByRole('link', { name: 'Quality check' })).toHaveAttribute('href', '/workshop-qc?id=A3F8B2C1')
+    expect(within(tabs).getByRole('link', { name: 'Inspection' })).toHaveAttribute('aria-current', 'page')
+    const nav = screen.getByRole('navigation', { name: /Main navigation/ })
+    expect(within(nav).getByRole('link', { name: 'Job journey' }).getAttribute('href')).not.toContain('?')
+  })
+
+  it('opens a journey step with no card when none was chosen, and carries nothing elsewhere', () => {
+    mount('/workshop-inspection')
+    const journey = screen.getByRole('navigation', { name: 'Page sections' })
+    expect(within(journey).getByRole('link', { name: 'Quality check' })).toHaveAttribute('href', '/workshop-qc')
+  })
+
+  it('does not carry a query into tabs of an item that does not ask for it', () => {
+    mount('/payments?id=PAY-1')
+    const tabs = screen.getByRole('navigation', { name: 'Page sections' })
+    expect(within(tabs).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['/invoices', '/payments', '/receipts'])
   })
 
   it('draws no tab strip on a record below a tab', () => {
@@ -118,7 +140,7 @@ describe('AppShell — desktop', () => {
 
   it('marks the current route with aria-current and the blue fill', () => {
     mount('/job-cards/JC-1042')
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    const nav = screen.getByRole('navigation', { name: /Main navigation/ })
     const current = within(nav).getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page')
     expect(current).toHaveLength(1)
     expect(current[0]).toHaveAttribute('href', '/job-cards')
@@ -127,17 +149,19 @@ describe('AppShell — desktop', () => {
 
   it('leaves out links the role cannot open', () => {
     mount('/dashboard', { role: 'technician' })
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    const nav = screen.getByRole('navigation', { name: /Main navigation/ })
     expect(within(nav).queryByRole('link', { name: /Invoices/ })).toBeNull()
     expect(within(nav).getByRole('link', { name: /Job cards/ })).toBeInTheDocument()
   })
 
-  it('has one orange primary in the header, and it opens check-in', async () => {
+  it('carries the signed-in user and the language switch at the start of the header', async () => {
     mount('/dashboard')
     const header = screen.getByRole('banner')
-    const checkIn = within(header).getByRole('button', { name: /New check-in/ })
-    await userEvent.click(checkIn)
-    expect(screen.getByTestId('where')).toHaveTextContent('/workshop-check-in')
+    // The check-in button left the header; its place holds identity + language.
+    expect(within(header).queryByRole('button', { name: /New check-in/ })).toBeNull()
+    expect(within(header).getByRole('button', { name: 'عربي' })).toBeInTheDocument()
+    await userEvent.click(within(header).getByRole('button', { name: 'عربي' }))
+    expect(within(header).getByRole('button', { name: 'English' })).toBeInTheDocument()
   })
 
   it('opens the global search palette from the header search field', async () => {
@@ -169,7 +193,7 @@ describe('AppShell — mobile', () => {
     expect(more).toHaveAttribute('aria-expanded', 'true')
     const drawer = document.getElementById('app-nav-drawer')
     expect(drawer?.className).not.toContain('invisible')
-    expect(within(drawer as HTMLElement).getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    expect(within(drawer as HTMLElement).getByRole('navigation', { name: /Main navigation/ })).toBeInTheDocument()
   })
 
   it('titles a nav screen in the app bar and gives a deeper one a back button', () => {
@@ -220,7 +244,7 @@ describe('AppShell — mobile', () => {
     setViewportWidth(375)
     mount('/dashboard')
     act(() => setViewportWidth(1280))
-    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: /Main navigation/ })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Bottom navigation' })).toBeNull()
     expect(bottomBarHeight()).toBe('')
   })

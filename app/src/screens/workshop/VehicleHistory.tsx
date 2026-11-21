@@ -8,8 +8,9 @@ import { Bilingual } from '@/components/ui/Bilingual'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useCollection, MAX_PAGE_SIZE, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
@@ -101,6 +102,10 @@ export function useServiceRecords(t: (s: string) => string) {
 
 export function VehicleHistory() {
   const { t } = usePreferences()
+  /* The phone keeps the timeline under the shell's app bar with the compact
+   *  header; the cards below already collapse through DataTable's
+   *  mobileCard, so the branch is the header and the page gap. */
+  const isMobile = useIsMobile()
   const { records, partial, isLoading, isError, error, refetch } = useServiceRecords(t)
 
   const columns: Column<ServiceRecord>[] = [
@@ -153,8 +158,12 @@ export function VehicleHistory() {
   )
 
   return (
-    <div className="flex min-w-0 animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader title="Vehicle History" titleEn="Vehicle History" subtitle={t('Service Records')} />
+    <div className={`flex min-w-0 animate-fade-up flex-col ${isMobile ? 'gap-4' : 'gap-6'} motion-reduce:animate-none`}>
+      {isMobile ? (
+        <MobilePageHeader icon="History" title={t('Vehicle History')} subtitle={t('Service Records')} />
+      ) : (
+        <PageHeader title="Vehicle History" titleEn="Vehicle History" subtitle={t('Service Records')} />
+      )}
 
       <div className="grid grid-cols-2 gap-4 sm:max-w-[520px]">
         <KpiCard

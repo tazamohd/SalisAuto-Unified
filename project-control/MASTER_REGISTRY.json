@@ -1,50 +1,96 @@
 {
-  "generatedAt": "2026-11-14",
+  "generatedAt": "2026-11-21",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 465,
-    "product": 406,
+    "capabilities": 471,
+    "product": 412,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 465,
+    "rendered": 471,
     "placeholder": 0,
-    "designedMobileOwed": 1,
+    "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 5,
-    "noBackend": 2,
-    "dataBacked": 329,
-    "e2eCovered": 465,
-    "contentAsserted": 462,
-    "renderedWithoutAssertion": 3,
-    "hasLoadingState": 336,
-    "hasErrorState": 330,
-    "hasEmptyState": 337,
-    "hasSuccessState": 91,
-    "axeSwept": 465,
+    "mockOnly": 0,
+    "noBackend": 0,
+    "dataBacked": 352,
+    "e2eCovered": 471,
+    "contentAsserted": 471,
+    "renderedWithoutAssertion": 0,
+    "hasLoadingState": 345,
+    "hasErrorState": 339,
+    "hasEmptyState": 349,
+    "hasSuccessState": 93,
+    "axeSwept": 471,
     "successStateOwed": 0,
-    "tabletVerified": 465,
-    "arabicVerified": 465,
+    "tabletVerified": 471,
+    "arabicVerified": 471,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 73,
+    "crudCreate": 74,
     "crudRead": 236,
-    "crudUpdate": 70,
-    "crudDelete": 46,
-    "unregisteredDesigns": 0,
-    "orphanScreenFiles": 5,
-    "productionReady": 29
+    "crudUpdate": 73,
+    "crudDelete": 47,
+    "unregisteredDesigns": 1,
+    "orphanScreenFiles": 49,
+    "productionReady": 192
   },
-  "unregisteredDesigns": [],
+  "unregisteredDesigns": [
+    "PublicPortal.Marketplace"
+  ],
   "orphanScreenFiles": [
+    "src/screens/admin/SettingsShell.tsx",
+    "src/screens/admin/useSystemIntegrations.ts",
+    "src/screens/ai/AIAutomation.tsx",
+    "src/screens/ai/AIChatbot.tsx",
+    "src/screens/ai/AIChatbotAssistant.tsx",
+    "src/screens/ai/AIServiceAdvisor.tsx",
+    "src/screens/ai/SmartPartsRecommendations.tsx",
+    "src/screens/auth/AuthFormField.tsx",
     "src/screens/dashboard/OperationalDashboard.tsx",
+    "src/screens/feature/FeatureLayouts.tsx",
+    "src/screens/feature/layouts.ts",
+    "src/screens/hr/StaffGap.tsx",
     "src/screens/hr/payroll-modals.tsx",
     "src/screens/hr/staff-modals.tsx",
+    "src/screens/inventory/AddPartModal.tsx",
+    "src/screens/inventory/InventoryBits.tsx",
+    "src/screens/inventory/InventoryReportPanels.tsx",
+    "src/screens/inventory/InventoryReportTable.tsx",
+    "src/screens/inventory/InventoryScreen.tsx",
+    "src/screens/inventory/MovementDrawer.tsx",
+    "src/screens/inventory/MovementHistory.tsx",
+    "src/screens/inventory/MovementModal.tsx",
+    "src/screens/inventory/PartsTable.tsx",
+    "src/screens/inventory/PricingTab.tsx",
+    "src/screens/inventory/RecordMovementModal.tsx",
+    "src/screens/inventory/ReservationModal.tsx",
+    "src/screens/inventory/ledger.ts",
+    "src/screens/inventory/movementApi.ts",
+    "src/screens/inventory/movementKinds.ts",
+    "src/screens/inventory/partFields.ts",
+    "src/screens/parts/PartsNetworkDashboardSpec.tsx",
+    "src/screens/parts/PartsNetworkIncomingRequests.tsx",
+    "src/screens/parts/PartsNetworkMyRequests.tsx",
+    "src/screens/public/Marketplace.tsx",
+    "src/screens/public/sections/CtaBanner.tsx",
+    "src/screens/public/sections/Hero.tsx",
+    "src/screens/public/sections/HowItWorks.tsx",
+    "src/screens/public/sections/LeadField.tsx",
+    "src/screens/public/sections/LeadOutcome.tsx",
+    "src/screens/public/sections/PartnerLogos.tsx",
+    "src/screens/public/sections/Testimonials.tsx",
+    "src/screens/public/sections/TrustBand.tsx",
+    "src/screens/public/sections/ValueProposition.tsx",
+    "src/screens/registry/registryShared.tsx",
+    "src/screens/workshop/ScheduleTimeline.tsx",
     "src/screens/workshop/delivery-parts.tsx",
+    "src/screens/workshop/estimate-parts.tsx",
+    "src/screens/workshop/inspection-parts.tsx",
     "src/screens/workshop/workshop-qc-parts.tsx"
   ],
   "entries": [
@@ -94,7 +140,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -151,15 +197,13 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
-        "brand-profile/branches/:id",
-        "diagnostics/devices/:id",
         "integrations",
-        "integrations/oem-subscriptions/summary",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization"
+        "organization",
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -174,7 +218,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -184,7 +228,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -369,7 +413,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "pdpl/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -512,13 +556,12 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointment-reminders/:id/send",
         "assistant/actions/:id/confirm",
+        "assistant/actions/:id/reject",
         "assistant/threads",
-        "insurance-claims/:id/reject",
-        "pdpl/settings",
-        "support/chat/threads",
-        "support/chat/threads/:id"
+        "assistant/threads/:id",
+        "assistant/threads/:id/messages",
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -655,8 +698,8 @@
       "purpose": "Booking list",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "MISSING",
-      "responsive": "MISSING",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -681,7 +724,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -691,14 +734,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOBILE_MISSING",
-        "DESKTOP_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ApprovalInbox",
@@ -725,8 +765,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/ApprovalInbox.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Approvals.dc.html",
+      "designMobileSource": "project/workshop-flow/Approvals.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Approve/reject items above your delegated limit",
@@ -743,8 +783,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "estimates",
-        "platform/registrations"
+        "approvals",
+        "estimates"
       ],
       "crud": {
         "create": false,
@@ -970,8 +1010,8 @@
       "dataSource": [
         "parts-catalog/lookups",
         "parts-catalog/search",
-        "parts/:id/catalog-references/:id",
-        "status"
+        "parts-catalog/status",
+        "parts/:id/catalog-references/:id"
       ],
       "crud": {
         "create": false,
@@ -986,7 +1026,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -996,7 +1036,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -1041,6 +1081,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/aging",
         "accounting/tax/return"
       ],
       "crud": {
@@ -1056,7 +1097,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1066,7 +1107,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -1187,7 +1228,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "platform/registrations"
+        "audit-log",
+        "audit-log/export"
       ],
       "crud": {
         "create": false,
@@ -1202,7 +1244,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1212,7 +1254,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -1258,7 +1300,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "pdpl/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -1324,8 +1366,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/referrals",
-        "platform/registrations"
+        "backup/drills"
       ],
       "crud": {
         "create": false,
@@ -1340,7 +1381,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1350,7 +1391,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -1411,7 +1452,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1421,7 +1462,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -1528,13 +1569,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/biometric/enrol"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -1548,7 +1591,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1558,13 +1601,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Branches",
@@ -1619,7 +1660,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1629,7 +1670,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -1894,10 +1935,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "accountGroups",
+        "chartOfAccounts"
       ],
       "crud": {
         "create": true,
@@ -1912,7 +1951,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -1922,7 +1961,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2106,7 +2145,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -2474,7 +2513,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -2484,7 +2523,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2532,7 +2571,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "video-estimates"
+        "customer-app/insurance"
       ],
       "crud": {
         "create": false,
@@ -2594,8 +2633,8 @@
       "purpose": "Customer mobile app — Loans",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -2606,13 +2645,13 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "customer-app/loans",
         "jobs",
-        "loanContracts",
         "vehicles"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -2633,7 +2672,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2754,9 +2793,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/notifications",
         "customer-app/notifications/:id/read",
-        "customer-app/notifications/read-all",
-        "platform/registrations"
+        "customer-app/notifications/read-all"
       ],
       "crud": {
         "create": false,
@@ -2771,7 +2810,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -2781,7 +2820,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2846,7 +2885,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -2856,7 +2895,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2977,8 +3016,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs",
-        "loanContracts"
+        "customer-app/loans",
+        "jobs"
       ],
       "crud": {
         "create": false,
@@ -2993,7 +3032,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -3003,7 +3042,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3051,9 +3090,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/wallet",
         "customer-app/wallet/tokens",
-        "sales-targets/:id",
-        "video-estimates"
+        "customer-app/wallet/tokens/:id"
       ],
       "crud": {
         "create": false,
@@ -3128,7 +3167,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "approvalLines",
         "estimates",
         "estimates/:id/request-approval-otp",
         "estimates/:id/verify-approval-otp"
@@ -3224,7 +3262,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -3234,7 +3272,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3299,7 +3337,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -3309,7 +3347,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3524,7 +3562,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -3534,7 +3572,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3590,7 +3628,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -3600,7 +3638,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3664,7 +3702,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -3674,7 +3712,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4341,7 +4379,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4351,7 +4389,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4487,7 +4525,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4497,7 +4535,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4565,7 +4603,7 @@
       "audit": false,
       "tests": {
         "unit": true,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4575,7 +4613,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4639,7 +4677,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4649,7 +4687,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4716,7 +4754,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4726,7 +4764,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4791,7 +4829,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4801,7 +4839,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4917,7 +4955,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4927,7 +4965,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5063,7 +5101,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -5073,7 +5111,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5337,7 +5375,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -5347,7 +5385,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5396,7 +5434,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "parts"
+        "parts",
+        "procurement/reports/open-payables"
       ],
       "crud": {
         "create": true,
@@ -5625,7 +5664,7 @@
       "audit": false,
       "tests": {
         "unit": true,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -5635,7 +5674,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5665,8 +5704,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/InvoiceDetail.dc.html",
-      "designMobileSource": "project/InvoiceDetail.Mobile.dc.html",
+      "designSource": "project/workshop-flow/InvoiceDetail.dc.html",
+      "designMobileSource": "project/workshop-flow/InvoiceDetail.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Full invoice — line items + totals + ZATCA",
@@ -5702,7 +5741,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -5712,7 +5751,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5776,7 +5815,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -5786,7 +5825,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5816,8 +5855,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Invoices.dc.html",
-      "designMobileSource": "project/Invoices.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Invoices.dc.html",
+      "designMobileSource": "project/workshop-flow/Invoices.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Invoice ledger",
@@ -5834,11 +5873,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoices"
+        "invoices",
+        "invoices/summary",
+        "jobs"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -5849,7 +5890,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -5859,7 +5900,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -5906,11 +5947,12 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "customers",
+        "estimates",
         "invoiceLines",
         "invoices",
         "jobs",
@@ -5921,7 +5963,7 @@
         "create": false,
         "read": true,
         "update": false,
-        "delete": false
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -6158,7 +6200,7 @@
       "audit": false,
       "tests": {
         "unit": true,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -6168,7 +6210,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -6364,7 +6406,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -6437,7 +6479,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -6447,7 +6489,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -6508,7 +6550,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -6518,7 +6560,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -6609,8 +6651,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Login.dc.html",
-      "designMobileSource": "project/Login.Mobile.dc.html",
+      "designSource": "project/workshop-flow/SignIn.dc.html",
+      "designMobileSource": "project/workshop-flow/SignIn.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Sign in — 14 demo roles fill credentials",
@@ -6620,13 +6662,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/login"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -6650,13 +6694,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-LogoutConfirmation",
@@ -6820,7 +6862,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
@@ -6894,9 +6936,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "job-timer/settings",
         "outputs",
-        "pdpl/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -7107,7 +7148,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
@@ -7270,7 +7311,6 @@
         "diagnostics/devices/:id/readings",
         "diagnostics/integrations",
         "dtcCodes",
-        "estimates/:id",
         "obdDevices"
       ],
       "crud": {
@@ -7386,8 +7426,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Onboarding.dc.html",
-      "designMobileSource": "project/Onboarding.Mobile.dc.html",
+      "designSource": "project/workshop-flow/WorkshopSetup.dc.html",
+      "designMobileSource": "project/workshop-flow/WorkshopSetup.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Multi-step onboarding",
@@ -7397,13 +7437,18 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/me",
+        "org-settings",
+        "org-settings/org",
+        "organization"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -7417,7 +7462,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -7427,13 +7472,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-OperationalReports",
@@ -7641,7 +7684,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -7651,7 +7694,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -7736,8 +7779,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/OTPVerification.dc.html",
-      "designMobileSource": "project/OTPVerification.Mobile.dc.html",
+      "designSource": "project/workshop-flow/VerifyCode.dc.html",
+      "designMobileSource": "project/workshop-flow/VerifyCode.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "6-digit OTP verify (email or SMS)",
@@ -7747,13 +7790,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/verify-otp"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -7767,7 +7812,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -7777,13 +7822,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsNetwork",
@@ -8428,7 +8471,7 @@
       "audit": false,
       "tests": {
         "unit": true,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -8438,7 +8481,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -8566,7 +8609,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -8576,7 +8619,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -8717,7 +8760,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -8727,7 +8770,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -8781,7 +8824,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -8791,7 +8834,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -9214,13 +9257,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/leads"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -9234,7 +9279,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -9244,13 +9289,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.Careers",
@@ -9470,13 +9513,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/leads"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -9500,13 +9545,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.FindGarage",
@@ -9556,7 +9599,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -9566,7 +9609,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -10686,13 +10729,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/leads"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -10716,13 +10761,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.Resources",
@@ -11621,7 +11664,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -11631,7 +11674,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -11683,7 +11726,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -11791,8 +11834,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Reports.dc.html",
-      "designMobileSource": "project/Reports.Mobile.dc.html",
+      "designSource": "project/workshop-flow/ReportsHome.dc.html",
+      "designMobileSource": "project/workshop-flow/ReportsHome.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Standard operational reports",
@@ -12065,8 +12108,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/RolesPermissions.dc.html",
-      "designMobileSource": "project/RolesPermissions.Mobile.dc.html",
+      "designSource": "project/workshop-flow/SettingsRoles.dc.html",
+      "designMobileSource": "project/workshop-flow/SettingsRoles.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Editable RBAC matrix (14 roles × 28 modules)",
@@ -12076,13 +12119,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "admin/staff"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12096,7 +12141,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12106,13 +12151,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SalesReports",
@@ -12135,8 +12178,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/SalesReports.dc.html",
-      "designMobileSource": "project/SalesReports.Mobile.dc.html",
+      "designSource": "project/workshop-flow/RevenueReport.dc.html",
+      "designMobileSource": "project/workshop-flow/RevenueReport.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Revenue reports",
@@ -12231,7 +12274,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12287,9 +12330,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "brand-profile/branches/:id",
-        "diagnostics/devices/:id",
         "org-settings",
+        "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
         "organization"
@@ -12307,7 +12349,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12317,7 +12359,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -12386,7 +12428,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12396,7 +12438,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -12583,7 +12625,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12627,13 +12669,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/sso"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12647,7 +12691,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12657,13 +12701,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Subscription",
@@ -12703,8 +12745,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "subscription/requests",
-        "video-estimates"
+        "subscription",
+        "subscription/requests"
       ],
       "crud": {
         "create": false,
@@ -12719,7 +12761,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12729,7 +12771,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -12788,7 +12830,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12798,7 +12840,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -12845,12 +12887,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "purchaseOrders",
-        "suppliers"
+        "portal/supplier/overview"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -12861,7 +12902,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12871,7 +12912,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -12918,11 +12959,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "purchaseOrders"
+        "portal/supplier/overview"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -12933,7 +12974,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12943,7 +12984,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -12987,11 +13028,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integration-center",
         "integration-center/:id/credentials",
         "integration-center/:id/events",
         "integration-center/:id/health-check",
-        "integration-center/:id/sync",
-        "platform/registrations"
+        "integration-center/:id/sync"
       ],
       "crud": {
         "create": false,
@@ -13078,7 +13119,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -13088,7 +13129,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -13119,8 +13160,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/TechnicianKB.dc.html",
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/RepairGuide.dc.html",
+      "designMobileSource": "project/workshop-flow/RepairGuide.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Technician knowledge base (procedures, torque, DTCs)",
@@ -13210,7 +13251,8 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "jobs"
+        "jobs",
+        "timeClockEntries"
       ],
       "crud": {
         "create": false,
@@ -13284,8 +13326,8 @@
       "dataSource": [
         "invoiceLines",
         "invoices",
-        "jobs",
-        "time-clock/current"
+        "job-timer/current",
+        "jobs"
       ],
       "crud": {
         "create": false,
@@ -13374,7 +13416,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -13384,7 +13426,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -13519,7 +13561,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -13529,7 +13571,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -13645,7 +13687,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -15330,7 +15372,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -15340,7 +15382,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -15411,7 +15453,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -15421,7 +15463,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -15486,7 +15528,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -15496,7 +15538,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -15690,7 +15732,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -15812,16 +15854,16 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "workflowBuilder"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -15831,7 +15873,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -15841,7 +15883,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -15896,8 +15938,8 @@
         "customers",
         "inspectionFindings",
         "inspectionMedia",
-        "public/vehicle-history/:id",
-        "vehicles"
+        "vehicles",
+        "workshop/check-in-policy"
       ],
       "crud": {
         "create": false,
@@ -16053,15 +16095,13 @@
       "dataBacked": true,
       "dataSource": [
         "cannedJobs",
-        "customers",
         "estimates",
-        "inspectionFindings",
-        "vehicles"
+        "inspectionFindings"
       ],
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -16133,9 +16173,7 @@
       "dataBacked": true,
       "dataSource": [
         "inspectionFindings",
-        "inspectionMedia",
-        "technicians",
-        "vehicles"
+        "inspectionMedia"
       ],
       "crud": {
         "create": false,
@@ -16446,7 +16484,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -16456,7 +16494,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -16496,8 +16534,8 @@
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -16524,7 +16562,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -16534,7 +16572,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -16598,7 +16636,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -16608,7 +16646,152 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-Supplier-Bill-Detail",
+      "name": "Supplier-Bill-Detail",
+      "title": "Supplier-Bill-Detail",
+      "route": "/supplier-bill-detail",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/supplier-bills/:id/payments",
+        "supplierBills"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "TESTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-Purchase-Order-Detail",
+      "name": "Purchase-Order-Detail",
+      "title": "Purchase-Order-Detail",
+      "route": "/purchase-order-detail",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "procurement/purchase-orders/:id/lines",
+        "purchaseOrders"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -16749,7 +16932,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -16759,7 +16942,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -16825,7 +17008,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -16835,7 +17018,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -16895,7 +17078,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -16905,7 +17088,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -16943,13 +17126,20 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "DONE",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accountGroups",
+        "accountJournals",
+        "accountTaxes",
+        "chartOfAccounts",
+        "partners",
+        "paymentTerms"
+      ],
       "crud": {
         "create": true,
         "read": true,
@@ -16973,13 +17163,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Claim-Settlement",
@@ -17036,7 +17224,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17046,7 +17234,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17107,7 +17295,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17117,7 +17305,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17178,7 +17366,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17188,7 +17376,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17255,7 +17443,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17265,7 +17453,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17328,7 +17516,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17338,7 +17526,81 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-FleetPortal",
+      "name": "FleetPortal",
+      "title": "FleetPortal",
+      "route": "/fleet-portal",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/FleetPortal.dc.html",
+      "designMobileSource": "project/workshop-flow/FleetPortal.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "portal/fleet/estimates/:id/decision",
+        "portal/fleet/overview"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17403,7 +17665,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17413,7 +17675,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17445,8 +17707,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Quotes.dc.html",
+      "designMobileSource": "project/workshop-flow/Quotes.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17478,7 +17740,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17488,7 +17750,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17520,8 +17782,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/QuoteNew.dc.html",
+      "designMobileSource": "project/workshop-flow/QuoteNew.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17542,7 +17804,7 @@
       ],
       "crud": {
         "create": true,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -17553,7 +17815,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17563,7 +17825,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17592,8 +17854,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/DailyClose.dc.html",
+      "designMobileSource": "project/workshop-flow/DailyClose.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17608,8 +17870,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "daily-close"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -17623,7 +17887,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17633,13 +17897,84 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
+    },
+    {
+      "screenId": "D-RecordPayment",
+      "name": "RecordPayment",
+      "title": "RecordPayment",
+      "route": "/invoice-payment",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "payments",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "advisor:vc",
+        "accountant:vcedax",
+        "frontdesk:vc",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/RecordPayment.dc.html",
+      "designMobileSource": "project/workshop-flow/RecordPayment.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "invoices",
+        "jobs"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "TESTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
     },
     {
       "screenId": "D-Report-Export",
@@ -17667,8 +18002,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/ReportExport.dc.html",
+      "designMobileSource": "project/workshop-flow/ReportExport.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17678,16 +18013,21 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "estimates",
+        "expenses",
+        "invoices",
+        "receipts"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -17708,13 +18048,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Accounting-Dashboard",
@@ -17755,8 +18093,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/payables/summary",
         "bankStatements",
-        "integrations/oem-subscriptions/summary",
         "invoices/summary",
         "journalEntries"
       ],
@@ -17773,7 +18111,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17783,7 +18121,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -17809,8 +18147,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/NotificationSettings.dc.html",
+      "designMobileSource": "project/workshop-flow/NotificationSettings.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
@@ -17825,8 +18163,12 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "devices/push-tokens",
+        "notification-preferences",
+        "notification-preferences/:id"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -17840,7 +18182,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17850,13 +18192,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-System-Status",
@@ -17894,8 +18234,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "integration-center",
+        "system/status"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -17909,7 +18252,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -17919,13 +18262,162 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
+    },
+    {
+      "screenId": "D-Part-Detail",
+      "name": "Part-Detail",
+      "title": "Part-Detail",
+      "route": "/part-detail",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/PartDetail.dc.html",
+      "designMobileSource": "project/workshop-flow/PartDetail.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "partWarranties",
+        "parts",
+        "purchaseOrders",
+        "requisitions"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-Goods-Receipt",
+      "name": "Goods-Receipt",
+      "title": "Goods-Receipt",
+      "route": "/goods-receipt",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": "project/workshop-flow/GoodsReceipt.dc.html",
+      "designMobileSource": "project/workshop-flow/GoodsReceipt.Mobile.dc.html",
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "purchaseOrders",
+        "requisitions"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
     },
     {
       "screenId": "D-EstimateApproval",
@@ -17960,7 +18452,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "estimates/:id",
         "public/estimates/:id/quote",
         "public/estimates/:id/request-otp",
         "public/estimates/:id/sign",
@@ -17983,19 +18474,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-WaitingRoomBoard",
@@ -18049,7 +18538,7 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
@@ -18059,9 +18548,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SharedVehicleHistory",
@@ -18094,8 +18581,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/vehicle-history/:id"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18113,20 +18602,17 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": true,
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION",
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-001",
@@ -18192,7 +18678,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -18202,7 +18688,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18244,8 +18730,8 @@
       "purpose": "Personalized landing page after login.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18272,7 +18758,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -18282,7 +18768,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18351,7 +18837,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -18361,7 +18847,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18425,7 +18911,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -18435,7 +18921,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18470,8 +18956,8 @@
       "purpose": "Managing customer loyalty points and tier status.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18544,8 +19030,8 @@
       "purpose": "Monitoring online reviews and internal ratings.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18616,8 +19102,8 @@
       "purpose": "Tracking customer referrals and rewards.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18630,8 +19116,7 @@
         "crm/referrals",
         "crm/referrals/:id/cancel",
         "crm/referrals/:id/reward",
-        "crm/referrals/codes",
-        "video-estimates"
+        "crm/referrals/codes"
       ],
       "crud": {
         "create": false,
@@ -18691,8 +19176,8 @@
       "purpose": "Setting up reward tiers and point systems.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18703,8 +19188,7 @@
       "dataBacked": true,
       "dataSource": [
         "crm/loyalty/settings",
-        "integrations/oem-subscriptions/summary",
-        "pdpl/settings"
+        "crm/loyalty/summary"
       ],
       "crud": {
         "create": false,
@@ -18837,8 +19321,8 @@
       "purpose": "Automating SMS and email reminders for appointments.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18848,10 +19332,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointment-reminders",
         "appointment-reminders/:id/send",
         "appointments",
-        "appointments/:id/reminders",
-        "platform/registrations"
+        "appointments/:id/reminders"
       ],
       "crud": {
         "create": false,
@@ -18866,7 +19350,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -18876,7 +19360,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18913,8 +19397,8 @@
       "purpose": "Visual calendar view of all scheduled services.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18939,7 +19423,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -18949,7 +19433,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18989,8 +19473,8 @@
       "purpose": "Resource-based scheduling for service bays and technicians.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19017,7 +19501,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19027,7 +19511,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19064,8 +19548,8 @@
       "purpose": "Intelligent scheduling optimized for workshop capacity.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19090,7 +19574,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19100,7 +19584,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19140,8 +19624,8 @@
       "purpose": "Automatic assignment of jobs based on technician skill and load.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19167,7 +19651,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19177,7 +19661,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19217,8 +19701,8 @@
       "purpose": "Optimizing pickup and delivery routes for vehicles.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19243,7 +19727,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19253,7 +19737,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19368,8 +19852,8 @@
       "purpose": "Digital inspection forms and checklists.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19405,7 +19889,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19438,15 +19922,15 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/InspectionTemplates.dc.html",
+      "designMobileSource": "project/workshop-flow/InspectionTemplates.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/022-Vehicle-Checklist.png",
       "mobileType": "B-responsive",
       "purpose": "Standardized pre-service vehicle walkaround checklists.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19463,7 +19947,7 @@
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -19473,7 +19957,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19483,7 +19967,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19522,8 +20006,8 @@
       "purpose": "Comprehensive record of all past services for a vehicle.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19550,7 +20034,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19560,7 +20044,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19599,8 +20083,8 @@
       "purpose": "Real-time monitoring of vehicle systems and alerts.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19610,7 +20094,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "video-estimates"
+        "vehicle-health"
       ],
       "crud": {
         "create": false,
@@ -19625,7 +20109,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19635,7 +20119,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19749,8 +20233,8 @@
       "purpose": "Tracking vehicle location within the garage parking/storage.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19778,7 +20262,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19788,7 +20272,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19827,8 +20311,8 @@
       "purpose": "Automatic identification of vehicle specs from VIN.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -19838,10 +20322,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "vehicles",
         "vin/decode",
         "vin/decodes/:id/save-to-vehicle",
+        "vin/decodes/summary",
         "vinDecodes"
       ],
       "crud": {
@@ -19857,7 +20341,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -19867,7 +20351,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19906,12 +20390,12 @@
       "purpose": "Real-time dashboard for managed fleet vehicles.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
@@ -19981,8 +20465,8 @@
       "purpose": "Tracking tire conditions, rotations, and storage.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20010,7 +20494,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20020,7 +20504,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20059,8 +20543,8 @@
       "purpose": "Managing the garage's fleet of courtesy cars.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20087,7 +20571,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20097,7 +20581,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20137,8 +20621,8 @@
       "purpose": "Dispatching and tracking towing services.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20148,9 +20632,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "towProviders",
-        "towRequests"
+        "towRequests",
+        "towing/summary"
       ],
       "crud": {
         "create": true,
@@ -20165,7 +20649,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20175,7 +20659,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20215,8 +20699,8 @@
       "purpose": "Managing relationships with towing providers.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20226,10 +20710,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "towProviders",
         "towRequests",
-        "towTrucks"
+        "towTrucks",
+        "towing/summary"
       ],
       "crud": {
         "create": true,
@@ -20244,7 +20728,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20254,7 +20738,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20369,8 +20853,8 @@
       "purpose": "Photo-documented vehicle intake process.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20397,7 +20881,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20407,7 +20891,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20522,8 +21006,8 @@
       "purpose": "Centralized hub for OBD-II scan data and error codes.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20533,7 +21017,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
+        "diagnostics/hub-summary",
         "obdDevices",
         "obdReadings"
       ],
@@ -20550,7 +21034,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20560,7 +21044,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20600,8 +21084,8 @@
       "purpose": "AI-driven prediction of potential component failures.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20632,7 +21116,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20642,7 +21126,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20681,8 +21165,8 @@
       "purpose": "Scheduling maintenance based on usage and AI predictions.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20713,7 +21197,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20723,7 +21207,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20756,8 +21240,8 @@
       "purpose": "Managing licenses for manufacturer-specific diagnostics.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20785,7 +21269,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20795,7 +21279,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20834,8 +21318,8 @@
       "purpose": "Standardized labor and parts packages for common jobs.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20861,7 +21345,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20871,7 +21355,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20904,15 +21388,15 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/TechBoard.dc.html",
+      "designMobileSource": "project/workshop-flow/TechBoard.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/043-Service-Bay-Dashboard.png",
       "mobileType": "B-responsive",
       "purpose": "Real-time status of all workshop service bays.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -20938,7 +21422,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -20948,7 +21432,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -20988,8 +21472,8 @@
       "purpose": "Real-time progress updates for customers.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21015,7 +21499,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21025,7 +21509,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21065,8 +21549,8 @@
       "purpose": "Final inspection process before vehicle delivery.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21092,7 +21576,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21102,7 +21586,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21142,8 +21626,8 @@
       "purpose": "AI-assisted visual inspection for paint and body quality.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21220,8 +21704,8 @@
       "purpose": "Sending video-based repair explanations to customers.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21249,7 +21733,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21259,7 +21743,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21439,8 +21923,8 @@
       "purpose": "Processing and tracking customer refunds.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21450,8 +21934,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoices",
-        "platform/registrations"
+        "credit-notes",
+        "invoices"
       ],
       "crud": {
         "create": false,
@@ -21466,7 +21950,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21476,7 +21960,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21514,8 +21998,8 @@
       "purpose": "Tracking stock levels for parts and consumables.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21525,6 +22009,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "inventory/reports/low-stock",
         "parts"
       ],
       "crud": {
@@ -21550,7 +22035,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21588,8 +22073,8 @@
       "purpose": "Checking stock across multiple branches or suppliers.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21614,7 +22099,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21624,7 +22109,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21661,8 +22146,8 @@
       "purpose": "Automatic purchasing based on threshold levels.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21691,7 +22176,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21701,7 +22186,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21740,8 +22225,8 @@
       "purpose": "AI-driven suggestions for related parts during estimation.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21767,7 +22252,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21777,7 +22262,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21816,8 +22301,8 @@
       "purpose": "Upsell and preventative part replacement suggestions.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21843,7 +22328,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21853,7 +22338,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21891,8 +22376,8 @@
       "purpose": "AI-predicted stock needs based on historical trends.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21917,7 +22402,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -21927,7 +22412,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21964,8 +22449,8 @@
       "purpose": "Management of AI-triggered purchase orders.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -21994,7 +22479,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22004,7 +22489,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22042,8 +22527,8 @@
       "purpose": "Master list of all spare parts with specifications.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -22068,7 +22553,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22078,7 +22563,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22116,8 +22601,8 @@
       "purpose": "Mobile-ready interface for rapid stock management.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -22142,7 +22627,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22152,7 +22637,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22190,8 +22675,8 @@
       "purpose": "Managing bin locations and internal part transfers.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -22227,7 +22712,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22265,8 +22750,8 @@
       "purpose": "3D exploded views for parts identification.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -22291,7 +22776,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22301,7 +22786,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22337,8 +22822,8 @@
       "purpose": "B2B portal for buying/selling parts with other garages.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -22375,7 +22860,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22439,7 +22924,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22449,7 +22934,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22513,7 +22998,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22523,7 +23008,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22560,8 +23045,8 @@
       "purpose": "Database of vendors and parts suppliers.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -22586,7 +23071,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22596,7 +23081,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22633,8 +23118,8 @@
       "purpose": "Generating and tracking orders to suppliers.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -22659,7 +23144,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22669,7 +23154,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22716,7 +23201,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "part-requests/:id/:id",
         "portal/supplier/overview"
       ],
       "crud": {
@@ -22732,7 +23216,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -22742,7 +23226,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23028,7 +23512,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23038,7 +23522,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23101,7 +23585,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23111,7 +23595,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23233,11 +23717,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "purchaseOrders"
+        "procurement/reports/open-payables"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -23321,7 +23805,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23331,7 +23815,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23394,7 +23878,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23404,7 +23888,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23467,7 +23951,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23477,7 +23961,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23540,7 +24024,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23550,7 +24034,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23612,7 +24096,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23622,7 +24106,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23685,7 +24169,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23695,7 +24179,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23743,7 +24227,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary"
+        "procurement/reports/summary"
       ],
       "crud": {
         "create": false,
@@ -23758,7 +24242,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23768,7 +24252,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23808,8 +24292,8 @@
       "purpose": "Home screen for workshop technicians.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -23834,7 +24318,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23844,7 +24328,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -23877,8 +24361,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/TechMyJobs.dc.html",
+      "designMobileSource": "project/workshop-flow/TechMyJobs.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/091-Technician-Portal-My-Jobs.png",
       "mobileType": "B-responsive",
       "purpose": "List of assigned tasks for the technician.",
@@ -23895,8 +24379,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs",
-        "time-clock/current"
+        "job-timer/current",
+        "jobs"
       ],
       "crud": {
         "create": false,
@@ -23967,10 +24451,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -23986,7 +24470,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -23996,7 +24480,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24060,7 +24544,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24070,7 +24554,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24132,7 +24616,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24142,7 +24626,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24178,8 +24662,8 @@
       "purpose": "Managing certifications and skills.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -24189,7 +24673,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -24206,7 +24689,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24216,7 +24699,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24262,8 +24745,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "time-clock/current",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -24279,7 +24762,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24289,7 +24772,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24423,7 +24906,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24433,7 +24916,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24464,15 +24947,15 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/TechnicianProfile.dc.html",
+      "designMobileSource": "project/workshop-flow/TechnicianProfile.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/099-Technician-Management.png",
       "mobileType": "B-responsive",
       "purpose": "Managing technician teams and assignments.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -24507,7 +24990,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24642,7 +25125,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24652,7 +25135,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24688,8 +25171,8 @@
       "purpose": "Quick access dashboard for mobile technicians.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -24699,8 +25182,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "jobs"
+        "jobs",
+        "portal/technician/parts",
+        "time-clock/current",
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -24715,7 +25200,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24725,7 +25210,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24760,8 +25245,8 @@
       "purpose": "Mobile-based time recording.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -24771,10 +25256,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -24790,7 +25275,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24800,7 +25285,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24862,7 +25347,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24872,7 +25357,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24908,8 +25393,8 @@
       "purpose": "Managing mobile app settings and profile.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -24919,7 +25404,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -24936,7 +25420,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -24946,7 +25430,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25011,7 +25495,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -25021,7 +25505,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25303,7 +25787,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -25313,7 +25797,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25376,7 +25860,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -25386,7 +25870,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25423,8 +25907,8 @@
       "purpose": "Real-time progress for customer services.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -25449,7 +25933,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -25459,7 +25943,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25522,7 +26006,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -25532,7 +26016,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25596,7 +26080,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -25606,7 +26090,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25643,8 +26127,8 @@
       "purpose": "Booking appointments via mobile app.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -25679,7 +26163,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25716,8 +26200,8 @@
       "purpose": "Managing vehicles on mobile.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -25752,7 +26236,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -25888,7 +26372,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -25898,7 +26382,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -26008,8 +26492,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -26044,7 +26528,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -26181,7 +26665,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -26191,7 +26675,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -26435,8 +26919,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -26576,8 +27060,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -26602,7 +27086,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -26612,7 +27096,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -26647,8 +27131,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -26684,7 +27168,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -26719,8 +27203,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -26756,7 +27240,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -26787,15 +27271,15 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/ShiftRoster.dc.html",
+      "designMobileSource": "project/workshop-flow/ShiftRoster.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/137-Staff-Scheduling.png",
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -26831,7 +27315,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27088,8 +27572,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -27126,7 +27610,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27161,8 +27645,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -27197,7 +27681,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27384,8 +27868,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/general-ledger",
+        "accounting/reports/trial-balance-by-period"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27399,7 +27886,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27409,13 +27896,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-148",
@@ -27454,8 +27939,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/trial-balance-by-period"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27469,7 +27956,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27479,13 +27966,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-149",
@@ -27515,8 +28000,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -27541,7 +28026,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27551,7 +28036,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27585,8 +28070,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -27611,7 +28096,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27621,7 +28106,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27655,8 +28140,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -27681,7 +28166,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27691,7 +28176,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27721,8 +28206,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Receivables.dc.html",
+      "designMobileSource": "project/workshop-flow/Receivables.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/152-Accounts-Receivable.png",
       "mobileType": "B-responsive",
       "purpose": null,
@@ -27739,6 +28224,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/aging",
         "invoices",
         "invoices/summary"
       ],
@@ -27755,7 +28241,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27765,7 +28251,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27792,15 +28278,15 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/SupplierBills.dc.html",
+      "designMobileSource": "project/workshop-flow/SupplierBills.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/153-Accounts-Payable.png",
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -27810,8 +28296,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/payables/summary",
         "chartOfAccounts",
-        "integrations/oem-subscriptions/summary",
         "purchaseOrders",
         "supplierBills",
         "suppliers"
@@ -27829,7 +28315,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27839,7 +28325,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27873,8 +28359,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -27884,11 +28370,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bankStatements"
+        "accounting/bank-accounts/summary"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -27909,7 +28395,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -27956,8 +28442,7 @@
       "dataSource": [
         "accounting/reports/statements",
         "budgets",
-        "budgets/:id/transition",
-        "integrations/oem-subscriptions"
+        "budgets/:id/transition"
       ],
       "crud": {
         "create": false,
@@ -27972,7 +28457,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -27982,7 +28467,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28042,7 +28527,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28052,7 +28537,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28112,7 +28597,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28122,7 +28607,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28182,7 +28667,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28192,7 +28677,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28252,7 +28737,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28262,7 +28747,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28323,7 +28808,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28333,7 +28818,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28367,8 +28852,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -28403,7 +28888,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28463,7 +28948,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28473,7 +28958,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28533,7 +29018,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28543,7 +29028,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28603,7 +29088,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28613,7 +29098,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28658,6 +29143,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/expenses/:id/approve",
+        "accounting/expenses/:id/pay",
+        "accounting/expenses/summary",
         "expenses"
       ],
       "crud": {
@@ -28731,9 +29219,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions",
         "invoices",
         "invoices/summary",
+        "sales-targets",
         "sales-targets/:id"
       ],
       "crud": {
@@ -28749,7 +29237,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28759,7 +29247,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28793,8 +29281,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -28804,11 +29292,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations"
+        "integration-center"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -28829,7 +29317,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28863,8 +29351,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -28874,7 +29362,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28890,7 +29377,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -28900,7 +29387,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -28934,8 +29421,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -28970,7 +29457,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29004,8 +29491,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29031,7 +29518,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -29041,7 +29528,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29075,8 +29562,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29102,7 +29589,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -29112,7 +29599,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29147,8 +29634,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29183,7 +29670,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29218,8 +29705,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29232,8 +29719,7 @@
         "crm/automation/rules",
         "crm/automation/rules/:id",
         "crm/automation/rules/:id/run",
-        "crm/automation/runs:id",
-        "integrations/oem-subscriptions"
+        "crm/automation/runs:id"
       ],
       "crud": {
         "create": false,
@@ -29293,8 +29779,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29329,7 +29815,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29364,8 +29850,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
@@ -29435,8 +29921,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
@@ -29506,8 +29992,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
@@ -29571,15 +30057,15 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Inbox.dc.html",
+      "designMobileSource": "project/workshop-flow/Inbox.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/179-Chat.png",
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29589,10 +30075,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/portal-messages",
-        "integration-center/:id",
         "support/chat/threads",
         "support/chat/threads/:id",
+        "support/chat/threads/:id/messages",
         "support/chat/threads/:id/status"
       ],
       "crud": {
@@ -29654,8 +30139,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29733,8 +30218,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29769,7 +30254,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29802,8 +30287,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29832,7 +30317,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -29842,7 +30327,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29876,8 +30361,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29887,8 +30372,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
-        "organization"
+        "organization",
+        "status",
+        "submissions"
       ],
       "crud": {
         "create": false,
@@ -29903,7 +30389,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -29913,7 +30399,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -29947,8 +30433,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -29959,7 +30445,6 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/tax/return",
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -29975,7 +30460,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -29985,7 +30470,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30019,8 +30504,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30030,7 +30515,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -30046,7 +30530,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -30056,7 +30540,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30090,8 +30574,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30117,7 +30601,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -30127,7 +30611,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30160,8 +30644,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30187,7 +30671,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -30197,7 +30681,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30231,8 +30715,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30258,7 +30742,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -30268,7 +30752,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30302,8 +30786,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30329,7 +30813,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -30339,7 +30823,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30372,8 +30856,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30399,7 +30883,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -30409,7 +30893,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30442,8 +30926,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30468,7 +30952,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -30478,7 +30962,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30512,8 +30996,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30548,7 +31032,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -30583,8 +31067,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -30654,8 +31138,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -31651,8 +32135,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
@@ -31720,8 +32204,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -31746,7 +32230,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -31756,7 +32240,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -31789,8 +32273,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
@@ -31858,19 +32342,18 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "fuel-logs/import",
-        "vehicle-costs/export:id"
+        "data-import/:id"
       ],
       "crud": {
         "create": false,
@@ -31885,7 +32368,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -31895,7 +32378,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -31925,8 +32408,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -31936,8 +32419,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/referrals",
-        "platform/registrations"
+        "backup/drills"
       ],
       "crud": {
         "create": false,
@@ -31952,7 +32434,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -31962,7 +32444,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32004,8 +32486,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32030,7 +32512,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32040,7 +32522,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32073,8 +32555,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32084,9 +32566,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
-        "integrations/oem-subscriptions/summary",
-        "organization"
+        "organization",
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -32101,7 +32582,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32111,7 +32592,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32153,8 +32634,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
@@ -32222,8 +32703,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32233,7 +32714,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary"
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -32248,7 +32729,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32258,7 +32739,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32317,7 +32798,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32327,7 +32808,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32362,8 +32843,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32433,8 +32914,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32469,7 +32950,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32507,8 +32988,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32541,7 +33022,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32551,7 +33032,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32593,8 +33074,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32620,7 +33101,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32630,7 +33111,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32736,8 +33217,8 @@
       "purpose": null,
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32820,9 +33301,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/notification-preferences/marketing-consent",
-        "org-decisions/:id",
-        "public/vehicle-history/:id"
+        "customer-app/notification-preferences",
+        "customer-app/notification-preferences/:id/:id",
+        "customer-app/notification-preferences/marketing-consent"
       ],
       "crud": {
         "create": false,
@@ -32837,7 +33318,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32847,7 +33328,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32886,8 +33367,8 @@
       "purpose": "Record what each vehicle was put in, and reconcile the fills against the previous one.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32914,7 +33395,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32924,7 +33405,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32958,8 +33439,8 @@
       "purpose": "Total cost of ownership per vehicle and per fleet: work, parts, fuel, insurance and towing over a date range, with CSV export.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -32985,7 +33466,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32995,7 +33476,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -33028,8 +33509,8 @@
       "purpose": "Access and correction requests, the consent register, and the response period.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -33057,7 +33538,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -33067,7 +33548,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -33115,10 +33596,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/privacy-requests/:id/withdraw",
-        "discount-codes:id",
-        "public/vehicle-history/:id",
-        "repair-cases/:id/submit"
+        "customer-app/privacy-requests",
+        "customer-app/privacy-requests/:id/withdraw"
       ],
       "crud": {
         "create": false,
@@ -33133,7 +33612,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -33143,7 +33622,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -33206,7 +33685,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -33216,7 +33695,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

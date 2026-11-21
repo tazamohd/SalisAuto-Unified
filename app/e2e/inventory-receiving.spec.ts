@@ -12,13 +12,13 @@ test.describe('Inventory Receiving (Golden Path 7)', () => {
 
   test('inventory hub loads', async ({ page }) => {
     await gotoReady(page, '/inventory')
-    expect(await bodyText(page)).toContain('Inventory & Parts')
+    expect(await bodyText(page)).toContain('Out of stock')
   })
 
   test('the purchase order goods are received against is a real form, numbered on save', async ({ page }) => {
     await gotoReady(page, '/purchase-order')
     const text = await bodyText(page)
-    expect(text).toContain('Create Purchase Order')
+    expect(text).toContain('Order lines')
     expect(text).toContain('The order number is assigned by the server when the order is saved.')
     expect(text).toContain('Brake Pads (Front)')
   })
@@ -50,7 +50,7 @@ test.describe('Inventory receiving lifecycle', () => {
     // 1. The purchase order stock is arriving against — the server numbers
     //    it on save, and this build says so rather than inventing a number.
     await gotoReady(page, '/purchase-order')
-    expect(await bodyText(page)).toContain('Create Purchase Order')
+    expect(await bodyText(page)).toContain('Order lines')
     expect(await bodyText(page)).toContain('The order number is assigned by the server when the order is saved.')
 
     // 2. Goods physically land in the warehouse's Receiving zone.
@@ -61,7 +61,7 @@ test.describe('Inventory receiving lifecycle', () => {
 
     // 3. The inventory hub and stock reports carry the received quantities.
     await gotoReady(page, '/inventory')
-    expect(await bodyText(page)).toContain('Inventory & Parts')
+    expect(await bodyText(page)).toContain('Out of stock')
 
     await gotoReady(page, '/inventory-reports')
     expect(await bodyText(page)).toContain('Stock')
@@ -107,6 +107,8 @@ test.describe('Inventory receiving — the part ledger', () => {
     // No movement can be booked from this build, and the dialog says why
     // rather than offering a form that could not save.
     await expect(ledger.getByRole('button', { name: 'Receive Stock' })).toHaveCount(0)
-    await expect(ledger).toContainText('Stock movements need the API')
+    await expect(ledger).toContainText(
+      "Stock movements are kept on the workshop's server, which this build is not connected to.",
+    )
   })
 })

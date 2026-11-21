@@ -21,10 +21,26 @@ import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
+import { useStageDraft } from './useStageDraft'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
-const FUEL_LEVELS = ['1/4', '1/2', '3/4', 'Full'] as const
+/** The five levels the Workshop Flow canvas's check-in board offers, which is
+ *  one more than this screen had: there was no way to record an **empty** tank,
+ *  so a vehicle that arrived dry was logged as a quarter full.
+ *
+ *  The board draws them as the mono glyphs `E · 1/4 · 1/2 · 3/4 · F`, to fit
+ *  five across. They are words here because the glyphs are abbreviations, and
+ *  `Empty`/`Full` already carry Arabic (`فارغ`/`كامل`) where `E`/`F` would be
+ *  two new keys that mean nothing to read aloud in either language. */
+const FUEL_LEVELS = ['Empty', '1/4', '1/2', '3/4', 'Full'] as const
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
+const EMPTY_CHECK_IN = {
+  odometer: '',
+  fuel: '1/2',
+  issues: '',
+  belongings: [] as readonly string[],
+  addOns: [] as readonly string[],
+}
 
 /** The odometer as typed: empty (not read), or a whole number of kilometres.
  *  The server owns the rollback rule (CC-04) — a reading below the vehicle's
@@ -46,8 +62,8 @@ const ODOMETER_PATTERN = /^\d{1,7}$/
 export function WorkshopCheckIn() {
   const { t } = usePreferences()
   const { fieldHidden } = useSession()
-  const isMobile = useIsMobile()
   const stage = useJobStage()
+  const isMobile = useIsMobile()
   /* The job names its customer and vehicle rather than linking them, so both
    * are searched on the server by the customer's name, at the page-size
    * ceiling, once the job is known — and matched exactly below. Not page 1 of
@@ -86,11 +102,16 @@ export function WorkshopCheckIn() {
     { enabled: offerAddOns },
   )
 
-  const [odometer, setOdometer] = useState('')
-  const [fuel, setFuel] = useState<string>('1/2')
-  const [issues, setIssues] = useState('')
-  const [belongings, setBelongings] = useState<readonly string[]>([])
-  const [addOns, setAddOns] = useState<readonly string[]>([])
+  const { draft, setDraft, saved, clear } = useStageDraft('check-in', stage.job?.id, EMPTY_CHECK_IN)
+  const { odometer, fuel, issues, belongings, addOns } = draft
+  const setOdometer = (value: string) => setDraft((current) => ({ ...current, odometer: value }))
+  const setFuel = (value: string) => setDraft((current) => ({ ...current, fuel: value }))
+  const setIssues = (value: string) => setDraft((current) => ({ ...current, issues: value }))
+  const setBelongings = (update: (current: readonly string[]) => readonly string[]) =>
+    setDraft((current) => ({ ...current, belongings: update(current.belongings) }))
+  const setAddOns = (update: (current: readonly string[]) => readonly string[]) =>
+    setDraft((current) => ({ ...current, addOns: update(current.addOns) }))
+
   /* Validation waits for the submit that earns it (MASTER §6): the summary and
    * the inline message appear once «حفظ ومتابعة» is pressed, then follow the
    * field as it is corrected. */
@@ -129,6 +150,14 @@ export function WorkshopCheckIn() {
   const addOnPackages = ((cannedJobs.data ?? []) as readonly RowOf<'cannedJobs'>[]).filter(
     (pkg) => pkg.active,
   )
+  /* The odometer the vehicle was last seen at. `mileageKm` is what the server
+   * serves; `mileage` is the design fixture's already-formatted string, which
+   * is all the mock has. Null when neither is on file — the hint disappears
+   * rather than claiming a reading of zero. */
+  const lastReading =
+    vehicle?.mileageKm != null
+      ? `${vehicle.mileageKm.toLocaleString('en-US')} km`
+      : (vehicle?.mileage ?? null)
   /* CC-09: the garage's own check-in policy, as `GET /workshop/check-in-policy`
    * serves it. The two walkaround flags are separate switches and this screen
    * reads them the way the server's `checkCheckInPolicy` does (the contract's
@@ -159,7 +188,7 @@ export function WorkshopCheckIn() {
     ]
       .filter(Boolean)
       .join(' · ')
-    await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })
+    if (await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })) clear()
   }
 
 
@@ -167,9 +196,19 @@ export function WorkshopCheckIn() {
 
   return (
     <div className="flex flex-col gap-6">
-      <StageHeader stage="Check-In" title="Vehicle Check-In" titleEn="Vehicle Check-In" job={job} showPlate={false} />
+      <StageHeader
+        stage="Check-In"
+        title="Vehicle Check-In"
+        titleEn="Vehicle Check-In"
+        job={job}
+        showPlate={false}
+        /* The check-in board's two crumbs: Job cards, then this page — the
+         * card's code sits beside the title, not in the trail. */
+        breadcrumb={[{ label: 'Job Cards', to: '/job-cards' }, { label: 'Vehicle Check-In' }]}
+      />
 
       <StageNotice stage={stage} />
+      {saved ? <p role="status" className="m-0 text-xs text-muted">{t('Draft saved')}</p> : null}
 
       {issuesList.length ? <ValidationSummary issues={issuesList} /> : null}
 
@@ -239,7 +278,7 @@ export function WorkshopCheckIn() {
                   inputMode="numeric"
                   invalid={submitted && Boolean(odometerError)}
                   aria-invalid={(submitted && Boolean(odometerError)) || undefined}
-                  aria-describedby="odometer-help"
+                  aria-describedby={submitted && odometerError ? 'odometer-help' : lastReading ? 'odometer-help odometer-hint' : 'odometer-help'}
                   trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
                   className="font-mono"
                 />
@@ -253,6 +292,19 @@ export function WorkshopCheckIn() {
                     {t('Whole kilometres as the dash shows them. A reading below the last one is refused unless a supervisor explains it.')}
                   </span>
                 )}
+                {/* The board puts the previous reading under the field — a
+                    receiver typing 4,821 for a vehicle last seen at 41,980
+                    has dropped a digit, and this is where that shows. From
+                    the vehicle's own record; absent when there is none, not
+                    a zero. (Restored after the merge dropped it.) */}
+                {lastReading ? (
+                  <span id="odometer-hint" className="text-[11px] text-muted">
+                    {t('Last reading')}{' '}
+                    <span dir="ltr" className="font-mono">
+                      {lastReading}
+                    </span>
+                  </span>
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">

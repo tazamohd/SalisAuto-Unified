@@ -7,6 +7,8 @@ export * from './appointment'
 export * from './jobCard'
 export * from './estimate'
 export * from './invoice'
+export * from './journal'
+export * from './journal-search'
 export * from './creditNote'
 export * from './debitNote'
 export * from './payment'
@@ -22,6 +24,7 @@ export * from './gatePass'
 export * from './odometer'
 export * from './cannedJob'
 export * from './fleet'
+export * from './fleet-portal'
 export * from './department'
 export * from './feedback'
 export * from './public'
@@ -47,7 +50,6 @@ export * from './budget'
 /* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
 export * from './account'
 export * from './finance-template'
-export * from './journal'
 export * from './move'
 export * from './partner'
 export * from './payment-term'
@@ -142,10 +144,12 @@ export * from './commission'
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
+export * from './auth'
 /* ── OC-06: the admin IP allowlist ── */
 export * from './admin-ip-allowlist'
 /* ── end OC-06 ── */
 export * from './emerging'
+export * from './expense'
 
 /* ── GV-02: vehicle and driver document verification ── */
 export * from './document-verification'
@@ -194,6 +198,16 @@ export * from './pdpl'
 /* -- end OC-03 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'
+/* ── D-26: the Workflow Builder's canvas-document collection ── */
+export * from './workflow-definition'
+/* -- MVP-27: pilot onboarding — opening balances — */
+export * from './opening-balance'
+/* -- end MVP-27 -- */
+
+/* -- MVP-26 · C050: observability posture and the alert catalogue -- */
+export * from './observability'
+/* -- end MVP-26 -- */
+
 /* ── Brief 4: shareable vehicle service history ── */
 export * from './vehicle-history-share'
 /* -- end shareable vehicle service history -- */

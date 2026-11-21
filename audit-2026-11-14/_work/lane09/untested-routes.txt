@@ -1,0 +1,98 @@
+routes found (static literal registrations): 635 path-mentioned in tests: 584 no textual mention: 51
+
+src/auth/factor-routes.ts (3)
+  POST /auth/2fa/recovery-codes @168
+  POST /auth/biometric/punch-challenge @231
+  DELETE /auth/biometric/credentials/:id @255
+
+src/routes/collections.ts (6)
+  GET ${base}/export @272
+  GET ${base}/:id @389
+  PATCH ${base}/:id @463
+  POST ${base}/bulk-update @495
+  DELETE ${base}/:id @540
+  POST ${base}/bulk-delete @570
+
+src/routes/commissions.ts (4)
+  GET /commissions/rules @71
+  POST /commissions/rules @84
+  PATCH /commissions/rules/:id @134
+  GET /commissions/statement @193
+
+src/routes/customer-app.ts (1)
+  PATCH /customer-app/catalogue/${segment}/:id @539
+
+src/routes/document-expiry.ts (6)
+  GET /vehicle-documents @67
+  POST /vehicle-documents @123
+  PATCH /vehicle-documents/:id @192
+  DELETE /vehicle-documents/:id @230
+  POST /document-expiry/sweep @379
+  POST /document-expiries/:id/acknowledge @393
+
+src/routes/fleets.ts (1)
+  POST /fleets/:id/versions/:versionId/decide @354
+
+src/routes/history.ts (1)
+  GET /${def.path}/:id/history @163
+
+src/routes/insurance-incidents.ts (1)
+  POST /insurance-supplements/:id/respond @706
+
+src/routes/job-timer.ts (3)
+  GET /job-timer/reasons @328
+  POST /job-timer/pauses/:id/approve @657
+  POST /job-timer/pauses/:id/reject @697
+
+src/routes/maintenance-schedules.ts (5)
+  PATCH /maintenance-templates/:id @195
+  PUT /vehicles/:id/vehicle-type @235
+  POST /maintenance-schedules/:id/serviced @411
+  POST /maintenance-schedules/:id/snooze @429
+  POST /maintenance-schedules/:id/unsnooze @445
+
+src/routes/opening-balances.ts (2)
+  GET /accounting/opening-balances @166
+  POST /accounting/opening-balances @172
+
+src/routes/pdpl.ts (1)
+  POST /customer-app/privacy-requests/:id/withdraw @698
+
+src/routes/predictive.ts (1)
+  GET /predictive/pricing/:partId/history @209
+
+src/routes/promotions.ts (2)
+  POST /estimates/:id/apply-discount-code @629
+  DELETE /estimates/:id/apply-discount-code @687
+
+src/routes/rbac-matrix.ts (1)
+  POST /admin/rbac-matrix/bulk @214
+
+src/routes/repair-cases.ts (6)
+  POST /repair-cases/:id/consent-otp/request @409
+  POST /repair-cases/:id/consent-otp/verify @467
+  POST /repair-cases/:id/photos @694
+  POST /repair-cases/:id/photos/:photoId/remove @748
+  GET /repair-case-photos/:id/file @785
+  POST /repair-cases/:id/signoff-otp/request @1165
+
+src/routes/time-clock.ts (1)
+  POST /time-clock/entries/:id/location-approval @613
+
+src/routes/vehicle-history-shares.ts (1)
+  POST /vehicles/:id/history-shares/:shareId/revoke @109
+
+src/routes/workshop-floor.ts (1)
+  POST /waiting-room/displays/:id/revoke @734
+
+src/routes/workshop-ops/loaners.ts (1)
+  POST /loaners/agreements/:id/return @121
+
+src/routes/workshop-ops/vehicle-storage.ts (1)
+  POST /vehicle-storage/items/:id/release @144
+
+src/routes/workshop-ops/workshop-qc.ts (1)
+  GET /workshop-photos/:id/file @221
+
+src/routes/workshop-tools.ts (1)
+  POST /workshop-tool-requests/:id/${outcome} @576

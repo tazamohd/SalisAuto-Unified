@@ -632,7 +632,16 @@ describe('estimates and approval', () => {
       }),
     })
     expect(response.statusCode, response.body).toBe(201)
-    return response.json() as { _id: string; totalHalalas: number }
+    const estimate = response.json() as { _id: string; totalHalalas: number }
+    /* SAL-11: a decision may only be made on a quote that was put forward, so
+     * the estimate is sent before anyone approves it. */
+    const sent = await harness.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/estimates/${estimate._id}`,
+      ...json(token, { status: 'sent' }),
+    })
+    expect(sent.statusCode, sent.body).toBe(200)
+    return estimate
   }
 
   it('escalates a total above the approver’s ceiling', async () => {

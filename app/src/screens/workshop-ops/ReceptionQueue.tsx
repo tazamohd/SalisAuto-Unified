@@ -6,8 +6,7 @@ import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { labelOfMinute, parseTimeLabel } from '@/screens/workshop/schedule'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
@@ -110,14 +109,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  *  The waiting-room board links are managed at the foot of the page: each one
  *  is shown once, when it is made, and can be revoked at any time.
  *
- *  Phone: `MobileSubHeader` back to the schedule, one scroller of cards, and
- *  "Walk-in check-in" in the action bar, which takes the counter to the
- *  walk-in form. `/reception-queue` is in `OWNS_MOBILE_CHROME`. */
+ *  Phone: the shell's app bar titled «Today's arrivals», `PhoneBoard`'s `h1`
+ *  over the cards, and "Walk-in check-in" in a `BottomActionBar`, which takes
+ *  the counter to the walk-in form. */
 export function ReceptionQueue() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const walkInId = useId()
   const queue = useQuery({
     queryKey: QUEUE_KEY,
@@ -129,49 +127,27 @@ export function ReceptionQueue() {
 
   const page = (children: ReactNode) =>
     isMobile ? (
-      <>
-        <MobileSubHeader
-          backTo="/appointment-calendar"
-          title="Today's arrivals"
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at
-                   a phone width, so it is added here. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        {/* The only scrolling region; `min-h-0` keeps the action bar on screen. */}
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {children}
-        </div>
-        {mayCreate && workshopFloorApi !== null ? (
-          <MobileActionBar
-            primary={
-              <Button
-                size="lg"
-                className="w-full"
-                onClick={() => {
-                  const target = document.getElementById(walkInId)
-                  target?.scrollIntoView({ block: 'start' })
-                  target?.querySelector('input')?.focus()
-                }}
-              >
-                <Icon name="UserPlus" size={18} aria-hidden />
-                {t('Walk-in check-in')}
-              </Button>
-            }
-          />
-        ) : null}
-      </>
+      <PhoneBoard
+        title="Today's arrivals"
+        actionBar={
+          mayCreate && workshopFloorApi !== null ? (
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                const target = document.getElementById(walkInId)
+                target?.scrollIntoView({ block: 'start' })
+                target?.querySelector('input')?.focus()
+              }}
+            >
+              <Icon name="UserPlus" size={18} aria-hidden />
+              {t('Walk-in check-in')}
+            </Button>
+          ) : undefined
+        }
+      >
+        {children}
+      </PhoneBoard>
     ) : (
       <div className="flex flex-col gap-6">
         <PageHeader
@@ -199,7 +175,7 @@ export function ReceptionQueue() {
     return page(
       <ApiRequiredNotice
         icon="Users"
-        title="The reception queue needs the live API"
+        title="The reception queue needs the live server"
         description="Ticket numbers are handed out by the database so that two counters never call the same one; they cannot be numbered from fixtures."
         endpoint="reception/queue"
       />,

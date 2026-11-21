@@ -30,6 +30,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   PERMS,
   ROLE_META,
+  authOtpRequest,
+  authOtpVerification,
   organizationKind,
   publicCustomerRegister,
   publicCustomerResend,
@@ -160,15 +162,8 @@ const resetBody = z.object({
   token: z.string().min(10).max(512),
   password: z.string().min(1).max(200),
 })
-const requestOtpBody = z.object({
-  channel: z.enum(['email', 'sms']),
-  destination: z.string().trim().min(3).max(254),
-  locale: z.enum(['ar', 'en']).optional(),
-})
-const verifyOtpBody = z.object({
-  destination: z.string().trim().min(3).max(254),
-  otp: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
-})
+const requestOtpBody = authOtpRequest
+const verifyOtpBody = authOtpVerification
 /** Re-authentication for account deletion: the password, and nothing that
  *  could be replayed from a request log to mean anything else. */
 const deleteAccountBody = z.object({ password: z.string().min(1).max(200) })
@@ -479,7 +474,16 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
 
   app.get('/auth/invite/:token', veryStrictLimit, async (request, reply) => {
     const { token } = request.params as { token: string }
-    const invite = await service.previewInvite(token)
+    let invite: Awaited<ReturnType<typeof service.previewInvite>>
+    try {
+      /* `facts` for the source address only: the preview counts wrong guesses
+       * at the token's six-digit half on the shared `login_throttle` lockout,
+       * so it refuses with 429 once the budget is spent (S-02). See
+       * `previewInvite`. */
+      invite = await service.previewInvite(token, facts(request))
+    } catch (error) {
+      return authFailureReply(reply, request, error)
+    }
     if (!invite) {
       return reply.code(404).send({
         error: {
@@ -523,12 +527,24 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       if (error instanceof TransportUnavailable) {
         return unavailable(reply, request, `${error.message} ${error.detail}`)
       }
-      throw error
+      return authFailureReply(reply, request, error)
     }
   })
 
   app.post('/auth/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(verifyOtpBody, request.body)
+    if (body.purpose === 'login') {
+      try {
+        const result = await service.loginWithOtp(
+          { destination: body.destination, code: body.otp },
+          signInFacts(request, reply, production),
+        )
+        return sendTokens(request, reply, 200, result.tokens, result.user)
+      } catch (error) {
+        return authFailureReply(reply, request, error)
+      }
+    }
+
     const verdict = await service.verifyOtp({ destination: body.destination, code: body.otp })
     if (verdict.kind === 'verified') {
       return reply.code(200).send({ verified: true, destination: verdict.destination })
@@ -566,11 +582,16 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       const result = await service.registerCustomer(body, facts(request))
       /* 202, not 201: the account exists but cannot be used yet. The response
        * carries no id, no token and nothing about the organization — a public
-       * caller learns only that a code is on its way. */
+       * caller learns only that a code is on its way, when it expires, and how
+       * long before another may be asked for. The cooldown is the deployment's
+       * setting, the same for every caller; the form counts it down instead of
+       * guessing, since a guess shorter than the server's turned the resend
+       * button into a 429. */
       return reply.code(202).send({
         status: result.status,
         message: 'A one-time code has been sent to that number.',
         expiresAt: result.expiresAt.toISOString(),
+        cooldownSeconds: config.OTP_RESEND_SECONDS,
       })
     } catch (error) {
       if (error instanceof RegistrationRefused) {
@@ -591,8 +612,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         })
       }
       if (error instanceof TransportUnavailable) {
-        /* No SMS provider configured. The account was written and the code
-         * issued; saying "sent" would be the fiction §40 exists to prevent. */
+        /* No SMS provider configured — refused before anything was written,
+         * so no pending account and no challenge to start the cooldown — or
+         * the provider refused the send itself; saying "sent" would be the
+         * fiction §40 exists to prevent. */
         return unavailable(reply, request, `${error.message} ${error.detail}`)
       }
       return authFailureReply(reply, request, error)
@@ -630,7 +653,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       /* Always 202, whether or not that number has a pending account: a
        * different answer for a number nobody registered would make this an
        * oracle for which customers a workshop has. */
-      return reply.code(202).send({ message: 'If that number is awaiting verification, a new code has been sent.' })
+      return reply.code(202).send({
+        message: 'If that number is awaiting verification, a new code has been sent.',
+        cooldownSeconds: config.OTP_RESEND_SECONDS,
+      })
     } catch (error) {
       if (error instanceof ResendTooSoon) {
         reply.header('retry-after', String(error.retryAfterSeconds))

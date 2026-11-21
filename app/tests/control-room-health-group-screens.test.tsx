@@ -42,7 +42,7 @@ describe('CRHealth', () => {
   it('narrows the tab to the lines with an open alert', async () => {
     renderWithProviders(<CRHealth />)
     await screen.findByText('Workshop app · web')
-    fireEvent.click(within(screen.getByRole('group', { name: 'Filter' })).getByRole('button', { name: /Alerts/ }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Filter' })).getByRole('button', { name: /Open alerts/ }))
     expect(screen.queryByText('Workshop app · web')).not.toBeInTheDocument()
     expect(screen.getByText('1,240 messages delayed by retries')).toBeInTheDocument()
   })
@@ -124,16 +124,16 @@ describe('CRAnalytics', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Platform analytics' })).toBeInTheDocument()
     expect(screen.getByText(/The biggest drop is here/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Help message' }))
-    expect(await screen.findByText('Help message sent to 11 workshops', { selector: '[role="status"]' })).toBeInTheDocument()
+    expect(await screen.findByText('Sent the «first card» video to 11 workshops', { selector: '[role="status"]' })).toBeInTheDocument()
     await undoAndWaitFor('Help message')
   })
 
   it('shows feature use and retention on their tabs', async () => {
     renderWithProviders(<CRAnalytics />)
     await screen.findByText('Signed up', { selector: 'span.text-sm' })
-    fireEvent.click(screen.getByRole('tab', { name: 'Features' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Feature use' }))
     expect(screen.getByText('Job cards')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: 'Retention' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Retention rate' }))
     expect(screen.getByText('After 3 months')).toBeInTheDocument()
     expect(screen.getByText('Top reason for cancelling')).toBeInTheDocument()
   })

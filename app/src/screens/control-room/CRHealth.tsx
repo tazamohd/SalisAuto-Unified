@@ -18,10 +18,13 @@ import { fill, useCrHealthText, useCrText } from './text'
 
 const TABS: readonly CrHealthTab[] = ['services', 'integrations', 'performance', 'alerts']
 
-/** A health state's chip: working is the blue tint; anything that needs a
- *  look is orange, told apart by its word. */
+/** A health state's chip: working is the blue tint; an affected or critical
+ *  line is solid orange; the rest of what needs a look is the orange tint,
+ *  told apart by its word. */
 function healthTone(state: CrHealthState): StatusTone {
-  return state === 'ok' ? 'progress' : 'attention'
+  if (state === 'ok') return 'progress'
+  if (state === 'affected' || state === 'critical') return 'hot'
+  return 'attention'
 }
 
 /** Whether a line answers to a filter card. */
@@ -94,9 +97,9 @@ function HealthBody({ data }: { data: CrHealthData }) {
   const components = data.checks.filter((c) => c.kind === 'component')
   const cards = [
     { key: 'all' as const, label: t('Services'), value: components.length },
-    { key: 'ok' as const, label: t('Operational'), value: components.filter((c) => c.state === 'ok').length },
-    { key: 'affected' as const, label: t('Affected'), value: components.filter((c) => c.state === 'affected').length, attention: true },
-    { key: 'alerts' as const, label: t('Alerts'), value: data.checks.filter((c) => c.kind === 'alert' && c.alert).length, attention: true },
+    { key: 'ok' as const, label: t('Working'), value: components.filter((c) => c.state === 'ok').length },
+    { key: 'affected' as const, label: t('Impacted'), value: components.filter((c) => c.state === 'affected').length, attention: true },
+    { key: 'alerts' as const, label: t('Open alerts'), value: data.checks.filter((c) => c.kind === 'alert' && c.alert).length, attention: true },
   ]
 
   const staffName = (id: string | null) => {
@@ -119,7 +122,8 @@ function HealthBody({ data }: { data: CrHealthData }) {
   const result = (done: NonNullable<CrHealthCheckRow['done']>): string => {
     switch (done.action) {
       case 'add_workers':
-        return fill(t('{count} workers added'), { count: done.count ?? 0 })
+        /* Arabic writes two as the dual, not a figure. */
+        return done.count === 2 ? t('Two workers added') : fill(t('{count} workers added'), { count: done.count ?? 0 })
       case 'escalate':
         return fill(t('Sent to {name}'), { name: staffName(done.assigneeId) })
       case 'renew_certificate':
@@ -206,7 +210,7 @@ function HealthBody({ data }: { data: CrHealthData }) {
             </CrPanel>
 
             {data.activeIncident && incidentTo ? (
-              <CrPanel title={t('Incident')}>
+              <CrPanel title={t('The incident')}>
                 <CrLinkRow to={incidentTo} title={data.activeIncident.code} caption={text.name({ name: data.activeIncident.title, nameAr: data.activeIncident.titleAr })} />
               </CrPanel>
             ) : null}

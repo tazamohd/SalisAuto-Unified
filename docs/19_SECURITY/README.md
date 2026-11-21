@@ -9,7 +9,7 @@
 
 # Security
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
 Authentication, authorization, isolation, audit, threat model.
 
@@ -39,6 +39,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/knowledge-base/reference/rbac-matrix.md`](../knowledge-base/reference/rbac-matrix.md) | RBAC Matrix | `REGENERATE` (done) → [`RBAC_MATRIX.md`](RBAC_MATRIX.md) |
 | [`docs/MASTER_RBAC_MATRIX.md`](../MASTER_RBAC_MATRIX.md) | SALIS AUTO — RBAC Matrix (live) | `REGENERATE` → [`RBAC_MATRIX.md`](RBAC_MATRIX.md) |
+| [`docs/orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md`](../orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md) | S-04 — the committed database dump: purge and rotation runbook | `KEEP` |
 | [`docs/SECURITY.md`](../SECURITY.md) | Security | `KEEP` |
 | [`docs/system/security/authentication-guide.md`](../system/security/authentication-guide.md) | Authentication Guide | `MOVE` |
 | [`docs/system/security/authorization-matrix.md`](../system/security/authorization-matrix.md) | Authorization Matrix | `MOVE` |

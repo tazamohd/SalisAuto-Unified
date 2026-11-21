@@ -221,7 +221,7 @@ async function loadOne(tx: Tx, id: string): Promise<RawRow | null> {
 
 /* --------------------------------------------------------------- parsing */
 
-function parseOrThrow<T>(result: { success: true; data: T } | { success: false; error: { issues: { message: string; path: (string | number)[] }[] } }, fallback: string): T {
+function parseOrThrow<T>(result: { success: true; data: T } | { success: false; error: { issues: { message: string; path: PropertyKey[] }[] } }, fallback: string): T {
   if (result.success) return result.data
   const issue = result.error.issues[0]
   throw badRequest(issue?.message ?? fallback, issue?.path.join('.') || undefined)

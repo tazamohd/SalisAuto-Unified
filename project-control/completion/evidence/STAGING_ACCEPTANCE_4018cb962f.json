@@ -1,0 +1,146 @@
+{
+  "releaseSha": "4018cb962f17885ddb421b1422417586f147a059",
+  "branch": "docs/message-deliveries-rls-notes",
+  "generatedAt": "2026-11-21T00:05:00Z",
+  "generator": "MVP acceptance run (manual, this session)",
+  "target": "https://api.salisauto.app",
+  "verdict": "BLOCKED",
+  "note": "This file records an ATTEMPT, not a pass. The three MVP journeys were NOT run against staging, because staging cannot presently be signed into and holds no tenant data. Nothing here is recorded as a passing journey step. Per-step results are BLOCKED with the reason, never assumed. A later run that actually signs in must overwrite this file; do not read a BLOCKED record as a soft pass.",
+
+  "whatWasVerified": [
+    {
+      "check": "staging API is alive",
+      "command": "curl -s https://api.salisauto.app/health",
+      "result": "PASS",
+      "observed": "{\"status\":\"ok\",\"uptimeSeconds\":29081} HTTP 200"
+    },
+    {
+      "check": "staging API's database is reachable",
+      "command": "curl -s https://api.salisauto.app/ready",
+      "result": "PASS",
+      "observed": "{\"status\":\"ready\"} HTTP 200"
+    },
+    {
+      "check": "unauthenticated requests are refused",
+      "command": "curl -s https://api.salisauto.app/api/v1/version",
+      "result": "PASS",
+      "observed": "HTTP 401 {\"error\":{\"code\":\"unauthenticated\"}} — the API does not leak behind the edge"
+    },
+    {
+      "check": "staging holds a seeded tenant",
+      "command": "curl -s https://api.salisauto.app/api/v1/public/garages",
+      "result": "FAIL",
+      "observed": "{\"garages\":[]} HTTP 200 — the public garage directory is empty, so journey step 3 (REG-03, Find a garage) has nothing to find even with a valid session"
+    },
+    {
+      "check": "a known account can sign in to staging",
+      "command": "POST https://api.salisauto.app/api/v1/auth/login with the repository's demo account (owner@salisauto.sa, DEMO_PASSWORD from packages/contract/src/demo.ts)",
+      "result": "FAIL",
+      "observed": "HTTP 401 {\"error\":{\"code\":\"unauthenticated\",\"message\":\"That email or password is not correct.\"}} — staging has no demo passwords set, which is correct (scripts/set-demo-passwords.ts refuses production-like targets) but leaves no usable session for an acceptance run"
+    }
+  ],
+
+  "deployment": {
+    "claim": "NOT ESTABLISHED",
+    "detail": "The brief asked for main to be deployed to staging and the journeys run against that deployment. The commit currently serving api.salisauto.app could not be established from outside: /version is authenticated, and there is no unauthenticated build-identity endpoint. The last SUCCESSFUL deploy of the 'Deploy API to staging VPS' workflow was run 44564708658 on 2026-11-19T16:19:03Z from main. Staging's own uptime (29081s at probe time) is consistent with a restart about eight hours before this run, not with a deploy made by this session.",
+    "redeployAttempted": false,
+    "redeployBlockedBy": "GH-ACTIONS-DOWN"
+  },
+
+  "blockers": [
+    {
+      "id": "GH-ACTIONS-DOWN",
+      "severity": "BLOCKING",
+      "summary": "Every GitHub Actions run on this account fails at startup, so no staging workflow can run.",
+      "evidence": "gh workflow run staging-backup-drill.yml --ref main dispatched run 44832801115, which completed as startup_failure in 1s. gh run list -L 12 shows every run since at least 2026-11-20T20:43Z in the same state (startup_failure, 0-1s), across unrelated workflows and branches. The annotation on the 2026-11-13 scheduled drill run (43390349329) states the cause: 'The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the Billing & plans section in your settings.' This matches the account-level event the workflow files themselves document for 2026-10-20.",
+      "consequence": "Blocks: deploying main to staging; the staging DB setup workflow; the staging UAT tenant workflow; the staging backup/restore drill. All four hold the repository's staging credentials and are the only sanctioned path to them.",
+      "ownerAction": "Clear the GitHub Actions billing block (Settings > Billing & plans). Nothing in the repository can fix this."
+    },
+    {
+      "id": "STAGING-NO-CREDENTIAL",
+      "severity": "BLOCKING",
+      "summary": "No account can sign in to staging, and the secret that would create one does not exist.",
+      "evidence": "The demo login is refused (HTTP 401, above). `gh secret list` returns STAGING_DATABASE_ADMIN_URL, STAGING_DATABASE_URL, STAGING_SSH_HOST, STAGING_SSH_KEY, STAGING_SSH_KNOWN_HOSTS, STAGING_SSH_USER and NEW. STAGING_UAT_PASSWORD is absent, and .github/workflows/staging-uat-tenant.yml takes the UAT password from that secret 'and nowhere else'.",
+      "consequence": "No session token can be obtained for staging, so none of the 33 journey steps can be executed there.",
+      "ownerAction": "Set the repository Actions secret STAGING_UAT_PASSWORD to a strong password (the generator refuses a weak one and stores only an argon2id hash), then — once Actions runs again — dispatch 'Staging UAT tenant (MVP-09)'. That creates owner@uat.salisauto.test for slug uat-pilot."
+    },
+    {
+      "id": "STAGING-NO-DATA",
+      "severity": "BLOCKING",
+      "summary": "Staging holds no tenant, so journeys would have nothing to act on.",
+      "evidence": "GET /api/v1/public/garages returns {\"garages\":[]}.",
+      "consequence": "Steps that read or extend tenant data (a garage to book, a vehicle to service, a supplier to order from) cannot run even with a session.",
+      "ownerAction": "Same as STAGING-NO-CREDENTIAL: the UAT tenant workflow seeds a synthetic tenant. It must run after 'Staging DB setup (MVP-03)'."
+    }
+  ],
+
+  "journeys": [
+    {
+      "id": "GP-MVP-01",
+      "name": "Individual to garage",
+      "steps": 8,
+      "result": "BLOCKED",
+      "passed": 0,
+      "failed": 0,
+      "blocked": 8
+    },
+    {
+      "id": "GP-MVP-02",
+      "name": "Full garage cycle",
+      "steps": 14,
+      "result": "BLOCKED",
+      "passed": 0,
+      "failed": 0,
+      "blocked": 14
+    },
+    {
+      "id": "GP-MVP-03",
+      "name": "Garage to supplier",
+      "steps": 11,
+      "result": "BLOCKED",
+      "passed": 0,
+      "failed": 0,
+      "blocked": 11
+    }
+  ],
+
+  "stepResults": [
+    { "step": 1,  "journey": "GP-MVP-01", "id": "REG-01", "name": "Register and verify the phone",   "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL; also needs a messaging provider for the OTP (MESSAGING_TRANSPORT=unconfigured)" },
+    { "step": 2,  "journey": "GP-MVP-01", "id": "REG-02", "name": "Add the vehicle",                 "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 3,  "journey": "GP-MVP-01", "id": "REG-03", "name": "Find a garage",                   "result": "BLOCKED", "reason": "STAGING-NO-DATA — /api/v1/public/garages is empty" },
+    { "step": 4,  "journey": "GP-MVP-01", "id": "REG-04", "name": "Book an appointment",             "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL, STAGING-NO-DATA" },
+    { "step": 5,  "journey": "GP-MVP-01", "id": "REG-05", "name": "Receive and approve the estimate", "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 6,  "journey": "GP-MVP-01", "id": "REG-06", "name": "Track the work",                  "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 7,  "journey": "GP-MVP-01", "id": "REG-07", "name": "Invoice and pay",                 "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL; online card checkout additionally unconfigured — see project-control/decisions/DEC-MVP-PAYMENT.md" },
+    { "step": 8,  "journey": "GP-MVP-01", "id": "REG-08", "name": "Read the service history",         "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+
+    { "step": 9,  "journey": "GP-MVP-02", "id": "CYC-01", "name": "Appointment",                     "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 10, "journey": "GP-MVP-02", "id": "CYC-02", "name": "Check-in and job card",           "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 11, "journey": "GP-MVP-02", "id": "CYC-03", "name": "Inspection",                      "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 12, "journey": "GP-MVP-02", "id": "CYC-04", "name": "Diagnosis",                       "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL; OBD bridge unset (OBD_BRIDGE_URL), manual entry is the documented fallback" },
+    { "step": 13, "journey": "GP-MVP-02", "id": "CYC-05", "name": "Estimate",                        "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 14, "journey": "GP-MVP-02", "id": "CYC-06", "name": "Customer approval",               "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL; the approval OTP needs a messaging provider" },
+    { "step": 15, "journey": "GP-MVP-02", "id": "CYC-07", "name": "Job card and stage control",      "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 16, "journey": "GP-MVP-02", "id": "CYC-08", "name": "Assign the technician",           "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 17, "journey": "GP-MVP-02", "id": "CYC-09", "name": "Parts issue",                     "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 18, "journey": "GP-MVP-02", "id": "CYC-10", "name": "Repair and recorded time",        "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 19, "journey": "GP-MVP-02", "id": "CYC-11", "name": "Quality control",                 "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 20, "journey": "GP-MVP-02", "id": "CYC-12", "name": "Invoice",                         "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 21, "journey": "GP-MVP-02", "id": "CYC-13", "name": "Payment",                         "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL (the counter tender path itself needs no provider)" },
+    { "step": 22, "journey": "GP-MVP-02", "id": "CYC-14", "name": "Delivery",                        "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+
+    { "step": 23, "journey": "GP-MVP-03", "id": "SUP-01", "name": "Parts requirement",               "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 24, "journey": "GP-MVP-03", "id": "SUP-02", "name": "Request for quotation",           "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 25, "journey": "GP-MVP-03", "id": "SUP-03", "name": "Supplier quotations",             "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 26, "journey": "GP-MVP-03", "id": "SUP-04", "name": "Compare quotations",              "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 27, "journey": "GP-MVP-03", "id": "SUP-05", "name": "Purchase order",                  "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL. This is the step the brief flagged as previously failing; see localLiveStack below for where it is now exercised." },
+    { "step": 28, "journey": "GP-MVP-03", "id": "SUP-06", "name": "Supplier order",                  "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 29, "journey": "GP-MVP-03", "id": "SUP-07", "name": "Delivery advice",                 "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 30, "journey": "GP-MVP-03", "id": "SUP-08", "name": "Goods receipt",                   "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 31, "journey": "GP-MVP-03", "id": "SUP-09", "name": "Stock update",                    "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 32, "journey": "GP-MVP-03", "id": "SUP-10", "name": "Supplier bill",                   "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL" },
+    { "step": 33, "journey": "GP-MVP-03", "id": "SUP-11", "name": "Accounts payable payment",        "result": "BLOCKED", "reason": "STAGING-NO-CREDENTIAL. Note for the brief: step 33 is the supplier AP payment, not card checkout. The card-checkout gap is in steps 7 and 21." }
+  ],
+
+  "localLiveStackNote": "The product's own behaviour for these endpoints is exercised against a real Fastify server and a real PostgreSQL 16 database by the server suite (server/, `npm test`), whose results are recorded separately and feed release gates RB-04 to RB-08, RB-11 and RB-14. That is evidence that the code works; it is NOT evidence about the staging environment, and it is not filed here as a staging pass."
+}

@@ -44,8 +44,32 @@ export function registerSystemStatusRoutes(app: FastifyInstance, deps: { db: Dat
       ready = false
     }
 
+    /* The probe is the one source that can be read without the tenant
+     * transaction. When it fails, that transaction would fail too — and a 500
+     * tells the administrator "the status route is broken" where the honest
+     * answer is "the database is down and nothing below it is known". Every
+     * other source is reported as unread rather than guessed: an empty board
+     * that says null is a claim, and a healthy-looking default would be a
+     * lie the screen cannot check. */
+    if (!ready) {
+      return {
+        checkedAt: new Date().toISOString(),
+        database: { ready: false },
+        health: null,
+        retention: null,
+        backupDrill: null,
+        integrations: { total: 0, healthy: 0, failing: 0, unchecked: 0 },
+      }
+    }
+
     return withTenant(deps.db, principal, async (tx) => {
-      const [sample] = await tx.select().from(systemHealth).orderBy(desc(systemHealth.ts)).limit(1)
+      // system_health is platform-owned (draft 0156: platform_only). A tenant
+      // scope reads zero rows under that policy, so only a platform principal
+      // queries it; everyone else gets the same null the screen already handles.
+      const sample =
+        principal.scope === 'platform'
+          ? (await tx.select().from(systemHealth).orderBy(desc(systemHealth.ts)).limit(1))[0]
+          : undefined
       const [run] = await tx.select().from(retentionRuns).orderBy(desc(retentionRuns.startedAt)).limit(1)
       const [drill] = await tx
         .select()

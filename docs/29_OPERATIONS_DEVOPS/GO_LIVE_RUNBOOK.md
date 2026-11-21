@@ -70,7 +70,7 @@ No item below has been done. Each row needs a named person and a date in the go/
 | P-17 | **[H]** For each pilot organization that goes live on Phase 2: the **real Fatoora portal OTP**, entered by that organization's admin. No code path fabricates one | `ZATCA_PHASE2_DESIGN.md` §10.1, §12 | Without it the organization keeps issuing Phase-1 invoices |
 | P-18 | **[H]** Complete the Moyasar merchant onboarding and live activation, and confirm the webhook signing scheme with Moyasar | [`PROVIDERS.md`](../17_API_INTEGRATION/PROVIDERS.md) §3.3 | Card payments stay at 503 until then. Counter payments are unaffected |
 | P-19 | **[H]** Register the Unifonic sender ID with the CST, and get the WhatsApp templates approved if WhatsApp is used | `PROVIDERS.md` §4.3 | OTP by SMS stays at 503 until then |
-| P-20 | **[H]** Authorize the SMTP relay with SPF and DKIM for the `EMAIL_FROM` domain | `PROVIDERS.md` §5.1 | Invites and password resets stay at 503 until then |
+| P-20 | **[H]** Authorize the SMTP relay with SPF, DKIM and DMARC for the `EMAIL_FROM` domain, and capture delivery evidence for a reset, an invite and an approval link | `PROVIDERS.md` §5.1, `deploy/email/SENDING_DOMAIN.md` (MVP-20: the checklist, the pre-flight and the evidence table) | Invites and password resets stay at 503 until then. The pre-flight proves the configuration; only a real mailbox proves delivery |
 | P-21 | **[D]** Name the organization that public marketing leads land in (`PUBLIC_LEAD_ORG_ID`) | `server/src/env.ts` | The API refuses to boot in production without it (§6, step 12) |
 | P-22 | **[D]** Name the cutover window, the incident commander and the on-call rota for the hyper-care week | [`ON_CALL.md`](ON_CALL.md) §4 | No rota means no one owns an incident |
 | P-23 | **[H]** Choose and pay for the alerting stack (Prometheus or equivalent, plus a notification target) and an external uptime check on `/ready` | `OBSERVABILITY.md` §5 priority 1 | Without it, detection during hyper-care is "a human notices" |
@@ -97,7 +97,7 @@ Names only. Values live in the deployment's secret store, never in a file in thi
 | `BACKUP_DATABASE_URL` | A dedicated `LOGIN BYPASSRLS` role with `pg_read_all_data` (SQL in `BACKUP_RESTORE_DRILL.md` §2) | **Yes.** The dump refuses a role that cannot bypass RLS |
 | `DATABASE_POOL_MAX` | Default 10, range 1–100. Instances × pool must fit under the server's `max_connections` minus a reserve for the admin, backup and drain connections | Range only |
 | `JWT_SECRET` | At least 32 bytes. Generate with `openssl rand -base64 48` | **Yes.** Boot refuses |
-| `PUBLIC_LEAD_ORG_ID` | A real 26-character organization id. Not the demo id `01JAAAAAAAAAAAAAAAAAAAAAA1` | **Yes.** Boot refuses when it is missing or is the demo id |
+| `PUBLIC_LEAD_ORG_ID` | A real 26-character organization id. Not the demo id `01JAAAAAAAAAAAAAAAAAAAAAA1`, and not an id of one repeated character such as `00000000000000000000000000` | **Yes.** Boot refuses when it is missing or is a placeholder, unless `PUBLIC_LEAD_BOOTSTRAP=true` is set for the first deploy |
 | `METRICS_TOKEN` | At least 32 bytes (`openssl rand -base64 48`). Without it, `/metrics` does not exist | **Yes.** Boot refuses a short token in production |
 | `CORS_ORIGINS` | `https://salisauto.app` (plus `https://www.salisauto.app` if it serves) | No. Empty means CORS is refused, which shows up as a browser failure in smoke check S-08 |
 | `TRUST_PROXY` | The reverse proxy's addresses or CIDRs. A hop count is refused | **Yes**, on format |
@@ -339,7 +339,7 @@ Export the current zone. Record every record's name, type, value and TTL in the 
 | `www.salisauto.app` | `CNAME` | Vercel | Exists, or add it **[D]** | If kept, redirect to the apex and include it in `CORS_ORIGINS` only if it serves the app |
 | `api.salisauto.app` **[D] name** | `A`/`AAAA`, or `CNAME`, to the API's load balancer or host | The OA-14 host | Create at T-3d with TTL 300 s, pointed at the rehearsal stack. It becomes production at T-0 without a DNS change | TLS for this name is terminated on the API host or its load balancer. The repository configures no TLS termination: **[D]** |
 | `CAA` | `CAA` | Allow only the certificate authorities that Vercel and the API host use | T-7d **[D] proposed** | Stops another CA issuing for the domain |
-| SPF, DKIM, DMARC for the `EMAIL_FROM` domain | `TXT` | As given by the SMTP relay | T-7d | P-20. `PROVIDERS.md` §5.1 requires SPF and DKIM |
+| SPF, DKIM, DMARC for the `EMAIL_FROM` domain | `TXT` | As given by the SMTP relay — its documented `include:` and its DKIM selector, never guessed | T-7d | P-20. `PROVIDERS.md` §5.1. Verify with `node --env-file=server/.env tools/email/sending-domain-check.mjs --dkim-selector=… --relay-spf-include=…` (`deploy/email/SENDING_DOMAIN.md` §5) |
 | `salisauto.sa` (if kept as an alias, per OA-26) | Redirect to `https://salisauto.app` | — | **[D]** | Otherwise the sitemap and canonical URLs point at a domain that does not serve |
 
 TTL rule: lower it at least one full old-TTL period before T-0. A record with a 24-hour TTL must be lowered by T-25h at the latest; T-3d leaves margin. Raise TTLs back only after T+24h, and only on the owner's say-so.
@@ -402,7 +402,7 @@ cd packages/contract && npm ci && cd ../../server && npm ci
 curl -fsS http://127.0.0.1:${PORT:-3001}/ready
 ```
 
-This is safe only when the previous code works against the current schema. Migrations are forward-only and additive by policy (RB-11: zero destructive statements, zero `ON DELETE CASCADE`), so older code usually runs against a newer schema. Verify it in the rehearsal, not during the incident. On the first go-live there is no previous API. "Roll back the API" then means stopping it and promoting the last fixture-mode app deployment (§9.1) **with an explicit [H] decision**, accepting that the service is down for real users.
+This is safe only when the previous code works against the current schema. Migrations are forward-only and additive by policy (RB-11: zero destructive statements, zero `ON DELETE CASCADE`), so older code usually runs against a newer schema. Verify it in the rehearsal, not during the incident — `docs/29_OPERATIONS_DEVOPS/DEPLOY_ROLLBACK_REHEARSAL.md` mechanises both halves: `server/scripts/check-schema-compat.mjs` gives the static range verdict a release must record, and the deploy rehearsal boots the previous release's API against the migrated schema and makes it read and write money before any of this is needed at 2am. On the first go-live there is no previous API. "Roll back the API" then means stopping it and promoting the last fixture-mode app deployment (§9.1) **with an explicit [H] decision**, accepting that the service is down for real users.
 
 ### 9.3 Database — restore from backup
 
@@ -410,10 +410,12 @@ There are **no down migrations**. Every file in `server/drizzle/` is forward-onl
 
 1. **[H]** The owner approves. **Every write accepted between the backup and now is lost**: invoices, payments, ZATCA submissions. A forward fix is often cheaper. If any invoice was issued or cleared with ZATCA after the backup, a restore rewinds the ICV/PIH chain that ZATCA has already seen. Do not restore past a ZATCA-cleared document without the tax adviser **[H]**.
 2. Stop the API and disable the `zatca:drain` cron, so that nothing writes.
-3. Restore over the database, as the owner, with the matching client (`PG_BIN` at major 16; the script family refuses skew, and a newer `pg_dump` output may not load into an older server). Connection parameters come from `PGHOST`, `PGUSER`, `PGPASSWORD` and so on, never from flags:
+3. Restore **into a recreated database**, as the owner, with the matching client (`PG_BIN` at major 16; the script family refuses skew, and a newer `pg_dump` output may not load into an older server). Connection parameters come from `PGHOST`, `PGUSER`, `PGPASSWORD` and so on, never from flags. Do **not** use `pg_restore --clean` over the live database: a `--clean` restore drops only what the dump knows, so objects the failed release *added* (0138's foreign keys, for example) survive it and then block the very drops the restore depends on — the 2026-10-27 deploy rehearsal failed exactly there. Drop and recreate the database first (terminating connections), then restore into the empty database:
 
    ```bash
-   "$PG_BIN/pg_restore" --clean --if-exists --single-transaction --exit-on-error \
+   psql … -c 'select pg_terminate_backend(pid) from pg_stat_activity where datname = ''<db>'' and pid <> pg_backend_pid();'
+   psql … -c 'drop database "<db>"' -c 'create database "<db>"'
+   "$PG_BIN/pg_restore" --exit-on-error --single-transaction \
      --dbname=<database> "$DEPLOY_BACKUP_DIR/<db>-pre-migrate-<timestamp>.dump"
    ```
 

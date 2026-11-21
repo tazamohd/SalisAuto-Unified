@@ -246,7 +246,7 @@ function StaffBody({ data }: { data: CrTeam }) {
       <StaffHeader action={invite ? <span className="hidden desktop:inline-flex">{invite}</span> : undefined} />
 
       <Tabs value={tab} onChange={(id) => setTab(id as StaffTab)} variant="pill" className="flex flex-col gap-4 desktop:gap-5">
-        <TabList label="View">
+        <TabList label={t('View')}>
           <Tab id="team">{t('Team')}</Tab>
           <Tab id="rota">{t('On-call')}</Tab>
           <Tab id="roles">{t('Permissions')}</Tab>
@@ -255,23 +255,25 @@ function StaffBody({ data }: { data: CrTeam }) {
 
         <div className="flex flex-wrap items-start gap-4 desktop:gap-5">
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 desktop:gap-4">
+            {/* The board keeps one panel title — «فريق سلس» — on every tab. */}
             <TabPanel id="team">
               <CrPanel title={t('SALIS team')}>{list([...inviteRows, ...memberRows])}</CrPanel>
             </TabPanel>
             <TabPanel id="rota">
-              <CrPanel title={t("Today's on-call")}>{list([...shiftRows, ...swapRows])}</CrPanel>
+              <CrPanel title={t('SALIS team')}>{list([...shiftRows, ...swapRows])}</CrPanel>
             </TabPanel>
             <TabPanel id="roles">
-              <CrPanel title={t('Permissions')}>{list(roleRows)}</CrPanel>
+              <CrPanel title={t('SALIS team')}>{list(roleRows)}</CrPanel>
             </TabPanel>
             <TabPanel id="audit">
-              <CrPanel title={t('Audit trail')}>{list(auditRows)}</CrPanel>
+              <CrPanel title={t('SALIS team')}>{list(auditRows)}</CrPanel>
             </TabPanel>
           </div>
 
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 desktop:gap-4">
             <CrPanel title={t('Today')}>
-              <CrStatRow label={t('Online')} value={fill(t('{count} of {total}'), { count: online, total: data.members.length })} />
+              {/* Not the app-wide 'Online' («عبر الإنترنت»): the stat is «متصلون». */}
+              <CrStatRow label={t('Team online')} value={fill(t('{count} of {total}'), { count: online, total: data.members.length })} />
               <CrStatRow label={t('Average first reply')} value={fill(t('{minutes} min'), { minutes: data.today.firstReplyMinutes })} />
               <CrStatRow label={t('Customer satisfaction')} value={fill(t('{score} of 5'), { score: data.today.satisfaction.toFixed(1) })} />
             </CrPanel>

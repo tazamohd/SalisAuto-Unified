@@ -1,0 +1,203 @@
+{
+  "results": [
+    {
+      "name": "workflow-and-print-pages",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:24:24.612Z",
+      "steps": [
+        {
+          "name": "load-/invoice-preview",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/invoice-preview",
+            "text": "Loading...",
+            "mainCount": 0
+          }
+        },
+        {
+          "name": "load-/invoice-print?id=INV-2026-0142",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/invoice-print?id=INV-2026-0142",
+            "text": "Loading...",
+            "mainCount": 0
+          }
+        },
+        {
+          "name": "load-/estimate-print",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/estimate-print",
+            "text": "Back Print Workshop name not recorded CR No.: Not recorded VAT No.: Not recorded ESTIMATE / QUOTATION EST-0231 Date: 2026-11-11 Valid Until: 30 days from date of issue CUSTOMER INFORMATION Name: Ahmed Al-Rashid VEHICLE INFORMATION Vehicle: Toyota Camry 2022 # DESCRIPTION TYPE QTY UNIT PRICE AMOUNT No line items to show Estimated Total SAR 1,250.00 VAT is included and computed server-side at the ZATCA rate. This is an estimate only and does not constitute an invoice. Prices may vary based on actual work performed. TERMS & CONDITIONS This estimate is valid for 30 days from the date of issue. Actual costs may vary if additional work is required. Customer approval is required before work commences. All parts carry manufacturer warranty. I authorize the work described above and accept the total amount. Customer Signature Date: _______________ Issued with SALIS AUTO",
+            "mainCount": 1
+          }
+        },
+        {
+          "name": "load-/job-card-print?id=A3F8B2C1",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/job-card-print?id=A3F8B2C1",
+            "text": "Back Print Workshop name not recorded CR No.: Not recorded VAT No.: Not recorded JOB CARD in progress A3F8B2C1 CUSTOMER INFORMATION Customer: Ahmed Al-Rashid Service Type: maintenance Priority: medium VEHICLE INFORMATION Vehicle: Toyota Camry 2022 Stage: Check-In ASSIGNED TECHNICIAN No technician assigned yet INSPECTION CHECKLIST Exterior condition Interior condition Engine bay Fluid levels Tire condition Brake system Lights and signals Battery condition TIME TRACKING CHECK-IN __:__ __ WORK START __:__ __ WORK COMPLETE __:__ __ ADDITIONAL NOTES Any additional notes or remarks can be written here. Technician Signature Customer Signature Ahmed Al-Rashid Issued with SALIS AUTO",
+            "mainCount": 1
+          }
+        },
+        {
+          "name": "load-/parts-network/requests",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/parts-network/requests",
+            "text": "Loading...",
+            "mainCount": 0
+          }
+        },
+        {
+          "name": "load-/parts-network/quotations",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/parts-network/quotations",
+            "text": "Quotations Compare quotes received from the network Accepting a quotation places the order and rejects the others in one server transaction, so it needs a live connection. Quotations Network quotations QUOTATION REQUEST MEMBER UNIT PRICE AVAILABLE LEAD TIME CONDITION STATUS ACTIONS No quotations yet Quotes appear here once a member answers one of your requests.",
+            "mainCount": 1
+          }
+        },
+        {
+          "name": "load-/parts-network/orders",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/parts-network/orders",
+            "text": "Orders Parts ordered through the network Orders 0 All records In Transit 0 Shipped, not received Awaiting Dispatch 0 Placed Received 0 Completed Network orders ORDER MEMBER PART QTY TOTAL DIRECTION STATUS EXPECTED TRACKING ACTIONS No network orders yet Accepting a quotation places an order, and it appears here.",
+            "mainCount": 1
+          }
+        },
+        {
+          "name": "load-/parts-network/members",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/parts-network/members",
+            "text": "Network Members Garages, dealers, stores and suppliers you can trade with Add Member Search Network members CODE MEMBER TYPE CONTACT RATING STATUS VENDOR ACTIONS No network members yet Add the garages, dealers and suppliers you source parts from.",
+            "mainCount": 1
+          }
+        },
+        {
+          "name": "load-/waiting-room",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/waiting-room",
+            "text": "No display link Open the display link created on the Reception Queue screen.",
+            "mainCount": 1
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:24:37.998Z",
+      "finalUrl": "https://www.salisauto.app/waiting-room",
+      "finalText": "No display link Open the display link created on the Reception Queue screen."
+    },
+    {
+      "name": "mobile-arabic",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:24:38.193Z",
+      "steps": [
+        {
+          "name": "arabic-job-cards-layout",
+          "ok": true,
+          "details": {
+            "metrics": {
+              "width": 390,
+              "scrollWidth": 390,
+              "dir": "rtl",
+              "lang": "ar"
+            },
+            "placeholder": "Card number, plate or customer",
+            "text": "بطاقات العمل Job cards جديد الكل 5 قيد التنفيذ 2 معلّق 1 مكتمل 1 تم التوصيل 1 A3F8B2C1 قيد التنفيذ Ahmed Al-Rashid Toyota Camry 2022 · صيانة B7E4D9A2 معلّق Fatima Al-Zahrani Nissan Patrol 2021 · إصلاح C2A9F4E3 مكتمل Omar Al-Ghamdi Hyundai Sonata 2023 · تشخيص D8C1B6F4 قيد التنفيذ Mohammed Hassan Lexus ES 350 2020 · فحص E5D7A3B5 تم التوصيل Sara Al-Mutairi Ford Explorer 2022 · خدمة الإطارات الرئيسية البطاقات استقبال المزيد"
+          }
+        },
+        {
+          "name": "mobile-navigation",
+          "ok": true,
+          "details": {
+            "menuVisible": true,
+            "sidebarVisible": true
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:24:40.811Z",
+      "finalUrl": "https://www.salisauto.app/job-cards",
+      "finalText": "بطاقات العمل Job cards جديد الكل 5 قيد التنفيذ 2 معلّق 1 مكتمل 1 تم التوصيل 1 A3F8B2C1 قيد التنفيذ Ahmed Al-Rashid Toyota Camry 2022 · صيانة B7E4D9A2 معلّق Fatima Al-Zahrani Nissan Patrol 2021 · إصلاح C2A9F4E3 مكتمل Omar Al-Ghamdi Hyundai Sonata 2023 · تشخيص D8C1B6F4 قيد التنفيذ Mohammed Hassan Lexus ES 350 2020 · فحص E5D7A3B5 تم التوصيل Sara Al-Mutairi Ford Explorer 2022 · خدمة الإطارات الرئيسية البطاقات استقبال المزيد"
+    },
+    {
+      "name": "authorization-states",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:24:40.968Z",
+      "steps": [
+        {
+          "name": "owner-/organizations",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/organizations",
+            "text": ""
+          }
+        },
+        {
+          "name": "owner-/super-admin",
+          "ok": true,
+          "details": {
+            "finalUrl": "https://www.salisauto.app/super-admin",
+            "text": "Loading..."
+          }
+        },
+        {
+          "name": "signed-out-protected-route",
+          "ok": true,
+          "details": {
+            "url": "https://www.salisauto.app/login",
+            "text": ""
+          }
+        },
+        {
+          "name": "technician-qc-segregation",
+          "ok": true,
+          "details": {
+            "disabled": true,
+            "text": "Skip to main content SALIS AUTO سلس أوتو Overview · نظرة عامة Dashboard لوحة التحكم Operations · العمليات Job Cards بطاقات العمل Floor Board لوحة الورشة Reception Queue طابور الاستقبال Blocked Work الأعمال المتوقفة Gate Pass تصريح الخروج Appointments المواعيد Appointment Calendar تقويم المواعيد Estimates عروض الأسعار Customer Approval اعتماد العميل Declined Jobs المهام المرفوضة Customers & Vehicles · العملاء والمركبات Customers العملاء Vehicles المركبات Customer Feedback ملاحظات العملاء Fleet Management إدارة الأسطول Inventory · المخزون Inventory المخزون Team · الفريق Technicians الفنيون Technician Schedule جدول الفنيين Technician Knowledge Base قاعدة معرفة الفنيين System · النظام Notifications الإشعارات Global Search البحث الشامل Profile الملف الشخصي OBD Diagnostics تشخيص OBD Diagnostic Report تقرير التشخيص AI Platform · منصة الذكاء الاصطناعي Damage Assessment تقييم الأضرار Portals · البوابات Technician Portal بوابة الفني S Saeed Al-Zahrani Technician عربي Logout DEMO ENVIRONMENT — NO REAL DATA Quick Actions ⌘K Job cards / A3F8B2C1 / Quality Check Toyota Camry 2022 · RUH 4821 Quality Check Reviewer: Saeed Al-Zahrani (Technician) 1 Check-In التسجيل 2 Inspection الفحص 3 Estimate عرض سعر 4 Repair الإصلاح 5 Quality Check فحص الجودة 6 Delivery توصيل This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured. Segregation of duties The technician who performed the repair cannot pass its quality check. Ask a QC inspector or the branch manager to sign off. Checklist 0 / 6 Repair Verified Pending Fluids Topped Pending Test Drive Pending Cleaned Pending Final Inspection Pending Documents Ready Pending Notes Required to return the car to repair. Items remaining This job card is not at a stage quality control can act on. — Approve"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        },
+        {
+          "type": "console",
+          "message": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        }
+      ],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:24:55.955Z",
+      "finalUrl": "https://www.salisauto.app/super-admin",
+      "finalText": "Super Admin المشرف العام — Platform Control Permission Denied Platform administration is limited to the platform operator."
+    }
+  ]
+}

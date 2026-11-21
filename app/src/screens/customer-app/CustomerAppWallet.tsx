@@ -165,8 +165,8 @@ export function CustomerAppWallet() {
       {methods.length === 0 ? (
         <EmptyState
           icon="CreditCard"
-          title="No saved payment methods"
-          description="A card you save with the payment provider appears here as a reference, never as a card number."
+          title={t('No saved payment methods')}
+          description={t('A card you save with the payment provider appears here as a reference, never as a card number.')}
         />
       ) : (
         methods.map((method) => (

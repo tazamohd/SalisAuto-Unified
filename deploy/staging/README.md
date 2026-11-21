@@ -79,9 +79,14 @@ DATABASE_ADMIN_URL=postgresql://<owner-user>:<owner-password>@<db-host>:5432/<db
 # >= 32 bytes in production:  openssl rand -base64 48
 JWT_SECRET=<generated-secret>
 # 26-character id of the organization public marketing leads are written to.
-# Production refuses to boot without one (and refuses the demo org's id). On the
-# very first deploy use the placeholder below, then replace it - section 4.
+# Production refuses to boot without one, and refuses a placeholder: the demo
+# org's id, or any id of one repeated character like the zeros below. On the very
+# first deploy no organization exists yet, so use the placeholder AND the
+# bootstrap line with it; section 4 replaces both.
 PUBLIC_LEAD_ORG_ID=00000000000000000000000000
+# First deploy only. Delete this line in the section 4 deploy - while it is set,
+# the marketing form accepts submissions it cannot store.
+PUBLIC_LEAD_BOOTSTRAP=true
 
 # --- API: needed for a usable staging, not enforced at boot ------------------
 # Origins allowed to call the API from a browser, comma-separated. This is only
@@ -119,6 +124,12 @@ Settings > Secrets and variables > Actions:
 | Variable | `API_DOMAIN` | the same hostname as in the VPS `.env` |
 | Variable | `STAGING_AUTO_DEPLOY` | optional; `true` deploys automatically after green CI on `main` when the API or its contract changed |
 
+Before setting or changing any of these, run the pre-flight in the
+[staging configuration checklist](CONFIGURATION_CHECKLIST.md). It validates the
+two database URLs and the UAT password by shape (scheme, user, password, host,
+database, percent-encoding, distinct roles) and prints no part of a value, so
+its output is safe to paste into a run log or an evidence record.
+
 ## 4. First deploy
 
 1. Create `/opt/salis/staging/.env` (section 2). `chmod 600` it.
@@ -138,8 +149,11 @@ Settings > Secrets and variables > Actions:
    ```
 
    The response's `user.orgId` is the 26-character organization id.
-4. Put that id into `PUBLIC_LEAD_ORG_ID` in the VPS `.env` and run the workflow
-   again (a deploy restarts the api with the new value).
+4. Put that id into `PUBLIC_LEAD_ORG_ID` in the VPS `.env`, **delete the
+   `PUBLIC_LEAD_BOOTSTRAP=true` line**, and run the workflow again (a deploy
+   restarts the api with the new value). Leaving the bootstrap line in place is
+   the failure this guard exists to catch: the api boots, the marketing form
+   accepts submissions, and every one of them fails its foreign key.
 5. Login round-trip:
 
    ```bash
@@ -176,7 +190,20 @@ schema the newer code left behind. If it can:
   healthy but failed verification, or a re-run after one, can never overwrite
   the last known-good image. Two tags: `salis-api:verified` (the newest
   verified image) and `salis-api:previous` (the verified image before it).
-  Pick the one that is **not** the broken image:
+  Prefer the guarded command to copy-pasting the steps — it refuses to roll
+  back onto the image that is already running, refuses without
+  schema-compatibility evidence, and writes the rollback event to
+  `ROLLBACK_LOG`:
+
+  ```bash
+  bash /opt/salis/staging/src/deploy/staging/rollback.sh \
+    --reason "what failed, and the check that showed it" \
+    --assume-additive "rehearsal record <stamp> phase C"
+  # --to previous when :verified itself is the broken one; --dry-run to rehearse
+  ```
+
+  Manually, the raw steps (what `rollback.sh` automates): pick the tag that is
+  **not** the broken image —
 
   ```bash
   cd /opt/salis/staging/src/deploy/staging
@@ -186,6 +213,10 @@ schema the newer code left behind. If it can:
   # docker tag salis-api:previous salis-api:staging
   docker compose --env-file /opt/salis/staging/.env up -d --no-build api
   ```
+
+  The full procedure set — schema compatibility, the recovery decision tree,
+  and the rehearsal that proves them with representative writes — is
+  `docs/29_OPERATIONS_DEVOPS/DEPLOY_ROLLBACK_REHEARSAL.md`.
 
 - **Stop the stack**: `docker compose --env-file /opt/salis/staging/.env down`
   (keeps volumes: media and certificates). Add `-v` only to destroy them.

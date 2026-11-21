@@ -34,7 +34,7 @@ export const signatureSvgPath = z.string().min(1).max(8_000)
 export const signatureTyped = z.object({
   fullName: nonEmpty.max(200),
   consent: z.literal(true, {
-    errorMap: () => ({ message: 'Confirm your typed name is your signature.' }),
+    message: 'Confirm your typed name is your signature.',
   }),
 })
 

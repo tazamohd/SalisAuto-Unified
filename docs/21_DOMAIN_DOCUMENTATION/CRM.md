@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-21
 
 ## Purpose and scope
 
@@ -97,11 +97,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/customer-segments/:id/refresh` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/customer-segments/preview` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/leads` | crm:? | generated | — | 3 |
-| POST | `/api/v1/crm/leads` | crm:? | generated | — | 6 |
+| POST | `/api/v1/crm/leads` | crm:? | generated | — | 7 |
 | DELETE | `/api/v1/crm/leads/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/leads/:id` | crm:? | generated | — | 4 |
 | PATCH | `/api/v1/crm/leads/:id` | crm:? | generated | — | 3 |
-| POST | `/api/v1/crm/leads/:id/convert` | crm:c | explicit | — | 3 |
+| POST | `/api/v1/crm/leads/:id/convert` | crm:c | explicit | — | 4 |
 | GET | `/api/v1/crm/leads/:id/history` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/leads/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/leads/bulk-update` | crm:? | generated | — | 2 |
@@ -144,8 +144,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 7 |
-| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 9 |
+| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 9 |
+| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 11 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |

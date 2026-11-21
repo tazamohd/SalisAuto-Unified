@@ -18,10 +18,16 @@ export const WORKSHOP_STAGES = [
   'Delivery',
 ] as const
 
-export type WorkshopStage = (typeof WORKSHOP_STAGES)[number]
+/** The parts flow, the Workshop Flow canvas's second stepper (`Stepper.dc.html`
+ *  with `flow: "parts"`). Four stages, the same rail — pass it as `stages`. */
+export const PARTS_STAGES = [
+  'Parts request',
+  'Supplier quotes',
+  'Purchase order',
+  'Receive & issue',
+] as const
 
-/** The parts flow's four keys, for `<WorkflowStepper flow="parts">`. */
-export const PARTS_STAGES = ['Parts request', 'Supplier quotes', 'Purchase order', 'Receive & issue'] as const
+export type WorkshopStage = (typeof WORKSHOP_STAGES)[number]
 
 export type PartsStage = (typeof PARTS_STAGES)[number]
 
@@ -187,7 +193,17 @@ export function WorkflowStepper({ current, stages, flow = 'job', hrefs, label, c
                   {primary}
                 </span>
                 {secondary ? (
-                  <span lang={rtl ? 'en' : 'ar'} className="text-xs text-muted">
+                  /* `aria-hidden` with its own `lang`, per the Workshop Flow
+                   * dual-label decision: the link's `aria-label` above already
+                   * names the step in both languages, so a reader that voiced
+                   * this span too would announce every stage twice. The `lang`
+                   * stays so a reader that *is* asked — text selection —
+                   * pronounces it correctly. */
+                  <span
+                    aria-hidden="true"
+                    lang={rtl ? 'en' : 'ar'}
+                    className="text-xs text-muted"
+                  >
                     {secondary}
                   </span>
                 ) : null}

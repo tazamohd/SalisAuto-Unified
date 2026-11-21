@@ -103,6 +103,7 @@ const BLOCK_TONE: Record<StatusTone, string> = {
   progress: 'border border-solid border-salis-blue bg-blue-tint text-blue-ink',
   done: 'border border-solid border-salis-blue bg-salis-blue text-white',
   attention: 'border border-dashed border-salis-orange bg-orange-tint text-orange-ink',
+  hot: 'border border-solid border-salis-orange bg-salis-orange text-on-orange',
   neutral: 'border border-solid border-border bg-chip text-muted',
 }
 
@@ -113,6 +114,7 @@ const TONE_RULE: Record<StatusTone, string> = {
   progress: 'border-salis-blue',
   done: 'border-salis-navy dark:border-heading',
   attention: 'border-orange-ink',
+  hot: 'border-salis-orange',
 }
 
 /** Status in words, for a block's second line and accessible name. An unknown
@@ -162,7 +164,7 @@ function ColumnBlock({
     .join(' · ')
   const body = (
     <>
-      <span dir="ltr" className="block truncate text-start font-mono text-[11px] font-semibold leading-4">
+      <span dir="ltr" lang="en" className="block truncate text-start font-mono text-[11px] font-semibold leading-4">
         {rangeLabel(appt)}
       </span>
       <span className="flex items-center gap-1 truncate text-[13px] font-semibold leading-5">

@@ -29,6 +29,7 @@ import { registerCollectionRoutes } from './routes/collections'
 import { registerCrmRoutes } from './routes/crm'
 import { registerEstimateRoutes } from './routes/estimates'
 import { registerExpenseRoutes } from './routes/expenses'
+import { registerEquipmentWarrantyRoutes } from './routes/equipment-warranties'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
@@ -37,6 +38,9 @@ import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerLedgerReportRoutes } from './routes/ledger-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
+/* -- MVP-27: opening balances for a pilot tenant -- */
+import { registerOpeningBalanceRoutes } from './routes/opening-balances'
+/* -- end MVP-27 -- */
 import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
 import { registerLedgerRoutes } from './routes/ledger'
 import { registerYearEndCloseRoutes } from './routes/year-end-close'
@@ -54,6 +58,7 @@ import { registerOrgAdminRoutes } from './routes/org-admin'
 import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerComplianceReportRoutes } from './routes/compliance-reports'
 import { registerFleetRoutes } from './routes/fleets'
+import { registerFleetPortalRoutes } from './routes/fleet-portal'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
 import { registerMetrics } from './observability/plugin'
@@ -127,6 +132,9 @@ import { registerImpersonationRoutes } from './routes/platform-impersonation'
 import { registerPayablesRoutes } from './routes/payables'
 import { registerReceivablesRoutes } from './routes/receivables'
 /* ── end pack S ── */
+/* ── The ledger behind a document: the "Journal Items" tab ── */
+import { registerJournalItemsRoutes } from './routes/journal-items'
+/* ── end ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
@@ -164,7 +172,7 @@ import {
   type SecurityAlertSink,
 } from './auth'
 import type { OtpTransport } from './auth'
-import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
+import { EMAIL_KEYS, loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
 import { ZatcaService } from './zatca/service'
 import { registerZatcaRoutes } from './routes/zatca'
@@ -212,6 +220,8 @@ import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-
 import { registerPdplRoutes } from './routes/pdpl'
 /* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
+/* MVP-26 · C050: the observability posture read. */
+import { registerObservabilityRoutes } from './routes/observability'
 // ── Workshop Flow · settings & HR ──
 import { registerSystemStatusRoutes } from './routes/system-status'
 import { registerDataImportRoutes } from './routes/data-import'
@@ -292,7 +302,7 @@ const API_PREFIX = '/api/v1'
 
 interface ZodLike {
   name: string
-  issues: { message: string; path: (string | number)[] }[]
+  issues: { message: string; path: PropertyKey[] }[]
 }
 
 function isZodError(error: unknown): error is ZodLike {
@@ -1042,8 +1052,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * lives on the root instance, and the child context only inherits root hooks
    * that exist when it is registered. METRICS_TOKEN is read from process.env
    * (loadEnv has already folded server/.env into it); it belongs in env.ts's
-   * schema eventually. */
-  registerMetrics(app, { token: process.env.METRICS_TOKEN, production: deps.env.NODE_ENV === 'production' })
+   * schema eventually. The same boolean feeds the observability posture read
+   * (MVP-26): `enabled` must say what the plugin actually did with the token,
+   * not what a second reading of the environment guesses. */
+  const metricsToken = process.env.METRICS_TOKEN
+  registerMetrics(app, { token: metricsToken, production: deps.env.NODE_ENV === 'production' })
+  /* MVP-26: the honest posture read. `pagingRequires` mirrors emailStatus's
+   * rule — the specific missing keys when EMAIL_TRANSPORT=smtp, the full set
+   * when the transport is not even selected — so the route, the diagnostics
+   * integrations read and the drill all name the same keys. */
+  const observabilityDeps = {
+    metricsEnabled: Boolean(metricsToken?.trim()),
+    pagingTransport: emailSender.name,
+    pagingConfigured: emailSender.configured,
+    pagingRequires: emailSender.configured
+      ? []
+      : integrationConfig.missing.email.length > 0
+        ? integrationConfig.missing.email
+        : EMAIL_KEYS,
+  }
   await app.register(
     async (api) => {
       /* First, so every route below sits behind it. */
@@ -1065,6 +1092,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerLedgerReportRoutes(api, { db: deps.db })
       registerFinanceStatementRoutes(api, { db: deps.db })
+      /* -- MVP-27: open a pilot's books (base chart + one opening entry) -- */
+      registerOpeningBalanceRoutes(api, { db: deps.db })
+      /* -- end MVP-27 -- */
       registerAccountingSettingsRoutes(api, { db: deps.db })
       registerLedgerRoutes(api, { db: deps.db })
       registerYearEndCloseRoutes(api, { db: deps.db })
@@ -1154,6 +1184,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCustomerSegmentRoutes(api, { db: deps.db })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
+      registerFleetPortalRoutes(api, { db: deps.db })
       registerInsuranceClaimRoutes(api, { db: deps.db })
       /* ── NS7 insurance cases ── */
       registerInsuranceCaseRoutes(api, { db: deps.db })
@@ -1164,6 +1195,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPayrollRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
+      registerEquipmentWarrantyRoutes(api, { db: deps.db })
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
@@ -1177,6 +1209,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack S: accounts payable & refunds ── */
       registerPayablesRoutes(api, { db: deps.db })
       /* ── end pack S ── */
+      /* The ledger behind a document — a customer invoice's or a supplier
+       * bill's journal items, with the lines that make them up. */
+      registerJournalItemsRoutes(api, { db: deps.db })
       /* ── finance F2-09: aging and the partner ledger ── */
       registerReceivablesRoutes(api, { db: deps.db })
       /* ── end F2-09 ── */
@@ -1189,6 +1224,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
       registerBackupDrillRoutes(api, { db: deps.db })
+      /* MVP-26: process-state read; no db dependency on purpose (see the
+       * route header). */
+      registerObservabilityRoutes(api, observabilityDeps)
       // ── Workshop Flow · settings & HR ──
       registerSystemStatusRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })

@@ -77,6 +77,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFile
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { currentRelease, verifyGoldenRecord } from '../app/scripts/lib/journey-evidence.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -686,12 +687,20 @@ function npmAudit(dir, label) {
     const titles = (entry.via ?? [])
       .map((via) => (typeof via === 'string' ? via : via.title))
       .filter(Boolean)
+    /** The advisory identifiers, so an entry can be matched against the
+     *  ratified allowlist by id rather than by its prose title (which npm is
+     *  free to reword). npm puts the GHSA in `via.url`. */
+    const ghsa = (entry.via ?? [])
+      .flatMap((via) => (typeof via === 'string' ? [] : [String(via.url ?? '')]))
+      .map((url) => /GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}/i.exec(url)?.[0])
+      .filter(Boolean)
     serious.push({
       package: name,
       severity: entry.severity,
       production: reachesProduction(name),
       direct: entry.isDirect === true,
       advisories: [...new Set(titles)].slice(0, 3),
+      ghsa: [...new Set(ghsa)],
     })
   }
   serious.sort((a, b) => Number(b.production) - Number(a.production) || a.package.localeCompare(b.package))
@@ -705,6 +714,76 @@ function npmAudit(dir, label) {
     }
   }
   return { name: label, ran: false, reason: lastReason }
+}
+
+/** The ratified advisory allowlist that CI's own audit already honours
+ *  (`tools/ci/npm-audit-allowlist.json`, read by tools/ci/npm-audit.mjs).
+ *
+ *  Until 2026-11-21 this gate did not read it, so RB-09 reported FAIL on three
+ *  advisories that the repository had already decided about in writing, with a
+ *  reachability argument and an expiry date, while CI reported green on the
+ *  same tree. The 2026-11-14 acceptance audit recorded that disagreement as a
+ *  defect in the gate rather than a finding about the product
+ *  (`audit-2026-11-14/10-devops-ci-release-repo.md`, RB-09 row). One tree
+ *  cannot have two verdicts; this makes the gate read the same file CI does.
+ *
+ *  An allowlist entry suppresses an advisory only when all four hold: the
+ *  advisory id matches, the package matches, the workspace is listed, and
+ *  `expires` is still in the future. An expired entry suppresses nothing — it
+ *  is how the decision comes back for review — and every suppression is named
+ *  in the gate's evidence, so nothing is silently dropped. */
+function loadAuditAllowlist(now = new Date()) {
+  const file = join(ROOT, 'tools/ci/npm-audit-allowlist.json')
+  const raw = readJson(file)
+  if (!Array.isArray(raw)) return { file, entries: [], expired: [], malformed: !!raw }
+  const entries = []
+  const expired = []
+  for (const entry of raw) {
+    if (!entry?.advisory || !entry?.package || !Array.isArray(entry.workspaces)) continue
+    const expiresAt = entry.expires ? new Date(entry.expires) : null
+    if (!expiresAt || Number.isNaN(expiresAt.getTime()) || expiresAt <= now) {
+      expired.push(entry)
+      continue
+    }
+    entries.push(entry)
+  }
+  return { file, entries, expired, malformed: false }
+}
+
+/** Whether the allowlist clears this finding, and which entries did it.
+ *
+ *  These are tools/ci/npm-audit.mjs's own semantics, deliberately copied rather
+ *  than reinvented, so the two readers of one allowlist cannot disagree:
+ *
+ *    - an entry is keyed by advisory id and workspace. The entry's `package`
+ *      field is there for a human reading the file; it is not a match key,
+ *      because one advisory legitimately reaches several packages;
+ *    - a package's OWN advisories are its object-shaped `via` entries. A
+ *      string-shaped `via` is an edge to another vulnerable package, not an
+ *      advisory against this one;
+ *    - "a package that is only vulnerable *through* an allowed advisory is
+ *      cleared with it; a package with an unlisted advisory of its own is
+ *      not." A package with no advisory of its own is therefore inherited-only
+ *      and is not reported here — whatever it inherits from is itself audited
+ *      as its own finding, and blocks there if it blocks at all.
+ *
+ *  Returns { cleared, by } — `by` is the entries that did the clearing, for
+ *  the evidence string. */
+function allowlistClears(vulnerability, entries) {
+  const inWorkspace = entries.filter((entry) => entry.workspaces.includes(vulnerability.workspace))
+  const own = vulnerability.ghsa ?? []
+  if (!own.length) {
+    /* Inherited only (e.g. @anthropic-ai/sdk via zod): carries no advisory of
+     * its own, so it is not a finding in its own right. */
+    return { cleared: true, by: [], inheritedOnly: true }
+  }
+  const by = []
+  for (const id of own) {
+    const entry = inWorkspace.find((e) => String(e.advisory).toLowerCase() === id.toLowerCase())
+    if (!entry) return { cleared: false, by: [], inheritedOnly: false }
+    by.push(entry)
+  }
+  return { cleared: true, by, inheritedOnly: false }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -1264,9 +1343,24 @@ async function main(database) {
   /* ── 3 — golden paths ──────────────────────────────────────────────────── */
   if (golden.results) {
     const rows = Array.isArray(golden.results) ? golden.results : golden.results.paths ?? []
+    /* A record belongs to the commit it ran on. `GOLDEN_PATHS.json` said 23/23
+     * for three weeks while the tree moved; reading it as today's measurement
+     * is exactly the inherited green this gate must refuse. Provenance is
+     * checked before the statuses, because a stale PASS is worse than a stale
+     * FAIL: the failure at least looks like a finding. */
+    const stale = verifyGoldenRecord(golden.results, { sha: currentRelease(ROOT).sha })
     const failing = rows.filter((row) => String(row.status).toUpperCase() === 'FAILING')
     const unwritten = rows.filter((row) => String(row.status).toUpperCase() === 'UNWRITTEN')
-    if (failing.length) {
+    if (stale.length) {
+      gate('RB-03', 'No critical golden-path failure', {
+        status: UNCHECKABLE,
+        evidence:
+          `${golden.resultFile} is not a record of this checkout: ${stale.join('; ')}. ` +
+          `A green run from another commit or the other lane is not evidence for this tree. ` +
+          `Run \`npm run golden -- --ratchet\` in app/ from this checkout and re-evaluate.`,
+        checkedBy: 'golden-path record provenance',
+      })
+    } else if (failing.length) {
       gate('RB-03', 'No critical golden-path failure', {
         status: FAIL,
         evidence:
@@ -1385,9 +1479,33 @@ async function main(database) {
       checkedBy: 'npm-audit (not run)',
     })
   } else {
-    const blocking = auditsRan.flatMap((a) =>
+    const candidates = auditsRan.flatMap((a) =>
       a.serious.filter((v) => v.severity === 'critical' || v.production).map((v) => ({ ...v, workspace: a.name })),
     )
+    /* The ratified allowlist decides nothing on its own — it records a decision
+     * already taken, with a reachability argument and an expiry. Suppressed
+     * advisories are still named below, so the gate never hides one. */
+    const allowlist = loadAuditAllowlist()
+    const suppressed = []
+    const blocking = []
+    for (const vulnerability of candidates) {
+      const verdict = allowlistClears(vulnerability, allowlist.entries)
+      if (verdict.cleared) suppressed.push({ ...vulnerability, ...verdict })
+      else blocking.push(vulnerability)
+    }
+    const describe = (v) =>
+      `${v.workspace}/${v.package} (${v.severity}, ${v.production ? 'production' : 'dev-only'}) — ${v.advisories[0] ?? 'see advisory'}`
+    const cite = (v) =>
+      v.inheritedOnly
+        ? `${describe(v)} [no advisory of its own; inherited through ${v.advisories[0] ?? 'a vulnerable dependency'}]`
+        : `${describe(v)} [${v.by.map((e) => `${e.advisory}, expires ${e.expires}`).join('; ')}]`
+    const allowlistNote = suppressed.length
+      ? ` ${suppressed.length} advisory/advisories do not block, read the same way CI's tools/ci/npm-audit.mjs ` +
+        `reads tools/ci/npm-audit-allowlist.json: ` +
+        `${suppressed.map(cite).join('; ')}. ` +
+        `Each entry carries a written reachability argument and an expiry; an expired entry suppresses nothing.` +
+        `${allowlist.expired.length ? ` ${allowlist.expired.length} allowlist entry/entries have expired and were ignored: ${allowlist.expired.map((e) => `${e.package} ${e.advisory} (expired ${e.expires ?? 'no expiry recorded'})`).join('; ')}.` : ''}`
+      : `${allowlist.expired.length ? ` ${allowlist.expired.length} allowlist entry/entries have expired and were ignored: ${allowlist.expired.map((e) => `${e.package} ${e.advisory} (expired ${e.expires ?? 'no expiry recorded'})`).join('; ')}.` : ''}`
     const counts = auditsRan
       .map((a) => `${a.name}: ${a.counts.critical ?? 0} critical, ${a.counts.high ?? 0} high, ${a.counts.moderate ?? 0} moderate, ${a.counts.low ?? 0} low`)
       .join('; ')
@@ -1401,7 +1519,7 @@ async function main(database) {
         evidence:
           `\`npm audit --json\` in app/, server/ and packages/contract/ — ${counts}. ` +
           `${blocking.length} blocking advisory/advisories: ` +
-          `${blocking.map((v) => `${v.workspace}/${v.package} (${v.severity}, ${v.production ? 'production' : 'dev-only'}) — ${v.advisories[0] ?? 'see advisory'}`).join('; ')}. ` +
+          `${blocking.map(describe).join('; ')}.${allowlistNote} ` +
           `${rule} Note CI audits app/ only (\`npm audit --audit-level=high\` in the security job), so the ` +
           `server advisories are not currently gated there. Scope: this decides dependency advisories. ` +
           `Application-code vulnerabilities are covered only insofar as tests/security.test.ts and the ` +
@@ -1413,7 +1531,8 @@ async function main(database) {
         status: PASS,
         evidence:
           `\`npm audit --json\` in app/, server/ and packages/contract/ — ${counts}. No critical advisory ` +
-          `anywhere and no high advisory reaching a production dependency. ${rule} Scope: dependency ` +
+          `anywhere and no high advisory reaching a production dependency that is not already decided ` +
+          `about in writing.${allowlistNote} ${rule} Scope: dependency ` +
           `advisories only; no SAST or penetration test has been run against this tree.` +
           `${auditsFailed.length ? ` Not audited: ${auditsFailed.map((a) => `${a.name} (${a.reason})`).join(', ')}.` : ''}`,
         checkedBy: 'npm-audit',

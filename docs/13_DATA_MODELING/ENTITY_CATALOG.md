@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-20
 
-284 tables. 273 are tenant-scoped (carry `org_id`) and 277 have row-level security enabled and forced.
+286 tables. 275 are tenant-scoped (carry `org_id`) and 283 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -25,19 +25,19 @@
 | Entity | Table | Cols | Tenant | Branch | Soft delete | Versioned | Audited | RLS | Money columns | Endpoints |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ENT-ORGANIZATIONS | `organizations` | 17 | no | no | yes | yes | no | yes | — | 0 |
-| ENT-PLANS | `plans` | 7 | no | no | no | no | no | **no** | — | 0 |
+| ENT-PLANS | `plans` | 7 | no | no | no | no | no | yes | — | 0 |
 | ENT-TENANT-FEATURE-FLAGS | `tenant_feature_flags` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-BRANCHES | `branches` | 30 | yes | yes | yes | yes | yes | yes | — | 6 |
-| ENT-USERS | `users` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-USERS | `users` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-IMPERSONATION-SESSIONS | `impersonation_sessions` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-LOGIN-DEVICES | `user_login_devices` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-FLEETS | `fleets` | 21 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-FLEETS | `fleets` | 23 | yes | yes | yes | yes | yes | yes | 3 | 8 |
 | ENT-FLEET-CONTRACT-VERSIONS | `fleet_contract_versions` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-CONTRACT-VERSION-TIERS | `fleet_contract_version_tiers` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-SLA-TARGETS | `fleet_sla_targets` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEET-CONTRACT-VERSION-DECISIONS | `fleet_contract_version_decisions` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CUSTOMERS | `customers` | 19 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-CUSTOMERS | `customers` | 20 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-VEHICLES | `vehicles` | 24 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -109,6 +109,7 @@
 | ENT-PAYMENT-TERMS | `payment_terms` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTNERS | `partners` | 45 | yes | yes | yes | yes | yes | yes | 1 | 6 |
 | ENT-YEAR-END-CLOSES | `year_end_closes` | 22 | yes | yes | yes | yes | yes | yes | 4 | 0 |
+| ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-BUDGETS | `budgets` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SALES-TARGETS | `sales_targets` | 14 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-EXPENSES | `expenses` | 15 | yes | yes | yes | yes | yes | yes | 1 | 3 |
@@ -180,13 +181,13 @@
 | ENT-ORGANIZATION-REPRESENTATIVES | `organization_representatives` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ORGANIZATION-VERIFICATION-STATES | `organization_verification_states` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-REGISTRATION-FORM-DEFINITIONS | `registration_form_definitions` | 8 | no | no | no | yes | no | yes | — | 0 |
-| ENT-SUPPLIER-APPLICATIONS | `supplier_applications` | 13 | no | no | no | no | no | **no** | — | 0 |
+| ENT-SUPPLIER-APPLICATIONS | `supplier_applications` | 13 | no | no | no | no | no | yes | — | 0 |
 | ENT-SUBSCRIPTION-REQUESTS | `subscription_requests` | 12 | yes | no | no | no | no | yes | — | 0 |
 | ENT-FEATURE-FLAGS | `feature_flags` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SAAS-PLANS | `saas_plans` | 15 | no | no | yes | yes | no | yes | 1 | 0 |
 | ENT-SUPPORT-TICKETS | `support_tickets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-SYSTEM-HEALTH | `system_health` | 8 | no | no | no | no | no | **no** | — | 0 |
-| ENT-OTP-CHALLENGES | `otp_challenges` | 10 | no | no | no | no | no | **no** | — | 0 |
+| ENT-SYSTEM-HEALTH | `system_health` | 8 | no | no | no | no | no | yes | — | 0 |
+| ENT-OTP-CHALLENGES | `otp_challenges` | 10 | no | no | no | no | no | yes | — | 0 |
 | ENT-GATEWAY-PAYMENTS | `gateway_payments` | 23 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-GATEWAY-REFUNDS | `gateway_refunds` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WEBHOOK-EVENTS | `webhook_events` | 6 | no | no | no | no | no | **no** | — | 0 |
@@ -281,6 +282,7 @@
 | ENT-WORKFLOW-BUILDER | `workflow_builder` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKFLOW-RUNS | `workflow_runs` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WORKFLOW-RUN-STEPS | `workflow_run_steps` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WORKFLOW-DEFINITIONS | `workflow_definitions` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-COMMISSION-RULES | `commission_rules` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-COMMISSION-LINES | `commission_lines` | 25 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-JOB-TIME-ENTRIES | `job_time_entries` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router'
 import { DEMO_PASSWORD } from '@contract'
 import { renderWithProviders } from './helpers/render'
 
@@ -58,8 +59,75 @@ describe('Login — live API never exposes the demo password', () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith('https://api.test/auth/login', expect.anything()),
     )
-    expect(await screen.findByText('Invalid credentials.')).toBeInTheDocument()
+    expect(await screen.findByText('That email or password is not correct.')).toBeInTheDocument()
+    expect(screen.queryByText('Invalid credentials.')).toBeNull()
     expect(document.body.textContent).not.toContain(DEMO_PASSWORD)
     expect(screen.queryByText('Pick a demo role to fill valid credentials.')).toBeNull()
+  })
+})
+
+describe('Login — a refused sign-in is said in the reader’s language', () => {
+  async function refuse(body: unknown, status: number, language: 'en' | 'ar' = 'en') {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(body), { status }))
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<Login />, { route: '/login', language })
+    await user.type(container.querySelector('#email') as HTMLInputElement, 'someone@example.sa')
+    await user.type(container.querySelector('#pw') as HTMLInputElement, 'not-the-password')
+    await user.click(container.querySelector('button[type="submit"]') as HTMLButtonElement)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+  }
+
+  it('says a lockout from its code, not the server’s sentence', async () => {
+    await refuse({ error: { code: 'rate_limited', message: 'Too many failed sign-in attempts. Try again in 840s.' } }, 429)
+    expect(await screen.findByText('Too many attempts. Wait a minute and try again.')).toBeInTheDocument()
+    expect(screen.queryByText(/840s/)).toBeNull()
+  })
+
+  it('keeps the allowlist refusal apart from a wrong password', async () => {
+    const refusal = 'This organization only allows administrator sign-ins from its own networks. This address is not one of them.'
+    await refuse({ error: { code: 'unauthenticated', message: refusal } }, 401)
+    expect(await screen.findByText(refusal)).toBeInTheDocument()
+    expect(screen.queryByText('That email or password is not correct.')).toBeNull()
+  })
+
+  it('says a wrong password in Arabic', async () => {
+    await refuse({ error: { code: 'unauthenticated', message: 'Invalid credentials.' } }, 401, 'ar')
+    expect(await screen.findByText('البريد الإلكتروني أو كلمة المرور غير صحيحة.')).toBeInTheDocument()
+    expect(screen.queryByText('Invalid credentials.')).toBeNull()
+  })
+})
+
+describe('Login — server lockout navigation', () => {
+  it('opens the real lockout countdown and posts the normalized email', async () => {
+    const { AccountLocked } = await import('@/screens/auth/StatusScreens')
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: { code: 'rate_limited', message: 'Too many failed sign-in attempts. Try again in 840s.' },
+        }),
+        { status: 429, headers: { 'retry-after': '840' } },
+      ),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/account-locked" element={<AccountLocked />} />
+      </Routes>,
+      { route: '/login' },
+    )
+
+    await user.type(screen.getByLabelText('Email'), 'OWNER@EXAMPLE.SA')
+    await user.type(document.querySelector('#pw') as HTMLInputElement, 'not-the-password')
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account Locked' })).toBeInTheDocument()
+    expect(screen.getByTestId('lockout-countdown')).toHaveTextContent('14:00')
+    expect(screen.queryByText('Too many attempts. Wait a minute and try again.')).toBeNull()
+    const request = fetchMock.mock.calls[0]?.[1] as RequestInit
+    expect(JSON.parse(request.body as string)).toEqual({
+      email: 'owner@example.sa',
+      password: 'not-the-password',
+    })
   })
 })

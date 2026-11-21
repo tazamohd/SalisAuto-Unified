@@ -16,10 +16,11 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { and, eq, inArray } from 'drizzle-orm'
+import { normalizeLoginPhone } from '@salis/contract'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
-import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
+import { memoryTransport, TransportUnavailable, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
 import { customers, organizations, otpChallenges, partners, userSessions, users } from '../src/db/schema'
 import type { Env } from '../src/env'
@@ -31,10 +32,28 @@ let admin: DbHandle
 let env: Env
 let codes: MemoryTransport
 
+/* Two forms of the same number, because registration keeps only one of them.
+ *
+ *  `PHONE` is what a person types, spaces and all, and what the endpoint
+ *  receives -- posting it is part of what these tests cover. `STORED` is what
+ *  the flow then works in: `registerCustomer` normalizes the number before it
+ *  writes `customers.phone` and `users.phone` and before it issues the
+ *  challenge, so the stored row, the challenge's destination and the key the
+ *  transport files the code under are all E.164. They have to be: verifying
+ *  and resending normalize the number they are given and look the challenge up
+ *  by it, and phone sign-in finds the account by `users.phone` the same way --
+ *  a number stored as typed would never be found by any of them.
+ *
+ *  So assertions about a stored value, the cleanup below, and `codeFor` all
+ *  use `STORED`; requests use `PHONE`. The two are pinned to each other by the
+ *  contract's own normalizer in the first test, so these literals cannot drift
+ *  from what it does. */
 const PHONE = '+966 55 111 2233'
+const STORED = '+966551112233'
 /** The number a restarted registration moves to — a different one, since the
  *  per-destination cooldown would refuse a second code to the first. */
 const PHONE_AGAIN = '+966 55 111 2244'
+const STORED_AGAIN = '+966551112244'
 const EMAIL = 'newcustomer@example.sa'
 
 function post(url: string, payload: unknown) {
@@ -97,10 +116,10 @@ beforeEach(async () => {
     const registered = tx
       .select({ id: customers.id })
       .from(customers)
-      .where(inArray(customers.phone, [PHONE, PHONE_AGAIN]))
+      .where(inArray(customers.phone, [STORED, STORED_AGAIN]))
     await tx.delete(partners).where(inArray(partners.customerId, registered))
-    await tx.delete(customers).where(eq(customers.phone, PHONE))
-    await tx.delete(customers).where(eq(customers.phone, PHONE_AGAIN))
+    await tx.delete(customers).where(eq(customers.phone, STORED))
+    await tx.delete(customers).where(eq(customers.phone, STORED_AGAIN))
   })
   /* And the outstanding challenges. The resend cooldown is per destination
    * and does not care that the account behind it was deleted — which is
@@ -108,8 +127,8 @@ beforeEach(async () => {
    * the first until this line existed. The application role deliberately has
    * no DELETE on `otp_challenges` (see `scripts/migrate.ts` and
    * `otp-privileges.test.ts`), so this cleanup runs as the admin role. */
-  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE))
-  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE_AGAIN))
+  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, STORED))
+  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, STORED_AGAIN))
 })
 
 async function accountFor(email: string) {
@@ -149,7 +168,11 @@ describe('registering', () => {
         .limit(1),
     )
     expect(customer?.name).toBe('Nadia Al-Harbi')
-    expect(customer?.phone).toBe(PHONE)
+    /* Normalized, not as typed -- and these two literals are the same
+     * number, by the contract's own function rather than by eye. */
+    expect(customer?.phone).toBe(STORED)
+    expect(normalizeLoginPhone(PHONE)).toBe(STORED)
+    expect(normalizeLoginPhone(PHONE_AGAIN)).toBe(STORED_AGAIN)
   })
 
   it('leaves the account unusable until the code comes back', async () => {
@@ -168,8 +191,10 @@ describe('registering', () => {
   it('returns nothing a caller could not have known', async () => {
     const body = JSON.parse((await post('/api/v1/public/customers/register', registration())).payload)
     /* No id, no token, no organization name: the response says a code is on its
-     * way and when it expires, and nothing else. */
-    expect(Object.keys(body).sort()).toEqual(['expiresAt', 'message', 'status'])
+     * way, when it expires and when another may be asked for, and nothing else.
+     * The cooldown is the deployment's setting, not anything about this caller. */
+    expect(Object.keys(body).sort()).toEqual(['cooldownSeconds', 'expiresAt', 'message', 'status'])
+    expect(body.cooldownSeconds).toBe(Number(process.env.OTP_RESEND_SECONDS ?? 60))
     expect(JSON.stringify(body)).not.toContain(SEED.orgId)
   })
 
@@ -208,7 +233,7 @@ describe('registering', () => {
     expect(response.statusCode).toBe(400)
     expect(await accountFor(EMAIL)).toBeUndefined()
     const [orphan] = await withAuthPlane(handle.db, (tx) =>
-      tx.select({ id: customers.id }).from(customers).where(eq(customers.phone, PHONE)).limit(1),
+      tx.select({ id: customers.id }).from(customers).where(eq(customers.phone, STORED)).limit(1),
     )
     /* No customer row without an account to own it. */
     expect(orphan).toBeUndefined()
@@ -216,7 +241,7 @@ describe('registering', () => {
 
   it('refuses an address that already has an account', async () => {
     await post('/api/v1/public/customers/register', registration())
-    const code = codes.codeFor(PHONE) as string
+    const code = codes.codeFor(STORED) as string
     expect((await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code })).statusCode).toBe(200)
     const again = await post('/api/v1/public/customers/register', registration({ phone: PHONE_AGAIN }))
     expect(again.statusCode).toBe(409)
@@ -247,13 +272,13 @@ describe('registering', () => {
         .where(eq(customers.id, account?.customerId as string))
         .limit(1),
     )
-    expect(customer).toEqual({ name: 'Nadia A. Al-Harbi', phone: PHONE_AGAIN })
+    expect(customer).toEqual({ name: 'Nadia A. Al-Harbi', phone: STORED_AGAIN })
 
     /* The first number's code is no longer anybody's. */
-    const stale = await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code: codes.codeFor(PHONE) })
+    const stale = await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code: codes.codeFor(STORED) })
     expect(stale.statusCode).toBeGreaterThanOrEqual(400)
 
-    const code = codes.codeFor(PHONE_AGAIN)
+    const code = codes.codeFor(STORED_AGAIN)
     expect(code).toBeTruthy()
     expect((await post('/api/v1/public/customers/verify-otp', { phone: PHONE_AGAIN, code })).statusCode).toBe(200)
     const signIn = await post('/api/v1/auth/login', { email: EMAIL, password: 'An0ther-Passw0rd!' })
@@ -264,7 +289,7 @@ describe('registering', () => {
 describe('verifying', () => {
   it('activates the account with the code that was sent', async () => {
     await post('/api/v1/public/customers/register', registration())
-    const code = codes.codeFor(PHONE)
+    const code = codes.codeFor(STORED)
     expect(code).toBeTruthy()
 
     const verified = await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code })
@@ -287,7 +312,7 @@ describe('verifying', () => {
 
   it('will not accept the same code twice', async () => {
     await post('/api/v1/public/customers/register', registration())
-    const code = codes.codeFor(PHONE) as string
+    const code = codes.codeFor(STORED) as string
     expect((await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code })).statusCode).toBe(200)
     /* A code that works twice is a code an attacker can use after watching it
      * work once — `verifyChallenge` consumes it, and this is the proof. */
@@ -325,13 +350,48 @@ describe('resending', () => {
   })
 })
 
+describe('when no provider can send the code', () => {
+  it('keeps nothing, so the retry is not throttled by a code that never went out', async () => {
+    /* The refusal used to come from the send, after the commit: the pending
+     * account and the challenge stayed behind, and the challenge started the
+     * resend cooldown — the visitor's second try was told to wait a minute for
+     * a code nobody had sent. It now comes before anything is written. */
+    const send = codes.send
+    let attempted = false
+    codes.send = async () => {
+      attempted = true
+      throw new TransportUnavailable('test: the provider refused')
+    }
+    codes.canSend = (channel) => channel !== 'sms'
+    try {
+      const refused = await post('/api/v1/public/customers/register', registration())
+      expect(refused.statusCode).toBe(503)
+      expect(attempted).toBe(false)
+    } finally {
+      codes.send = send
+      delete codes.canSend
+    }
+
+    expect(await accountFor(EMAIL)).toBeUndefined()
+    const challenges = await admin.db
+      .select({ id: otpChallenges.id })
+      .from(otpChallenges)
+      .where(eq(otpChallenges.destination, STORED))
+    expect(challenges).toHaveLength(0)
+
+    const retry = await post('/api/v1/public/customers/register', registration())
+    expect(retry.statusCode, retry.payload).toBe(202)
+    expect(codes.codeFor(STORED)).toBeTruthy()
+  })
+})
+
 describe('what the new account can then see', () => {
   it('reads its own empty portal, and nobody else’s rows', async () => {
     /* The registration is only worth anything if the account it makes lands
      * inside the `self` scope correctly: its own records, which for a customer
      * who has never visited is none, and never the workshop's other customers. */
     await post('/api/v1/public/customers/register', registration())
-    const code = codes.codeFor(PHONE) as string
+    const code = codes.codeFor(STORED) as string
     await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code })
 
     const token = JSON.parse(

@@ -143,7 +143,10 @@ describe('enabled', () => {
     // Histogram shape for the /health series: cumulative, +Inf == _count.
     const series = 'method="GET",route="/health",status_class="2xx"'
     const buckets = [...text.matchAll(new RegExp(`^http_request_duration_seconds_bucket\\{${series.replace(/[/.]/g, '\\$&')},le="([^"]+)"\\} (\\d+)$`, 'gm'))]
-    expect(buckets.length).toBe(12)
+    // Thirteen finite buckets plus +Inf: the boundaries the pilot SLO set is
+    // written against (0.3 s and 0.8 s) are in there, so a p95 read off this
+    // histogram is a number the objective can be compared with.
+    expect(buckets.length).toBe(14)
     const values = buckets.map((m) => Number(m[2]))
     for (let i = 1; i < values.length; i += 1) expect(values[i]).toBeGreaterThanOrEqual(values[i - 1] as number)
     expect(buckets.at(-1)?.[1]).toBe('+Inf')

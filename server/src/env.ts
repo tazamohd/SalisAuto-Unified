@@ -37,6 +37,23 @@ export function loadDotEnvFile(file = resolve(ROOT, '.env')): void {
  *  refused if it is still set to it. */
 const DEV_PUBLIC_LEAD_ORG_ID = '01JAAAAAAAAAAAAAAAAAAAAAA1'
 
+/** Is this `PUBLIC_LEAD_ORG_ID` a placeholder rather than a real organization?
+ *
+ *  The demo org id above is one, but it is not the likely one: the first-deploy
+ *  instructions (`deploy/staging/README.md`, `PRODUCTION_SETUP_CHECKLIST.md`)
+ *  tell an operator to write `00000000000000000000000000` into `.env`, boot
+ *  once, then replace it with a real id. Checking only the demo id let that
+ *  placeholder through — 26 characters, so the schema accepted it — and the API
+ *  booted clean while every public lead failed its foreign key at insert time.
+ *  Nothing surfaced until a real visitor used the marketing form.
+ *
+ *  A single repeated character covers the zeros and anything else typed to fill
+ *  the field (`AAA…`, `XXX…`). No real ULID looks like that: it ends in 80 bits
+ *  of randomness, so the odds of one are not worth a narrower rule. */
+function isPlaceholderOrgId(value: string): boolean {
+  return value === DEV_PUBLIC_LEAD_ORG_ID || /^(.)\1*$/.test(value)
+}
+
 /** The `proxy-addr` presets Fastify's `trustProxy` accepts by name. */
 const PROXY_PRESETS = new Set(['loopback', 'linklocal', 'uniquelocal'])
 
@@ -63,14 +80,30 @@ const schema = z.object({
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   DATABASE_ADMIN_URL: z.string().optional(),
-  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  /** Connections this process holds open. Raised from 10 to 25 (2026-11-14):
+   *  ten connections at a ~120ms query is a ceiling of roughly 80 queries a
+   *  second, and a page view costs several, so 100 concurrent users reached it.
+   *  **This is half of a pair.** Alert A-16 watches instances x DATABASE_POOL_MAX
+   *  against the server's `max_connections`; raising this without raising that
+   *  trades a queue inside the pool for connection refusals at the database. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(25),
 
   JWT_SECRET: z.string().optional(),
   JWT_ISSUER: z.string().default('salis-auto'),
   JWT_AUDIENCE: z.string().default('salis-auto-api'),
 
   CORS_ORIGINS: z.string().default(''),
-  RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(300),
+  /** Requests a minute per `orgId:ip` before 429. Raised from 300 to 1200
+   *  (2026-11-14): the key pairs one org with one address, so a whole workshop
+   *  behind a single NAT'd connection shares one bucket, and 25 staff at a
+   *  normal 15-20 requests a minute each already exceeded 300 — legitimate use
+   *  throttling itself, which reads as the app being broken.
+   *  This is the general authenticated-traffic budget, NOT the credential
+   *  defence: `AUTH_RATE_LIMIT_PER_MINUTE` (20) and `LOGIN_RATE_LIMIT_PER_MINUTE`
+   *  (10) are separate, per-IP, and deliberately untouched.
+   *  The real fix for the NAT case is keying on the authenticated user rather
+   *  than the address; this is a bigger bucket, not that change. */
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(1200),
   /** Which peers may tell this process the client's address (S0-T10).
    *  `request.ip` keys the rate limiter, and is the IP written into the audit
    *  log, the session row and the request log. Trusting `X-Forwarded-For` from
@@ -135,6 +168,20 @@ const schema = z.object({
     (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
     z.string().trim().length(26, 'must be a 26-character organization id').optional(),
   ),
+  /** Lets production boot with a placeholder `PUBLIC_LEAD_ORG_ID`, for the one
+   *  deploy that has to happen before a real organization exists.
+   *
+   *  The first organization is made through public sign-up against the running
+   *  API (`PRODUCTION_SETUP_CHECKLIST.md` step 6, `deploy/staging/README.md`
+   *  §4), so the very first boot cannot name an org that does not exist yet.
+   *  Without this escape hatch, refusing the placeholder would make the
+   *  documented first deploy impossible. With it, the refusal is the default
+   *  and skipping it is a deliberate, visible line in `.env` that the same
+   *  runbook tells the operator to delete on the next deploy. */
+  PUBLIC_LEAD_BOOTSTRAP: z
+    .string()
+    .optional()
+    .transform((raw) => (raw ?? '').trim().toLowerCase() === 'true'),
   /** Tight per-IP ceiling for the public lead form, independent of the
    *  authenticated API's budget. A contact form does not get 300 requests a
    *  minute from one address without being abuse. */
@@ -165,6 +212,13 @@ const schema = z.object({
   APPROVAL_LINK_URL_BASE: z
     .string()
     .url()
+    .superRefine((value, context) => {
+      /* Appending `?token=…` to a base that already carries a query or a
+       * fragment produces a link the approval screen cannot read. Refused in
+       * every environment: it is always broken, not just in production. */
+      const problem = publicBaseUrlProblem(value)
+      if (problem) context.addIssue({ code: z.ZodIssueCode.custom, message: problem })
+    })
     .default('http://localhost:5173/estimate-approval'),
 
   /** Where vehicle-history share links point — the page a buyer lands on.
@@ -249,9 +303,20 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
           'marketing leads are written to. Outside production it defaults to the demo org.',
       )
     }
-    if (value.PUBLIC_LEAD_ORG_ID === DEV_PUBLIC_LEAD_ORG_ID) {
+    /* The bootstrap flag excuses the fill-in placeholder, which is what the
+     * first deploy actually needs, and never the demo org: that one is
+     * left-over development config, not a step in standing production up. */
+    const isDemo = value.PUBLIC_LEAD_ORG_ID === DEV_PUBLIC_LEAD_ORG_ID
+    const excused = value.PUBLIC_LEAD_BOOTSTRAP && !isDemo
+    if (isPlaceholderOrgId(value.PUBLIC_LEAD_ORG_ID) && !excused) {
+      const which = isDemo ? 'the demo organization' : 'a placeholder, not an organization id'
       throw new Error(
-        'PUBLIC_LEAD_ORG_ID is still the demo organization; production must name its own.',
+        `PUBLIC_LEAD_ORG_ID is still ${which}; production must name its own. ` +
+          'Register the organization, then put its 26-character id here: a public lead ' +
+          'written to an org that does not exist fails its foreign key at insert time, ' +
+          'and nothing would surface until a visitor used the marketing form. ' +
+          'On the first deploy, before any organization exists, set ' +
+          'PUBLIC_LEAD_BOOTSTRAP=true and remove it once the real id is in place.',
       )
     }
     /* Production will not run without the field keys. The alternative — boot,
@@ -263,6 +328,22 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
           '(drivers.iqama_number, drivers.licence_number, ' +
           'vehicle_driver_documents.reference_number) cannot be read or written without it. ' +
           'Generate one with `openssl rand -base64 32` and set FIELD_ENCRYPTION_KEYS=1:<key>.',
+      )
+    }
+  }
+  /* The approval link is texted to a customer, so in production it must be a
+   * host their phone can reach over https. Left at the development default it
+   * would send every customer a `http://localhost:5173` link — a message that
+   * went out, looks sent, and cannot be opened. */
+  if (value.NODE_ENV === 'production') {
+    const approvalProblem =
+      publicHostProblem(value.APPROVAL_LINK_URL_BASE) ??
+      publicBaseUrlProblem(value.APPROVAL_LINK_URL_BASE, { requireHttps: true })
+    if (approvalProblem) {
+      throw new Error(
+        `APPROVAL_LINK_URL_BASE ${approvalProblem}. The estimate approval link is sent to ` +
+          'customers, so production must name the public URL of the approval screen ' +
+          '(for example https://app.example.sa/estimate-approval).',
       )
     }
   }

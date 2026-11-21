@@ -74,6 +74,50 @@ Questions that still matter: customer quotations and cash-drawer close (#2, #6, 
 the app; `FleetInvoice` statement versus new tax invoice; `ReportExport` needs a decision on scheduled
 outbound email.
 
+## S. Revision, 2026-11-21 — three boards this pack never listed, and one it had no reason to
+
+The ten in §R were the class-D set as T5 left it. Three of the twenty-six boards still owed are not
+in that table and are not in any earlier class: they have **no registry entry at all**, so neither
+the identity pass nor the re-read ever gave them a verdict. A fourth is here only to correct this
+session's own misreading of it. Each was read off its board in `project/workshop-flow/` and checked
+against `server/src` before being put to the owner.
+
+| Board | What the board actually draws | What exists in the server today | What it is blocked on |
+|---|---|---|---|
+| `FleetPortal` | A signed-in fleet manager's home: greeting by name and company, one quote awaiting their approval with photo and video attachments, an ask-a-question box, vehicles in the workshop now, a monthly budget bar with spent/remaining, and an overdue statement | `fleets`, `fleetContractVersions`, `fleetSlaTargets`, `fleetContractVersionDecisions`; `routes/fleets.ts`; `routes/portal.ts` already carries customer, technician and supplier portal identities with the exact shape a fleet one would follow | **A fleet-contact identity** — `portal.ts` has no `/portal/fleet/*`, so there is no authenticated fleet reader. Also no monthly-budget figure anywhere; the contract tiers are prices, not a budget |
+| `InspectionTemplates` | A checklist-template author: template list, sections with item counts, a per-item editor with a mandatory-photo flag, add item, save, and a Repair guides tab | `checklist_templates` exists with `name`, `nameAr`, `items` (jsonb), `itemCount`, `active` — **the table is already there, no migration needed** | **Template CRUD routes.** `routes/workshop-ops/vehicle-checklists.ts` only creates a walked checklist, posts answers and returns a summary; nothing lists, creates, edits or retires a template |
+| `SettingsRoles` | A module × view/create/edit/approve permission matrix over 7 roles, plus a per-role discount-limit-without-approval | `app/src/screens/admin/RolesPermissions.tsx` (356 lines) already draws a Permission Matrix with an Approve action, over `ROLES`/`PERMS` from `data/rbac` | Nothing structural. It was ambiguous only because **two** screens could own it |
+
+### The owner's decisions, 2026-11-21
+
+1. **`FleetPortal` — build it.** In scope as a feature, not a port. The fleet-contact identity comes
+   first and follows `portal.ts`'s existing three; the monthly budget needs a source before the bar
+   can be drawn, and must not be invented.
+2. **`InspectionTemplates` — build it.** In scope. The cheaper of the two: the table exists, so the
+   work is template CRUD routes plus the screen. The Repair guides tab links out to the existing
+   technician knowledge base rather than re-drawing it.
+3. **`SettingsRoles` — `admin/RolesPermissions` carries it.** That screen already has the matrix and
+   the Approve column, so it will carry **two** boards: `project/RolesPermissions.dc.html` (the older
+   flat bundle) and `project/workshop-flow/SettingsRoles.dc.html`. Which regions come from which is
+   recorded in the screen itself. The per-role discount limit is the one region neither board's
+   implementation has, and it is owed. `settings/RoleManagement.tsx` keeps its roles table and claims
+   no board; building the matrix there a second time was rejected as duplication.
+
+### A correction this session owes
+
+`Inbox` was put to the owner in the same batch as a scope question — reskin `Chat`, or hold as
+net-new until inbound messaging exists. **That was wrong on the facts.** `app/src/screens/call-center/Inbox.tsx`
+already carries both `// Design: project/workshop-flow/Inbox.dc.html` headers, and
+`app/src/screens/call-center/inbox/` holds `ConversationList.tsx`, `ThreadView.tsx`, `CustomerAside.tsx`
+and `FollowUps.tsx` — the board's three regions and its follow-up rail — wired to `chatApi`,
+`portalInboxApi` and `callCenterApi`. It is not net-new and it is not a decision; it is a built screen
+that has never been design-reviewed against its board, which is why `PORTED.json` does not list it.
+It belongs in the review queue, not in this pack.
+
+None of the four is blocked on a government API. `FleetPortal` and `InspectionTemplates` each need
+server routes before their screen, so neither is the ~45 minutes of `PLAN.md` §5; that rate assumes
+the data is already reachable.
+
 ---
 
 ## Original analysis of the sixteen (superseded by §R where they differ)

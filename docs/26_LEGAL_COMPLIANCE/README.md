@@ -9,7 +9,7 @@
 
 # Legal and compliance
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
 ZATCA, VAT, privacy, retention — system requirements, not legal advice.
 
@@ -35,6 +35,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/legal/acceptable-use-policy.md`](../legal/acceptable-use-policy.md) | SALIS AUTO -- Acceptable Use Policy | `KEEP` |
 | [`docs/legal/cookie-policy.md`](../legal/cookie-policy.md) | SALIS AUTO -- Cookie Policy | `KEEP` |
 | [`docs/legal/counsel-handoff-dpa-moyasar-2026-10-15.md`](../legal/counsel-handoff-dpa-moyasar-2026-10-15.md) | Counsel Handoff Package — Payment Processor Correction (Stripe → Moyasar) | `KEEP` |
+| [`docs/legal/counsel-handoff-dpa-subprocessors-2026-11-12.md`](../legal/counsel-handoff-dpa-subprocessors-2026-11-12.md) | Counsel Handoff Package — Sub-processor Identification and Residency Constraint | `KEEP` |
 | [`docs/legal/data-processing-agreement.md`](../legal/data-processing-agreement.md) | SALIS AUTO -- Data Processing Agreement | `KEEP` |
 | [`docs/legal/end-user-license-agreement.md`](../legal/end-user-license-agreement.md) | SALIS AUTO -- End User License Agreement | `KEEP` |
 | [`docs/legal/privacy-policy.md`](../legal/privacy-policy.md) | SALIS AUTO -- Privacy Policy | `KEEP` |

@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Route, Routes } from 'react-router'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { TwoFactorVerification } from '@/screens/auth/VerificationScreens'
+import { renderWithProviders } from './helpers/render'
+
+/** The second factor's live path (D-TwoFactorVerification). A password
+ *  sign-in that met an enrolled TOTP factor lands here carrying the server's
+ *  five-minute ticket; the screen redeems it through
+ *  `POST /auth/2fa/verify` and adopts the session it returns. Without a
+ *  ticket there is nothing left to verify, and the screen says so instead of
+ *  accepting a code nothing could check — the refusal the old screen always
+ *  gave, now reserved for the arrival that genuinely has no factor. */
+
+const state = vi.hoisted(() => ({
+  verifySecondFactor: vi.fn(),
+}))
+
+vi.mock('@/providers/SessionProvider', async (original) => {
+  const actual = await original<typeof import('@/providers/SessionProvider')>()
+  return {
+    ...actual,
+    useSession: () => ({ ...actual.useSession(), live: true, verifySecondFactor: state.verifySecondFactor }),
+  }
+})
+
+function mount(initialState?: { mfaToken: string }) {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/two-factor-verification" element={<TwoFactorVerification />} />
+      <Route path="/dashboard" element={<h1>Dashboard landed</h1>} />
+      <Route path="/force-password-change" element={<h1>Change password first</h1>} />
+    </Routes>,
+    { route: '/two-factor-verification', routerState: initialState },
+  )
+}
+
+const field = () => screen.getByLabelText('Verification code') as HTMLInputElement
+
+beforeEach(() => {
+  state.verifySecondFactor.mockReset()
+})
+
+describe('TwoFactorVerification (live, with a sign-in ticket)', () => {
+  it('redeems the ticket through /auth/2fa/verify and lands the session', async () => {
+    state.verifySecondFactor.mockResolvedValue({ ok: true, role: 'owner', mustChangePassword: false })
+    const user = userEvent.setup()
+    mount({ mfaToken: 'ticket-issued-by-the-password-sign-in' })
+
+    await user.click(field())
+    await user.keyboard('123456')
+
+    expect(state.verifySecondFactor).toHaveBeenCalledWith('ticket-issued-by-the-password-sign-in', '123456')
+    expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+  })
+
+  it('routes a must-change-password redemption to the change-password screen', async () => {
+    state.verifySecondFactor.mockResolvedValue({ ok: true, role: 'owner', mustChangePassword: true })
+    const user = userEvent.setup()
+    mount({ mfaToken: 'ticket' })
+
+    await user.click(field())
+    await user.keyboard('123456')
+
+    expect(await screen.findByText('Change password first')).toBeInTheDocument()
+  })
+
+  it('shows the refusal beside the field and keeps the ticket for a retry', async () => {
+    state.verifySecondFactor.mockResolvedValue({ ok: false, message: 'That code is not correct.', code: 'unauthenticated' })
+    const user = userEvent.setup()
+    mount({ mfaToken: 'ticket' })
+
+    await user.click(field())
+    await user.keyboard('000000')
+
+    expect(await screen.findByText('That code is not correct.')).toBeInTheDocument()
+    expect(state.verifySecondFactor).toHaveBeenCalledTimes(1)
+
+    await user.click(field())
+    await user.keyboard('111111')
+    expect(state.verifySecondFactor).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('TwoFactorVerification (live, no ticket)', () => {
+  it('says the factor is unavailable rather than accepting an unverifiable code', async () => {
+    const user = userEvent.setup()
+    mount()
+
+    await user.click(field())
+    await user.keyboard('123456')
+
+    expect(await screen.findByText(/no authenticator has been enrolled/i)).toBeInTheDocument()
+    expect(state.verifySecondFactor).not.toHaveBeenCalled()
+  })
+})

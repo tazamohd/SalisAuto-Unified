@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { RepositoryError } from '@/data/repository'
+import { useSignaturePad } from '@/components/ui/signature-canvas'
 import { uploadDeliverySignature } from './delivery-api'
 import { useJobStage } from './useJobStage'
 import { StageNotice } from './StageNotice'
@@ -39,11 +40,22 @@ export function WorkshopSignature() {
   const toast = useToast()
   const navigate = useNavigate()
   const stage = useJobStage()
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const drawing = useRef(false)
-  const [hasSignature, setHasSignature] = useState(false)
+  const instructionsId = useId()
   const [agreed, setAgreed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+
+  /* The pad draws and captures the signature; the screen uploads the canvas
+   * as a PNG. The pad is the shared one — the same sizing, the same device
+   * pixel ratio, the same resize behaviour and the same keyboard path as the
+   * customer's own approval screen — so a signature captured at the counter
+   * is the same artefact as one signed at home. */
+  const pad = useSignaturePad({
+    onChange: () => {
+      /* The image is read on commit; the path is the pad's own record. */
+    },
+    disabled: submitting,
+  })
+  const hasSignature = pad.hasInk
 
   const invoices = useCollection('invoices', { filter: { jobCardId: stage.job?._id ?? '' } })
   const invoice = ((invoices.data ?? []) as readonly Invoice[])[0]
@@ -54,57 +66,11 @@ export function WorkshopSignature() {
     : null
   const signedAt = formatDate(new Date(), language, DATE_TIME)
 
-  function pointFrom(event: React.PointerEvent<HTMLCanvasElement>) {
-    const canvas = canvasRef.current
-    if (!canvas) return null
-    const rect = canvas.getBoundingClientRect()
-    return {
-      x: ((event.clientX - rect.left) / rect.width) * canvas.width,
-      y: ((event.clientY - rect.top) / rect.height) * canvas.height,
-    }
-  }
-
-  function start(event: React.PointerEvent<HTMLCanvasElement>) {
-    const context = canvasRef.current?.getContext('2d')
-    const point = pointFrom(event)
-    if (!context || !point) return
-    event.currentTarget.setPointerCapture(event.pointerId)
-    drawing.current = true
-    context.strokeStyle = getComputedStyle(canvasRef.current!).getPropertyValue('--salis-blue').trim() || 'var(--salis-blue)'
-    context.lineWidth = 2.5
-    context.lineCap = 'round'
-    context.lineJoin = 'round'
-    context.beginPath()
-    context.moveTo(point.x, point.y)
-  }
-
-  function move(event: React.PointerEvent<HTMLCanvasElement>) {
-    if (!drawing.current) return
-    const context = canvasRef.current?.getContext('2d')
-    const point = pointFrom(event)
-    if (!context || !point) return
-    context.lineTo(point.x, point.y)
-    context.stroke()
-    setHasSignature(true)
-  }
-
-  function end() {
-    drawing.current = false
-  }
-
-  function clear() {
-    const canvas = canvasRef.current
-    const context = canvas?.getContext('2d')
-    if (!canvas || !context) return
-    context.clearRect(0, 0, canvas.width, canvas.height)
-    setHasSignature(false)
-  }
-
   const ready = hasSignature && agreed && !submitting
 
   function canvasToPng(): Promise<Blob | null> {
     return new Promise((resolve) => {
-      const canvas = canvasRef.current
+      const canvas = pad.canvasRef.current
       if (!canvas) {
         resolve(null)
         return
@@ -189,7 +155,7 @@ export function WorkshopSignature() {
         icon="PenTool"
         title="Sign Below"
         action={
-          <Button variant="secondary" size="sm" onClick={clear} disabled={!hasSignature}>
+          <Button variant="secondary" size="sm" onClick={pad.clear} disabled={!hasSignature}>
             <Icon name="Eraser" size={14} />
             {t('Clear')}
           </Button>
@@ -197,15 +163,15 @@ export function WorkshopSignature() {
       >
         <div className="relative">
           <canvas
-            ref={canvasRef}
-            width={isMobile ? 400 : 800}
-            height={isMobile ? 160 : 220}
-            onPointerDown={start}
-            onPointerMove={move}
-            onPointerUp={end}
-            onPointerLeave={end}
+            ref={pad.canvasRef}
             aria-label={t('Sign Below')}
-            className={`${isMobile ? 'h-[160px]' : 'h-[220px]'} w-full touch-none rounded-lg border-2 border-dashed border-border-strong bg-inset`}
+            /* The pad takes focus and the arrow keys, so it is a control and
+             * not a picture; the instructions beside it say what the keys do. */
+            role="application"
+            aria-describedby={instructionsId}
+            tabIndex={submitting ? -1 : 0}
+            className={`${isMobile ? 'h-[160px]' : 'h-[220px]'} w-full touch-none rounded-lg border-2 border-dashed border-border-strong bg-inset text-salis-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salis-blue`}
+            {...pad.handlers}
           />
           {hasSignature ? null : (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-muted">
@@ -214,6 +180,13 @@ export function WorkshopSignature() {
             </div>
           )}
         </div>
+        {/* What the keyboard does, for a customer who cannot draw with a
+         *  pointer. Screen readers read it when the pad takes focus. */}
+        <p id={instructionsId} className="sr-only">
+          {t(
+            'Use the arrow keys to move the pen, Enter to place a point, and Escape to clear the signature.',
+          )}
+        </p>
 
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input

@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { repository, type CallLogFollowUps, type CallLogRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+import { expectNoDeveloperText } from '../helpers/server-gap'
 
 /** The Agent Console (BLK-013 pack R).
  *
@@ -90,12 +91,13 @@ describe('CallCenter — demo build', () => {
     expect(screen.getByRole('heading', { name: 'Call Center' })).toBeInTheDocument()
     expect(screen.getByText('Log a call')).toBeInTheDocument()
     expect(
-      screen.getByText('Calls are recorded by the live API. This demo build records nothing.'),
+      screen.getByText("Calls are recorded on the workshop's server, which this build is not connected to. This demo build records nothing."),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log call' })).toBeDisabled()
     expect(
-      screen.getByText('The follow-up queue is read from the live API. This demo build has none to show.'),
+      screen.getByText("The follow-up queue is read from the workshop's server, which this build is not connected to. This demo build has none to show."),
     ).toBeInTheDocument()
+    expectNoDeveloperText()
 
     /* The old gap marker is gone, and so is every invented caller. */
     expect(container.textContent).not.toMatch(/no data source yet/i)
@@ -132,7 +134,9 @@ describe('CallCenter — live build', () => {
   it('submits the facts of the call as ISO timestamps and nothing server-owned', async () => {
     live.isLive = true
     live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
-    const create = vi.spyOn(repository.callLogs, 'create')
+    /* The fixture repository refuses every write (D1), so the spy answers for
+     * the server. What is pinned is what the form sends, not what is stored. */
+    const create = vi.spyOn(repository.callLogs, 'create').mockResolvedValue(followUpRow({}))
     const user = userEvent.setup()
     const { CallCenter } = await import('@/screens/call-center/CallCenter')
     renderWithProviders(<CallCenter />, { role: 'callcenter' })

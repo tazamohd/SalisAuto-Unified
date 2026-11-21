@@ -1,8 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -64,7 +63,6 @@ const STATUS_LABEL: Record<string, string> = { draft: 'Draft', active: 'Active',
 export function Templates() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { can } = useSession()
   const mayWrite = can('admin', 'c')
   const mayEdit = can('admin', 'e')
@@ -99,10 +97,7 @@ export function Templates() {
         <Icon name="Info" size={16} />
       </span>
       <p className="m-0 text-[13px] text-body">
-        {t('Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.')}{' '}
-        <Link to="/brand-identity" className="font-medium text-salis-blue hover:underline">
-          {t('Brand identity')}
-        </Link>
+        {t('Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.')}
       </p>
     </Card>
   )
@@ -212,8 +207,8 @@ export function Templates() {
   )
 
   if (isMobile) {
-    /* `/templates` is in `OWNS_MOBILE_CHROME`: this screen draws its own
-     * sub-header, one scroller and the action bar. */
+    /* Under the shell's app bar: `PhoneBoard`'s `h1`, the content, and the
+     * edit or new action in a `BottomActionBar`. */
     const primary = selected && mayEdit ? (
       <Button size="lg" onClick={() => setEditing(selected)}>
         <Icon name="Pencil" size={18} />
@@ -221,38 +216,21 @@ export function Templates() {
       </Button>
     ) : newButton
     return (
-      <>
-        <MobileSubHeader
-          backTo="/settings"
-          title={t('Message templates')}
-          subtitle={t('Document and message wording')}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button, as on the workshop boards. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {modals}
-          {notice}
-          {content ?? (
-            <>
-              {editor}
-              {list}
-            </>
-          )}
-        </div>
-        {primary ? <MobileActionBar primary={primary} secondary={selected && mayEdit ? newButton : undefined} /> : null}
-      </>
+      <PhoneBoard
+        title="Message templates"
+        subtitle="Document and message wording"
+        actionBar={primary ?? undefined}
+        actionBarSecondary={primary && selected && mayEdit ? newButton : undefined}
+      >
+        {modals}
+        {notice}
+        {content ?? (
+          <>
+            {editor}
+            {list}
+          </>
+        )}
+      </PhoneBoard>
     )
   }
 
@@ -276,7 +254,17 @@ export function Templates() {
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
             {editor ?? (
               <Card className="p-6">
-                <EmptyState icon="FileCode" title={t('No template selected')} />
+                {/* Its own wording: the table's default, «Nothing matches the
+                 * current filters», read as a filter problem with no filter set. */}
+                <EmptyState
+                  icon="FileCode"
+                  title={t('No template selected')}
+                  description={
+                    rows.length === 0
+                      ? t('A template you create opens here for editing.')
+                      : t('Pick a template from the list to edit it here.')
+                  }
+                />
               </Card>
             )}
           </div>
@@ -303,6 +291,8 @@ interface PaneProps {
 function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBrand }: PaneProps) {
   const { t } = usePreferences()
   const dir = template.locale === 'ar' ? 'rtl' : 'ltr'
+  /* `placeholders` is computed by the server from the stored text, so a row that has not been through the server (the optimistic frame of a create) carries none; reading the array straight through crashed the view (SAL-01). */
+  const placeholders = template.placeholders ?? []
   const preview = useQuery({
     queryKey: ['document-template-preview', rowId(template), template.body, template.subject ?? null],
     queryFn: () =>
@@ -352,11 +342,11 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
 
       <Card className="flex flex-col gap-2.5 p-5">
         <h3 className="m-0 text-[14px] font-bold text-heading">{t('Placeholders')}</h3>
-        {template.placeholders.length === 0 ? (
+        {placeholders.length === 0 ? (
           <p className="m-0 text-[13px] text-muted">{t('This template uses no placeholders.')}</p>
         ) : (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {template.placeholders.map((name) => (
+            {placeholders.map((name) => (
               <li key={name} dir="ltr" translate="no" className="inline-flex h-6 items-center rounded-full bg-tint-blue px-2.5 font-mono text-[11px] font-semibold text-salis-blue">
                 {name}
               </li>
@@ -368,7 +358,7 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
       <Card className="flex flex-col gap-2.5 p-5">
         <h3 className="m-0 text-[14px] font-bold text-heading">{t('Preview')}</h3>
         {adminRemainderApi === null ? (
-          <p className="m-0 text-[13px] text-muted">{t('The preview is rendered by the API. This build has none, so none is shown.')}</p>
+          <p className="m-0 text-[13px] text-muted">{t("The preview is rendered on the workshop's server, which this build is not connected to, so none is shown.")}</p>
         ) : preview.isLoading ? (
           <Loading label={t('Rendering preview...')} />
         ) : preview.isError ? (

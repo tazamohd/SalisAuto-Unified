@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { formatTime } from '@/lib/format'
+import { DATE, formatDate, formatTime } from '@/lib/format'
 import type { Language } from '@/data/types'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
@@ -9,8 +9,11 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useSession } from '@/providers/SessionProvider'
+import { saveBlob } from './admin-shared'
 import { auditLogApi, isLive, type AuditLogEntry } from '@/data/repository'
 
 type FilterKey = 'all' | 'auth' | 'data' | 'system'
@@ -100,8 +103,41 @@ function detailOf(entry: AuditLogEntry): string {
   return [entry.entityId, entry.reason].filter(Boolean).join(' — ')
 }
 
+/** The workshop's day, read in Riyadh time like every other date the design
+ *  pairs (`formatDualDate`), so a late-evening UTC entry does not land on
+ *  tomorrow's heading. Row times use the same zone, so a heading and the
+ *  times under it always describe the same day. */
+const WORKSHOP_TIME_ZONE = 'Asia/Riyadh'
+
 function timeOf(entry: AuditLogEntry, language: Language): string {
-  return formatTime(entry.at, language, { hour: '2-digit', minute: '2-digit' })
+  return formatTime(entry.at, language, { hour: '2-digit', minute: '2-digit', timeZone: WORKSHOP_TIME_ZONE })
+}
+
+const dayKeyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: WORKSHOP_TIME_ZONE })
+
+interface DayGroup {
+  key: string
+  label: string
+  entries: AuditLogEntry[]
+}
+
+/** Entries under one heading per day, in the order the server returned them
+ *  (newest first). Only time is printed on a row, so without a day heading two
+ *  entries a week apart read as the same morning. */
+function groupByDay(entries: readonly AuditLogEntry[], language: Language): DayGroup[] {
+  const groups: DayGroup[] = []
+  for (const entry of entries) {
+    const at = new Date(entry.at)
+    const key = Number.isNaN(at.getTime()) ? entry.at : dayKeyFormat.format(at)
+    const last = groups[groups.length - 1]
+    if (last?.key === key) {
+      last.entries.push(entry)
+      continue
+    }
+    const label = formatDate(entry.at, language, { ...DATE, weekday: 'long', timeZone: WORKSHOP_TIME_ZONE })
+    groups.push({ key, label, entries: [entry] })
+  }
+  return groups
 }
 
 export function AuditLog() {
@@ -109,6 +145,32 @@ export function AuditLog() {
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [search, setSearch] = useState('')
+  const [exporting, setExporting] = useState(false)
+  const toast = useToast()
+  const { can } = useSession()
+  /* The server refuses without `audit:x`; a role that would only be refused
+   * is not offered the button. */
+  const mayExport = auditLogApi !== null && can('audit', 'x')
+
+  /* The chip's category goes with the file. The search box is not sent: it
+   * also matches the translated sentence each row reads as, which the server
+   * cannot see, so it would narrow the file differently from the screen. */
+  const exportCsv = async () => {
+    if (!auditLogApi) return
+    setExporting(true)
+    try {
+      const csv = await auditLogApi.exportCsv({ category: filter === 'all' ? undefined : filter })
+      saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `audit-log-${new Date().toISOString().slice(0, 10)}.csv`)
+    } catch (error) {
+      toast.show({
+        title: t('Could not export the audit log'),
+        description: error instanceof Error ? error.message : String(error),
+        error: true,
+      })
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const query = useQuery<AuditLogEntry[]>({
     queryKey: ['audit-log', filter],
@@ -127,6 +189,7 @@ export function AuditLog() {
         detailOf(e).toLowerCase().includes(q),
     )
   }, [query.data, search, t])
+  const days = useMemo(() => groupByDay(filtered, language), [filtered, language])
 
   if (!isLive) {
     return (
@@ -168,10 +231,12 @@ export function AuditLog() {
             <p className="mt-0.5 text-sm text-muted">{t('Track all system actions')}</p>
           </div>
         </div>
-        <Button variant="subtle" disabled={!isLive}>
-          <Icon name="Download" size={14} />
-          {t('Export')}
-        </Button>
+        {mayExport ? (
+          <Button variant="subtle" disabled={exporting} onClick={() => void exportCsv()}>
+            <Icon name="Download" size={14} />
+            {exporting ? t('Exporting...') : t('Export')}
+          </Button>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -218,94 +283,106 @@ export function AuditLog() {
           />
         </Card>
       ) : isMobile ? (
-        <div className="flex flex-col gap-2.5">
-          {filtered.map((entry) => {
-            const style = CATEGORY_STYLE[entry.category]
-            return (
-              <Card key={entry.id} className="px-4 py-3">
-                <MobileCardHeader
-                  leading={
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="flex flex-shrink-0 rounded-lg p-1.5"
-                        style={{ background: style.bg, color: style.color }}
-                      >
-                        <Icon name={iconFor(entry)} size={14} />
-                      </span>
-                      <span className="text-[13px] font-semibold text-heading">
-                        {entry.actorName ?? t('System')}
-                      </span>
-                    </div>
-                  }
-                  trailing={<span className="text-[11px] text-muted">{timeOf(entry, language)}</span>}
-                />
-                <MobileCardRow label={t('Action')} value={describe(entry, t)} />
-                <MobileCardRow label={t('Details')} value={detailOf(entry) || '—'} />
-                <MobileCardRow
-                  label={t('IP')}
-                  value={<span dir="ltr" className="font-mono">{entry.ip ?? '—'}</span>}
-                />
-              </Card>
-            )
-          })}
-        </div>
-      ) : (
-        <Card className="overflow-hidden rounded-2xl p-0">
-          <div className="p-6">
-            <div className="relative" style={{ paddingInlineStart: '28px' }}>
-              <div
-                className="absolute bottom-0 top-0 w-0.5 bg-border"
-                style={{ insetInlineStart: '13px' }}
-              />
-              {filtered.map((entry, idx) => {
-                const style = CATEGORY_STYLE[entry.category]
-                return (
-                  <div
-                    key={entry.id}
-                    className={
-                      'relative flex gap-4 py-3.5' +
-                      (idx < filtered.length - 1 ? ' border-0 border-b border-solid border-border' : '')
+        days.map((day) => (
+          <section key={day.key} aria-labelledby={`audit-day-${day.key}`} className="flex flex-col gap-2.5">
+            <h2 id={`audit-day-${day.key}`} className="m-0 text-[13px] font-bold text-heading">
+              {day.label}
+            </h2>
+            {day.entries.map((entry) => {
+              const style = CATEGORY_STYLE[entry.category]
+              return (
+                <Card key={entry.id} className="px-4 py-3">
+                  <MobileCardHeader
+                    leading={
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="flex flex-shrink-0 rounded-lg p-1.5"
+                          style={{ background: style.bg, color: style.color }}
+                        >
+                          <Icon name={iconFor(entry)} size={14} />
+                        </span>
+                        <span className="text-[13px] font-semibold text-heading">
+                          {entry.actorName ?? t('System')}
+                        </span>
+                      </div>
                     }
-                  >
-                    <span
-                      className={'absolute h-2.5 w-2.5 rounded-full ' + style.dot}
-                      style={{
-                        insetInlineStart: '-22px',
-                        top: '18px',
-                        border: '2px solid var(--bg-page)',
-                      }}
-                    />
-                    <div className="flex flex-1 items-start gap-3">
-                      <span
-                        className="flex flex-shrink-0 rounded-lg p-1.5"
-                        style={{ background: style.bg, color: style.color }}
+                    trailing={<span className="text-[11px] text-muted">{timeOf(entry, language)}</span>}
+                  />
+                  <MobileCardRow label={t('Action')} value={describe(entry, t)} />
+                  <MobileCardRow label={t('Details')} value={detailOf(entry) || '—'} />
+                  <MobileCardRow
+                    label={t('IP')}
+                    value={<span dir="ltr" className="font-mono">{entry.ip ?? '—'}</span>}
+                  />
+                </Card>
+              )
+            })}
+          </section>
+        ))
+      ) : (
+        days.map((day) => (
+          <section key={day.key} aria-labelledby={`audit-day-${day.key}`} className="flex flex-col gap-2">
+            <h2 id={`audit-day-${day.key}`} className="m-0 text-[13px] font-bold text-heading">
+              {day.label}
+            </h2>
+            <Card className="overflow-hidden rounded-2xl p-0">
+              <div className="p-6">
+                <div className="relative" style={{ paddingInlineStart: '28px' }}>
+                  <div
+                    className="absolute bottom-0 top-0 w-0.5 bg-border"
+                    style={{ insetInlineStart: '13px' }}
+                  />
+                  {day.entries.map((entry, idx) => {
+                    const style = CATEGORY_STYLE[entry.category]
+                    return (
+                      <div
+                        key={entry.id}
+                        className={
+                          'relative flex gap-4 py-3.5' +
+                          (idx < day.entries.length - 1 ? ' border-0 border-b border-solid border-border' : '')
+                        }
                       >
-                        <Icon name={iconFor(entry)} size={14} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="m-0 text-[13px] text-body">
-                          <span className="font-semibold text-heading">
-                            {entry.actorName ?? t('System')}
-                          </span>{' '}
-                          {describe(entry, t)}
-                        </p>
-                        {detailOf(entry) && (
-                          <p className="m-0 mt-0.5 text-[11px] text-muted">{detailOf(entry)}</p>
-                        )}
+                        <span
+                          className={'absolute h-2.5 w-2.5 rounded-full ' + style.dot}
+                          style={{
+                            insetInlineStart: '-22px',
+                            top: '18px',
+                            border: '2px solid var(--bg-page)',
+                          }}
+                        />
+                        <div className="flex flex-1 items-start gap-3">
+                          <span
+                            className="flex flex-shrink-0 rounded-lg p-1.5"
+                            style={{ background: style.bg, color: style.color }}
+                          >
+                            <Icon name={iconFor(entry)} size={14} />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="m-0 text-[13px] text-body">
+                              <span className="font-semibold text-heading">
+                                {entry.actorName ?? t('System')}
+                              </span>{' '}
+                              {describe(entry, t)}
+                            </p>
+                            {detailOf(entry) && (
+                              <p className="m-0 mt-0.5 text-[11px] text-muted">{detailOf(entry)}</p>
+                            )}
+                          </div>
+                          <div className="flex-shrink-0 text-end">
+                            <span className="text-[11px] text-muted">{timeOf(entry, language)}</span>
+                            <p className="m-0 mt-0.5 font-mono text-[10px] text-muted" dir="ltr">
+                              {entry.ip ?? '—'}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex-shrink-0 text-end">
-                        <span className="text-[11px] text-muted">{timeOf(entry, language)}</span>
-                        <p className="m-0 mt-0.5 font-mono text-[10px] text-muted" dir="ltr">
-                          {entry.ip ?? '—'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </Card>
+                    )
+                  })}
+                </div>
+              </div>
+            </Card>
+          </section>
+        ))
       )}
     </div>
   )

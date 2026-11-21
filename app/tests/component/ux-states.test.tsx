@@ -93,10 +93,10 @@ describe('error states — a failed read is an alert with a working Retry', () =
   })
 
   it('Technician App Home: a failed read shows "—", never 0', async () => {
-    failing('appointments')
+    failing('jobs')
     renderScreen(await load('@/screens/portals/technician/TechnicianAppHome', 'TechnicianAppHome'), { role: 'technician' })
     expect(screen.getAllByText('—').length).toBeGreaterThan(0)
-    await expectRetry('The appointments read failed.')
+    await expectRetry('The jobs read failed.')
   })
 
   it('Client Portal Dashboard', async () => {

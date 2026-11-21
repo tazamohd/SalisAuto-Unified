@@ -32,9 +32,9 @@ test.describe('Customer registry', () => {
   test('vehicles list loads', async ({ page }, info) => {
     await gotoReady(page, '/vehicles')
     if (onMobile(info)) {
-      // The phone board's own sub-header (the shell draws none on this route)
-      // carries the title; the subtitle is the desktop composition's.
-      await expect(page.locator('header h1')).toContainText('Vehicles')
+      // The phone board's compact title, under the shell's app bar, carries
+      // the title; the subtitle is the desktop composition's.
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Vehicles')
     } else {
       // The Vehicles board's subtitle: only this screen draws it, where the
       // title alone would also match the sidebar.

@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-19
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 41 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -92,6 +92,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
+| D-FleetPortal | `/fleet-portal` | app | yes | yes | yes | yes | verified | yes |
 | F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
 | F-093 | `/technician-portal-parts` | app | yes | yes | yes | yes | verified | yes |
 | F-094 | `/technician-portal-documentation` | app | yes | yes | yes | yes | verified | yes |
@@ -124,7 +125,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **2 of 41 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

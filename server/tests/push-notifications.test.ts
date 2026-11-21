@@ -101,6 +101,15 @@ beforeAll(async () => {
   try {
     await admin.db.transaction(async (tx) => {
       await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      /* The customer the portal login *is*. `users.customer_id` is a
+       * composite, tenant-scoped foreign key since 0138 — the identity the
+       * `r_self` policy narrows on cannot name a customer that is not
+       * there, which is what this fixture used to do. */
+      await tx.execute(sql`
+        insert into customers (id, org_id, branch_id, name, phone)
+        values ('01JPUSHCUSTROW00000000001X', ${SEED.orgId}, ${SEED.mainBranchId},
+                'Push C', '+966500000901')
+        on conflict do nothing`)
       const base = { status: 'active', branchId: SEED.mainBranchId }
       /* The customer the portal user is. `users_customer_fk` (0142) is a
        * composite, tenant-scoped reference, so a `users` row claiming a

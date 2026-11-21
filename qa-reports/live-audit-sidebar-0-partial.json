@@ -1,0 +1,4431 @@
+{
+  "generatedAt": "2026-11-11T14:32:01.626Z",
+  "results": [
+    {
+      "route": "/dashboard",
+      "label": "Dashboardلوحة التحكم",
+      "startedAt": "2026-11-11T14:30:53.495Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/workshop-check-in",
+        "/job-cards",
+        "/job-cards",
+        "/workshop-check-in",
+        "/workshop-inspection",
+        "/workshop-estimate",
+        "/job-cards",
+        "/workshop-qc",
+        "/workshop-delivery",
+        "/job-cards",
+        "/job-card-detail?id=A3F8B2C1",
+        "/job-card-detail?id=B7E4D9A2",
+        "/job-card-detail?id=D8C1B6F4",
+        "/appointment-calendar"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/dashboard",
+      "title": "SALIS AUTO",
+      "h1": "Good evening, Abdullah Al-Salis",
+      "text": "Good evening, Abdullah Al-Salis Here is the workshop today. Wed, Nov 11, 2026 New check-in The workshop’s counts, revenue and bays are computed by the server, and this build has no API. Open job cards — Awaiting customer approval 1 Ready for delivery — Today’s revenue (incl. VAT) — Workshop pipeline View all Check-In — Inspection — Estimate — Repair — Quality Check — Delivery — Active job cards All Job # Customer · Vehicle Status ETA A3F8B2C1 Ahmed Al-Rashid Toyota Camry 2022 Check-In — B7E4D9A2 Fatima Al-Zahrani Nissan Patrol 2021 Check-In — D8C1B6F4 Mohammed Hassan Lexus ES 350 2020 Check-In — Bays Today’s appointments Calendar No appointments today Nothing matches the current filters.",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "New check-in",
+          "href": "/workshop-check-in",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Awaiting customer approval1",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "View all",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Check-In—",
+          "href": "/workshop-check-in",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Inspection—",
+          "href": "/workshop-inspection",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Estimate—",
+          "href": "/workshop-estimate",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Repair—",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Quality Check—",
+          "href": "/workshop-qc",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Delivery—",
+          "href": "/workshop-delivery",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "All",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "A3F8B2C1",
+          "href": "/job-card-detail?id=A3F8B2C1",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "B7E4D9A2",
+          "href": "/job-card-detail?id=B7E4D9A2",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "D8C1B6F4",
+          "href": "/job-card-detail?id=D8C1B6F4",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Calendar",
+          "href": "/appointment-calendar",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": true,
+      "links": [
+        {
+          "text": "New check-in",
+          "href": "https://www.salisauto.app/workshop-check-in"
+        },
+        {
+          "text": "Awaiting customer approval1",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "View all",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "Check-In—",
+          "href": "https://www.salisauto.app/workshop-check-in"
+        },
+        {
+          "text": "Inspection—",
+          "href": "https://www.salisauto.app/workshop-inspection"
+        },
+        {
+          "text": "Estimate—",
+          "href": "https://www.salisauto.app/workshop-estimate"
+        },
+        {
+          "text": "Repair—",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "Quality Check—",
+          "href": "https://www.salisauto.app/workshop-qc"
+        },
+        {
+          "text": "Delivery—",
+          "href": "https://www.salisauto.app/workshop-delivery"
+        },
+        {
+          "text": "All",
+          "href": "https://www.salisauto.app/job-cards"
+        },
+        {
+          "text": "A3F8B2C1",
+          "href": "https://www.salisauto.app/job-card-detail?id=A3F8B2C1"
+        },
+        {
+          "text": "B7E4D9A2",
+          "href": "https://www.salisauto.app/job-card-detail?id=B7E4D9A2"
+        },
+        {
+          "text": "D8C1B6F4",
+          "href": "https://www.salisauto.app/job-card-detail?id=D8C1B6F4"
+        },
+        {
+          "text": "Calendar",
+          "href": "https://www.salisauto.app/appointment-calendar"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "New check-in",
+          "href": "/workshop-check-in",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Awaiting customer approval1",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "View all",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Check-In—",
+          "href": "/workshop-check-in",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Inspection—",
+          "href": "/workshop-inspection",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Estimate—",
+          "href": "/workshop-estimate",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Repair—",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Quality Check—",
+          "href": "/workshop-qc",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Delivery—",
+          "href": "/workshop-delivery",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "All",
+          "href": "/job-cards",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "A3F8B2C1",
+          "href": "/job-card-detail?id=A3F8B2C1",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "B7E4D9A2",
+          "href": "/job-card-detail?id=B7E4D9A2",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "D8C1B6F4",
+          "href": "/job-card-detail?id=D8C1B6F4",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Calendar",
+          "href": "/appointment-calendar",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:30:54.491Z"
+    },
+    {
+      "route": "/job-cards",
+      "label": "Job Cardsبطاقات العمل",
+      "startedAt": "2026-11-11T14:30:54.493Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "New Job Card",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T14:31:08.159Z"
+        },
+        {
+          "kind": "button",
+          "index": 1,
+          "label": "All5",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY A3F8B2C1 Ahmed Al-Rashid Toyota Camry 2022 Maintenance In Progress Medium B7E4D9A2 Fatima Al-Zahrani Nissan Patrol 2021 Repair Pending High C2A9F4E3 Omar Al-Ghamdi Hyundai Sonata 2023 Diagnostic Completed Low D8C1B6F4 Mohammed Hassan Lexus ES 350 2020 Inspection In Progress Urgent E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–5 of 5 1"
+        },
+        {
+          "kind": "button",
+          "index": 2,
+          "label": "in progress2",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY A3F8B2C1 Ahmed Al-Rashid Toyota Camry 2022 Maintenance In Progress Medium D8C1B6F4 Mohammed Hassan Lexus ES 350 2020 Inspection In Progress Urgent 1–2 of 2 1"
+        },
+        {
+          "kind": "button",
+          "index": 3,
+          "label": "pending1",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY B7E4D9A2 Fatima Al-Zahrani Nissan Patrol 2021 Repair Pending High 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 4,
+          "label": "completed1",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY C2A9F4E3 Omar Al-Ghamdi Hyundai Sonata 2023 Diagnostic Completed Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 5,
+          "label": "delivered1",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "Filters",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 6,
+          "label": "in_progress",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Clear All Filters (1) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 7,
+          "label": "pending",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Clear All Filters (2) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 8,
+          "label": "completed",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Clear All Filters (3) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 9,
+          "label": "delivered",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Clear All Filters (4) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 10,
+          "label": "medium",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Clear All Filters (5) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 11,
+          "label": "high",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Clear All Filters (6) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 12,
+          "label": "low",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Clear All Filters (7) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 13,
+          "label": "urgent",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Priority: Urgent × Clear All Filters (8) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 14,
+          "label": "maintenance",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Priority: Urgent × Service Type: Maintenance × Clear All Filters (9) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 15,
+          "label": "repair",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Priority: Urgent × Service Type: Maintenance × Service Type: Repair × Clear All Filters (10) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 16,
+          "label": "diagnostic",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Priority: Urgent × Service Type: Maintenance × Service Type: Repair × Service Type: Diagnostic × Clear All Filters (11) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 17,
+          "label": "inspection",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Priority: Urgent × Service Type: Maintenance × Service Type: Repair × Service Type: Diagnostic × Service Type: Inspection × Clear All Filters (12) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY No matching job cards Try a different customer, vehicle or job number. Clear filters No results 1"
+        },
+        {
+          "kind": "button",
+          "index": 18,
+          "label": "tire_service",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: In_progress × Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Priority: Urgent × Service Type: Maintenance × Service Type: Repair × Service Type: Diagnostic × Service Type: Inspection × Service Type: Tire_service × Clear All Filters (13) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 19,
+          "label": "Remove filter",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Status: Pending × Status: Completed × Status: Delivered × Priority: Medium × Priority: High × Priority: Low × Priority: Urgent × Service Type: Maintenance × Service Type: Repair × Service Type: Diagnostic × Service Type: Inspection × Service Type: Tire_service × Clear All Filters (12) Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 31,
+          "label": "Clear All",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 20,
+          "label": "Previous page",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "result": "disabled"
+        },
+        {
+          "kind": "button",
+          "index": 21,
+          "label": "1",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "afterUrl": "https://www.salisauto.app/job-cards",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": false,
+          "changedText": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Status in_progress pending completed delivered Priority medium high low urgent Service Type maintenance repair diagnostic inspection tire_service Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+        },
+        {
+          "kind": "button",
+          "index": 22,
+          "label": "Next page",
+          "type": "button",
+          "disabled": true,
+          "beforeUrl": "https://www.salisauto.app/job-cards",
+          "result": "disabled"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New Job Card",
+          "text": "New Job Card Opens the card at Check-In. The stage moves as the work does. This build reads the design fixtures, which cannot be written to. Point VITE_API_URL at the API to save a job card. Customer * Brand * Select brand Toyota Lexus Nissan Infiniti Honda Mazda Mitsubishi Suzuki Isuzu Subaru Daihatsu Hino Hyundai Kia Genesis Ford Chevrolet GMC Cadillac Dodge Jeep Chrysler Ram Lincoln Tesla Lucid Mercedes-Benz BMW Audi Volkswagen Porsche Mini Opel Land Rover Jaguar Bentley Rolls-Royce Aston Martin McLaren Ferrari Lamborghini Maserati Alfa Romeo Fiat Volvo Polestar Peugeot Renault Citroën Škoda SEAT Cupra Dacia Lada Changan Geely Chery Exeed Jetour MG Haval GWM BYD Hongqi GAC Dongfeng JAC BAIC Iveco MAN Scania DAF Other brand Select brand Series Model The trim or engine code on the boot lid. Model Year * Select year 2027 2026 2025 2024 2023 2022 2021 2020 2019 2018 2017 2016 2015 2014 2013 2012 2011 2010 2009 2008 2007 2006 2005 2004 2003 2002 2001 2000 1999 1998 1997 1996 1995 1994 1993 1992 1991 1990 1989 1988 1987 1986 1985 1984 1983 1982 1981 1980 1979 1978 1977 1976 1975 1974 1973 1972 1971 1970 1969 1968 1967 1966 1965 1964 1963 1962 1961 1960 1959 1958 1957 1956 1955 1954 1953 1952 1951 1950 Odometer * km The reading on the dash at check-in, in kilometres. Registered vehicle Select Not in the vehicle register Not in the vehicle register Pick the vehicle on file so its odometer history is kept. Service * Select Maintenance Repair Diagnostics Inspection Tire Service Body & Paint AC Service Oil Change Priority * Select low medium high urgent Reported Issues Customer Authorization Tap to sign Clear Customer signature authorizing the work. New Job Card Cancel New Job Card",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Customer *Brand *Select brandToyotaLexusNissanInfinitiHondaMazdaMitsubishiSuzukiIsuzuSubaruDaihatsuHinoHyundaiKiaGenesisFordChevroletGMCCadillacDodgeJeepChryslerRamLincolnTeslaLucidMercedes-BenzBMWAudiVolkswagenPorscheMiniOpelLand RoverJaguarBentleyRolls-RoyceAston MartinMcLarenFerrariLamborghiniMas",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Customer *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Brand *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select brand"
+                },
+                {
+                  "value": "toyota",
+                  "label": "Toyota"
+                },
+                {
+                  "value": "lexus",
+                  "label": "Lexus"
+                },
+                {
+                  "value": "nissan",
+                  "label": "Nissan"
+                },
+                {
+                  "value": "infiniti",
+                  "label": "Infiniti"
+                },
+                {
+                  "value": "honda",
+                  "label": "Honda"
+                },
+                {
+                  "value": "mazda",
+                  "label": "Mazda"
+                },
+                {
+                  "value": "mitsubishi",
+                  "label": "Mitsubishi"
+                },
+                {
+                  "value": "suzuki",
+                  "label": "Suzuki"
+                },
+                {
+                  "value": "isuzu",
+                  "label": "Isuzu"
+                },
+                {
+                  "value": "subaru",
+                  "label": "Subaru"
+                },
+                {
+                  "value": "daihatsu",
+                  "label": "Daihatsu"
+                },
+                {
+                  "value": "hino",
+                  "label": "Hino"
+                },
+                {
+                  "value": "hyundai",
+                  "label": "Hyundai"
+                },
+                {
+                  "value": "kia",
+                  "label": "Kia"
+                },
+                {
+                  "value": "genesis",
+                  "label": "Genesis"
+                },
+                {
+                  "value": "ford",
+                  "label": "Ford"
+                },
+                {
+                  "value": "chevrolet",
+                  "label": "Chevrolet"
+                },
+                {
+                  "value": "gmc",
+                  "label": "GMC"
+                },
+                {
+                  "value": "cadillac",
+                  "label": "Cadillac"
+                },
+                {
+                  "value": "dodge",
+                  "label": "Dodge"
+                },
+                {
+                  "value": "jeep",
+                  "label": "Jeep"
+                },
+                {
+                  "value": "chrysler",
+                  "label": "Chrysler"
+                },
+                {
+                  "value": "ram",
+                  "label": "Ram"
+                },
+                {
+                  "value": "lincoln",
+                  "label": "Lincoln"
+                },
+                {
+                  "value": "tesla",
+                  "label": "Tesla"
+                },
+                {
+                  "value": "lucid",
+                  "label": "Lucid"
+                },
+                {
+                  "value": "mercedes-benz",
+                  "label": "Mercedes-Benz"
+                },
+                {
+                  "value": "bmw",
+                  "label": "BMW"
+                },
+                {
+                  "value": "audi",
+                  "label": "Audi"
+                },
+                {
+                  "value": "volkswagen",
+                  "label": "Volkswagen"
+                },
+                {
+                  "value": "porsche",
+                  "label": "Porsche"
+                },
+                {
+                  "value": "mini",
+                  "label": "Mini"
+                },
+                {
+                  "value": "opel",
+                  "label": "Opel"
+                },
+                {
+                  "value": "land-rover",
+                  "label": "Land Rover"
+                },
+                {
+                  "value": "jaguar",
+                  "label": "Jaguar"
+                },
+                {
+                  "value": "bentley",
+                  "label": "Bentley"
+                },
+                {
+                  "value": "rolls-royce",
+                  "label": "Rolls-Royce"
+                },
+                {
+                  "value": "aston-martin",
+                  "label": "Aston Martin"
+                },
+                {
+                  "value": "mclaren",
+                  "label": "McLaren"
+                },
+                {
+                  "value": "ferrari",
+                  "label": "Ferrari"
+                },
+                {
+                  "value": "lamborghini",
+                  "label": "Lamborghini"
+                },
+                {
+                  "value": "maserati",
+                  "label": "Maserati"
+                },
+                {
+                  "value": "alfa-romeo",
+                  "label": "Alfa Romeo"
+                },
+                {
+                  "value": "fiat",
+                  "label": "Fiat"
+                },
+                {
+                  "value": "volvo",
+                  "label": "Volvo"
+                },
+                {
+                  "value": "polestar",
+                  "label": "Polestar"
+                },
+                {
+                  "value": "peugeot",
+                  "label": "Peugeot"
+                },
+                {
+                  "value": "renault",
+                  "label": "Renault"
+                },
+                {
+                  "value": "citroen",
+                  "label": "Citroën"
+                },
+                {
+                  "value": "skoda",
+                  "label": "Škoda"
+                },
+                {
+                  "value": "seat",
+                  "label": "SEAT"
+                },
+                {
+                  "value": "cupra",
+                  "label": "Cupra"
+                },
+                {
+                  "value": "dacia",
+                  "label": "Dacia"
+                },
+                {
+                  "value": "lada",
+                  "label": "Lada"
+                },
+                {
+                  "value": "changan",
+                  "label": "Changan"
+                },
+                {
+                  "value": "geely",
+                  "label": "Geely"
+                },
+                {
+                  "value": "chery",
+                  "label": "Chery"
+                },
+                {
+                  "value": "exeed",
+                  "label": "Exeed"
+                },
+                {
+                  "value": "jetour",
+                  "label": "Jetour"
+                },
+                {
+                  "value": "mg",
+                  "label": "MG"
+                },
+                {
+                  "value": "haval",
+                  "label": "Haval"
+                },
+                {
+                  "value": "gwm",
+                  "label": "GWM"
+                },
+                {
+                  "value": "byd",
+                  "label": "BYD"
+                },
+                {
+                  "value": "hongqi",
+                  "label": "Hongqi"
+                },
+                {
+                  "value": "gac",
+                  "label": "GAC"
+                },
+                {
+                  "value": "dongfeng",
+                  "label": "Dongfeng"
+                },
+                {
+                  "value": "jac",
+                  "label": "JAC"
+                },
+                {
+                  "value": "baic",
+                  "label": "BAIC"
+                },
+                {
+                  "value": "iveco",
+                  "label": "Iveco"
+                },
+                {
+                  "value": "man",
+                  "label": "MAN"
+                },
+                {
+                  "value": "scania",
+                  "label": "Scania"
+                },
+                {
+                  "value": "daf",
+                  "label": "DAF"
+                },
+                {
+                  "value": "other",
+                  "label": "Other brand"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Select brand",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "text",
+              "role": "combobox",
+              "label": "Series",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Model",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 7,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Model Year *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select year"
+                },
+                {
+                  "value": "2027",
+                  "label": "2027"
+                },
+                {
+                  "value": "2026",
+                  "label": "2026"
+                },
+                {
+                  "value": "2025",
+                  "label": "2025"
+                },
+                {
+                  "value": "2024",
+                  "label": "2024"
+                },
+                {
+                  "value": "2023",
+                  "label": "2023"
+                },
+                {
+                  "value": "2022",
+                  "label": "2022"
+                },
+                {
+                  "value": "2021",
+                  "label": "2021"
+                },
+                {
+                  "value": "2020",
+                  "label": "2020"
+                },
+                {
+                  "value": "2019",
+                  "label": "2019"
+                },
+                {
+                  "value": "2018",
+                  "label": "2018"
+                },
+                {
+                  "value": "2017",
+                  "label": "2017"
+                },
+                {
+                  "value": "2016",
+                  "label": "2016"
+                },
+                {
+                  "value": "2015",
+                  "label": "2015"
+                },
+                {
+                  "value": "2014",
+                  "label": "2014"
+                },
+                {
+                  "value": "2013",
+                  "label": "2013"
+                },
+                {
+                  "value": "2012",
+                  "label": "2012"
+                },
+                {
+                  "value": "2011",
+                  "label": "2011"
+                },
+                {
+                  "value": "2010",
+                  "label": "2010"
+                },
+                {
+                  "value": "2009",
+                  "label": "2009"
+                },
+                {
+                  "value": "2008",
+                  "label": "2008"
+                },
+                {
+                  "value": "2007",
+                  "label": "2007"
+                },
+                {
+                  "value": "2006",
+                  "label": "2006"
+                },
+                {
+                  "value": "2005",
+                  "label": "2005"
+                },
+                {
+                  "value": "2004",
+                  "label": "2004"
+                },
+                {
+                  "value": "2003",
+                  "label": "2003"
+                },
+                {
+                  "value": "2002",
+                  "label": "2002"
+                },
+                {
+                  "value": "2001",
+                  "label": "2001"
+                },
+                {
+                  "value": "2000",
+                  "label": "2000"
+                },
+                {
+                  "value": "1999",
+                  "label": "1999"
+                },
+                {
+                  "value": "1998",
+                  "label": "1998"
+                },
+                {
+                  "value": "1997",
+                  "label": "1997"
+                },
+                {
+                  "value": "1996",
+                  "label": "1996"
+                },
+                {
+                  "value": "1995",
+                  "label": "1995"
+                },
+                {
+                  "value": "1994",
+                  "label": "1994"
+                },
+                {
+                  "value": "1993",
+                  "label": "1993"
+                },
+                {
+                  "value": "1992",
+                  "label": "1992"
+                },
+                {
+                  "value": "1991",
+                  "label": "1991"
+                },
+                {
+                  "value": "1990",
+                  "label": "1990"
+                },
+                {
+                  "value": "1989",
+                  "label": "1989"
+                },
+                {
+                  "value": "1988",
+                  "label": "1988"
+                },
+                {
+                  "value": "1987",
+                  "label": "1987"
+                },
+                {
+                  "value": "1986",
+                  "label": "1986"
+                },
+                {
+                  "value": "1985",
+                  "label": "1985"
+                },
+                {
+                  "value": "1984",
+                  "label": "1984"
+                },
+                {
+                  "value": "1983",
+                  "label": "1983"
+                },
+                {
+                  "value": "1982",
+                  "label": "1982"
+                },
+                {
+                  "value": "1981",
+                  "label": "1981"
+                },
+                {
+                  "value": "1980",
+                  "label": "1980"
+                },
+                {
+                  "value": "1979",
+                  "label": "1979"
+                },
+                {
+                  "value": "1978",
+                  "label": "1978"
+                },
+                {
+                  "value": "1977",
+                  "label": "1977"
+                },
+                {
+                  "value": "1976",
+                  "label": "1976"
+                },
+                {
+                  "value": "1975",
+                  "label": "1975"
+                },
+                {
+                  "value": "1974",
+                  "label": "1974"
+                },
+                {
+                  "value": "1973",
+                  "label": "1973"
+                },
+                {
+                  "value": "1972",
+                  "label": "1972"
+                },
+                {
+                  "value": "1971",
+                  "label": "1971"
+                },
+                {
+                  "value": "1970",
+                  "label": "1970"
+                },
+                {
+                  "value": "1969",
+                  "label": "1969"
+                },
+                {
+                  "value": "1968",
+                  "label": "1968"
+                },
+                {
+                  "value": "1967",
+                  "label": "1967"
+                },
+                {
+                  "value": "1966",
+                  "label": "1966"
+                },
+                {
+                  "value": "1965",
+                  "label": "1965"
+                },
+                {
+                  "value": "1964",
+                  "label": "1964"
+                },
+                {
+                  "value": "1963",
+                  "label": "1963"
+                },
+                {
+                  "value": "1962",
+                  "label": "1962"
+                },
+                {
+                  "value": "1961",
+                  "label": "1961"
+                },
+                {
+                  "value": "1960",
+                  "label": "1960"
+                },
+                {
+                  "value": "1959",
+                  "label": "1959"
+                },
+                {
+                  "value": "1958",
+                  "label": "1958"
+                },
+                {
+                  "value": "1957",
+                  "label": "1957"
+                },
+                {
+                  "value": "1956",
+                  "label": "1956"
+                },
+                {
+                  "value": "1955",
+                  "label": "1955"
+                },
+                {
+                  "value": "1954",
+                  "label": "1954"
+                },
+                {
+                  "value": "1953",
+                  "label": "1953"
+                },
+                {
+                  "value": "1952",
+                  "label": "1952"
+                },
+                {
+                  "value": "1951",
+                  "label": "1951"
+                },
+                {
+                  "value": "1950",
+                  "label": "1950"
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "tag": "input",
+              "type": "number",
+              "role": "",
+              "label": "Odometer *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 9,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Registered vehicle",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "",
+                  "label": "Not in the vehicle register"
+                }
+              ]
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Not in the vehicle register",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 11,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Service *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "maintenance",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "maintenance",
+                  "label": "Maintenance"
+                },
+                {
+                  "value": "repair",
+                  "label": "Repair"
+                },
+                {
+                  "value": "diagnostic",
+                  "label": "Diagnostics"
+                },
+                {
+                  "value": "inspection",
+                  "label": "Inspection"
+                },
+                {
+                  "value": "tire_service",
+                  "label": "Tire Service"
+                },
+                {
+                  "value": "body_paint",
+                  "label": "Body & Paint"
+                },
+                {
+                  "value": "ac_service",
+                  "label": "AC Service"
+                },
+                {
+                  "value": "oil_change",
+                  "label": "Oil Change"
+                }
+              ]
+            },
+            {
+              "index": 12,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Priority *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "medium",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "low",
+                  "label": "low"
+                },
+                {
+                  "value": "medium",
+                  "label": "medium"
+                },
+                {
+                  "value": "high",
+                  "label": "high"
+                },
+                {
+                  "value": "urgent",
+                  "label": "urgent"
+                }
+              ]
+            },
+            {
+              "index": 13,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Reported Issues",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 14,
+              "tag": "canvas",
+              "type": "",
+              "role": "",
+              "label": "authorization",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 15,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Clear",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 16,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 17,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 18,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "New Job Card",
+          "emptyProbeError": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').last().locator('button[type=\"submit\"], input[type=\"submit\"], button').filter({ hasText: /Submit|Save|Create|Add|Register|Send|Log call|Sign In|New Job Card|Book|Raise|Assign|Release|Complete|Request|Post|Receiv",
+          "emptyValidation": [],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "customerName",
+              "id": ":r0:-customerName",
+              "label": "Customer *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794407449364"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "vehicleBrand",
+              "id": ":r0:-vehicleBrand",
+              "label": "Brand *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "toyota",
+                "label": "Toyota",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "vehicleSeries",
+              "id": ":r0:-vehicleSeries",
+              "label": "Series",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "vehicleModel",
+              "id": ":r0:-vehicleModel",
+              "label": "Model",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "vehicleYear",
+              "id": ":r0:-vehicleYear",
+              "label": "Model Year *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "2027",
+                "label": "2027",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "number",
+              "name": "odometerKm",
+              "id": ":r0:-odometerKm",
+              "label": "Odometer *",
+              "accept": "",
+              "min": "0",
+              "action": "fill",
+              "value": "48100"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "vehicleId",
+              "id": ":r0:-vehicleId",
+              "label": "Registered vehicle",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "",
+                "label": "Select",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "service",
+              "id": ":r0:-service",
+              "label": "Service *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "maintenance",
+                "label": "Maintenance",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "priority",
+              "id": ":r0:-priority",
+              "label": "Priority *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "medium",
+                "label": "medium",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "complaint",
+              "id": ":r0:-complaint",
+              "label": "Reported Issues",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA audit demo submission. This is test data and may be discarded."
+            },
+            {
+              "tag": "canvas",
+              "action": "signature-drawn"
+            }
+          ],
+          "submitError": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').last().locator('button[type=\"submit\"], input[type=\"submit\"], button').filter({ hasText: /Submit|Save|Create|Add|Register|Send|Log call|Sign In|New Job Card|Book|Raise|Assign|Release|Complete|Request|Post|Receive|Issue|Invite|Run|Generate|Convert|Apply/i }).last()\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" aria-disabled=\"true\" class=\"relative inline-flex items-center justify-center gap",
+          "after": {
+            "url": "https://www.salisauto.app/job-cards",
+            "alerts": [],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/dashboard"
+      ],
+      "tabStates": [
+        {
+          "index": 0,
+          "label": "All5",
+          "selected": "true",
+          "text": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY A3F8B2C1 Ahmed Al-Rashid Toyota Camry 2022 Maintenance In Progress Medium B7E4D9A2 Fatima Al-Zahrani Nissan Patrol 2021 Repair Pending High C2A9F4E3 Omar Al-Ghamdi Hyundai Sonata 2023 Diagnostic Completed Low D8C1B6F4 Mohammed Hassan Lexus ES 350 2020 Inspection In Progress Urgent E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–5 of 5 1",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Dashboard",
+              "href": "/dashboard",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "All5",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "true"
+            },
+            {
+              "index": 3,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "in progress2",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "pending1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "completed1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "delivered1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "search",
+              "role": "",
+              "label": "Search job cards...",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Filters",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Previous page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 11,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Next page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "label": "in progress2",
+          "selected": "true",
+          "text": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY A3F8B2C1 Ahmed Al-Rashid Toyota Camry 2022 Maintenance In Progress Medium D8C1B6F4 Mohammed Hassan Lexus ES 350 2020 Inspection In Progress Urgent 1–2 of 2 1",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Dashboard",
+              "href": "/dashboard",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "All5",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 3,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "in progress2",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "true"
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "pending1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "completed1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "delivered1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "search",
+              "role": "",
+              "label": "Search job cards...",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Filters",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Previous page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 11,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Next page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "label": "pending1",
+          "selected": "true",
+          "text": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY B7E4D9A2 Fatima Al-Zahrani Nissan Patrol 2021 Repair Pending High 1–1 of 1 1",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Dashboard",
+              "href": "/dashboard",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "All5",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 3,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "in progress2",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "pending1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "true"
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "completed1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "delivered1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "search",
+              "role": "",
+              "label": "Search job cards...",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Filters",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Previous page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 11,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Next page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "label": "completed1",
+          "selected": "true",
+          "text": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY C2A9F4E3 Omar Al-Ghamdi Hyundai Sonata 2023 Diagnostic Completed Low 1–1 of 1 1",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Dashboard",
+              "href": "/dashboard",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "All5",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 3,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "in progress2",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "pending1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "completed1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "true"
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "delivered1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "search",
+              "role": "",
+              "label": "Search job cards...",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Filters",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Previous page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 11,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Next page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "label": "delivered1",
+          "selected": "true",
+          "text": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–1 of 1 1",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "a",
+              "type": "",
+              "role": "",
+              "label": "Dashboard",
+              "href": "/dashboard",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "All5",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 3,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "in progress2",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "pending1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 5,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "completed1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "false"
+            },
+            {
+              "index": 6,
+              "tag": "button",
+              "type": "button",
+              "role": "tab",
+              "label": "delivered1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "selected": "true"
+            },
+            {
+              "index": 7,
+              "tag": "input",
+              "type": "search",
+              "role": "",
+              "label": "Search job cards...",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 8,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Filters",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 9,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Previous page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "1",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 11,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Next page",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ]
+        }
+      ],
+      "url": "https://www.salisauto.app/job-cards",
+      "title": "SALIS AUTO",
+      "h1": "Job Cards",
+      "text": "Dashboard / Job cards Job Cards New Job Card All 5 in progress 2 pending 1 completed 1 delivered 1 Filters Job cards JOB CARD CUSTOMER VEHICLE SERVICE STATUS PRIORITY A3F8B2C1 Ahmed Al-Rashid Toyota Camry 2022 Maintenance In Progress Medium B7E4D9A2 Fatima Al-Zahrani Nissan Patrol 2021 Repair Pending High C2A9F4E3 Omar Al-Ghamdi Hyundai Sonata 2023 Diagnostic Completed Low D8C1B6F4 Mohammed Hassan Lexus ES 350 2020 Inspection In Progress Urgent E5D7A3B5 Sara Al-Mutairi Ford Explorer 2022 Tire Service Delivered Low 1–5 of 5 1",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Job Card",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "All5",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "true"
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "in progress2",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "pending1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "completed1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "delivered1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search job cards...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Filters",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Previous page",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Next page",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Dashboard",
+          "href": "https://www.salisauto.app/dashboard"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Dashboard",
+          "href": "/dashboard",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "New Job Card",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "All5",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 3,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "in progress2",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 4,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "pending1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 5,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "completed1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "false"
+        },
+        {
+          "index": 6,
+          "tag": "button",
+          "type": "button",
+          "role": "tab",
+          "label": "delivered1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "selected": "true"
+        },
+        {
+          "index": 7,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "in_progress",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "pending",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 9,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "completed",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 10,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "delivered",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 11,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "medium",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 12,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "high",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 13,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "low",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 14,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "urgent",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 15,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "maintenance",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 16,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "repair",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 17,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "diagnostic",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 18,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "inspection",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 19,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "tire_service",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 20,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search job cards...",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 21,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Filters",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 22,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Previous page",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 23,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "1",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 24,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Next page",
+          "href": "",
+          "disabled": true,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:31:47.851Z"
+    },
+    {
+      "route": "/floor-board",
+      "label": "Floor Boardلوحة الورشة",
+      "startedAt": "2026-11-11T14:31:47.857Z",
+      "status": "completed",
+      "interactions": [
+        {
+          "kind": "button",
+          "index": 0,
+          "label": "Check in a vehicle",
+          "type": "button",
+          "disabled": false,
+          "beforeUrl": "https://www.salisauto.app/floor-board",
+          "afterUrl": "https://www.salisauto.app/floor-board",
+          "printCalled": false,
+          "alerts": [],
+          "dialogVisible": true,
+          "changedText": "Floor Board لوحة الورشة — Every car on the floor, by stage Check in a vehicle On the floor 4 Waiting on customer — Waiting on parts — Ready for delivery 0 Waiting on customer and waiting on parts are read from the live API; this build has none. Check-In 4 A3F8B2C1 Medium Toyota Camry 2022 Ahmed Al-Rashid Unassigned B7E4D9A2 High Nissan Patrol 2021 Fatima Al-Zahrani Unassigned C2A9F4E3 Low Hyundai Sonata 2023 Omar Al-Ghamdi Unassigned D8C1B6F4 Urgent Lexus ES 350 2020 Mohammed Hassan Unassigned Inspection 0 Estimate 0 Repair 0 Quality Check 0 Delivery 0"
+        },
+        {
+          "kind": "native-dialog",
+          "dialogType": "beforeunload",
+          "message": "",
+          "at": "2026-11-11T14:32:00.631Z"
+        }
+      ],
+      "forms": [],
+      "dialogs": [
+        {
+          "title": "New Job Card",
+          "text": "New Job Card Opens the card at Check-In. The stage moves as the work does. This build reads the design fixtures, which cannot be written to. Point VITE_API_URL at the API to save a job card. Customer * Brand * Select brand Toyota Lexus Nissan Infiniti Honda Mazda Mitsubishi Suzuki Isuzu Subaru Daihatsu Hino Hyundai Kia Genesis Ford Chevrolet GMC Cadillac Dodge Jeep Chrysler Ram Lincoln Tesla Lucid Mercedes-Benz BMW Audi Volkswagen Porsche Mini Opel Land Rover Jaguar Bentley Rolls-Royce Aston Martin McLaren Ferrari Lamborghini Maserati Alfa Romeo Fiat Volvo Polestar Peugeot Renault Citroën Škoda SEAT Cupra Dacia Lada Changan Geely Chery Exeed Jetour MG Haval GWM BYD Hongqi GAC Dongfeng JAC BAIC Iveco MAN Scania DAF Other brand Select brand Series Model The trim or engine code on the boot lid. Model Year * Select year 2027 2026 2025 2024 2023 2022 2021 2020 2019 2018 2017 2016 2015 2014 2013 2012 2011 2010 2009 2008 2007 2006 2005 2004 2003 2002 2001 2000 1999 1998 1997 1996 1995 1994 1993 1992 1991 1990 1989 1988 1987 1986 1985 1984 1983 1982 1981 1980 1979 1978 1977 1976 1975 1974 1973 1972 1971 1970 1969 1968 1967 1966 1965 1964 1963 1962 1961 1960 1959 1958 1957 1956 1955 1954 1953 1952 1951 1950 Odometer * km The reading on the dash at check-in, in kilometres. Registered vehicle Select Not in the vehicle register Not in the vehicle register Pick the vehicle on file so its odometer history is kept. Service * Select Maintenance Repair Diagnostics Inspection Tire Service Body & Paint AC Service Oil Change Priority * Select low medium high urgent Reported Issues Customer Authorization Tap to sign Clear Customer signature authorizing the work. New Job Card Cancel New Job Card",
+          "controls": [
+            {
+              "index": 0,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Close",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 1,
+              "tag": "form",
+              "type": "",
+              "role": "",
+              "label": "Customer *Brand *Select brandToyotaLexusNissanInfinitiHondaMazdaMitsubishiSuzukiIsuzuSubaruDaihatsuHinoHyundaiKiaGenesisFordChevroletGMCCadillacDodgeJeepChryslerRamLincolnTeslaLucidMercedes-BenzBMWAudiVolkswagenPorscheMiniOpelLand RoverJaguarBentleyRolls-RoyceAston MartinMcLarenFerrariLamborghiniMas",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 2,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Customer *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 3,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Brand *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select brand"
+                },
+                {
+                  "value": "toyota",
+                  "label": "Toyota"
+                },
+                {
+                  "value": "lexus",
+                  "label": "Lexus"
+                },
+                {
+                  "value": "nissan",
+                  "label": "Nissan"
+                },
+                {
+                  "value": "infiniti",
+                  "label": "Infiniti"
+                },
+                {
+                  "value": "honda",
+                  "label": "Honda"
+                },
+                {
+                  "value": "mazda",
+                  "label": "Mazda"
+                },
+                {
+                  "value": "mitsubishi",
+                  "label": "Mitsubishi"
+                },
+                {
+                  "value": "suzuki",
+                  "label": "Suzuki"
+                },
+                {
+                  "value": "isuzu",
+                  "label": "Isuzu"
+                },
+                {
+                  "value": "subaru",
+                  "label": "Subaru"
+                },
+                {
+                  "value": "daihatsu",
+                  "label": "Daihatsu"
+                },
+                {
+                  "value": "hino",
+                  "label": "Hino"
+                },
+                {
+                  "value": "hyundai",
+                  "label": "Hyundai"
+                },
+                {
+                  "value": "kia",
+                  "label": "Kia"
+                },
+                {
+                  "value": "genesis",
+                  "label": "Genesis"
+                },
+                {
+                  "value": "ford",
+                  "label": "Ford"
+                },
+                {
+                  "value": "chevrolet",
+                  "label": "Chevrolet"
+                },
+                {
+                  "value": "gmc",
+                  "label": "GMC"
+                },
+                {
+                  "value": "cadillac",
+                  "label": "Cadillac"
+                },
+                {
+                  "value": "dodge",
+                  "label": "Dodge"
+                },
+                {
+                  "value": "jeep",
+                  "label": "Jeep"
+                },
+                {
+                  "value": "chrysler",
+                  "label": "Chrysler"
+                },
+                {
+                  "value": "ram",
+                  "label": "Ram"
+                },
+                {
+                  "value": "lincoln",
+                  "label": "Lincoln"
+                },
+                {
+                  "value": "tesla",
+                  "label": "Tesla"
+                },
+                {
+                  "value": "lucid",
+                  "label": "Lucid"
+                },
+                {
+                  "value": "mercedes-benz",
+                  "label": "Mercedes-Benz"
+                },
+                {
+                  "value": "bmw",
+                  "label": "BMW"
+                },
+                {
+                  "value": "audi",
+                  "label": "Audi"
+                },
+                {
+                  "value": "volkswagen",
+                  "label": "Volkswagen"
+                },
+                {
+                  "value": "porsche",
+                  "label": "Porsche"
+                },
+                {
+                  "value": "mini",
+                  "label": "Mini"
+                },
+                {
+                  "value": "opel",
+                  "label": "Opel"
+                },
+                {
+                  "value": "land-rover",
+                  "label": "Land Rover"
+                },
+                {
+                  "value": "jaguar",
+                  "label": "Jaguar"
+                },
+                {
+                  "value": "bentley",
+                  "label": "Bentley"
+                },
+                {
+                  "value": "rolls-royce",
+                  "label": "Rolls-Royce"
+                },
+                {
+                  "value": "aston-martin",
+                  "label": "Aston Martin"
+                },
+                {
+                  "value": "mclaren",
+                  "label": "McLaren"
+                },
+                {
+                  "value": "ferrari",
+                  "label": "Ferrari"
+                },
+                {
+                  "value": "lamborghini",
+                  "label": "Lamborghini"
+                },
+                {
+                  "value": "maserati",
+                  "label": "Maserati"
+                },
+                {
+                  "value": "alfa-romeo",
+                  "label": "Alfa Romeo"
+                },
+                {
+                  "value": "fiat",
+                  "label": "Fiat"
+                },
+                {
+                  "value": "volvo",
+                  "label": "Volvo"
+                },
+                {
+                  "value": "polestar",
+                  "label": "Polestar"
+                },
+                {
+                  "value": "peugeot",
+                  "label": "Peugeot"
+                },
+                {
+                  "value": "renault",
+                  "label": "Renault"
+                },
+                {
+                  "value": "citroen",
+                  "label": "Citroën"
+                },
+                {
+                  "value": "skoda",
+                  "label": "Škoda"
+                },
+                {
+                  "value": "seat",
+                  "label": "SEAT"
+                },
+                {
+                  "value": "cupra",
+                  "label": "Cupra"
+                },
+                {
+                  "value": "dacia",
+                  "label": "Dacia"
+                },
+                {
+                  "value": "lada",
+                  "label": "Lada"
+                },
+                {
+                  "value": "changan",
+                  "label": "Changan"
+                },
+                {
+                  "value": "geely",
+                  "label": "Geely"
+                },
+                {
+                  "value": "chery",
+                  "label": "Chery"
+                },
+                {
+                  "value": "exeed",
+                  "label": "Exeed"
+                },
+                {
+                  "value": "jetour",
+                  "label": "Jetour"
+                },
+                {
+                  "value": "mg",
+                  "label": "MG"
+                },
+                {
+                  "value": "haval",
+                  "label": "Haval"
+                },
+                {
+                  "value": "gwm",
+                  "label": "GWM"
+                },
+                {
+                  "value": "byd",
+                  "label": "BYD"
+                },
+                {
+                  "value": "hongqi",
+                  "label": "Hongqi"
+                },
+                {
+                  "value": "gac",
+                  "label": "GAC"
+                },
+                {
+                  "value": "dongfeng",
+                  "label": "Dongfeng"
+                },
+                {
+                  "value": "jac",
+                  "label": "JAC"
+                },
+                {
+                  "value": "baic",
+                  "label": "BAIC"
+                },
+                {
+                  "value": "iveco",
+                  "label": "Iveco"
+                },
+                {
+                  "value": "man",
+                  "label": "MAN"
+                },
+                {
+                  "value": "scania",
+                  "label": "Scania"
+                },
+                {
+                  "value": "daf",
+                  "label": "DAF"
+                },
+                {
+                  "value": "other",
+                  "label": "Other brand"
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Select brand",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 5,
+              "tag": "input",
+              "type": "text",
+              "role": "combobox",
+              "label": "Series",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 6,
+              "tag": "input",
+              "type": "text",
+              "role": "",
+              "label": "Model",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 7,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Model Year *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select year"
+                },
+                {
+                  "value": "2027",
+                  "label": "2027"
+                },
+                {
+                  "value": "2026",
+                  "label": "2026"
+                },
+                {
+                  "value": "2025",
+                  "label": "2025"
+                },
+                {
+                  "value": "2024",
+                  "label": "2024"
+                },
+                {
+                  "value": "2023",
+                  "label": "2023"
+                },
+                {
+                  "value": "2022",
+                  "label": "2022"
+                },
+                {
+                  "value": "2021",
+                  "label": "2021"
+                },
+                {
+                  "value": "2020",
+                  "label": "2020"
+                },
+                {
+                  "value": "2019",
+                  "label": "2019"
+                },
+                {
+                  "value": "2018",
+                  "label": "2018"
+                },
+                {
+                  "value": "2017",
+                  "label": "2017"
+                },
+                {
+                  "value": "2016",
+                  "label": "2016"
+                },
+                {
+                  "value": "2015",
+                  "label": "2015"
+                },
+                {
+                  "value": "2014",
+                  "label": "2014"
+                },
+                {
+                  "value": "2013",
+                  "label": "2013"
+                },
+                {
+                  "value": "2012",
+                  "label": "2012"
+                },
+                {
+                  "value": "2011",
+                  "label": "2011"
+                },
+                {
+                  "value": "2010",
+                  "label": "2010"
+                },
+                {
+                  "value": "2009",
+                  "label": "2009"
+                },
+                {
+                  "value": "2008",
+                  "label": "2008"
+                },
+                {
+                  "value": "2007",
+                  "label": "2007"
+                },
+                {
+                  "value": "2006",
+                  "label": "2006"
+                },
+                {
+                  "value": "2005",
+                  "label": "2005"
+                },
+                {
+                  "value": "2004",
+                  "label": "2004"
+                },
+                {
+                  "value": "2003",
+                  "label": "2003"
+                },
+                {
+                  "value": "2002",
+                  "label": "2002"
+                },
+                {
+                  "value": "2001",
+                  "label": "2001"
+                },
+                {
+                  "value": "2000",
+                  "label": "2000"
+                },
+                {
+                  "value": "1999",
+                  "label": "1999"
+                },
+                {
+                  "value": "1998",
+                  "label": "1998"
+                },
+                {
+                  "value": "1997",
+                  "label": "1997"
+                },
+                {
+                  "value": "1996",
+                  "label": "1996"
+                },
+                {
+                  "value": "1995",
+                  "label": "1995"
+                },
+                {
+                  "value": "1994",
+                  "label": "1994"
+                },
+                {
+                  "value": "1993",
+                  "label": "1993"
+                },
+                {
+                  "value": "1992",
+                  "label": "1992"
+                },
+                {
+                  "value": "1991",
+                  "label": "1991"
+                },
+                {
+                  "value": "1990",
+                  "label": "1990"
+                },
+                {
+                  "value": "1989",
+                  "label": "1989"
+                },
+                {
+                  "value": "1988",
+                  "label": "1988"
+                },
+                {
+                  "value": "1987",
+                  "label": "1987"
+                },
+                {
+                  "value": "1986",
+                  "label": "1986"
+                },
+                {
+                  "value": "1985",
+                  "label": "1985"
+                },
+                {
+                  "value": "1984",
+                  "label": "1984"
+                },
+                {
+                  "value": "1983",
+                  "label": "1983"
+                },
+                {
+                  "value": "1982",
+                  "label": "1982"
+                },
+                {
+                  "value": "1981",
+                  "label": "1981"
+                },
+                {
+                  "value": "1980",
+                  "label": "1980"
+                },
+                {
+                  "value": "1979",
+                  "label": "1979"
+                },
+                {
+                  "value": "1978",
+                  "label": "1978"
+                },
+                {
+                  "value": "1977",
+                  "label": "1977"
+                },
+                {
+                  "value": "1976",
+                  "label": "1976"
+                },
+                {
+                  "value": "1975",
+                  "label": "1975"
+                },
+                {
+                  "value": "1974",
+                  "label": "1974"
+                },
+                {
+                  "value": "1973",
+                  "label": "1973"
+                },
+                {
+                  "value": "1972",
+                  "label": "1972"
+                },
+                {
+                  "value": "1971",
+                  "label": "1971"
+                },
+                {
+                  "value": "1970",
+                  "label": "1970"
+                },
+                {
+                  "value": "1969",
+                  "label": "1969"
+                },
+                {
+                  "value": "1968",
+                  "label": "1968"
+                },
+                {
+                  "value": "1967",
+                  "label": "1967"
+                },
+                {
+                  "value": "1966",
+                  "label": "1966"
+                },
+                {
+                  "value": "1965",
+                  "label": "1965"
+                },
+                {
+                  "value": "1964",
+                  "label": "1964"
+                },
+                {
+                  "value": "1963",
+                  "label": "1963"
+                },
+                {
+                  "value": "1962",
+                  "label": "1962"
+                },
+                {
+                  "value": "1961",
+                  "label": "1961"
+                },
+                {
+                  "value": "1960",
+                  "label": "1960"
+                },
+                {
+                  "value": "1959",
+                  "label": "1959"
+                },
+                {
+                  "value": "1958",
+                  "label": "1958"
+                },
+                {
+                  "value": "1957",
+                  "label": "1957"
+                },
+                {
+                  "value": "1956",
+                  "label": "1956"
+                },
+                {
+                  "value": "1955",
+                  "label": "1955"
+                },
+                {
+                  "value": "1954",
+                  "label": "1954"
+                },
+                {
+                  "value": "1953",
+                  "label": "1953"
+                },
+                {
+                  "value": "1952",
+                  "label": "1952"
+                },
+                {
+                  "value": "1951",
+                  "label": "1951"
+                },
+                {
+                  "value": "1950",
+                  "label": "1950"
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "tag": "input",
+              "type": "number",
+              "role": "",
+              "label": "Odometer *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "",
+              "checked": false
+            },
+            {
+              "index": 9,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Registered vehicle",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "",
+                  "label": "Not in the vehicle register"
+                }
+              ]
+            },
+            {
+              "index": 10,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Not in the vehicle register",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 11,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Service *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "maintenance",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "maintenance",
+                  "label": "Maintenance"
+                },
+                {
+                  "value": "repair",
+                  "label": "Repair"
+                },
+                {
+                  "value": "diagnostic",
+                  "label": "Diagnostics"
+                },
+                {
+                  "value": "inspection",
+                  "label": "Inspection"
+                },
+                {
+                  "value": "tire_service",
+                  "label": "Tire Service"
+                },
+                {
+                  "value": "body_paint",
+                  "label": "Body & Paint"
+                },
+                {
+                  "value": "ac_service",
+                  "label": "AC Service"
+                },
+                {
+                  "value": "oil_change",
+                  "label": "Oil Change"
+                }
+              ]
+            },
+            {
+              "index": 12,
+              "tag": "select",
+              "type": "",
+              "role": "",
+              "label": "Priority *",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": true,
+              "value": "medium",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Select"
+                },
+                {
+                  "value": "low",
+                  "label": "low"
+                },
+                {
+                  "value": "medium",
+                  "label": "medium"
+                },
+                {
+                  "value": "high",
+                  "label": "high"
+                },
+                {
+                  "value": "urgent",
+                  "label": "urgent"
+                }
+              ]
+            },
+            {
+              "index": 13,
+              "tag": "textarea",
+              "type": "",
+              "role": "",
+              "label": "Reported Issues",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 14,
+              "tag": "canvas",
+              "type": "",
+              "role": "",
+              "label": "authorization",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 15,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Clear",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 16,
+              "tag": "button",
+              "type": "submit",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 17,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "Cancel",
+              "href": "",
+              "disabled": false,
+              "visible": true,
+              "required": false,
+              "value": ""
+            },
+            {
+              "index": 18,
+              "tag": "button",
+              "type": "button",
+              "role": "",
+              "label": "New Job Card",
+              "href": "",
+              "disabled": true,
+              "visible": true,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "submitLabel": "New Job Card",
+          "emptyProbeError": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').last().locator('button[type=\"submit\"], input[type=\"submit\"], button').filter({ hasText: /Submit|Save|Create|Add|Register|Send|Log call|Sign In|New Job Card|Book|Raise|Assign|Release|Complete|Request|Post|Receiv",
+          "emptyValidation": [],
+          "filled": [
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "customerName",
+              "id": ":r0:-customerName",
+              "label": "Customer *",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit 1794407449364"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "vehicleBrand",
+              "id": ":r0:-vehicleBrand",
+              "label": "Brand *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "toyota",
+                "label": "Toyota",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "vehicleSeries",
+              "id": ":r0:-vehicleSeries",
+              "label": "Series",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "vehicleModel",
+              "id": ":r0:-vehicleModel",
+              "label": "Model",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA Audit"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "vehicleYear",
+              "id": ":r0:-vehicleYear",
+              "label": "Model Year *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "2027",
+                "label": "2027",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "input",
+              "type": "number",
+              "name": "odometerKm",
+              "id": ":r0:-odometerKm",
+              "label": "Odometer *",
+              "accept": "",
+              "min": "0",
+              "action": "fill",
+              "value": "48100"
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "vehicleId",
+              "id": ":r0:-vehicleId",
+              "label": "Registered vehicle",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "",
+                "label": "Select",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "service",
+              "id": ":r0:-service",
+              "label": "Service *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "maintenance",
+                "label": "Maintenance",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "select",
+              "type": "select-one",
+              "name": "priority",
+              "id": ":r0:-priority",
+              "label": "Priority *",
+              "accept": "",
+              "min": "",
+              "action": "select",
+              "selected": {
+                "value": "medium",
+                "label": "medium",
+                "disabled": false
+              }
+            },
+            {
+              "tag": "textarea",
+              "type": "textarea",
+              "name": "complaint",
+              "id": ":r0:-complaint",
+              "label": "Reported Issues",
+              "accept": "",
+              "min": "",
+              "action": "fill",
+              "value": "QA audit demo submission. This is test data and may be discarded."
+            },
+            {
+              "tag": "canvas",
+              "action": "signature-drawn"
+            }
+          ],
+          "submitError": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').last().locator('button[type=\"submit\"], input[type=\"submit\"], button').filter({ hasText: /Submit|Save|Create|Add|Register|Send|Log call|Sign In|New Job Card|Book|Raise|Assign|Release|Complete|Request|Post|Receive|Issue|Invite|Run|Generate|Convert|Apply/i }).last()\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" aria-disabled=\"true\" class=\"relative inline-flex items-center justify-center gap",
+          "after": {
+            "url": "https://www.salisauto.app/floor-board",
+            "alerts": [],
+            "dialogVisible": true,
+            "changed": false,
+            "text": "Floor Board لوحة الورشة — Every car on the floor, by stage Check in a vehicle On the floor 4 Waiting on customer — Waiting on parts — Ready for delivery 0 Waiting on customer and waiting on parts are read from the live API; this build has none. Check-In 4 A3F8B2C1 Medium Toyota Camry 2022 Ahmed Al-Rashid Unassigned B7E4D9A2 High Nissan Patrol 2021 Fatima Al-Zahrani Unassigned C2A9F4E3 Low Hyundai Sonata 2023 Omar Al-Ghamdi Unassigned D8C1B6F4 Urgent Lexus ES 350 2020 Mohammed Hassan Unassigned Inspection 0 Estimate 0 Repair 0 Quality Check 0 Delivery 0"
+          }
+        }
+      ],
+      "errors": [],
+      "discovered": [
+        "/job-card-detail?id=A3F8B2C1",
+        "/job-card-detail?id=B7E4D9A2",
+        "/job-card-detail?id=C2A9F4E3",
+        "/job-card-detail?id=D8C1B6F4"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/floor-board",
+      "title": "SALIS AUTO",
+      "h1": "Floor Board",
+      "text": "Floor Board لوحة الورشة — Every car on the floor, by stage Check in a vehicle On the floor 4 Waiting on customer — Waiting on parts — Ready for delivery 0 Waiting on customer and waiting on parts are read from the live API; this build has none. Check-In 4 A3F8B2C1 Medium Toyota Camry 2022 Ahmed Al-Rashid Unassigned B7E4D9A2 High Nissan Patrol 2021 Fatima Al-Zahrani Unassigned C2A9F4E3 Low Hyundai Sonata 2023 Omar Al-Ghamdi Unassigned D8C1B6F4 Urgent Lexus ES 350 2020 Mohammed Hassan Unassigned Inspection 0 Estimate 0 Repair 0 Quality Check 0 Delivery 0",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Check in a vehicle",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search by job, customer or vehicle",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "A3F8B2C1mediumToyota Camry 2022Ahmed Al-RashidUnassigned",
+          "href": "/job-card-detail?id=A3F8B2C1",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "B7E4D9A2highNissan Patrol 2021Fatima Al-ZahraniUnassigned",
+          "href": "/job-card-detail?id=B7E4D9A2",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "C2A9F4E3lowHyundai Sonata 2023Omar Al-GhamdiUnassigned",
+          "href": "/job-card-detail?id=C2A9F4E3",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "D8C1B6F4urgentLexus ES 350 2020Mohammed HassanUnassigned",
+          "href": "/job-card-detail?id=D8C1B6F4",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "A3F8B2C1mediumToyota Camry 2022Ahmed Al-RashidUnassigned",
+          "href": "https://www.salisauto.app/job-card-detail?id=A3F8B2C1"
+        },
+        {
+          "text": "B7E4D9A2highNissan Patrol 2021Fatima Al-ZahraniUnassigned",
+          "href": "https://www.salisauto.app/job-card-detail?id=B7E4D9A2"
+        },
+        {
+          "text": "C2A9F4E3lowHyundai Sonata 2023Omar Al-GhamdiUnassigned",
+          "href": "https://www.salisauto.app/job-card-detail?id=C2A9F4E3"
+        },
+        {
+          "text": "D8C1B6F4urgentLexus ES 350 2020Mohammed HassanUnassigned",
+          "href": "https://www.salisauto.app/job-card-detail?id=D8C1B6F4"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "button",
+          "type": "button",
+          "role": "",
+          "label": "Check in a vehicle",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "input",
+          "type": "search",
+          "role": "",
+          "label": "Search by job, customer or vehicle",
+          "href": "",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": "",
+          "checked": false
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "A3F8B2C1mediumToyota Camry 2022Ahmed Al-RashidUnassigned",
+          "href": "/job-card-detail?id=A3F8B2C1",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "B7E4D9A2highNissan Patrol 2021Fatima Al-ZahraniUnassigned",
+          "href": "/job-card-detail?id=B7E4D9A2",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "C2A9F4E3lowHyundai Sonata 2023Omar Al-GhamdiUnassigned",
+          "href": "/job-card-detail?id=C2A9F4E3",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "D8C1B6F4urgentLexus ES 350 2020Mohammed HassanUnassigned",
+          "href": "/job-card-detail?id=D8C1B6F4",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T14:32:01.626Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "Check-In—",
+      "path": "/workshop-check-in"
+    },
+    {
+      "label": "Inspection—",
+      "path": "/workshop-inspection"
+    },
+    {
+      "label": "Estimate—",
+      "path": "/workshop-estimate"
+    },
+    {
+      "label": "Quality Check—",
+      "path": "/workshop-qc"
+    },
+    {
+      "label": "Delivery—",
+      "path": "/workshop-delivery"
+    },
+    {
+      "label": "A3F8B2C1mediumToyota Camry 2022Ahmed Al-RashidUnassigned",
+      "path": "/job-card-detail?id=A3F8B2C1"
+    },
+    {
+      "label": "B7E4D9A2highNissan Patrol 2021Fatima Al-ZahraniUnassigned",
+      "path": "/job-card-detail?id=B7E4D9A2"
+    },
+    {
+      "label": "D8C1B6F4urgentLexus ES 350 2020Mohammed HassanUnassigned",
+      "path": "/job-card-detail?id=D8C1B6F4"
+    },
+    {
+      "label": "C2A9F4E3lowHyundai Sonata 2023Omar Al-GhamdiUnassigned",
+      "path": "/job-card-detail?id=C2A9F4E3"
+    }
+  ],
+  "blockedRequests": []
+}

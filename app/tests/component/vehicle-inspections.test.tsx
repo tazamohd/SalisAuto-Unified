@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { VehicleInspections } from '@/screens/workshop/VehicleInspections'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Vehicle Inspections (BLK-013). Previously an honest GAP state (BLK-004
@@ -11,8 +11,7 @@ import { renderWithProviders } from '../helpers/render'
  *  joined against the real `jobs` collection for the vehicle a finding
  *  belongs to. */
 async function seedFinding(patch: Partial<Record<string, unknown>>): Promise<{ _id?: string }> {
-  return (await (repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<{ _id?: string }> }>)
-    .inspectionFindings.create(patch)) as { _id?: string }
+  return seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).inspectionFindings, [patch])[0] as { _id?: string }
 }
 
 describe('VehicleInspections (fixture build)', () => {

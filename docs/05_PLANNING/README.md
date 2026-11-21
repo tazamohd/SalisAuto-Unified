@@ -9,7 +9,7 @@
 
 # Planning
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Sources as of:** 2026-11-16
 
 Roadmap, work breakdown, milestones, dependencies, release plan.
 
@@ -40,6 +40,24 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/project-management/pmp/wbs.md`](../project-management/pmp/wbs.md) | SALIS AUTO -- Work Breakdown Structure | `MOVE` |
 | [`docs/SALIS_AUTO_EXECUTION_PLAN.md`](../SALIS_AUTO_EXECUTION_PLAN.md) | SALIS AUTO — Master Rebuild & Production Execution Plan | `MOVE` |
 | [`docs/SALIS_V5_BUILD_PLAN.md`](../SALIS_V5_BUILD_PLAN.md) | SALIS AUTO — v5.0 Build Plan | `KEEP` |
+| [`docs/tasks/00-SHARED-RULES.md`](../tasks/00-SHARED-RULES.md) | Shared rules and source governance | `KEEP` |
+| [`docs/tasks/01-repository-baseline-and-recovery.md`](../tasks/01-repository-baseline-and-recovery.md) | 01 — Repository baseline & recovery | `KEEP` |
+| [`docs/tasks/02-engineering-ci-and-test-foundations.md`](../tasks/02-engineering-ci-and-test-foundations.md) | 02 — Engineering, CI & test foundations | `KEEP` |
+| [`docs/tasks/03-database-migrations-and-contracts.md`](../tasks/03-database-migrations-and-contracts.md) | 03 — Database, migrations & contracts | `KEEP` |
+| [`docs/tasks/04-security-permissions-and-isolation.md`](../tasks/04-security-permissions-and-isolation.md) | 04 — Security, permissions & isolation | `KEEP` |
+| [`docs/tasks/05-design-system-navigation-and-localization.md`](../tasks/05-design-system-navigation-and-localization.md) | 05 — Design system, navigation & localization | `KEEP` |
+| [`docs/tasks/06-data-provenance-and-demo-policy.md`](../tasks/06-data-provenance-and-demo-policy.md) | 06 — Data provenance & demo-write policy | `KEEP` |
+| [`docs/tasks/07-workshop-jobs-and-approvals.md`](../tasks/07-workshop-jobs-and-approvals.md) | 07 — Workshop, jobs & approvals | `KEEP` |
+| [`docs/tasks/08-customers-vehicles-and-crm.md`](../tasks/08-customers-vehicles-and-crm.md) | 08 — Customers, vehicles & CRM | `KEEP` |
+| [`docs/tasks/09-inventory-procurement-and-suppliers.md`](../tasks/09-inventory-procurement-and-suppliers.md) | 09 — Inventory, procurement & suppliers | `KEEP` |
+| [`docs/tasks/10-finance-dashboards-and-reporting.md`](../tasks/10-finance-dashboards-and-reporting.md) | 10 — Finance, dashboards & reporting | `KEEP` |
+| [`docs/tasks/11-administration-hr-and-templates.md`](../tasks/11-administration-hr-and-templates.md) | 11 — Administration, HR & templates | `KEEP` |
+| [`docs/tasks/12-ai-automation-and-integrations.md`](../tasks/12-ai-automation-and-integrations.md) | 12 — AI, automation & integrations | `KEEP` |
+| [`docs/tasks/13-public-content-legal-and-compliance.md`](../tasks/13-public-content-legal-and-compliance.md) | 13 — Public content, legal & compliance | `KEEP` |
+| [`docs/tasks/14-qa-operations-documentation-and-release.md`](../tasks/14-qa-operations-documentation-and-release.md) | 14 — QA, operations, documentation & release | `KEEP` |
+| [`docs/tasks/MANIFEST.json`](../tasks/MANIFEST.json) | MANIFEST.json | `KEEP` |
+| [`docs/tasks/README.md`](../tasks/README.md) | SALIS AUTO — sectioned task backlog | `KEEP` |
+| [`docs/tasks/SALIS-AUTO-Grouped-Backlog.md`](../tasks/SALIS-AUTO-Grouped-Backlog.md) | SALIS AUTO — grouped task backlog | `KEEP` |
 
 Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
 

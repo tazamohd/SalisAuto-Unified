@@ -134,7 +134,12 @@ describe('identifying a walk-in by phone', () => {
     await identifyBy('Phone Number', '+966 55 210 4471')
     expect(await screen.findByText('Toyota Camry 2023')).toBeInTheDocument()
     expect(screen.queryByText('Hyundai Sonata 2022')).not.toBeInTheDocument()
-    expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+    /* A public terminal: the owner is greeted by initials and recognises the
+     * car by its last three plate characters, never the full name or plate. */
+    expect(screen.getByText(/A••• A•••/)).toBeInTheDocument()
+    expect(screen.queryByText(/Ahmed Al-Rashid/)).not.toBeInTheDocument()
+    expect(screen.getByText('•••234')).toBeInTheDocument()
+    expect(screen.queryByText('ABC 1234')).not.toBeInTheDocument()
   })
 
   it('matches a local number against a stored international one', async () => {

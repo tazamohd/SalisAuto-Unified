@@ -51,7 +51,7 @@ const orgWide = (p: Principal) => !BRANCH_SCOPES.includes(p.scope)
 
 const IMAGE_FIELDS = ['logoDocumentId', 'stampDocumentId', 'signatureDocumentId', 'letterheadDocumentId'] as const
 
-function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: Array<string | number> }> } } }, body: unknown): T {
+function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } }, body: unknown): T {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
     const issue = parsed.error.issues[0]

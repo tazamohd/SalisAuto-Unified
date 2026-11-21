@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
-import { StatusChip } from '@/components/ui/StatusChip'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
+import { biLabelBoth } from '@/components/ui/BiLabel'
 import { TriStateControl, type InspectionResult } from '@/components/ui/TriStateControl'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
@@ -43,12 +44,37 @@ const STANDARD_QC_CHECKS: readonly QcChecklistItem[] = [
  *  one button. Whoever moves a card out of `repair` is claiming to have done
  *  the work, and that claim is exactly what the segregation-of-duties check
  *  reads back when someone tries to pass it — chaining both moves into one
- *  click would make every user fail their own QC. */
+ *  click would make every user fail their own QC.
+ *
+ *  **Workshop Flow canvas port.** The board's per-row status chip is live:
+ *  every check reads `Pending` until it is answered and `QC Pass` once it is
+ *  OK, bilingually, following its own result control (`QC_ROW_CHIP`); the
+ *  page title is a dual label; the work-summary
+ *  line icons sit in the board's blue tint chips. Two things the board draws
+ *  are absent on purpose. The technician's `★ 4.9` — no collection, contract
+ *  entity or route holds a per-technician rating, so the figure could only be
+ *  invented, which is what `check-no-fake` exists to stop. And the page-title
+ *  synonym "Quality Control" — the heading keeps `Quality Check`, the stage's
+ *  own name and the one the board's own stepper draws, so one screen does not
+ *  carry two names for the same step. The phone board drops the stepper; it
+ *  stays, for the same reason JobCardDetail keeps the odometer: it is the
+ *  real progress of this job card, not decoration. */
+/** The board's per-row status chip, keyed by the row's own result. The board
+ *  draws two states — `QC Pass` and `Pending` — for a row that is either
+ *  ticked or not; this screen's rows are three-way, so a row marked Monitor or
+ *  Needs repair names that instead of reading as still pending. */
+const QC_ROW_CHIP: Record<InspectionResult | 'pending', { label: string; tone: StatusTone }> = {
+  pending: { label: 'Pending', tone: 'neutral' },
+  ok: { label: 'QC Pass', tone: 'done' },
+  monitor: { label: 'Monitor', tone: 'progress' },
+  repair: { label: 'Needs repair', tone: 'attention' },
+}
+
 /** What this screen does, in the SOD table's own words. */
 const QC_ACTIVITY = 'Pass quality check'
 
 export function WorkshopQC() {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, ar } = usePreferences()
   const { role, roleMeta, can } = useSession()
   const isMobile = useIsMobile()
   const isTablet = useIsWorkshopTablet()
@@ -210,6 +236,7 @@ export function WorkshopQC() {
         stage="Quality Check"
         title="Quality Check"
         titleEn="Quality Check"
+        dual
         job={job}
         meta={
           /* The artboard's «٥ من ٦ ناجحة»: items passed, not merely answered —
@@ -346,12 +373,14 @@ export function WorkshopQC() {
           <ul className="m-0 flex list-none flex-col p-0">
             {qcItems.map((item) => {
               const label = labelOf(item)
+              const chip = QC_ROW_CHIP[results[item.key] ?? 'pending']
               return (
                 <li
                   key={item.key}
                   className="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-border py-4 first:pt-0 last:border-b-0 last:pb-0"
                 >
                   <span className="min-w-[140px] flex-1 text-[15px] font-semibold text-heading">{t(label)}</span>
+                  <StatusChip tone={chip.tone}>{biLabelBoth(chip.label, rtl, ar)}</StatusChip>
                   <TriStateControl
                     label={label}
                     value={results[item.key] ?? null}

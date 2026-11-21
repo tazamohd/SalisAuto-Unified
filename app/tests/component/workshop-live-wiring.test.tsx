@@ -382,6 +382,24 @@ describe('OBDDiagnostics — live commands and integration status', () => {
 /* ----------------------------------------------------------- CustomerApproval */
 
 describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
+  /* The signature step belongs to an estimate the server has: a link whose id
+   * the server does not know has nothing to sign (SAL-12). Every test in
+   * this block is about the code, so the estimate is served. */
+  beforeEach(() => {
+    wire.estimateGet = (id) =>
+      id === 'EST-9001'
+        ? Promise.resolve({
+            _id: 'id-EST-9001',
+            id: 'EST-9001',
+            cust: 'Test Customer',
+            veh: 'Toyota Camry 2024',
+            amount: 'SAR 500.00',
+            status: 'sent',
+            validUntil: null,
+          })
+        : Promise.reject(new RepositoryError('not_found' as never, `No record with id "${id}".`))
+  })
+
   it('handles the SMS 503 as the honest not-connected state', async () => {
     const user = userEvent.setup()
     wire.otpRequest = () => Promise.reject(dep503('SMS provider is not configured.'))
@@ -470,11 +488,13 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     expect(wire.otpVerify).not.toHaveBeenCalled()
   })
 
-  it('keeps the Not connected gap when no estimate is linked', async () => {
+  it('says the link carries no estimate rather than offering a signature for nothing', async () => {
     wire.otpRequest = () => Promise.resolve({ challengeId: '', expiresAt: '', destination: '' })
     renderWithProviders(<CustomerApproval />, { role: 'customer' })
-    expect(await screen.findByText('Authorise the work')).toBeInTheDocument()
-    expect(screen.getAllByText('Not connected').length).toBeGreaterThanOrEqual(3)
+    /* SAL-12: without an estimate there is nothing to sign, so there is no
+     * signature step to offer and no work to approve. */
+    expect(await screen.findByText('No estimate attached')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).not.toBeInTheDocument()
   })
 })
 
@@ -546,12 +566,27 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
   })
 
-  it('still offers the signature step when the estimate could not be resolved', async () => {
+  it('treats an id the server does not have as no estimate at all', async () => {
     wire.estimateGet = (id) => Promise.reject(new RepositoryError('not_found' as never, `No record with id "${id}".`))
     wire.otpRequest = () => Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9099',
+    })
+    /* SAL-12: the server has said there is no such estimate, so there is
+     * nothing to sign and nothing to approve. A link whose details merely
+     * failed to load is a different case — the signature still stands, because
+     * the code is settled against the server's own record by id. */
+    expect(await screen.findByText('No estimate attached')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).not.toBeInTheDocument()
+  })
+
+  it('still offers the signature step when the details failed to load for another reason', async () => {
+    wire.estimateGet = () => Promise.reject(new RepositoryError('network_error' as never, 'The server could not be reached.'))
+    wire.otpRequest = () => Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9098',
     })
     expect(await screen.findByText('Estimate details are not available here')).toBeInTheDocument()
     // The signature step is independent of whether the preview loaded — the
@@ -560,42 +595,9 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
   })
 })
 
-/* ------------------------------------------------------- PurchaseAgentPayments */
-
-describe('PurchaseAgentPayments — live purchase orders (purchaseOrders.list)', () => {
-  it('renders the real supplier, amount and status for an open order', async () => {
-    wire.purchaseOrderRows = [
-      {
-        _id: 'id-PO-9001',
-        id: 'PO-9001',
-        code: 'PO-9001',
-        supplierName: 'Al-Futtaim Auto Parts',
-        status: 'approved',
-        totalHalalas: 480_000,
-      },
-    ]
-    renderWithProviders(<PurchaseAgentPayments />, { role: 'procurement' })
-    expect(await screen.findByText('PO-9001')).toBeInTheDocument()
-    expect(screen.getByText('Al-Futtaim Auto Parts')).toBeInTheDocument()
-    // Appears twice: the "Total on Open Orders" KPI and PO-9001's own row.
-    expect(screen.getAllByText(/4,800\.00\s*SAR/).length).toBe(2)
-    // The honest gap note still names what this order-level total is not.
-    expect(screen.getByText('Supplier payment tracking is not connected')).toBeInTheDocument()
-  })
-
-  it('excludes draft and closed orders from the owed total', async () => {
-    wire.purchaseOrderRows = [
-      { _id: 'id-1', id: 'PO-1', code: 'PO-1', supplierName: 'A', status: 'draft', totalHalalas: 100_000 },
-      { _id: 'id-2', id: 'PO-2', code: 'PO-2', supplierName: 'B', status: 'closed', totalHalalas: 200_000 },
-      { _id: 'id-3', id: 'PO-3', code: 'PO-3', supplierName: 'C', status: 'approved', totalHalalas: 50_000 },
-    ]
-    renderWithProviders(<PurchaseAgentPayments />, { role: 'procurement' })
-    await screen.findByText('PO-3')
-    // PO-1 (draft) and PO-2 (closed) are excluded, so only PO-3's 500 SAR
-    // counts toward "Total on Open Orders" — the KPI and PO-3's own row both
-    // read 500.00 SAR, and nothing else in the table does.
-    expect(screen.getAllByText('500.00 SAR').length).toBe(2)
-    expect(screen.queryByText('1,000.00 SAR')).toBeNull()
-    expect(screen.queryByText('2,000.00 SAR')).toBeNull()
-  })
-})
+/* ---------------------------------------------- PurchaseAgentPayments
+ * Retired here: the screen left purchaseOrders.list for the server-side
+ * open-payables report (GET /procurement/reports/open-payables), and its
+ * coverage moved with it — tests/purchase-agent-payments.test.tsx pins the
+ * two money figures, the supplier-bill boundary and the capture's
+ * idempotency key against the shipped reader. */

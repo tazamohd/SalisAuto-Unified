@@ -1,7 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  RepositoryError,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { DigitalVehicleWalkaround } from '@/screens/workshop-ops/DigitalVehicleWalkaround'
 
 /** Digital Vehicle Walkaround (BLK-013 wave 2 · pack AC). Walkarounds are a
  *  real collection with damage marks and A1-stored photos; totals come from
@@ -20,8 +31,13 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
   }
 })
 
-async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+/** Rows are arranged through the test-only `seedFixtureRows` side door — the
+ *  fixture collections refuse every write. */
+function seed(key: CollectionKey, row: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
+    [row],
+  )
 }
 
 beforeEach(() => {
@@ -34,12 +50,13 @@ describe('DigitalVehicleWalkaround', () => {
     const { container } = renderWithProviders(<DigitalVehicleWalkaround />, { role: 'frontdesk' })
     expect(await screen.findByText('No walkarounds recorded yet')).toBeInTheDocument()
     expect(screen.getByText(/Sharing a walkaround with the customer and reviewing it are not tracked/)).toBeInTheDocument()
-    expect(screen.getByText('workshop/walkarounds/summary')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="workshop/walkarounds/summary"]')).not.toBeNull()
+    expect(screen.queryByText('workshop/walkarounds/summary')).toBeNull()
     for (const fabricated of ['Shared', 'Awaiting Review']) expect(container.textContent).not.toContain(fabricated)
   })
 
   it('lists a recorded walkaround with its damage count and fuel', async () => {
-    await seed('vehicleWalkarounds', {
+    seed('vehicleWalkarounds', {
       vehicleLabel: 'Kia Sportage · RUH 7751',
       kind: 'checkin',
       odometerKm: 58210,

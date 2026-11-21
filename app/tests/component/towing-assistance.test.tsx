@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { TowingAssistance } from '@/screens/workshop/TowingAssistance'
 
 /** Towing Assistance (BLK-013). Was a `GapCard`; now reads `towRequests`,
  *  `towProviders` and `GET /towing/summary`.
@@ -40,8 +45,11 @@ const SUMMARY = {
   byStatus: [],
 }
 
-async function seed(patch: Record<string, unknown>) {
-  await (repository as unknown as Record<CollectionKey, { create: (i: unknown) => Promise<unknown> }>).towRequests.create(patch)
+function seed(patch: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).towRequests,
+    [patch],
+  )
 }
 
 beforeEach(() => {

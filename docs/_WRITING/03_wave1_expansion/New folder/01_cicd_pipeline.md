@@ -439,7 +439,7 @@ gitleaks runs on every PR and every push, scanning the diff and the repository f
 - Stripe keys (`sk_live_...`, `pk_live_...`).
 - GitHub tokens (`ghp_...`, `ghs_...`).
 - Generic API key patterns (`api_key`, `apikey`, `secret`, `password` followed by long alphanumeric strings).
-- Private keys (`-----BEGIN PRIVATE KEY-----`, `-----BEGIN RSA PRIVATE KEY-----`).
+- Private keys (the PEM `BEGIN PRIVATE KEY` and `BEGIN RSA PRIVATE KEY` header lines, dashes included).
 
 A gitleaks hit blocks the pipeline. The remediation is to rotate the leaked secret (immediately, regardless of whether the repository is private) and to amend or rewrite the commit history.
 

@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ProductivityTracker } from '@/screens/hr/ProductivityTracker'
 
 /** Productivity (BLK-013). Previously an honest GAP state; `timesheets` is real
  *  and the totals come from `GET /hr/reports/timesheet-summary` (§A10).

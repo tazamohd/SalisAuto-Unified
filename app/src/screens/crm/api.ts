@@ -65,9 +65,17 @@ function authHeaders(): Headers {
 
 async function post<TResult>(path: string, body: unknown): Promise<TResult> {
   if (!isLive) {
+    /* The canonical bilingual refusal (D1) — same words the forms' notices
+     * use, so an Arabic session is refused in Arabic. */
     throw new RepositoryError(
       'unsupported',
-      'The fixture repository cannot perform this action. Set VITE_API_URL to run against the API.',
+      "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+      {
+        messages: {
+          en: "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+          ar: 'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.',
+        },
+      },
     )
   }
   let response: Response
@@ -95,9 +103,16 @@ async function post<TResult>(path: string, body: unknown): Promise<TResult> {
  *  actions above. */
 async function get<TResult>(path: string): Promise<TResult> {
   if (!isLive) {
+    /* Same refusal as `post`, for the reads that bypass the repository. */
     throw new RepositoryError(
       'unsupported',
-      'The fixture repository cannot read this. Set VITE_API_URL to run against the API.',
+      "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+      {
+        messages: {
+          en: "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+          ar: 'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.',
+        },
+      },
     )
   }
   let response: Response

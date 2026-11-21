@@ -3,6 +3,14 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderScreen, renderWithProviders } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { Receipts } from '@/screens/accounting/Accounting'
+import { InvoiceDetail } from '@/screens/finance/InvoiceDetail'
+import { Invoices } from '@/screens/finance/Invoices'
+import { Payments } from '@/screens/finance/Payments'
 
 /** The finance screens, as a user meets them.
  *
@@ -40,15 +48,19 @@ const rows = vi.hoisted(() => ({
 
 vi.mock('@/data/useCollection', async () => {
   const actual = await vi.importActual<typeof import('@/data/useCollection')>('@/data/useCollection')
+  const collection = (key: string) => ({
+    data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
+    isLoading: false,
+    isError: rows.failing.includes(key),
+    error: null,
+    refetch: () => undefined,
+  })
   return {
     ...actual,
-    useCollection: (key: string) => ({
-      data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
-      isLoading: false,
-      isError: rows.failing.includes(key),
-      error: null,
-      refetch: () => undefined,
-    }),
+    useCollection: collection,
+    /* The register reads the whole collection, every page, so its totals are
+     * the register's rather than one page's. The rows are the same rows. */
+    useWholeCollection: collection,
     useEntity: (key: string, id?: string) => ({
       data:
         id === undefined
@@ -107,12 +119,36 @@ describe('the invoice register', () => {
     expect(screen.getByText('1,340.00 SAR')).toBeInTheDocument()
   })
 
-  it('offers the row actions the design drew and never wired', async () => {
+  it('offers the row actions the invoice’s state allows (SAL-07)', async () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'accountant' })
 
+    /* An issued invoice takes money and nothing else: it is immutable, so it
+     * cannot be cancelled — a credit note reduces it, and that is a document
+     * of its own. The Cancel button used to be offered here anyway, and the
+     * API refused it. */
     expect(screen.getByRole('button', { name: 'Record payment' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Cancel invoice' })).not.toBeInTheDocument()
+  })
+
+  it('offers a draft its issue and its cancellation, and no payment', async () => {
+    rows.invoices = [serverInvoice({ status: 'draft', issuedAt: null, paidHalalas: 0, balanceHalalas: 184_000 })]
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    renderScreen(Invoices, { role: 'accountant' })
+
+    expect(screen.getByRole('button', { name: 'Issue' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Cancel invoice' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Record payment' })).not.toBeInTheDocument()
+  })
+
+  it('offers a paid invoice neither a payment nor a cancellation', async () => {
+    rows.invoices = [serverInvoice({ status: 'paid', paidHalalas: 184_000, balanceHalalas: 0 })]
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    renderScreen(Invoices, { role: 'accountant' })
+
+    expect(screen.queryByRole('button', { name: 'Record payment' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancel invoice' })).not.toBeInTheDocument()
+    expect(screen.getByText('No actions')).toBeInTheDocument()
   })
 
   it('offers no payment action to a role with no create on payments', async () => {
@@ -278,7 +314,8 @@ describe('recording a payment', () => {
   })
 
   it('reuses the key when the same payment is retried after a failure', async () => {
-    spies.recordPayment.mockRejectedValueOnce(new Error('The server could not be reached.'))
+    const { RepositoryError } = await import('@/data/repository')
+    spies.recordPayment.mockRejectedValueOnce(new RepositoryError('network', 'fetch failed'))
     spies.recordPayment.mockResolvedValueOnce({ payment: {}, invoice: { balanceHalalas: 0 } })
     const user = await openPaymentDialog()
     const dialog = await screen.findByRole('dialog')
@@ -310,19 +347,46 @@ describe('recording a payment', () => {
     expect(spies.recordPayment.mock.calls[0][2]).not.toBe(spies.recordPayment.mock.calls[1][2])
   })
 
-  it('shows the server’s own words when it refuses, and claims nothing', async () => {
+  it('says a refusal in the reader’s words, never the server’s raw sentence, and claims nothing', async () => {
     const { RepositoryError } = await import('@/data/repository')
     spies.recordPayment.mockRejectedValue(
-      new RepositoryError('rule_violated', 'A cancelled invoice cannot take a payment.')
+      new RepositoryError('rule_violated', 'raw server sentence')
     )
     const user = await openPaymentDialog()
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: /Record payment/ }))
 
     expect(
-      await within(dialog).findByText('A cancelled invoice cannot take a payment.')
-    ).toBeInTheDocument()
+      (await within(dialog).findAllByText('The server refused this because of a workshop rule.')).length
+    ).toBeGreaterThan(0)
+    expect(within(dialog).queryByText('raw server sentence')).not.toBeInTheDocument()
     expect(screen.queryByText('Payment recorded')).not.toBeInTheDocument()
+  })
+
+  it('uses the server’s reason when it sent it in both languages', async () => {
+    const { RepositoryError } = await import('@/data/repository')
+    spies.recordPayment.mockRejectedValue(
+      new RepositoryError('rule_violated', 'raw server sentence', {
+        messages: { en: 'A cancelled invoice cannot take a payment.', ar: 'لا تقبل فاتورة ملغاة أي دفعة.' },
+      })
+    )
+    const user = await openPaymentDialog()
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: /Record payment/ }))
+
+    expect(
+      (await within(dialog).findAllByText('A cancelled invoice cannot take a payment.')).length
+    ).toBeGreaterThan(0)
+    expect(within(dialog).queryByText('raw server sentence')).not.toBeInTheDocument()
+  })
+
+  it('names the payment methods from the contract’s labels', async () => {
+    await openPaymentDialog()
+    const dialog = await screen.findByRole('dialog')
+    const method = within(dialog).getByLabelText(/Method/) as HTMLSelectElement
+    const labels = Array.from(method.options).map((option) => option.textContent)
+    expect(labels).toContain('Credit card')
+    expect(labels).toContain('Bank transfer')
   })
 })
 
@@ -334,6 +398,15 @@ describe('recording a payment in Arabic', () => {
     const amount = within(dialog).getAllByText(/ SAR$/)[0]
     expect(amount).toHaveAttribute('dir', 'ltr')
     expect(amount.className).toContain('font-mono')
+  })
+
+  it('names the payment methods in Arabic', async () => {
+    await openPaymentDialog('accountant', 'ar')
+    const dialog = await screen.findByRole('dialog')
+    const method = dialog.querySelector('select[name="method"]') as HTMLSelectElement
+    const labels = Array.from(method.options).map((option) => option.textContent)
+    expect(labels).toEqual(expect.arrayContaining(['مدى', 'نقدًا', 'تحويل بنكي', 'بطاقة ائتمان']))
+    expect(labels).not.toContain('Bank transfer')
   })
 })
 

@@ -25,14 +25,55 @@ const REDACT_PATHS = [
   '*.refreshToken',
   '*.accessToken',
   '*.codeHash',
+  /* N-04. The `req` serialiser below already drops the query string from the
+   * request line, but it is the only thing that did, and it governs exactly one
+   * key. Two gaps were left:
+   *
+   *  - `req.url` itself was unredacted, so the serialiser was load-bearing: a
+   *    future edit to it — or any log line that binds a raw request object
+   *    under `req` without going through it — reinstated the leak silently.
+   *  - `path`, which is the binding roughly a dozen route error helpers use
+   *    (`request.log.warn({ path: request.url }, …)` in `auth/routes.ts`,
+   *    `routes/payments.ts`, `routes/messaging.ts`, `routes/crm.ts` and the
+   *    rest). Those lines carried the *whole* URL, query string included, at
+   *    `warn` — which is to say the refusals and the rejected webhook
+   *    signatures, the lines most likely to be read, kept and forwarded.
+   *
+   * A recovery token travels as `?token=<id>.<code>` and an invite link as a
+   * path segment, so this is a credential in a log line, not a hypothetical. */
+  'req.url',
+  'path',
 ]
+
+/** Keys whose value is a URL or a URL path.
+ *
+ *  Blanket-redacting these would cost more than it buys: "a caller was refused
+ *  on [redacted]" is not a log line anyone can act on, and the route is the
+ *  whole reason those lines exist. The secret is never in the route — it is in
+ *  the query string — so that is the part that goes, and the path stays. */
+const URL_KEYS: ReadonlySet<string> = new Set(['url', 'path'])
+
+/** Replaces a redacted value.
+ *
+ *  Exported for `logger-redaction.test.ts`, which exercises it directly as well
+ *  as through a real pino instance. */
+export function censorValue(value: unknown, path: readonly string[]): unknown {
+  const key = path[path.length - 1]
+  if (typeof value === 'string' && key !== undefined && URL_KEYS.has(key)) {
+    const mark = value.indexOf('?')
+    /* No query string is nothing to hide, so the value passes through
+     * unchanged rather than being replaced by an empty-query stub. */
+    return mark < 0 ? value : `${value.slice(0, mark)}?[redacted]`
+  }
+  return '[redacted]'
+}
 
 /** JSON on every environment. A pretty-printer is a developer convenience that
  *  would put a second, unredacted formatting path into the process. */
 export function loggerOptions(level: string): FastifyServerOptions['logger'] {
   return {
     level,
-    redact: { paths: REDACT_PATHS, censor: '[redacted]' },
+    redact: { paths: REDACT_PATHS, censor: censorValue },
     /* The request id is the only handle a user can safely be given for a
      * failure — it correlates their report with this log line and discloses
      * nothing about the system. */

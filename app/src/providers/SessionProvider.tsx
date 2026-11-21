@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { normalizeLoginPhone } from '@contract/auth'
 import {
   DEFAULT_ROLE,
   can,
@@ -24,15 +25,15 @@ import { isOrganizationKind, type OrganizationKind } from '@/data/organization-k
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
+import { authFetch } from './auth-fetch'
+import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
-import {
-  activeDemoAccount,
-  registerDemoAccount,
-  setActiveDemoAccount,
-  REGISTERED_ROLE,
-  type DemoAccount,
-} from '@/data/demo-accounts'
+/** The role a self-registered account holds: the owner of the organization it
+ *  just created, exactly as the server's `POST /auth/register` decides it. Used
+ *  only as the fallback when the server returns a role this client does not
+ *  know — choosing a role at sign-up would be self-service privilege. */
+const REGISTERED_ROLE: RoleId = 'owner'
 
 /** Who is signed in, and what they may do.
  *
@@ -123,7 +124,21 @@ export type SignInResult =
        *  instead of a dashboard they cannot load. */
       mustChangePassword: boolean
     }
-  | { ok: false; message: string }
+  | {
+      ok: false
+      /** The server's English sentence. Not for display: a screen says the
+       *  refusal from `code` in the reader's language. */
+      message: string
+      /** The envelope's error code (`unauthenticated`, `rate_limited`, …),
+       *  `network` when the server could not be reached, `unsupported` on a
+       *  build with no API. */
+      code: string
+      /** Seconds until the server's brute-force lockout lifts: present only
+       *  when it answered 429 with a `retry-after`, never assumed. */
+      lockedForSeconds?: number
+    }
+
+export type { RequestPhoneCodeResult } from './phone-auth'
 
 export interface SessionUser {
   id: string
@@ -228,7 +243,7 @@ interface SessionValue {
   /** Demo mode's sign-in. `account` is passed when the identity came from the
    *  registration form rather than a role card, so the shell shows the person's
    *  own name instead of the role's demo persona. */
-  signIn: (role: RoleId, account?: DemoAccount) => void
+  signIn: (role: RoleId) => void
   /** The account's own role, as opposed to the one it is acting as. */
   baseRole: RoleId
   /** May this account act as another role? True only for the `test` account.
@@ -253,6 +268,12 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. */
   signInWithPassword: (email: string, password: string) => Promise<SignInResult>
+  /** Send a login code through the server's configured SMS transport. */
+  requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en') => Promise<RequestPhoneCodeResult>
+  /** Exchange the SMS code for the same token pair as password sign-in. */
+  signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
+  /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
+  completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
   /** Called by anything that receives a 401 from the API, so one rejected
    *  request ends the session rather than every subsequent one failing. */
@@ -304,10 +325,6 @@ const SessionContext = createContext<SessionValue | null>(null)
 
 const LIVE = API_URL !== ''
 
-function authUrl(path: string): string {
-  return `${API_URL.replace(/\/$/, '')}/auth${path}`
-}
-
 interface TokenResponse {
   accessToken: string
   /** Absent under the server's cookie transport: the token is then an httpOnly
@@ -317,32 +334,9 @@ interface TokenResponse {
   user: SessionUser
 }
 
-async function authFetch(
-  path: string,
-  init: RequestInit & { token?: string; csrf?: boolean } = {},
-): Promise<{ ok: boolean; status: number; body: unknown }> {
-  const { token, csrf, ...rest } = init
-  const headers = new Headers(rest.headers)
-  headers.set('accept', 'application/json')
-  if (rest.body) headers.set('content-type', 'application/json')
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  /* The server's cookie transport refuses refresh and logout without it: a
-   * custom header forces a CORS preflight that only allowed origins pass. Sent
-   * in body mode too, where it is ignored, so switching the server over needs
-   * no client release. */
-  if (csrf) headers.set('x-salis-csrf', '1')
-  let response: Response
-  try {
-    response = await fetch(authUrl(path), { ...rest, headers, credentials: 'include' })
-  } catch {
-    return { ok: false, status: 0, body: null }
-  }
-  const text = await response.text()
-  return {
-    ok: response.ok,
-    status: response.status,
-    body: text ? (JSON.parse(text) as unknown) : null,
-  }
+function errorCode(body: unknown, fallback: string): string {
+  const envelope = body as { error?: { code?: string } } | null
+  return envelope?.error?.code ?? fallback
 }
 
 function errorMessage(body: unknown, fallback: string): string {
@@ -369,11 +363,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const acting = readStored(STORAGE_KEYS.role)
     return isRoleId(acting) ? acting : DEFAULT_ROLE
   })
-
-  /* A registered identity, when this demo session signed up rather than
-   * picking a card. It supplies the name; the role still comes from the
-   * matrix. */
-  const [demoAccount, setDemoAccount] = useState<DemoAccount | null>(() => activeDemoAccount())
 
   const [status, setStatus] = useState<SessionStatus>(LIVE ? 'loading' : 'anonymous')
   const [user, setUser] = useState<SessionUser | null>(null)
@@ -510,10 +499,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   /* Effective grants follow the live session. `GET /auth/me` returns the
    * signed-in role's effective permission row (static `PERMS` overlaid by this
    * tenant's `rbac_matrix`), and the checks below read it so the UI hides and
-   * disables by the same table the API enforces. Re-fetched when the role
-   * changes (a role switch issues a new token and flips `user.role`); cleared
-   * whenever the session is not authenticated. A failed fetch leaves the checks
-   * on the static fallback rather than locking the app down. */
+   * disables by the same table the API enforces. Re-fetched when the *account*
+   * or the role changes (a role switch issues a new token and flips
+   * `user.role`); cleared whenever the session is not authenticated. A failed
+   * fetch leaves the checks on the static fallback rather than locking the app
+   * down.
+   *
+   * **The account is a dependency, not only the role.** Two people in one
+   * workshop can hold the same role, and a device handed from one to the
+   * other must not show the first one's grants: the grants belong to the
+   * account, and the server resolves them per account. Keying this on the role
+   * alone left the previous account's grants, flags and impersonation banner
+   * on screen after the switch — the role was unchanged, so nothing refetched.
+   * `user.id` is what names the account, and it changes on every switch. */
   useEffect(() => {
     if (!LIVE) return
     const token = accessTokenRef.current
@@ -539,10 +537,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [status, user?.role])
+  }, [status, user?.id, user?.role])
 
-  /* Feature toggles follow the session the same way grants do. A failed read
-   * is not "everything off": the sidebar stays as the static table shapes it. */
+  /* Feature toggles follow the session the same way grants do — and on the
+   * same key, the account as well as the role, for the same reason. A failed
+   * read is not "everything off": the sidebar stays as the static table
+   * shapes it. */
   useEffect(() => {
     if (!LIVE) return
     const token = accessTokenRef.current
@@ -567,9 +567,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [status, user?.role])
+  }, [status, user?.id, user?.role])
 
-  const signIn = useCallback((next: RoleId, account?: DemoAccount) => {
+  const signIn = useCallback((next: RoleId) => {
     /* Demo mode only. In live mode the role comes from a signed token and this
      * is deliberately inert — a role picker that silently overrode a real
      * session would be a privilege-escalation button. */
@@ -580,36 +580,33 @@ export function SessionProvider({ children }: { children: ReactNode }) {
      * re-earned by signing in as `test` rather than left over from a previous
      * session. */
     writeStored(BASE_ROLE_KEY, next)
-    setActiveDemoAccount(account ?? null)
-    setDemoAccount(account ?? null)
     setDemoRole(next)
     setDemoBaseRole(next)
     setDemoSignedIn(true)
   }, [])
 
-  const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<SignInResult> => {
+  /* Login and the SSO callback answer the same `TokenResponse`, adopted alike. */
+  const exchangeForSession = useCallback(
+    async (path: string, body: unknown, refused: string): Promise<SignInResult> => {
       if (!LIVE) {
-        return { ok: false, message: 'This build has no API configured. Pick a demo role instead.' }
+        return {
+          ok: false,
+          message: 'This build has no API configured, so there is no account to sign in to.',
+          code: 'unsupported',
+        }
       }
-      const result = await authFetch('/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
+      const result = await authFetch(path, { method: 'POST', body: JSON.stringify(body) })
       if (!result.ok) {
         return {
           ok: false,
-          message:
-            result.status === 0
-              ? 'The server could not be reached.'
-              : errorMessage(result.body, 'That email or password is not correct.'),
+          message: result.status === 0 ? 'The server could not be reached.' : errorMessage(result.body, refused),
+          code: result.status === 0 ? 'network' : errorCode(result.body, 'unauthenticated'),
+          ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
       const tokens = result.body as TokenResponse
       adopt(tokens)
-      /* `isRoleId` guards the boundary: a role the client does not know is not
-       * silently treated as one it does. `roleMeta` fails closed on it either
-       * way, and the API decides regardless — this only picks a landing page. */
+      /* `isRoleId`: an unknown role is never treated as a known one. */
       return {
         ok: true,
         role: isRoleId(tokens.user?.role) ? tokens.user.role : DEFAULT_ROLE,
@@ -618,6 +615,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [adopt],
   )
+  const signInWithPassword = useCallback((email: string, password: string) =>
+    exchangeForSession('/login', { email, password }, 'That email or password is not correct.'), [exchangeForSession])
+  const signInWithPhone = useCallback(
+    async (phone: string, code: string): Promise<SignInResult> => {
+      const destination = normalizeLoginPhone(phone)
+      if (!destination) {
+        return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
+      }
+      return exchangeForSession(
+        '/verify-otp',
+        { destination, otp: code, purpose: 'login' },
+        'That phone number or code is not correct.',
+      )
+    },
+    [exchangeForSession],
+  )
+  const completeSso = useCallback((code: string, state: string) =>
+    exchangeForSession('/sso/callback', { code, state }, 'Single sign-on was refused.'), [exchangeForSession])
 
   const signOut = useCallback(() => {
     if (LIVE) {
@@ -643,8 +658,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     clearStored(STORAGE_KEYS.role)
     clearStored(BASE_ROLE_KEY)
-    setActiveDemoAccount(null)
-    setDemoAccount(null)
     setDemoRole(DEFAULT_ROLE)
     setDemoBaseRole(DEFAULT_ROLE)
     setDemoSignedIn(false)
@@ -786,27 +799,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (input: RegisterInput): Promise<RegisterResult> => {
+      /* Registration is the server's: it creates the organization, its main
+       * branch and the owner, inside one transaction. There is no local
+       * substitute. The directory of `localStorage` identities that used to
+       * stand in here is gone — it stored no password, granted a role the
+       * client chose, and let a build with no API pretend it had accounts. */
       if (!LIVE) {
-        const outcome = registerDemoAccount({
-          name: input.name,
-          email: input.email,
-          organizationName: input.organizationName,
-          organizationKind: input.organizationKind,
-        })
-        if (!outcome.ok) return { ok: false, message: outcome.message, field: outcome.field }
-        /* Signed in immediately, as the live path does: an account created by a
-         * flow that then asks you to sign in separately is two flows. */
-        writeStored(STORAGE_KEYS.role, outcome.account.role)
-        writeStored(BASE_ROLE_KEY, outcome.account.role)
-        setActiveDemoAccount(outcome.account)
-        setDemoAccount(outcome.account)
-        setDemoRole(outcome.account.role)
-        setDemoBaseRole(outcome.account.role)
-        setDemoSignedIn(true)
         return {
-          ok: true,
-          role: outcome.account.role,
-          organizationKind: outcome.account.organizationKind ?? 'garage',
+          ok: false,
+          message: 'This build has no API configured, so no account can be created.',
         }
       }
 
@@ -918,9 +919,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       roleMeta: meta,
       userName: LIVE
         ? (user?.name ?? meta.label)
-        : /* A registered identity keeps its own name while acting under any
-           * role; a role card shows the role's demo persona. */
-          (demoAccount?.name ?? (rtl ? meta.demo.ar : meta.demo.name)),
+        : /* The fixture build has no account behind the picked role, so the
+           * role's own persona is the only name there is. */
+          (rtl ? meta.demo.ar : meta.demo.name),
       roleLabel: rtl ? meta.ar : meta.label,
       signedIn,
       status: LIVE ? status : demoSignedIn ? 'authenticated' : 'anonymous',
@@ -939,6 +940,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      requestPhoneSignInCode,
+      signInWithPhone,
+      completeSso,
       signOut,
       reportSessionInvalid,
       listDevices,
@@ -959,7 +963,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     grants,
     flags,
     baseRole,
-    demoAccount,
     switchRole,
     updateProfile,
     changePassword,
@@ -972,6 +975,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    requestPhoneSignInCode,
+    signInWithPhone,
+    completeSso,
     signOut,
     reportSessionInvalid,
     listDevices,

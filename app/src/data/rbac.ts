@@ -12,6 +12,7 @@ import {
   SOD,
 } from './generated/rbac'
 import { NAV } from './generated/nav'
+import { journeyNav } from './nav-journey'
 import { ORGANIZATION_KIND_HOME, type OrganizationKind } from './organization-kinds'
 import type { Action, NavGroup, Role, RoleId, SodRule } from './types'
 
@@ -229,12 +230,17 @@ export function featureOff(screen: string | null, flags?: Readonly<Record<string
   return feature !== undefined && flags?.[feature] === false
 }
 
+/** The generated nav regrouped by the working day (`nav-journey.ts`), so the
+ *  groups a role sees follow the job rather than the design bundle's
+ *  departments. Same items, each exactly once. */
+const JOURNEY_NAV: readonly NavGroup[] = journeyNav(NAV)
+
 /** Sidebar for a role. Items the role can't view are removed entirely, and a
  *  group with nothing left in it disappears too — screens never grey out
  *  (chat decision: "Hide it entirely"). */
 export function navFor(
   role: string,
-  nav: readonly NavGroup[] = NAV,
+  nav: readonly NavGroup[] = JOURNEY_NAV,
   grants?: Readonly<Record<string, string>>,
   flags?: Readonly<Record<string, boolean>>,
 ): NavGroup[] {

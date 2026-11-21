@@ -80,6 +80,8 @@ export type IntegrationHealth = z.infer<typeof integrationHealth>
 /** The inputs a status is computed from. Deliberately small: anything that is
  *  not one of these three cannot influence the answer. */
 export interface IntegrationStatusInput {
+  /** Missing implementations cannot become connected from restored evidence. */
+  hasAdapter?: boolean
   /** Is there a credential set on record at all? */
   credentialsPresent: boolean
   /** Credential fields the entry declares and the record does not hold.
@@ -102,6 +104,7 @@ export interface IntegrationStatusInput {
  *      check itself was live.
  */
 export function integrationStatusFor(input: IntegrationStatusInput): IntegrationStatusValue {
+  if (input.hasAdapter === false) return 'not_connected'
   if (!input.credentialsPresent) return 'not_connected'
   if (input.missingCredentialKeys.length > 0) return 'needs_credentials'
   if (!input.health || !input.health.ok) return 'needs_credentials'
@@ -215,6 +218,7 @@ const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_SENDER_ID',
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
+const OBD_BRIDGE_CREDENTIAL_KEYS = ['OBD_BRIDGE_URL', 'OBD_BRIDGE_TOKEN'] as const
 /** The fields a TecAlliance (TecDoc) catalogue subscription issues, by name.
  *  Tenant-scoped: the subscription is the workshop's, not the deployment's,
  *  so the Center seals these per organization. Shared with the parts
@@ -230,12 +234,10 @@ export const TECDOC_CREDENTIAL_KEYS = ['TECDOC_API_KEY', 'TECDOC_PROVIDER_ID'] a
  *  Four entries carry an adapter — the ZATCA e-invoicing service
  *  (`server/src/zatca`), the card gateway (`server/src/integrations/
  *  payments.ts`), the SMS/WhatsApp provider (`server/src/integrations/
- *  messaging.ts`) and the TecDoc parts catalogue (`server/src/integrations/
- *  tecdoc.ts`). The first three are the reference shape: the Center reports
- *  what those modules already decide, and changes nothing about how they
- *  behave. The fourth is the tenant-scoped shape: it reports on the
- *  workshop's sealed credential set and on the deployment's transport, and
- *  reaches no provider, because no live catalogue adapter ships.
+ *  messaging.ts`) and the OBD scan-tool bridge (`server/src/integrations/
+ *  obd.ts`, whose live adapter shipped with MVP-16 §5.1). They are the
+ *  reference shape: the Center reports what those adapters already decide,
+ *  and changes nothing about how they behave.
  *
  *  The rest are listed and not connected. Where an authority is involved the
  *  boundary is `docs/gov-access/REGISTER.md`, and the entry's `hasAdapter` is
@@ -314,8 +316,8 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     category: 'automotive',
     icon: 'Plug',
     scope: 'deployment',
-    credentialKeys: [],
-    hasAdapter: false,
+    credentialKeys: OBD_BRIDGE_CREDENTIAL_KEYS,
+    hasAdapter: true,
   },
   {
     key: 'telematics',
@@ -660,7 +662,7 @@ export const integrationCenterList = z.object({
     live: z.number().int().min(0),
   }),
   /** How many entries this build ships an adapter for. The honest headline:
-   *  a catalog of thirty with three adapters is three. */
+   *  a catalog of thirty with four adapters is four. */
   withAdapter: z.number().int().min(0),
 })
 

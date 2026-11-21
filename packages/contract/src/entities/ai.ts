@@ -187,7 +187,7 @@ export const explainRequest = z.object({
   subjectRef: z.string().max(64).optional(),
   locale: aiLocale.default('en'),
   /** The deterministic result, exactly as the recommender returned it. */
-  result: z.record(z.unknown()),
+  result: z.record(z.string(), z.unknown()),
 })
 export type ExplainRequest = z.infer<typeof explainRequest>
 
@@ -254,7 +254,7 @@ export type AutomationRuleCreate = z.infer<typeof automationRuleCreate>
 export const automationRuleToggle = z.object({ enabled: z.boolean() })
 
 export const automationTestRequest = z.object({
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
 })
 
 export interface AutomationRule {

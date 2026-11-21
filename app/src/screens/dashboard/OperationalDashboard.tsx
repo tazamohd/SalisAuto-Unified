@@ -16,6 +16,7 @@ import { useCollection, usePagedCollection, type RowOf } from '@/data/useCollect
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { useRevenueMetric, useJobStatusCounts } from './kpis'
+import { jobStatusFor } from '@/screens/workshop/stages'
 import { RoleHeader, SectionTitle } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './ExpiryAlertsCard'
 
@@ -49,7 +50,13 @@ export function OperationalDashboard() {
   const [suggestionDismissed, setSuggestionDismissed] = useState(false)
 
   const statusCounts = useJobStatusCounts(jobs)
-  const active = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'cancelled')
+  /* One definition of "active", shared with the job queue and the job card
+   * (SAL-08): the canonical status of every card, from `jobStatusFor`, so the
+   * dashboard's figure counts exactly the cards the queue calls active. */
+  const active = jobs.filter((job) => {
+    const { key } = jobStatusFor(job)
+    return key !== 'delivered' && key !== 'cancelled'
+  })
   const inProgressCount = statusCounts.find((s) => s.st === 'in_progress')?.count ?? 0
   const awaitingApproval = estimates.filter((e) => e.status === 'sent').length
   const customerCount = customers.data?.page.total
@@ -97,7 +104,7 @@ export function OperationalDashboard() {
       ),
     },
     { header: 'Service', cell: (job) => t((job.svc ?? '').replace(/_/g, ' ')) },
-    { header: 'Status', cell: (job) => <JobStatus status={job.st} /> },
+    { header: 'Status', cell: (job) => <JobStatus job={job} /> },
   ]
 
   return (
@@ -147,7 +154,7 @@ export function OperationalDashboard() {
             emptyState={{ title: 'No job cards yet', description: 'Check a vehicle in to open the first job card.' }}
             mobileCard={(job) => (
               <>
-                <MobileCardHeader title={job.id} code trailing={<JobStatus status={job.st} />} />
+                <MobileCardHeader title={job.id} code trailing={<JobStatus job={job} />} />
                 <MobileCardRow>{job.cust}</MobileCardRow>
                 <MobileCardRow>{job.veh}</MobileCardRow>
               </>
@@ -185,10 +192,13 @@ export function OperationalDashboard() {
   )
 }
 
-/** A job's status as the design's chip: tone by meaning, text translated. */
-function JobStatus({ status }: { status: string }) {
+/** A job's status as the design's chip: tone by meaning, text translated. The
+ *  status is the canonical one (`jobStatusFor`), the same word the job queue
+ *  and the job card print for the card. */
+function JobStatus({ job }: { job: { st?: string; stage?: string } }) {
   const { t } = usePreferences()
-  return <StatusChip tone={toneOf(status)}>{t((status ?? '').replace(/_/g, ' '))}</StatusChip>
+  const { key, label } = jobStatusFor(job)
+  return <StatusChip tone={toneOf(key)}>{t(label)}</StatusChip>
 }
 
 function ViewAll({ to }: { to: string }) {

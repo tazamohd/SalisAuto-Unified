@@ -1,7 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import {
+  repository,
+  seedFixtureRows,
+  RepositoryError,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { TireManagement } from '@/screens/workshop-ops/TireManagement'
 
 /** Tire Management (BLK-013 wave 2 · pack AC). Tyre sets and tyres are real
  *  collections; tread is recorded in integer tenths of a millimetre; totals —
@@ -21,8 +32,13 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
   }
 })
 
-async function seed(key: CollectionKey, row: Record<string, unknown>) {
-  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+/** Rows are arranged through the test-only `seedFixtureRows` side door — the
+ *  fixture collections refuse every write. */
+function seed(key: CollectionKey, row: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
+    [row],
+  )
 }
 
 beforeEach(() => {
@@ -40,7 +56,7 @@ describe('TireManagement', () => {
   })
 
   it('lists a real tyre set', async () => {
-    await seed('tyreSets', { vehicleId: 'v1', vehicleLabel: 'Toyota Land Cruiser · RUH 2020', label: 'Winter set', season: 'winter', status: 'stored', notes: null })
+    seed('tyreSets', { vehicleId: 'v1', vehicleLabel: 'Toyota Land Cruiser · RUH 2020', label: 'Winter set', season: 'winter', status: 'stored', notes: null })
     const { TireManagement } = await import('@/screens/workshop-ops/TireManagement')
     renderWithProviders(<TireManagement />, { role: 'advisor' })
     expect((await screen.findAllByText('Winter set')).length).toBeGreaterThan(0)

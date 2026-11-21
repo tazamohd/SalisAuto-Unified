@@ -135,13 +135,13 @@ export function ClientPortalApprovals() {
     )
 
   const columns: Column<Estimate>[] = [
-    { header: 'Estimate', kind: 'id', cell: (estimate) => estimate.id },
-    { header: 'Vehicle', cell: (estimate) => estimate.veh || dash },
-    { header: 'Total', kind: 'money', cell: (estimate) => estimate.totalHalalas ?? dash },
-    { header: 'Sent', cell: (estimate) => day(estimate._createdAt) },
-    { header: 'Valid until', cell: (estimate) => day(estimate.validUntil) },
-    { header: 'Status', cell: (estimate) => <StandingChip standing={standing(estimate)} /> },
-    { header: 'Action', cell: action },
+    { header: t('Estimate'), kind: 'id', cell: (estimate) => estimate.id },
+    { header: t('Vehicle'), cell: (estimate) => estimate.veh || dash },
+    { header: t('Total'), kind: 'money', cell: (estimate) => estimate.totalHalalas ?? dash },
+    { header: t('Sent'), cell: (estimate) => day(estimate._createdAt) },
+    { header: t('Valid until'), cell: (estimate) => day(estimate.validUntil) },
+    { header: t('Status'), cell: (estimate) => <StandingChip standing={standing(estimate)} /> },
+    { header: t('Action'), cell: action },
   ]
 
   return (
@@ -201,8 +201,8 @@ export function ClientPortalApprovals() {
             loading={isLoading}
             minWidth={820}
             emptyState={{
-              title: 'Nothing is waiting for your approval',
-              description: 'Estimates the workshop sends you appear here.',
+              title: t('Nothing is waiting for your approval'),
+              description: t('Estimates the workshop sends you appear here.'),
             }}
             mobileCard={(estimate) => (
               <>

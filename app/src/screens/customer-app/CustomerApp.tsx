@@ -1,6 +1,7 @@
 // Design: project/workshop-flow/CustomerHome.dc.html (Home) · CustomerJob.dc.html (Service tracking)
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import {
   AppListRow,
   AppActionBar,
@@ -28,9 +29,9 @@ import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone, isInProgress } from '@/screens/portals/portal-data'
 import { localIsoDate } from '@/screens/call-center/call-log'
 import { cn } from '@/lib/cn'
-import { formatDualDate, formatTime } from '@/lib/format'
-import type { CustomerWorkCard } from '@/data/repository'
-import { AppScreenTitle, failureText } from './bits'
+import { formatDate, formatDualDate, formatTime } from '@/lib/format'
+import { customerLoansApi, type CustomerWorkCard } from '@/data/repository'
+import { AppScreenTitle, LiveOnlyNotice, failureText } from './bits'
 import { ApprovalPrompt, cardAwaitingApproval, useCustomerWork, useOpenApproval } from './work'
 
 /** The eleven customer-app screens. They render inside `CustomerAppShell`,
@@ -115,18 +116,46 @@ export function CustomerAppHome() {
   const appointments = useCollection('appointments')
   const work = useCustomerWork()
 
-  if (vehicles.isLoading || jobs.isLoading || appointments.isLoading) return <Loading label="Loading..." />
+  /* The greeting is the session's, not a collection's, so it never waits on a
+   * fetch: it draws on the first pass, with the loading or error state under it. */
+  const today = formatDualDate(new Date())
+  const greeting = (
+    <div className="flex items-center gap-3">
+      <Avatar name={userName} size={44} />
+      <div className="min-w-0">
+        <Bilingual en="Welcome back" className="block" size="sm" />
+        <h1 className="m-0 truncate font-display text-[22px] font-bold text-heading">{userName}</h1>
+        {today ? (
+          <p className="m-0 truncate text-xs text-muted">
+            {today.hijri} · <span dir="ltr" lang="en">{today.gregorian}</span>
+          </p>
+        ) : null}
+      </div>
+    </div>
+  )
+
+  if (vehicles.isLoading || jobs.isLoading || appointments.isLoading) {
+    return (
+      <>
+        {greeting}
+        <Loading label="Loading..." />
+      </>
+    )
+  }
   const failed = vehicles.isError ? vehicles : jobs.isError ? jobs : appointments.isError ? appointments : null
   if (failed) {
     return (
-      <ErrorState
-        description={failed.error?.message}
-        onRetry={() => {
-          void vehicles.refetch()
-          void jobs.refetch()
-          void appointments.refetch()
-        }}
-      />
+      <>
+        {greeting}
+        <ErrorState
+          description={failed.error?.message}
+          onRetry={() => {
+            void vehicles.refetch()
+            void jobs.refetch()
+            void appointments.refetch()
+          }}
+        />
+      </>
     )
   }
 
@@ -138,24 +167,12 @@ export function CustomerAppHome() {
   const serviced = vehicleRows.find((v) => v.status === 'service') ?? vehicleRows[0]
   const next = nextAppointment(appointments.data ?? [])
   const waiting = cardAwaitingApproval(work.data?.cards)
-  const today = formatDualDate(new Date())
   const reached = activeJob ? railIndexFor(activeJob.stage) : -1
   const eta = activeJob && !activeJob.etaPaused && activeJob.etaAt ? formatTime(activeJob.etaAt, language) : null
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <Avatar name={userName} size={44} />
-        <div className="min-w-0">
-          <Bilingual en="Welcome back" className="block" size="sm" />
-          <h1 className="m-0 truncate font-display text-[22px] font-bold text-heading">{userName}</h1>
-          {today ? (
-            <p className="m-0 truncate text-xs text-muted">
-              {today.hijri} · <span dir="ltr">{today.gregorian}</span>
-            </p>
-          ) : null}
-        </div>
-      </div>
+      {greeting}
 
       {activeJob ? (
         <section aria-labelledby="home-active" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
@@ -280,7 +297,7 @@ export function CustomerAppHome() {
               <p className="m-0 truncate text-sm text-heading">{t(next.svc)}</p>
               <p className="m-0 truncate text-xs text-muted">{`${t(next.time)} · ${t(next.veh)}`}</p>
             </div>
-            <StatusChip tone={toneOf(next.status)}>{t(next.status[0].toUpperCase() + next.status.slice(1))}</StatusChip>
+            <StatusChip tone={toneOf(next.status)}>{t(next.status)}</StatusChip>
           </div>
         ) : (
           <p className="m-0 text-sm text-heading">{t('No upcoming appointment')}</p>
@@ -386,7 +403,7 @@ export function CustomerAppAppointments() {
           subtitle={`${t(appointment.time)} · ${t(appointment.veh)}`}
           trailing={
             <StatusChip tone={toneOf(appointment.status)}>
-              {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
+              {t(appointment.status)}
             </StatusChip>
           }
         />
@@ -461,7 +478,10 @@ export function CustomerAppServiceTracking() {
   }
 
   const steps = timelineFor(active.stage)
-  const done = steps.filter((step) => step.done).length
+  /* The stage the car is in is reached but not complete: the rail fills it
+   * and the timeline calls it "In progress", so only the ones before it
+   * count. `active` is never a finished job, so there is always such a stage. */
+  const done = railIndexFor(active.stage)
   const eta = !active.etaPaused && active.etaAt ? formatTime(active.etaAt, language) : null
 
   return (
@@ -533,27 +553,53 @@ function ReviewItemBar({ card }: { card: CustomerWorkCard }) {
 // `CustomerAppInsurance.tsx`.
 
 // ── Loans ───────────────────────────────────────────────────────────────────
-/** Real endpoint: `GET /api/v1/loan-contracts`. Row scope is meant to be the
- *  server's, the same way `CustomerAppVehicles` reads `vehicles` — never
- *  trimmed by identity in the browser.
+/** Real endpoint: `GET /api/v1/customer-app/loans` — the borrower's own
+ *  contracts, narrowed by the server to the session's linked customer.
  *
- *  **That scoping does not exist yet.** The collection is gated on the
- *  `accounting` RBAC module, which has no `customer` entry in `PERMS` at all —
- *  unlike `vehicles`/`appointments`/`invoices`/`jobs`/`estimates`, which
- *  `rbac.ts`'s `PORTAL_SURFACE` comment names as exactly what the customer
- *  portal is scoped to read. A customer-role session hits a 403 here today,
- *  which is why `ErrorState` (not a fabricated contract) is what a real
- *  customer sees until the matrix carries a module — or a `customerId`-scoped
- *  grant — for loans. No `customerId` is filtered client-side either:
- *  `SessionUser` carries no customer-record id to filter by, and row scoping
- *  belongs on the server, not invented here. */
+ *  It used to read the staff `loanContracts` collection, which is gated on the
+ *  `insurance` module the customer role does not hold (F-034), so every real
+ *  customer saw a 403 instead of their contract. The fixture build has no
+ *  customer-app API, so it names the endpoint rather than inventing a loan. */
 export function CustomerAppLoans() {
-  const { t } = usePreferences()
-  const { data: contracts = [], isLoading, isError, error, refetch } = useCollection('loanContracts')
+  const { t, language } = usePreferences()
+  const query = useQuery({
+    queryKey: ['customer-app', 'loans'],
+    queryFn: () => customerLoansApi!.list(),
+    enabled: customerLoansApi !== null,
+  })
 
-  if (isLoading) return <Loading label="Loading..." />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  /* No "Apply for Finance" button. It navigated to this same route, and there
+   * is nothing to route it to: no finance application exists anywhere — no
+   * endpoint, no table, and no `loans` module in the RBAC enum (F-034). An
+   * apply button would be a control over a capability the system does not
+   * have. */
+  const note = (
+    <AppNote>
+      {t('Finance is arranged with the workshop or a lender. Applications are not taken in this app.')}
+    </AppNote>
+  )
 
+  if (customerLoansApi === null) {
+    return (
+      <>
+        <AppSection title={t('Loans')} />
+        <LiveOnlyNotice endpoint="customer-app/loans" />
+        {note}
+      </>
+    )
+  }
+  if (query.isLoading) return <Loading label="Loading..." />
+  if (query.isError || !query.data) {
+    return (
+      <>
+        <AppSection title={t('Loans')} />
+        <ErrorState description={failureText(query.error, t)} onRetry={() => void query.refetch()} />
+        {note}
+      </>
+    )
+  }
+
+  const contracts = query.data.contracts
   return (
     <>
       <AppSection title={t('Loans')} />
@@ -565,10 +611,7 @@ export function CustomerAppLoans() {
         />
       ) : (
         contracts.map((contract) => (
-          <div
-            key={contract._id ?? contract.contractNumber}
-            className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5"
-          >
+          <div key={contract.id} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[13px] font-semibold text-heading" dir="ltr">
                 {contract.contractNumber}
@@ -579,22 +622,13 @@ export function CustomerAppLoans() {
             </div>
             <p className="text-[13px] text-body">{t('Monthly instalment')}</p>
             <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
-              <span>{contract.start}</span>
+              <span>{formatDate(contract.startDate, language)}</span>
               <Money sar={fromHalalas(contract.monthlyInstalmentHalalas)} className="font-semibold text-heading" />
             </div>
           </div>
         ))
       )}
-      {/* No "Apply for Finance" button. It navigated to this same route, and
-        * there is nothing to route it to: no finance application exists
-        * anywhere — no endpoint, no table, and no `loans` module in the RBAC
-        * enum at all (F-034). `loanContracts` is gated on `accounting`, which
-        * has no `customer` entry, so the read above 403s for a real customer
-        * session too. An apply button would be a control over a capability the
-        * system does not have. */}
-      <AppNote>
-        {t('Finance is arranged with the workshop or a lender. Applications are not taken in this app.')}
-      </AppNote>
+      {note}
     </>
   )
 }

@@ -2,6 +2,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { arabic, renderWithProviders } from './helpers/render'
 import { APPOINTMENTS, JOBS } from '@/data/generated/tables'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { Calendar } from '@/screens/dashboard/Calendar'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { WorkshopCalendar } from '@/screens/workshop/WorkshopCalendar'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ClientPortalServiceHistory } from '@/screens/portals/client/ClientPortalServiceHistory'
+import { UserProfile } from '@/screens/settings/UserProfile'
 
 /** What a data-backed screen shows when its read answers with nothing.
  *
@@ -195,6 +211,21 @@ describe('workshop stage screens with a job card but empty side reads', () => {
     renderWithProviders(<WorkshopInspection />, { role: 'owner', route: '/workshop-inspection' })
     expect(await screen.findByText('Loading saved findings...')).toBeInTheDocument()
     expect(screen.queryByText('No findings recorded yet')).toBeNull()
+  })
+
+  it('WorkshopInspection takes no verdict on a chosen card until its saved findings have loaded', async () => {
+    /* A click before the read answered would save against nothing, or create
+     * a second finding for a check already recorded — so the checklist waits. */
+    rows.jobs = [JOB]
+    pending.add('inspectionFindings')
+    const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
+    renderWithProviders(<WorkshopInspection />, {
+      role: 'owner',
+      route: `/workshop-inspection?id=${encodeURIComponent(String(JOB.id))}`,
+    })
+    expect(await screen.findByText('Loading saved findings...')).toBeInTheDocument()
+    const [firstPass] = screen.getAllByRole('radio', { name: 'Pass' })
+    expect(firstPass).toBeDisabled()
   })
 
   it('WorkshopSignature says no invoice is raised for the job', async () => {

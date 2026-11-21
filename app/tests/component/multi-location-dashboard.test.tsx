@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import { MultiLocationDashboard } from '@/screens/enterprise/MultiLocationDashboard'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Multi-Location (BLK-013). Previously an honest GAP state (BLK-004 bucket
@@ -10,14 +10,15 @@ import { renderWithProviders } from '../helpers/render'
  *  carrying only `name`, `nameAr`, `city` and `isMain` — no staff, bay or
  *  revenue column exists on it, so this screen reads exactly those real
  *  fields as a branch directory rather than inventing the rest. */
-async function seed(patch: Partial<Record<string, unknown>>): Promise<void> {
-  await (repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>)
-    .branches.create(patch)
+/* The fixture collections refuse writes, so tests arrange rows through the
+ * test-only `seedFixtureRows` side door instead. */
+function seed(patch: Partial<Record<string, unknown>>): void {
+  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).branches, [patch])
 }
 
 describe('MultiLocationDashboard (fixture build)', () => {
   it('lists a real branch with its real city', async () => {
-    await seed({ name: 'Jeddah Corniche', nameAr: 'جدة الكورنيش', city: 'Jeddah', isMain: false })
+    seed({ name: 'Jeddah Corniche', nameAr: 'جدة الكورنيش', city: 'Jeddah', isMain: false })
     renderWithProviders(<MultiLocationDashboard />, { role: 'owner' })
 
     expect(await screen.findByText('Jeddah Corniche')).toBeInTheDocument()
@@ -25,7 +26,7 @@ describe('MultiLocationDashboard (fixture build)', () => {
   })
 
   it('counts real branches and names the real main branch in the KPIs', async () => {
-    await seed({ name: 'Riyadh HQ', nameAr: 'الرياض المقر الرئيسي', city: 'Riyadh', isMain: true })
+    seed({ name: 'Riyadh HQ', nameAr: 'الرياض المقر الرئيسي', city: 'Riyadh', isMain: true })
     renderWithProviders(<MultiLocationDashboard />, { role: 'owner' })
 
     await waitFor(() => {

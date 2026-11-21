@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText, expectNotAvailable } from '../not-available'
 
 /** LeaveRequests, in all four theme × direction quadrants.
  *
@@ -13,8 +15,8 @@ import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpe
  *  employee and there are no fixture employees to name. So the request rows
  *  and the approve / reject controls are not rendered here, and are not
  *  asserted here. What this measures is the chrome the board draws around them:
- *  the breadcrumb, the title, the section, the honest "no data source" state,
- *  and the phone's own sub-header and single scroller. The row rendering is
+ *  the breadcrumb, the title, the section, the honest "not available" state,
+ *  and the phone frame under the shell's app bar. The row rendering is
  *  covered by `tests/hr-leave-requests.test.tsx`, which supplies rows.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
@@ -52,18 +54,22 @@ test.describe('LeaveRequests — desktop', () => {
 
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
   })
 
-  test('says plainly that there is no data source, rather than drawing rows', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
+  test('says plainly that the list is not available, rather than drawing rows', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info)
     try {
-      // The empty card names the endpoint in an LTR, no-translate span; no request row
-      // and no decision button exists to be found.
+      // The board's region keeps its heading and becomes a `NotAvailable`
+      // panel in the reader's words; no request row exists to be found, and no
+      // endpoint or collection name is printed to the user.
       await expect(page.locator('main ul > li')).toHaveCount(0)
-      await expect(page.locator('main span[translate="no"]').first()).toBeVisible()
+      await expectNotAvailable(page, lang, 'Requests', { level: 3 })
+      await expect(page.locator('main span[translate="no"]')).toHaveCount(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -76,6 +82,7 @@ test.describe('LeaveRequests — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -83,24 +90,19 @@ test.describe('LeaveRequests — desktop', () => {
 })
 
 test.describe('LeaveRequests — mobile', () => {
-  test('owns its chrome: sub-header over one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // `/leave-requests` is in OWNS_MOBILE_CHROME, so the navy sub-header is
-      // the top of the viewport: the back link and exactly one button, the
-      // navigation opener. Counted, not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Leave Requests'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -113,6 +115,7 @@ test.describe('LeaveRequests — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -127,6 +130,7 @@ test.describe('LeaveRequests — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

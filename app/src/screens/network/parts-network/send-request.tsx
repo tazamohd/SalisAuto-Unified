@@ -10,8 +10,8 @@ import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { PARTS_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useToast } from '@/components/ui/Toast'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -51,9 +51,11 @@ import { URGENCY_OPTIONS, blankRequestLine, memberOptions, useRequestForm, type 
  *  order), accepted brands, regions, the request code in the header (assigned
  *  by the server on save), and the «reserved to the job immediately» line.
  *
- *  Phone: `MobileSubHeader` back to the network, the four-segment stage bar,
- *  one scroller, the confirm in `MobileActionBar`. The route is in
- *  `OWNS_MOBILE_CHROME`. */
+ *  Phone: the shell's app bar titled «Parts request» with the stage as its
+ *  caption, `PhoneBoard`'s `h1`, the four-segment stage bar and the form, and
+ *  the confirm in a `BottomActionBar` — drawn inside the form, because it is
+ *  the form's submit button; the bar is fixed, so where it sits in the DOM
+ *  does not move it. */
 const BACK_TO = '/parts-network'
 const STAGE = 'Parts request'
 
@@ -61,7 +63,6 @@ export function PartsNetworkSendRequest() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const navigate = useNavigate()
   const toast = useToast()
   /* Read through the seam in this screen's own body: the member picker needs
@@ -210,45 +211,25 @@ export function PartsNetworkSendRequest() {
   if (isMobile) {
     const n = PARTS_STAGES.indexOf(STAGE) + 1
     return (
-      <>
-        <MobileSubHeader
-          backTo={BACK_TO}
-          title={t('Parts request')}
-          subtitle={`${n} ${t('of')} ${PARTS_STAGES.length}`}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at
-                   a phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <StageProgressBar current={n} total={PARTS_STAGES.length} className="flex-shrink-0 border-b border-border bg-card py-2.5" />
+      <PhoneBoard title="Parts request" subtitle={`${n} ${t('of')} ${PARTS_STAGES.length}`}>
+        <StageProgressBar current={n} total={PARTS_STAGES.length} className="flex-shrink-0 rounded-lg border border-border bg-card py-2.5" />
         {mayCreate ? (
-          <Form form={form} className="min-h-0 flex-1 gap-0">
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-              <SectionTitle en="Requested part & availability" />
-              {partCard}
-              {networkCard}
-              {honesty}
-            </div>
-            <MobileActionBar primary={confirmButton} />
+          <Form form={form} className="gap-3">
+            <SectionTitle en="Requested part & availability" />
+            {partCard}
+            {networkCard}
+            {honesty}
+            <BottomActionBar>
+              <div className="flex min-w-0 flex-1 flex-col">{confirmButton}</div>
+            </BottomActionBar>
           </Form>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          <div className="flex flex-col gap-3">
             <SectionTitle en="Requested part & availability" />
             <ReadOnlyNotice message={t('You may view network requests but not send one.')} />
           </div>
         )}
-      </>
+      </PhoneBoard>
     )
   }
 

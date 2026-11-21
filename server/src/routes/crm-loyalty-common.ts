@@ -4,7 +4,7 @@
  */
 import type { SQL } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { ZodType, ZodTypeDef } from 'zod'
+import type { ZodTypeAny, output as ZodOutput } from 'zod'
 import type { Principal, Tx } from '../db/tenant'
 import { ApiError, badRequest, conflict, forbidden } from '../http/errors'
 import { messagingStatus, type MessagingTransport, type MessagingUnavailable } from '../integrations/messaging'
@@ -27,7 +27,7 @@ export function iso(value: Date | string | null | undefined): string | null {
 
 /** Parses a body against a contract schema, answering 400 with the first
  *  issue — the same envelope every other bespoke route uses. */
-export function parseBody<T>(schema: ZodType<T, ZodTypeDef, unknown>, body: unknown, fallback: string): T {
+export function parseBody<S extends ZodTypeAny>(schema: S, body: unknown, fallback: string): ZodOutput<S> {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
     const issue = parsed.error.issues[0]

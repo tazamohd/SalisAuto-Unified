@@ -2,7 +2,24 @@
   "buildCommand": "cd app && npm install && npm run build",
   "outputDirectory": "app/dist",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.salisauto.app"
+        }
+      ],
+      "destination": "/2030/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://api.salisauto.app/api/$1"
+    },
     {
       "source": "/2030",
       "destination": "/2030/index.html"

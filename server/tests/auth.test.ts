@@ -536,6 +536,87 @@ describe('one-time codes', () => {
     expect(replay.statusCode).toBe(401)
   })
 
+  it('normalizes a local Saudi login destination before issuing its code', async () => {
+    const destination = '+966551234568'
+    const issued = await post('/auth/request-otp', {
+      channel: 'sms',
+      destination: '055 123 4568',
+      purpose: 'login',
+    })
+    expect(issued.statusCode, issued.body).toBe(202)
+    const code = codes.codeFor(destination)
+    expect(code).toMatch(/^\d{6}$/)
+
+    const verified = await post('/auth/verify-otp', { destination, otp: code })
+    expect(verified.statusCode, verified.body).toBe(200)
+    expect(verified.json()).toEqual({ verified: true, destination })
+  })
+
+  it('refuses an invalid direct API login phone before issuing a code', async () => {
+    const issued = await post('/auth/request-otp', {
+      channel: 'sms',
+      destination: '1234',
+      purpose: 'login',
+    })
+    expect(issued.statusCode, issued.body).toBe(401)
+    expect(issued.json().error.code).toBe('unauthenticated')
+  })
+
+  it('stores a normalized registration phone and exchanges its login code for a session', async () => {
+    const destination = '+966551234567'
+    const registered = await post('/auth/register', {
+      name: 'Phone Login Owner',
+      email: 'phone-login-owner@example.sa',
+      password: PASSWORD,
+      phone: '055 123 4567',
+      organizationName: 'Phone Login Workshop',
+    })
+    expect(registered.statusCode, registered.body).toBe(201)
+
+    const [stored] = await withAuthPlane(handle.db, async (tx) =>
+      tx
+        .select({ phone: users.phone })
+        .from(users)
+        .where(eq(users.email, 'phone-login-owner@example.sa'))
+        .limit(1),
+    )
+    expect(stored?.phone).toBe(destination)
+
+    const issued = await post('/auth/request-otp', {
+      channel: 'sms',
+      destination,
+      locale: 'en',
+      purpose: 'login',
+    })
+    expect(issued.statusCode, issued.body).toBe(202)
+    const code = codes.codeFor(destination)
+    expect(code).toMatch(/^\d{6}$/)
+
+    const verified = await post('/auth/verify-otp', { destination, otp: code, purpose: 'login' })
+    expect(verified.statusCode, verified.body).toBe(200)
+    const body = verified.json()
+    expect(body.accessToken).toBeTypeOf('string')
+    expect(body.refreshToken).toBeTypeOf('string')
+    expect(body.user).toMatchObject({ email: 'phone-login-owner@example.sa', role: 'owner' })
+    const me = await get('/auth/me', body.accessToken)
+    expect(me.statusCode, me.body).toBe(200)
+    expect(me.json().user.email).toBe('phone-login-owner@example.sa')
+
+    const replay = await post('/auth/verify-otp', { destination, otp: code, purpose: 'login' })
+    expect(replay.statusCode).toBe(401)
+    expect(replay.json()).not.toHaveProperty('accessToken')
+  })
+
+  it('does not open a session for a valid code with no matching account', async () => {
+    const destination = '+966550000778'
+    await post('/auth/request-otp', { channel: 'sms', destination, purpose: 'login' })
+    const code = codes.codeFor(destination)
+    const verified = await post('/auth/verify-otp', { destination, otp: code, purpose: 'login' })
+    expect(verified.statusCode).toBe(401)
+    expect(verified.json().error.code).toBe('unauthenticated')
+    expect(verified.json()).not.toHaveProperty('accessToken')
+  })
+
   it('throttles a resend to 60 seconds (README §6b)', async () => {
     const destination = '+966550000222'
     expect((await post('/auth/request-otp', { channel: 'sms', destination })).statusCode).toBe(202)

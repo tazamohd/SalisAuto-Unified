@@ -208,7 +208,7 @@ function RequestsBody({ data }: { data: CrRequestsBoard }) {
         break
       case 'individual':
         suffix = t('Individual request')
-        chip = { label: t('Rejection suggested'), tone: 'attention' }
+        chip = { label: t('Rejection suggested'), tone: 'hot' }
         break
       case 'plan_upgrade':
         parts = [
@@ -340,9 +340,9 @@ function RequestsBody({ data }: { data: CrRequestsBoard }) {
   const rows = data.rows.filter(matches)
   const reviewHref = data.nextSignup ? crHref('review', data.nextSignup.id) : null
   const steps = [
-    { key: 'received', label: t('Received'), auto: true },
+    { key: 'received', label: t('Intake'), auto: true },
     { key: 'auto_check', label: t('Automatic check'), auto: true },
-    { key: 'review', label: t('Review'), auto: false },
+    { key: 'review', label: t('Human review'), auto: false },
     { key: 'decision', label: t('Decision'), auto: false },
     { key: 'notified', label: t('Tenant informed'), auto: false },
   ]
@@ -427,7 +427,6 @@ function RequestsBody({ data }: { data: CrRequestsBoard }) {
                       {step.auto ? <Icon name="Check" size={14} /> : index + 1}
                     </span>
                     <span>{step.label}</span>
-                    {step.auto ? <span className="ms-auto text-xs text-muted">{t('Automatic')}</span> : null}
                   </li>
                 ))}
               </ol>

@@ -11,8 +11,7 @@ import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { maintenanceApi, type DeclinedJobRow } from '@/data/repository'
@@ -53,10 +52,10 @@ import { rowId } from './writes'
  *  the identity card — icon tile, make, plate, owner and VIN — with the one
  *  orange action «بطاقة عمل · New job card»; then the main column (deferred
  *  work, service history) beside the aside (documents and expiry, specs,
- *  next service due, odometer readings). Phone: `MobileSubHeader` (back, make,
- *  plate and owner) over one scroller — VIN card, deferred work, documents,
- *  service history, next service — over `MobileActionBar`, whose primary is
- *  the new job card. `/vehicle-detail` is in `OWNS_MOBILE_CHROME`.
+ *  next service due, odometer readings). Phone: the shell's app bar titled
+ *  with the make, then `PhoneBoard`'s `h1` (make, with plate and owner under
+ *  it), the VIN card, deferred work, documents, service history and next
+ *  service, over a `BottomActionBar` whose primary is the new job card.
  *
  *  Where each panel comes from:
  *
@@ -100,7 +99,6 @@ export function VehicleDetail() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const toast = useToast()
   const navigate = useNavigate()
   const { confirm } = useModal()
@@ -163,20 +161,6 @@ export function VehicleDetail() {
   const backTo = '/vehicles'
   const title = t('All Vehicles')
 
-  const menuButton = openNav ? (
-    <button
-      type="button"
-      onClick={openNav}
-      /* The phone board draws no overflow control; the tablet gate requires a
-         visible menu button on every app-shell route at a phone width, as on
-         the other ported screens. */
-      aria-label={t('Open menu')}
-      className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-    >
-      <Icon name="MoreHorizontal" size={20} />
-    </button>
-  ) : null
-
   /* Loading, error and not-found share the frame the loaded profile uses, so
    * the header and the way back are where they will be once it arrives. */
   const frame = (
@@ -184,13 +168,11 @@ export function VehicleDetail() {
     opts?: { heading?: string; subtitle?: ReactNode; bar?: ReactNode; crumbs?: ReactNode; actions?: ReactNode },
   ) =>
     isMobile ? (
-      <>
-        <MobileSubHeader backTo={backTo} title={opts?.heading ?? title} subtitle={opts?.subtitle} action={menuButton} />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {body}
-        </div>
-        {opts?.bar}
-      </>
+      /* `heading` is the car's make and `title` is already translated, so
+       * neither is a dictionary key. */
+      <PhoneBoard title={opts?.heading ?? title} recordTitle subtitle={opts?.subtitle} actionBar={opts?.bar}>
+        {body}
+      </PhoneBoard>
     ) : (
       <div className="flex w-full max-w-[1240px] flex-col gap-6">
         <div className="flex flex-wrap items-center gap-4">
@@ -434,13 +416,9 @@ export function VehicleDetail() {
               </>
             ),
             bar: canJobCard ? (
-              <MobileActionBar
-                primary={
-                  <Link to={CHECK_IN_ROUTE} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
-                    {`+ ${t('New job card')}`}
-                  </Link>
-                }
-              />
+              <Link to={CHECK_IN_ROUTE} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
+                {`+ ${t('New job card')}`}
+              </Link>
             ) : undefined,
           },
         )}

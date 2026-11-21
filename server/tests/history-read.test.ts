@@ -49,6 +49,14 @@ function post(url: string, bearer: string, body: unknown) {
     payload: JSON.stringify(body),
   })
 }
+function patch(url: string, bearer: string, body: unknown) {
+  return app.inject({
+    method: 'PATCH',
+    url: `/api/v1${url}`,
+    headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+    payload: JSON.stringify(body),
+  })
+}
 
 async function asOrg<T>(fn: (tx: Parameters<Parameters<DbHandle['db']['transaction']>[0]>[0]) => Promise<T>): Promise<T> {
   return handle.db.transaction(async (tx) => {
@@ -89,6 +97,11 @@ describe('GET /estimates/:id/history', () => {
     const code = (create.json() as { id: string }).id
 
     const owner = await token('owner', OWNER)
+    /* SAL-11: a decision may only be made on a quote that was put forward, so
+     * the estimate is sent before it is approved — and the trail records the
+     * send as well as the create and the approve. */
+    const sent = await patch(`/estimates/${code}`, manager, { status: 'sent' })
+    expect(sent.statusCode, sent.body).toBe(200)
     const approve = await post(`/estimates/${code}/approve`, owner, {})
     expect(approve.statusCode, approve.body).toBe(200)
 

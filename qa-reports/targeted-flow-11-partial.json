@@ -1,0 +1,57 @@
+{
+  "results": [
+    {
+      "name": "customer-feedback",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:30:27.070Z",
+      "steps": [
+        {
+          "name": "submit-five-star-feedback",
+          "ok": true,
+          "details": {
+            "submitDisabled": false,
+            "notices": [
+              "Thank you for your feedbackYour rating has been recorded and will help us improve our service."
+            ],
+            "text": "Service Feedback Thank you for your feedback Your rating has been recorded and will help us improve our service."
+          }
+        },
+        {
+          "name": "feedback-after-reload",
+          "ok": true,
+          "details": {
+            "text": "Service Feedback Service Completed Hyundai Sonata 2023 C2A9F4E3 diagnostic How was your experience? ★ ★ ★ ★ ★ Rate the Details Work Quality ★ ★ ★ ★ ★ Timeliness ★ ★ ★ ★ ★ Communication ★ ★ ★ ★ ★ Value for Money ★ ★ ★ ★ ★ Additional Comments This build reads demo data. Saving needs the API — set VITE_API_URL. Submit Feedback Choose an overall rating to submit."
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:30:33.044Z",
+      "finalUrl": "https://www.salisauto.app/customer-feedback",
+      "finalText": "Service Feedback Service Completed Hyundai Sonata 2023 C2A9F4E3 diagnostic How was your experience? ★ ★ ★ ★ ★ Rate the Details Work Quality ★ ★ ★ ★ ★ Timeliness ★ ★ ★ ★ ★ Communication ★ ★ ★ ★ ★ Value for Money ★ ★ ★ ★ ★ Additional Comments This build reads demo data. Saving needs the API — set VITE_API_URL. Submit Feedback Choose an overall rating to submit."
+    },
+    {
+      "name": "call-center-logging",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:30:33.214Z",
+      "steps": [
+        {
+          "name": "complete-call-log-form",
+          "ok": true,
+          "details": {
+            "submitDisabled": true,
+            "notices": [],
+            "text": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+          }
+        }
+      ],
+      "errors": [],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:30:36.518Z",
+      "finalUrl": "https://www.salisauto.app/call-center",
+      "finalText": "Agent Console Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here. Open follow-ups 0 Due today / overdue — My logged calls — Log a call Calls are recorded by the live API. This demo build records nothing. Inbound Outbound Phone Disposition Answered No answer Voicemail Busy Wrong number Other Started Ended Customer Enter the caller’s number to look for a matching customer. Notes Outcome Logged Follow-up required Resolved Log call Today’s follow-ups The follow-up queue is read from the live API. This demo build has none to show. Quick Actions New customer Book Appointment New Job Card View call logs"
+    }
+  ]
+}

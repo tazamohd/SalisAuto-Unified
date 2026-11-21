@@ -67,6 +67,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { currentRelease, LANES, verifyReportProvenance } from './lib/journey-evidence.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -83,9 +84,21 @@ if (!Array.isArray(CANONICAL) || !CANONICAL.length) {
 
 /** The suite's own base URL, read from its config so the record cannot claim a
  *  port the suite does not use. */
-const PORT = Number(
-  (fs.readFileSync(path.join(APP, 'playwright.config.ts'), 'utf8').match(/const PORT\s*=\s*(\d+)/) ?? [])[1] ?? 4173,
-)
+const PORT = (() => {
+  /* The config line is `const PORT = Number(process.env.MOCK_PREVIEW_PORT ?? 4173)`,
+   * so the old `/const PORT\s*=\s*(\d+)/` could not match it at all: every run
+   * fell through to the literal 4173 default. That was invisible while nobody
+   * overrode the port, and a lie the moment somebody did — the suite would
+   * preview on MOCK_PREVIEW_PORT while the record claimed 4173, which is
+   * exactly what the comment above says must not happen. Honour the same
+   * environment variable the config honours, and read the default out of the
+   * `??` expression it is actually written in. */
+  const fromEnv = Number(process.env.MOCK_PREVIEW_PORT)
+  if (Number.isInteger(fromEnv) && fromEnv > 0) return fromEnv
+  const config = fs.readFileSync(path.join(APP, 'playwright.config.ts'), 'utf8')
+  const fallback = config.match(/const PORT\s*=\s*Number\(\s*process\.env\.MOCK_PREVIEW_PORT\s*\?\?\s*(\d+)\s*\)/)
+  return Number((fallback ?? config.match(/const PORT\s*=\s*(\d+)/) ?? [])[1] ?? 4173)
+})()
 const BASE = `http://localhost:${PORT}`
 
 /** Loud, not silent. A spec that claims a path the plan does not have, two
@@ -231,6 +244,20 @@ try {
 for (const err of report.errors ?? []) {
   const where = err.location ? `${err.location.file}:${err.location.line}` : 'the suite'
   errors.push(`${where}: Playwright could not run this — ${(err.message ?? '').split('\n')[0]}`)
+}
+
+/* Provenance. A report that does not name this commit and this lane is not a
+ * measurement of this tree, whatever its statuses say — the record this script
+ * writes is what the release gate reads as today's answer. `GOLDEN_PLAYWRIGHT_JSON`
+ * is the CI shortcut for a report produced earlier in the *same* job; it is
+ * held to the same rule so a stale artefact cannot be passed off as a run. */
+const RELEASE = currentRelease(APP)
+const provenance = verifyReportProvenance(report, { sha: RELEASE.sha, lane: 'fixture' })
+if (provenance.length) {
+  console.error(`golden-paths: ${path.relative(REPO, reportFile)} cannot be attributed to this run:`)
+  for (const reason of provenance) console.error(`  - ${reason}`)
+  console.error('  Re-run the suite from this checkout; a record from another commit or lane is not evidence for this one.')
+  process.exit(2)
 }
 
 // ── read what the suite reported ────────────────────────────────────────────
@@ -440,6 +467,17 @@ fs.writeFileSync(OUT, JSON.stringify({
       + 'FAILING means one ran and did not; UNWRITTEN means no spec declares that path yet. '
       + 'Never hand-edit — re-run the runner.',
   base: BASE,
+  /* Who this run was. The release gate refuses a record whose SHA is not the
+   * checkout being judged, and the fixture lane is named so a live report can
+   * never be filed as this one. `dataset` is the reset policy of this lane,
+   * read from the same table the live runners use. */
+  releaseSha: RELEASE.sha,
+  releaseShaSource: RELEASE.source,
+  releaseDirty: RELEASE.dirty,
+  lane: 'fixture',
+  mode: 'fixture',
+  evidenceTimestamp: new Date().toISOString(),
+  dataset: LANES.fixture.dataset,
   /* Which viewports the run actually covered. Recorded as data because a
    * reader needs it to know what a PASSING means: a path that passed only
    * because the mobile project never ran is not a path that works on a phone.

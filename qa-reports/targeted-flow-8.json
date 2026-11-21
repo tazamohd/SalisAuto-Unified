@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-11T17:30:25.590Z",
+  "start": 8,
+  "limit": 1,
+  "results": [
+    {
+      "name": "crm-lead-conversion",
+      "role": "owner",
+      "startedAt": "2026-11-11T17:30:20.359Z",
+      "steps": [
+        {
+          "name": "create-lead",
+          "ok": true,
+          "details": {
+            "notices": [
+              "Something went wrongCannot read properties of undefined (reading 'replace')Try again",
+              "Lead addedQA Target Lead"
+            ],
+            "visible": true
+          }
+        },
+        {
+          "name": "convert-existing-lead",
+          "ok": true,
+          "details": {
+            "notices": [],
+            "before": "Lead Pipeline T Tariq Al-Dosari AutoFleet Solutions New Convert to Opportunity Edit Deal Value SAR 45,000.00 Lead Score 82 Lead Source Website Contact Information Company AutoFleet Solutions Lead Source Website Created Jul 20, 2026 Deal Information Deal Value SAR 45,000.00 Stage New Lead Score 82 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Tariq Al-Dosari created Lead Jul 20, 2026 Tariq Al-Dosari added via Website Jul 20, 2026 Notes A AutoFleet Solutions Jul 20, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB",
+            "after": "Lead Pipeline T Tariq Al-Dosari AutoFleet Solutions New Convert to Opportunity Edit Deal Value SAR 45,000.00 Lead Score 82 Lead Source Website Contact Information Company AutoFleet Solutions Lead Source Website Created Jul 20, 2026 Deal Information Deal Value SAR 45,000.00 Stage New Lead Score 82 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Tariq Al-Dosari created Lead Jul 20, 2026 Tariq Al-Dosari added via Website Jul 20, 2026 Notes A AutoFleet Solutions Jul 20, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "type": "console",
+          "message": "TypeError: Cannot read properties of undefined (reading 'replace')\n    at l (https://www.salisauto.app/assets/Money-L7AoBoU2.js:1:743)\n    at https://www.salisauto.app/assets/Crm-DrcPVd9k.js:1:9154\n    at Array.reduce (<anonymous>)\n    at https://www.salisauto.app/assets/Crm-DrcPVd9k.js:1:9138\n    at Object.Es [as useMemo] (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:38:21380)\n    at Tc.D.useMemo (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:9:6216)\n    at xt (https://www.salisauto.app/assets/Crm-DrcPVd9k.js:1:9079)\n    at ju (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:38:16997)\n    at Yu (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:3154)\n    at va (https://www.salisauto.app/assets/react-vendor-D48ATtZQ.js:40:44961)"
+        }
+      ],
+      "blockedExternalRequests": [],
+      "status": "completed",
+      "finishedAt": "2026-11-11T17:30:25.536Z",
+      "finalUrl": "https://www.salisauto.app/lead-detail?name=Tariq%20Al-Dosari",
+      "finalText": "Lead Pipeline T Tariq Al-Dosari AutoFleet Solutions New Convert to Opportunity Edit Deal Value SAR 45,000.00 Lead Score 82 Lead Source Website Contact Information Company AutoFleet Solutions Lead Source Website Created Jul 20, 2026 Deal Information Deal Value SAR 45,000.00 Stage New Lead Score 82 Conversion Path 1 New جديد 2 Qualified مؤهل 3 Proposal عرض 4 Negotiation تفاوض 5 Won فاز Recent Activity Tariq Al-Dosari created Lead Jul 20, 2026 Tariq Al-Dosari added via Website Jul 20, 2026 Notes A AutoFleet Solutions Jul 20, 2026 Initial contact from Website. Documents 2 business_card.pdf PDF · 0.5 MB proposal_draft.pdf PDF · 1.8 MB"
+    }
+  ]
+}

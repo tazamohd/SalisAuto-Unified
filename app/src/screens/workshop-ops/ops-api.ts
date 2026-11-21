@@ -406,10 +406,12 @@ export function createOpsApi(): OpsApi {
  *  figure here is a server count, and every action a server-side rule. */
 export const opsApi: OpsApi | null = API_URL ? createOpsApi() : null
 
-/** A fixture-build refusal for an action, in the same words the fixture
- *  repository uses, so a button never pretends a write happened. */
+/** A fixture-build refusal for an action, so a button never pretends a write
+ *  happened. Its code is `unsupported`, which `useOpsAction` says as "Needs the
+ *  live server"; the message is plain words too, never a build variable, in
+ *  case a caller shows it. */
 export function liveOnly(): RepositoryError {
-  return new RepositoryError('unsupported', 'This action needs the API. Set VITE_API_URL to run against it.')
+  return new RepositoryError('unsupported', 'Needs the live server')
 }
 
 /** Tenths of a millimetre → `"7.2 mm"`. */

@@ -23,6 +23,7 @@ import {
   ORGANIZATION_KIND_META,
   accountExpired,
   defaultServicesFor,
+  normalizeLoginPhone,
   ROLE_IDS,
   roleId,
   scopeOf,
@@ -56,9 +57,11 @@ import type { AuthConfig } from './config'
 import { deviceIdentity, recordLoginDevice } from './devices'
 import {
   ResendTooSoon,
+  assertCanDeliver,
   issueChallenge,
   peekRecoveryToken,
   recoveryToken,
+  splitRecoveryToken,
   verifyChallenge,
   verifyRecoveryToken,
   type OtpChannel,
@@ -183,7 +186,7 @@ export const SWITCHABLE_TARGET_ROLES: readonly RoleId[] = ROLE_IDS.filter(
 )
 
 export class RegistrationRefused extends Error {
-  readonly code: 'email_taken' | 'weak_password' | 'unknown_garage'
+  readonly code: 'email_taken' | 'weak_password' | 'unknown_garage' | 'invalid_phone'
   readonly field: string
   constructor(code: RegistrationRefused['code'], message: string, field: string) {
     super(message)
@@ -299,7 +302,7 @@ export interface MfaChallenge {
 }
 
 /** How a session was opened, for the audit row. */
-export type SignInMethod = 'password' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
+export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
 
 export interface RequestFacts {
   ip?: string
@@ -1091,6 +1094,14 @@ export function createAuthService(deps: AuthDeps) {
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; organizationKind: OrganizationKind }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
+      const phone = input.phone?.trim() ? normalizeLoginPhone(input.phone) : null
+      if (input.phone?.trim() && !phone) {
+        throw new RegistrationRefused(
+          'invalid_phone',
+          'Enter a valid mobile number, including the country code.',
+          'phone',
+        )
+      }
       const policy = checkPasswordPolicy(input.password)
       if (policy) throw new RegistrationRefused('weak_password', policy.message, policy.field)
 
@@ -1145,6 +1156,7 @@ export function createAuthService(deps: AuthDeps) {
             orgId,
             branchId,
             email,
+            phone,
             name,
             role: 'owner',
             passwordHash,
@@ -1236,10 +1248,23 @@ export function createAuthService(deps: AuthDeps) {
     ): Promise<{ status: 'pending'; expiresAt: Date }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
-      const phone = input.phone.trim()
+      const phone = normalizeLoginPhone(input.phone)
+      if (!phone) {
+        throw new RegistrationRefused(
+          'invalid_phone',
+          'Enter a valid mobile number, including the country code.',
+          'phone',
+        )
+      }
 
       const policy = checkPasswordPolicy(input.password)
       if (policy) throw new RegistrationRefused('weak_password', policy.message, policy.field)
+
+      /* Before anything is written: with no provider for phone codes, the
+       * pending account and its challenge would be kept for a code that can
+       * never be sent, and the challenge would start the resend cooldown
+       * against the visitor's retry. */
+      assertCanDeliver(transport, 'sms')
 
       /* One message and one code for "no such garage", "suspended garage" and
        * "deleted garage" alike: an unauthenticated caller must not be able to
@@ -1343,6 +1368,7 @@ export function createAuthService(deps: AuthDeps) {
               orgId: garage.id,
               branchId: garage.branchId,
               name,
+              phone,
               customerId,
               passwordHash,
               status: 'pending',
@@ -1356,6 +1382,7 @@ export function createAuthService(deps: AuthDeps) {
             orgId: garage.id,
             branchId: garage.branchId,
             email,
+            phone,
             name,
             role: 'customer',
             customerId,
@@ -1374,6 +1401,12 @@ export function createAuthService(deps: AuthDeps) {
         return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
       })
 
+      /* After the commit, never inside it: a live send reserves its row in the
+       * message ledger in a transaction of its own on the same pool, so sending
+       * while this one held its connection could deadlock the pool (at once
+       * with DATABASE_POOL_MAX=1). A deployment with no provider was refused
+       * above; a provider failing here leaves the pending account, and the
+       * retry waits out the cooldown. */
       await transport.send({ channel: 'sms', destination: phone, code: issued.code, purpose: 'registration' })
 
       const principal: Principal = {
@@ -1407,7 +1440,10 @@ export function createAuthService(deps: AuthDeps) {
      *  code is simply wrong: a caller must not learn which phone numbers have
      *  registered here by watching the error change. */
     async verifyCustomer(phone: string, code: string, facts: RequestFacts): Promise<void> {
-      const destination = phone.trim()
+      const destination = normalizeLoginPhone(phone)
+      if (!destination) {
+        throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
+      }
       const verdict = await withAuthPlane(db, (tx) =>
         verifyChallenge(tx, { destination, code: code.trim(), channel: 'sms' }, config),
       )
@@ -1467,7 +1503,11 @@ export function createAuthService(deps: AuthDeps) {
     /** Another code to the same number. `issueChallenge` enforces the cooldown,
      *  and the caller is told nothing about whether the number is registered. */
     async resendCustomerCode(phone: string): Promise<void> {
-      const destination = phone.trim()
+      const destination = normalizeLoginPhone(phone)
+      /* Before the lookup, so a deployment with no provider answers every
+       * number alike instead of refusing only those awaiting a code. */
+      assertCanDeliver(transport, 'sms')
+      if (!destination) return
       const pending = await withAuthPlane(db, async (tx) =>
         tx
           .select({ id: users.id })
@@ -1490,6 +1530,7 @@ export function createAuthService(deps: AuthDeps) {
       const issued = await withAuthPlane(db, (tx) =>
         issueChallenge(tx, { channel: 'sms', destination }, config),
       )
+      /* After the commit, as in `registerCustomer`. */
       await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
     },
 
@@ -1843,10 +1884,59 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `GET /auth/invite/:token` — a read-only look, so the acceptance screen
      *  can show who the invite is for before anyone commits to a password.
-     *  Consumes nothing; only `acceptInvite` does that. */
-    async previewInvite(token: string): Promise<{ name: string; email: string } | null> {
+     *  Consumes nothing; only `acceptInvite` does that.
+     *
+     *  **Why this one counts attempts even though it consumes nothing (S-02).**
+     *  A recovery token is `<challengeId>.<code>`: a ULID nobody can guess, and
+     *  six digits anybody can. Every *consuming* path through that code —
+     *  `acceptInvite`, `resetPassword` — goes through `otp.ts`'s `settle`,
+     *  which counts a wrong guess on `otp_challenges.attempts` and declares the
+     *  row `exhausted` at `OTP_MAX_ATTEMPTS`, under `SELECT … FOR UPDATE` so a
+     *  parallel burst serialises instead of racing the counter. That half of
+     *  the finding was already closed.
+     *
+     *  `peekRecoveryToken` is the exception, and deliberately so: it must not
+     *  burn a live invite merely because the acceptance screen was opened. But
+     *  it is reached from `GET /auth/invite/:token`, which is public
+     *  (`PUBLIC_AUTH_PREFIXES`), and it answers 200-with-a-name on a correct
+     *  code and 404 on a wrong one. That is a free oracle over the six digits:
+     *  guess here, where nothing is counted, and spend the hit at `/accept`
+     *  with all `OTP_MAX_ATTEMPTS` still unused. The only brake was the
+     *  per-minute route limiter, which resets every minute and is keyed on the
+     *  caller's address.
+     *
+     *  So the guesses are counted where the row cannot count them: on
+     *  `LoginThrottle`, the same shared `login_throttle` lockout sign-in uses,
+     *  keyed on the challenge id rather than an email. A correct code settles
+     *  the reservation exactly as a correct password does, so opening one's own
+     *  invite link repeatedly costs nothing.
+     *
+     *  Two consequences, both accepted. The challenge id is a ULID delivered
+     *  only in the link, so locking a particular invite out of *preview* needs
+     *  the link already — and `/accept` keeps working on its own counter, so
+     *  the invitee is never shut out of the thing the link is for. And a
+     *  mistyped link spends the caller's shared IP budget, which is the
+     *  trade-off `LoginThrottle` already documents for sign-in. */
+    async previewInvite(
+      token: string,
+      facts: RequestFacts = {},
+    ): Promise<{ name: string; email: string } | null> {
+      /* Split before reserving: a token with no `.` at all names no challenge,
+       * so counting it would let a caller burn an id's budget without ever
+       * naming that id. */
+      const parts = splitRecoveryToken(token)
+      if (!parts) return null
+      const keys: ThrottleKeys = { account: `invite-preview:${parts.id}`, ip: facts.ip }
+      await throttle.reserve(keys)
+
       const preview = await withAuthPlane(db, (tx) => peekRecoveryToken(tx, token, config, 'invite'))
       if (!preview) return null
+      /* The code was right, so this was not a guess — settled here rather than
+       * after the lookup below, because an invite that is already accepted
+       * (`status <> 'pending'`) answers 404 for a reason that is not a wrong
+       * code and must not be charged as one. */
+      await throttle.succeed(keys)
+
       const [row] = await withAuthPlane(db, async (tx) =>
         tx
           .select({ name: users.name, email: users.email })
@@ -2565,7 +2655,22 @@ export function createAuthService(deps: AuthDeps) {
         const updated = await tx
           .update(users)
           .set({ passwordHash: hashed, mustChangePassword: mustChange, updatedBy: actor.userId })
-          .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
+          /* Scoped to the actor's own organization for the same reason
+           * `resetStaffPassword` is (S-01): `p_tenant` admits every
+           * organization to a platform-scoped caller, so RLS alone does not
+           * confine a predicate keyed only on `users.id`. No route reaches
+           * here — provisioning and the suite are the only callers — but it is
+           * one `app.post` away from being reachable, and the refusal message
+           * below has always claimed this scoping ("No such user in this
+           * organization"). Every existing caller already passes a principal
+           * whose org matches the target's. */
+          .where(
+            and(
+              eq(users.id, target.userId),
+              eq(users.orgId, actor.orgId),
+              isNull(users.deletedAt),
+            ),
+          )
           .returning({ id: users.id })
         if (updated.length === 0) {
           throw new AuthFailure('invalid_credentials', 'No such user in this organization.')
@@ -2605,9 +2710,31 @@ export function createAuthService(deps: AuthDeps) {
      *  an account proves the current password through
      *  `POST /auth/change-password`, and an administrator who could hand
      *  themselves a temporary one would have an authenticated path around that
-     *  check — and around the audit trail it leaves. The RLS-scoped update is
-     *  what confines this to the caller's own organization: another tenant's
-     *  user matches no row and gets the same `not_found` an absent one does.
+     *  check — and around the audit trail it leaves.
+     *
+     *  **`org_id = actor.orgId` is not redundant with RLS (S-01).** This
+     *  comment used to say the RLS-scoped update was what confined the reset
+     *  to the caller's own organization. That is true for a *tenant*
+     *  principal and false for the one caller that matters: `p_tenant`
+     *  (`drizzle/0001_rls.sql`) reads
+     *  `app_scope() = 'platform' OR org_id = app_org()`, and `superadmin`
+     *  holds both the `platform` data scope (`ROLE_META`) and `admin:e` — the
+     *  grant this very route requires. So for a platform-scoped caller every
+     *  organization's rows were in scope, and an UPDATE keyed only on
+     *  `users.id` reset *any* user in *any* tenant and handed the plaintext
+     *  back in the response body. `assertNotImpersonating` on the route
+     *  closes the impersonation route to that, not the direct one.
+     *
+     *  This is the same hole, in the same shape, that the reviewer finding on
+     *  #154 closed for the account-expiry endpoint a few hundred lines above:
+     *  "RLS is the floor for a *tenant* principal … so the query has to" say
+     *  which tenant. A platform operator who needs to reset a password in
+     *  another tenant has `/platform/*` and impersonation for it; this is the
+     *  tenant-administration endpoint and it stays inside one tenant.
+     *
+     *  With the predicate, another tenant's user matches no row and gets the
+     *  same `not_found` an absent one does — which is what the route's 404
+     *  comment already promised.
      */
     async resetStaffPassword(
       actor: Principal,
@@ -2622,7 +2749,16 @@ export function createAuthService(deps: AuthDeps) {
         const updated = await tx
           .update(users)
           .set({ passwordHash: hashed, mustChangePassword: true, updatedBy: actor.userId })
-          .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
+          /* `orgId` second, and load-bearing rather than belt-and-braces: see
+           * the S-01 note in this method's comment. RLS does not say "this
+           * tenant" to a platform-scoped caller, so the query has to. */
+          .where(
+            and(
+              eq(users.id, target.userId),
+              eq(users.orgId, actor.orgId),
+              isNull(users.deletedAt),
+            ),
+          )
           .returning({ id: users.id })
         if (updated.length === 0) return null
         const sessionsRevoked = await revokeUserSessions(tx, actor, target.userId)
@@ -2650,25 +2786,77 @@ export function createAuthService(deps: AuthDeps) {
       channel: Extract<OtpChannel, 'email' | 'sms'>
       destination: string
       locale?: 'ar' | 'en'
+      purpose?: 'login'
     }): Promise<{ cooldownSeconds: number; transport: string }> {
+      let destination = input.destination
+      if (input.channel === 'sms' && input.purpose === 'login') {
+        const normalized = normalizeLoginPhone(destination)
+        if (!normalized) {
+          throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+        }
+        destination = normalized
+      }
+      assertCanDeliver(transport, input.channel)
       const challenge = await withAuthPlane(db, async (tx) =>
-        issueChallenge(tx, { channel: input.channel, destination: input.destination }, config),
+        issueChallenge(tx, { channel: input.channel, destination }, config),
       )
       await transport.send({
         channel: input.channel,
-        destination: input.destination,
+        destination,
         code: challenge.code,
-        purpose: 'verification',
+        purpose: input.purpose ?? 'verification',
         locale: input.locale,
       })
       return { cooldownSeconds: config.OTP_RESEND_SECONDS, transport: transport.name }
     },
 
-    /** `POST /auth/verify-otp`. */
+    /** `POST /auth/verify-otp` without a login purpose: verification only. */
     async verifyOtp(input: { destination: string; code: string }) {
       return withAuthPlane(db, async (tx) =>
         verifyChallenge(tx, { destination: input.destination, code: input.code }, config),
       )
+    },
+
+    /** Exchange a fresh SMS code for an ordinary session. The code, account
+     * status, account expiry, tenant status, administrator allowlist and device
+     * audit all pass through the same guards as every other sign-in method. */
+    async loginWithOtp(
+      input: { destination: string; code: string },
+      facts: RequestFacts,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const destination = normalizeLoginPhone(input.destination)
+      if (!destination) {
+        throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+      }
+      const throttleKeys: ThrottleKeys = { account: destination, ip: facts.ip }
+      await throttle.reserve(throttleKeys)
+
+      const verdict = await withAuthPlane(db, (tx) =>
+        verifyChallenge(tx, { destination, code: input.code, channel: 'sms' }, config),
+      )
+      if (verdict.kind !== 'verified') {
+        throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+      }
+
+      const matched = await withAuthPlane(db, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.phone, destination), isNull(users.deletedAt))),
+      )
+      if (matched.length !== 1) {
+        /* As with email, a number linked to more than one tenant is never a
+         * licence to guess which organization the caller meant. */
+        throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
+      }
+      const row = matched[0]
+      if (row.status !== 'active') {
+        throw new AuthFailure('account_disabled', 'This account is not active.')
+      }
+      assertAccountNotExpired(row)
+      const user = toUser(row)
+      await throttle.succeed(throttleKeys)
+      return startSession(user, facts, 'otp')
     },
 
     /* ── OC-07: support impersonation ── */

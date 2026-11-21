@@ -5,6 +5,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import type { Language } from '@/data/types'
 import { BrandLogo } from '@/components/shell/BrandLogo'
+import { AuthProgress, FIRST_RUN_STEPS } from '@/components/shell/AuthLayout'
 
 /** Language picker + notification opt-in — the first screen of the signup
  *  chain (LanguageSelection → RegionSelection → Login).
@@ -25,6 +26,7 @@ export function LanguageSelection() {
       </div>
 
       <div className={`relative z-[1] flex animate-fade-up motion-reduce:animate-none flex-col items-center ${isMobile ? 'max-w-full gap-4 px-3 py-4' : 'max-w-[440px] gap-[22px] px-4 py-6'}`}>
+        <AuthProgress step={FIRST_RUN_STEPS.language} />
         <BrandLogo className={`h-auto ${isMobile ? 'w-20' : 'w-28'}`} />
         <h1 className={`text-center font-display font-extrabold text-heading ${isMobile ? 'text-lg' : 'text-[22px]'}`}>
           {t('Choose your language')}

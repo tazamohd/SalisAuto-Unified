@@ -1,0 +1,633 @@
+{
+  "generatedAt": "2026-11-11T15:24:19.553Z",
+  "base": "https://www.salisauto.app",
+  "mode": "extra",
+  "start": 35,
+  "limit": 5,
+  "routeCount": 5,
+  "summary": {
+    "completed": 5,
+    "buttons": 0,
+    "forms": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "route": "/public-portal/features",
+      "label": "/public-portal/features",
+      "startedAt": "2026-11-11T15:23:58.120Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/features",
+      "title": "SALIS AUTO",
+      "h1": "Platform Features",
+      "text": "Platform Features Explore the full feature set of the SALIS AUTO platform Operations Job Card Management Create, assign and track job cards through every repair stage Scheduling & Calendar Bay allocation, technician scheduling and appointment booking Inspection & QC Multi-point inspections with photo evidence and digital checklists Parts Procurement Purchase orders, supplier quotes and automated reorder points Business ZATCA e-Invoicing Electronic invoicing built for ZATCA Phase 2, with QR code generation Financial Reports Profit & loss, balance sheet and cash flow at your fingertips CRM Pipeline Lead tracking, follow-ups and customer lifecycle management HR & Payroll Employee records, attendance tracking and salary processing Technology AI Diagnostics Fault prediction and repair recommendations powered by AI Real-time Dashboard Live workshop KPIs, bay status and revenue metrics Mobile Apps Native technician and customer apps for iOS and Android Multi-branch Centralised oversight across all your workshop locations",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:24:08.063Z"
+    },
+    {
+      "route": "/public-portal/getting-started",
+      "label": "/public-portal/getting-started",
+      "startedAt": "2026-11-11T15:24:08.064Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/book-demo",
+        "/public-portal/contact",
+        "/public-portal/book-demo",
+        "/public-portal/contact",
+        "/public-portal/support"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/getting-started",
+      "title": "SALIS AUTO",
+      "h1": "Getting Started",
+      "text": "SAY SOMETHING Getting Started Tell us how your floor runs and we will show you the six stages mapped onto it, with your own job mix rather than a demo tenant full of somebody else’s vehicles. The handshake Two ways to start, and a person at the end of both of them. Book a demo On your own workshop’s numbers — bays, job mix, parts — in Arabic or English, with the six stages mapped onto how your floor actually runs. Book a demo Ask a question first Not ready for a demo yet? Send the question — about ZATCA, about migrating off what you run now, about anything on this site — and a person answers it. Contact SALIS AUTO What happens next How an onboarding actually runs, from the first call to the decision. 01 A call, in your language Time on how your floor runs now: who opens the card, who prices it, where the estimate waits, and what month-end actually costs you in hours. 02 Your tenant, your data A branch is set up with your services, your labour rates and a sample of your own customers and vehicles — not a demo tenant full of somebody else’s cars. 03 One branch, in parallel A pilot on one floor, running beside what you use today, until a full week of job cards has gone from check-in to a cleared invoice without anyone re-typing anything. 04 You decide, slowly Nothing starts until you say so, and nothing is locked in afterwards. Coordinates Where to find a human. Channel Where Language Book a demo /public-portal/book-demo AR / EN Contact page /public-portal/contact AR / EN Help centre /public-portal/support AR / EN",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Contact SALIS AUTO",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "/public-portal/book-demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "/public-portal/contact",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "/public-portal/support",
+          "href": "/public-portal/support",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Book a demo",
+          "href": "https://www.salisauto.app/public-portal/book-demo"
+        },
+        {
+          "text": "Contact SALIS AUTO",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        },
+        {
+          "text": "/public-portal/book-demo",
+          "href": "https://www.salisauto.app/public-portal/book-demo"
+        },
+        {
+          "text": "/public-portal/contact",
+          "href": "https://www.salisauto.app/public-portal/contact"
+        },
+        {
+          "text": "/public-portal/support",
+          "href": "https://www.salisauto.app/public-portal/support"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Book a demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Contact SALIS AUTO",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "/public-portal/book-demo",
+          "href": "/public-portal/book-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "/public-portal/contact",
+          "href": "/public-portal/contact",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "/public-portal/support",
+          "href": "/public-portal/support",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:24:11.683Z"
+    },
+    {
+      "route": "/public-portal/industries",
+      "label": "/public-portal/industries",
+      "startedAt": "2026-11-11T15:24:11.684Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo",
+        "/public-portal/request-demo"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/industries",
+      "title": "Industries — SALIS AUTO",
+      "h1": "Industries We Serve",
+      "text": "Industries We Serve Purpose-built for every segment of the Saudi automotive aftermarket — the operational problem, the modules that address it, and one example workflow Independent workshops The problem Paper job cards and spreadsheets make it hard to track a vehicle’s status or bill accurately. Relevant modules Job cards, estimates, invoicing, customer records Example workflow A vehicle checks in, gets a job card, moves through repair and quality control, and leaves with a ZATCA-ready invoice. Business value One controlled record replaces scattered paper and spreadsheets for a single-location shop. Request a Demo for this segment Multi-branch service centers The problem Each branch keeps its own records, so management has no unified view of performance or inventory. Relevant modules Multi-branch job cards, centralized reporting, inventory transfers, branch-scoped permissions Example workflow A regional manager reviews job-card volume and technician workload across every branch from one place. Business value Centralized visibility without losing branch-level control over day-to-day work. Request a Demo for this segment Spare-parts retailers The problem Tracking stock across counter sales and workshop consumption in separate systems causes stockouts and mismatched counts. Relevant modules Inventory management, parts catalogue, counter sales Example workflow A counter sale and a workshop’s parts consumption draw from the same stock record, so the count never diverges. Business value One inventory record for both counter sales and internal workshop use. Request a Demo for this segment Parts distributors The problem Coordinating purchase orders, supplier lead times and multi-branch stock transfers by phone and spreadsheet is slow and error-prone. Relevant modules Procurement, purchase orders, supplier directory, stock transfers Example workflow A requisition is raised, submitted for approval, converted to a purchase order, and received into the right branch’s stock. Business value A structured procurement chain instead of ad hoc ordering by phone. Request a Demo for this segment Corporate fleets The problem Scheduling preventive maintenance and tracking cost per vehicle across many units is hard without a central system. Relevant modules Fleet management, preventive maintenance scheduling, cost-per-vehicle reporting Example workflow A fleet coordinator schedules maintenance windows and reviews cost trends per vehicle over time. Business value Maintenance scheduled ahead of a breakdown, with cost tracked per vehicle. Request a Demo for this segment Rental and leasing operations The problem Vehicles rotate between customers and maintenance cycles; service history needs to travel with the vehicle, not the customer. Relevant modules Vehicle service history, job cards, multi-branch scheduling Example workflow A returned rental vehicle’s service history is reviewed before it is scheduled for its next rental cycle. Business value A vehicle’s full service history stays with it across renters. Request a Demo for this segment Logistics and delivery fleets The problem Downtime on a delivery vehicle has an immediate cost, so maintenance needs to be scheduled around delivery routes. Relevant modules Fleet maintenance scheduling, technician workload, bay availability Example workflow Maintenance is scheduled in the window between delivery routes, tracked against bay and technician availability. Business value Maintenance planned around uptime requirements, not just a calendar date. Request a Demo for this segment Dealerships The problem Warranty work, OEM parts and customer-pay service need to be tracked and invoiced differently, often in the same visit. Relevant modules Warranty tracking, OEM parts management, service scheduling, invoicing Example workflow A vehicle in for warranty and customer-pay work in the same visit is invoiced correctly for each line. Business value Warranty and customer-pay work tracked and invoiced correctly in one job card. Request a Demo for this segment Insurance and supporting services The problem Coordinating an insurance claim, approval and repair timeline across a workshop and an insurer is manual and slow. Relevant modules Insurance claims, approval workflows, audit trail Example workflow A claim is logged against a job card, tracked through approval, and the repair proceeds once approved. Business value A documented, auditable trail from claim to repair completion. Request a Demo for this segment",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "Request a Demo for this segment",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 4,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 5,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 6,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 7,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 8,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo for this segment",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:24:15.800Z"
+    },
+    {
+      "route": "/public-portal/integrations",
+      "label": "/public-portal/integrations",
+      "startedAt": "2026-11-11T15:24:15.801Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/integrations",
+      "title": "Integrations — SALIS AUTO",
+      "h1": "Integrations",
+      "text": "Integrations What SALIS AUTO connects to today, what is in testing, and what is planned — a named business relationship is never presented as a live technical integration Government and compliance IN TESTING ZATCA e-invoicing Invoice generation built for ZATCA Phase 2 — structured UBL format, hash chain and digital signature — is implemented. A live connection to ZATCA’s own government clearance API is not yet confirmed in this environment. Payments PLANNED Mada Mada is modelled as a recognised payment method in the platform’s data layer. A live connection to a Mada-accepting payment gateway is not yet wired in this environment. PLANNED HyperPay HyperPay is an approved payment-gateway relationship for processing card and wallet payments. Live gateway wiring is planned, not yet connected. Communications PLANNED Unifonic Unifonic is the approved SMS/WhatsApp relationship for appointment reminders and one-time codes. A configuration screen exists in the product; no SMS provider is connected in any environment today. PLANNED Transactional email Email delivery for invoices, receipts and one-time codes is designed into the platform’s notification system. No email provider is configured in any environment today. Automotive and diagnostics IN TESTING OBD-II diagnostics & barcode scanning A development-only mock transport exists for OBD-II scan-tool data. There is deliberately no live bridge shipped in this repository — a connected scan tool in a bay is a planned capability, not a current one. Parts and suppliers ECOSYSTEM RELATIONSHIP Bosch Bosch is a recognised parts and diagnostics brand within the platform’s supplier and inventory catalogue — a business relationship, not a live vendor API integration. ECOSYSTEM RELATIONSHIP Denso Denso is a recognised parts brand within the platform’s supplier and inventory catalogue — a business relationship, not a live vendor API integration. ECOSYSTEM RELATIONSHIP Continental Continental is a recognised parts brand (tyres, components) within the platform’s supplier and inventory catalogue — a business relationship, not a live vendor API integration. ECOSYSTEM RELATIONSHIP Shell Lubricants Shell Lubricants is a recognised product line within the platform’s parts and service catalogue — a business relationship, not a live vendor API integration. Accounting PLANNED Accounting software exports The platform includes its own native accounting module (chart of accounts, posting, financial reports). Export to third-party accounting software is planned and not yet available. Maps and logistics PLANNED Maps and routing Location services for fleet tracking and customer directions are planned and not yet connected to a live mapping provider. APIs and webhooks CUSTOM Custom API and webhook access Enterprise agreements can scope custom API access and webhooks as part of implementation — talk to sales about your integration requirements.",
+      "controls": [],
+      "apiBlocked": false,
+      "links": [],
+      "finalControls": [],
+      "finishedAt": "2026-11-11T15:24:17.399Z"
+    },
+    {
+      "route": "/public-portal/landing",
+      "label": "/public-portal/landing",
+      "startedAt": "2026-11-11T15:24:17.400Z",
+      "status": "completed",
+      "interactions": [],
+      "forms": [],
+      "dialogs": [],
+      "errors": [],
+      "discovered": [
+        "/public-portal/request-demo",
+        "/public-portal/landing",
+        "/public-portal/request-demo"
+      ],
+      "tabStates": [],
+      "url": "https://www.salisauto.app/public-portal/landing",
+      "title": "SALIS AUTO — Workshop Management, Saudi Standard",
+      "h1": "One number, entered once, carried everywhere.",
+      "text": "SALIS AUTO · WORKSHOP MANAGEMENT, SAUDI STANDARD One number, entered once, carried everywhere. SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2 e-invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, fourteen roles, one tenancy. Request a Demo See how it works JOB CARD · SIX STAGES 01 Check-in 02 Inspection 03 Estimate 04 Repair 05 Quality check 06 Delivery Illustrative — the shape of the flow, not a live board BUILT ON Structure, not a slide What holds the platform up — the same facts a technical buyer would ask for, shown rather than asserted. 13 Functional domains, one tenancy 14 × 38 Roles and permission modules 6 Separation-of-duty pairs, enforced server-side One contract, both sides A shared package holds the Zod schemas, permission tables and business rules — one definition is the API type, the server guard and the form validator at once. The tenant boundary PostgreSQL row-level security. Every row carries its organisation and branch, and the database decides who may read it — not a forgotten where clause. ZATCA Phase 2, end to end UBL 2.1, TLV QR, a SHA-256 hash chain and an X.509 signature, cleared through Fatoora rather than filed after the fact. An audit row for every write Who changed what, when, from what, to what — for every write, and for every refusal too. Money moves as integer halalas, rounded once, at the total. “The hard part was never the diagnosis. It was that six people wrote the same number into four systems and one of them was wrong by Thursday.” Design note — the problem the platform was built to end SEE IT RUNNING What the floor actually looks at Three screens from the product, shown with sample data — not a live tenant. JOB CARDS · SAMPLE DATA CHECK-IN RUH 4821 · Camry INSPECTION JED 9930 · Patrol REPAIR RUH 0071 · Hilux RUH 6612 · Explorer DELIVERY JED 3390 · Lexus LX The six-stage job card, held in order by the server INVOICE · SAMPLE DATA ZATCA PHASE 2 SAR 2,679.50 Diagnostic read & inspection 180.00 Labour — 2.4 h 720.00 Front brake discs & pads 1,430.00 VAT 15% 349.50 Hash 7F2A·C41E·9B03 · verifiable UBL 2.1, TLV QR, X.509 — cleared through Fatoora APPROVAL CEILINGS · SAMPLE DATA Branch Manager SAR 50,000 Accountant SAR 25,000 Service Advisor SAR 5,000 Technician Approves nothing 14 roles, each with a ceiling it cannot cross WHERE IT STANDS A version number, not a promise Real releases, in order — including the one still ahead. 0.1.0 ALPHA Foundations Authentication, the fourteen roles and the thirty-eight permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on. 0.4.0 ALPHA Finance, and the first cleared invoice Invoices, payments and receipts stored in halalas, VAT computed on the server at the ZATCA rate, and the ZATCA Phase 2 e-invoicing pipeline implemented. 0.8.0 BETA Production onboarding The ZATCA Phase 2 pipeline — UBL 2.1, TLV QR, hash chain, X.509 signature, Fatoora clearance — is implemented; production onboarding is in progress. 1.0.0 YOU ARE HERE Thirteen domains, one platform Workshop, registry, finance, accounting, CRM, administration, authentication, AI, parts, call centre, reports, team and portals — one tenancy, two languages, one audit trail. 2.0.0 NEXT Phase two Native mobile applications, offline mode for a workshop floor with no signal in the pit, and multi-currency for operators working outside the Kingdom. Talk to sales, not a script Every plan is configured to your workshop — modules, branches, users and integrations. A specialist scopes it with you before any commitment. Request a Demo",
+      "controls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See how it works",
+          "href": "#home-proof",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "apiBlocked": false,
+      "links": [
+        {
+          "text": "Request a Demo",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        },
+        {
+          "text": "See how it works",
+          "href": "https://www.salisauto.app/public-portal/landing#home-proof"
+        },
+        {
+          "text": "Request a Demo",
+          "href": "https://www.salisauto.app/public-portal/request-demo"
+        }
+      ],
+      "finalControls": [
+        {
+          "index": 0,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "See how it works",
+          "href": "#home-proof",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        },
+        {
+          "index": 2,
+          "tag": "a",
+          "type": "",
+          "role": "",
+          "label": "Request a Demo",
+          "href": "/public-portal/request-demo",
+          "disabled": false,
+          "visible": true,
+          "required": false,
+          "value": ""
+        }
+      ],
+      "finishedAt": "2026-11-11T15:24:19.553Z"
+    }
+  ],
+  "extraRoutes": [
+    {
+      "label": "/public-portal/book-demo",
+      "path": "/public-portal/book-demo"
+    }
+  ],
+  "blockedRequests": []
+}

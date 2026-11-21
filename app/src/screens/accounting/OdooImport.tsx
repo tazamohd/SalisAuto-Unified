@@ -73,7 +73,7 @@ function ColumnMap({ entity, lang }: { entity: OdooImportEntityKey; lang: 'en' |
       rows={columns}
       rowKey={(column) => column.name}
       columns={[
-        { header: 'Odoo column', cell: (column) => column.name, code: true },
+        { header: 'Odoo column', cell: (column) => <span translate="no" lang="en">{column.name}</span>, code: true },
         { header: 'Becomes', cell: (column) => (column.target ? column.target[lang] : t('Read, not stored')) },
         { header: 'Required', cell: (column) => (column.required ? t('Required') : t('Optional')) },
       ]}
