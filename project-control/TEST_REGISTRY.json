@@ -10926,7 +10926,7 @@
         "SupplierPortal"
       ],
       "cases": [
-        "renders the orders section and its empty regions, in English and Arabic"
+        "renders its heading and the live-only notice, in English and Arabic"
       ],
       "caseCount": 1,
       "touches": [],
@@ -10943,7 +10943,7 @@
         "SupplierPortalOrders"
       ],
       "cases": [
-        "renders the heading, the empty order table and the filter, in English and Arabic"
+        "renders its heading and the live-only notice, in English and Arabic"
       ],
       "caseCount": 1,
       "touches": [],

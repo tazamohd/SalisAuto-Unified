@@ -3,17 +3,16 @@ import { screen } from '@testing-library/react'
 import { SupplierPortalOrders } from '@/screens/portals/SupplierPortalOrders'
 import { forEachLanguage, headingText } from '../_helpers/renderScreen'
 
-/** Orders (supplier portal) — the filterable table over
- *  `useCollection('purchaseOrders')`.
+/** Orders — the supplier's order list, read from `GET /portal/supplier/overview`.
  *
- *  That collection is an empty fixture by design (a purchase order belongs to
- *  a tenant's real procurement history), so the table renders its empty region
- *  and the search box still offers its filters. Those are the content
- *  assertions here, as the instructions allow for a collection that is empty
- *  by design. */
+ *  That endpoint is narrowed to the signed-in supplier on the server and has
+ *  no fixture, so a build with no API says it reads live data only and names
+ *  the endpoint, rather than drawing an order from a fixture. The live path
+ *  (orders, empty lists, an unlinked login) is covered by
+ *  `tests/component/portal-self-service.test.tsx`. */
 
 describe('SupplierPortalOrders', () => {
-  it('renders the heading, the empty order table and the filter, in English and Arabic', async () => {
+  it('renders its heading and the live-only notice, in English and Arabic', async () => {
     await forEachLanguage(
       SupplierPortalOrders,
       async ({ dir, t, label }) => {
@@ -21,14 +20,12 @@ describe('SupplierPortalOrders', () => {
 
         expect(headingText(), label).toContain(t('Orders'))
 
-        /* The purchaseOrders read answered with no row. */
-        expect(await screen.findByText(t('No orders found')), label).toBeInTheDocument()
-        expect(screen.getByText(t('No orders match the current filters.')), label).toBeInTheDocument()
+        /* No API: the screen says so and names what it would read. */
+        expect(await screen.findByText(t('This portal reads live records only')), label).toBeInTheDocument()
+        expect(screen.getByText('portal/supplier/overview'), label).toBeInTheDocument()
 
-        /* The screen's own search is still offered over that empty table. */
-        expect(screen.getByLabelText(t('Search orders')), label).toBeInTheDocument()
-
-        /* Empty is not failed: no error state, no retry. */
+        /* Nothing invented in the meantime, and no error state. */
+        expect(screen.queryByRole('table'), label).toBeNull()
         expect(screen.queryByTestId('state-error-retry'), label).toBeNull()
       },
       { role: 'supplier' },
