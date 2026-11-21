@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { repository, seedFixtureRows, type Collection, type CollectionKey, type RoyaltySummary } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { FranchiseManagement } from '@/screens/enterprise/FranchiseManagement'
 
 /** Franchise Management (BLK-013). Units come from `franchiseUnits`; the
  *  royalty due comes only from `GET /franchise/royalty-summary`, computed from

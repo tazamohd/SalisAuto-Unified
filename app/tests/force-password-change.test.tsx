@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { arabic, renderScreen } from './helpers/render'
 import { answerSessionRead, apiCalls } from './helpers/session-read'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ForcePasswordChange } from '@/screens/auth/PasswordScreens'
 
 /** OC-05/T13 on the client: the screen a session whose password an
  *  administrator reset is sent to, and the only one it may open.

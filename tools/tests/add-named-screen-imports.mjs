@@ -74,6 +74,10 @@ const report = []
 
 for (const [relFile, fileRows] of [...perFile.entries()].sort()) {
   const abs = path.join(ROOT, relFile)
+  if (!fs.existsSync(abs)) {
+    unplaceable.push(...fileRows)
+    continue
+  }
   let src = fs.readFileSync(abs, 'utf8')
   const eol = src.includes('\r\n') ? '\r\n' : '\n'
 
@@ -98,7 +102,7 @@ for (const [relFile, fileRows] of [...perFile.entries()].sort()) {
 
   /* After the file's last top-level import, so the added lines sit with the
    * imports rather than above the file's own header comment. */
-  const importLine = /^import\s[^\n]*$/gm
+  const importLine = /^import\s[^\r\n]*$/gm
   let end = -1
   for (const m of src.matchAll(importLine)) end = m.index + m[0].length
   if (end === -1) {
@@ -114,4 +118,17 @@ for (const [relFile, fileRows] of [...perFile.entries()].sort()) {
   report.push({ file: relFile, added: lines, screens: fileRows.map((r) => r.screenId) })
 }
 
-console.log(JSON.stringify({ module: moduleArg ?? 'ALL', rows: rows.length, files: changed, write, report, unplaceable: unplaceable.map((r) => r.screenId) }, null, 2))
+console.log(
+  JSON.stringify(
+    {
+      module: moduleArg ?? 'ALL',
+      rows: rows.length,
+      files: changed,
+      write,
+      report,
+      unplaceable: unplaceable.map((r) => r.screenId),
+    },
+    null,
+    2,
+  ),
+)

@@ -1,9 +1,9 @@
 {
   "total": 471,
   "counts": {
-    "DONE": 212,
-    "NEEDS OWNERSHIP FIX": 195,
-    "MVP GAP": 5,
+    "DONE": 358,
+    "NEEDS OWNERSHIP FIX": 50,
+    "MVP GAP": 4,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
@@ -13,7 +13,7 @@
     "FULL": 140,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -220,7 +220,7 @@
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
       "screens": 17,
-      "dataBacked": 16,
+      "dataBacked": 17,
       "endpoints": 39
     },
     {

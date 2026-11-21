@@ -12,6 +12,12 @@ import { Calendar } from '@/screens/dashboard/Calendar'
  * installs is registered before the screen module is evaluated. The
  * per-test `await import` forms below return this same module instance. */
 import { WorkshopCalendar } from '@/screens/workshop/WorkshopCalendar'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ClientPortalServiceHistory } from '@/screens/portals/client/ClientPortalServiceHistory'
+import { UserProfile } from '@/screens/settings/UserProfile'
 
 /** What a data-backed screen shows when its read answers with nothing.
  *

@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 import { expectNoServerGap, expectServerGap } from '../helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { TechnicianPerformance } from '@/screens/hr/TechnicianPerformance'
 
 /** Pack AA BI screens (BLK-013 wave 2): Business Intelligence, its Dashboard,
  *  Business Heatmaps, Profit Analysis, the KPI Dashboard, Customer LTV Analysis

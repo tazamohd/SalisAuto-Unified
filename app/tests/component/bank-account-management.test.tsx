@@ -3,6 +3,11 @@ import { screen } from '@testing-library/react'
 import type { BankAccountSummaryView, FinanceTotalsApi } from '@/data/repository/apis-finance'
 import { expectEndpointKept } from '../helpers/server-gap'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { BankAccountManagement } from '@/screens/accounting/BankAccountManagement'
 
 /** Bank Accounts (F-154 · BLK-013). The directory is the server aggregate
  *  `GET /accounting/bank-accounts/summary`: every count and the signed

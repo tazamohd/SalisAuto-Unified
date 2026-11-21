@@ -3,6 +3,15 @@ import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { expectEndpointKept, expectNoServerGap, expectServerGap } from './helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { BalanceSheet } from '@/screens/accounting/BalanceSheet'
+import { GeneralLedger } from '@/screens/accounting/GeneralLedger'
+import { IncomeStatement } from '@/screens/accounting/IncomeStatement'
+import { FinancialReports } from '@/screens/accounting/Reports'
+import { TrialBalance } from '@/screens/accounting/TrialBalance'
 
 /** The tranche-5 wiring: each report shows the server-computed aggregate on the
  *  live path and keeps the honest AGGREGATE_GAP notice on the fixture path.
